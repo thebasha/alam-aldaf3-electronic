@@ -264,6 +264,11 @@ body:has(#appView:not(.hidden)) .welcome p{font-size:10px;line-height:1.5}
 .quick-tool span,.quick-support>summary span{font-size:18px;line-height:20px}
 .quick-tool small,.quick-support>summary small{font-size:8px;font-weight:700;line-height:11px}
 .quick-tool.ai-tool{background:#102f50;color:#fff;border-color:#245579}
+.quick-tool.feedback-tool{width:36px;height:36px;position:relative;border-radius:11px;background:#fff;color:#163653;border-color:#cbd9e6}
+.quick-tool.feedback-tool span{font-size:15px;line-height:17px}
+.quick-tool.feedback-tool small{font-size:7px;line-height:9px}
+.feedback-shortcut-badge{position:absolute;top:-5px;left:-5px;min-width:15px;height:15px;padding:0 4px;border-radius:20px;background:#e53935;color:#fff;font-size:9px;font-weight:800;line-height:15px;text-align:center;border:1px solid #fff;box-shadow:0 1px 4px #0002}
+.feedback-shortcut-badge[hidden]{display:none}
 .quick-support>summary::-webkit-details-marker{display:none}
 .quick-support{position:relative}
 .quick-support-menu{position:absolute;right:0;bottom:49px;width:min(245px,calc(100vw - 32px));padding:11px;background:#fff;border:1px solid #dce5ed;border-radius:13px;box-shadow:0 8px 28px #102b4830;display:grid;gap:8px}
@@ -532,6 +537,7 @@ body:has(#appView:not(.hidden)) .welcome p{font-size:10px;line-height:1.5}
 </div></nav>
 
 <div class="quick-tools" aria-label="أدوات مساعدة">
+ <button class="quick-tool feedback-tool" id="feedbackShortcut" type="button" aria-label="الشكاوى والاقتراحات" title="الشكاوى والاقتراحات"><span>✉</span><small>الشكاوى</small><b class="feedback-shortcut-badge" id="feedbackShortcutBadge" hidden>0</b></button>
  <a class="quick-tool ai-tool" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" aria-label="التحدث مع المساعد الذكي" title="المساعد الذكي"><span>✦</span><small>ذكاء</small></a>
  <details class="quick-support">
   <summary aria-label="الدعم الفني" title="الدعم الفني"><span>🎧</span><small>دعم</small></summary>
@@ -1035,10 +1041,11 @@ async function submitFeedback(event){
 async function loadMyFeedback(){
  const user=auth.currentUser;if(!user)return;const box=$("myFeedbackList");box.innerHTML='<div class="panel empty">جارٍ تحميل رسائلك…</div>';
  try{const snap=await db.collection("feedback").where("uid","==",user.uid).limit(30).get();const rows=snap.docs.map(d=>d.data());
-  box.innerHTML=rows.length?rows.map(x=>'<div class="panel"><div class="rowitem"><strong>'+escapeHtml(x.type==="complaint"?"شكوى":"اقتراح")+' · '+escapeHtml(x.subject||"")+'</strong><span class="badge '+(x.status==="resolved"?"ok":"")+'">'+escapeHtml(x.status==="resolved"?"تمت المعالجة":"قيد المراجعة")+'</span></div><p>'+escapeHtml(x.message||"")+'</p><small class="muted">'+escapeHtml(formatAdminDate(x.createdAt))+'</small></div>').join(""):'<div class="panel empty">لا توجد رسائل مرسلة بعد.</div>';
+  box.innerHTML=rows.length?rows.map(x=>'<div class="panel"><div class="rowitem"><strong>'+escapeHtml(x.type==="complaint"?"شكوى":"اقتراح")+' · '+escapeHtml(x.subject||"")+"</strong><span class="badge '+(x.status==="resolved"?"ok":"")+'">'+escapeHtml(x.status==="resolved"?"تمت المعالجة":"قيد المراجعة")+'</span></div><p>'+escapeHtml(x.message||"")+"</p><small class="muted">'+escapeHtml(formatAdminDate(x.createdAt))+'</small></div>').join(""):'<div class="panel empty">لا توجد رسائل مرسلة بعد.</div>';'<div class="panel"><div class="rowitem"><strong>'+escapeHtml(x.type==="complaint"?"شكوى":"اقتراح")+' · '+escapeHtml(x.subject||"")+'</strong><span class="badge '+(x.status==="resolved"?"ok":"")+'">'+escapeHtml(x.status==="resolved"?"تمت المعالجة":"قيد المراجعة")+'</span></div><p>'+escapeHtml(x.message||"")+'</p><small class="muted">'+escapeHtml(formatAdminDate(x.createdAt))+'</small></div>').join(""):'<div class="panel empty">لا توجد رسائل مرسلة بعد.</div>';
  }catch(e){console.error(e);box.innerHTML='<div class="panel empty">تعذر تحميل الرسائل. تحقق من قواعد Firestore.</div>';}
 }
 $("feedbackForm").addEventListener("submit",submitFeedback);
+$("feedbackShortcut").addEventListener("click",()=>{showPage("profile");$("feedbackForm").scrollIntoView({behavior:"smooth",block:"start"});});
 $("refreshFeedbackBtn").addEventListener("click",loadMyFeedback);
 $("profileForm").addEventListener("submit",saveProfile);$("profileAvatarFile").addEventListener("change",async()=>{try{const f=$("profileAvatarFile").files[0];if(f)$("profileAvatar").src=await compressProfileImage(f);}catch(e){alert(e.message);$("profileAvatarFile").value="";}});document.querySelectorAll("[data-admin-tab]").forEach(function(tab){
  tab.addEventListener("click",function(){
