@@ -818,7 +818,7 @@ function stopBarcodeScanner(){
 }
 async function lookupProductBarcode(){
  const code=$("listingBarcode").value.trim(),state=$("barcodeScanState");
- if(!/^\\d{8,14}$/.test(code)){state.textContent="أدخل باركوداً صحيحاً من 8 إلى 14 رقماً.";return;}
+ if(!/^\d{8,14}$/.test(code)){state.textContent="أدخل باركوداً صحيحاً من 8 إلى 14 رقماً.";return;}
  state.textContent="جارٍ البحث عن بيانات المنتج…";
  try{
   const response=await fetch("https://world.openfoodfacts.org/api/v2/product/"+encodeURIComponent(code)+".json");
@@ -826,9 +826,9 @@ async function lookupProductBarcode(){
   const data=await response.json(),p=data.product;
   if(data.status!==1||!p){state.textContent="لم نعثر على بيانات لهذا الباركود. أدخل اسم المنتج وتفاصيله يدوياً؛ تم الاحتفاظ بالرقم.";return;}
   const name=p.product_name_ar||p.product_name||p.generic_name_ar||p.generic_name||"";
-  const details=[p.brands?"العلامة التجارية: "+p.brands:"",p.quantity?"الحجم/الوزن: "+p.quantity:"",p.categories?"التصنيف: "+String(p.categories).split(",").slice(0,4).join("، "):"",p.ingredients_text_ar||p.ingredients_text?"المكونات: "+(p.ingredients_text_ar||p.ingredients_text):""].filter(Boolean).join("\\n");
+  const details=[p.brands?"العلامة التجارية: "+p.brands:"",p.quantity?"الحجم/الوزن: "+p.quantity:"",p.categories?"التصنيف: "+String(p.categories).split(",").slice(0,4).join("، "):"",p.ingredients_text_ar||p.ingredients_text?"المكونات: "+(p.ingredients_text_ar||p.ingredients_text):""].filter(Boolean).join("\n");
   if(name&&!$("listingTitle").value.trim())$("listingTitle").value=name.slice(0,90);
-  if(details){const current=$("listingDescription").value.trim();$("listingDescription").value=(current?current+"\\n":"")+details.slice(0,1000);}
+  if(details){const current=$("listingDescription").value.trim();$("listingDescription").value=(current?current+"\n":"")+details.slice(0,1000);}
   if(p.brands&&!$("listingCategory").value)$("listingCategory").value="other";
   state.textContent="تم العثور على المنتج وتعبئة الاسم والتفاصيل المتاحة. راجعها وأكمل السعر والصورة قبل النشر.";
  }catch(err){console.error("Barcode lookup:",err);state.textContent="تعذر جلب بيانات المنتج حالياً. يمكنك الاحتفاظ بالباركود وإدخال التفاصيل يدوياً.";}
