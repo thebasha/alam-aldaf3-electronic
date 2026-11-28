@@ -370,8 +370,9 @@ body:has(#appView:not(.hidden)) .welcome p{font-size:10px;line-height:1.5}
   <div class="store-head"><h2>🛒 طلباتي · سلة الشراء</h2><p>كل المنتجات التي أضفتها للشراء محفوظة في سلتك الخاصة بحسابك.</p></div>
   <div id="customerCartItems" class="list"><div class="panel empty">السلة فارغة.</div></div>
   <div class="field"><label for="cartBuyerContact">رقم هاتفك للتواصل بشأن الطلب</label><input id="cartBuyerContact" type="tel" maxlength="40" placeholder="07xxxxxxxxx" required></div>
+  <div class="field"><label for="cartPaymentMethod">طريقة الدفع</label><select id="cartPaymentMethod"><option value="cash_on_delivery">الدفع مباشرة عند استلام الطلب</option><option value="superqi_manual">الدفع عبر SuperQi (تأكيد يدوي بعد التحقق)</option></select><small class="muted">لن يتم خصم أي مبلغ تلقائياً. يتم تأكيد الدفع بعد استلام الطلب أو التحقق من تحويل SuperQi.</small></div>
   <div class="panel" style="margin-top:12px"><div class="rowitem"><strong>المجموع الكلي</strong><strong id="customerCartTotal">0 د.ع</strong></div>
-   <button id="checkoutCustomerCart" class="primary full" type="button" style="margin-top:12px">إرسال طلب شراء السلة</button>
+   <button id="checkoutCustomerCart" class="primary full" type="button" style="margin-top:12px">تأكيد الطلب واختيار الدفع</button>
    <p id="customerCartState" class="muted" aria-live="polite"></p>
   </div>
   <button class="secondary full" type="button" onclick="showPage('home')" style="margin-top:10px">متابعة تصفح المنتجات</button>
@@ -779,8 +780,9 @@ $("checkoutCustomerCart").addEventListener("click",async()=>{
   const verified=[];
   for(const item of items){const snap=await db.collection("listings").doc(item.id).get();if(!snap.exists)throw new Error("أحد المنتجات لم يعد موجوداً.");const p=snap.data();if(p.status!=="approved"||!Number.isInteger(item.quantity)||item.quantity<1||item.quantity>Number(p.quantity))throw new Error("تغير توفر أحد المنتجات أو كميته. راجع السلة.");verified.push({id:item.id,p,quantity:item.quantity});}
   const batch=db.batch();
-  verified.forEach(({id,p,quantity})=>{const ref=db.collection("productOrders").doc();batch.set(ref,{buyerUid:user.uid,listingId:id,productTitle:String(p.title).slice(0,100),unitPriceIQD:p.priceIQD,quantity,totalIQD:p.priceIQD*quantity,buyerContact:buyerContact.slice(0,40),note:"طلب من سلة المشتريات",status:"awaiting_payment",paymentStatus:"not_paid",paymentMethod:"superqi_qr_pending",createdAt:firebase.firestore.FieldValue.serverTimestamp()});});
-  await batch.commit();saveCustomerCart([]);state.textContent="تم إرسال طلبات منتجات السلة إلى الإدارة. الدفع لم يتم بعد؛ انتظر تعليمات الدفع الرسمية.";renderCustomerCart();
+  const paymentMethod=$("cartPaymentMethod").value;
+  verified.forEach(({id,p,quantity})=>{const ref=db.collection("productOrders").doc();batch.set(ref,{buyerUid:user.uid,listingId:id,productTitle:String(p.title).slice(0,100),unitPriceIQD:p.priceIQD,quantity,totalIQD:p.priceIQD*quantity,buyerContact:buyerContact.slice(0,40),note:"طلب من سلة المشتريات",status:paymentMethod==="cash_on_delivery"?"awaiting_delivery":"awaiting_payment",paymentStatus:"unpaid",paymentMethod,deliveryStatus:"pending",createdAt:firebase.firestore.FieldValue.serverTimestamp()});});
+  await batch.commit();saveCustomerCart([]);state.textContent=paymentMethod==="cash_on_delivery"?"تم تأكيد طلبك. ادفع المبلغ مباشرة عند استلام المنتجات من البائع.":"تم إرسال طلبك. الدفع عبر SuperQi يحتاج إظهار رمز التاجر والتحقق من التحويل قبل تأكيد الدفع.";renderCustomerCart();
  }catch(err){console.error("Cart checkout:",err);state.textContent=err.message||"تعذر إرسال السلة. حاول مجدداً.";}finally{btn.disabled=false;}
 });
 $("submitProductPurchase").addEventListener("click",()=>{addSelectedProductToCart();if($("productPurchaseState").textContent.includes("تمت إضافة"))$("submitProductPurchase").textContent="أضيف إلى السلة";});
