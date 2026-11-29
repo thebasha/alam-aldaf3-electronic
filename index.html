@@ -1398,5 +1398,11 @@ body:has(#loginView:not(.hidden)) .auth-message{margin:10px 0 0;padding-top:10px
  if(typeof auth!=="undefined"&&auth&&typeof auth.onAuthStateChanged==="function")auth.onAuthStateChanged(user=>{if(user)setTimeout(()=>window.bashaLoadSales&&window.bashaLoadSales(),350);});
 })();
 </script>
+
+<style id="basha-side-menu-visibility-fix">
+/* إظهار زر القائمة دون الاعتماد على دعم CSS :has في WebView */
+#bashaSideTools{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+#bashaMenuToggle{display:grid!important;visibility:visible!important;opacity:1!important}
+</style>
 </body>
 </html>
