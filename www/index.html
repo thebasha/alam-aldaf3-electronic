@@ -1210,7 +1210,7 @@ body:has(#appView:not(.hidden)) .basha-side-tools{display:flex}
   document.body.appendChild(tools);
   const backdrop=document.createElement("div");backdrop.id="bashaDrawerBackdrop";backdrop.className="basha-drawer-backdrop";
   const drawer=document.createElement("aside");drawer.id="bashaDrawer";drawer.className="basha-drawer";drawer.setAttribute("aria-label","القائمة الجانبية");
-  drawer.innerHTML='<div class="basha-drawer-head"><strong>القائمة الرئيسية</strong><button type="button" id="bashaDrawerClose" aria-label="إغلاق">✕</button></div><nav><button type="button" data-basha-go="home">⌂　الرئيسية</button><button type="button" data-basha-go="services">▦　الأقسام والخدمات</button><button type="button" data-basha-go="spareParts">🔧　قطع الغيار والصيانة</button><button type="button" data-basha-go="cart">🛒　طلباتي والمشتريات</button><button type="button" data-basha-go="profile">♙　حسابي والفواتير</button><button type="button" data-basha-go="publish">＋　نشر منتج</button><div class="basha-drawer-tools" id="bashaDrawerTools"></div></nav><p style="font-size:13px;color:#c9d9e8;margin-top:20px">عالم الدفع الإلكتروني</p>';
+  drawer.innerHTML='<div class="basha-drawer-head"><strong>القائمة الرئيسية</strong><button type="button" id="bashaDrawerClose" aria-label="إغلاق">✕</button></div><nav><button type="button" data-basha-go="home">⌂　الرئيسية</button><button type="button" data-basha-go="profile">👤　الملف الشخصي</button><button type="button" data-basha-action="settings">⚙️　الإعدادات</button><button type="button" data-basha-action="admin">🛡️　ملف المدير</button><button type="button" data-basha-action="editapp">🛠️　تعديل التطبيق</button><button type="button" data-basha-action="support">🎧　ملف الدعم</button><button type="button" data-basha-action="about">ℹ️　معلومات عنا</button><button type="button" data-basha-action="feedback">✉️　رسائل الشكاوى والاقتراحات</button><button type="button" data-basha-go="services">▦　الأقسام والخدمات</button><button type="button" data-basha-go="spareParts">🔧　قطع الغيار والصيانة</button><button type="button" data-basha-go="cart">🛒　طلباتي والمشتريات</button><button type="button" data-basha-go="publish">＋　نشر منتج</button><div class="basha-drawer-tools" id="bashaDrawerTools"></div></nav><p style="font-size:13px;color:#c9d9e8;margin-top:20px">عالم الدفع الإلكتروني</p>';
   document.body.append(backdrop,drawer);
   const toolHost=$id("bashaDrawerTools");
   const quick=$id("feedbackShortcut")?.closest(".quick-tools");
@@ -1413,5 +1413,53 @@ body:has(#loginView:not(.hidden)) .auth-message{margin:10px 0 0;padding-top:10px
   opacity:1!important;
 }
 </style>
+
+<style id="basha-drawer-menu-v2">
+#bashaSideTools{position:fixed!important;right:10px!important;left:auto!important;top:78px!important;z-index:99990!important;display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+#bashaMenuToggle{display:grid!important;visibility:visible!important;opacity:1!important;width:48px!important;height:48px!important;border-radius:15px!important;font-size:25px!important;box-shadow:0 5px 20px #0008!important}
+.basha-drawer{z-index:99992!important}
+.basha-drawer-backdrop{z-index:99991!important}
+.basha-drawer nav button[data-basha-action]{min-height:47px;font-size:16px}
+.basha-drawer-tools .feedback-tool,.basha-drawer-tools .quick-support{width:100%;margin:0}
+.basha-drawer-tools .feedback-tool{display:flex;align-items:center;gap:12px;justify-content:flex-start;padding:12px 14px;background:#ffffff12;color:#fff;border:1px solid #ffffff18;border-radius:12px;font-size:16px}
+.basha-drawer-tools .quick-support summary{padding:12px 14px;background:#ffffff12;color:#fff;border:1px solid #ffffff18;border-radius:12px;font-size:16px}
+.basha-info-page{background:linear-gradient(150deg,#071b37,#0a2c4e);color:#f4f8ff;border:1px solid #167fc0;border-radius:16px;padding:18px;line-height:1.9}
+.basha-info-page a{color:#ffd15d}
+@media(max-width:420px){#bashaSideTools{right:7px!important;top:72px!important}#bashaMenuToggle{width:44px!important;height:44px!important}}
+</style>
+<script id="basha-drawer-menu-v2-script">
+(function(){
+ const $=id=>document.getElementById(id);
+ function makePage(id,title,html){
+  if($(id))return $(id);
+  const p=document.createElement("section");p.id=id;p.className="page";p.innerHTML='<div class="rowitem"><h2>'+title+'</h2><button class="smalllink" type="button" data-basha-back>رجوع</button></div>'+html;
+  $("appView").appendChild(p);p.querySelector("[data-basha-back]").addEventListener("click",()=>window.showPage("home"));return p;
+ }
+ function init(){
+  if(!$("bashaDrawer"))return;
+  makePage("bashaAboutPage","معلومات عنا",'<div class="basha-info-page"><h3>عالم الدفع الإلكتروني</h3><p>منصة للبيع والشراء ونشر المنتجات وطلب الخدمات الرقمية، مع متابعة الطلبات والتواصل مع الدعم.</p><p>نسعى إلى تسهيل وصول العملاء إلى المنتجات والخدمات ضمن تجربة استخدام واحدة.</p></div>');
+  makePage("bashaSupportPage","ملف الدعم",'<div class="basha-info-page"><p>فريق الدعم جاهز لمساعدتك بخصوص الحساب والطلبات والتوصيل.</p><p><a href="tel:07733661844">📞 اتصال: 07733661844</a></p><p><a href="https://wa.me/qr/AQ667FF66V7HF1" target="_blank" rel="noopener noreferrer">💬 التواصل عبر واتساب</a></p><p><a href="https://t.me/H5N8D" target="_blank" rel="noopener noreferrer">✈️ تليغرام</a></p><p><a href="https://www.facebook.com/share/1KUSvyqZHv/" target="_blank" rel="noopener noreferrer">📘 فيسبوك</a></p></div>');
+  makePage("bashaSettingsPage","الإعدادات",'<div class="basha-info-page"><h3>الخصوصية والموقع</h3><p>يمكنك التحكم بمشاركة موقعك من إعدادات الملف الشخصي.</p><button class="primary full" id="bashaOpenProfileSettings" type="button">فتح إعدادات الملف الشخصي</button><p class="muted">لن تتم مشاركة موقعك إلا بعد منح إذن الموقع من الجهاز وتفعيل المشاركة بنفسك.</p></div>');
+  $("bashaOpenProfileSettings").addEventListener("click",()=>window.showPage("profile"));
+  const drawer=$("bashaDrawer");
+  drawer.querySelectorAll("[data-basha-action]").forEach(btn=>btn.addEventListener("click",async()=>{
+   const action=btn.dataset.bashaAction;
+   if(action==="settings")window.showPage("bashaSettingsPage");
+   if(action==="about")window.showPage("bashaAboutPage");
+   if(action==="support")window.showPage("bashaSupportPage");
+   if(action==="feedback"){const f=$("feedbackShortcut");if(f)f.click();else alert("يمكنك إرسال الشكوى من قسم الدعم.");}
+   if(action==="admin"||action==="editapp"){
+    if(typeof window.loadAdminDashboard==="function")await window.loadAdminDashboard();
+    else {const b=$("openAdminBtn");if(b)b.click();else alert("لوحة المدير متاحة لحساب المدير المعتمد فقط.");}
+   }
+   drawer.classList.remove("open");$("bashaDrawerBackdrop").classList.remove("open");
+  }));
+  const toggle=$("bashaMenuToggle");
+  if(toggle){toggle.setAttribute("aria-label","فتح القائمة الجانبية");toggle.setAttribute("title","القائمة الرئيسية");}
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(init,0),{once:true});else setTimeout(init,0);
+})();
+</script>
+
 </body>
 </html>
