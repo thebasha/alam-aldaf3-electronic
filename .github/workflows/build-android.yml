@@ -55,7 +55,7 @@ jobs:
           ];
           for (const line of permissions) {
             const name = line.match(/android:name="([^"]+)"/)[1];
-            if (!xml.includes(name)) xml = xml.replace('<application', line + '\\n  <application');
+            if (!xml.includes(name)) xml = xml.replace('<application', line + '\n  <application');
           }
           fs.writeFileSync(p, xml);
           if (!xml.includes('android.permission.CAMERA')) throw new Error('Camera permission was not added');
