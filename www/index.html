@@ -560,7 +560,6 @@ body:has(#appView:not(.hidden)) .welcome p{font-size:10px;line-height:1.5}
  <button class="primary full" id="sendWalletRequest" data-i="sendRequest">إرسال الطلب</button></div>
 </div>
 <nav id="nav" class="nav hidden" aria-label="التنقل الرئيسي"><div class="navinner">
- <button data-go="profile" type="button"><span aria-hidden="true">♙</span><b data-i="profile">حسابي</b></button>
  <button class="active" data-go="home" type="button"><span aria-hidden="true">⌂</span><b>الرئيسية</b></button>
  <button data-go="services" type="button"><span aria-hidden="true">▦</span><b data-i="services">الخدمات</b></button>
  <button data-go="cart" type="button"><span aria-hidden="true">🛒</span><b>طلباتي <small id="navCartCount">0</small></b></button>
@@ -1202,16 +1201,21 @@ body:has(#appView:not(.hidden)) .basha-side-tools{display:flex}
  function installSideMenu(){
   if(!$id("appView")||$id("bashaSideTools"))return;
   const tools=document.createElement("div");tools.id="bashaSideTools";tools.className="basha-side-tools";
-  tools.innerHTML='<button type="button" id="bashaAccountShortcut" aria-label="حسابي" title="حسابي">♙</button><button type="button" id="bashaMenuToggle" aria-label="القائمة" title="القائمة">☰</button>';
+  tools.innerHTML='<button type="button" id="bashaMenuToggle" aria-label="فتح القائمة" title="القائمة">☰</button>';
   document.body.appendChild(tools);
   const backdrop=document.createElement("div");backdrop.id="bashaDrawerBackdrop";backdrop.className="basha-drawer-backdrop";
   const drawer=document.createElement("aside");drawer.id="bashaDrawer";drawer.className="basha-drawer";drawer.setAttribute("aria-label","القائمة الجانبية");
-  drawer.innerHTML='<div class="basha-drawer-head"><strong>القائمة الرئيسية</strong><button type="button" id="bashaDrawerClose" aria-label="إغلاق">✕</button></div><nav><button type="button" data-basha-go="home">⌂　الرئيسية</button><button type="button" data-basha-go="services">▦　الأقسام والخدمات</button><button type="button" data-basha-go="spareParts">🔧　قطع الغيار والصيانة</button><button type="button" data-basha-go="cart">🛒　طلباتي والمشتريات</button><button type="button" data-basha-go="profile">♙　حسابي والفواتير</button><button type="button" data-basha-go="publish">＋　نشر منتج</button></nav><p style="font-size:13px;color:#c9d9e8;margin-top:20px">عالم الدفع الإلكتروني</p>';
+  drawer.innerHTML='<div class="basha-drawer-head"><strong>القائمة الرئيسية</strong><button type="button" id="bashaDrawerClose" aria-label="إغلاق">✕</button></div><nav><button type="button" data-basha-go="home">⌂　الرئيسية</button><button type="button" data-basha-go="services">▦　الأقسام والخدمات</button><button type="button" data-basha-go="spareParts">🔧　قطع الغيار والصيانة</button><button type="button" data-basha-go="cart">🛒　طلباتي والمشتريات</button><button type="button" data-basha-go="profile">♙　حسابي والفواتير</button><button type="button" data-basha-go="publish">＋　نشر منتج</button><div class="basha-drawer-tools" id="bashaDrawerTools"></div></nav><p style="font-size:13px;color:#c9d9e8;margin-top:20px">عالم الدفع الإلكتروني</p>';
   document.body.append(backdrop,drawer);
+  const toolHost=$id("bashaDrawerTools");
+  const quick=$id("feedbackShortcut")?.closest(".quick-tools");
+  if(toolHost&&quick){["feedbackShortcut",".ai-tool",".quick-support"].forEach(sel=>{const el=sel==="feedbackShortcut"?$id("feedbackShortcut"):quick.querySelector(sel);if(el)toolHost.appendChild(el);});quick.classList.add("hidden");}
+  const account=document.createElement("button");account.type="button";account.className="basha-drawer-action";account.textContent="♙　حسابي والفواتير";account.addEventListener("click",()=>{if(typeof window.showPage==="function")window.showPage("profile");close();setTimeout(()=>{if(window.bashaLoadPurchases)window.bashaLoadPurchases();},120);});
+  if(toolHost)toolHost.prepend(account);
   const close=()=>{drawer.classList.remove("open");backdrop.classList.remove("open");};
   const open=()=>{drawer.classList.add("open");backdrop.classList.add("open");};
   $id("bashaMenuToggle").addEventListener("click",open);
-  $id("bashaAccountShortcut").addEventListener("click",()=>{if(typeof window.showPage==="function")window.showPage("profile");else if(typeof showPage==="function")showPage("profile");setTimeout(()=>{if(window.bashaLoadPurchases)window.bashaLoadPurchases();},120);});
+  
   $id("bashaDrawerClose").addEventListener("click",close);backdrop.addEventListener("click",close);
   drawer.querySelectorAll("[data-basha-go]").forEach(btn=>btn.addEventListener("click",()=>{const page=btn.dataset.bashaGo;if(typeof window.showPage==="function")window.showPage(page);else if(typeof showPage==="function")showPage(page);close();if(page==="profile")setTimeout(()=>{if(window.bashaLoadPurchases)window.bashaLoadPurchases();},120);}));
   document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
@@ -1318,6 +1322,58 @@ body:has(#appView:not(.hidden)) .basha-side-tools{display:flex}
  if($("listingCategory")?.value==="spare_parts"){$("sparePartFields")?.classList.remove("hidden");$("sparePhoneModelField")?.classList.remove("hidden");}
 })();
 </script>
+
+
+<style id="basha-navigation-login-refine">
+/* قائمة موحدة في الزاوية العلوية */
+.basha-side-tools{position:fixed!important;top:calc(10px + env(safe-area-inset-top))!important;right:10px!important;left:auto!important;z-index:90!important;display:none!important}
+body:has(#appView:not(.hidden)) .basha-side-tools{display:flex!important}
+.basha-side-tools button{width:43px!important;height:43px!important;border-radius:13px!important;font-size:22px!important;background:linear-gradient(145deg,#0b5680,#061b36)!important;border:1px solid #4ab9e8!important;box-shadow:0 5px 18px #0007!important}
+.basha-drawer{padding-top:calc(18px + env(safe-area-inset-top))}
+.basha-drawer nav{gap:7px}
+.basha-drawer nav button,.basha-drawer-action{min-height:44px;padding:11px 13px;font-size:15px;border-radius:11px}
+.basha-drawer-tools{display:grid;gap:8px;margin-top:5px;padding-top:12px;border-top:1px solid #ffffff25}
+.basha-drawer-tools .quick-tool,.basha-drawer-tools .quick-support{position:relative!important;inset:auto!important;width:100%;min-height:44px;display:flex;align-items:center;gap:10px;padding:10px 13px;border:1px solid #ffffff20;border-radius:11px;background:#ffffff12;color:#fff;text-decoration:none;font-size:15px}
+.basha-drawer-tools .quick-tool span,.basha-drawer-tools .quick-support summary span{font-size:20px}
+.basha-drawer-tools .quick-tool small,.basha-drawer-tools .quick-support summary small{font-size:14px;color:inherit}
+.basha-drawer-tools .quick-support{display:block}
+.basha-drawer-tools .quick-support summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none}
+.basha-drawer-tools .quick-support summary::-webkit-details-marker{display:none}
+.basha-drawer-tools .quick-support-menu{display:grid;gap:9px;margin-top:10px;padding:10px;background:#03162b;border-radius:10px}
+.basha-drawer-tools .quick-support-menu strong{font-size:13px}
+.basha-drawer-tools .quick-support-menu a{color:#e6f5ff;text-decoration:none;font-size:13px}
+.basha-drawer-action{width:100%;text-align:right;background:#ffffff12;color:#fff;border:1px solid #ffffff20}
+.basha-drawer-tools .feedback-shortcut-badge{margin-right:auto;background:#e7b85b;color:#14243a;border-radius:20px;padding:2px 7px;font-size:11px}
+#nav button[data-go="profile"]{display:none!important}
+/* دخول متوازن مع ارتفاع شاشة الهاتف */
+body:has(#loginView:not(.hidden)) .shell{min-height:100dvh}
+body:has(#loginView:not(.hidden)) #loginView{padding:clamp(7px,2vh,16px) 12px 18px}
+body:has(#loginView:not(.hidden)) .auth-hero{min-height:clamp(142px,24vh,190px);padding:16px 14px 48px;border-radius:20px 20px 12px 12px}
+body:has(#loginView:not(.hidden)) .auth-globe{font-size:clamp(48px,10vw,68px)}
+body:has(#loginView:not(.hidden)) .auth-brand h1{font-size:clamp(21px,5.5vw,29px)}
+body:has(#loginView:not(.hidden)) .auth-brand strong{font-size:15px}
+body:has(#loginView:not(.hidden)) .auth-brand p{font-size:11px;margin-top:5px}
+body:has(#loginView:not(.hidden)) .auth-services{bottom:7px;gap:5px}
+body:has(#loginView:not(.hidden)) .auth-services span{font-size:9px;padding:4px 7px}
+body:has(#loginView:not(.hidden)) .auth-card{margin-top:9px;padding:clamp(14px,3.5vh,20px);border-radius:18px}
+body:has(#loginView:not(.hidden)) .auth-title{margin-bottom:12px}
+body:has(#loginView:not(.hidden)) .auth-title h2{font-size:clamp(19px,5vw,22px)}
+body:has(#loginView:not(.hidden)) .auth-card .field{margin:10px 0;gap:5px}
+body:has(#loginView:not(.hidden)) .auth-card .field input{min-height:45px;padding:10px 12px;font-size:15px}
+body:has(#loginView:not(.hidden)) .auth-login,body:has(#loginView:not(.hidden)) .auth-register{min-height:45px;padding:10px;font-size:15px}
+body:has(#loginView:not(.hidden)) .auth-separator{margin:10px 0}
+body:has(#loginView:not(.hidden)) .auth-message{margin:10px 0 0;padding-top:10px;font-size:11px}
+@media(max-height:700px){
+ body:has(#loginView:not(.hidden)) #loginView{padding-top:5px}
+ body:has(#loginView:not(.hidden)) .auth-hero{min-height:125px;padding-bottom:39px}
+ body:has(#loginView:not(.hidden)) .auth-globe{font-size:45px}
+ body:has(#loginView:not(.hidden)) .auth-brand h1{font-size:20px}
+ body:has(#loginView:not(.hidden)) .auth-card{padding:12px}
+ body:has(#loginView:not(.hidden)) .auth-title{margin-bottom:8px}
+ body:has(#loginView:not(.hidden)) .auth-card .field{margin:7px 0}
+ body:has(#loginView:not(.hidden)) .auth-card .field input{min-height:41px}
+}
+</style>
 
 </body>
 </html>
