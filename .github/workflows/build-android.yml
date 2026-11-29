@@ -43,6 +43,24 @@ jobs:
         run: npm install
       - name: Generate Android project
         run: npx cap add android
+      - name: Add Android camera permission
+        run: |
+          node - <<'NODE'
+          const fs = require('fs');
+          const p = 'android/app/src/main/AndroidManifest.xml';
+          let xml = fs.readFileSync(p, 'utf8');
+          const permissions = [
+            '  <uses-permission android:name="android.permission.CAMERA" />',
+            '  <uses-feature android:name="android.hardware.camera" android:required="false" />'
+          ];
+          for (const line of permissions) {
+            const name = line.match(/android:name="([^"]+)"/)[1];
+            if (!xml.includes(name)) xml = xml.replace('<application', line + '\\n  <application');
+          }
+          fs.writeFileSync(p, xml);
+          if (!xml.includes('android.permission.CAMERA')) throw new Error('Camera permission was not added');
+          console.log('Android CAMERA permission configured; Capacitor will request it when the WebView opens the camera.');
+          NODE
       - name: Build AdMob JavaScript bridge
         run: npx esbuild ads.js --bundle --platform=browser --format=iife --outfile=www/admob.bundle.js
       - name: Configure AdMob application ID
