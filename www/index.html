@@ -366,7 +366,9 @@ body:has(#appView:not(.hidden)) .welcome p{font-size:10px;line-height:1.5}
    <div class="field"><label for="listingImage">1) صورة المنتج *</label><small class="muted">اختر صورة واضحة من هاتفك أو جهازك (JPG أو PNG أو WEBP).</small><input id="listingImage" type="file" accept="image/jpeg,image/png,image/webp" required><img id="listingImagePreview" alt="معاينة صورة المنتج" class="hidden" style="width:100%;max-height:220px;object-fit:contain;border-radius:14px;margin-top:8px;background:#071b37"></div>
    <div class="field"><label for="listingTitle">2) اسم المنتج *</label><input id="listingTitle" maxlength="90" required placeholder="مثال: هاتف سامسونغ أو بطاقة شحن"></div>
    <div class="field" id="listingQuantityField"><label for="listingQuantity">الكمية المتوفرة *</label><input id="listingQuantity" type="number" inputmode="numeric" min="1" max="99999" step="1" value="1" required placeholder="أدخل عدد القطع المتوفرة"></div>
-   <div class="field"><label for="listingCategory">3) اختر القسم المناسب *</label><select id="listingCategory" required><option value="accessories">الهواتف والإكسسوارات</option><option value="property">العقارات والمنازل</option><option value="vehicles">السيارات والدراجات</option><option value="pets">الطيور والحيوانات</option><option value="cards">البطاقات الإلكترونية والأرصدة</option><option value="games">الألعاب</option><option value="other">منتجات متنوعة</option></select></div>
+   <div class="field"><label for="listingCategory">3) اختر القسم المناسب *</label><select id="listingCategory" required><option value="accessories">الهواتف والإكسسوارات</option><option value="spare_parts">قطع غيار الهواتف ومستلزمات الصيانة</option><option value="property">العقارات والمنازل</option><option value="vehicles">السيارات والدراجات</option><option value="pets">الطيور والحيوانات</option><option value="cards">البطاقات الإلكترونية والأرصدة</option><option value="games">الألعاب</option><option value="other">منتجات متنوعة</option></select></div>
+   <div class="field hidden" id="sparePartFields"><label for="sparePartCategory">تصنيف قطعة الغيار *</label><select id="sparePartCategory"><option value="batteries">البطاريات</option><option value="screens">الشاشات</option><option value="buttons">الكبسات</option><option value="backs">الظهور</option><option value="flex">الفلاتات</option><option value="cameras">الكاميرات</option><option value="transceivers">النواقل</option><option value="speakers">السماعات</option><option value="lenses">العدسات</option><option value="ics">الآيسيات</option><option value="glass_touch">الزجاج والتاتش</option><option value="accessories">الإكسسوارات</option><option value="tools">أدوات الصيانة</option><option value="connectors">الكونكترات</option></select></div>
+   <div class="field hidden" id="sparePhoneModelField"><label for="sparePhoneModel">موديل الهاتف المتوافق</label><input id="sparePhoneModel" maxlength="90" placeholder="مثال: Samsung A52 أو iPhone 11"></div>
    <div class="field"><label for="listingDescription">4) تفاصيل المنتج *</label><textarea id="listingDescription" maxlength="1200" required placeholder="اكتب الحالة والمواصفات والتفاصيل المهمة…"></textarea></div>
    <div class="field"><label for="listingPrice">5) السعر بالدينار العراقي *</label><input id="listingPrice" type="number" min="250" step="250" required placeholder="مثال: 250 أو 1000 أو 25000"></div>
    
@@ -385,6 +387,31 @@ body:has(#appView:not(.hidden)) .welcome p{font-size:10px;line-height:1.5}
   </div>
   <button class="secondary full" type="button" onclick="showPage('home')" style="margin-top:10px">متابعة تصفح المنتجات</button>
  </section>
+
+ <section id="spareParts" class="page">
+  <div class="store-head"><h2>🔧 قطع غيار الهواتف ومستلزمات الصيانة</h2><p>ابحث عن قطعة الغيار أو موديل الهاتف، واختر التصنيف لعرض القطع المنشورة.</p></div>
+  <div class="store-search"><input id="sparePartsSearch" type="search" placeholder="ابحث عن قطعة غيار أو موديل هاتف..." autocomplete="off" aria-label="البحث عن قطعة غيار أو موديل هاتف"></div>
+  <div class="store-tabs" id="sparePartsCategories" aria-label="تصنيفات قطع الغيار">
+   <button class="active" type="button" data-spare-part-cat="all">الكل</button>
+   <button type="button" data-spare-part-cat="batteries">🔋 البطاريات</button>
+   <button type="button" data-spare-part-cat="screens">📱 الشاشات</button>
+   <button type="button" data-spare-part-cat="buttons">🔘 الكبسات</button>
+   <button type="button" data-spare-part-cat="backs">📲 الظهور</button>
+   <button type="button" data-spare-part-cat="flex">〰️ الفلاتات</button>
+   <button type="button" data-spare-part-cat="cameras">📷 الكاميرات</button>
+   <button type="button" data-spare-part-cat="transceivers">📡 النواقل</button>
+   <button type="button" data-spare-part-cat="speakers">🔊 السماعات</button>
+   <button type="button" data-spare-part-cat="lenses">🔍 العدسات</button>
+   <button type="button" data-spare-part-cat="ics">🔌 الآيسيات</button>
+   <button type="button" data-spare-part-cat="glass_touch">🪟 الزجاج والتاتش</button>
+   <button type="button" data-spare-part-cat="accessories">🎧 الإكسسوارات</button>
+   <button type="button" data-spare-part-cat="tools">🧰 أدوات الصيانة</button>
+   <button type="button" data-spare-part-cat="connectors">🔗 الكونكترات</button>
+  </div>
+  <div class="section-head"><h3 id="sparePartsResultTitle">جميع قطع الغيار</h3><button class="smalllink" type="button" onclick="openPublishPage()">＋ أضف قطعة</button></div>
+  <div id="sparePartsResults" class="list"><div class="panel empty">جارٍ تحميل قطع الغيار…</div></div>
+ </section>
+
  <section id="services" class="page">
   <div class="store-head"><h2>📂 أقسام المنتجات</h2><p>اختر القسم الذي تبحث عنه لعرض المنتجات المنشورة من مستخدمي التطبيق.</p></div>
   <div class="grid" id="serviceListingCategories">
@@ -658,8 +685,8 @@ function getLocalListings(){try{return JSON.parse(localStorage.getItem("alam_pro
    const pending=String(item.id||"").startsWith("PRD-")||item.syncPending===true;
    if(!pending||item.uid!==auth.currentUser.uid){remaining.push(item);continue;}
    try{
-    const ref=await db.collection("listings").add({ownerUid:auth.currentUser.uid,section:normalizeListingCategory(item.category),category:normalizeListingCategory(item.category),title:String(item.title||"").slice(0,100),description:String(item.description||"").slice(0,1500),barcode:String(item.barcode||"").slice(0,32),priceIQD:Math.trunc(Number(item.price)),quantity:Math.max(1,Math.trunc(Number(item.quantity)||1)),imageData:String(item.image||""),location:item.location||null,city:"",contact:"",imagePaths:[],status:"approved",createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
-    window.__approvedListings=window.__approvedListings||[];window.__approvedListings.unshift({id:ref.id,uid:auth.currentUser.uid,category:normalizeListingCategory(item.category),title:item.title,description:item.description,price:Number(item.price),quantity:Number(item.quantity)||1,image:item.image,location:item.location||null,status:"approved",createdAtMs:Date.now(),city:""});synced++;
+    const ref=await db.collection("listings").add({ownerUid:auth.currentUser.uid,section:normalizeListingCategory(item.category),category:normalizeListingCategory(item.category),sparePartCategory:String(item.sparePartCategory||""),phoneModel:String(item.phoneModel||"").slice(0,90),title:String(item.title||"").slice(0,100),description:String(item.description||"").slice(0,1500),barcode:String(item.barcode||"").slice(0,32),priceIQD:Math.trunc(Number(item.price)),quantity:Math.max(1,Math.trunc(Number(item.quantity)||1)),imageData:String(item.image||""),location:item.location||null,city:"",contact:"",imagePaths:[],status:"approved",createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+    window.__approvedListings=window.__approvedListings||[];window.__approvedListings.unshift({id:ref.id,uid:auth.currentUser.uid,category:normalizeListingCategory(item.category),sparePartCategory:item.sparePartCategory||"",phoneModel:item.phoneModel||"",title:item.title,description:item.description,price:Number(item.price),quantity:Number(item.quantity)||1,image:item.image,location:item.location||null,status:"approved",createdAtMs:Date.now(),city:""});synced++;
    }catch(err){lastError=err;remaining.push(item);console.error("Retry pending listing:",err);}
   }
   localStorage.setItem("alam_product_listings",JSON.stringify(remaining.slice(0,30)));refreshPendingListingsButton();
@@ -699,7 +726,7 @@ $("locationSharingEnabled").addEventListener("change",e=>{
  if(!e.target.checked){$("listingShareLocation").checked=false;pendingListingLocation=null;$("listingLocationState").textContent="مشاركة الموقع متوقفة من إعدادات حسابك.";}
 });
 let approvedListingsUnsubscribe=null;
-function loadApprovedListings(){try{if(approvedListingsUnsubscribe)approvedListingsUnsubscribe();const query=db.collection("listings").where("status","in",["approved","sold_out","sold"]).limit(150);approvedListingsUnsubscribe=query.onSnapshot(snap=>{window.__approvedListings=snap.docs.map(d=>{const x=d.data();const ts=x.createdAt&&typeof x.createdAt.toMillis==="function"?x.createdAt.toMillis():0;return {id:d.id,uid:x.ownerUid||"",category:normalizeListingCategory(x.section||x.category||"other"),title:x.title||"",description:x.description||"",price:Number(x.priceIQD||0),quantity:Number(x.quantity||1),image:x.imageData||"",location:x.location||null,status:x.status,createdAtMs:ts,city:x.city||""};}).filter(x=>x.image).sort((a,b)=>b.createdAtMs-a.createdAtMs);renderStore();renderHomeCustomerListings();renderCustomerCart();const stamp=$("listingsLastUpdated");if(stamp)stamp.textContent="آخر تحديث مباشر: "+new Date().toLocaleTimeString("ar-IQ");},e=>{console.error("Live listings unavailable:",e);const stamp=$("listingsLastUpdated");if(stamp)stamp.textContent="تعذر تحميل المنتجات من الخادم: "+(e.code||e.message||"تحقق من صلاحيات Firestore");});}catch(e){console.error("Public listings unavailable:",e);}}
+function loadApprovedListings(){try{if(approvedListingsUnsubscribe)approvedListingsUnsubscribe();const query=db.collection("listings").where("status","in",["approved","sold_out","sold"]).limit(150);approvedListingsUnsubscribe=query.onSnapshot(snap=>{window.__approvedListings=snap.docs.map(d=>{const x=d.data();const ts=x.createdAt&&typeof x.createdAt.toMillis==="function"?x.createdAt.toMillis():0;return {id:d.id,uid:x.ownerUid||"",category:normalizeListingCategory(x.section||x.category||"other"),sparePartCategory:x.sparePartCategory||"",phoneModel:x.phoneModel||"",title:x.title||"",description:x.description||"",price:Number(x.priceIQD||0),quantity:Number(x.quantity||1),image:x.imageData||"",location:x.location||null,status:x.status,createdAtMs:ts,city:x.city||""};}).filter(x=>x.image).sort((a,b)=>b.createdAtMs-a.createdAtMs);renderStore();renderHomeCustomerListings();renderCustomerCart();const stamp=$("listingsLastUpdated");if(stamp)stamp.textContent="آخر تحديث مباشر: "+new Date().toLocaleTimeString("ar-IQ");},e=>{console.error("Live listings unavailable:",e);const stamp=$("listingsLastUpdated");if(stamp)stamp.textContent="تعذر تحميل المنتجات من الخادم: "+(e.code||e.message||"تحقق من صلاحيات Firestore");});}catch(e){console.error("Public listings unavailable:",e);}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&auth.currentUser)loadApprovedListings();});
  $("retryPendingListings").addEventListener("click",retryPendingListings);
  refreshPendingListingsButton();
@@ -734,7 +761,7 @@ function renderCustomerCart(){
 }
 let activeHomeListingCategory="all";
 function normalizeListingCategory(key){return ({phones:"accessories",telecom:"cards",internet:"cards"})[key]||key||"other";}
-function listingCategoryName(key){return ({accessories:"📱 الإكسسوارات والهواتف",cards:"💳 البطاقات الإلكترونية والأرصدة",games:"🎮 الألعاب",property:"🏠 المنازل والعقارات",vehicles:"🚗 الدراجات والسيارات",pets:"🐦 الطيور والدواجن",other:"🛍️ قسم متنوع ومختلط"})[normalizeListingCategory(key)]||"🛍️ قسم متنوع ومختلط";}
+function listingCategoryName(key){return ({spare_parts:"🔧 قطع غيار الهواتف ومستلزمات الصيانة",accessories:"📱 الإكسسوارات والهواتف",cards:"💳 البطاقات الإلكترونية والأرصدة",games:"🎮 الألعاب",property:"🏠 المنازل والعقارات",vehicles:"🚗 الدراجات والسيارات",pets:"🐦 الطيور والدواجن",other:"🛍️ قسم متنوع ومختلط"})[normalizeListingCategory(key)]||"🛍️ قسم متنوع ومختلط";}
 function renderHomeCustomerListings(){
  const root=$("homeCustomerListings"),preview=$("homeCustomerListingsPreview");
  const q=(($("homeListingSearch")&&$("homeListingSearch").value)||"").trim().toLocaleLowerCase("ar");
@@ -876,11 +903,11 @@ $("productListingForm").addEventListener("submit",async function(e){
  btn.disabled=true;state.textContent="جارٍ تجهيز الصورة وإرسال الإعلان…";
  try{
   const image=await compressListingImage($("listingImage").files[0]);
-  const item={id:"PRD-"+Date.now(),uid:auth.currentUser.uid,location:null,barcode:$("listingBarcode").value.trim(),category:$("listingCategory").value,title:$("listingTitle").value.trim(),description:$("listingDescription").value.trim(),price:Math.trunc(Number($("listingPrice").value)),quantity:Math.trunc(Number($("listingQuantity").value)),image,status:"approved",createdAt:new Date().toISOString()};
+  const item={id:"PRD-"+Date.now(),uid:auth.currentUser.uid,location:null,barcode:$("listingBarcode").value.trim(),category:$("listingCategory").value,sparePartCategory:$("listingCategory").value==="spare_parts"?$("sparePartCategory").value:"",phoneModel:$("listingCategory").value==="spare_parts"?$("sparePhoneModel").value.trim():"",title:$("listingTitle").value.trim(),description:$("listingDescription").value.trim(),price:Math.trunc(Number($("listingPrice").value)),quantity:Math.trunc(Number($("listingQuantity").value)),image,status:"approved",createdAt:new Date().toISOString()};
   if(!item.title||!item.description||!Number.isInteger(item.price)||item.price<=0||!Number.isInteger(item.quantity)||item.quantity<1||item.quantity>99999)throw new Error("تحقق من العنوان والسعر والكمية؛ أدخل كمية من 1 إلى 99999 والسعر أكبر من صفر.");
   let cloudSaved=false,cloudError=null;
   try{
-   const listingRef=await db.collection("listings").add({ownerUid:auth.currentUser.uid,section:normalizeListingCategory(item.category),category:normalizeListingCategory(item.category),title:item.title,description:item.description,barcode:item.barcode||"",priceIQD:item.price,quantity:item.quantity,imageData:item.image,location:item.location||null,city:"",contact:"",imagePaths:[],status:"approved",createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+   const listingRef=await db.collection("listings").add({ownerUid:auth.currentUser.uid,section:normalizeListingCategory(item.category),category:normalizeListingCategory(item.category),sparePartCategory:item.sparePartCategory||"",phoneModel:item.phoneModel||"",title:item.title,description:item.description,barcode:item.barcode||"",priceIQD:item.price,quantity:item.quantity,imageData:item.image,location:item.location||null,city:"",contact:"",imagePaths:[],status:"approved",createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
    item.id=listingRef.id;
    cloudSaved=true;
    window.__approvedListings=window.__approvedListings||[];
@@ -1179,7 +1206,7 @@ body:has(#appView:not(.hidden)) .basha-side-tools{display:flex}
   document.body.appendChild(tools);
   const backdrop=document.createElement("div");backdrop.id="bashaDrawerBackdrop";backdrop.className="basha-drawer-backdrop";
   const drawer=document.createElement("aside");drawer.id="bashaDrawer";drawer.className="basha-drawer";drawer.setAttribute("aria-label","القائمة الجانبية");
-  drawer.innerHTML='<div class="basha-drawer-head"><strong>القائمة الرئيسية</strong><button type="button" id="bashaDrawerClose" aria-label="إغلاق">✕</button></div><nav><button type="button" data-basha-go="home">⌂　الرئيسية</button><button type="button" data-basha-go="services">▦　الأقسام والخدمات</button><button type="button" data-basha-go="cart">🛒　طلباتي والمشتريات</button><button type="button" data-basha-go="profile">♙　حسابي والفواتير</button><button type="button" data-basha-go="publish">＋　نشر منتج</button></nav><p style="font-size:13px;color:#c9d9e8;margin-top:20px">عالم الدفع الإلكتروني</p>';
+  drawer.innerHTML='<div class="basha-drawer-head"><strong>القائمة الرئيسية</strong><button type="button" id="bashaDrawerClose" aria-label="إغلاق">✕</button></div><nav><button type="button" data-basha-go="home">⌂　الرئيسية</button><button type="button" data-basha-go="services">▦　الأقسام والخدمات</button><button type="button" data-basha-go="spareParts">🔧　قطع الغيار والصيانة</button><button type="button" data-basha-go="cart">🛒　طلباتي والمشتريات</button><button type="button" data-basha-go="profile">♙　حسابي والفواتير</button><button type="button" data-basha-go="publish">＋　نشر منتج</button></nav><p style="font-size:13px;color:#c9d9e8;margin-top:20px">عالم الدفع الإلكتروني</p>';
   document.body.append(backdrop,drawer);
   const close=()=>{drawer.classList.remove("open");backdrop.classList.remove("open");};
   const open=()=>{drawer.classList.add("open");backdrop.classList.add("open");};
@@ -1244,6 +1271,51 @@ body:has(#appView:not(.hidden)) .basha-side-tools{display:flex}
   const scanner=$id("barcodeVideo");if(scanner){const card=scanner.closest(".panel");if(card)card.classList.add("barcode-card");}
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+})();
+</script>
+
+
+<style id="spare-parts-ui">
+#spareParts .store-search input{font-size:17px;padding:13px 14px;border-radius:13px}
+#sparePartsCategories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;overflow:visible}
+#sparePartsCategories button{white-space:normal;min-height:48px;padding:10px 8px;border:1px solid var(--line);border-radius:11px;background:#f5f8fb;color:#26384b;font-size:13px;font-weight:700}
+#sparePartsCategories button.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+#sparePartsResults .store-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#sparePartsResults .store-item{min-width:0}
+#sparePartsResults .store-item strong{font-size:13px}
+#sparePartsResults .store-item small{font-size:11px}
+@media(min-width:700px){#sparePartsCategories{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+<script id="spare-parts-functionality">
+(function(){
+ const categories={batteries:"البطاريات",screens:"الشاشات",buttons:"الكبسات",backs:"الظهور",flex:"الفلاتات",cameras:"الكاميرات",transceivers:"النواقل",speakers:"السماعات",lenses:"العدسات",ics:"الآيسيات",glass_touch:"الزجاج والتاتش",accessories:"الإكسسوارات",tools:"أدوات الصيانة",connectors:"الكونكترات"};
+ let active="all";
+ const $=id=>document.getElementById(id);
+ const safe=v=>String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+ function render(){
+  const root=$("sparePartsResults");if(!root)return;
+  const q=($("sparePartsSearch")?.value||"").trim().toLocaleLowerCase("ar");
+  const all=(window.__approvedListings||[]).filter(x=>x.category==="spare_parts"&&x.image);
+  const matches=all.filter(x=>(active==="all"||x.sparePartCategory===active)&&(!q||[x.title,x.description,x.phoneModel,x.barcode,x.sparePartCategory].join(" ").toLocaleLowerCase("ar").includes(q)));
+  const title=$("sparePartsResultTitle");if(title)title.textContent=(active==="all"?"جميع قطع الغيار":categories[active]||"قطع الغيار")+" · "+matches.length+" منتج";
+  root.innerHTML=matches.length?'<div class="store-grid">'+matches.map(x=>'<button class="store-item" type="button" data-product-id="'+safe(x.id)+'"><img src="'+safe(x.image)+'" alt="" style="width:100%;height:115px;object-fit:cover;border-radius:12px"><strong>'+safe(x.title)+'</strong><small>'+safe(x.phoneModel||"موديلات متعددة")+' · '+safe(categories[x.sparePartCategory]||"قطع غيار")+'</small><small>'+Number(x.price||0).toLocaleString("en-US")+' د.ع · المتوفر '+Number(x.quantity||0)+'</small></button>').join("")+'</div>':'<div class="panel empty">لا توجد قطع مطابقة حالياً. جرّب كلمة بحث أخرى أو اختر تصنيفاً مختلفاً.</div>';
+ }
+ document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-spare-part-cat]");if(b){active=b.dataset.sparePartCat;document.querySelectorAll("[data-spare-part-cat]").forEach(x=>x.classList.toggle("active",x===b));render();}
+ });
+ $("sparePartsSearch")?.addEventListener("input",render);
+ $("listingCategory")?.addEventListener("change",e=>{
+  const show=e.target.value==="spare_parts";
+  $("sparePartFields")?.classList.toggle("hidden",!show);
+  $("sparePhoneModelField")?.classList.toggle("hidden",!show);
+ });
+ const oldShow=window.showPage;
+ window.showPage=function(id){if(typeof oldShow==="function")oldShow(id);if(id==="spareParts")render();};
+ const oldRender=window.renderHomeCustomerListings;
+ if(typeof oldRender==="function"){window.renderHomeCustomerListings=function(){oldRender();render();};}
+ const observer=new MutationObserver(()=>{if($("spareParts")?.classList.contains("active"))render();});
+ const page=$("spareParts");if(page)observer.observe(page,{attributes:true,attributeFilter:["class"]});
+ if($("listingCategory")?.value==="spare_parts"){$("sparePartFields")?.classList.remove("hidden");$("sparePhoneModelField")?.classList.remove("hidden");}
 })();
 </script>
 
