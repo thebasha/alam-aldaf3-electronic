@@ -1129,5 +1129,121 @@ $("sendWalletRequest").addEventListener("click",async()=>{
 applyLang();auth.onAuthStateChanged(user=>{if(user){sessionStorage.setItem("alam_demo_user",user.uid);ensureUserProfile(user).finally(showApp);}else{sessionStorage.removeItem("alam_demo_user");$("year").textContent=new Date().getFullYear();$("langBtn").textContent=lang==="ar"?"English":"العربية";}});
 </script>
 <script src="./admob.bundle.js"></script>
+
+<style id="basha-ui-refresh">
+/* واجهة جانبية أكثر سهولة مع مقاسات خط موحدة */
+:root{--basha-base-font:30px}
+body{font-size:30px}
+#appView .field input,#appView .field select,#appView .field textarea{font-size:30px}
+#appView .store-head h2,#appView .section-head h3{font-size:30px}
+#appView .service-icon{font-size:25px}
+#appView .nav button span{font-size:22px}
+.basha-side-tools{position:fixed;z-index:70;right:10px;top:78px;display:flex;flex-direction:column;gap:8px}
+.basha-side-tools button{width:44px;height:44px;border-radius:13px;border:1px solid #7ab6d7;background:#082d50;color:#fff;box-shadow:0 5px 18px #0005;font-size:23px;display:grid;place-items:center}
+.basha-side-tools button:active{transform:scale(.94)}
+.basha-drawer-backdrop{position:fixed;inset:0;background:#020b18a8;z-index:80;opacity:0;pointer-events:none;transition:opacity .22s}
+.basha-drawer{position:fixed;z-index:81;top:0;right:0;height:100dvh;width:min(310px,86vw);padding:22px 16px;background:linear-gradient(160deg,#061a34,#0b355a);border-left:1px solid #1d83b8;box-shadow:-12px 0 35px #0007;transform:translateX(105%);transition:transform .24s ease;overflow:auto;color:#fff}
+.basha-drawer.open{transform:translateX(0)}
+.basha-drawer-backdrop.open{opacity:1;pointer-events:auto}
+.basha-drawer-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid #ffffff2b}
+.basha-drawer-head strong{font-size:22px}
+.basha-drawer-head button{background:#ffffff1a;color:#fff;border-radius:10px;padding:8px 12px;font-size:22px}
+.basha-drawer nav{display:grid;gap:8px}
+.basha-drawer nav button{width:100%;text-align:right;padding:13px 14px;border-radius:12px;background:#ffffff12;color:#fff;border:1px solid #ffffff18;font-size:18px}
+.basha-drawer nav button:active,.basha-drawer nav button.active{background:#e8b94f;color:#132b43}
+.basha-purchases{margin-top:18px}
+.basha-purchase-row{background:#fff;color:#17263c;border:1px solid #dce5ed;border-radius:13px;padding:12px;margin:9px 0}
+.basha-purchase-row strong{font-size:18px}
+.basha-purchase-row p{font-size:15px;margin:6px 0}
+.basha-purchase-row button{font-size:15px;padding:9px 13px}
+.basha-print-only{display:none}
+#productListingForm .barcode-card{padding:10px!important;border-radius:12px!important}
+#productListingForm .barcode-card .muted{font-size:14px;line-height:1.5}
+#productListingForm #barcodeVideo{max-height:125px!important;width:min(100%,360px)!important;margin:8px auto!important}
+#productListingForm #startBarcodeScan,#productListingForm #lookupBarcode{font-size:15px;padding:9px 10px;min-height:40px}
+#productListingForm #listingBarcode{font-size:18px;min-height:44px}
+#productListingForm #barcodeProductResult{margin-top:8px;padding:9px;border-radius:10px;background:#e9f5fb;color:#17334b;font-size:14px;line-height:1.5}
+#profile .basha-purchases h3{font-size:22px}
+#profile .basha-purchases .muted{font-size:14px}
+@media(max-width:420px){.basha-side-tools{right:7px;top:72px}.basha-side-tools button{width:40px;height:40px}.basha-drawer{width:min(290px,88vw)}}
+@media print{body *{visibility:hidden!important}.basha-print-area,.basha-print-area *{visibility:visible!important}.basha-print-area{display:block!important;position:absolute;inset:0;width:100%;padding:24px;color:#111;background:#fff;font-family:Tahoma,Arial,sans-serif}.basha-print-area h2{font-size:24px}.basha-print-area p{font-size:18px}.basha-print-area table{width:100%;border-collapse:collapse;margin-top:18px}.basha-print-area th,.basha-print-area td{border:1px solid #777;padding:12px;text-align:right;font-size:18px}}
+</style>
+<script id="basha-ui-refresh-script">
+(function(){
+ const $id=id=>document.getElementById(id);
+ function installSideMenu(){
+  if(!$id("appView")||$id("bashaSideTools"))return;
+  const tools=document.createElement("div");tools.id="bashaSideTools";tools.className="basha-side-tools";
+  tools.innerHTML='<button type="button" id="bashaAccountShortcut" aria-label="حسابي" title="حسابي">♙</button><button type="button" id="bashaMenuToggle" aria-label="القائمة" title="القائمة">☰</button>';
+  document.body.appendChild(tools);
+  const backdrop=document.createElement("div");backdrop.id="bashaDrawerBackdrop";backdrop.className="basha-drawer-backdrop";
+  const drawer=document.createElement("aside");drawer.id="bashaDrawer";drawer.className="basha-drawer";drawer.setAttribute("aria-label","القائمة الجانبية");
+  drawer.innerHTML='<div class="basha-drawer-head"><strong>القائمة الرئيسية</strong><button type="button" id="bashaDrawerClose" aria-label="إغلاق">✕</button></div><nav><button type="button" data-basha-go="home">⌂　الرئيسية</button><button type="button" data-basha-go="services">▦　الأقسام والخدمات</button><button type="button" data-basha-go="cart">🛒　طلباتي والمشتريات</button><button type="button" data-basha-go="profile">♙　حسابي والفواتير</button><button type="button" data-basha-go="publish">＋　نشر منتج</button></nav><p style="font-size:13px;color:#c9d9e8;margin-top:20px">عالم الدفع الإلكتروني</p>';
+  document.body.append(backdrop,drawer);
+  const close=()=>{drawer.classList.remove("open");backdrop.classList.remove("open");};
+  const open=()=>{drawer.classList.add("open");backdrop.classList.add("open");};
+  $id("bashaMenuToggle").addEventListener("click",open);
+  $id("bashaAccountShortcut").addEventListener("click",()=>{if(typeof window.showPage==="function")window.showPage("profile");else if(typeof showPage==="function")showPage("profile");});
+  $id("bashaDrawerClose").addEventListener("click",close);backdrop.addEventListener("click",close);
+  drawer.querySelectorAll("[data-basha-go]").forEach(btn=>btn.addEventListener("click",()=>{const page=btn.dataset.bashaGo;if(typeof window.showPage==="function")window.showPage(page);else if(typeof showPage==="function")showPage(page);close();}));
+  document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
+ }
+ function addBarcodeResultPanel(){
+  const video=$id("barcodeVideo");
+  if(!video||$id("barcodeProductResult"))return;
+  const result=document.createElement("div");result.id="barcodeProductResult";result.textContent="ستظهر هنا نتيجة قراءة الباركود ومعلومات المنتج.";
+  video.insertAdjacentElement("afterend",result);
+  const oldLookup=window.lookupProductBarcode;
+  // Show scanned code immediately; product name and details are populated by the existing lookup flow.
+  const input=$id("listingBarcode");
+  if(input)input.addEventListener("input",()=>{result.textContent=input.value?"الباركود المقروء: "+input.value+" — اضغط البحث لعرض بيانات المنتج.":"ستظهر هنا نتيجة قراءة الباركود ومعلومات المنتج.";});
+  const title=$id("listingTitle"),desc=$id("listingDescription");
+  if(title)title.addEventListener("input",()=>{if(input&&input.value)result.textContent="الباركود: "+input.value+" | المنتج: "+(title.value||"بانتظار الاسم")+(desc&&desc.value?" | "+desc.value.slice(0,160):"");});
+  if(desc)desc.addEventListener("input",()=>{if(input&&input.value)result.textContent="الباركود: "+input.value+" | المنتج: "+(title&&title.value||"")+(desc.value?" | "+desc.value.slice(0,160):"");});
+  const scanState=$id("barcodeScanState");
+  if(scanState){new MutationObserver(()=>{if(input&&input.value&&scanState.textContent)result.textContent="الباركود: "+input.value+" — "+scanState.textContent;}).observe(scanState,{childList:true,subtree:true,characterData:true});}
+ }
+ function addPurchaseHistory(){
+  const profile=$id("profile");if(!profile||$id("bashaPurchaseHistory"))return;
+  const box=document.createElement("section");box.id="bashaPurchaseHistory";box.className="panel basha-purchases";
+  box.innerHTML='<div class="section-head"><h3>🧾 مشترياتي والفواتير</h3><button type="button" class="secondary" id="bashaRefreshPurchases">تحديث</button></div><p class="muted">سجل مشترياتك المسجلة بعد إرسال طلب الشراء.</p><div id="bashaPurchaseRows" class="list"><div class="empty">اضغط تحديث لعرض مشترياتك.</div></div>';
+  profile.appendChild(box);
+  const load=async()=>{
+   const root=$id("bashaPurchaseRows");root.innerHTML='<div class="empty">جارٍ تحميل المشتريات…</div>';
+   try{
+    const user=auth&&auth.currentUser;if(!user)throw new Error("سجّل الدخول لعرض مشترياتك.");
+    const snap=await db.collection("productOrders").where("buyerUid","==",user.uid).limit(100).get();
+    const rows=snap.docs.map(doc=>({id:doc.id,...doc.data()})).sort((a,b)=>{const aa=a.createdAt&&a.createdAt.toMillis?a.createdAt.toMillis():0,bb=b.createdAt&&b.createdAt.toMillis?b.createdAt.toMillis():0;return bb-aa;});
+    if(!rows.length){root.innerHTML='<div class="empty">لا توجد مشتريات مسجلة حتى الآن.</div>';return;}
+    root.innerHTML=rows.map((x,i)=>'<article class="basha-purchase-row"><strong>'+safe(x.productTitle||"منتج")+'</strong><p>الكمية: '+Number(x.quantity||0)+' | سعر الوحدة: '+money(x.unitPriceIQD)+' د.ع</p><p><b>الإجمالي: '+money(x.totalIQD||Number(x.unitPriceIQD||0)*Number(x.quantity||0))+' د.ع</b></p><p>حالة الطلب: '+safe(x.status||"قيد المراجعة")+'</p><button type="button" class="primary" data-basha-print="'+i+'">طباعة الفاتورة</button></article>').join("");
+    root.querySelectorAll("[data-basha-print]").forEach(btn=>btn.addEventListener("click",()=>printReceipt(rows[Number(btn.dataset.bashaPrint)])));
+   }catch(err){root.innerHTML='<div class="notice">'+safe(err.message||"تعذر تحميل سجل المشتريات.")+'</div>';}
+  };
+  const safe=value=>String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+  const money=value=>Math.max(0,Math.trunc(Number(value)||0)).toLocaleString("en-US");
+  const printReceipt=x=>{
+   const total=Number(x.totalIQD||Number(x.unitPriceIQD||0)*Number(x.quantity||0));
+   const area=document.createElement("div");area.className="basha-print-area";
+   area.innerHTML='<h2>عالم الدفع الإلكتروني</h2><h3>فاتورة شراء</h3><p>رقم الطلب: '+safe(x.id)+'</p><p>التاريخ: '+(x.createdAt&&x.createdAt.toDate?x.createdAt.toDate().toLocaleString("ar-IQ"):new Date().toLocaleString("ar-IQ"))+'</p><table><thead><tr><th>اسم المنتج</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr></thead><tbody><tr><td>'+safe(x.productTitle||"منتج")+'</td><td>'+Number(x.quantity||0)+'</td><td>'+money(x.unitPriceIQD)+' د.ع</td><td>'+money(total)+' د.ع</td></tr></tbody></table><p>حالة الطلب: '+safe(x.status||"قيد المراجعة")+'</p><p>شكراً لتسوقكم معنا</p>';
+   document.body.appendChild(area);window.print();setTimeout(()=>area.remove(),800);
+  };
+  $id("bashaRefreshPurchases").addEventListener("click",load);
+  if($id("bashaPurchaseRows"))load();
+ }
+ function addHiddenContactFeature(){
+  if($id("bashaHiddenContact"))return;
+  const profile=$id("profile");if(!profile)return;
+  const section=document.createElement("section");section.id="bashaHiddenContact";section.hidden=true;section.className="panel";
+  section.innerHTML='<h3>المراسلة والاتصال</h3><button type="button">مراسلة</button><button type="button">اتصال</button>';
+  profile.appendChild(section);
+ }
+ function init(){
+  installSideMenu();addBarcodeResultPanel();addPurchaseHistory();addHiddenContactFeature();
+  const scanner=$id("barcodeVideo");if(scanner){const card=scanner.closest(".panel");if(card)card.classList.add("barcode-card");}
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+})();
+</script>
+
 </body>
 </html>
