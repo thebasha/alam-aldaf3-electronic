@@ -1461,5 +1461,41 @@ body:has(#loginView:not(.hidden)) .auth-message{margin:10px 0 0;padding-top:10px
 })();
 </script>
 
+
+<script id="basha-app-updates-v1">
+(function(){
+ const $=id=>document.getElementById(id);
+ let stopUpdates=null,seen=new Set(),initial=true;
+ function addUpdatePage(){
+  if($("bashaUpdatesPage"))return;
+  const p=document.createElement("section");p.id="bashaUpdatesPage";p.className="page";
+  p.innerHTML='<div class="rowitem"><h2>🔔 التنبيهات والتحديثات</h2><button type="button" class="smalllink" id="bashaUpdatesBack">رجوع</button></div><p class="muted">تظهر هنا رسائل الإدارة والمنشورات وتحديثات البرنامج الجديدة.</p><div id="bashaUpdatesList" class="list"><div class="panel empty">جارٍ تحميل التنبيهات…</div></div>';
+  $("appView").appendChild(p);$("bashaUpdatesBack").addEventListener("click",()=>window.showPage("home"));
+  const drawer=$("bashaDrawer");if(drawer&&!drawer.querySelector('[data-basha-action="updates"]')){const b=document.createElement("button");b.type="button";b.dataset.bashaAction="updates";b.textContent="🔔　التنبيهات والتحديثات";drawer.querySelector("nav").insertBefore(b,drawer.querySelector(".basha-drawer-tools"));b.addEventListener("click",()=>{window.showPage("bashaUpdatesPage");if($("bashaUpdatesBadge"))$("bashaUpdatesBadge").hidden=true;drawer.classList.remove("open");$("bashaDrawerBackdrop").classList.remove("open");});}
+  const toggle=$("bashaMenuToggle");if(toggle&&!$("bashaUpdatesBadge")){const badge=document.createElement("b");badge.id="bashaUpdatesBadge";badge.textContent="";badge.hidden=true;badge.style.cssText="position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:1px 5px;border-radius:20px;background:#e33;color:#fff;font-size:11px;display:grid;place-items:center;border:2px solid #fff";toggle.style.position="relative";toggle.appendChild(badge);}
+  if($("adminDashboard")&&!$("bashaPublishUpdatePanel")){
+   const panel=document.createElement("div");panel.id="bashaPublishUpdatePanel";panel.className="panel";panel.style.marginTop="14px";
+   panel.innerHTML='<h3>📣 نشر تنبيه أو تحديث للمستخدمين</h3><div class="field"><label for="bashaUpdateType">نوع التنبيه</label><select id="bashaUpdateType"><option value="message">رسالة</option><option value="post">منشور</option><option value="program">تحديث البرنامج</option></select></div><div class="field"><label for="bashaUpdateTitle">العنوان</label><input id="bashaUpdateTitle" maxlength="100" placeholder="عنوان التنبيه"></div><div class="field"><label for="bashaUpdateMessage">التفاصيل</label><textarea id="bashaUpdateMessage" maxlength="2000" placeholder="اكتب تفاصيل الرسالة أو التحديث"></textarea></div><button type="button" class="primary full" id="bashaPublishUpdate">إرسال التنبيه للمستخدمين</button><p id="bashaPublishUpdateState" class="muted" aria-live="polite"></p>';
+   $("adminDashboard").appendChild(panel);
+   $("bashaPublishUpdate").addEventListener("click",async()=>{const user=window.auth&&window.auth.currentUser,state=$("bashaPublishUpdateState"),title=$("bashaUpdateTitle").value.trim(),message=$("bashaUpdateMessage").value.trim();if(!user||!title||!message){state.textContent="أكمل العنوان والتفاصيل أولاً.";return;}const btn=$("bashaPublishUpdate");btn.disabled=true;state.textContent="جارٍ الإرسال…";try{const token=await user.getIdTokenResult(true);if(token.claims.admin!==true)throw new Error("هذه الخاصية للمدير المعتمد فقط.");await window.db.collection("appUpdates").add({type:$("bashaUpdateType").value,title,message,createdBy:user.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});$("bashaUpdateTitle").value="";$("bashaUpdateMessage").value="";state.textContent="تم نشر التنبيه لجميع المستخدمين."; }catch(e){state.textContent=e.message||"تعذر نشر التنبيه. تحقق من صلاحيات Firestore.";}finally{btn.disabled=false;}});
+  }
+ }
+ function watchUpdates(user){
+  if(stopUpdates)stopUpdates();
+  stopUpdates=window.db.collection("appUpdates").orderBy("createdAt","desc").limit(40).onSnapshot(snap=>{
+   const rows=snap.docs.map(d=>({id:d.id,...d.data()}));
+   const list=$("bashaUpdatesList");if(list)list.innerHTML=rows.length?rows.map(x=>'<article class="panel"><div class="rowitem"><strong>'+esc(x.title||"تحديث جديد")+'</strong><span class="badge">'+(x.type==="program"?"تحديث برنامج":x.type==="post"?"منشور":"رسالة")+'</span></div><p>'+esc(x.message||"")+'</p><small class="muted">'+dateText(x.createdAt)+'</small></article>').join(""):'<div class="panel empty">لا توجد تنبيهات جديدة حالياً.</div>';
+   const fresh=rows.filter(x=>!seen.has(x.id));if(!initial&&fresh.length){const badge=$("bashaUpdatesBadge");if(badge){badge.hidden=false;badge.textContent=String(Math.min(99,Number(badge.textContent||0)+fresh.length));}if(document.visibilityState==="visible"&&typeof window.showPage==="function"&&$("bashaUpdatesPage")&&!$("bashaUpdatesPage").classList.contains("active"))toast("لديك تحديث جديد: "+(fresh[0].title||"تنبيه"));}
+   rows.forEach(x=>seen.add(x.id));initial=false;
+  },e=>{console.warn("App updates listener:",e);const list=$("bashaUpdatesList");if(list)list.innerHTML='<div class="panel empty">تعذر تحميل التنبيهات. تحقق من صلاحيات الاتصال.</div>';});
+ }
+ function esc(v){return String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+ function dateText(v){try{return v&&v.toDate?v.toDate().toLocaleString("ar-IQ"):"الآن";}catch{return "الآن";}}
+ function toast(message){let n=$("bashaUpdateToast");if(!n){n=document.createElement("div");n.id="bashaUpdateToast";n.style.cssText="position:fixed;z-index:100000;top:12px;left:12px;right:68px;background:#092d50;color:#fff;padding:12px 15px;border:1px solid #e7b85b;border-radius:13px;box-shadow:0 6px 22px #0007;font-size:14px";document.body.appendChild(n);}n.textContent="🔔 "+message;n.hidden=false;setTimeout(()=>{n.hidden=true;},6500);}
+ function init(){addUpdatePage();if(window.auth&&window.auth.currentUser&&window.db)watchUpdates(window.auth.currentUser);if(window.auth)window.auth.onAuthStateChanged(u=>{if(u&&window.db)watchUpdates(u);else if(stopUpdates){stopUpdates();stopUpdates=null;}});}
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(init,100),{once:true});else setTimeout(init,100);
+})();
+</script>
+
 </body>
 </html>
