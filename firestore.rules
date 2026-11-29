@@ -13,7 +13,7 @@ service cloud.firestore {
     function validUserProfile(uid) {
       return request.resource.data.keys().hasOnly([
         'uid', 'displayName', 'email', 'phone', 'createdAt',
-        'nickname', 'username', 'hideEmail', 'hidePhone', 'photoData', 'locationSharingEnabled', 'locationPrecision', 'updatedAt'
+        'nickname', 'username', 'about', 'hideEmail', 'hidePhone', 'photoData', 'locationSharingEnabled', 'locationPrecision', 'updatedAt'
       ])
       && request.resource.data.uid == uid
       && request.resource.data.displayName is string
@@ -48,12 +48,12 @@ service cloud.firestore {
       && request.resource.data.notes.size() <= 500
       && request.resource.data.amount is int
       && request.resource.data.amount >= 0
-      && request.resource.data.status == 'approved'
+      && request.resource.data.status == 'pending'
       && request.resource.data.createdAt == request.time;
     }
     function validListing() {
       return request.resource.data.keys().hasOnly([
-        'ownerUid', 'section', 'category', 'title', 'description', 'priceIQD',
+        'ownerUid', 'section', 'category', 'title', 'description', 'barcode', 'priceIQD',
         'quantity', 'city', 'contact', 'imagePaths', 'imageData', 'location',
         'status', 'createdAt', 'updatedAt'
       ])
@@ -66,6 +66,7 @@ service cloud.firestore {
       && request.resource.data.title.size() <= 100
       && request.resource.data.description is string
       && request.resource.data.description.size() <= 1500
+      && (!('barcode' in request.resource.data) || (request.resource.data.barcode is string && request.resource.data.barcode.size() <= 32))
       && request.resource.data.priceIQD is int
       && request.resource.data.priceIQD > 0
       && request.resource.data.quantity is int
@@ -97,6 +98,7 @@ service cloud.firestore {
         && request.resource.data.displayName.size() <= 80
         && (!('phone' in request.resource.data) || (request.resource.data.phone is string && request.resource.data.phone.size() <= 40))
         && (!('nickname' in request.resource.data) || (request.resource.data.nickname is string && request.resource.data.nickname.size() <= 60))
+        && (!('about' in request.resource.data) || (request.resource.data.about is string && request.resource.data.about.size() <= 500))
         && (!('username' in request.resource.data) || (request.resource.data.username is string && request.resource.data.username.matches('^[a-zA-Z0-9_ء-ي٠-٩]{3,20}$')))
         && (!('hideEmail' in request.resource.data) || request.resource.data.hideEmail is bool)
         && (!('hidePhone' in request.resource.data) || request.resource.data.hidePhone is bool)
