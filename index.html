@@ -275,6 +275,7 @@ body:has(#appView:not(.hidden)) .welcome p{font-size:10px;line-height:1.5}
 .quick-support-menu strong{font-size:12px;margin-bottom:2px}
 .quick-support-menu a{font-size:11px;color:#163653;text-decoration:none;padding:7px;border-radius:8px;background:#f4f7fa}
 @media(min-width:700px){.quick-tools{right:22px;bottom:28px}}
+#productListingForm #listingQuantityField{display:grid!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:1!important;background:#fff8e8!important;border:2px solid #dcae42!important;border-radius:14px!important;padding:12px!important;margin:14px 0!important}#productListingForm #listingQuantityField label{display:block!important;color:#17263c!important;font-size:15px!important;font-weight:900!important}#productListingForm #listingQuantity{display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;min-height:52px!important;background:#fff!important;color:#17263c!important;border:2px solid #087eaa!important;border-radius:10px!important;font-size:18px!important;font-weight:800!important;padding:12px!important}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -364,10 +365,11 @@ body:has(#appView:not(.hidden)) .welcome p{font-size:10px;line-height:1.5}
    </div>
    <div class="field"><label for="listingImage">1) صورة المنتج *</label><small class="muted">اختر صورة واضحة من هاتفك أو جهازك (JPG أو PNG أو WEBP).</small><input id="listingImage" type="file" accept="image/jpeg,image/png,image/webp" required><img id="listingImagePreview" alt="معاينة صورة المنتج" class="hidden" style="width:100%;max-height:220px;object-fit:contain;border-radius:14px;margin-top:8px;background:#071b37"></div>
    <div class="field"><label for="listingTitle">2) اسم المنتج *</label><input id="listingTitle" maxlength="90" required placeholder="مثال: هاتف سامسونغ أو بطاقة شحن"></div>
+   <div class="field" id="listingQuantityField"><label for="listingQuantity">الكمية المتوفرة *</label><input id="listingQuantity" type="number" inputmode="numeric" min="1" max="99999" step="1" value="1" required placeholder="أدخل عدد القطع المتوفرة"></div>
    <div class="field"><label for="listingCategory">3) اختر القسم المناسب *</label><select id="listingCategory" required><option value="accessories">الهواتف والإكسسوارات</option><option value="property">العقارات والمنازل</option><option value="vehicles">السيارات والدراجات</option><option value="pets">الطيور والحيوانات</option><option value="cards">البطاقات الإلكترونية والأرصدة</option><option value="games">الألعاب</option><option value="other">منتجات متنوعة</option></select></div>
    <div class="field"><label for="listingDescription">4) تفاصيل المنتج *</label><textarea id="listingDescription" maxlength="1200" required placeholder="اكتب الحالة والمواصفات والتفاصيل المهمة…"></textarea></div>
    <div class="field"><label for="listingPrice">5) السعر بالدينار العراقي *</label><input id="listingPrice" type="number" min="250" step="250" required placeholder="مثال: 250 أو 1000 أو 25000"></div>
-   <div class="field"><label for="listingQuantity">6) الكمية المتوفرة *</label><input id="listingQuantity" type="number" inputmode="numeric" min="1" max="99999" step="1" value="1" required placeholder="أدخل عدد القطع المتوفرة"></div>
+   
    <div class="hidden" aria-hidden="true"><input id="listingShareLocation" type="checkbox"><select id="listingLocationPrecision"><option value="approx">تقريبي</option><option value="exact">دقيق</option></select><button id="captureListingLocation" type="button"></button><span id="listingLocationState"></span></div>
    <button class="primary full" type="submit" id="publishListingBtn">نشر المنتج</button><p id="listingSaveState" class="muted" aria-live="polite"></p><button class="secondary full hidden" type="button" id="retryPendingListings">إعادة مزامنة الإعلانات المحفوظة على هذا الجهاز</button>
   </form></div>
