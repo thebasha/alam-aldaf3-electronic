@@ -13,7 +13,7 @@ service cloud.firestore {
     function validUserProfile(uid) {
       return request.resource.data.keys().hasOnly([
         'uid', 'displayName', 'email', 'phone', 'createdAt',
-        'nickname', 'username', 'about', 'hideEmail', 'hidePhone', 'photoData', 'locationSharingEnabled', 'locationPrecision', 'updatedAt'
+        'nickname', 'username', 'about', 'hideEmail', 'hidePhone', 'photoData', 'locationSharingEnabled', 'locationPrecision', 'accountType', 'capabilities', 'updatedAt'
       ])
       && request.resource.data.uid == uid
       && request.resource.data.displayName is string
@@ -28,6 +28,8 @@ service cloud.firestore {
       && (!('photoData' in request.resource.data) || (request.resource.data.photoData is string && request.resource.data.photoData.size() <= 220000))
       && (!('locationSharingEnabled' in request.resource.data) || request.resource.data.locationSharingEnabled is bool)
       && (!('locationPrecision' in request.resource.data) || request.resource.data.locationPrecision in ['exact', 'approx'])
+      && (!('accountType' in request.resource.data) || request.resource.data.accountType == 'buyer_seller')
+      && (!('capabilities' in request.resource.data) || request.resource.data.capabilities.hasOnly(['publish', 'sell', 'request', 'purchase', 'delivery']))
       && request.resource.data.createdAt == request.time;
     }
     function validOrder() {
@@ -92,7 +94,7 @@ service cloud.firestore {
       allow update: if (owns(uid)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'displayName', 'phone', 'nickname', 'username', 'about', 'hideEmail',
-          'hidePhone', 'photoData', 'locationSharingEnabled', 'locationPrecision', 'updatedAt'
+          'hidePhone', 'photoData', 'locationSharingEnabled', 'locationPrecision', 'accountType', 'capabilities', 'updatedAt'
         ])
         && request.resource.data.displayName is string
         && request.resource.data.displayName.size() <= 80
@@ -104,7 +106,9 @@ service cloud.firestore {
         && (!('hidePhone' in request.resource.data) || request.resource.data.hidePhone is bool)
         && (!('photoData' in request.resource.data) || (request.resource.data.photoData is string && request.resource.data.photoData.size() <= 220000))
         && (!('locationSharingEnabled' in request.resource.data) || request.resource.data.locationSharingEnabled is bool)
-        && (!('locationPrecision' in request.resource.data) || request.resource.data.locationPrecision in ['exact', 'approx']))
+        && (!('locationPrecision' in request.resource.data) || request.resource.data.locationPrecision in ['exact', 'approx'])
+        && (!('accountType' in request.resource.data) || request.resource.data.accountType == 'buyer_seller')
+        && (!('capabilities' in request.resource.data) || request.resource.data.capabilities.hasOnly(['publish', 'sell', 'request', 'purchase', 'delivery'])))
         || isAdmin();
       allow delete: if isAdmin();
     }
@@ -153,12 +157,14 @@ service cloud.firestore {
 
     function validProductOrder() {
       let listing = get(/databases/$(database)/documents/listings/$(request.resource.data.listingId)).data;
+      let delivery = request.resource.data.deliveryLocation;
       return request.resource.data.keys().hasOnly([
-        'buyerUid', 'listingId', 'productTitle', 'unitPriceIQD', 'quantity',
-        'totalIQD', 'buyerContact', 'note', 'status', 'paymentStatus',
-        'paymentMethod', 'createdAt'
+        'buyerUid', 'sellerUid', 'listingId', 'productTitle', 'unitPriceIQD', 'quantity',
+        'totalIQD', 'buyerContact', 'note', 'deliveryAddress', 'deliveryLocation',
+        'deliveryStatus', 'status', 'paymentStatus', 'paymentMethod', 'createdAt'
       ])
       && request.resource.data.buyerUid == request.auth.uid
+      && request.resource.data.sellerUid == listing.ownerUid
       && request.resource.data.listingId is string
       && listing.status == 'approved'
       && request.resource.data.productTitle == listing.title
@@ -172,15 +178,22 @@ service cloud.firestore {
       && request.resource.data.buyerContact.size() <= 40
       && request.resource.data.note is string
       && request.resource.data.note.size() <= 300
-      && request.resource.data.status == 'awaiting_payment'
-      && request.resource.data.paymentStatus == 'not_paid'
-      && request.resource.data.paymentMethod == 'superqi_qr_pending'
+      && request.resource.data.deliveryAddress is string
+      && request.resource.data.deliveryAddress.size() <= 240
+      && delivery is map
+      && delivery.lat is number
+      && delivery.lng is number
+      && delivery.precision in ['exact', 'approx']
+      && request.resource.data.deliveryStatus == 'pending'
+      && request.resource.data.status in ['awaiting_delivery', 'awaiting_payment']
+      && request.resource.data.paymentStatus == 'unpaid'
+      && request.resource.data.paymentMethod in ['cash_on_delivery', 'superqi_manual']
       && request.resource.data.createdAt == request.time;
     }
 
     match /productOrders/{productOrderId} {
       allow create: if signedIn() && validProductOrder();
-      allow read: if isAdmin() || (signedIn() && resource.data.buyerUid == request.auth.uid);
+      allow read: if isAdmin() || (signedIn() && (resource.data.buyerUid == request.auth.uid || resource.data.sellerUid == request.auth.uid));
       allow update: if isAdmin()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'paymentStatus', 'updatedAt'])
         && request.resource.data.status in ['confirmed', 'rejected']
