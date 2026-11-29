@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1d35">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://www.gstatic.com; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://world.openfoodfacts.org; font-src 'self' data:; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://unpkg.com; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://world.openfoodfacts.org; font-src 'self' data:; upgrade-insecure-requests">
 <title>عالم الدفع الإلكتروني | Alam Electronic Payment</title>
 <style>
 :root{--navy:#0b1d35;--navy2:#142d4d;--blue:#087eaa;--cyan:#20b8c5;--gold:#e7b85b;--bg:#f3f6fa;--ink:#17263c;--muted:#718096;--line:#e6ebf1;--white:#fff;--green:#13865b;--red:#bd4545;--shadow:0 10px 28px #102b4810}
@@ -279,6 +279,7 @@ body:has(#appView:not(.hidden)) .welcome p{font-size:10px;line-height:1.5}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
 </head>
 <body>
 <div class="shell">
@@ -366,7 +367,7 @@ body:has(#appView:not(.hidden)) .welcome p{font-size:10px;line-height:1.5}
    <div class="field"><label for="listingCategory">3) اختر القسم المناسب *</label><select id="listingCategory" required><option value="accessories">الهواتف والإكسسوارات</option><option value="property">العقارات والمنازل</option><option value="vehicles">السيارات والدراجات</option><option value="pets">الطيور والحيوانات</option><option value="cards">البطاقات الإلكترونية والأرصدة</option><option value="games">الألعاب</option><option value="other">منتجات متنوعة</option></select></div>
    <div class="field"><label for="listingDescription">4) تفاصيل المنتج *</label><textarea id="listingDescription" maxlength="1200" required placeholder="اكتب الحالة والمواصفات والتفاصيل المهمة…"></textarea></div>
    <div class="field"><label for="listingPrice">5) السعر بالدينار العراقي *</label><input id="listingPrice" type="number" min="250" step="250" required placeholder="مثال: 250 أو 1000 أو 25000"></div>
-   <input id="listingQuantity" type="hidden" value="1">
+   <div class="field"><label for="listingQuantity">6) الكمية المتوفرة *</label><input id="listingQuantity" type="number" inputmode="numeric" min="1" max="99999" step="1" value="1" required placeholder="أدخل عدد القطع المتوفرة"></div>
    <div class="hidden" aria-hidden="true"><input id="listingShareLocation" type="checkbox"><select id="listingLocationPrecision"><option value="approx">تقريبي</option><option value="exact">دقيق</option></select><button id="captureListingLocation" type="button"></button><span id="listingLocationState"></span></div>
    <button class="primary full" type="submit" id="publishListingBtn">نشر المنتج</button><p id="listingSaveState" class="muted" aria-live="polite"></p><button class="secondary full hidden" type="button" id="retryPendingListings">إعادة مزامنة الإعلانات المحفوظة على هذا الجهاز</button>
   </form></div>
@@ -815,11 +816,12 @@ document.addEventListener("click",function(e){
 });
 document.addEventListener("input",function(e){if(e.target&&e.target.id==="storeSearch")renderStore();if(e.target&&e.target.id==="homeListingSearch")renderHomeCustomerListings();});
 document.addEventListener("click",function(e){const mainCat=e.target.closest("[data-home-main-cat]");if(mainCat){activeHomeListingCategory=mainCat.dataset.homeMainCat;document.querySelectorAll("[data-home-main-cat]").forEach(x=>x.classList.toggle("active",x===mainCat));document.querySelectorAll("[data-home-cat]").forEach(x=>x.classList.toggle("active",x.dataset.homeCat===activeHomeListingCategory));renderHomeCustomerListings();return;}const serviceCat=e.target.closest("[data-service-listing-cat]");if(serviceCat){activeHomeListingCategory=serviceCat.dataset.serviceListingCat;document.querySelectorAll("[data-home-main-cat]").forEach(x=>x.classList.toggle("active",x.dataset.homeMainCat===activeHomeListingCategory));renderHomeCustomerListings();showPage("home");return;}const add=e.target.closest("[data-home-add-cat]");if(add){if(!auth.currentUser){alert("سجّل الدخول أولاً لإضافة منتج.");return;}const category=add.dataset.homeAddCat;$("listingCategory").value=category;openPublishPage();return;}const shop=e.target.closest("[data-home-shop-cat]");if(shop){activeHomeListingCategory=shop.dataset.homeShopCat;document.querySelectorAll("[data-home-cat]").forEach(x=>x.classList.toggle("active",x.dataset.homeCat===activeHomeListingCategory));renderHomeCustomerListings();showPage("customer-ads");return;}const b=e.target.closest("[data-home-cat]");if(b){activeHomeListingCategory=b.dataset.homeCat;document.querySelectorAll("[data-home-cat]").forEach(x=>x.classList.toggle("active",x===b));renderHomeCustomerListings();}});
-// Barcode scanner: native BarcodeDetector with manual-entry fallback.
-let barcodeStream=null,barcodeFrame=null;
+// Barcode scanner: native BarcodeDetector with ZXing fallback for Android WebView.
+let barcodeStream=null,barcodeFrame=null,barcodeControls=null;
 function stopBarcodeScanner(){
  if(barcodeFrame)cancelAnimationFrame(barcodeFrame);
  barcodeFrame=null;
+ if(barcodeControls){try{barcodeControls.stop();}catch(e){console.warn("Stop ZXing:",e);}barcodeControls=null;}
  if(barcodeStream){barcodeStream.getTracks().forEach(track=>track.stop());barcodeStream=null;}
  const video=$("barcodeVideo");if(video){video.pause();video.srcObject=null;video.classList.add("hidden");}
  $("stopBarcodeScan").classList.add("hidden");
@@ -845,16 +847,23 @@ $("lookupBarcode").addEventListener("click",lookupProductBarcode);
 $("listingBarcode").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();lookupProductBarcode();}});
 $("startBarcodeScan").addEventListener("click",async()=>{
  const state=$("barcodeScanState"),video=$("barcodeVideo");
- if(!("BarcodeDetector" in window)){state.textContent="المسح بالكاميرا غير مدعوم في هذا المتصفح. أدخل رقم الباركود يدوياً ثم اضغط البحث عن المنتج.";return;}
- if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){state.textContent="الكاميرا تحتاج إلى اتصال آمن HTTPS ودعم المتصفح.";return;}
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){state.textContent="الكاميرا غير متاحة. افتح التطبيق على هاتف Android واسمح باستخدام الكاميرا.";return;}
  try{
-  const detector=new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e","code_128","code_39","itf"]});
-  barcodeStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});
-  video.srcObject=barcodeStream;video.classList.remove("hidden");$("stopBarcodeScan").classList.remove("hidden");
-  await video.play();state.textContent="وجّه كاميرا الهاتف نحو الباركود وثبّت الصورة قليلاً.";
-  const scan=async()=>{if(!barcodeStream)return;try{const codes=await detector.detect(video);if(codes.length){$("listingBarcode").value=codes[0].rawValue;stopBarcodeScanner();state.textContent="تمت قراءة الباركود: "+codes[0].rawValue+" — جارٍ البحث عن المنتج.";await lookupProductBarcode();return;}}catch(err){console.warn("Barcode detection:",err);}barcodeFrame=requestAnimationFrame(scan);};
-  scan();
- }catch(err){stopBarcodeScanner();console.error("Camera scanner:",err);state.textContent="لم نتمكن من فتح الكاميرا. اسمح للمتصفح باستخدام الكاميرا أو أدخل الباركود يدوياً.";}
+  video.classList.remove("hidden");$("stopBarcodeScan").classList.remove("hidden");
+  if("BarcodeDetector" in window){
+   const detector=new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e","code_128","code_39","itf"]});
+   barcodeStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});
+   video.srcObject=barcodeStream;await video.play();state.textContent="وجّه كاميرا الهاتف نحو الباركود وثبّت الصورة قليلاً.";
+   const scan=async()=>{if(!barcodeStream)return;try{const codes=await detector.detect(video);if(codes.length){const code=codes[0].rawValue;$("listingBarcode").value=code;stopBarcodeScanner();state.textContent="تمت قراءة الباركود: "+code+" — جارٍ البحث عن المنتج.";await lookupProductBarcode();return;}}catch(err){console.warn("Barcode detection:",err);}barcodeFrame=requestAnimationFrame(scan);};scan();
+  }else if(window.ZXing&&window.ZXing.BrowserMultiFormatReader){
+   state.textContent="جارٍ تشغيل ماسح الباركود… اسمح باستخدام الكاميرا.";
+   const reader=new ZXing.BrowserMultiFormatReader();
+   barcodeControls=await reader.decodeFromVideoDevice(undefined,video,(result,error)=>{
+    if(result){const code=result.getText();$("listingBarcode").value=code;stopBarcodeScanner();state.textContent="تمت قراءة الباركود: "+code+" — جارٍ البحث عن المنتج.";lookupProductBarcode();}
+   });
+   state.textContent="وجّه كاميرا الهاتف الخلفية نحو الباركود.";
+  }else{throw new Error("لم يتم تحميل مكتبة قراءة الباركود. تحقق من اتصال الإنترنت ثم أعد المحاولة.");}
+ }catch(err){stopBarcodeScanner();console.error("Camera scanner:",err);state.textContent="تعذر تشغيل الكاميرا: "+(err.message||"تحقق من أذونات الكاميرا.")+" — يمكنك إدخال رقم الباركود يدوياً.";}
 });
 $("stopBarcodeScan").addEventListener("click",stopBarcodeScanner);
 $("listingImage").addEventListener("change",()=>{const file=$("listingImage").files[0],preview=$("listingImagePreview");if(!file){preview.src="";preview.classList.add("hidden");return;}const reader=new FileReader();reader.onload=()=>{preview.src=reader.result;preview.classList.remove("hidden");};reader.readAsDataURL(file);});
@@ -865,8 +874,8 @@ $("productListingForm").addEventListener("submit",async function(e){
  btn.disabled=true;state.textContent="جارٍ تجهيز الصورة وإرسال الإعلان…";
  try{
   const image=await compressListingImage($("listingImage").files[0]);
-  const item={id:"PRD-"+Date.now(),uid:auth.currentUser.uid,location:null,barcode:$("listingBarcode").value.trim(),category:$("listingCategory").value,title:$("listingTitle").value.trim(),description:$("listingDescription").value.trim(),price:Math.trunc(Number($("listingPrice").value)),quantity:1,image,status:"approved",createdAt:new Date().toISOString()};
-  if(!item.title||!item.description||!Number.isInteger(item.price)||item.price<=0||!Number.isInteger(item.quantity)||item.quantity<1)throw new Error("تحقق من العنوان والسعر والكمية؛ يجب أن يكون السعر أكبر من صفر.");
+  const item={id:"PRD-"+Date.now(),uid:auth.currentUser.uid,location:null,barcode:$("listingBarcode").value.trim(),category:$("listingCategory").value,title:$("listingTitle").value.trim(),description:$("listingDescription").value.trim(),price:Math.trunc(Number($("listingPrice").value)),quantity:Math.trunc(Number($("listingQuantity").value)),image,status:"approved",createdAt:new Date().toISOString()};
+  if(!item.title||!item.description||!Number.isInteger(item.price)||item.price<=0||!Number.isInteger(item.quantity)||item.quantity<1||item.quantity>99999)throw new Error("تحقق من العنوان والسعر والكمية؛ أدخل كمية من 1 إلى 99999 والسعر أكبر من صفر.");
   let cloudSaved=false,cloudError=null;
   try{
    const listingRef=await db.collection("listings").add({ownerUid:auth.currentUser.uid,section:normalizeListingCategory(item.category),category:normalizeListingCategory(item.category),title:item.title,description:item.description,barcode:item.barcode||"",priceIQD:item.price,quantity:item.quantity,imageData:item.image,location:item.location||null,city:"",contact:"",imagePaths:[],status:"approved",createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
