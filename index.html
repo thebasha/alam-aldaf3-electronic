@@ -1207,12 +1207,14 @@ async function loadProfileEditor(){
   $("profilePhone").value=p.phone||"";$("profileEmail").value=user.email||p.email||"";$("profileAbout").value=p.about||"";$("profileGovernorate").value=p.governorate||"";
   $("hideProfileEmail").checked=p.hideEmail!==false;$("hideProfilePhone").checked=p.hidePhone!==false;
   $("profileName").textContent=p.nickname||p.displayName||p.username||"حسابي";
-  const roleLabel=p.accountType==="trader"?"تاجر معتمد":p.accountType==="trader_pending"?"طلب تاجر بانتظار اعتماد الإدارة":p.accountType==="buyer_seller"?"حساب سابق": "مستهلك";
+  const roleLabel=p.accountType==="trader"?"تاجر معتمد":p.accountType==="trader_pending"?"طلب تاجر بانتظار اعتماد الإدارة":p.accountType==="taxi"?"صاحب تكسي":p.accountType==="taxi_pending"?"صاحب تكسي – بانتظار تفعيل الاشتراك":p.accountType==="buyer_seller"?"حساب سابق":"مستهلك";
   $("profileAccountType").textContent=roleLabel;
   $("accountCapabilities").innerHTML=p.accountType==="trader"?
    '<strong>✨ صلاحيات التاجر</strong><div class="grid" style="margin-top:10px"><div>📦 نشر المنتجات</div><div>🏷️ إدارة الأسعار والمخزون</div><div>📬 استقبال الطلبات</div><div>🛒 الشراء والتسوق</div></div><p class="muted">تخضع عمليات النشر والبيع لاشتراك التاجر الفعّال.</p>':
    p.accountType==="trader_pending"?
    '<strong>⏳ طلب تفعيل حساب التاجر</strong><p class="muted">بيانات متجرك مسجلة وبانتظار مراجعة الإدارة. يمكنك استخدام التطبيق كمستهلك حتى اعتماد حسابك.</p>':
+   (p.accountType==="taxi"||p.accountType==="taxi_pending")?
+   '<strong>🚕 حساب صاحب تكسي</strong><p class="muted">بيانات المركبة ومنطقة العمل محفوظة. استقبال طلبات التوصيل متاح بعد تفعيل اشتراك التكسي.</p>':
    '<strong>✨ حساب المستهلك</strong><div class="grid" style="margin-top:10px"><div>🛍️ تصفح المنتجات</div><div>🛒 الشراء وطلب المنتجات</div><div>🚚 متابعة التوصيل</div></div><p class="muted">حساب بسيط للتسوق والشراء دون الحاجة إلى إدخال بيانات متجر.</p>';
   $("locationSharingEnabled").checked=p.locationSharingEnabled===true;
   $("profileLocationPrecision").value=p.locationPrecision==="approx"?"approx":"exact";
