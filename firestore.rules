@@ -13,7 +13,7 @@ service cloud.firestore {
     function validUserProfile(uid) {
       return request.resource.data.keys().hasOnly([
         'uid', 'displayName', 'email', 'phone', 'createdAt',
-        'nickname', 'username', 'about', 'hideEmail', 'hidePhone', 'photoData', 'locationSharingEnabled', 'locationPrecision', 'accountType', 'capabilities', 'updatedAt'
+        'nickname', 'username', 'about', 'hideEmail', 'hidePhone', 'photoData', 'locationSharingEnabled', 'locationPrecision', 'accountType', 'requestedRole', 'shopName', 'governorate', 'city', 'businessActivity', 'capabilities', 'updatedAt'
       ])
       && request.resource.data.uid == uid
       && request.resource.data.displayName is string
@@ -28,7 +28,12 @@ service cloud.firestore {
       && (!('photoData' in request.resource.data) || (request.resource.data.photoData is string && request.resource.data.photoData.size() <= 220000))
       && (!('locationSharingEnabled' in request.resource.data) || request.resource.data.locationSharingEnabled is bool)
       && (!('locationPrecision' in request.resource.data) || request.resource.data.locationPrecision in ['exact', 'approx'])
-      && (!('accountType' in request.resource.data) || request.resource.data.accountType == 'buyer_seller')
+      && (!('accountType' in request.resource.data) || request.resource.data.accountType in ['consumer', 'trader_pending', 'trader', 'buyer_seller'])
+      && (!('requestedRole' in request.resource.data) || request.resource.data.requestedRole in ['consumer', 'trader'])
+      && (!('shopName' in request.resource.data) || (request.resource.data.shopName is string && request.resource.data.shopName.size() <= 100))
+      && (!('governorate' in request.resource.data) || (request.resource.data.governorate is string && request.resource.data.governorate.size() <= 50))
+      && (!('city' in request.resource.data) || (request.resource.data.city is string && request.resource.data.city.size() <= 80))
+      && (!('businessActivity' in request.resource.data) || (request.resource.data.businessActivity is string && request.resource.data.businessActivity.size() <= 80))
       && (!('capabilities' in request.resource.data) || request.resource.data.capabilities.hasOnly(['publish', 'sell', 'request', 'purchase', 'delivery']))
       && request.resource.data.createdAt == request.time;
     }
@@ -106,7 +111,7 @@ service cloud.firestore {
       allow update: if (owns(uid)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'displayName', 'phone', 'nickname', 'username', 'about', 'hideEmail',
-          'hidePhone', 'photoData', 'locationSharingEnabled', 'locationPrecision', 'accountType', 'capabilities', 'updatedAt'
+          'hidePhone', 'photoData', 'locationSharingEnabled', 'locationPrecision', 'updatedAt'
         ])
         && request.resource.data.displayName is string
         && request.resource.data.displayName.size() <= 80
@@ -119,7 +124,6 @@ service cloud.firestore {
         && (!('photoData' in request.resource.data) || (request.resource.data.photoData is string && request.resource.data.photoData.size() <= 220000))
         && (!('locationSharingEnabled' in request.resource.data) || request.resource.data.locationSharingEnabled is bool)
         && (!('locationPrecision' in request.resource.data) || request.resource.data.locationPrecision in ['exact', 'approx'])
-        && (!('accountType' in request.resource.data) || request.resource.data.accountType == 'buyer_seller')
         && (!('capabilities' in request.resource.data) || request.resource.data.capabilities.hasOnly(['publish', 'sell', 'request', 'purchase', 'delivery'])))
         || isAdmin();
       allow delete: if isAdmin();
