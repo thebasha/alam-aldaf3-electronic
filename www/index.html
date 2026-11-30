@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1d35">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://unpkg.com; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://world.openfoodfacts.org; font-src 'self' data:; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'self' https://www.google.com https://www.recaptcha.net; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://unpkg.com; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://world.openfoodfacts.org; font-src 'self' data:; upgrade-insecure-requests">
 <title>عالم الدفع الإلكتروني | Alam Electronic Payment</title>
 <style>
 :root{--navy:#0b1d35;--navy2:#142d4d;--blue:#087eaa;--cyan:#20b8c5;--gold:#e7b85b;--bg:#f3f6fa;--ink:#17263c;--muted:#718096;--line:#e6ebf1;--white:#fff;--green:#13865b;--red:#bd4545;--shadow:0 10px 28px #102b4810}
@@ -427,12 +427,23 @@ body:has(#loginView:not(.hidden)) #loginView{max-width:540px!important;padding:c
    <button class="smalllink auth-link" id="forgotPasswordBtn" type="button">نسيت كلمة المرور؟</button>
    <div class="auth-separator">أو</div>
    <button class="secondary full auth-register" id="showSignupBtn" type="button">＋ إنشاء حساب جديد</button>
+   <button class="smalllink auth-link" id="showPhoneLoginBtn" type="button">الدخول برقم الهاتف ورمز التحقق</button>
+  </div>
+  <div id="phoneLoginPanel" class="hidden">
+   <div class="auth-title"><h2>الدخول برقم الهاتف</h2><p>أرسل رمز تحقق إلى رقمك المسجل</p></div>
+   <div class="field"><label for="loginPhone">رقم الهاتف مع رمز الدولة</label><input id="loginPhone" type="tel" autocomplete="tel" placeholder="+9647xxxxxxxxx"></div>
+   <div id="loginRecaptcha"></div>
+   <button class="primary full" id="sendLoginCodeBtn" type="button">إرسال رمز التحقق</button>
+   <div id="loginOtpArea" class="hidden"><div class="field"><label for="loginPhoneCode">رمز التحقق</label><input id="loginPhoneCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="أدخل الرمز المكوّن من 6 أرقام"></div><button class="primary full" id="confirmLoginCodeBtn" type="button">تأكيد الرمز والدخول</button></div>
+   <button class="smalllink auth-link" id="backToEmailLoginBtn" type="button">العودة للدخول بالبريد الإلكتروني</button>
   </div>
   <form id="signUpPanel" class="hidden">
    <div class="auth-title"><h2>إنشاء حساب جديد</h2><p>أنشئ حسابك وابدأ باستخدام خدماتنا</p></div>
    <div class="field"><label for="signupName">الاسم الكامل</label><input id="signupName" maxlength="80" autocomplete="name" required placeholder="اكتب اسمك"></div>
-   <div class="field"><label for="signupEmail">البريد الإلكتروني</label><input id="signupEmail" type="email" maxlength="120" autocomplete="email" required placeholder="example@email.com"></div>
-   <div class="field"><label for="signupPassword">كلمة المرور</label><input id="signupPassword" type="password" minlength="6" maxlength="128" autocomplete="new-password" required placeholder="6 أحرف على الأقل"></div>
+   <div class="field"><label for="signupVerifyMethod">طريقة تأكيد الحساب</label><select id="signupVerifyMethod" required><option value="email">📧 البريد الإلكتروني — رمز/رابط تحقق</option><option value="phone">📱 رقم الهاتف — رمز SMS</option></select></div>
+   <div class="field" id="signupEmailField"><label for="signupEmail">البريد الإلكتروني</label><input id="signupEmail" type="email" maxlength="120" autocomplete="email" placeholder="example@email.com"></div>
+   <div class="field" id="signupPasswordField"><label for="signupPassword">كلمة المرور</label><input id="signupPassword" type="password" minlength="6" maxlength="128" autocomplete="new-password" placeholder="6 أحرف على الأقل"></div>
+   <div class="field" id="signupPhoneField"><label for="signupPhone">رقم الهاتف للتأكيد (مع رمز الدولة)</label><input id="signupPhone" type="tel" maxlength="25" autocomplete="tel" placeholder="+9647xxxxxxxxx"></div>
    <div class="field"><label for="signupRole">نوع الحساب</label><select id="signupRole" required><option value="consumer">🛒 مستهلك — تسوق وشراء بسهولة</option><option value="trader">🏪 تاجر — عرض المنتجات واستقبال الطلبات</option></select></div>
    <div id="signupTraderFields" class="panel hidden" style="margin:10px 0;padding:13px;background:#082747;border:1px solid #d9ae45">
     <strong style="color:#ffd36b">بيانات المتجر أو النشاط التجاري</strong>
@@ -443,7 +454,9 @@ body:has(#loginView:not(.hidden)) #loginView{max-width:540px!important;padding:c
     <div class="field"><label for="signupTraderCity">المدينة أو المنطقة</label><input id="signupTraderCity" maxlength="80" placeholder="اكتب المدينة أو المنطقة"></div>
     <div class="field"><label for="signupBusinessActivity">نوع النشاط</label><select id="signupBusinessActivity"><option value="">اختر نوع النشاط</option><option>هواتف وإكسسوارات</option><option>مواد غذائية</option><option>مواد إنشائية</option><option>بطاقات وأرصدة وخدمات رقمية</option><option>ملابس ومنزل</option><option>سيارات وقطع غيار</option><option>أخرى</option></select></div>
    </div>
-   <button class="primary full auth-login" type="submit">إنشاء الحساب</button>
+   <div id="signupRecaptcha"></div>
+   <div id="signupOtpArea" class="hidden"><div class="field"><label for="signupPhoneCode">رمز التحقق المرسل إلى هاتفك</label><input id="signupPhoneCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="أدخل الرمز المكوّن من 6 أرقام"></div></div>
+   <button class="primary full auth-login" id="signupSubmitBtn" type="submit">إنشاء الحساب / إرسال رمز التحقق</button>
    <button class="smalllink auth-link" id="showLoginBtn" type="button">لديك حساب؟ تسجيل الدخول</button>
   </form>
   <p id="authMessage" class="auth-message" aria-live="polite">🔒 أمان حسابك وبياناتك أولويتنا</p>
@@ -1396,29 +1409,109 @@ document.addEventListener("click",async e=>{
  const ld=e.target.closest("[data-listing-delete]");
  if(ld){if(!confirm("هل أنت متأكد من حذف هذا المنتج نهائياً؟ لا يمكن التراجع عن الحذف."))return;try{await db.collection("listings").doc(ld.dataset.listingDelete).delete();await loadAdminDashboard();await loadApprovedListings();alert("تم حذف المنتج.");}catch(err){console.error(err);alert("تعذر حذف المنتج. تحقق من صلاحية المدير وقواعد Firestore.");}}
 });
+let signupPhoneConfirmation=null,loginPhoneConfirmation=null,signupRecaptcha=null,loginRecaptcha=null;
+function normalizeIraqiPhone(value){
+ let p=String(value||"").replace(/[\\s().-]/g,"");
+ if(/^07[0-9]{9}$/.test(p))p="+964"+p.slice(1);
+ else if(/^7[0-9]{9}$/.test(p))p="+964"+p;
+ else if(/^9647[0-9]{9}$/.test(p))p="+"+p;
+ return /^\\+[1-9][0-9]{7,14}$/.test(p)?p:"";
+}
+function refreshSignupVerificationUI(){
+ const method=$("signupVerifyMethod").value,phoneMode=method==="phone";
+ $("signupEmailField").classList.toggle("hidden",phoneMode);
+ $("signupPasswordField").classList.toggle("hidden",phoneMode);
+ $("signupPhoneField").classList.toggle("hidden",!phoneMode||$("signupRole").value==="trader");
+ $("signupEmail").required=!phoneMode;
+ $("signupPassword").required=!phoneMode;
+ $("signupPhone").required=phoneMode&&$("signupRole").value!=="trader";
+ $("signupSubmitBtn").textContent=phoneMode?(signupPhoneConfirmation?"تأكيد الرمز وإنشاء الحساب":"إرسال رمز التحقق"):"إنشاء الحساب وإرسال رسالة التحقق";
+}
+function makePhoneRecaptcha(containerId,existing){
+ if(existing)return existing;
+ const verifier=new firebase.auth.RecaptchaVerifier(containerId,{size:"invisible",callback:function(){}, "expired-callback":function(){if(typeof toast==="function")toast("انتهت صلاحية التحقق الأمني. أعد المحاولة.");}});
+ return verifier;
+}
 async function registerAccount(event){
  event.preventDefault();
  const name=$("signupName").value.trim(),email=$("signupEmail").value.trim(),password=$("signupPassword").value;
- const role=$("signupRole").value,shopName=$("signupShopName").value.trim(),phone=$("signupTraderPhone").value.trim(),governorate=$("signupTraderGovernorate").value,city=$("signupTraderCity").value.trim(),businessActivity=$("signupBusinessActivity").value;
- const message=$("authMessage");
- if(!name||!email||password.length<6){message.textContent="أدخل الاسم والبريد وكلمة مرور لا تقل عن 6 أحرف.";return;}
- if(role==="trader"&&(!shopName||!phone||!governorate||!city||!businessActivity)){message.textContent="أكمل جميع بيانات المتجر ورقم الهاتف والمحافظة والمدينة ونوع النشاط.";return;}
- const button=$("signUpPanel").querySelector('button[type="submit"]');button.disabled=true;message.textContent="جارٍ إنشاء الحساب…";
+ const role=$("signupRole").value,method=$("signupVerifyMethod").value,shopName=$("signupShopName").value.trim();
+ const traderPhone=$("signupTraderPhone").value.trim(),phone=normalizeIraqiPhone(role==="trader"?traderPhone:$("signupPhone").value);
+ const governorate=$("signupTraderGovernorate").value,city=$("signupTraderCity").value.trim(),businessActivity=$("signupBusinessActivity").value;
+ const message=$("authMessage"),button=$("signupSubmitBtn");
+ if(!name){message.textContent="أدخل الاسم الكامل.";return;}
+ if(method==="email"&&(!email||password.length<6)){message.textContent="أدخل بريداً إلكترونياً صحيحاً وكلمة مرور لا تقل عن 6 أحرف.";return;}
+ if(method==="phone"&&!phone){message.textContent="أدخل رقم هاتف صحيحاً مع رمز الدولة، مثال +9647xxxxxxxxx.";return;}
+ if(role==="trader"&&(!shopName||!traderPhone||!governorate||!city||!businessActivity)){message.textContent="أكمل جميع بيانات المتجر ورقم الهاتف والمحافظة والمدينة ونوع النشاط.";return;}
+ button.disabled=true;
  try{
-  const credential=await auth.createUserWithEmailAndPassword(email,password);
-  await credential.user.updateProfile({displayName:name});
-  await credential.user.sendEmailVerification();
-  await db.collection("users").doc(credential.user.uid).set({uid:credential.user.uid,displayName:name,email:email,accountType:role==="trader"?"trader_pending":"consumer",requestedRole:role,capabilities:["request","purchase","delivery"],...(role==="trader"?{shopName,phone,governorate,city,businessActivity}:{}),createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-  await auth.signOut();
-  message.textContent=role==="trader"?"تم إنشاء حساب التاجر وإرسال رابط التحقق إلى بريدك. سيبقى طلب التاجر بانتظار اعتماد الإدارة قبل تفعيل البيع والنشر.":"تم إنشاء حساب المستهلك وإرسال رابط التحقق إلى بريدك. افتح الرسالة وأكّد بريدك، ثم سجّل الدخول.";
+  if(method==="phone"&&!signupPhoneConfirmation){
+   message.textContent="جارٍ إرسال رمز التحقق برسالة SMS…";
+   auth.languageCode="ar";
+   signupRecaptcha=makePhoneRecaptcha("signupRecaptcha",signupRecaptcha);
+   signupPhoneConfirmation=await auth.signInWithPhoneNumber(phone,signupRecaptcha);
+   $("signupOtpArea").classList.remove("hidden");
+   button.textContent="تأكيد الرمز وإنشاء الحساب";
+   message.textContent="أرسلنا رمز التحقق إلى "+phone+". أدخل الرمز لإكمال التسجيل.";
+   $("signupPhoneCode").focus();
+   return;
+  }
+  let user;
+  if(method==="phone"){
+   const code=$("signupPhoneCode").value.trim();
+   if(!/^[0-9]{6}$/.test(code)){message.textContent="أدخل رمز التحقق المكوّن من 6 أرقام.";return;}
+   message.textContent="جارٍ التحقق من الرمز وإنشاء الحساب…";
+   const credential=await signupPhoneConfirmation.confirm(code);user=credential.user;signupPhoneConfirmation=null;
+  }else{
+   message.textContent="جارٍ إنشاء الحساب وإرسال رسالة التحقق…";
+   const credential=await auth.createUserWithEmailAndPassword(email,password);user=credential.user;
+   await user.sendEmailVerification();
+  }
+  await user.updateProfile({displayName:name});
+  const userData={uid:user.uid,displayName:name,email:method==="email"?email:"",phone:method==="phone"?phone:(role==="trader"?traderPhone:""),verificationMethod:method,phoneVerified:method==="phone",emailVerified:method==="email"?false:null,accountType:role==="trader"?"trader_pending":"consumer",requestedRole:role,capabilities:["request","purchase","delivery"],...(role==="trader"?{shopName,phone:traderPhone,governorate,city,businessActivity}:{}),createdAt:firebase.firestore.FieldValue.serverTimestamp()};
+  await db.collection("users").doc(user.uid).set(userData,{merge:true});
+  if(method==="phone"){
+   sessionStorage.setItem("alam_demo_user",user.uid);
+   $("signUpPanel").classList.add("hidden");
+   await showApp();
+   message.textContent="تم تأكيد رقم الهاتف وإنشاء حسابك بنجاح.";
+  }else{
+   await auth.signOut();
+   message.textContent=role==="trader"?"تم إنشاء حساب التاجر وإرسال رسالة التحقق إلى بريدك. سيبقى طلب التاجر بانتظار اعتماد الإدارة قبل تفعيل البيع والنشر.":"تم إنشاء حساب المستهلك وإرسال رسالة التحقق إلى بريدك. افتح الرسالة وأكّد بريدك ثم سجّل الدخول.";
+   $("signupSubmitBtn").textContent="إنشاء الحساب وإرسال رسالة التحقق";
+  }
  }catch(error){
-  console.error("Account creation:",error);
-  message.textContent=error.code==="auth/email-already-in-use"?"هذا البريد مسجل مسبقاً.":error.code==="auth/weak-password"?"كلمة المرور ضعيفة. استخدم 6 أحرف على الأقل.":"تعذر إنشاء الحساب: "+(error.message||"تحقق من إعدادات Firebase Authentication.");
- }finally{button.disabled=false;}
+  console.error("Account creation/verification:",error);
+  const errors={"auth/email-already-in-use":"هذا البريد مسجل مسبقاً.","auth/weak-password":"كلمة المرور ضعيفة. استخدم 6 أحرف على الأقل.","auth/invalid-phone-number":"رقم الهاتف غير صحيح. استخدم الصيغة الدولية مثل +9647xxxxxxxxx.","auth/invalid-verification-code":"رمز التحقق غير صحيح. أعد إدخاله.","auth/code-expired":"انتهت صلاحية الرمز. أرسل رمزاً جديداً.","auth/too-many-requests":"طلبات كثيرة. انتظر قليلاً ثم حاول مجدداً.","auth/operation-not-allowed":"تسجيل الهاتف غير مفعّل في Firebase Authentication بعد.","auth/captcha-check-failed":"تعذر إكمال التحقق الأمني. أعد المحاولة."};
+  message.textContent=errors[error.code]||("تعذر إكمال التسجيل: "+(error.message||"تحقق من إعدادات Firebase Authentication."));
+  if(error.code==="auth/invalid-verification-code")$("signupPhoneCode").focus();
+  if(error.code==="auth/captcha-check-failed"||error.code==="auth/too-many-requests"){signupPhoneConfirmation=null;if(signupRecaptcha){try{signupRecaptcha.clear();}catch(_){}signupRecaptcha=null;}$("signupOtpArea").classList.add("hidden");}
+ }finally{button.disabled=false;refreshSignupVerificationUI();}
 }
-$("showSignupBtn").addEventListener("click",()=>{$("signInPanel").classList.add("hidden");$("signUpPanel").classList.remove("hidden");$("authMessage").textContent="اختر نوع الحساب: مستهلك أو تاجر.";});
-$("signupRole").addEventListener("change",()=>{$("signupTraderFields").classList.toggle("hidden",$("signupRole").value!=="trader");});
-$("showLoginBtn").addEventListener("click",()=>{$("signUpPanel").classList.add("hidden");$("signInPanel").classList.remove("hidden");$("authMessage").textContent="🔒 أمان حسابك وبياناتك أولويتنا";});
+async function sendLoginPhoneCode(){
+ const phone=normalizeIraqiPhone($("loginPhone").value),message=$("authMessage"),button=$("sendLoginCodeBtn");
+ if(!phone){message.textContent="أدخل رقم هاتف صحيحاً مع رمز الدولة، مثال +9647xxxxxxxxx.";return;}
+ button.disabled=true;message.textContent="جارٍ إرسال رمز الدخول…";
+ try{auth.languageCode="ar";loginRecaptcha=makePhoneRecaptcha("loginRecaptcha",loginRecaptcha);loginPhoneConfirmation=await auth.signInWithPhoneNumber(phone,loginRecaptcha);$("loginOtpArea").classList.remove("hidden");message.textContent="تم إرسال رمز الدخول إلى "+phone+".";}
+ catch(e){console.error(e);message.textContent=e.code==="auth/operation-not-allowed"?"تسجيل الهاتف غير مفعّل في Firebase Authentication.":e.code==="auth/invalid-phone-number"?"رقم الهاتف غير صحيح.":"تعذر إرسال الرمز: "+(e.message||e.code);}
+ finally{button.disabled=false;}
+}
+async function confirmLoginPhoneCode(){
+ const code=$("loginPhoneCode").value.trim(),button=$("confirmLoginCodeBtn"),message=$("authMessage");
+ if(!loginPhoneConfirmation||!/^[0-9]{6}$/.test(code)){message.textContent="أدخل رمز التحقق المكوّن من 6 أرقام أولاً.";return;}
+ button.disabled=true;message.textContent="جارٍ تأكيد الرمز وتسجيل الدخول…";
+ try{const credential=await loginPhoneConfirmation.confirm(code);loginPhoneConfirmation=null;sessionStorage.setItem("alam_demo_user",credential.user.uid);await ensureUserProfile(credential.user);await showApp();}
+ catch(e){console.error(e);message.textContent=e.code==="auth/invalid-verification-code"?"رمز التحقق غير صحيح.":e.code==="auth/code-expired"?"انتهت صلاحية الرمز. اطلب رمزاً جديداً.":"تعذر تسجيل الدخول: "+(e.message||e.code);}
+ finally{button.disabled=false;}
+}
+$("showSignupBtn").addEventListener("click",()=>{$("signInPanel").classList.add("hidden");$("phoneLoginPanel").classList.add("hidden");$("signUpPanel").classList.remove("hidden");$("authMessage").textContent="اختر نوع الحساب وطريقة تأكيده.";refreshSignupVerificationUI();});
+$("signupRole").addEventListener("change",()=>{$("signupTraderFields").classList.toggle("hidden",$("signupRole").value!=="trader");refreshSignupVerificationUI();});
+$("signupVerifyMethod").addEventListener("change",()=>{signupPhoneConfirmation=null;$("signupOtpArea").classList.add("hidden");if(signupRecaptcha){try{signupRecaptcha.clear();}catch(_){}signupRecaptcha=null;}refreshSignupVerificationUI();});
+$("showLoginBtn").addEventListener("click",()=>{$("signUpPanel").classList.add("hidden");$("signInPanel").classList.remove("hidden");$("phoneLoginPanel").classList.add("hidden");$("authMessage").textContent="🔒 أمان حسابك وبياناتك أولويتنا";});
+$("showPhoneLoginBtn").addEventListener("click",()=>{$("signInPanel").classList.add("hidden");$("phoneLoginPanel").classList.remove("hidden");$("authMessage").textContent="أدخل رقم الهاتف المرتبط بحسابك.";});
+$("backToEmailLoginBtn").addEventListener("click",()=>{$("phoneLoginPanel").classList.add("hidden");$("signInPanel").classList.remove("hidden");$("authMessage").textContent="سجّل الدخول بالبريد الإلكتروني وكلمة المرور.";});
+$("sendLoginCodeBtn").addEventListener("click",sendLoginPhoneCode);
+$("confirmLoginCodeBtn").addEventListener("click",confirmLoginPhoneCode);
 $("signUpPanel").addEventListener("submit",registerAccount);
 $("forgotPasswordBtn").addEventListener("click",async()=>{const email=$("username").value.trim();if(!email){$("authMessage").textContent="اكتب بريدك الإلكتروني أولاً ثم اضغط نسيت كلمة المرور.";return;}try{await auth.sendPasswordResetEmail(email);$("authMessage").textContent="تم إرسال رابط استعادة كلمة المرور إلى بريدك إذا كان مسجلاً.";}catch(e){$("authMessage").textContent="تعذر إرسال رابط الاستعادة. تحقق من البريد وإعدادات Firebase.";console.error(e);}});
 $("loginBtn").addEventListener("click",login);$("password").addEventListener("keydown",e=>{if(e.key==="Enter")login()});const logoutButton=$("logoutBtn");if(logoutButton)logoutButton.addEventListener("click",logout);
