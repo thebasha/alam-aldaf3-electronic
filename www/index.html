@@ -1048,7 +1048,28 @@ async function saveOrder(o,serviceIdOverride){
 }
 function renderOrders(){const orders=getOrders();const html=orders.length?orders.map(o=>'<div class="order"><div class="rowitem"><strong>'+escapeHtml(o.title)+'</strong><span class="badge">'+t("pending")+'</span></div><p class="muted">'+escapeHtml(o.date)+' · '+escapeHtml(o.amount||"—")+' '+t("iqd")+'</p><p>'+escapeHtml(o.info)+'</p><small class="muted">'+escapeHtml(o.id)+'</small></div>').join(""):'<div class="panel empty">'+t("emptyOrders")+'</div>';$("ordersList").innerHTML=html;$("recentList").innerHTML=orders.slice(0,2).map(o=>'<div class="panel rowitem"><span>'+escapeHtml(o.title)+'</span><span class="badge">'+t("pending")+'</span></div>').join("")||'<div class="panel empty">'+t("emptyOrders")+'</div>';}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-async function login(){const u=$("username").value.trim(),p=$("password").value;if(!u||!p){alert(t("required"));return}try{const credential=await auth.signInWithEmailAndPassword(u,p);// Email verification is requested once during registration; later sign-ins are allowed.sessionStorage.setItem("alam_demo_user",credential.user.uid);showApp();}catch(error){console.error("Firebase sign-in:",error);alert(lang==="ar"?"تعذر تسجيل الدخول. تحقق من البريد الإلكتروني وكلمة المرور، وتأكد من تفعيل Email/Password في Firebase Authentication.":"Sign-in failed. Check your email and password, and ensure Email/Password is enabled in Firebase Authentication.");}}
+async function login(){
+ const u=$("username").value.trim(),p=$("password").value;
+ if(!u||!p){alert(t("required"));return;}
+ const button=$("loginBtn");if(button)button.disabled=true;
+ try{
+  const credential=await auth.signInWithEmailAndPassword(u,p);
+  sessionStorage.setItem("alam_demo_user",credential.user.uid);
+  await showApp();
+ }catch(error){
+  console.error("Firebase sign-in:",error);
+  const messages={
+   "auth/user-not-found":"لا يوجد حساب بهذا البريد الإلكتروني.",
+   "auth/wrong-password":"كلمة المرور غير صحيحة.",
+   "auth/invalid-credential":"البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+   "auth/invalid-email":"صيغة البريد الإلكتروني غير صحيحة.",
+   "auth/user-disabled":"هذا الحساب معطّل. تواصل مع الدعم.",
+   "auth/network-request-failed":"تعذر الاتصال بالإنترنت. تحقق من الاتصال ثم أعد المحاولة.",
+   "auth/too-many-requests":"محاولات كثيرة. انتظر قليلاً ثم حاول مجدداً."
+  };
+  alert(lang==="ar"?(messages[error.code]||("تعذر تسجيل الدخول: "+(error.message||error.code||"خطأ غير معروف"))):("Sign-in failed: "+(error.message||error.code||"Unknown error")));
+ }finally{if(button)button.disabled=false;}
+}
 let inactivityTimer;
 const SESSION_IDLE_MS=15*60*1000;
 function resetInactivityTimer(){
@@ -1635,5 +1656,4 @@ button,input,select,textarea{font-size:16px!important;max-width:100%;font-family
 @media(max-width:380px){body{font-size:14px!important}#appView .field input,#appView .field select,#appView .field textarea{font-size:16px!important}}
 </style>
 </body>
-<!-- Android build refresh: latest sign-in flow -->
 </html>
