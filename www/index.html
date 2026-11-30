@@ -2006,6 +2006,66 @@ button{font-weight:700}
 @media(max-width:420px){.aipos-countrow{grid-template-columns:1fr 75px}.aipos-countrow button{grid-column:1/-1}.aipos-cartrow{align-items:flex-start;flex-direction:column}.aipos-stats .panel small{font-size:10px}}
 @media print{body *{visibility:hidden!important}#aiposReceipt,#aiposReceipt *{visibility:visible!important}#aiposReceipt{display:block!important;position:absolute;inset:0;width:100%;background:#fff}.receipt-paper{padding:8mm}.receipt-paper h2{font-size:19px}}
 </style>
+
+<style id="basha-design-system-v3">
+:root{
+ --navy:#10243d;--navy2:#173b5d;--blue:#006b98;--cyan:#087f91;
+ --gold:#d6a52d;--gold-soft:#fff5d9;--bg:#f4f7fa;--ink:#10243d;
+ --muted:#52677d;--line:#d5dee8;--white:#fff;
+ --green:#147a52;--red:#b42332;
+ --basha-body-size:16px;--basha-caption-size:12px;
+}
+html{font-size:16px;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{font-family:system-ui,-apple-system,"Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif!important;font-size:16px!important;line-height:1.65!important;color:var(--ink)!important;background:var(--bg)!important}
+p,li,.field input,.field select,.field textarea{font-size:16px}
+h1{font-size:clamp(24px,5vw,30px)}
+h2{font-size:clamp(21px,4.5vw,26px)}
+h3,.section-head h3{font-size:19px!important;line-height:1.4;font-weight:800}
+h4{font-size:17px}
+small,.muted,.caption,.store-count{font-size:12px!important;line-height:1.55}
+.field label,label{font-size:14px!important;line-height:1.5;font-weight:700}
+button,input,select,textarea{font-family:inherit!important}
+input,select,textarea{font-size:16px!important;min-height:46px}
+button{font-size:14px;line-height:1.4}
+.primary{background:var(--gold)!important;color:#17263c!important;border:1px solid #b98916!important}
+.secondary{background:#e8f3f8!important;color:#075779!important;border:1px solid #c4dce8!important}
+.danger{background:#fff0f1!important;color:#a51f2b!important;border:1px solid #efc5ca!important}
+.service,.store-item,.panel,.order,.profile,.formbox{border-color:var(--line)!important}
+.service-icon,.store-logo{
+ background:#e7f2f7!important;color:var(--blue)!important;
+ border:1px solid #c7dfe9;border-radius:14px;
+}
+.service-icon{font-size:25px!important}
+.store-logo{font-size:22px!important}
+.nav{background:#fff!important;border-top:1px solid var(--line)!important}
+.nav button{color:#42576d!important;font-size:11px!important}
+.nav button span{font-size:19px!important;line-height:1.25}
+.nav button b,.nav button small{font-size:11px!important}
+.nav button.active{color:#005f8b!important}
+.nav button.active span{color:#b18112!important}
+.badge{font-size:12px!important}
+.store-tabs button{font-size:13px!important}
+.store-item strong{font-size:14px!important}
+.store-item small{font-size:12px!important}
+.aipos-tabs button{font-size:14px!important}
+.aipos-match small,.aipos-cartrow small,.aipos-stockrow small{font-size:12px!important}
+.aipos-stats .panel small{font-size:11px!important}
+:focus-visible{outline:3px solid var(--blue)!important;outline-offset:3px!important}
+@media(max-width:480px){
+ body{font-size:15px!important;line-height:1.65!important}
+ .content{padding:14px!important}
+ .section-head h3{font-size:18px!important}
+ .service,.panel,.order,.profile,.formbox{padding:13px!important}
+ .nav button{font-size:11px!important}
+ .nav button b,.nav button small{font-size:10px!important}
+}
+@media(max-width:360px){
+ .nav button span{font-size:17px!important}
+ .service strong,.store-item strong{font-size:13px!important}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style>
+
 <script src="./aipos.js"></script>
 
 </body>
