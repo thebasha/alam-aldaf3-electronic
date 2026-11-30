@@ -28,13 +28,15 @@ service cloud.firestore {
       && (!('photoData' in request.resource.data) || (request.resource.data.photoData is string && request.resource.data.photoData.size() <= 220000))
       && (!('locationSharingEnabled' in request.resource.data) || request.resource.data.locationSharingEnabled is bool)
       && (!('locationPrecision' in request.resource.data) || request.resource.data.locationPrecision in ['exact', 'approx'])
-      && (!('accountType' in request.resource.data) || request.resource.data.accountType in ['consumer', 'trader_pending', 'trader', 'buyer_seller'])
-      && (!('requestedRole' in request.resource.data) || request.resource.data.requestedRole in ['consumer', 'trader'])
+      && request.resource.data.accountType in ['consumer', 'trader_pending']
+      && request.resource.data.requestedRole in ['consumer', 'trader']
+      && request.resource.data.accountType == (request.resource.data.requestedRole == 'trader' ? 'trader_pending' : 'consumer')
       && (!('shopName' in request.resource.data) || (request.resource.data.shopName is string && request.resource.data.shopName.size() <= 100))
       && (!('governorate' in request.resource.data) || (request.resource.data.governorate is string && request.resource.data.governorate.size() <= 50))
       && (!('city' in request.resource.data) || (request.resource.data.city is string && request.resource.data.city.size() <= 80))
       && (!('businessActivity' in request.resource.data) || (request.resource.data.businessActivity is string && request.resource.data.businessActivity.size() <= 80))
-      && (!('capabilities' in request.resource.data) || request.resource.data.capabilities.hasOnly(['publish', 'sell', 'request', 'purchase', 'delivery']))
+      && request.resource.data.capabilities is list
+      && request.resource.data.capabilities.hasOnly(['request', 'purchase', 'delivery'])
       && request.resource.data.createdAt == request.time;
     }
     function validOrder() {
@@ -110,12 +112,13 @@ service cloud.firestore {
       allow read: if owns(uid) || isAdmin();
       allow update: if (owns(uid)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          'displayName', 'phone', 'nickname', 'username', 'about', 'hideEmail',
+          'displayName', 'phone', 'governorate', 'nickname', 'username', 'about', 'hideEmail',
           'hidePhone', 'photoData', 'locationSharingEnabled', 'locationPrecision', 'governorate', 'updatedAt'
         ])
         && request.resource.data.displayName is string
         && request.resource.data.displayName.size() <= 80
         && (!('phone' in request.resource.data) || (request.resource.data.phone is string && request.resource.data.phone.size() <= 40))
+        && (!('governorate' in request.resource.data) || (request.resource.data.governorate is string && request.resource.data.governorate.size() <= 50))
         && (!('nickname' in request.resource.data) || (request.resource.data.nickname is string && request.resource.data.nickname.size() <= 60))
         && (!('about' in request.resource.data) || (request.resource.data.about is string && request.resource.data.about.size() <= 500))
         && (!('username' in request.resource.data) || (request.resource.data.username is string && request.resource.data.username.matches('^[a-zA-Z0-9_ء-ي٠-٩]{3,20}$')))
