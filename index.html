@@ -379,6 +379,28 @@ img,video,iframe{max-width:100%}
 @media(max-width:390px){.auth-hero{min-height:190px!important}.auth-card{padding:16px!important}.auth-title h2{font-size:21px!important}}
 </style>
 
+
+<style id="approved-entry-refresh">
+body:has(#loginView:not(.hidden)){background:#030d1d!important;background-image:radial-gradient(ellipse at 50% -10%,#176c9f 0,transparent 50%),linear-gradient(180deg,#061a34,#020914)!important}
+body:has(#loginView:not(.hidden)) #loginView{max-width:540px!important;padding:clamp(8px,2.2vh,18px) 12px 22px!important}
+.entry-refresh{display:block!important;min-height:0!important;padding:16px 16px 13px!important;border:1px solid #328fca!important;border-radius:23px!important;background:radial-gradient(circle at 88% 20%,#145b8d 0,transparent 38%),linear-gradient(145deg,#06152d,#0a3156 65%,#06203b)!important;box-shadow:inset 0 0 28px #148bd522,0 14px 34px #0008!important}
+.entry-topline{display:flex;align-items:center;gap:8px;color:#cce8fa;font-size:11px;font-weight:700}
+.entry-mark{width:31px;height:31px;display:grid;place-items:center;border-radius:10px;background:linear-gradient(145deg,#ffe58b,#dca52c);color:#08203a;font-size:19px;font-weight:900;box-shadow:0 3px 12px #e5b84b55}
+.entry-live{margin-right:auto;color:#a8f0d1;font-size:10px}
+.entry-main{display:flex;align-items:center;gap:12px;padding:16px 0 13px}
+.entry-orb{flex:0 0 66px;width:66px;height:66px;display:grid;place-items:center;border-radius:22px;background:linear-gradient(145deg,#0e6fa5,#092849);border:1px solid #35b8ed;color:#ffe08a;font-size:40px;box-shadow:0 0 24px #12a9e944}
+.entry-refresh .auth-brand{min-width:0;text-align:right;flex:1}
+.entry-refresh .auth-brand h1{font-size:clamp(21px,5.5vw,29px)!important;line-height:1.35;margin:0!important;color:#fff!important;text-shadow:0 2px 12px #0008!important}
+.entry-refresh .auth-brand strong{font-size:14px!important;color:#ffda78!important;margin-top:3px}
+.entry-refresh .auth-brand p{font-size:11px!important;line-height:1.7;margin:5px 0 0;color:#d9eafa!important}
+.entry-ad{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid #d4a84f;border-radius:14px;background:linear-gradient(100deg,#132f4e,#174a69);color:#fff}
+.entry-ad-icon{width:36px;height:36px;display:grid;place-items:center;flex:0 0 36px;border-radius:11px;background:#ffffff18;font-size:21px}
+.entry-ad b,.entry-ad small{display:block}.entry-ad b{font-size:12px;color:#ffe39a}.entry-ad small{font-size:10px;color:#e2eff9;margin-top:2px;line-height:1.5}.entry-ad-arrow{margin-right:auto;color:#ffdb7b;font-size:20px}
+.entry-refresh .auth-services{position:static!important;display:flex;gap:6px;margin-top:11px;justify-content:space-between}
+.entry-refresh .auth-services span{font-size:9px;padding:6px 8px;background:#ffffff12;border:1px solid #ffffff28;color:#eaf6ff}
+@media(max-width:360px){.entry-orb{flex-basis:54px;width:54px;height:54px;font-size:32px;border-radius:17px}.entry-refresh .auth-services span{font-size:8px;padding:5px 6px}}
+</style>
+
 </head>
 <body>
 <div class="shell">
@@ -390,10 +412,11 @@ img,video,iframe{max-width:100%}
  <div class="welcome"><h2 data-i="welcome">مرحباً بك</h2><p data-i="subtitle">خدماتك الرقمية والدفع الإلكتروني في مكان واحد</p></div>
 </header>
 <div id="loginView" class="loginwrap">
- <div class="auth-hero">
-  <div class="auth-globe">🌐</div>
-  <div class="auth-brand"><div class="auth-crown">♛</div><h1>مكتب الباشا</h1><strong>عالم الدفع الإلكتروني</strong><p>كل خدماتك في مكان واحد</p></div>
-  <div class="auth-services"><span>🎮 شحن الألعاب</span><span>📱 الرصيد</span><span>💳 المحفظة</span></div>
+ <div class="auth-hero entry-refresh">
+  <div class="entry-topline"><span class="entry-mark">ع</span><span>منصتك الرقمية المتكاملة</span><span class="entry-live">● متاح الآن</span></div>
+  <div class="entry-main"><div class="entry-orb">✦</div><div class="auth-brand"><h1>عالم الدفع الإلكتروني</h1><strong>كل خدماتك في مكان واحد</strong><p>تسوّق • اطلب • اشحن • تابع طلباتك بسهولة وأمان</p></div></div>
+  <div class="entry-ad"><span class="entry-ad-icon">🎁</span><span><b>مرحباً بك في عالمك الرقمي</b><small>اكتشف الخدمات والمنتجات وابدأ رحلتك الآن</small></span><span class="entry-ad-arrow">←</span></div>
+  <div class="auth-services"><span>🛍️ التسوق والبيع</span><span>🎮 الألعاب والبطاقات</span><span>💳 خدمات الدفع</span></div>
  </div>
  <div class="loginbox auth-card">
   <div id="signInPanel">
