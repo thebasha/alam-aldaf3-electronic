@@ -275,6 +275,84 @@ body:has(#appView:not(.hidden)) .welcome p{font-size:10px;line-height:1.5}
 .quick-support-menu a{font-size:11px;color:#163653;text-decoration:none;padding:7px;border-radius:8px;background:#f4f7fa}
 @media(min-width:700px){.quick-tools{right:22px;bottom:28px}}
 #productListingForm #listingQuantityField{display:grid!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:1!important;background:#fff8e8!important;border:2px solid #dcae42!important;border-radius:14px!important;padding:12px!important;margin:14px 0!important}#productListingForm #listingQuantityField label{display:block!important;color:#17263c!important;font-size:15px!important;font-weight:900!important}#productListingForm #listingQuantity{display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;min-height:52px!important;background:#fff!important;color:#17263c!important;border:2px solid #087eaa!important;border-radius:10px!important;font-size:18px!important;font-weight:800!important;padding:12px!important}
+
+/* 2026 responsive polish: warm yellow / white / charcoal, fluid sizing */
+:root{
+ --navy:#171717;--navy2:#262626;--blue:#343434;--cyan:#d8b600;--gold:#f4cf00;
+ --bg:#f7f7f4;--ink:#191919;--muted:#666;--line:#e9e6d9;--white:#fff;
+ --shadow:0 5px 18px rgba(0,0,0,.07)
+}
+html{font-size:16px;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{font-family:system-ui,-apple-system,"Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif!important;font-size:15px!important;line-height:1.55;background:#f7f7f4;color:#191919}
+button,input,select,textarea{font-family:inherit!important;font-size:16px!important;line-height:1.4}
+.shell{width:100%;max-width:1120px;min-height:100dvh;padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+.top{background:linear-gradient(135deg,#171717,#353535)!important;color:#fff;padding:14px clamp(12px,3vw,28px)!important;border-radius:0 0 20px 20px!important}
+.brand .logo{background:#f4cf00!important;color:#171717!important;border-radius:13px!important;box-shadow:none!important}
+.brand h1{font-size:clamp(15px,2.4vw,19px)!important}
+.welcome h2{font-size:clamp(18px,4vw,23px)!important}
+.content{padding:clamp(12px,3vw,24px)!important}
+.primary,.auth-login{background:#f4cf00!important;color:#171717!important;border:1px solid #e1bd00!important;box-shadow:0 3px 0 #c5a500!important}
+.secondary{background:#f2edcf!important;color:#28230c!important;border:1px solid #e5dba5!important}
+.danger{background:#fff0ef!important}
+.service,.panel,.order,.profile,.formbox{border-radius:15px!important;box-shadow:0 4px 14px rgba(0,0,0,.055)!important}
+.service-icon{background:#fff8cf!important;color:#25210b!important;border:1px solid #f0df83!important}
+.section-head h3{font-size:clamp(14px,2.4vw,17px)!important}
+.nav{background:rgba(255,255,255,.97)!important;border-top:1px solid #e5e1d3!important;box-shadow:0 -4px 18px rgba(0,0,0,.08)!important;padding-bottom:env(safe-area-inset-bottom)}
+.navinner{width:100%!important;max-width:680px!important;display:flex!important;justify-content:space-around!important;gap:2px!important;padding:5px 6px calc(5px + env(safe-area-inset-bottom))!important}
+.nav button{flex:1 1 0!important;min-width:0!important;padding:5px 2px!important;gap:2px!important;color:#666!important;font-size:10px!important}
+.nav button span{font-size:18px!important;line-height:20px!important}
+.nav button b,.nav button small{font-size:10px!important;white-space:nowrap}
+.nav button.active{color:#161616!important}
+.nav button.active span{color:#b49500!important}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#home #homeServices.grid,#home #homePayments.grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+#home #homeServices .service,#home #homePayments .service{min-height:98px!important;padding:9px 5px!important}
+#home #homeServices .service-icon,#home #homePayments .service-icon{width:36px!important;height:36px!important;font-size:19px!important}
+#home #homeServices .service strong,#home #homePayments .service strong{font-size:11px!important;line-height:1.35!important}
+.auth-hero{background:linear-gradient(135deg,#181818,#343434 65%,#514500)!important;border:1px solid #d7b900!important;min-height:clamp(145px,23vh,205px)!important}
+.auth-brand h1{color:#fff!important;font-size:clamp(22px,5vw,31px)!important}
+.auth-brand strong,.auth-crown{color:#f4cf00!important}
+.auth-services span{background:#ffffff18!important;border-color:#f4cf0080!important}
+.auth-card{background:#fff!important;color:#191919!important;border:1px solid #e6d56a!important;box-shadow:0 10px 28px rgba(0,0,0,.10)!important}
+.auth-title h2{color:#191919!important}
+.auth-title p,.auth-message{color:#555!important}
+.auth-card .field label{color:#292929!important}
+.auth-card .field input{background:#fff!important;color:#191919!important;border:1px solid #d8d4c3!important;min-height:48px!important}
+.auth-card .field input::placeholder{color:#777!important}
+.auth-register{background:#242424!important;color:#fff!important;border:1px solid #111!important;box-shadow:none!important}
+.auth-link{color:#796300!important}
+.home-showcase{background:linear-gradient(135deg,#171717,#3c3c3c 70%,#625200)!important;border:1px solid #d9bd17!important;box-shadow:0 7px 20px rgba(0,0,0,.1)!important}
+.showcase-kicker,.showcase-copy p{color:#f4cf00!important}
+.showcase-copy h2{color:#fff!important}
+.showcase-chips span{background:#ffffff18!important;border-color:#f4cf0080!important}
+.balance{background:linear-gradient(120deg,#222,#454545)!important;border:1px solid #d6b900!important}
+body:has(#appView:not(.hidden)) .service,body:has(#appView:not(.hidden)) .panel,body:has(#appView:not(.hidden)) .order,body:has(#appView:not(.hidden)) .profile,body:has(#appView:not(.hidden)) .formbox{background:#fff!important;color:#191919!important;border:1px solid #e9e5d6!important;box-shadow:0 4px 14px rgba(0,0,0,.055)!important}
+body:has(#appView:not(.hidden)) .service strong{color:#191919!important}
+body:has(#appView:not(.hidden)) .service small,body:has(#appView:not(.hidden)) .muted{color:#666!important}
+body:has(#appView:not(.hidden)) .section-head h3{color:#4c4000!important}
+body:has(#appView:not(.hidden)) .nav{background:#fff!important}
+body:has(#appView:not(.hidden)) .nav button{color:#666!important}
+body:has(#appView:not(.hidden)) .nav button.active{color:#8b7200!important}
+#adminDashboard .admin-toolbar{background:#fff!important;border-color:#e8e2c9!important}
+#adminDashboard .admin-toolbar button{background:#f4f1e5!important;color:#333!important}
+#adminDashboard .admin-toolbar button.active{background:#f4cf00!important;color:#171717!important}
+input,select,textarea{max-width:100%;min-width:0}
+img,video,iframe{max-width:100%}
+@media(max-width:360px){
+ #home #homeServices.grid,#home #homePayments.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .nav button{font-size:9px!important}
+ .nav button span{font-size:17px!important}
+ .auth-card{padding:13px!important}
+}
+@media(min-width:600px){
+ #home #homeServices.grid,#home #homePayments.grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(min-width:900px){
+ #home #homeServices.grid,#home #homePayments.grid{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
