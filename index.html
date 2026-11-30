@@ -2078,7 +2078,7 @@ button{font-size:14px;line-height:1.4}
 #bashaNewsTicker{display:flex;align-items:center;gap:0;overflow:hidden;min-height:54px;margin:0 0 13px;border:1px solid #d6a52d;border-radius:14px;background:linear-gradient(100deg,#071a34,#0b4772 58%,#102c50);box-shadow:0 7px 18px #0003;color:#fff}
 #bashaNewsTicker .ticker-label{position:relative;z-index:2;flex:0 0 auto;padding:0 13px;min-height:54px;display:flex;align-items:center;gap:6px;background:linear-gradient(135deg,#e8b847,#ffdc83);color:#10243d;font-size:12px;font-weight:900;box-shadow:3px 0 12px #0003}
 #bashaNewsTicker .ticker-window{overflow:hidden;flex:1;min-width:0;direction:ltr}
-#bashaNewsTicker .ticker-track{display:flex;width:max-content;align-items:center;animation:bashaTickerMove 32s linear infinite}
+#bashaNewsTicker .ticker-track{display:flex;width:max-content;align-items:center;animation:bashaTickerMove 18s linear infinite}
 #bashaNewsTicker .ticker-group{display:flex;align-items:center;flex:0 0 auto;gap:34px;padding:0 18px;white-space:nowrap;direction:rtl}
 #bashaNewsTicker .ticker-item{font-size:13px;font-weight:800;color:#f5f8ff}
 #bashaNewsTicker .ticker-item b{color:#ffda79}
@@ -2091,28 +2091,54 @@ button{font-size:14px;line-height:1.4}
 <script id="basha-news-ticker-init">
 (function(){
  "use strict";
+ const messages=[
+  {icon:"✨",label:"ترحيب",html:"<b>أهلاً وسهلاً بكم</b> في عالم الدفع الإلكتروني — تسوّق وبيع واستفد من خدماتنا"},
+  {icon:"💰",label:"إعلان",html:"<b>فرصة للتاجر:</b> انشر منتجاتك وتابع مبيعاتك وأرباحك من حسابك"},
+  {icon:"📣",label:"إعلان أرباح",html:"<b>روّج لمنتجاتك وعروضك</b> ليشاهدها المتسوقون بعد اعتماد الإدارة"},
+  {icon:"🛍️",label:"تسوّق",html:"<b>ابدأ الآن:</b> أضف منتجك وحدد السعر والكمية ليصل إلى المتسوقين"},
+  {icon:"🔔",label:"تنبيه",html:"تابع <b>آخر العروض والإعلانات</b> والتنبيهات داخل التطبيق"}
+ ];
+ let current=0, timer=null;
  function install(){
-  const home=document.getElementById("home");
-  if(!home||document.getElementById("bashaNewsTicker"))return;
-  const anchor=home.querySelector(".store-head");
-  if(!anchor)return;
-  const ticker=document.createElement("section");
-  ticker.id="bashaNewsTicker";
-  ticker.setAttribute("aria-label","الشريط الإخباري والإعلانات");
-  const items=[
-   '<span class="ticker-item">✨ <b>أهلاً وسهلاً بكم</b> في عالم الدفع الإلكتروني — تسوّق، بيع، واستفد من خدماتنا</span>',
-   '<span class="ticker-item">💰 <b>فرصة للتاجر:</b> انشر منتجاتك وتابع مبيعاتك وأرباحك من حسابك</span>',
-   '<span class="ticker-item">📣 <b>إعلانات الأرباح:</b> روّج لمنتجاتك وعروضك بعد مراجعة واعتماد الإدارة</span>',
-   '<span class="ticker-item">🛍️ <b>ابدأ الآن:</b> أضف منتجك وحدد السعر والكمية ليصل إلى المتسوقين</span>',
-   '<span class="ticker-item">🔔 تابع آخر العروض والتنبيهات داخل تطبيق عالم الدفع الإلكتروني</span>'
-  ].join('<span class="ticker-dot">◆</span>');
-  ticker.innerHTML='<div class="ticker-label">📢 <span>الأخبار</span></div><div class="ticker-window"><div class="ticker-track"><div class="ticker-group">'+items+'</div><div class="ticker-group" aria-hidden="true">'+items+'</div></div></div>';
-  anchor.insertAdjacentElement("afterend",ticker);
+  const app=document.getElementById("appView");
+  if(!app)return;
+  let ticker=document.getElementById("bashaNewsTicker");
+  if(!ticker){
+   ticker=document.createElement("section");
+   ticker.id="bashaNewsTicker";
+   ticker.setAttribute("aria-label","شريط الترحيب والإعلانات");
+   ticker.innerHTML='<div class="ticker-label"><span class="ticker-icon">✨</span><span class="ticker-label-text">ترحيب</span></div><div class="ticker-window"><div class="ticker-track"><div class="ticker-group"><span class="ticker-item"></span></div></div></div>';
+   app.insertBefore(ticker,app.firstChild);
+  } else if(ticker.parentElement!==app){
+   app.insertBefore(ticker,app.firstChild);
+  }
+  function showMessage(index){
+   current=index%messages.length;
+   const item=messages[current];
+   const icon=ticker.querySelector(".ticker-icon");
+   const label=ticker.querySelector(".ticker-label-text");
+   const track=ticker.querySelector(".ticker-track");
+   if(icon)icon.textContent=item.icon;
+   if(label)label.textContent=item.label;
+   if(track){
+    track.innerHTML='<div class="ticker-group"><span class="ticker-item">'+item.html+'</span></div>';
+    track.style.animation="none";
+    void track.offsetWidth;
+    track.style.animation="";
+   }
+  }
+  if(!ticker.dataset.rotationReady){
+   showMessage(0);
+   ticker.dataset.rotationReady="1";
+   timer=setInterval(()=>showMessage((current+1)%messages.length),10000);
+   ticker.addEventListener("mouseenter",()=>{if(timer){clearInterval(timer);timer=null;}});
+   ticker.addEventListener("mouseleave",()=>{if(!timer)timer=setInterval(()=>showMessage((current+1)%messages.length),10000);});
+  }
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install,{once:true});else install();
  const observer=new MutationObserver(install);
  observer.observe(document.documentElement,{childList:true,subtree:true});
- setTimeout(()=>observer.disconnect(),15000);
+ setTimeout(()=>observer.disconnect(),20000);
 })();
 </script>
 
