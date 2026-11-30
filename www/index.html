@@ -444,7 +444,7 @@ body:has(#loginView:not(.hidden)) #loginView{max-width:540px!important;padding:c
    <div class="field" id="signupEmailField"><label for="signupEmail">البريد الإلكتروني</label><input id="signupEmail" type="email" maxlength="120" autocomplete="email" placeholder="example@email.com"></div>
    <div class="field" id="signupPasswordField"><label for="signupPassword">كلمة المرور</label><input id="signupPassword" type="password" minlength="6" maxlength="128" autocomplete="new-password" placeholder="6 أحرف على الأقل"></div>
    <div class="field" id="signupPhoneField"><label for="signupPhone">رقم الهاتف للتأكيد (مع رمز الدولة)</label><input id="signupPhone" type="tel" maxlength="25" autocomplete="tel" placeholder="+9647xxxxxxxxx"></div>
-   <div class="field"><label for="signupRole">نوع الحساب</label><select id="signupRole" required><option value="consumer">🛒 مستهلك — تسوق وشراء بسهولة</option><option value="trader">🏪 تاجر — عرض المنتجات واستقبال الطلبات</option></select></div>
+   <div class="field"><label for="signupRole">نوع الحساب</label><select id="signupRole" required><option value="consumer">🛒 مستهلك / زبون — تسوق وشراء</option><option value="trader">🏪 تاجر — عرض المنتجات واستقبال الطلبات</option><option value="taxi">🚕 صاحب تكسي — استقبال طلبات التوصيل</option></select></div>
    <div id="signupTraderFields" class="panel hidden" style="margin:10px 0;padding:13px;background:#082747;border:1px solid #d9ae45">
     <strong style="color:#ffd36b">بيانات المتجر أو النشاط التجاري</strong>
     <p class="muted" style="color:#d8e7f7!important;margin:5px 0 10px">أكمل هذه المعلومات حتى نجهز ملف التاجر. صلاحية البيع والنشر تُفعّل وفق اعتماد الإدارة والاشتراك.</p>
@@ -453,6 +453,15 @@ body:has(#loginView:not(.hidden)) #loginView{max-width:540px!important;padding:c
     <div class="field"><label for="signupTraderGovernorate">المحافظة</label><select id="signupTraderGovernorate"><option value="">اختر المحافظة</option><option>بغداد</option><option>الأنبار</option><option>نينوى</option><option>البصرة</option><option>أربيل</option><option>السليمانية</option><option>دهوك</option><option>كركوك</option><option>صلاح الدين</option><option>ديالى</option><option>بابل</option><option>كربلاء</option><option>النجف</option><option>واسط</option><option>ميسان</option><option>ذي قار</option><option>المثنى</option><option>القادسية</option><option>حلبجة</option></select></div>
     <div class="field"><label for="signupTraderCity">المدينة أو المنطقة</label><input id="signupTraderCity" maxlength="80" placeholder="اكتب المدينة أو المنطقة"></div>
     <div class="field"><label for="signupBusinessActivity">نوع النشاط</label><select id="signupBusinessActivity"><option value="">اختر نوع النشاط</option><option>هواتف وإكسسوارات</option><option>مواد غذائية</option><option>مواد إنشائية</option><option>بطاقات وأرصدة وخدمات رقمية</option><option>ملابس ومنزل</option><option>سيارات وقطع غيار</option><option>أخرى</option></select></div>
+   </div>
+   <div id="signupTaxiFields" class="panel hidden" style="margin:10px 0;padding:13px;background:#082747;border:1px solid #d9ae45">
+    <strong style="color:#ffd36b">بيانات صاحب التكسي والمركبة</strong>
+    <p class="muted" style="color:#d8e7f7!important;margin:5px 0 10px">أدخل بيانات التواصل والمركبة وموقع العمل. استقبال طلبات التوصيل يتطلب اشتراك تكسي فعّالاً.</p>
+    <div class="field"><label for="signupTaxiPhone">رقم الهاتف</label><input id="signupTaxiPhone" type="tel" maxlength="40" autocomplete="tel" placeholder="07xxxxxxxxx"></div>
+    <div class="field"><label for="signupTaxiVehicle">نوع المركبة</label><select id="signupTaxiVehicle"><option value="">اختر نوع المركبة</option><option>سيارة صالون</option><option>تاكسي عائلي</option><option>سيارة حمل صغيرة</option><option>أخرى</option></select></div>
+    <div class="field"><label for="signupTaxiPlate">رقم لوحة المركبة</label><input id="signupTaxiPlate" maxlength="30" placeholder="رقم اللوحة"></div>
+    <div class="field"><label for="signupTaxiGovernorate">المحافظة</label><select id="signupTaxiGovernorate"><option value="">اختر المحافظة</option><option>بغداد</option><option>الأنبار</option><option>نينوى</option><option>البصرة</option><option>أربيل</option><option>السليمانية</option><option>دهوك</option><option>كركوك</option><option>صلاح الدين</option><option>ديالى</option><option>بابل</option><option>كربلاء</option><option>النجف</option><option>واسط</option><option>ميسان</option><option>ذي قار</option><option>المثنى</option><option>القادسية</option><option>حلبجة</option></select></div>
+    <div class="field"><label for="signupTaxiCity">المدينة أو منطقة العمل</label><input id="signupTaxiCity" maxlength="80" placeholder="اكتب المدينة أو المنطقة"></div>
    </div>
    <div id="signupRecaptcha"></div>
    <div id="signupOtpArea" class="hidden"><div class="field"><label for="signupPhoneCode">رمز التحقق المرسل إلى هاتفك</label><input id="signupPhoneCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="أدخل الرمز المكوّن من 6 أرقام"></div></div>
@@ -1198,12 +1207,14 @@ async function loadProfileEditor(){
   $("profilePhone").value=p.phone||"";$("profileEmail").value=user.email||p.email||"";$("profileAbout").value=p.about||"";$("profileGovernorate").value=p.governorate||"";
   $("hideProfileEmail").checked=p.hideEmail!==false;$("hideProfilePhone").checked=p.hidePhone!==false;
   $("profileName").textContent=p.nickname||p.displayName||p.username||"حسابي";
-  const roleLabel=p.accountType==="trader"?"تاجر معتمد":p.accountType==="trader_pending"?"طلب تاجر بانتظار اعتماد الإدارة":p.accountType==="buyer_seller"?"حساب سابق": "مستهلك";
+  const roleLabel=p.accountType==="trader"?"تاجر معتمد":p.accountType==="trader_pending"?"طلب تاجر بانتظار اعتماد الإدارة":p.accountType==="taxi"?"صاحب تكسي":p.accountType==="taxi_pending"?"صاحب تكسي – بانتظار تفعيل الاشتراك":p.accountType==="buyer_seller"?"حساب سابق":"مستهلك";
   $("profileAccountType").textContent=roleLabel;
   $("accountCapabilities").innerHTML=p.accountType==="trader"?
    '<strong>✨ صلاحيات التاجر</strong><div class="grid" style="margin-top:10px"><div>📦 نشر المنتجات</div><div>🏷️ إدارة الأسعار والمخزون</div><div>📬 استقبال الطلبات</div><div>🛒 الشراء والتسوق</div></div><p class="muted">تخضع عمليات النشر والبيع لاشتراك التاجر الفعّال.</p>':
    p.accountType==="trader_pending"?
    '<strong>⏳ طلب تفعيل حساب التاجر</strong><p class="muted">بيانات متجرك مسجلة وبانتظار مراجعة الإدارة. يمكنك استخدام التطبيق كمستهلك حتى اعتماد حسابك.</p>':
+   (p.accountType==="taxi"||p.accountType==="taxi_pending")?
+   '<strong>🚕 حساب صاحب تكسي</strong><p class="muted">بيانات المركبة ومنطقة العمل محفوظة. استقبال طلبات التوصيل متاح بعد تفعيل اشتراك التكسي.</p>':
    '<strong>✨ حساب المستهلك</strong><div class="grid" style="margin-top:10px"><div>🛍️ تصفح المنتجات</div><div>🛒 الشراء وطلب المنتجات</div><div>🚚 متابعة التوصيل</div></div><p class="muted">حساب بسيط للتسوق والشراء دون الحاجة إلى إدخال بيانات متجر.</p>';
   $("locationSharingEnabled").checked=p.locationSharingEnabled===true;
   $("profileLocationPrecision").value=p.locationPrecision==="approx"?"approx":"exact";
@@ -1443,13 +1454,13 @@ async function registerAccount(event){
  event.preventDefault();
  const name=$("signupName").value.trim(),email=$("signupEmail").value.trim(),password=$("signupPassword").value;
  const role=$("signupRole").value,method=$("signupVerifyMethod").value,shopName=$("signupShopName").value.trim();
- const traderPhone=$("signupTraderPhone").value.trim(),phone=normalizeIraqiPhone(role==="trader"?traderPhone:$("signupPhone").value);
- const governorate=$("signupTraderGovernorate").value,city=$("signupTraderCity").value.trim(),businessActivity=$("signupBusinessActivity").value;
+ const traderPhone=$("signupTraderPhone").value.trim(),taxiPhone=role==="taxi"?$("signupTaxiPhone").value.trim():"",phone=normalizeIraqiPhone(role==="trader"?traderPhone:role==="taxi"?taxiPhone:$("signupPhone").value);
+ const governorate=$("signupTraderGovernorate").value,city=$("signupTraderCity").value.trim(),businessActivity=$("signupBusinessActivity").value;\n const taxiVehicle=role==="taxi"?$("signupTaxiVehicle").value:"",taxiPlate=role==="taxi"?$("signupTaxiPlate").value.trim():"",taxiGovernorate=role==="taxi"?$("signupTaxiGovernorate").value:"",taxiCity=role==="taxi"?$("signupTaxiCity").value.trim():"";
  const message=$("authMessage"),button=$("signupSubmitBtn");
  if(!name){message.textContent="أدخل الاسم الكامل.";return;}
  if(method==="email"&&(!email||password.length<6)){message.textContent="أدخل بريداً إلكترونياً صحيحاً وكلمة مرور لا تقل عن 6 أحرف.";return;}
  if(method==="phone"&&!phone){message.textContent="أدخل رقم هاتف صحيحاً مع رمز الدولة، مثال +9647xxxxxxxxx.";return;}
- if(role==="trader"&&(!shopName||!traderPhone||!governorate||!city||!businessActivity)){message.textContent="أكمل جميع بيانات المتجر ورقم الهاتف والمحافظة والمدينة ونوع النشاط.";return;}
+ if(role==="trader"&&(!shopName||!traderPhone||!governorate||!city||!businessActivity)){message.textContent="أكمل جميع بيانات المتجر ورقم الهاتف والمحافظة والمدينة ونوع النشاط.";return;}\n if(role==="taxi"&&(!taxiPhone||!taxiVehicle||!taxiPlate||!taxiGovernorate||!taxiCity)){message.textContent="أكمل رقم الهاتف ونوع المركبة ورقم اللوحة والمحافظة ومنطقة العمل.";return;}
  button.disabled=true;
  try{
   if(method==="phone"&&!signupPhoneConfirmation){
@@ -1475,7 +1486,7 @@ async function registerAccount(event){
    await user.sendEmailVerification();
   }
   await user.updateProfile({displayName:name});
-  const userData={uid:user.uid,displayName:name,email:method==="email"?email:"",phone:method==="phone"?phone:(role==="trader"?traderPhone:""),verificationMethod:method,phoneVerified:method==="phone",emailVerified:method==="email"?false:null,accountType:role==="trader"?"trader_pending":"consumer",requestedRole:role,capabilities:["request","purchase","delivery"],...(role==="trader"?{shopName,phone:traderPhone,governorate,city,businessActivity}:{}),createdAt:firebase.firestore.FieldValue.serverTimestamp()};
+  const userData={uid:user.uid,displayName:name,email:method==="email"?email:"",phone:method==="phone"?phone:(role==="trader"?traderPhone:role==="taxi"?taxiPhone:""),verificationMethod:method,phoneVerified:method==="phone",emailVerified:method==="email"?false:null,accountType:role==="trader"?"trader_pending":role==="taxi"?"taxi_pending":"consumer",requestedRole:role,capabilities:role==="taxi"?["taxi_delivery","delivery"]:["request","purchase","delivery"],...(role==="trader"?{shopName,phone:traderPhone,governorate,city,businessActivity}:{}),...(role==="taxi"?{taxiVehicle,taxiPlate,taxiGovernorate,taxiCity,phone:taxiPhone,subscriptionStatus:"inactive"}:{}),createdAt:firebase.firestore.FieldValue.serverTimestamp()};
   await db.collection("users").doc(user.uid).set(userData,{merge:true});
   if(method==="phone"){
    sessionStorage.setItem("alam_demo_user",user.uid);
@@ -1512,7 +1523,7 @@ async function confirmLoginPhoneCode(){
  finally{button.disabled=false;}
 }
 $("showSignupBtn").addEventListener("click",()=>{$("signInPanel").classList.add("hidden");$("phoneLoginPanel").classList.add("hidden");$("signUpPanel").classList.remove("hidden");$("authMessage").textContent="اختر نوع الحساب وطريقة تأكيده.";refreshSignupVerificationUI();});
-$("signupRole").addEventListener("change",()=>{$("signupTraderFields").classList.toggle("hidden",$("signupRole").value!=="trader");refreshSignupVerificationUI();});
+$("signupRole").addEventListener("change",()=>{const role=$("signupRole").value;$("signupTraderFields").classList.toggle("hidden",role!=="trader");$("signupTaxiFields").classList.toggle("hidden",role!=="taxi");refreshSignupVerificationUI();});
 $("signupVerifyMethod").addEventListener("change",()=>{signupPhoneConfirmation=null;$("signupOtpArea").classList.add("hidden");if(signupRecaptcha){try{signupRecaptcha.clear();}catch(_){}signupRecaptcha=null;}refreshSignupVerificationUI();});
 $("showLoginBtn").addEventListener("click",()=>{$("signUpPanel").classList.add("hidden");$("signInPanel").classList.remove("hidden");$("phoneLoginPanel").classList.add("hidden");$("authMessage").textContent="🔒 أمان حسابك وبياناتك أولويتنا";});
 $("showPhoneLoginBtn").addEventListener("click",()=>{$("signInPanel").classList.add("hidden");$("phoneLoginPanel").classList.remove("hidden");$("authMessage").textContent="أدخل رقم الهاتف المرتبط بحسابك.";});
