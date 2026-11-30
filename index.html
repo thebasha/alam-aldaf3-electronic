@@ -1124,7 +1124,7 @@ function resetInactivityTimer(){
 async function loadProfileEditor(){
  const user=auth.currentUser;if(!user)return;
  $("profileSaveState").textContent="جارٍ تحميل بيانات الملف الشخصي…";
- try{const snap=await db.collection("users").doc(user.uid).get();const p=snap.exists?snap.data():{};if(!p.accountType||!Array.isArray(p.capabilities)){await db.collection("users").doc(user.uid).set({accountType:"consumer",capabilities:["request","purchase","delivery"]},{merge:true});}
+ try{const snap=await db.collection("users").doc(user.uid).get();const p=snap.exists?snap.data():{};if(!p.accountType||!Array.isArray(p.capabilities)){await db.collection("users").doc(user.uid).set({...(!p.accountType?{accountType:"consumer"}:{}),...(!Array.isArray(p.capabilities)?{capabilities:["request","purchase","delivery"]}:{})},{merge:true});}
   $("profileNickname").value=p.nickname||p.displayName||user.displayName||"";
   $("profileUsername").value=p.username||"";
   $("profilePhone").value=p.phone||"";$("profileEmail").value=user.email||p.email||"";$("profileAbout").value=p.about||"";$("profileGovernorate").value=p.governorate||"";
@@ -1181,7 +1181,7 @@ async function ensureUserProfile(user){
    const displayName=String(user.displayName||email.split("@")[0]||"عميل").slice(0,80);
    await ref.set({uid:user.uid,displayName,email,accountType:"consumer",capabilities:["request","purchase","delivery"],createdAt:firebase.firestore.FieldValue.serverTimestamp()});
   }else if(!snap.data().accountType||!Array.isArray(snap.data().capabilities)){
-   await ref.set({accountType:"consumer",capabilities:["request","purchase","delivery"]},{merge:true});
+   await ref.set({...(!snap.data().accountType?{accountType:"consumer"}:{}),...(!Array.isArray(snap.data().capabilities)?{capabilities:["request","purchase","delivery"]}:{})},{merge:true});
   }
  }catch(e){console.warn("User profile sync:",e);}
 }
