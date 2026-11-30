@@ -2075,17 +2075,19 @@ button{font-size:14px;line-height:1.4}
 
 
 <style id="basha-news-ticker-style">
-#bashaNewsTicker{display:flex;align-items:center;gap:0;overflow:hidden;min-height:54px;margin:0 0 13px;border:1px solid #d6a52d;border-radius:14px;background:linear-gradient(100deg,#071a34,#0b4772 58%,#102c50);box-shadow:0 7px 18px #0003;color:#fff}
-#bashaNewsTicker .ticker-label{position:relative;z-index:2;flex:0 0 auto;padding:0 13px;min-height:54px;display:flex;align-items:center;gap:6px;background:linear-gradient(135deg,#e8b847,#ffdc83);color:#10243d;font-size:12px;font-weight:900;box-shadow:3px 0 12px #0003}
-#bashaNewsTicker .ticker-window{overflow:hidden;flex:1;min-width:0;direction:ltr}
+#bashaNewsTicker{position:relative;display:flex;align-items:stretch;gap:0;overflow:hidden;min-height:58px;margin:0 0 14px;border:1px solid #263b57;border-right:5px solid #e53935;border-radius:5px;background:linear-gradient(100deg,#07111f,#102a46 55%,#07111f);box-shadow:0 5px 15px #0004;color:#fff}
+#bashaNewsTicker:before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#e53935 0 28%,#e7b94e 28% 100%)}
+#bashaNewsTicker .ticker-label{position:relative;z-index:2;flex:0 0 auto;min-width:104px;padding:0 12px;min-height:58px;display:flex;align-items:center;justify-content:center;gap:7px;background:linear-gradient(145deg,#c62828,#ed3b35);color:#fff;font-size:12px;font-weight:900;box-shadow:3px 0 12px #0004}
+#bashaNewsTicker .ticker-icon{font-size:13px;filter:drop-shadow(0 0 4px #fff8)}
+#bashaNewsTicker .ticker-window{overflow:hidden;flex:1;min-width:0;direction:ltr;display:flex;align-items:center;background:linear-gradient(90deg,#0b1b2e,#122e4b)}
 #bashaNewsTicker .ticker-track{display:flex;direction:rtl;width:max-content;align-items:center;animation:bashaTickerMove 18s linear infinite}
-#bashaNewsTicker .ticker-group{display:flex;align-items:center;flex:0 0 auto;gap:34px;padding:0 18px;white-space:nowrap;direction:rtl}
-#bashaNewsTicker .ticker-item{font-size:13px;font-weight:800;color:#f5f8ff}
-#bashaNewsTicker .ticker-item b{color:#ffda79}
-#bashaNewsTicker .ticker-dot{color:#25c5d2;font-size:18px}
+#bashaNewsTicker .ticker-group{display:flex;align-items:center;flex:0 0 auto;gap:34px;padding:0 22px;white-space:nowrap;direction:rtl}
+#bashaNewsTicker .ticker-item{font-size:14px;font-weight:800;color:#f5f8ff;text-shadow:0 1px 2px #0008}
+#bashaNewsTicker .ticker-item b{color:#ffd36b}
+#bashaNewsTicker .ticker-dot{color:#e94b45;font-size:18px}
 #bashaNewsTicker:focus-within .ticker-track,#bashaNewsTicker:hover .ticker-track{animation-play-state:paused}
 @keyframes bashaTickerMove{from{transform:translateX(-50%)}to{transform:translateX(0)}}
-@media(max-width:420px){#bashaNewsTicker{min-height:49px}#bashaNewsTicker .ticker-label{min-height:49px;padding:0 9px;font-size:11px}#bashaNewsTicker .ticker-item{font-size:12px}}
+@media(max-width:420px){#bashaNewsTicker{min-height:52px}#bashaNewsTicker .ticker-label{min-width:88px;min-height:52px;padding:0 8px;font-size:11px}#bashaNewsTicker .ticker-item{font-size:12px}}
 @media(prefers-reduced-motion:reduce){#bashaNewsTicker .ticker-track{animation:none;flex-wrap:wrap;width:100%}#bashaNewsTicker .ticker-window{overflow:visible}}
 </style>
 <script id="basha-news-ticker-init">
@@ -2107,7 +2109,7 @@ button{font-size:14px;line-height:1.4}
    ticker=document.createElement("section");
    ticker.id="bashaNewsTicker";
    ticker.setAttribute("aria-label","شريط الترحيب والإعلانات");
-   ticker.innerHTML='<div class="ticker-label"><span class="ticker-icon">✨</span><span class="ticker-label-text">ترحيب</span></div><div class="ticker-window"><div class="ticker-track"><div class="ticker-group"><span class="ticker-item"></span></div></div></div>';
+   ticker.innerHTML='<div class="ticker-label"><span class="ticker-icon">●</span><span class="ticker-label-text">نشرة الأخبار</span></div><div class="ticker-window"><div class="ticker-track"><div class="ticker-group"><span class="ticker-item"></span></div></div></div>';
    app.insertBefore(ticker,app.firstChild);
   } else if(ticker.parentElement!==app){
    app.insertBefore(ticker,app.firstChild);
