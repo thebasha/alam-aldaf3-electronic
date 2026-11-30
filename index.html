@@ -464,7 +464,7 @@ img,video,iframe{max-width:100%}
    <div class="field"><label for="listingImage">1) صورة المنتج *</label><small class="muted">اختر صورة واضحة من هاتفك أو جهازك (JPG أو PNG أو WEBP).</small><input id="listingImage" type="file" accept="image/jpeg,image/png,image/webp" required><img id="listingImagePreview" alt="معاينة صورة المنتج" class="hidden" style="width:100%;max-height:220px;object-fit:contain;border-radius:14px;margin-top:8px;background:#071b37"></div>
    <div class="field"><label for="listingTitle">2) اسم المنتج *</label><input id="listingTitle" maxlength="90" required placeholder="مثال: هاتف سامسونغ أو بطاقة شحن"></div>
    <div class="field" id="listingQuantityField"><label for="listingQuantity">الكمية المتوفرة *</label><input id="listingQuantity" type="number" inputmode="numeric" min="1" max="99999" step="1" value="1" required placeholder="أدخل عدد القطع المتوفرة"></div>
-   <div class="field"><label for="listingCategory">3) اختر القسم المناسب *</label><select id="listingCategory" required><option value="accessories">الهواتف والإكسسوارات</option><option value="spare_parts">قطع غيار الهواتف ومستلزمات الصيانة</option><option value="property">العقارات والمنازل</option><option value="vehicles">السيارات والدراجات</option><option value="pets">الطيور والحيوانات</option><option value="cards">البطاقات الإلكترونية والأرصدة</option><option value="games">الألعاب</option><option value="other">منتجات متنوعة</option></select></div>
+   <div class="field"><label for="listingCategory">3) اختر القسم المناسب *</label><select id="listingCategory" required><option value="accessories">الهواتف والإكسسوارات</option><option value="spare_parts">قطع غيار الهواتف ومستلزمات الصيانة</option><option value="property">العقارات والمنازل</option><option value="vehicles">السيارات والدراجات</option><option value="pets">الطيور والحيوانات</option><option value="food">المواد الغذائية</option><option value="construction">المواد الإنشائية</option><option value="cards">البطاقات الإلكترونية والأرصدة</option><option value="games">الألعاب</option><option value="other">منتجات متنوعة</option></select></div>
    <div class="field hidden" id="sparePartFields"><label for="sparePartCategory">تصنيف قطعة الغيار *</label><select id="sparePartCategory"><option value="batteries">البطاريات</option><option value="screens">الشاشات</option><option value="buttons">الكبسات</option><option value="backs">الظهور</option><option value="flex">الفلاتات</option><option value="cameras">الكاميرات</option><option value="transceivers">النواقل</option><option value="speakers">السماعات</option><option value="lenses">العدسات</option><option value="ics">الآيسيات</option><option value="glass_touch">الزجاج والتاتش</option><option value="accessories">الإكسسوارات</option><option value="tools">أدوات الصيانة</option><option value="connectors">الكونكترات</option></select></div>
    <div class="field hidden" id="sparePhoneModelField"><label for="sparePhoneModel">موديل الهاتف المتوافق</label><input id="sparePhoneModel" maxlength="90" placeholder="مثال: Samsung A52 أو iPhone 11"></div>
    <div class="field"><label for="listingDescription">4) تفاصيل المنتج *</label><textarea id="listingDescription" maxlength="1200" required placeholder="اكتب الحالة والمواصفات والتفاصيل المهمة…"></textarea></div>
@@ -526,6 +526,8 @@ img,video,iframe{max-width:100%}
    <button class="service" type="button" data-service-listing-cat="property"><div class="service-icon">🏠</div><strong>العقارات والمنازل</strong><small>بيع وإيجار</small></button>
    <button class="service" type="button" data-service-listing-cat="vehicles"><div class="service-icon">🚗</div><strong>السيارات والدراجات</strong><small>مركبات وقطع غيار</small></button>
    <button class="service" type="button" data-service-listing-cat="pets"><div class="service-icon">🐦</div><strong>الطيور والحيوانات</strong><small>طيور زينة وحيوانات أليفة</small></button>
+   <button class="service" type="button" data-service-listing-cat="food"><div class="service-icon">🥬</div><strong>المواد الغذائية</strong><small>مواد غذائية ومستلزمات المنزل</small></button>
+   <button class="service" type="button" data-service-listing-cat="construction"><div class="service-icon">🧱</div><strong>المواد الإنشائية</strong><small>مواد البناء والتشطيب</small></button>
    <button class="service" type="button" data-service-listing-cat="other"><div class="service-icon">🛍️</div><strong>منتجات متنوعة</strong><small>أقسام ومنتجات أخرى</small></button>
   </div>
   <div class="hidden" aria-hidden="true"><div id="allServices"></div></div>
@@ -867,7 +869,7 @@ function renderCustomerCart(){
 }
 let activeHomeListingCategory="all";
 function normalizeListingCategory(key){return ({phones:"accessories",telecom:"cards",internet:"cards"})[key]||key||"other";}
-function listingCategoryName(key){return ({spare_parts:"🔧 قطع غيار الهواتف ومستلزمات الصيانة",accessories:"📱 الإكسسوارات والهواتف",cards:"💳 البطاقات الإلكترونية والأرصدة",games:"🎮 الألعاب",property:"🏠 المنازل والعقارات",vehicles:"🚗 الدراجات والسيارات",pets:"🐦 الطيور والدواجن",other:"🛍️ قسم متنوع ومختلط"})[normalizeListingCategory(key)]||"🛍️ قسم متنوع ومختلط";}
+function listingCategoryName(key){return ({spare_parts:"🔧 قطع غيار الهواتف ومستلزمات الصيانة",accessories:"📱 الإكسسوارات والهواتف",cards:"💳 البطاقات الإلكترونية والأرصدة",games:"🎮 الألعاب",property:"🏠 المنازل والعقارات",vehicles:"🚗 الدراجات والسيارات",pets:"🐦 الطيور والدواجن",food:"🥬 المواد الغذائية",construction:"🧱 المواد الإنشائية",other:"🛍️ قسم متنوع ومختلط"})[normalizeListingCategory(key)]||"🛍️ قسم متنوع ومختلط";}
 function renderHomeCustomerListings(){
  const root=$("homeCustomerListings"),preview=$("homeCustomerListingsPreview");
  const q=(($("homeListingSearch")&&$("homeListingSearch").value)||"").trim().toLocaleLowerCase("ar");
@@ -876,7 +878,7 @@ function renderHomeCustomerListings(){
  if(root){
   if(!listings.length){root.innerHTML='<div class="panel empty">لا توجد منتجات مطابقة لبحثك حالياً.</div>';}
   else{
-   const groups=activeHomeListingCategory==="all"?["accessories","property","vehicles","pets","cards","games","other"]:[normalizeListingCategory(activeHomeListingCategory)];
+   const groups=activeHomeListingCategory==="all"?marketplaceOrderedCategories():[normalizeListingCategory(activeHomeListingCategory)];
    root.innerHTML=groups.map(key=>{const items=listings.filter(x=>x.category===key);return '<div class="panel home-category-panel"><div class="rowitem"><strong>'+listingCategoryName(key)+'</strong><span class="muted">'+items.length+' منتج</span></div><button class="smalllink home-add-product" type="button" data-home-add-cat="'+key+'">＋ إضافة منتج لهذا القسم</button><div class="store-grid" style="margin-top:10px">'+(items.length?items.slice(0,8).map(x=>'<button class="store-item" type="button" data-product-id="'+escapeHtml(x.id)+'"><img src="'+escapeHtml(x.image)+'" alt="" style="width:100%;height:105px;object-fit:cover;border-radius:12px"><strong>'+escapeHtml(x.title)+'</strong><small>'+formatIQD(x.price)+' · '+(x.status==="sold_out"?"نفذت الكمية":x.status==="sold"?"مباع":"متوفر")+'</small></button>').join(""):'<div class="store-empty">لا توجد منتجات في هذا القسم بعد.</div>')+'</div></div>';}).join("");
   }
  }
@@ -1704,6 +1706,45 @@ button{font-weight:700}
 :focus-visible{outline:3px solid #087eaa!important;outline-offset:2px!important}
 @media(max-width:480px){body{font-size:15px!important}.content{padding:14px!important}.service,.panel,.order,.profile,.formbox{padding:13px!important}.nav button{font-size:11px!important}}
 </style>
+
+
+<script id="basha-marketplace-categories-v2">
+(function(){
+ "use strict";
+ const ids=["accessories","spare_parts","cards","games","property","vehicles","pets","food","construction","other"];
+ const labels={accessories:"📱 الهواتف والإكسسوارات",spare_parts:"🔧 قطع الغيار",cards:"💳 البطاقات والأرصدة",games:"🎮 الألعاب",property:"🏠 العقارات",vehicles:"🚗 السيارات والدراجات",pets:"🐦 الطيور والحيوانات",food:"🥬 المواد الغذائية",construction:"🧱 المواد الإنشائية",other:"🛍️ منتجات متنوعة"};
+ let mode="consumer";
+ const uid=()=>{try{return typeof auth!=="undefined"&&auth.currentUser?auth.currentUser.uid:"guest";}catch(_){return "guest";}};
+ const prefKey=()=> "alam_marketplace_preferences_"+uid()+"_"+mode;
+ const read=()=>{try{const v=JSON.parse(localStorage.getItem(prefKey())||"{}");return {order:Array.isArray(v.order)?v.order.filter(x=>ids.includes(x)):[],usage:v.usage&&typeof v.usage==="object"?v.usage:{}};}catch(_){return {order:[],usage:{}};}};
+ const ordered=()=>{const v=read();return [...new Set([...v.order,...ids])];};
+ window.marketplaceOrderedCategories=()=>ordered();
+ function record(id,who){const prev=mode;mode=who;const v=read();v.usage[id]=(Number(v.usage[id])||0)+1;try{localStorage.setItem(prefKey(),JSON.stringify(v));}catch(_){}mode=prev;}
+ function renderGrid(){const grid=document.getElementById("serviceListingCategories");if(!grid)return;grid.innerHTML=ordered().map(id=>'<button class="service" type="button" data-service-listing-cat="'+id+'"><div class="service-icon">'+labels[id].split(" ")[0]+'</div><strong>'+labels[id].replace(/^\\S+\\s/,"")+'</strong><small>تصفح المنتجات المنشورة في هذا القسم</small></button>').join("");}
+ function renderOrder(){const root=document.getElementById("marketplaceOrderList");if(!root)return;const v=read(),arr=ordered();root.innerHTML=arr.map((id,i)=>'<div class="rowitem" style="padding:7px 9px;border:1px solid var(--line);border-radius:10px"><strong style="font-size:12px">'+labels[id]+'</strong><span><small class="muted">استخدام '+(Number(v.usage[id])||0)+'</small> <button class="secondary" type="button" data-move-category="'+id+'" data-dir="-1" '+(i===0?"disabled":"")+' style="padding:5px 9px">↑</button> <button class="secondary" type="button" data-move-category="'+id+'" data-dir="1" '+(i===arr.length-1?"disabled":"")+' style="padding:5px 9px">↓</button></span></div>').join("");}
+ function refreshHome(){if(typeof window.renderHomeCustomerListings==="function")window.renderHomeCustomerListings();}
+ function setup(){const page=document.getElementById("services"),grid=document.getElementById("serviceListingCategories");if(!page||!grid)return;
+  if(!document.getElementById("marketplaceCategoryManager")){
+   const panel=document.createElement("div");panel.id="marketplaceCategoryManager";panel.className="panel";panel.style.margin="0 0 12px";
+   panel.innerHTML='<div class="rowitem"><strong>⚙️ ترتيب الأقسام حسب الاستخدام</strong><span class="muted">إعداد شخصي</span></div><p class="muted" style="margin:6px 0 10px">اختر وضعك ورتّب الأقسام كما تفضّل. يُحفظ الترتيب لحسابك ولا يؤثر في لوحة الإدارة.</p><div class="store-tabs"><button type="button" data-market-mode="consumer" class="active">🛒 المستهلك</button><button type="button" data-market-mode="trader">🏪 التاجر</button></div><div id="marketplaceOrderList" class="list" style="margin-top:9px"></div><div class="rowitem" style="margin-top:10px"><button type="button" class="secondary" id="marketplaceAutoSort">الأكثر استخداماً أولاً</button><button type="button" class="smalllink" id="marketplaceReset">الترتيب الافتراضي</button></div>';
+   page.insertBefore(panel,grid);
+   panel.addEventListener("click",e=>{
+    const m=e.target.closest("[data-market-mode]");if(m){mode=m.dataset.marketMode;panel.querySelectorAll("[data-market-mode]").forEach(b=>b.classList.toggle("active",b===m));renderOrder();renderGrid();refreshHome();return;}
+    const move=e.target.closest("[data-move-category]");if(move){const v=read(),a=ordered(),i=a.indexOf(move.dataset.moveCategory),j=i+Number(move.dataset.dir);if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];v.order=a;localStorage.setItem(prefKey(),JSON.stringify(v));renderOrder();renderGrid();refreshHome();}
+   });
+   panel.querySelector("#marketplaceAutoSort").addEventListener("click",()=>{const v=read();v.order=ids.slice().sort((a,b)=>(Number(v.usage[b])||0)-(Number(v.usage[a])||0)||ids.indexOf(a)-ids.indexOf(b));localStorage.setItem(prefKey(),JSON.stringify(v));renderOrder();renderGrid();refreshHome();});
+   panel.querySelector("#marketplaceReset").addEventListener("click",()=>{const v=read();v.order=ids.slice();localStorage.setItem(prefKey(),JSON.stringify(v));renderOrder();renderGrid();refreshHome();});
+  }
+  renderOrder();renderGrid();
+ }
+ document.addEventListener("click",e=>{const c=e.target.closest("[data-service-listing-cat],[data-home-cat],[data-home-main-cat]");if(c){const id=c.dataset.serviceListingCat||c.dataset.homeCat||c.dataset.homeMainCat;if(ids.includes(id))record(id,mode);}});
+ document.addEventListener("change",e=>{if(e.target&&e.target.id==="listingCategory"&&ids.includes(e.target.value))record(e.target.value,"trader");});
+ const oldShow=window.showPage;if(typeof oldShow==="function")window.showPage=function(id){oldShow(id);if(id==="services")setup();};
+ const oldRender=window.renderHomeCustomerListings;if(typeof oldRender==="function")window.renderHomeCustomerListings=function(){oldRender();const root=document.getElementById("homeCustomerListings");if(root){const order=ordered();const panels=[...root.querySelectorAll(".home-category-panel")];panels.sort((a,b)=>{const x=(a.querySelector("[data-home-add-cat]")||{}).dataset?.homeAddCat||"",y=(b.querySelector("[data-home-add-cat]")||{}).dataset?.homeAddCat||"";return order.indexOf(x)-order.indexOf(y);});panels.forEach(p=>root.appendChild(p));}};
+ const sel=document.getElementById("listingCategory");if(sel){["food","construction"].forEach(id=>{if(![...sel.options].some(o=>o.value===id)){const op=document.createElement("option");op.value=id;op.textContent=labels[id].replace(/^\\S+\\s/,"");sel.insertBefore(op,sel.querySelector('option[value="other"]'));}});}
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",setup);else setup();
+})();
+</script>
 
 </body>
 </html>
