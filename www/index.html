@@ -1330,8 +1330,8 @@ body:has(#appView:not(.hidden)) .basha-side-tools{display:flex}
   const tools=document.createElement("div");tools.id="bashaSideTools";tools.className="basha-side-tools";
   tools.innerHTML='<button type="button" id="bashaMenuToggle" aria-label="فتح القائمة" title="القائمة">☰</button>';
   const brand=$id("appView").closest(".shell")?.querySelector(".toprow .brand");
-  const brandText=brand?.querySelector("div:not(.logo)");
-  if(brand&&brandText)brand.insertBefore(tools,brandText);else document.body.appendChild(tools);
+  const brandLogo=brand?.querySelector(".logo");
+  if(brand&&brandLogo)brandLogo.replaceWith(tools);else document.body.appendChild(tools);
   const backdrop=document.createElement("div");backdrop.id="bashaDrawerBackdrop";backdrop.className="basha-drawer-backdrop";
   const drawer=document.createElement("aside");drawer.id="bashaDrawer";drawer.className="basha-drawer";drawer.setAttribute("aria-label","القائمة الجانبية");
   drawer.innerHTML='<div class="basha-drawer-head"><strong>القائمة الرئيسية</strong><button type="button" id="bashaDrawerClose" aria-label="إغلاق">✕</button></div><nav><button type="button" data-basha-go="profile">👤　الملف الشخصي</button><button type="button" data-basha-action="settings">⚙️　الإعدادات</button><button type="button" data-basha-action="admin">🛡️　ملف المدير</button><button type="button" data-basha-action="editapp">🛠️　تعديل التطبيق</button><button type="button" data-basha-action="support">🎧　ملف الدعم</button><button type="button" data-basha-action="about">ℹ️　معلومات عنا</button><button type="button" data-basha-action="feedback">✉️　رسائل الشكاوى والاقتراحات</button><button type="button" data-basha-go="publish">＋　نشر منتج</button><div class="basha-drawer-tools" id="bashaDrawerTools"></div></nav><p style="font-size:13px;color:#c9d9e8;margin-top:20px">عالم الدفع الإلكتروني</p>';
@@ -1646,5 +1646,19 @@ button,input,select,textarea{font-size:16px!important;max-width:100%;font-family
 }
 </style>
 
+<style id="basha-menu-replaces-yellow-logo">
+.toprow .brand{display:flex!important;flex-direction:row!important;align-items:center!important;gap:9px!important;min-width:0!important}
+#bashaSideTools{position:static!important;inset:auto!important;display:flex!important;flex:0 0 42px!important;width:42px!important;height:42px!important;margin:0!important;align-items:center!important;justify-content:center!important;z-index:2!important}
+#bashaMenuToggle{width:42px!important;height:42px!important;display:grid!important;place-items:center!important;border:0!important;border-radius:11px!important;background:transparent!important;color:inherit!important;box-shadow:none!important;font-size:29px!important;font-weight:900!important;line-height:1!important;padding:0!important}
+.toprow .brand>div:not(#bashaSideTools){min-width:0!important}
+.toprow .brand h1{white-space:nowrap!important;margin:0!important}
+@media(max-width:420px){
+ #bashaSideTools{flex-basis:36px!important;width:36px!important;height:40px!important}
+ #bashaMenuToggle{width:36px!important;height:40px!important;font-size:27px!important}
+ .toprow .brand{gap:7px!important}
+ .toprow .brand h1{font-size:14px!important}
+ .toprow .brand small{font-size:10px!important}
+}
+</style>
 </body>
 </html>
