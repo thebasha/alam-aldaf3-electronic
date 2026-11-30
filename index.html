@@ -1063,12 +1063,9 @@ async function lookupProductBarcode(){
   const data=await response.json(),p=data.product;
   if(data.status!==1||!p){state.textContent="لم نعثر على بيانات لهذا الباركود. أدخل اسم المنتج وتفاصيله يدوياً؛ تم الاحتفاظ بالرقم.";return;}
   const name=p.product_name_ar||p.product_name||p.generic_name_ar||p.generic_name||"";
-  const details=[p.brands?"العلامة التجارية: "+p.brands:"",p.quantity?"الحجم/الوزن: "+p.quantity:"",p.categories?"التصنيف: "+String(p.categories).split(",").slice(0,5).join("، "):"",p.packaging?"التعبئة: "+p.packaging:"",p.countries?"بلد التسويق: "+p.countries:"",p.ingredients_text_ar||p.ingredients_text?"المكونات: "+(p.ingredients_text_ar||p.ingredients_text):""].filter(Boolean).join("
-");
+  const details=[p.brands?"العلامة التجارية: "+p.brands:"",p.quantity?"الحجم/الوزن: "+p.quantity:"",p.categories?"التصنيف: "+String(p.categories).split(",").slice(0,5).join("، "):"",p.packaging?"التعبئة: "+p.packaging:"",p.countries?"بلد التسويق: "+p.countries:"",p.ingredients_text_ar||p.ingredients_text?"المكونات: "+(p.ingredients_text_ar||p.ingredients_text):""].filter(Boolean).join("\n");
   if(name)$("listingTitle").value=name.slice(0,90);
-  if(details){const current=$("listingDescription").value.trim();const added=details.split("
-").filter(line=>!current.includes(line));$("listingDescription").value=[current,...added].filter(Boolean).join("
-").slice(0,1200);}
+  if(details){const current=$("listingDescription").value.trim();const added=details.split("\n").filter(line=>!current.includes(line));$("listingDescription").value=[current,...added].filter(Boolean).join("\n").slice(0,1200);}
   state.textContent="تم العثور على المنتج. عُبّئ الاسم والمواصفات المتاحة تلقائياً؛ أدخل السعر والكمية بنفسك، واختر صورة المنتج ثم راجع البيانات قبل النشر.";
  }catch(err){console.error("Barcode lookup:",err);state.textContent="تعذر جلب بيانات المنتج حالياً. يمكنك الاحتفاظ بالباركود وإدخال التفاصيل يدوياً.";}
 }
