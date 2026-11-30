@@ -2073,5 +2073,48 @@ button{font-size:14px;line-height:1.4}
 
 <script src="./aipos.js"></script>
 
+
+<style id="basha-news-ticker-style">
+#bashaNewsTicker{display:flex;align-items:center;gap:0;overflow:hidden;min-height:54px;margin:0 0 13px;border:1px solid #d6a52d;border-radius:14px;background:linear-gradient(100deg,#071a34,#0b4772 58%,#102c50);box-shadow:0 7px 18px #0003;color:#fff}
+#bashaNewsTicker .ticker-label{position:relative;z-index:2;flex:0 0 auto;padding:0 13px;min-height:54px;display:flex;align-items:center;gap:6px;background:linear-gradient(135deg,#e8b847,#ffdc83);color:#10243d;font-size:12px;font-weight:900;box-shadow:3px 0 12px #0003}
+#bashaNewsTicker .ticker-window{overflow:hidden;flex:1;min-width:0;direction:ltr}
+#bashaNewsTicker .ticker-track{display:flex;width:max-content;align-items:center;animation:bashaTickerMove 32s linear infinite}
+#bashaNewsTicker .ticker-group{display:flex;align-items:center;flex:0 0 auto;gap:34px;padding:0 18px;white-space:nowrap;direction:rtl}
+#bashaNewsTicker .ticker-item{font-size:13px;font-weight:800;color:#f5f8ff}
+#bashaNewsTicker .ticker-item b{color:#ffda79}
+#bashaNewsTicker .ticker-dot{color:#25c5d2;font-size:18px}
+#bashaNewsTicker:focus-within .ticker-track,#bashaNewsTicker:hover .ticker-track{animation-play-state:paused}
+@keyframes bashaTickerMove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(max-width:420px){#bashaNewsTicker{min-height:49px}#bashaNewsTicker .ticker-label{min-height:49px;padding:0 9px;font-size:11px}#bashaNewsTicker .ticker-item{font-size:12px}}
+@media(prefers-reduced-motion:reduce){#bashaNewsTicker .ticker-track{animation:none;flex-wrap:wrap;width:100%}#bashaNewsTicker .ticker-window{overflow:visible}}
+</style>
+<script id="basha-news-ticker-init">
+(function(){
+ "use strict";
+ function install(){
+  const home=document.getElementById("home");
+  if(!home||document.getElementById("bashaNewsTicker"))return;
+  const anchor=home.querySelector(".store-head");
+  if(!anchor)return;
+  const ticker=document.createElement("section");
+  ticker.id="bashaNewsTicker";
+  ticker.setAttribute("aria-label","الشريط الإخباري والإعلانات");
+  const items=[
+   '<span class="ticker-item">✨ <b>أهلاً وسهلاً بكم</b> في عالم الدفع الإلكتروني — تسوّق، بيع، واستفد من خدماتنا</span>',
+   '<span class="ticker-item">💰 <b>فرصة للتاجر:</b> انشر منتجاتك وتابع مبيعاتك وأرباحك من حسابك</span>',
+   '<span class="ticker-item">📣 <b>إعلانات الأرباح:</b> روّج لمنتجاتك وعروضك بعد مراجعة واعتماد الإدارة</span>',
+   '<span class="ticker-item">🛍️ <b>ابدأ الآن:</b> أضف منتجك وحدد السعر والكمية ليصل إلى المتسوقين</span>',
+   '<span class="ticker-item">🔔 تابع آخر العروض والتنبيهات داخل تطبيق عالم الدفع الإلكتروني</span>'
+  ].join('<span class="ticker-dot">◆</span>');
+  ticker.innerHTML='<div class="ticker-label">📢 <span>الأخبار</span></div><div class="ticker-window"><div class="ticker-track"><div class="ticker-group">'+items+'</div><div class="ticker-group" aria-hidden="true">'+items+'</div></div></div>';
+  anchor.insertAdjacentElement("afterend",ticker);
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install,{once:true});else install();
+ const observer=new MutationObserver(install);
+ observer.observe(document.documentElement,{childList:true,subtree:true});
+ setTimeout(()=>observer.disconnect(),15000);
+})();
+</script>
+
 </body>
 </html>
