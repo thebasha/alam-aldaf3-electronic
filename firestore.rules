@@ -111,7 +111,7 @@ service cloud.firestore {
       allow update: if (owns(uid)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'displayName', 'phone', 'nickname', 'username', 'about', 'hideEmail',
-          'hidePhone', 'photoData', 'locationSharingEnabled', 'locationPrecision', 'updatedAt'
+          'hidePhone', 'photoData', 'locationSharingEnabled', 'locationPrecision', 'governorate', 'updatedAt'
         ])
         && request.resource.data.displayName is string
         && request.resource.data.displayName.size() <= 80
