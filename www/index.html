@@ -200,7 +200,15 @@ button:focus-visible{outline:2px solid #20b8c5;outline-offset:2px;}
  }
 }
 
-\n/* User marketplace navigation cleanup */\n#store,#orders{display:none!important}\n#services #serviceListingCategories .service{min-height:108px}\n#publish .store-head p{line-height:1.8}\n#publish #listingImage{padding:12px;background:#f7fafc;border:1px dashed #9db4c8}\n#publish #listingImagePreview:not(.hidden){display:block}\n#cart .store-head{margin-bottom:14px}\n
+
+/* User marketplace navigation cleanup */
+#store,#orders{display:none!important}
+#services #serviceListingCategories .service{min-height:108px}
+#publish .store-head p{line-height:1.8}
+#publish #listingImage{padding:12px;background:#f7fafc;border:1px dashed #9db4c8}
+#publish #listingImagePreview:not(.hidden){display:block}
+#cart .store-head{margin-bottom:14px}
+
 /* Compact admin dashboard and primary navigation */
 .admin-toolbar{position:sticky;top:0;z-index:4;display:flex;gap:7px;overflow-x:auto;padding:8px;margin:10px 0 14px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 5px 16px #102b480a;scrollbar-width:thin}
 .admin-toolbar button{flex:0 0 auto;white-space:nowrap;padding:9px 13px;border-radius:10px;background:#f1f5f9;color:#526276;font-size:12px;font-weight:700}
@@ -1055,9 +1063,12 @@ async function lookupProductBarcode(){
   const data=await response.json(),p=data.product;
   if(data.status!==1||!p){state.textContent="لم نعثر على بيانات لهذا الباركود. أدخل اسم المنتج وتفاصيله يدوياً؛ تم الاحتفاظ بالرقم.";return;}
   const name=p.product_name_ar||p.product_name||p.generic_name_ar||p.generic_name||"";
-  const details=[p.brands?"العلامة التجارية: "+p.brands:"",p.quantity?"الحجم/الوزن: "+p.quantity:"",p.categories?"التصنيف: "+String(p.categories).split(",").slice(0,5).join("، "):"",p.packaging?"التعبئة: "+p.packaging:"",p.countries?"بلد التسويق: "+p.countries:"",p.ingredients_text_ar||p.ingredients_text?"المكونات: "+(p.ingredients_text_ar||p.ingredients_text):""].filter(Boolean).join("\n");
+  const details=[p.brands?"العلامة التجارية: "+p.brands:"",p.quantity?"الحجم/الوزن: "+p.quantity:"",p.categories?"التصنيف: "+String(p.categories).split(",").slice(0,5).join("، "):"",p.packaging?"التعبئة: "+p.packaging:"",p.countries?"بلد التسويق: "+p.countries:"",p.ingredients_text_ar||p.ingredients_text?"المكونات: "+(p.ingredients_text_ar||p.ingredients_text):""].filter(Boolean).join("
+");
   if(name)$("listingTitle").value=name.slice(0,90);
-  if(details){const current=$("listingDescription").value.trim();const added=details.split("\n").filter(line=>!current.includes(line));$("listingDescription").value=[current,...added].filter(Boolean).join("\n").slice(0,1200);}
+  if(details){const current=$("listingDescription").value.trim();const added=details.split("
+").filter(line=>!current.includes(line));$("listingDescription").value=[current,...added].filter(Boolean).join("
+").slice(0,1200);}
   state.textContent="تم العثور على المنتج. عُبّئ الاسم والمواصفات المتاحة تلقائياً؛ أدخل السعر والكمية بنفسك، واختر صورة المنتج ثم راجع البيانات قبل النشر.";
  }catch(err){console.error("Barcode lookup:",err);state.textContent="تعذر جلب بيانات المنتج حالياً. يمكنك الاحتفاظ بالباركود وإدخال التفاصيل يدوياً.";}
 }
@@ -1455,12 +1466,14 @@ async function registerAccount(event){
  const name=$("signupName").value.trim(),email=$("signupEmail").value.trim(),password=$("signupPassword").value;
  const role=$("signupRole").value,method=$("signupVerifyMethod").value,shopName=$("signupShopName").value.trim();
  const traderPhone=$("signupTraderPhone").value.trim(),taxiPhone=role==="taxi"?$("signupTaxiPhone").value.trim():"",phone=normalizeIraqiPhone(role==="trader"?traderPhone:role==="taxi"?taxiPhone:$("signupPhone").value);
- const governorate=$("signupTraderGovernorate").value,city=$("signupTraderCity").value.trim(),businessActivity=$("signupBusinessActivity").value;\n const taxiVehicle=role==="taxi"?$("signupTaxiVehicle").value:"",taxiPlate=role==="taxi"?$("signupTaxiPlate").value.trim():"",taxiGovernorate=role==="taxi"?$("signupTaxiGovernorate").value:"",taxiCity=role==="taxi"?$("signupTaxiCity").value.trim():"";
+ const governorate=$("signupTraderGovernorate").value,city=$("signupTraderCity").value.trim(),businessActivity=$("signupBusinessActivity").value;
+ const taxiVehicle=role==="taxi"?$("signupTaxiVehicle").value:"",taxiPlate=role==="taxi"?$("signupTaxiPlate").value.trim():"",taxiGovernorate=role==="taxi"?$("signupTaxiGovernorate").value:"",taxiCity=role==="taxi"?$("signupTaxiCity").value.trim():"";
  const message=$("authMessage"),button=$("signupSubmitBtn");
  if(!name){message.textContent="أدخل الاسم الكامل.";return;}
  if(method==="email"&&(!email||password.length<6)){message.textContent="أدخل بريداً إلكترونياً صحيحاً وكلمة مرور لا تقل عن 6 أحرف.";return;}
  if(method==="phone"&&!phone){message.textContent="أدخل رقم هاتف صحيحاً مع رمز الدولة، مثال +9647xxxxxxxxx.";return;}
- if(role==="trader"&&(!shopName||!traderPhone||!governorate||!city||!businessActivity)){message.textContent="أكمل جميع بيانات المتجر ورقم الهاتف والمحافظة والمدينة ونوع النشاط.";return;}\n if(role==="taxi"&&(!taxiPhone||!taxiVehicle||!taxiPlate||!taxiGovernorate||!taxiCity)){message.textContent="أكمل رقم الهاتف ونوع المركبة ورقم اللوحة والمحافظة ومنطقة العمل.";return;}
+ if(role==="trader"&&(!shopName||!traderPhone||!governorate||!city||!businessActivity)){message.textContent="أكمل جميع بيانات المتجر ورقم الهاتف والمحافظة والمدينة ونوع النشاط.";return;}
+ if(role==="taxi"&&(!taxiPhone||!taxiVehicle||!taxiPlate||!taxiGovernorate||!taxiCity)){message.textContent="أكمل رقم الهاتف ونوع المركبة ورقم اللوحة والمحافظة ومنطقة العمل.";return;}
  button.disabled=true;
  try{
   if(method==="phone"&&!signupPhoneConfirmation){
@@ -1624,7 +1637,8 @@ body:has(#appView:not(.hidden)) .basha-side-tools{display:flex}
   const quick=$id("feedbackShortcut")?.closest(".quick-tools");
   if(quick)quick.classList.add("hidden");
   const invite=$id("bashaInviteFriends");
-  if(invite)invite.addEventListener("click",async()=>{const user=typeof auth!=='undefined'&&auth.currentUser;const code=user&&user.uid?user.uid:"";const url=new URL(window.location.href);if(code)url.searchParams.set("invite",code);const link=url.toString();const message="جرّب تطبيق عالم الدفع الإلكتروني للبيع والشراء ونشر المنتجات وطلب الخدمات:\\n"+link;try{if(navigator.share){await navigator.share({title:"عالم الدفع الإلكتروني",text:message,url:link});}else if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(message);alert("تم نسخ رابط دعوة الأصدقاء. أرسله لمن تريد.");}else{window.prompt("انسخ رابط الدعوة وأرسله لأصدقائك:",message);}}catch(err){if(err&&err.name!=="AbortError")alert("تعذر فتح المشاركة. يمكنك نسخ الرابط يدوياً.");}});
+  if(invite)invite.addEventListener("click",async()=>{const user=typeof auth!=='undefined'&&auth.currentUser;const code=user&&user.uid?user.uid:"";const url=new URL(window.location.href);if(code)url.searchParams.set("invite",code);const link=url.toString();const message="جرّب تطبيق عالم الدفع الإلكتروني للبيع والشراء ونشر المنتجات وطلب الخدمات:\
+"+link;try{if(navigator.share){await navigator.share({title:"عالم الدفع الإلكتروني",text:message,url:link});}else if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(message);alert("تم نسخ رابط دعوة الأصدقاء. أرسله لمن تريد.");}else{window.prompt("انسخ رابط الدعوة وأرسله لأصدقائك:",message);}}catch(err){if(err&&err.name!=="AbortError")alert("تعذر فتح المشاركة. يمكنك نسخ الرابط يدوياً.");}});
   const account=$id("bashaAccountInvoices");
   if(account)account.addEventListener("click",()=>{if(typeof window.showPage==="function")window.showPage("profile");close();setTimeout(()=>{if(window.bashaLoadPurchases)window.bashaLoadPurchases();},120);});
   const close=()=>{drawer.classList.remove("open");backdrop.classList.remove("open");};
