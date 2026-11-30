@@ -53,6 +53,17 @@ service cloud.firestore {
       && request.resource.data.status == 'pending'
       && request.resource.data.createdAt == request.time;
     }
+    function hasValidTraderSubscription(uid) {
+      return exists(/databases/$(database)/documents/subscriptions/$(uid))
+        && (
+          (get(/databases/$(database)/documents/subscriptions/$(uid)).data.status == 'trial'
+            && get(/databases/$(database)/documents/subscriptions/$(uid)).data.trialEndsAt > request.time)
+          ||
+          (get(/databases/$(database)/documents/subscriptions/$(uid)).data.status == 'active'
+            && get(/databases/$(database)/documents/subscriptions/$(uid)).data.expiresAt > request.time)
+        );
+    }
+
     function validListing() {
       return request.resource.data.keys().hasOnly([
         'ownerUid', 'section', 'category', 'title', 'description', 'barcode', 'priceIQD',
@@ -60,7 +71,8 @@ service cloud.firestore {
         'status', 'createdAt', 'updatedAt'
       ])
       && request.resource.data.ownerUid == request.auth.uid
-      && request.resource.data.section in ['accessories', 'phones', 'cards', 'games', 'telecom', 'internet', 'property', 'vehicles', 'pets', 'other']
+      && hasValidTraderSubscription(request.auth.uid)
+      && request.resource.data.section in ['accessories', 'spare_parts', 'phones', 'cards', 'games', 'telecom', 'internet', 'property', 'vehicles', 'pets', 'food', 'construction', 'other']
       && request.resource.data.category is string
       && request.resource.data.category.size() <= 60
       && request.resource.data.title is string
@@ -111,6 +123,47 @@ service cloud.firestore {
         && (!('capabilities' in request.resource.data) || request.resource.data.capabilities.hasOnly(['publish', 'sell', 'request', 'purchase', 'delivery'])))
         || isAdmin();
       allow delete: if isAdmin();
+    }
+
+    match /subscriptions/{uid} {
+      allow create: if owns(uid)
+        && request.resource.data.keys().hasOnly([
+          'uid', 'traderName', 'email', 'phone', 'role', 'status',
+          'planPriceIQD', 'trialStartedAt', 'trialEndsAt', 'paymentStatus',
+          'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.uid == uid
+        && request.resource.data.role == 'trader'
+        && request.resource.data.status == 'trial'
+        && request.resource.data.planPriceIQD == 10000
+        && request.resource.data.traderName is string
+        && request.resource.data.traderName.size() <= 80
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 120
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() <= 40
+        && request.resource.data.paymentStatus == 'not_required'
+        && request.resource.data.trialStartedAt == request.time
+        && request.resource.data.trialEndsAt >= request.time + duration.value(29, 'd')
+        && request.resource.data.trialEndsAt <= request.time + duration.value(31, 'd')
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow read: if owns(uid) || isAdmin();
+      allow update: if isAdmin()
+        || (owns(uid)
+          && resource.data.uid == uid
+          && resource.data.status in ['trial', 'active']
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'status', 'paymentStatus', 'paymentReference', 'paymentRequestedAt', 'updatedAt'
+          ])
+          && request.resource.data.status == 'pending_payment'
+          && request.resource.data.paymentStatus == 'pending_review'
+          && request.resource.data.paymentReference is string
+          && request.resource.data.paymentReference.size() > 0
+          && request.resource.data.paymentReference.size() <= 120
+          && request.resource.data.paymentRequestedAt == request.time
+          && request.resource.data.updatedAt == request.time);
+      allow delete: if false;
     }
 
     match /usernames/{username} {
