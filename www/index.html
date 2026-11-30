@@ -1275,16 +1275,25 @@ applyLang();auth.onAuthStateChanged(user=>{if(user){sessionStorage.setItem("alam
 <script src="./admob.bundle.js"></script>
 
 <style id="basha-ui-refresh">
-/* واجهة جانبية أكثر سهولة مع مقاسات خط موحدة */
-:root{--basha-base-font:30px}
-body{font-size:30px}
-#appView .field input,#appView .field select,#appView .field textarea{font-size:30px}
-#appView .store-head h2,#appView .section-head h3{font-size:30px}
+/* واجهة عصرية بخطوط متوازنة وزر القائمة في الزاوية العلوية */
+:root{--basha-base-font:16px}
+body{font-size:16px}
+#appView .field input,#appView .field select,#appView .field textarea{font-size:16px}
+#appView .store-head h2{font-size:20px}
+#appView .section-head h3{font-size:18px}
 #appView .service-icon{font-size:25px}
-#appView .nav button span{font-size:22px}
-.basha-side-tools{display:none;position:fixed;z-index:70;right:10px;top:78px;display:flex;flex-direction:column;gap:8px}
+#appView .nav button span{font-size:20px}
+.top{padding:68px 18px 26px;background:linear-gradient(135deg,#071a32 0%,#10486b 58%,#087eaa 100%);box-shadow:0 12px 28px #09243a20}
+.toprow{align-items:center}
+.brand h1{font-size:19px;letter-spacing:.1px}
+.brand small{font-size:12px}
+.welcome{margin-top:20px}
+.welcome h2{font-size:23px;line-height:1.45}
+.welcome p{font-size:14px;line-height:1.7}
+.basha-side-tools{display:none;position:fixed;z-index:90;right:12px;top:max(10px,env(safe-area-inset-top));display:flex;flex-direction:column;gap:8px}
 body:has(#appView:not(.hidden)) .basha-side-tools{display:flex}
-.basha-print-area{display:none}\n.basha-side-tools button{width:44px;height:44px;border-radius:13px;border:1px solid #7ab6d7;background:#082d50;color:#fff;box-shadow:0 5px 18px #0005;font-size:23px;display:grid;place-items:center}
+.basha-print-area{display:none}
+.basha-side-tools button{width:46px;height:46px;border-radius:15px;border:1px solid #ffffff65;background:linear-gradient(145deg,#0a3153,#087eaa);color:#fff;box-shadow:0 6px 18px #00172b55;font-size:23px;display:grid;place-items:center}
 .basha-side-tools button:active{transform:scale(.94)}
 .basha-drawer-backdrop{position:fixed;inset:0;background:#020b18a8;z-index:80;opacity:0;pointer-events:none;transition:opacity .22s}
 .basha-drawer{position:fixed;z-index:81;top:0;right:0;height:100dvh;width:min(310px,86vw);padding:22px 16px;background:linear-gradient(160deg,#061a34,#0b355a);border-left:1px solid #1d83b8;box-shadow:-12px 0 35px #0007;transform:translateX(105%);transition:transform .24s ease;overflow:auto;color:#fff}
