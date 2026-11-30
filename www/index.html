@@ -496,7 +496,11 @@ body:has(#loginView:not(.hidden)) #loginView{max-width:540px!important;padding:c
     <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
      <button class="secondary" type="button" id="startBarcodeScan">📷 فتح الكاميرا للمسح</button>
      <button class="primary" type="button" id="lookupBarcode">البحث عن المنتج</button>
+     <button class="secondary" type="button" id="scanBarcodePhoto">🖼️ قراءة الباركود من صورة</button>
+     <button class="danger full hidden" type="button" id="stopBarcodeScan" style="margin-top:8px">إيقاف الكاميرا</button>
     </div>
+    <input id="barcodePhotoInput" type="file" accept="image/*" capture="environment" class="hidden">
+    <small class="muted">صوّر ملصق الباركود أو اختر صورة محفوظة، وسيحاول التطبيق قراءته ثم جلب اسم المنتج ومواصفاته المتاحة.</small>
     <video id="barcodeVideo" class="hidden" playsinline muted style="width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-top:10px;background:#071b37"></video>
     <button class="danger full hidden" type="button" id="stopBarcodeScan" style="margin-top:8px">إيقاف الكاميرا</button>
     <p id="barcodeScanState" class="muted" aria-live="polite"></p>
@@ -1022,15 +1026,36 @@ async function lookupProductBarcode(){
   const data=await response.json(),p=data.product;
   if(data.status!==1||!p){state.textContent="لم نعثر على بيانات لهذا الباركود. أدخل اسم المنتج وتفاصيله يدوياً؛ تم الاحتفاظ بالرقم.";return;}
   const name=p.product_name_ar||p.product_name||p.generic_name_ar||p.generic_name||"";
-  const details=[p.brands?"العلامة التجارية: "+p.brands:"",p.quantity?"الحجم/الوزن: "+p.quantity:"",p.categories?"التصنيف: "+String(p.categories).split(",").slice(0,4).join("، "):"",p.ingredients_text_ar||p.ingredients_text?"المكونات: "+(p.ingredients_text_ar||p.ingredients_text):""].filter(Boolean).join("\n");
-  if(name&&!$("listingTitle").value.trim())$("listingTitle").value=name.slice(0,90);
-  if(details){const current=$("listingDescription").value.trim();$("listingDescription").value=(current?current+"\n":"")+details.slice(0,1000);}
-  if(p.brands&&!$("listingCategory").value)$("listingCategory").value="other";
-  state.textContent="تم العثور على المنتج وتعبئة الاسم والتفاصيل المتاحة. راجعها وأكمل السعر والصورة قبل النشر.";
+  const details=[p.brands?"العلامة التجارية: "+p.brands:"",p.quantity?"الحجم/الوزن: "+p.quantity:"",p.categories?"التصنيف: "+String(p.categories).split(",").slice(0,5).join("، "):"",p.packaging?"التعبئة: "+p.packaging:"",p.countries?"بلد التسويق: "+p.countries:"",p.ingredients_text_ar||p.ingredients_text?"المكونات: "+(p.ingredients_text_ar||p.ingredients_text):""].filter(Boolean).join("\n");
+  if(name)$("listingTitle").value=name.slice(0,90);
+  if(details){const current=$("listingDescription").value.trim();const added=details.split("\n").filter(line=>!current.includes(line));$("listingDescription").value=[current,...added].filter(Boolean).join("\n").slice(0,1200);}
+  state.textContent="تم العثور على المنتج. عُبّئ الاسم والمواصفات المتاحة تلقائياً؛ أدخل السعر والكمية بنفسك، واختر صورة المنتج ثم راجع البيانات قبل النشر.";
  }catch(err){console.error("Barcode lookup:",err);state.textContent="تعذر جلب بيانات المنتج حالياً. يمكنك الاحتفاظ بالباركود وإدخال التفاصيل يدوياً.";}
 }
 $("lookupBarcode").addEventListener("click",lookupProductBarcode);
 $("listingBarcode").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();lookupProductBarcode();}});
+$("scanBarcodePhoto").addEventListener("click",()=>$("barcodePhotoInput").click());
+$("barcodePhotoInput").addEventListener("change",async e=>{
+ const file=e.target.files&&e.target.files[0],state=$("barcodeScanState");
+ if(!file)return;
+ if(!file.type.startsWith("image/")){state.textContent="اختر ملف صورة صحيحاً.";return;}
+ state.textContent="جارٍ قراءة الباركود من الصورة…";
+ try{
+  if("BarcodeDetector" in window){
+   const detector=new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e","code_128","code_39","itf"]});
+   const bitmap=await createImageBitmap(file),codes=await detector.detect(bitmap);if(bitmap.close)bitmap.close();
+   if(!codes.length)throw new Error("لم يظهر باركود واضح في الصورة. قرّب الصورة واجعل الرمز واضحاً.");
+   $("listingBarcode").value=codes[0].rawValue;
+  }else if(window.ZXing&&window.ZXing.BrowserMultiFormatReader){
+   const reader=new ZXing.BrowserMultiFormatReader(),url=URL.createObjectURL(file),img=new Image();
+   try{await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error("تعذرت قراءة الصورة."));img.src=url;});const result=await reader.decodeFromImageElement(img);$("listingBarcode").value=result.getText();}
+   finally{URL.revokeObjectURL(url);if(reader.reset)reader.reset();}
+  }else{throw new Error("قراءة الباركود من الصور غير مدعومة على هذا الجهاز؛ استخدم الكاميرا المباشرة.");}
+  state.textContent="تم استخراج الباركود: "+$("listingBarcode").value+" — جارٍ جلب التفاصيل.";
+  await lookupProductBarcode();
+ }catch(err){console.warn("Barcode photo scan:",err);state.textContent=err.message||"تعذرت قراءة الباركود. جرّب صورة أوضح وإضاءة جيدة.";}
+ finally{e.target.value="";}
+});
 $("startBarcodeScan").addEventListener("click",async()=>{
  const state=$("barcodeScanState"),video=$("barcodeVideo");
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){state.textContent="الكاميرا غير متاحة. افتح التطبيق على هاتف Android واسمح باستخدام الكاميرا.";return;}
