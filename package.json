@@ -4,7 +4,7 @@
   "private": true,
   "description": "عالم الدفع الإلكتروني - Android prototype",
   "scripts": {
-    "build:android": "npx cap sync android && npx esbuild ads.js --bundle --platform=browser --format=iife --outfile=www/admob.bundle.js"
+    "build:android": "npx esbuild ads.js --bundle --platform=browser --format=iife --outfile=www/admob.bundle.js && npx cap sync android"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",
