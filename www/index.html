@@ -1603,51 +1603,6 @@ body:has(#loginView:not(.hidden)) .auth-message{margin:10px 0 0;padding-top:10px
 </script>
 
 
-<style id="basha-always-menu-fix">
-#bashaAlwaysMenuToggle{position:fixed!important;right:0!important;top:12px!important;transform:none!important;z-index:2147483000!important;display:flex!important;align-items:center!important;justify-content:center!important;width:50px!important;height:54px!important;padding:0!important;border:2px solid #fff!important;border-radius:14px!important;background:#082d50!important;color:#fff!important;box-shadow:0 4px 18px #0008!important;font: bold 30px/1 Arial,sans-serif!important;cursor:pointer!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
-#bashaAlwaysMenuBackdrop{position:fixed!important;inset:0!important;background:#0009!important;z-index:2147483001!important;display:none}
-#bashaAlwaysMenuDrawer{position:fixed!important;top:0!important;right:0!important;width:min(330px,88vw)!important;height:100vh!important;height:100dvh!important;overflow-y:auto!important;box-sizing:border-box!important;padding:18px!important;background:#08233f!important;color:#fff!important;z-index:2147483002!important;transform:translateX(110%)!important;transition:transform .2s ease!important;display:block!important;visibility:visible!important}
-#bashaAlwaysMenuDrawer.open{transform:translateX(0)!important}
-#bashaAlwaysMenuDrawer button{display:block!important;width:100%!important;text-align:right!important;margin:7px 0!important;padding:13px!important;border:1px solid #ffffff30!important;border-radius:11px!important;background:#ffffff12!important;color:#fff!important;font-size:16px!important}
-#bashaAlwaysMenuDrawer .basha-menu-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
-#bashaAlwaysMenuDrawer .basha-menu-head button{width:auto!important}
-@media(min-width:700px){#bashaAlwaysMenuToggle{top:50%!important;right:16px!important}}
-</style>
-<button type="button" id="bashaAlwaysMenuToggle" aria-label="فتح القائمة الرئيسية" title="القائمة">☰</button>
-<div id="bashaAlwaysMenuBackdrop"></div>
-<aside id="bashaAlwaysMenuDrawer" aria-label="القائمة الرئيسية">
- <div class="basha-menu-head"><strong>القائمة الرئيسية</strong><button type="button" id="bashaAlwaysMenuClose" style="width:auto">✕</button></div>
- <button type="button" data-basha-always-go="home">⌂　الرئيسية</button>
- <button type="button" data-basha-always-go="profile">👤　الملف الشخصي</button>
- <button type="button" data-basha-always-go="bashaSettingsPage">⚙️　الإعدادات</button>
- <button type="button" data-basha-always-action="admin">🛡️　ملف المدير</button>
- <button type="button" data-basha-always-action="editapp">🛠️　تعديل التطبيق</button>
- <button type="button" data-basha-always-go="bashaSupportPage">🎧　ملف الدعم</button>
- <button type="button" data-basha-always-go="bashaAboutPage">ℹ️　معلومات عنا</button>
- <button type="button" data-basha-always-action="feedback">✉️　الشكاوى والاقتراحات</button>
- <button type="button" data-basha-always-go="bashaUpdatesPage">🔔　التنبيهات والتحديثات</button>
- <button type="button" data-basha-always-go="services">▦　الأقسام والخدمات</button>
- <button type="button" data-basha-always-go="cart">🛒　طلباتي والمشتريات</button>
- <button type="button" data-basha-always-go="publish">＋　نشر منتج</button>
- <button type="button" id="bashaAlwaysInvite">👥　دعوة الأصدقاء</button>
-</aside>
-<script id="basha-always-menu-fix-script">
-(function(){
- function setup(){
-  var btn=document.getElementById("bashaAlwaysMenuToggle"),drawer=document.getElementById("bashaAlwaysMenuDrawer"),back=document.getElementById("bashaAlwaysMenuBackdrop"),close=document.getElementById("bashaAlwaysMenuClose");
-  if(!btn||!drawer||!back)return;
-  function shut(){drawer.classList.remove("open");back.style.display="none";}
-  function show(){drawer.classList.add("open");back.style.display="block";}
-  btn.addEventListener("click",show);close.addEventListener("click",shut);back.addEventListener("click",shut);
-  drawer.querySelectorAll("[data-basha-always-go]").forEach(function(b){b.addEventListener("click",function(){var page=b.getAttribute("data-basha-always-go");if(typeof window.showPage==="function")window.showPage(page);else if(typeof showPage==="function")showPage(page);shut();});});
-  drawer.querySelectorAll("[data-basha-always-action]").forEach(function(b){b.addEventListener("click",async function(){var act=b.getAttribute("data-basha-always-action");if(act==="feedback"){var f=document.getElementById("feedbackShortcut");if(f)f.click();else alert("افتح قسم الدعم لإرسال الشكوى.");}else{var admin=document.getElementById("openAdminBtn");if(admin)admin.click();else alert("لوحة المدير متاحة للحسابات ذات صلاحية المدير فقط.");}shut();});});
-  var invite=document.getElementById("bashaAlwaysInvite");if(invite)invite.addEventListener("click",async function(){var url=location.href;try{if(navigator.share)await navigator.share({title:"عالم الدفع الإلكتروني",url:url});else if(navigator.clipboard){await navigator.clipboard.writeText(url);alert("تم نسخ رابط التطبيق.");}else window.prompt("انسخ رابط التطبيق",url);}catch(e){}});
-  document.addEventListener("keydown",function(e){if(e.key==="Escape")shut();});
- }
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",setup,{once:true});else setup();
-})();
-</script>
-
 <style id="basha-final-responsive-overrides">
 html{font-size:16px!important;-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important}
 body{font-size:15px!important;line-height:1.55!important}
