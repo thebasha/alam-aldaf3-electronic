@@ -1329,7 +1329,9 @@ body:has(#appView:not(.hidden)) .basha-side-tools{display:flex}
   if(!$id("appView")||$id("bashaSideTools"))return;
   const tools=document.createElement("div");tools.id="bashaSideTools";tools.className="basha-side-tools";
   tools.innerHTML='<button type="button" id="bashaMenuToggle" aria-label="فتح القائمة" title="القائمة">☰</button>';
-  document.body.appendChild(tools);
+  const brand=$id("appView").closest(".shell")?.querySelector(".toprow .brand");
+  const brandText=brand?.querySelector("div:not(.logo)");
+  if(brand&&brandText)brand.insertBefore(tools,brandText);else document.body.appendChild(tools);
   const backdrop=document.createElement("div");backdrop.id="bashaDrawerBackdrop";backdrop.className="basha-drawer-backdrop";
   const drawer=document.createElement("aside");drawer.id="bashaDrawer";drawer.className="basha-drawer";drawer.setAttribute("aria-label","القائمة الجانبية");
   drawer.innerHTML='<div class="basha-drawer-head"><strong>القائمة الرئيسية</strong><button type="button" id="bashaDrawerClose" aria-label="إغلاق">✕</button></div><nav><button type="button" data-basha-go="profile">👤　الملف الشخصي</button><button type="button" data-basha-action="settings">⚙️　الإعدادات</button><button type="button" data-basha-action="admin">🛡️　ملف المدير</button><button type="button" data-basha-action="editapp">🛠️　تعديل التطبيق</button><button type="button" data-basha-action="support">🎧　ملف الدعم</button><button type="button" data-basha-action="about">ℹ️　معلومات عنا</button><button type="button" data-basha-action="feedback">✉️　رسائل الشكاوى والاقتراحات</button><button type="button" data-basha-go="publish">＋　نشر منتج</button><div class="basha-drawer-tools" id="bashaDrawerTools"></div></nav><p style="font-size:13px;color:#c9d9e8;margin-top:20px">عالم الدفع الإلكتروني</p>';
@@ -1620,5 +1622,29 @@ button,input,select,textarea{font-size:16px!important;max-width:100%;font-family
 #appView .field label{font-size:13px!important}
 @media(max-width:380px){body{font-size:14px!important}#appView .field input,#appView .field select,#appView .field textarea{font-size:16px!important}}
 </style>
+
+<style id="basha-integrated-header-menu">
+/* دمج زر القائمة داخل الشريط العلوي بجانب هوية التطبيق */
+#bashaSideTools{
+ position:static!important;inset:auto!important;top:auto!important;right:auto!important;left:auto!important;
+ display:flex!important;align-items:center!important;visibility:visible!important;opacity:1!important;
+ pointer-events:auto!important;flex:0 0 auto!important;margin:0 0 0 2px!important;z-index:2!important;
+}
+#bashaMenuToggle{
+ display:grid!important;place-items:center!important;width:42px!important;height:42px!important;
+ padding:0!important;border-radius:12px!important;background:linear-gradient(145deg,#e7b85b,#ffdf8b)!important;
+ color:#0b1d35!important;border:1px solid #fff0b7!important;font-size:24px!important;font-weight:900!important;
+ line-height:1!important;box-shadow:0 3px 12px #0004!important;
+}
+.toprow .brand{gap:9px!important;min-width:0}
+.toprow .brand>div:not(.logo){min-width:0}
+.toprow .brand h1{white-space:nowrap}
+@media(max-width:420px){
+ #bashaMenuToggle{width:38px!important;height:38px!important;font-size:22px!important}
+ .toprow .brand{gap:7px!important}
+ .toprow .brand h1{font-size:15px!important}
+}
+</style>
+
 </body>
 </html>
