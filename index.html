@@ -410,6 +410,16 @@ img,video,iframe{max-width:100%}
    <div class="field"><label for="signupName">الاسم الكامل</label><input id="signupName" maxlength="80" autocomplete="name" required placeholder="اكتب اسمك"></div>
    <div class="field"><label for="signupEmail">البريد الإلكتروني</label><input id="signupEmail" type="email" maxlength="120" autocomplete="email" required placeholder="example@email.com"></div>
    <div class="field"><label for="signupPassword">كلمة المرور</label><input id="signupPassword" type="password" minlength="6" maxlength="128" autocomplete="new-password" required placeholder="6 أحرف على الأقل"></div>
+   <div class="field"><label for="signupRole">نوع الحساب</label><select id="signupRole" required><option value="consumer">🛒 مستهلك — تسوق وشراء بسهولة</option><option value="trader">🏪 تاجر — عرض المنتجات واستقبال الطلبات</option></select></div>
+   <div id="signupTraderFields" class="panel hidden" style="margin:10px 0;padding:13px;background:#082747;border:1px solid #d9ae45">
+    <strong style="color:#ffd36b">بيانات المتجر أو النشاط التجاري</strong>
+    <p class="muted" style="color:#d8e7f7!important;margin:5px 0 10px">أكمل هذه المعلومات حتى نجهز ملف التاجر. صلاحية البيع والنشر تُفعّل وفق اعتماد الإدارة والاشتراك.</p>
+    <div class="field"><label for="signupShopName">اسم المتجر أو النشاط</label><input id="signupShopName" maxlength="100" placeholder="مثال: متجر الباشا"></div>
+    <div class="field"><label for="signupTraderPhone">رقم الهاتف</label><input id="signupTraderPhone" type="tel" maxlength="40" autocomplete="tel" placeholder="07xxxxxxxxx"></div>
+    <div class="field"><label for="signupTraderGovernorate">المحافظة</label><select id="signupTraderGovernorate"><option value="">اختر المحافظة</option><option>بغداد</option><option>الأنبار</option><option>نينوى</option><option>البصرة</option><option>أربيل</option><option>السليمانية</option><option>دهوك</option><option>كركوك</option><option>صلاح الدين</option><option>ديالى</option><option>بابل</option><option>كربلاء</option><option>النجف</option><option>واسط</option><option>ميسان</option><option>ذي قار</option><option>المثنى</option><option>القادسية</option><option>حلبجة</option></select></div>
+    <div class="field"><label for="signupTraderCity">المدينة أو المنطقة</label><input id="signupTraderCity" maxlength="80" placeholder="اكتب المدينة أو المنطقة"></div>
+    <div class="field"><label for="signupBusinessActivity">نوع النشاط</label><select id="signupBusinessActivity"><option value="">اختر نوع النشاط</option><option>هواتف وإكسسوارات</option><option>مواد غذائية</option><option>مواد إنشائية</option><option>بطاقات وأرصدة وخدمات رقمية</option><option>ملابس ومنزل</option><option>سيارات وقطع غيار</option><option>أخرى</option></select></div>
+   </div>
    <button class="primary full auth-login" type="submit">إنشاء الحساب</button>
    <button class="smalllink auth-link" id="showLoginBtn" type="button">لديك حساب؟ تسجيل الدخول</button>
   </form>
@@ -1114,7 +1124,7 @@ function resetInactivityTimer(){
 async function loadProfileEditor(){
  const user=auth.currentUser;if(!user)return;
  $("profileSaveState").textContent="جارٍ تحميل بيانات الملف الشخصي…";
- try{const snap=await db.collection("users").doc(user.uid).get();const p=snap.exists?snap.data():{};if(!p.accountType||!Array.isArray(p.capabilities)){await db.collection("users").doc(user.uid).set({accountType:"buyer_seller",capabilities:["publish","sell","request","purchase","delivery"]},{merge:true});}
+ try{const snap=await db.collection("users").doc(user.uid).get();const p=snap.exists?snap.data():{};if(!p.accountType||!Array.isArray(p.capabilities)){await db.collection("users").doc(user.uid).set({accountType:"consumer",capabilities:["request","purchase","delivery"]},{merge:true});}
   $("profileNickname").value=p.nickname||p.displayName||user.displayName||"";
   $("profileUsername").value=p.username||"";
   $("profilePhone").value=p.phone||"";$("profileEmail").value=user.email||p.email||"";$("profileAbout").value=p.about||"";$("profileGovernorate").value=p.governorate||"";
@@ -1146,7 +1156,7 @@ async function saveProfile(e){
    const [profileSnap,nameSnap]=await Promise.all([tx.get(userRef),tx.get(newNameRef)]);
    const oldName=profileSnap.exists?String(profileSnap.data().username||"").toLowerCase():"";
    if(nameSnap.exists&&nameSnap.data().uid!==user.uid)throw new Error("اسم المستخدم مستخدم بالفعل. اختر اسماً آخر.");
-   const patch={uid:user.uid,displayName:nickname,nickname,username,phone,about,governorate,hideEmail:$("hideProfileEmail").checked,hidePhone:$("hideProfilePhone").checked,locationSharingEnabled:$("locationSharingEnabled").checked,locationPrecision:$("profileLocationPrecision").value,accountType:"buyer_seller",capabilities:["publish","sell","request","purchase","delivery"],updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+   const patch={uid:user.uid,displayName:nickname,nickname,username,phone,about,governorate,hideEmail:$("hideProfileEmail").checked,hidePhone:$("hideProfilePhone").checked,locationSharingEnabled:$("locationSharingEnabled").checked,locationPrecision:$("profileLocationPrecision").value,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
    if(photoData)patch.photoData=photoData;if(!profileSnap.exists){patch.email=String(user.email||"");patch.createdAt=firebase.firestore.FieldValue.serverTimestamp();}
    tx.set(userRef,patch,{merge:true});tx.set(newNameRef,{uid:user.uid,username,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
    if(oldName&&oldName!==username)tx.delete(db.collection("usernames").doc(oldName));
@@ -1162,9 +1172,9 @@ async function ensureUserProfile(user){
   if(!snap.exists){
    const email=String(user.email||"");
    const displayName=String(user.displayName||email.split("@")[0]||"عميل").slice(0,80);
-   await ref.set({uid:user.uid,displayName,email,accountType:"buyer_seller",capabilities:["publish","sell","request","purchase","delivery"],createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+   await ref.set({uid:user.uid,displayName,email,accountType:"consumer",capabilities:["request","purchase","delivery"],createdAt:firebase.firestore.FieldValue.serverTimestamp()});
   }else if(!snap.data().accountType||!Array.isArray(snap.data().capabilities)){
-   await ref.set({accountType:"buyer_seller",capabilities:["publish","sell","request","purchase","delivery"]},{merge:true});
+   await ref.set({accountType:"consumer",capabilities:["request","purchase","delivery"]},{merge:true});
   }
  }catch(e){console.warn("User profile sync:",e);}
 }
@@ -1322,22 +1332,25 @@ document.addEventListener("click",async e=>{
 async function registerAccount(event){
  event.preventDefault();
  const name=$("signupName").value.trim(),email=$("signupEmail").value.trim(),password=$("signupPassword").value;
+ const role=$("signupRole").value,shopName=$("signupShopName").value.trim(),phone=$("signupTraderPhone").value.trim(),governorate=$("signupTraderGovernorate").value,city=$("signupTraderCity").value.trim(),businessActivity=$("signupBusinessActivity").value;
  const message=$("authMessage");
  if(!name||!email||password.length<6){message.textContent="أدخل الاسم والبريد وكلمة مرور لا تقل عن 6 أحرف.";return;}
+ if(role==="trader"&&(!shopName||!phone||!governorate||!city||!businessActivity)){message.textContent="أكمل جميع بيانات المتجر ورقم الهاتف والمحافظة والمدينة ونوع النشاط.";return;}
  const button=$("signUpPanel").querySelector('button[type="submit"]');button.disabled=true;message.textContent="جارٍ إنشاء الحساب…";
  try{
   const credential=await auth.createUserWithEmailAndPassword(email,password);
   await credential.user.updateProfile({displayName:name});
   await credential.user.sendEmailVerification();
-  await db.collection("users").doc(credential.user.uid).set({uid:credential.user.uid,displayName:name,email:email,accountType:"buyer_seller",capabilities:["publish","sell","request","purchase","delivery"],createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  await db.collection("users").doc(credential.user.uid).set({uid:credential.user.uid,displayName:name,email:email,accountType:role==="trader"?"trader_pending":"consumer",requestedRole:role,capabilities:["request","purchase","delivery"],...(role==="trader"?{shopName,phone,governorate,city,businessActivity}:{}),createdAt:firebase.firestore.FieldValue.serverTimestamp()});
   await auth.signOut();
-  message.textContent="تم إنشاء الحساب وإرسال رابط التحقق إلى بريدك الإلكتروني. افتح الرسالة وأكّد بريدك، ثم سجّل الدخول.";
+  message.textContent=role==="trader"?"تم إنشاء حساب التاجر وإرسال رابط التحقق إلى بريدك. سيبقى طلب التاجر بانتظار اعتماد الإدارة قبل تفعيل البيع والنشر.":"تم إنشاء حساب المستهلك وإرسال رابط التحقق إلى بريدك. افتح الرسالة وأكّد بريدك، ثم سجّل الدخول.";
  }catch(error){
   console.error("Account creation:",error);
   message.textContent=error.code==="auth/email-already-in-use"?"هذا البريد مسجل مسبقاً.":error.code==="auth/weak-password"?"كلمة المرور ضعيفة. استخدم 6 أحرف على الأقل.":"تعذر إنشاء الحساب: "+(error.message||"تحقق من إعدادات Firebase Authentication.");
  }finally{button.disabled=false;}
 }
-$("showSignupBtn").addEventListener("click",()=>{$("signInPanel").classList.add("hidden");$("signUpPanel").classList.remove("hidden");$("authMessage").textContent="أنشئ حساباً جديداً للبدء.";});
+$("showSignupBtn").addEventListener("click",()=>{$("signInPanel").classList.add("hidden");$("signUpPanel").classList.remove("hidden");$("authMessage").textContent="اختر نوع الحساب: مستهلك أو تاجر.";});
+$("signupRole").addEventListener("change",()=>{$("signupTraderFields").classList.toggle("hidden",$("signupRole").value!=="trader");});
 $("showLoginBtn").addEventListener("click",()=>{$("signUpPanel").classList.add("hidden");$("signInPanel").classList.remove("hidden");$("authMessage").textContent="🔒 أمان حسابك وبياناتك أولويتنا";});
 $("signUpPanel").addEventListener("submit",registerAccount);
 $("forgotPasswordBtn").addEventListener("click",async()=>{const email=$("username").value.trim();if(!email){$("authMessage").textContent="اكتب بريدك الإلكتروني أولاً ثم اضغط نسيت كلمة المرور.";return;}try{await auth.sendPasswordResetEmail(email);$("authMessage").textContent="تم إرسال رابط استعادة كلمة المرور إلى بريدك إذا كان مسجلاً.";}catch(e){$("authMessage").textContent="تعذر إرسال رابط الاستعادة. تحقق من البريد وإعدادات Firebase.";console.error(e);}});
