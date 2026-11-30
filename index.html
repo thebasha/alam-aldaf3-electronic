@@ -1219,7 +1219,7 @@ async function registerAccount(event){
   const credential=await auth.createUserWithEmailAndPassword(email,password);
   await credential.user.updateProfile({displayName:name});
   await credential.user.sendEmailVerification();
-  await db.collection("users").doc(credential.user.uid).set({uid:credential.user.uid,displayName:name,email:email,emailVerified:false,accountType:"buyer_seller",capabilities:["publish","sell","request","purchase","delivery"],createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  await db.collection("users").doc(credential.user.uid).set({uid:credential.user.uid,displayName:name,email:email,accountType:"buyer_seller",capabilities:["publish","sell","request","purchase","delivery"],createdAt:firebase.firestore.FieldValue.serverTimestamp()});
   await auth.signOut();
   message.textContent="تم إنشاء الحساب وإرسال رابط التحقق إلى بريدك الإلكتروني. افتح الرسالة وأكّد بريدك، ثم سجّل الدخول.";
  }catch(error){
