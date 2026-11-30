@@ -2121,7 +2121,7 @@ button{font-size:14px;line-height:1.4}
    if(icon)icon.textContent=item.icon;
    if(label)label.textContent=item.label;
    if(track){
-    track.innerHTML='<div class="ticker-group"><span class="ticker-item">'+item.html+'</span></div>';
+    track.innerHTML='<div class="ticker-group"><span class="ticker-item">'+item.html+'</span></div><div class="ticker-group" aria-hidden="true"><span class="ticker-item">'+item.html+'</span></div>';
     track.style.animation="none";
     void track.offsetWidth;
     track.style.animation="";
