@@ -12,8 +12,8 @@ service cloud.firestore {
     }
     function validUserProfile(uid) {
       return request.resource.data.keys().hasOnly([
-        'uid', 'displayName', 'email', 'phone', 'createdAt',
-        'nickname', 'username', 'about', 'hideEmail', 'hidePhone', 'photoData', 'locationSharingEnabled', 'locationPrecision', 'accountType', 'requestedRole', 'shopName', 'governorate', 'city', 'businessActivity', 'capabilities', 'updatedAt'
+        'uid', 'displayName', 'email', 'phone', 'createdAt', 'verificationMethod', 'phoneVerified', 'emailVerified',
+        'nickname', 'username', 'about', 'hideEmail', 'hidePhone', 'photoData', 'locationSharingEnabled', 'locationPrecision', 'accountType', 'requestedRole', 'shopName', 'governorate', 'city', 'businessActivity', 'taxiVehicle', 'taxiPlate', 'taxiGovernorate', 'taxiCity', 'subscriptionStatus', 'capabilities', 'updatedAt'
       ])
       && request.resource.data.uid == uid
       && request.resource.data.displayName is string
@@ -28,15 +28,24 @@ service cloud.firestore {
       && (!('photoData' in request.resource.data) || (request.resource.data.photoData is string && request.resource.data.photoData.size() <= 220000))
       && (!('locationSharingEnabled' in request.resource.data) || request.resource.data.locationSharingEnabled is bool)
       && (!('locationPrecision' in request.resource.data) || request.resource.data.locationPrecision in ['exact', 'approx'])
-      && request.resource.data.accountType in ['consumer', 'trader_pending']
-      && request.resource.data.requestedRole in ['consumer', 'trader']
-      && request.resource.data.accountType == (request.resource.data.requestedRole == 'trader' ? 'trader_pending' : 'consumer')
+      && request.resource.data.accountType in ['consumer', 'trader_pending', 'taxi_pending']
+      && request.resource.data.requestedRole in ['consumer', 'trader', 'taxi']
+      && request.resource.data.accountType == (request.resource.data.requestedRole == 'trader' ? 'trader_pending' : (request.resource.data.requestedRole == 'taxi' ? 'taxi_pending' : 'consumer'))
+      && (!('verificationMethod' in request.resource.data) || request.resource.data.verificationMethod in ['email', 'phone'])
+      && (!('phoneVerified' in request.resource.data) || request.resource.data.phoneVerified is bool)
+      && (!('emailVerified' in request.resource.data) || request.resource.data.emailVerified == false || request.resource.data.emailVerified == null)
+      && (!('subscriptionStatus' in request.resource.data) || request.resource.data.subscriptionStatus == 'inactive')
+      && (!('taxiVehicle' in request.resource.data) || (request.resource.data.taxiVehicle is string && request.resource.data.taxiVehicle.size() <= 60))
+      && (!('taxiPlate' in request.resource.data) || (request.resource.data.taxiPlate is string && request.resource.data.taxiPlate.size() <= 30))
+      && (!('taxiGovernorate' in request.resource.data) || (request.resource.data.taxiGovernorate is string && request.resource.data.taxiGovernorate.size() <= 50))
+      && (!('taxiCity' in request.resource.data) || (request.resource.data.taxiCity is string && request.resource.data.taxiCity.size() <= 80))
+      && (request.resource.data.requestedRole != 'taxi' || (request.resource.data.taxiVehicle is string && request.resource.data.taxiVehicle.size() > 0 && request.resource.data.taxiPlate is string && request.resource.data.taxiPlate.size() > 0 && request.resource.data.taxiGovernorate is string && request.resource.data.taxiCity is string))
       && (!('shopName' in request.resource.data) || (request.resource.data.shopName is string && request.resource.data.shopName.size() <= 100))
       && (!('governorate' in request.resource.data) || (request.resource.data.governorate is string && request.resource.data.governorate.size() <= 50))
       && (!('city' in request.resource.data) || (request.resource.data.city is string && request.resource.data.city.size() <= 80))
       && (!('businessActivity' in request.resource.data) || (request.resource.data.businessActivity is string && request.resource.data.businessActivity.size() <= 80))
       && request.resource.data.capabilities is list
-      && request.resource.data.capabilities.hasOnly(['request', 'purchase', 'delivery'])
+      && request.resource.data.capabilities.hasOnly(['request', 'purchase', 'delivery', 'taxi_delivery'])
       && request.resource.data.createdAt == request.time;
     }
     function validOrder() {
