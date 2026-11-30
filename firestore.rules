@@ -277,6 +277,60 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+
+    function validPosSale() {
+      return request.resource.data.keys().hasOnly([
+        'ownerUid', 'saleNumber', 'items', 'totalIQD', 'paymentMethod',
+        'paymentStatus', 'buyerName', 'buyerPhone', 'createdAt'
+      ])
+      && request.resource.data.ownerUid == request.auth.uid
+      && hasValidTraderSubscription(request.auth.uid)
+      && request.resource.data.saleNumber is string
+      && request.resource.data.saleNumber.size() <= 40
+      && request.resource.data.items is list
+      && request.resource.data.items.size() > 0
+      && request.resource.data.items.size() <= 100
+      && request.resource.data.totalIQD is int
+      && request.resource.data.totalIQD >= 0
+      && request.resource.data.paymentMethod in ['cash', 'card', 'deferred']
+      && request.resource.data.paymentStatus == (request.resource.data.paymentMethod == 'deferred' ? 'unpaid' : 'paid')
+      && request.resource.data.buyerName is string
+      && request.resource.data.buyerName.size() <= 80
+      && request.resource.data.buyerPhone is string
+      && request.resource.data.buyerPhone.size() <= 30
+      && request.resource.data.createdAt == request.time;
+    }
+
+    match /posSales/{saleId} {
+      allow create: if signedIn() && validPosSale();
+      allow read: if isAdmin() || (signedIn() && resource.data.ownerUid == request.auth.uid);
+      allow update, delete: if false;
+    }
+
+    match /inventoryMovements/{movementId} {
+      allow create: if signedIn()
+        && hasValidTraderSubscription(request.auth.uid)
+        && request.resource.data.keys().hasOnly([
+          'ownerUid', 'listingId', 'productTitle', 'barcode', 'type',
+          'systemQuantity', 'countedQuantity', 'difference', 'createdAt'
+        ])
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.listingId is string
+        && request.resource.data.productTitle is string
+        && request.resource.data.productTitle.size() <= 100
+        && request.resource.data.barcode is string
+        && request.resource.data.barcode.size() <= 32
+        && request.resource.data.type == 'stocktake'
+        && request.resource.data.systemQuantity is int
+        && request.resource.data.systemQuantity >= 0
+        && request.resource.data.countedQuantity is int
+        && request.resource.data.countedQuantity >= 0
+        && request.resource.data.difference == request.resource.data.countedQuantity - request.resource.data.systemQuantity
+        && request.resource.data.createdAt == request.time;
+      allow read: if isAdmin() || (signedIn() && resource.data.ownerUid == request.auth.uid);
+      allow update, delete: if false;
+    }
+
     match /listings/{listingId} {
       allow create: if signedIn() && validListing();
       allow read: if isAdmin()
@@ -285,11 +339,16 @@ service cloud.firestore {
       allow update: if isAdmin()
         || (signedIn()
           && resource.data.ownerUid == request.auth.uid
+          && hasValidTraderSubscription(request.auth.uid)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-            'category', 'title', 'description', 'priceIQD', 'city', 'contact',
+            'category', 'title', 'description', 'barcode', 'priceIQD', 'quantity', 'status', 'city', 'contact',
             'imagePaths', 'updatedAt'
           ])
-          && request.resource.data.status == resource.data.status
+          && request.resource.data.status in ['approved', 'sold_out']
+          && request.resource.data.quantity is int
+          && request.resource.data.quantity >= 0
+          && request.resource.data.quantity <= 99999
+          && request.resource.data.status == (request.resource.data.quantity == 0 ? 'sold_out' : 'approved')
           && request.resource.data.ownerUid == resource.data.ownerUid
           && request.resource.data.title is string
           && request.resource.data.title.size() > 0
