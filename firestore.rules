@@ -101,7 +101,7 @@ service cloud.firestore {
       && request.resource.data.priceIQD > 0
       && request.resource.data.quantity is int
       && request.resource.data.quantity >= 1
-      && request.resource.data.quantity <= 99999
+      && request.resource.data.quantity <= 999999
       && request.resource.data.city is string
       && request.resource.data.city.size() <= 80
       && request.resource.data.contact is string
@@ -356,7 +356,7 @@ service cloud.firestore {
           && request.resource.data.status in ['approved', 'sold_out']
           && request.resource.data.quantity is int
           && request.resource.data.quantity >= 0
-          && request.resource.data.quantity <= 99999
+          && request.resource.data.quantity <= 999999
           && request.resource.data.status == (request.resource.data.quantity == 0 ? 'sold_out' : 'approved')
           && request.resource.data.ownerUid == resource.data.ownerUid
           && request.resource.data.title is string
