@@ -2,7 +2,10 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() {
-      return request.auth != null;
+      return request.auth != null
+        && (request.auth.token.admin == true
+          || !exists(/databases/$(database)/documents/users/$(request.auth.uid))
+          || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountStatus != 'banned');
     }
     function isAdmin() {
       return signedIn() && request.auth.token.admin == true;
@@ -70,7 +73,9 @@ service cloud.firestore {
       && request.resource.data.createdAt == request.time;
     }
     function hasValidTraderSubscription(uid) {
-      return exists(/databases/$(database)/documents/subscriptions/$(uid))
+      return exists(/databases/$(database)/documents/appSettings/traderSubscriptions)
+        && get(/databases/$(database)/documents/appSettings/traderSubscriptions).data.enabled == true
+        && exists(/databases/$(database)/documents/subscriptions/$(uid))
         && (
           (get(/databases/$(database)/documents/subscriptions/$(uid)).data.status == 'trial'
             && get(/databases/$(database)/documents/subscriptions/$(uid)).data.trialEndsAt > request.time)
@@ -143,6 +148,8 @@ service cloud.firestore {
 
     match /subscriptions/{uid} {
       allow create: if owns(uid)
+        && exists(/databases/$(database)/documents/appSettings/traderSubscriptions)
+        && get(/databases/$(database)/documents/appSettings/traderSubscriptions).data.enabled == true
         && request.resource.data.keys().hasOnly([
           'uid', 'traderName', 'email', 'phone', 'role', 'status',
           'planPriceIQD', 'trialStartedAt', 'trialEndsAt', 'paymentStatus',
@@ -167,6 +174,8 @@ service cloud.firestore {
       allow read: if owns(uid) || isAdmin();
       allow update: if isAdmin()
         || (owns(uid)
+          && exists(/databases/$(database)/documents/appSettings/traderSubscriptions)
+          && get(/databases/$(database)/documents/appSettings/traderSubscriptions).data.enabled == true
           && resource.data.uid == uid
           && resource.data.status in ['trial', 'active']
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
