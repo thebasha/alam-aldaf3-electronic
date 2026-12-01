@@ -86,7 +86,7 @@ function listenTaxi(){
  taxiUnsub=db.collection("taxiRequests").where("status","==","pending").limit(80).onSnapshot(snap=>{
   const rows=snap.docs.map(d=>({id:d.id,...d.data()}));
   const fresh=rows.filter(x=>!lastTaxiIds.has(x.id));rows.forEach(x=>lastTaxiIds.add(x.id));
-  if(fresh.length&&Notification.permission==="granted")fresh.forEach(x=>{try{new Notification("طلب تكسي جديد",{body:"من "+x.pickupText+" إلى "+x.destinationText});}catch(_){}});
+  if(fresh.length&&("Notification" in window)&&Notification.permission==="granted")fresh.forEach(x=>{try{new Notification("طلب تكسي جديد",{body:"من "+x.pickupText+" إلى "+x.destinationText});}catch(_){}});
   root.innerHTML=rows.length?rows.map(x=>requestCard(x,x.id,true)).join(""):'<div class="panel empty">لا توجد طلبات جديدة حالياً.</div>';
  },err=>rootError("taxiIncomingRequests",err));
 }
