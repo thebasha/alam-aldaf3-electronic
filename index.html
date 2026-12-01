@@ -2117,6 +2117,9 @@ button{font-size:14px;line-height:1.4}
  "use strict";
  const messages=[
   {icon:"✨",label:"ترحيب",html:"<b>أهلاً وسهلاً بكم</b> في عالم الدفع الإلكتروني — تسوّق وبيع واستفد من خدماتنا"},
+  {icon:"📘",label:"شرح التطبيق",html:"<b>تعرف على عالم الدفع الإلكتروني:</b> خدمات رقمية وتسوق وبيع وتوصيل وتكسي — افتح «شرح التطبيق وميزاته» من الرئيسية"},
+  {icon:"🚕",label:"خدمة التوصيل",html:"<b>اطلب تكسي بسهولة:</b> حدد الاستلام والوصول عبر GPS، وراجع الأجرة والعمولة قبل إرسال الطلب"},
+  {icon:"🔐",label:"إرشاد",html:"<b>حسابك حسب دورك:</b> مستهلك للتسوق، تاجر لعرض المنتجات، وصاحب تكسي لاستقبال طلبات التوصيل"},
   {icon:"💰",label:"إعلان",html:"<b>فرصة للتاجر:</b> انشر منتجاتك وتابع مبيعاتك وأرباحك من حسابك"},
   {icon:"📣",label:"إعلان أرباح",html:"<b>روّج لمنتجاتك وعروضك</b> ليشاهدها المتسوقون بعد اعتماد الإدارة"},
   {icon:"🛍️",label:"تسوّق",html:"<b>ابدأ الآن:</b> أضف منتجك وحدد السعر والكمية ليصل إلى المتسوقين"},
@@ -2163,6 +2166,80 @@ button{font-size:14px;line-height:1.4}
  const observer=new MutationObserver(install);
  observer.observe(document.documentElement,{childList:true,subtree:true});
  setTimeout(()=>observer.disconnect(),20000);
+})();
+</script>
+
+
+<style id="basha-app-guide-style">
+#appInfoPage .guide-hero{background:linear-gradient(135deg,#071b37,#123d63);color:#fff;border:1px solid #d9ae45;border-radius:16px;padding:18px;margin-bottom:12px}
+#appInfoPage .guide-card{background:var(--panel,#fff);border:1px solid #d7e0e9;border-radius:13px;padding:14px;margin:10px 0}
+#appInfoPage .guide-card h3{margin:0 0 8px;color:var(--accent,#123d63)}
+#appInfoPage .guide-card p{line-height:1.85;margin:6px 0}
+#appInfoPage .guide-card li{margin:7px 0;line-height:1.75}
+</style>
+<script id="basha-app-guide">
+(function(){
+ "use strict";
+ function install(){
+  const app=document.getElementById("appView");
+  if(!app)return;
+  let page=document.getElementById("appInfoPage");
+  if(!page){
+   page=document.createElement("section");
+   page.id="appInfoPage";page.className="page";
+   page.innerHTML=`
+    <div class="guide-hero"><div style="font-size:30px">📘</div><h2>شرح تطبيق عالم الدفع الإلكتروني</h2><p>منصة تجمع الخدمات الإلكترونية والتسوق والبيع والتوصيل في مكان واحد. اختر نوع حسابك واستخدم الأقسام المناسبة لك.</p></div>
+    <button class="secondary full" type="button" onclick="showPage('home')">العودة إلى الرئيسية</button>
+    <article class="guide-card"><h3>🌟 ما الذي يقدمه التطبيق؟</h3><ul>
+     <li>خدمات الدفع الإلكتروني والبطاقات والأرصدة وطلبات الخدمات الرقمية.</li>
+     <li>عرض المنتجات وشراؤها من المتاجر والمستخدمين مع تفاصيل السعر والكمية.</li>
+     <li>خدمات الألعاب والتطبيقات والاشتراكات والشحن الرقمي حسب توفر الخدمة.</li>
+     <li>طلبات التوصيل والتكسي مع تحديد موقعي الاستلام والوصول بواسطة GPS.</li>
+     <li>متابعة الطلبات والإشعارات والدعم والشكاوى وإدارة الحساب.</li>
+    </ul></article>
+    <article class="guide-card"><h3>🛒 حساب المستهلك / الزبون</h3><ol>
+     <li>أنشئ حساباً واختر «مستهلك / زبون» ثم أكمل التحقق.</li>
+     <li>تصفح المنتجات والأقسام أو ابحث عن المنتج المطلوب.</li>
+     <li>راجع وصف المنتج وسعر الوحدة والكمية المتاحة، ثم أرسل طلب الشراء.</li>
+     <li>أدخل رقم التواصل وعنوان التوصيل وحدد الموقع عند الحاجة.</li>
+     <li>تابع حالة طلبك من قسم طلباتي. تظهر وسيلة الدفع المتاحة ضمن تفاصيل الطلب.</li>
+    </ol></article>
+    <article class="guide-card"><h3>🏪 حساب التاجر</h3><ol>
+     <li>اختر «تاجر» أثناء التسجيل وأدخل اسم المتجر ورقم الهاتف والمحافظة والمدينة ونوع النشاط.</li>
+     <li>بعد اعتماد الحساب والاشتراك الفعّال، افتح «نشر منتج» وأضف الصورة والاسم والوصف والسعر والكمية والقسم.</li>
+     <li>يمكن استخدام ماسح الباركود بالكاميرا أو من صورة للمساعدة في إدخال بيانات المنتج، ثم راجعها وعدّلها.</li>
+     <li>تابع المنتجات والطلبات والمخزون، وحدّث الكميات وحالة المنتج حسب المتوفر.</li>
+     <li>طلبات الاشتراك أو الدفع تبقى قيد المراجعة حتى التحقق واعتمادها من الإدارة.</li>
+    </ol></article>
+    <article class="guide-card"><h3>🚕 حساب صاحب التكسي والتوصيل</h3><ol>
+     <li>اختر «صاحب تكسي» وسجّل بيانات الهاتف والمركبة ورقم اللوحة والمحافظة ومنطقة العمل.</li>
+     <li>بعد اعتماد الحساب وتفعيل الاشتراك، افتح «طلب تكسي لخدمة التوصيل» لمشاهدة الطلبات المتاحة.</li>
+     <li>اسمح بإذن الموقع عند الضغط على زر GPS لتحديد الاستلام والوصول بدقة؛ لن يتم تحديد الموقع دون موافقتك.</li>
+     <li>يستطيع صاحب الطلب إدخال الأجرة المقترحة ومراجعة عمولة المنصة وصافي مستحق السائق قبل الإرسال.</li>
+     <li>يقبل السائق الطلب المتاح، ثم يتابع الطرفان حالة الطلب ومعلومات التواصل.</li>
+    </ol></article>
+    <article class="guide-card"><h3>💳 الاشتراكات والدفع</h3><p>تعرض صفحات الحساب والاشتراك حالة الباقة وطلبات الدفع. إرسال طلب الدفع لا يعني إتمام التحويل تلقائياً؛ يجري التحقق من العملية واعتمادها قبل تفعيل المزايا المدفوعة. استخدم فقط وسائل الدفع الرسمية المعتمدة داخل التطبيق.</p></article>
+    <article class="guide-card"><h3>🔔 الإعلانات والتنبيهات</h3><p>يعرض الشريط الإعلاني المتحرك أخبار التطبيق والعروض والتنبيهات وشرحاً مختصراً للخدمات. قد تتغير الرسائل بحسب التحديثات. الإعلانات الترويجية لا تعني ضمان توفر المنتج أو الخدمة؛ تحقق من التفاصيل داخل التطبيق.</p></article>
+    <article class="guide-card"><h3>🔐 الأمان والخصوصية</h3><ul>
+     <li>لا تشارك كلمة المرور أو رمز التحقق مع أي شخص.</li>
+     <li>إذن GPS اختياري ويُطلب عند استخدام ميزة تحديد الموقع.</li>
+     <li>تحقق من تفاصيل السعر والكمية والأجرة والعمولة قبل تأكيد الطلب.</li>
+     <li>استخدم الدعم والشكاوى عند وجود مشكلة أو طلب غير واضح.</li>
+    </ul></article>
+    <article class="guide-card"><h3>ℹ️ ملاحظات مهمة</h3><p>بعض الخدمات المالية أو عمليات الشحن والتحويل أو الدفع الإلكتروني تحتاج إلى ربط رسمي بمزودي الخدمة ومراجعة الطلب من الإدارة. ظهور اسم وسيلة دفع داخل التطبيق لا يعني أن التحويل المالي يتم آلياً ما لم تكن بوابة الدفع مفعّلة فعلياً.</p></article>
+   `;
+   app.appendChild(page);
+  }
+  const grid=document.getElementById("homeServices");
+  if(grid&&!document.getElementById("openAppGuide")){
+   const btn=document.createElement("button");btn.id="openAppGuide";btn.type="button";btn.className="service";
+   btn.innerHTML='<span class="service-icon">📘</span><strong>شرح التطبيق وميزاته</strong><small>تعرف على الحسابات والخدمات وطريقة الاستخدام</small>';
+   btn.addEventListener("click",()=>{if(typeof window.showPage==="function")window.showPage("appInfoPage");else{document.querySelectorAll("#appView .page").forEach(x=>x.classList.remove("active"));page.classList.add("active");}});
+   grid.appendChild(btn);
+  }
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install,{once:true});else install();
+ const observer=new MutationObserver(install);observer.observe(document.body,{childList:true,subtree:true});setTimeout(()=>observer.disconnect(),30000);
 })();
 </script>
 
