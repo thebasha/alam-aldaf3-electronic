@@ -1,3 +1,4 @@
+// Manager-controlled global pause for taxi subscriptions is enforced by activeTaxi().
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
