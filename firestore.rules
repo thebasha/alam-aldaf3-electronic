@@ -104,7 +104,8 @@ service cloud.firestore {
       && request.resource.data.description.size() <= 1500
       && (!('barcode' in request.resource.data) || (request.resource.data.barcode is string && request.resource.data.barcode.size() <= 32))
       && request.resource.data.priceIQD is int
-      && request.resource.data.priceIQD > 0
+      && request.resource.data.priceIQD >= 1
+      && request.resource.data.priceIQD <= 50000000
       && request.resource.data.quantity is int
       && request.resource.data.quantity >= 1
       && request.resource.data.quantity <= 999999
@@ -375,7 +376,8 @@ service cloud.firestore {
           && request.resource.data.description is string
           && request.resource.data.description.size() <= 1500
           && request.resource.data.priceIQD is int
-          && request.resource.data.priceIQD >= 0
+          && request.resource.data.priceIQD >= 1
+          && request.resource.data.priceIQD <= 50000000
           && request.resource.data.category is string
           && request.resource.data.category.size() <= 60
           && request.resource.data.city is string
