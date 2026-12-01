@@ -129,11 +129,11 @@ async function managerLoad(){
  [['جميع المشتركين',total],['التجار',counts.trader],['أصحاب التكسي',counts.taxi],['المستهلكون',counts.consumer]].map(([label,n])=>'<div class="panel"><small>'+label+'</small><h2>'+n+'</h2><small class="muted">'+(total?((n/total)*100).toFixed(1):"0.0")+'% من المشتركين</small></div>').join("")+'</div>'+
  '<div class="section-head"><h3>قائمة المشتركين · أرقام فقط</h3></div><div class="list">'+users.map(u=>'<div class="panel rowitem"><span>'+esc(u.phone||"رقم غير مسجل")+'</span><span class="badge">'+(u.accountType==="taxi"?"تكسي":u.accountType==="taxi_pending"?"تكسي بانتظار التفعيل":u.accountType==="trader"?"تاجر":u.accountType==="trader_pending"?"تاجر بانتظار التفعيل":"مستهلك")+'</span>'+(u.requestedRole==="taxi"&&u.accountType!=="taxi"?'<button class="primary" data-taxi-activate="'+esc(u.id)+'">تفعيل حساب التكسي</button>':"")+'</div>').join("")+'</div>'+
  '<div class="section-head"><h3>جميع طلبات التكسي</h3></div><div id="taxiAdminRequests" class="list">'+reqSnap.docs.map(d=>requestCard({id:d.id,...d.data()},d.id,false)).join("")+'</div>'+
- '<div class="panel"><div class="field"><label>نسبة عمولة المنصة (%)</label><input id="taxiCommissionRate" type="number" min="0" max="50" step="0.5" placeholder="حدد النسبة"></div><button class="primary full" id="taxiSaveCommission" type="button">حفظ نسبة العمولة</button><p id="taxiCommissionState" class="muted"></p></div>';
- if(commissionRate!==null&&$("taxiCommissionRate"))$("taxiCommissionRate").value=commissionRate;
+ '<div class="panel"><div class="field"><label>نسبة عمولة المنصة (%)</label><input id="taxiCommissionRateAdmin" type="number" min="0" max="50" step="0.5" placeholder="حدد النسبة"></div><button class="primary full" id="taxiSaveCommissionAdmin" type="button">حفظ نسبة العمولة</button><p id="taxiCommissionStateAdmin" class="muted"></p></div>';
+ if(commissionRate!==null&&$("taxiCommissionRateAdmin"))$("taxiCommissionRateAdmin").value=commissionRate;
 }
 async function saveCommission(){
- const rate=Number($("taxiCommissionRate").value),state=$("taxiCommissionState");
+ const rate=Number(($("taxiCommissionRateAdmin")||$("taxiCommissionRate"))?.value),state=$("taxiCommissionStateAdmin")||$("taxiCommissionState");
  if(!Number.isFinite(rate)||rate<0||rate>50){state.textContent="أدخل نسبة بين 0 و50.";return;}
  try{await db.collection("appSettings").doc("taxiDelivery").set({commissionPercent:rate,updatedAt:stamp(),updatedBy:currentUser.uid},{merge:true});commissionRate=rate;state.textContent="تم حفظ نسبة العمولة: "+rate+"%";showCommission();}
  catch(e){state.textContent="تعذر الحفظ. تأكد من صلاحية المدير.";console.error(e);}
@@ -143,7 +143,7 @@ document.addEventListener("click",async e=>{
  if(e.target.closest("#taxiSubmit")){submitRequest();return;}
  const accept=e.target.closest("[data-taxi-accept]");if(accept){acceptRequest(accept.dataset.taxiAccept,accept);return;}
  if(e.target.closest("#taxiEnableNotifications")){if(!("Notification" in window)){alert("الإشعارات غير مدعومة في هذا المتصفح.");return;}const p=await Notification.requestPermission();alert(p==="granted"?"تم تفعيل التنبيهات أثناء استخدام التطبيق.":"لم يتم السماح بالتنبيهات.");return;}
- if(e.target.closest("#taxiSaveCommission")){saveCommission();return;}
+ if(e.target.closest("#taxiSaveCommission,#taxiSaveCommissionAdmin")){saveCommission();return;}
  const activate=e.target.closest("[data-taxi-activate]");if(activate){if(!confirm("تفعيل حساب التكسي والسماح له باستقبال الطلبات؟"))return;activate.disabled=true;try{await db.collection("users").doc(activate.dataset.taxiActivate).update({accountType:"taxi",subscriptionStatus:"active",updatedAt:stamp()});await managerLoad();}catch(err){alert("تعذر تفعيل حساب التكسي. "+err.message);activate.disabled=false;}return;}
 });
 document.addEventListener("input",e=>{if(e.target&&e.target.id==="taxiFare")showCommission();});
