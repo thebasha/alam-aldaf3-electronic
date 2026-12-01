@@ -63,18 +63,27 @@ function refreshMapMarkers(){
  else if(destination)taxiMap.setView([destination.lat,destination.lng],14);
 }
 function initTaxiMap(){
- const el=$("taxiMap");if(!el||!window.L)return;
+ const el=$("taxiMap");if(!el)return;
+ if(!window.L){mapStatus("تعذر تحميل مكتبة الخريطة. تحقق من اتصال الإنترنت ثم أعد فتح الصفحة.");return;}
  if(!taxiMap){
   taxiMap=L.map(el,{zoomControl:true}).setView([33.3152,44.3661],6);
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(taxiMap);
+  const satellite=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,attribution:'Tiles &copy; Esri'});
+  const streets=L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'});
+  satellite.addTo(taxiMap);
+  L.control.layers({"صور الأقمار الصناعية":satellite,"خريطة الشوارع":streets},null,{collapsed:true}).addTo(taxiMap);
+  let tileErrors=0;
+  [satellite,streets].forEach(layer=>layer.on("tileerror",()=>{tileErrors++;if(tileErrors>=2)mapStatus("تعذر تحميل صور الخريطة. تأكد من الإنترنت أو بدّل بين الأقمار الصناعية والشوارع.");}));
   taxiMap.on("click",e=>{
    const point={lat:Number(e.latlng.lat.toFixed(6)),lng:Number(e.latlng.lng.toFixed(6)),accuracy:0,precision:"map"};
    if(mapTarget==="pickup"){pickup=point;const st=$("taxiPickupState");if(st){st.textContent="تم اختيار موقع الاستلام من الخريطة.";st.dataset.ready="1";}}
    else{destination=point;const st=$("taxiDestinationState");if(st){st.textContent="تم اختيار موقع الوصول من الخريطة.";st.dataset.ready="1";}}
    refreshMapMarkers();mapStatus(mapTarget==="pickup"?"تم تحديد موقع الاستلام":"تم تحديد موقع الوصول");
   });
+  taxiMap.whenReady(()=>mapStatus("الخريطة جاهزة — اختر صور الأقمار أو الشوارع"));
  }
- setTimeout(()=>taxiMap&&taxiMap.invalidateSize(),120);
+ const resize=()=>{if(taxiMap&&el.getBoundingClientRect().width>0&&el.getBoundingClientRect().height>0){taxiMap.invalidateSize(true);refreshMapMarkers();}};
+ [150,500,1100,2000].forEach(ms=>setTimeout(resize,ms));
+ if(!el.dataset.resizeBound){window.addEventListener("resize",resize);el.dataset.resizeBound="1";}
  refreshMapMarkers();
 }
 async function drawTaxiRoute(){
