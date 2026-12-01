@@ -51,8 +51,14 @@ jobs:
           const p = 'android/app/src/main/AndroidManifest.xml';
           let xml = fs.readFileSync(p, 'utf8');
           const permissions = [
+            '  <uses-permission android:name="android.permission.INTERNET" />',
+            '  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />',
             '  <uses-permission android:name="android.permission.CAMERA" />',
-            '  <uses-feature android:name="android.hardware.camera" android:required="false" />'
+            '  <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />',
+            '  <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />',
+            '  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />',
+            '  <uses-feature android:name="android.hardware.camera" android:required="false" />',
+            '  <uses-feature android:name="android.hardware.location.gps" android:required="false" />'
           ];
           for (const line of permissions) {
             const name = line.match(/android:name="([^"]+)"/)[1];
