@@ -392,6 +392,8 @@ service cloud.firestore {
 
     function activeTaxi() {
       return signedIn()
+        && exists(/databases/$(database)/documents/appSettings/taxiSubscriptions)
+        && get(/databases/$(database)/documents/appSettings/taxiSubscriptions).data.enabled == true
         && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountType == 'taxi'
         && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.subscriptionStatus == 'active';
     }
