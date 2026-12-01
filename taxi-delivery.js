@@ -16,7 +16,7 @@ function page(){
  '<div class="field"><label>مكان الاستلام بالتفصيل</label><input id="taxiPickupText" maxlength="180" placeholder="المحافظة، القضاء، الحي، أقرب نقطة"></div>'+
  '<button class="secondary full" id="taxiPickupGps" type="button">📍 تحديد موقع الاستلام بدقة GPS</button><p class="muted" id="taxiPickupState">لم يتم تحديد الموقع.</p>'+
  '<div class="field"><label>مكان الوصول بالتفصيل</label><input id="taxiDestinationText" maxlength="180" placeholder="المحافظة، القضاء، الحي، أقرب نقطة"></div>'+
- '<button class="secondary full" id="taxiDestinationGps" type="button">🎯 تحديد موقع الوصول بدقة GPS</button><p class="muted" id="taxiDestinationState">لم يتم تحديد الموقع.</p>'+
+ '<button class="secondary full" id="taxiDestinationGps" type="button">🎯 تحديد موقع الوصول بدقة GPS</button><p class="muted" id="taxiDestinationState">لم يتم تحديد الموقع.</p><div class="panel taxi-map-panel"><div class="rowitem"><strong>🗺️ خريطة داخل التطبيق</strong><span class="muted" id="taxiMapStatus">اختر نقطة على الخريطة</span></div><div class="taxi-map-actions"><button class="secondary" id="taxiMapPickup" type="button">تحديد الاستلام على الخريطة</button><button class="secondary" id="taxiMapDestination" type="button">تحديد الوصول على الخريطة</button><button class="secondary" id="taxiMapLocate" type="button">موقعي الحالي</button></div><div id="taxiMap" role="application" aria-label="خريطة تحديد مواقع الاستلام والوصول"></div><p class="muted">الخريطة من OpenStreetMap. اضغط على أحد الزرين ثم اختر النقطة على الخريطة، أو استخدم GPS.</p></div>'+
  '<div class="field"><label>أجرة التوصيل المقترحة بالدينار العراقي</label><input id="taxiFare" type="number" min="0" step="250" placeholder="أدخل الأجرة المتفق عليها"></div>'+
  '<div class="notice" id="taxiCommissionPreview">يتم عرض عمولة المنصة وصافي مستحق صاحب التكسي قبل إرسال الطلب.</div>'+
  '<button class="primary full" id="taxiSubmit" type="button">إرسال طلب التكسي</button><p class="muted" id="taxiRequestState" aria-live="polite"></p></div>'+
@@ -47,8 +47,49 @@ function getPosition(){
 async function capture(which){
  const btn=$(which==="pickup"?"taxiPickupGps":"taxiDestinationGps"),state=$(which==="pickup"?"taxiPickupState":"taxiDestinationState");
  btn.disabled=true;state.textContent="جارٍ طلب إذن GPS وتحديد الموقع الدقيق…";
- try{const point=await getPosition();if(which==="pickup")pickup=point;else destination=point;state.textContent="تم تحديد الموقع بدقة تقريبية "+point.accuracy+" متر.";state.dataset.ready="1";}
+ try{const point=await getPosition();if(which==="pickup")pickup=point;else destination=point;state.textContent="تم تحديد الموقع بدقة تقريبية "+point.accuracy+" متر.";state.dataset.ready="1";initTaxiMap();}
  catch(e){state.textContent=e.message;}finally{btn.disabled=false;}
+}
+let taxiMap=null,pickupMarker=null,destinationMarker=null,routeLayer=null,mapTarget="pickup";
+function mapStatus(message){const el=$("taxiMapStatus");if(el)el.textContent=message;}
+function refreshMapMarkers(){
+ if(!taxiMap||!window.L)return;
+ if(pickupMarker){taxiMap.removeLayer(pickupMarker);pickupMarker=null;}
+ if(destinationMarker){taxiMap.removeLayer(destinationMarker);destinationMarker=null;}
+ if(pickup)pickupMarker=L.marker([pickup.lat,pickup.lng]).addTo(taxiMap).bindPopup("موقع الاستلام");
+ if(destination)destinationMarker=L.marker([destination.lat,destination.lng]).addTo(taxiMap).bindPopup("موقع الوصول");
+ if(pickup&&destination)drawTaxiRoute();
+ else if(pickup)taxiMap.setView([pickup.lat,pickup.lng],14);
+ else if(destination)taxiMap.setView([destination.lat,destination.lng],14);
+}
+function initTaxiMap(){
+ const el=$("taxiMap");if(!el||!window.L)return;
+ if(!taxiMap){
+  taxiMap=L.map(el,{zoomControl:true}).setView([33.3152,44.3661],6);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(taxiMap);
+  taxiMap.on("click",e=>{
+   const point={lat:Number(e.latlng.lat.toFixed(6)),lng:Number(e.latlng.lng.toFixed(6)),accuracy:0,precision:"map"};
+   if(mapTarget==="pickup"){pickup=point;const st=$("taxiPickupState");if(st){st.textContent="تم اختيار موقع الاستلام من الخريطة.";st.dataset.ready="1";}}
+   else{destination=point;const st=$("taxiDestinationState");if(st){st.textContent="تم اختيار موقع الوصول من الخريطة.";st.dataset.ready="1";}}
+   refreshMapMarkers();mapStatus(mapTarget==="pickup"?"تم تحديد موقع الاستلام":"تم تحديد موقع الوصول");
+  });
+ }
+ setTimeout(()=>taxiMap&&taxiMap.invalidateSize(),120);
+ refreshMapMarkers();
+}
+async function drawTaxiRoute(){
+ if(!pickup||!destination||!taxiMap||!window.L)return;
+ mapStatus("جارٍ حساب مسار القيادة…");
+ try{
+  const url="https://router.project-osrm.org/route/v1/driving/"+pickup.lng+","+pickup.lat+";"+destination.lng+","+destination.lat+"?overview=full&geometries=geojson";
+  const response=await fetch(url);if(!response.ok)throw new Error("route unavailable");
+  const data=await response.json();if(!data.routes||!data.routes.length)throw new Error("no route");
+  if(routeLayer)taxiMap.removeLayer(routeLayer);
+  routeLayer=L.geoJSON(data.routes[0].geometry,{style:{color:"#16a5e5",weight:6,opacity:.9}}).addTo(taxiMap);
+  taxiMap.fitBounds(routeLayer.getBounds(),{padding:[24,24]});
+  const km=(data.routes[0].distance/1000).toFixed(1),mins=Math.round(data.routes[0].duration/60);
+  mapStatus("المسافة التقريبية "+km+" كم · "+mins+" دقيقة");
+ }catch(err){mapStatus("تعذر حساب المسار الآن؛ تظهر نقطتا الانطلاق والوصول على الخريطة.");console.warn("OSRM route unavailable",err);}
 }
 function showCommission(){
  const fare=Number($("taxiFare")&&$("taxiFare").value)||0,box=$("taxiCommissionPreview");
@@ -146,6 +187,9 @@ async function saveCommission(){
 }
 document.addEventListener("click",async e=>{
  const gps=e.target.closest("#taxiPickupGps,#taxiDestinationGps");if(gps){capture(gps.id==="taxiPickupGps"?"pickup":"destination");return;}
+ if(e.target.closest("#taxiMapPickup")){mapTarget="pickup";mapStatus("اضغط على الخريطة لتحديد الاستلام");return;}
+ if(e.target.closest("#taxiMapDestination")){mapTarget="destination";mapStatus("اضغط على الخريطة لتحديد الوصول");return;}
+ if(e.target.closest("#taxiMapLocate")){try{const p=await getPosition();taxiMap&&taxiMap.setView([p.lat,p.lng],16);mapStatus("موقعك الحالي محدد بدقة "+p.accuracy+" متر");}catch(err){mapStatus(err.message);}return;}
  if(e.target.closest("#taxiSubmit")){submitRequest();return;}
  const accept=e.target.closest("[data-taxi-accept]");if(accept){acceptRequest(accept.dataset.taxiAccept,accept);return;}
  if(e.target.closest("#taxiEnableNotifications")){if(!("Notification" in window)){alert("الإشعارات غير مدعومة في هذا المتصفح.");return;}const p=await Notification.requestPermission();alert(p==="granted"?"تم تفعيل التنبيهات أثناء استخدام التطبيق.":"لم يتم السماح بالتنبيهات.");return;}
@@ -157,14 +201,14 @@ async function setup(user){
  currentUser=user||null;
  if(!user){profile={};if(taxiUnsub)taxiUnsub();if(customerUnsub)customerUnsub();taxiUnsub=customerUnsub=null;return;}
  try{const snap=await db.collection("users").doc(user.uid).get();profile=snap.exists?snap.data():{};}catch(e){console.warn(e);profile={};}
- page();addHomeCard();addTaxiDrawerItem();await loadCommission();listenCustomer();
+ page();addHomeCard();addTaxiDrawerItem();initTaxiMap();await loadCommission();listenCustomer();
  const driver=$("taxiDriverPanel");if(driver){driver.classList.toggle("hidden",profile.accountType!=="taxi");}
  if(profile.accountType==="taxi")listenTaxi();
  const manager=$("taxiManagerPanel");if(manager)manager.classList.toggle("hidden",!(await user.getIdTokenResult()).claims.admin===true);
  if((await user.getIdTokenResult()).claims.admin===true){managerLoad();}
 }
 function init(){
- page();addHomeCard();
+ page();addHomeCard();initTaxiMap();
  if(typeof auth!=="undefined"&&auth&&auth.onAuthStateChanged)auth.onAuthStateChanged(setup);
  const observer=new MutationObserver(()=>{addHomeCard();addTaxiDrawerItem();if(!$("taxiDeliveryPage"))page();});
  observer.observe(document.body,{childList:true,subtree:true});setTimeout(()=>observer.disconnect(),30000);
