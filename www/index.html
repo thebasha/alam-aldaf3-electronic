@@ -1039,7 +1039,7 @@ function stopBarcodeScanner(){
  if(barcodeControls){try{barcodeControls.stop();}catch(e){console.warn("Stop ZXing:",e);}barcodeControls=null;}
  if(barcodeStream){barcodeStream.getTracks().forEach(track=>track.stop());barcodeStream=null;}
  const video=$("barcodeVideo");if(video){video.pause();video.srcObject=null;video.classList.add("hidden");}
- $("stopBarcodeScan").classList.add("hidden");
+ $("stopBarcodeScan")?.classList.add("hidden");
 }
 async function lookupProductBarcode(){
  const code=$("listingBarcode").value.trim(),state=$("barcodeScanState");
@@ -1057,10 +1057,10 @@ async function lookupProductBarcode(){
   state.textContent="تم العثور على المنتج. عُبّئ الاسم والمواصفات المتاحة تلقائياً؛ أدخل السعر والكمية بنفسك، واختر صورة المنتج ثم راجع البيانات قبل النشر.";
  }catch(err){console.error("Barcode lookup:",err);state.textContent="تعذر جلب بيانات المنتج حالياً. يمكنك الاحتفاظ بالباركود وإدخال التفاصيل يدوياً.";}
 }
-$("lookupBarcode").addEventListener("click",lookupProductBarcode);
-$("listingBarcode").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();lookupProductBarcode();}});
-$("scanBarcodePhoto").addEventListener("click",()=>$("barcodePhotoInput").click());
-$("barcodePhotoInput").addEventListener("change",async e=>{
+$("lookupBarcode")?.addEventListener("click",lookupProductBarcode);
+$("listingBarcode")?.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();lookupProductBarcode();}});
+$("scanBarcodePhoto")?.addEventListener("click",()=>$("barcodePhotoInput")?.click());
+$("barcodePhotoInput")?.addEventListener("change",async e=>{
  const file=e.target.files&&e.target.files[0],state=$("barcodeScanState");
  if(!file)return;
  if(!file.type.startsWith("image/")){state.textContent="اختر ملف صورة صحيحاً.";return;}
@@ -1081,7 +1081,7 @@ $("barcodePhotoInput").addEventListener("change",async e=>{
  }catch(err){console.warn("Barcode photo scan:",err);state.textContent=err.message||"تعذرت قراءة الباركود. جرّب صورة أوضح وإضاءة جيدة.";}
  finally{e.target.value="";}
 });
-$("startBarcodeScan").addEventListener("click",async()=>{
+$("startBarcodeScan")?.addEventListener("click",async()=>{
  const state=$("barcodeScanState"),video=$("barcodeVideo");
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){state.textContent="الكاميرا غير متاحة. افتح التطبيق على هاتف Android واسمح باستخدام الكاميرا.";return;}
  try{
@@ -1101,8 +1101,8 @@ $("startBarcodeScan").addEventListener("click",async()=>{
   }else{throw new Error("لم يتم تحميل مكتبة قراءة الباركود. تحقق من اتصال الإنترنت ثم أعد المحاولة.");}
  }catch(err){stopBarcodeScanner();console.error("Camera scanner:",err);state.textContent="تعذر تشغيل الكاميرا: "+(err.message||"تحقق من أذونات الكاميرا.")+" — يمكنك إدخال رقم الباركود يدوياً.";}
 });
-$("stopBarcodeScan").addEventListener("click",stopBarcodeScanner);
-$("listingImage").addEventListener("change",async()=>{const file=$("listingImage").files[0],preview=$("listingImagePreview"),state=$("barcodeScanState");if(!file){preview.src="";preview.classList.add("hidden");return;}const reader=new FileReader();reader.onload=()=>{preview.src=reader.result;preview.classList.remove("hidden");};reader.readAsDataURL(file);if("BarcodeDetector" in window&&window.createImageBitmap){try{state.textContent="جارٍ فحص الصورة بحثاً عن باركود…";const bitmap=await createImageBitmap(file);const detector=new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e","code_128","code_39","itf"]});const codes=await detector.detect(bitmap);bitmap.close?.();if(codes.length){$("listingBarcode").value=codes[0].rawValue;state.textContent="تمت قراءة الباركود من الصورة؛ جارٍ البحث عن المنتج…";await lookupProductBarcode();}else{state.textContent="تم اختيار الصورة. لم يظهر باركود واضح؛ يمكنك متابعة إدخال بيانات المنتج.";}}catch(err){console.warn("Image barcode scan:",err);state.textContent="تم اختيار الصورة؛ تعذر قراءة باركود منها، ويمكنك المتابعة يدوياً.";}}else{state.textContent="تم اختيار الصورة. لقراءة الباركود من الصورة استخدم ماسح الكاميرا المباشر.";}});
+$("stopBarcodeScan")?.addEventListener("click",stopBarcodeScanner);
+$("listingImage")?.addEventListener("change",async()=>{const file=$("listingImage").files[0],preview=$("listingImagePreview"),state=$("barcodeScanState");if(!file){preview.src="";preview.classList.add("hidden");return;}const reader=new FileReader();reader.onload=()=>{preview.src=reader.result;preview.classList.remove("hidden");};reader.readAsDataURL(file);if("BarcodeDetector" in window&&window.createImageBitmap){try{state.textContent="جارٍ فحص الصورة بحثاً عن باركود…";const bitmap=await createImageBitmap(file);const detector=new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e","code_128","code_39","itf"]});const codes=await detector.detect(bitmap);bitmap.close?.();if(codes.length){$("listingBarcode").value=codes[0].rawValue;state.textContent="تمت قراءة الباركود من الصورة؛ جارٍ البحث عن المنتج…";await lookupProductBarcode();}else{state.textContent="تم اختيار الصورة. لم يظهر باركود واضح؛ يمكنك متابعة إدخال بيانات المنتج.";}}catch(err){console.warn("Image barcode scan:",err);state.textContent="تم اختيار الصورة؛ تعذر قراءة باركود منها، ويمكنك المتابعة يدوياً.";}}else{state.textContent="تم اختيار الصورة. لقراءة الباركود من الصورة استخدم ماسح الكاميرا المباشر.";}});
 $("productListingForm").addEventListener("submit",async function(e){
  e.preventDefault();
  if(!(await canTraderPublish()))return;
