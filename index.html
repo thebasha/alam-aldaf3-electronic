@@ -791,6 +791,8 @@ const firebaseConfig = {
 };
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
+// Keep Firebase sign-in across app restarts; users only need to sign in again after signing out.
+auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(error => console.error("Firebase local auth persistence:", error));
 const db = firebase.firestore();
 
 const translations={
