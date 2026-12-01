@@ -380,6 +380,72 @@ service cloud.firestore {
           && resource.data.status == 'pending');
     }
 
+
+    function activeTaxi() {
+      return signedIn()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountType == 'taxi'
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.subscriptionStatus == 'active';
+    }
+
+    function validTaxiRequest() {
+      let settings = get(/databases/$(database)/documents/appSettings/taxiDelivery).data;
+      let pickup = request.resource.data.pickupLocation;
+      let destination = request.resource.data.destinationLocation;
+      return request.resource.data.keys().hasOnly([
+        'customerUid', 'customerPhone', 'pickupText', 'destinationText',
+        'pickupLocation', 'destinationLocation', 'fareIQD', 'commissionPercent',
+        'commissionIQD', 'taxiNetIQD', 'status', 'createdAt', 'updatedAt'
+      ])
+      && request.resource.data.customerUid == request.auth.uid
+      && request.resource.data.customerPhone is string
+      && request.resource.data.customerPhone.size() >= 7
+      && request.resource.data.customerPhone.size() <= 40
+      && request.resource.data.pickupText is string
+      && request.resource.data.pickupText.size() > 0
+      && request.resource.data.pickupText.size() <= 180
+      && request.resource.data.destinationText is string
+      && request.resource.data.destinationText.size() > 0
+      && request.resource.data.destinationText.size() <= 180
+      && pickup is map && pickup.lat is number && pickup.lng is number
+      && pickup.lat >= -90 && pickup.lat <= 90 && pickup.lng >= -180 && pickup.lng <= 180
+      && pickup.precision == 'exact'
+      && destination is map && destination.lat is number && destination.lng is number
+      && destination.lat >= -90 && destination.lat <= 90 && destination.lng >= -180 && destination.lng <= 180
+      && destination.precision == 'exact'
+      && request.resource.data.fareIQD is int
+      && request.resource.data.fareIQD > 0
+      && request.resource.data.commissionPercent == settings.commissionPercent
+      && request.resource.data.commissionPercent >= 0
+      && request.resource.data.commissionPercent <= 50
+      && request.resource.data.commissionIQD == math.round(request.resource.data.fareIQD * request.resource.data.commissionPercent / 100)
+      && request.resource.data.taxiNetIQD == request.resource.data.fareIQD - request.resource.data.commissionIQD
+      && request.resource.data.status == 'pending'
+      && request.resource.data.createdAt == request.time
+      && request.resource.data.updatedAt == request.time;
+    }
+
+    match /appSettings/{settingId} {
+      allow read: if signedIn();
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /taxiRequests/{requestId} {
+      allow create: if signedIn() && validTaxiRequest();
+      allow read: if isAdmin()
+        || (signedIn() && resource.data.customerUid == request.auth.uid)
+        || (activeTaxi() && (resource.data.status == 'pending' || resource.data.acceptedBy == request.auth.uid));
+      allow update: if isAdmin()
+        || (activeTaxi()
+          && resource.data.status == 'pending'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'acceptedBy', 'taxiPhone', 'acceptedAt', 'updatedAt'])
+          && request.resource.data.status == 'accepted'
+          && request.resource.data.acceptedBy == request.auth.uid
+          && request.resource.data.taxiPhone is string
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.acceptedAt == request.time);
+      allow delete: if isAdmin();
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
