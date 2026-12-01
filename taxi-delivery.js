@@ -1,0 +1,167 @@
+(function(){
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = value => String(value == null ? "" : value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const stamp = () => firebase.firestore.FieldValue.serverTimestamp();
+let currentUser=null, profile={}, pickup=null, destination=null, taxiUnsub=null, customerUnsub=null, lastTaxiIds=new Set(), commissionRate=null;
+function money(n){return new Intl.NumberFormat("ar-IQ").format(Math.round(Number(n)||0))+" د.ع";}
+function page(){
+ if($("taxiDeliveryPage"))return $("taxiDeliveryPage");
+ const main=document.querySelector("#appView main")||document.querySelector("#appView .shell main")||document.querySelector("#appView");
+ if(!main)return null;
+ const section=document.createElement("section");section.id="taxiDeliveryPage";section.className="page";
+ section.innerHTML='<div class="store-head"><h2>🚕 طلب تكسي لخدمة التوصيل</h2><p>حدد موقع الاستلام والوصول بدقة، وسيصل طلبك إلى أصحاب التكسي المشتركين.</p></div>'+
+ '<div class="panel"><div class="field"><label>رقم التواصل</label><input id="taxiCustomerPhone" type="tel" maxlength="40" placeholder="07xxxxxxxxx"></div>'+
+ '<div class="field"><label>مكان الاستلام بالتفصيل</label><input id="taxiPickupText" maxlength="180" placeholder="المحافظة، القضاء، الحي، أقرب نقطة"></div>'+
+ '<button class="secondary full" id="taxiPickupGps" type="button">📍 تحديد موقع الاستلام بدقة GPS</button><p class="muted" id="taxiPickupState">لم يتم تحديد الموقع.</p>'+
+ '<div class="field"><label>مكان الوصول بالتفصيل</label><input id="taxiDestinationText" maxlength="180" placeholder="المحافظة، القضاء، الحي، أقرب نقطة"></div>'+
+ '<button class="secondary full" id="taxiDestinationGps" type="button">🎯 تحديد موقع الوصول بدقة GPS</button><p class="muted" id="taxiDestinationState">لم يتم تحديد الموقع.</p>'+
+ '<div class="field"><label>أجرة التوصيل المقترحة بالدينار العراقي</label><input id="taxiFare" type="number" min="0" step="250" placeholder="أدخل الأجرة المتفق عليها"></div>'+
+ '<div class="notice" id="taxiCommissionPreview">يتم عرض عمولة المنصة وصافي مستحق صاحب التكسي قبل إرسال الطلب.</div>'+
+ '<button class="primary full" id="taxiSubmit" type="button">إرسال طلب التكسي</button><p class="muted" id="taxiRequestState" aria-live="polite"></p></div>'+
+ '<div class="section-head"><h3>طلباتي وحالة التوصيل</h3></div><div id="taxiMyRequests" class="list"><div class="panel empty">لا توجد طلبات بعد.</div></div>'+
+ '<div id="taxiDriverPanel" class="hidden"><div class="section-head"><h3>طلبات التكسي الجديدة</h3><button class="secondary" id="taxiEnableNotifications" type="button">🔔 تفعيل التنبيهات</button></div><div id="taxiIncomingRequests" class="list"><div class="panel empty">لا توجد طلبات جديدة.</div></div></div>'+
+ '<div id="taxiManagerPanel" class="hidden"><div class="section-head"><h3>إدارة طلبات التكسي والعمولة</h3></div><div class="panel"><div class="field"><label>نسبة عمولة المنصة (%)</label><input id="taxiCommissionRate" type="number" min="0" max="50" step="0.5" placeholder="يحددها المدير"></div><button class="primary full" id="taxiSaveCommission" type="button">حفظ نسبة العمولة</button><p class="muted" id="taxiCommissionState"></p></div><div id="taxiManagerRequests" class="list"></div></div>';
+ const admin=$("adminDashboard");if(admin&&admin.parentNode)admin.parentNode.insertBefore(section,admin);else main.appendChild(section);
+ return section;
+}
+function addHomeCard(){
+ const grid=$("homeServices");if(!grid||$("openTaxiDelivery"))return;
+ const btn=document.createElement("button");btn.id="openTaxiDelivery";btn.type="button";btn.className="service";
+ btn.innerHTML='<span class="service-icon">🚕</span><strong>طلب تكسي لخدمة التوصيل</strong><small>تحديد الموقع ومتابعة السائق</small>';
+ btn.addEventListener("click",()=>{if(window.showPage)window.showPage("taxiDeliveryPage");else{$("taxiDeliveryPage").classList.add("active");}});
+ grid.appendChild(btn);
+}
+function getPosition(){
+ return new Promise((resolve,reject)=>{
+  if(!navigator.geolocation){reject(new Error("خدمة GPS غير متاحة على هذا الجهاز."));return;}
+  navigator.geolocation.getCurrentPosition(pos=>resolve({lat:pos.coords.latitude,lng:pos.coords.longitude,accuracy:Math.round(pos.coords.accuracy||0),precision:"exact"}),err=>reject(new Error(err.code===1?"يرجى السماح بإذن الموقع الدقيق من إعدادات الجهاز.":err.code===2?"تعذر تحديد الموقع؛ تحقق من تشغيل GPS.":"انتهت مهلة تحديد الموقع، حاول مجدداً.")),{enableHighAccuracy:true,maximumAge:0,timeout:25000});
+ });
+}
+async function capture(which){
+ const btn=$(which==="pickup"?"taxiPickupGps":"taxiDestinationGps"),state=$(which==="pickup"?"taxiPickupState":"taxiDestinationState");
+ btn.disabled=true;state.textContent="جارٍ طلب إذن GPS وتحديد الموقع الدقيق…";
+ try{const point=await getPosition();if(which==="pickup")pickup=point;else destination=point;state.textContent="تم تحديد الموقع بدقة تقريبية "+point.accuracy+" متر.";state.dataset.ready="1";}
+ catch(e){state.textContent=e.message;}finally{btn.disabled=false;}
+}
+function showCommission(){
+ const fare=Number($("taxiFare")&&$("taxiFare").value)||0,box=$("taxiCommissionPreview");
+ if(!box)return;
+ if(commissionRate===null){box.textContent="لم يحدد المدير نسبة العمولة بعد؛ لا يمكن إرسال طلب قبل اعتمادها.";return;}
+ const fee=Math.round(fare*commissionRate/100);
+ box.textContent="عمولة المنصة ("+commissionRate+"%): "+money(fee)+" · صافي صاحب التكسي: "+money(fare-fee);
+}
+async function loadCommission(){
+ try{const snap=await db.collection("appSettings").doc("taxiDelivery").get();commissionRate=snap.exists?Number(snap.data().commissionPercent):null;if(!Number.isFinite(commissionRate)||commissionRate<0||commissionRate>50)commissionRate=null;}
+ catch(e){console.warn("Taxi commission setting unavailable",e);commissionRate=null;}
+ showCommission();
+ if($("taxiCommissionRate")&&commissionRate!==null)$("taxiCommissionRate").value=commissionRate;
+}
+function statusText(status){return status==="accepted"?"تم تلبية الطلب":status==="completed"?"تم إكمال التوصيل":status==="cancelled"?"تم إلغاء الطلب":"بانتظار قبول صاحب التكسي";}
+function requestCard(x,id,driver){
+ const locationLink=x.pickupLocation?"<a target='_blank' rel='noopener noreferrer' href='https://www.google.com/maps?q="+encodeURIComponent(x.pickupLocation.lat+","+x.pickupLocation.lng)+"'>📍 موقع الاستلام</a>":"";
+ const destLink=x.destinationLocation?"<a target='_blank' rel='noopener noreferrer' href='https://www.google.com/maps?q="+encodeURIComponent(x.destinationLocation.lat+","+x.destinationLocation.lng)+"'>🎯 موقع الوصول</a>":"";
+ return '<article class="order"><div class="rowitem"><strong>طلب تكسي #'+esc(id.slice(0,7))+'</strong><span class="badge '+(x.status==="accepted"||x.status==="completed"?"ok":"")+'">'+esc(statusText(x.status))+'</span></div>'+
+ '<p>الاستلام: '+esc(x.pickupText)+'<br>الوصول: '+esc(x.destinationText)+'</p><p class="muted">'+locationLink+' '+destLink+'</p>'+
+ '<p class="muted">الأجرة: '+money(x.fareIQD)+' · العمولة: '+money(x.commissionIQD)+' · صافي السائق: '+money(x.taxiNetIQD)+'</p>'+
+ (driver?'<p>هاتف طالب الخدمة: '+esc(x.customerPhone||"غير متاح")+'</p>':'')+
+ (x.status==="accepted"&&x.taxiPhone?'<p>هاتف صاحب التكسي: '+esc(x.taxiPhone)+'</p>':'')+
+ (driver&&x.status==="pending"?'<button class="primary full" type="button" data-taxi-accept="'+esc(id)+'">قبول الطلب الآن</button>':'')+
+ '</article>';
+}
+function listenCustomer(){
+ if(customerUnsub)customerUnsub();
+ if(!currentUser)return;
+ customerUnsub=db.collection("taxiRequests").where("customerUid","==",currentUser.uid).limit(30).onSnapshot(snap=>{
+  const root=$("taxiMyRequests");if(!root)return;
+  const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt&&b.createdAt.toMillis?b.createdAt.toMillis():0)-(a.createdAt&&a.createdAt.toMillis?a.createdAt.toMillis():0));
+  root.innerHTML=rows.length?rows.map(x=>requestCard(x,x.id,false)).join(""):'<div class="panel empty">لا توجد طلبات بعد.</div>';
+ },err=>{rootError("taxiMyRequests",err);});
+}
+function rootError(id,err){const root=$(id);if(root)root.innerHTML='<div class="panel empty">تعذر تحميل البيانات. تحقق من اتصال الإنترنت وصلاحيات الحساب.</div>';console.error(err);}
+function listenTaxi(){
+ if(taxiUnsub)taxiUnsub();taxiUnsub=null;
+ if(!currentUser||profile.accountType!=="taxi"||profile.subscriptionStatus!=="active")return;
+ const root=$("taxiIncomingRequests");if(!root)return;
+ taxiUnsub=db.collection("taxiRequests").where("status","==","pending").limit(80).onSnapshot(snap=>{
+  const rows=snap.docs.map(d=>({id:d.id,...d.data()}));
+  const fresh=rows.filter(x=>!lastTaxiIds.has(x.id));rows.forEach(x=>lastTaxiIds.add(x.id));
+  if(fresh.length&&Notification.permission==="granted")fresh.forEach(x=>{try{new Notification("طلب تكسي جديد",{body:"من "+x.pickupText+" إلى "+x.destinationText});}catch(_){}});
+  root.innerHTML=rows.length?rows.map(x=>requestCard(x,x.id,true)).join(""):'<div class="panel empty">لا توجد طلبات جديدة حالياً.</div>';
+ },err=>rootError("taxiIncomingRequests",err));
+}
+async function submitRequest(){
+ const btn=$("taxiSubmit"),state=$("taxiRequestState"),fare=Number($("taxiFare").value),phone=$("taxiCustomerPhone").value.trim(),pickupText=$("taxiPickupText").value.trim(),destinationText=$("taxiDestinationText").value.trim();
+ if(!currentUser){state.textContent="سجّل الدخول أولاً.";return;}
+ if(!phone||!pickupText||!destinationText||!pickup||!destination||!Number.isFinite(fare)||fare<=0){state.textContent="أكمل رقم الهاتف ومكاني الاستلام والوصول وحدد الموقعين عبر GPS وأدخل الأجرة.";return;}
+ if(commissionRate===null){state.textContent="لم يحدد المدير نسبة العمولة بعد.";return;}
+ const commission=Math.round(fare*commissionRate/100);
+ btn.disabled=true;state.textContent="جارٍ إرسال الطلب إلى أصحاب التكسي…";
+ try{
+  const ref=db.collection("taxiRequests").doc();
+  await ref.set({customerUid:currentUser.uid,customerPhone:phone.slice(0,40),pickupText:pickupText.slice(0,180),destinationText:destinationText.slice(0,180),pickupLocation:pickup,destinationLocation:destination,fareIQD:Math.round(fare),commissionPercent:commissionRate,commissionIQD:commission,taxiNetIQD:Math.round(fare)-commission,status:"pending",createdAt:stamp(),updatedAt:stamp()});
+  state.textContent="تم إرسال الطلب. ستظهر حالة القبول هنا فور استجابة صاحب التكسي."; $("taxiFare").value="";pickup=null;destination=null;$("taxiPickupState").textContent="لم يتم تحديد الموقع.";$("taxiDestinationState").textContent="لم يتم تحديد الموقع.";listenCustomer();
+ }catch(e){console.error(e);state.textContent="تعذر إرسال الطلب: "+(e.code==="permission-denied"?"تحقق من نشر قواعد Firestore أو تفعيل نسبة العمولة من المدير.":e.message);}
+ finally{btn.disabled=false;}
+}
+async function acceptRequest(id,button){
+ if(profile.accountType!=="taxi"||profile.subscriptionStatus!=="active"){alert("استقبال الطلبات متاح لحساب التكسي المعتمد والاشتراك الفعّال فقط.");return;}
+ button.disabled=true;
+ try{
+  await db.runTransaction(async tx=>{
+   const ref=db.collection("taxiRequests").doc(id),snap=await tx.get(ref);
+   if(!snap.exists||snap.data().status!=="pending")throw new Error("تم قبول هذا الطلب من صاحب تكسي آخر أو لم يعد متاحاً.");
+   tx.update(ref,{status:"accepted",acceptedBy:currentUser.uid,taxiPhone:profile.phone||"",acceptedAt:stamp(),updatedAt:stamp()});
+  });
+  alert("تم قبول الطلب بنجاح.");
+ }catch(e){alert(e.message||"تعذر قبول الطلب.");}finally{button.disabled=false;}
+}
+async function managerLoad(){
+ if(!currentUser)return;
+ const ok=await currentUser.getIdTokenResult(true);if(ok.claims.admin!==true)return;
+ const [usersSnap,reqSnap]=await Promise.all([db.collection("users").get(),db.collection("taxiRequests").orderBy("createdAt","desc").limit(100).get()]);
+ const users=usersSnap.docs.map(d=>({id:d.id,...d.data()})),counts={trader:0,taxi:0,consumer:0};
+ users.forEach(u=>{if(u.accountType==="trader"||u.accountType==="trader_pending")counts.trader++;else if(u.requestedRole==="taxi"||u.accountType==="taxi")counts.taxi++;else counts.consumer++;});
+ const total=users.length||0;
+ const admin=$("adminDashboard");if(!admin)return;
+ let panel=$("taxiAdminStats");if(!panel){panel=document.createElement("div");panel.id="taxiAdminStats";panel.className="admin-panel-section";admin.insertBefore(panel,admin.querySelector(".admin-toolbar"));}
+ panel.innerHTML='<div class="section-head"><h3>إحصائيات المشتركين والخصوصية</h3></div><div class="grid">'+
+ [['جميع المشتركين',total],['التجار',counts.trader],['أصحاب التكسي',counts.taxi],['المستهلكون',counts.consumer]].map(([label,n])=>'<div class="panel"><small>'+label+'</small><h2>'+n+'</h2><small class="muted">'+(total?((n/total)*100).toFixed(1):"0.0")+'% من المشتركين</small></div>').join("")+'</div>'+
+ '<div class="section-head"><h3>قائمة المشتركين · أرقام فقط</h3></div><div class="list">'+users.map(u=>'<div class="panel rowitem"><span>'+esc(u.phone||"رقم غير مسجل")+'</span><span class="badge">'+(u.accountType==="taxi"?"تكسي":u.accountType==="taxi_pending"?"تكسي بانتظار التفعيل":u.accountType==="trader"?"تاجر":u.accountType==="trader_pending"?"تاجر بانتظار التفعيل":"مستهلك")+'</span>'+(u.requestedRole==="taxi"&&u.accountType!=="taxi"?'<button class="primary" data-taxi-activate="'+esc(u.id)+'">تفعيل حساب التكسي</button>':"")+'</div>').join("")+'</div>'+
+ '<div class="section-head"><h3>جميع طلبات التكسي</h3></div><div id="taxiAdminRequests" class="list">'+reqSnap.docs.map(d=>requestCard({id:d.id,...d.data()},d.id,false)).join("")+'</div>'+
+ '<div class="panel"><div class="field"><label>نسبة عمولة المنصة (%)</label><input id="taxiCommissionRate" type="number" min="0" max="50" step="0.5" placeholder="حدد النسبة"></div><button class="primary full" id="taxiSaveCommission" type="button">حفظ نسبة العمولة</button><p id="taxiCommissionState" class="muted"></p></div>';
+ if(commissionRate!==null&&$("taxiCommissionRate"))$("taxiCommissionRate").value=commissionRate;
+}
+async function saveCommission(){
+ const rate=Number($("taxiCommissionRate").value),state=$("taxiCommissionState");
+ if(!Number.isFinite(rate)||rate<0||rate>50){state.textContent="أدخل نسبة بين 0 و50.";return;}
+ try{await db.collection("appSettings").doc("taxiDelivery").set({commissionPercent:rate,updatedAt:stamp(),updatedBy:currentUser.uid},{merge:true});commissionRate=rate;state.textContent="تم حفظ نسبة العمولة: "+rate+"%";showCommission();}
+ catch(e){state.textContent="تعذر الحفظ. تأكد من صلاحية المدير.";console.error(e);}
+}
+document.addEventListener("click",async e=>{
+ const gps=e.target.closest("#taxiPickupGps,#taxiDestinationGps");if(gps){capture(gps.id==="taxiPickupGps"?"pickup":"destination");return;}
+ if(e.target.closest("#taxiSubmit")){submitRequest();return;}
+ const accept=e.target.closest("[data-taxi-accept]");if(accept){acceptRequest(accept.dataset.taxiAccept,accept);return;}
+ if(e.target.closest("#taxiEnableNotifications")){if(!("Notification" in window)){alert("الإشعارات غير مدعومة في هذا المتصفح.");return;}const p=await Notification.requestPermission();alert(p==="granted"?"تم تفعيل التنبيهات أثناء استخدام التطبيق.":"لم يتم السماح بالتنبيهات.");return;}
+ if(e.target.closest("#taxiSaveCommission")){saveCommission();return;}
+ const activate=e.target.closest("[data-taxi-activate]");if(activate){if(!confirm("تفعيل حساب التكسي والسماح له باستقبال الطلبات؟"))return;activate.disabled=true;try{await db.collection("users").doc(activate.dataset.taxiActivate).update({accountType:"taxi",subscriptionStatus:"active",updatedAt:stamp()});await managerLoad();}catch(err){alert("تعذر تفعيل حساب التكسي. "+err.message);activate.disabled=false;}return;}
+});
+document.addEventListener("input",e=>{if(e.target&&e.target.id==="taxiFare")showCommission();});
+async function setup(user){
+ currentUser=user||null;
+ if(!user){profile={};if(taxiUnsub)taxiUnsub();if(customerUnsub)customerUnsub();taxiUnsub=customerUnsub=null;return;}
+ try{const snap=await db.collection("users").doc(user.uid).get();profile=snap.exists?snap.data():{};}catch(e){console.warn(e);profile={};}
+ page();addHomeCard();await loadCommission();listenCustomer();
+ const driver=$("taxiDriverPanel");if(driver){driver.classList.toggle("hidden",profile.accountType!=="taxi");}
+ if(profile.accountType==="taxi")listenTaxi();
+ const manager=$("taxiManagerPanel");if(manager)manager.classList.toggle("hidden",!(await user.getIdTokenResult()).claims.admin===true);
+ if((await user.getIdTokenResult()).claims.admin===true){managerLoad();}
+}
+function init(){
+ page();addHomeCard();
+ if(typeof auth!=="undefined"&&auth&&auth.onAuthStateChanged)auth.onAuthStateChanged(setup);
+ const observer=new MutationObserver(()=>{addHomeCard();if(!$("taxiDeliveryPage"))page();});
+ observer.observe(document.body,{childList:true,subtree:true});setTimeout(()=>observer.disconnect(),30000);
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+})();
