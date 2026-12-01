@@ -2,6 +2,10 @@ name: Deploy Firebase security rules
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'firestore.rules'
 
 permissions:
   contents: read
