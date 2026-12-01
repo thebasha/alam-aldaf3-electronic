@@ -83,7 +83,12 @@ function initTaxiMap(){
  }
  const resize=()=>{if(taxiMap&&el.getBoundingClientRect().width>0&&el.getBoundingClientRect().height>0){taxiMap.invalidateSize(true);refreshMapMarkers();}};
  [150,500,1100,2000].forEach(ms=>setTimeout(resize,ms));
- if(!el.dataset.resizeBound){window.addEventListener("resize",resize);el.dataset.resizeBound="1";}
+ if(!el.dataset.resizeBound){
+  window.addEventListener("resize",resize);
+  const pageEl=el.closest(".page");
+  if(pageEl&&window.MutationObserver)new MutationObserver(resize).observe(pageEl,{attributes:true,attributeFilter:["class","style"]});
+  el.dataset.resizeBound="1";
+ }
  refreshMapMarkers();
 }
 async function drawTaxiRoute(){
