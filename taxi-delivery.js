@@ -10,7 +10,8 @@ function page(){
  const main=document.querySelector("#appView main")||document.querySelector("#appView .shell main")||document.querySelector("#appView");
  if(!main)return null;
  const section=document.createElement("section");section.id="taxiDeliveryPage";section.className="page";
- section.innerHTML='<div class="store-head"><h2>🚕 طلب تكسي لخدمة التوصيل</h2><p>حدد موقع الاستلام والوصول بدقة، وسيصل طلبك إلى أصحاب التكسي المشتركين.</p></div>'+
+ section.innerHTML='<div class="store-head"><h2>🚕 التكسي والتوصيل والنقل</h2><p>خدمة موحدة لطلب التكسي وتوصيل الطلبات ونقل الأغراض للأعضاء والزبائن، مع تحديد المسار على الخريطة واستقبال الطلبات من أصحاب التكسي المشتركين.</p></div>'+
+ '<div class="field"><label>نوع الخدمة المطلوبة</label><select id="taxiServiceType"><option value="taxi">طلب تكسي للأشخاص</option><option value="delivery">توصيل طلب أو مشتريات</option><option value="transport">نقل أغراض أو حمولة</option></select></div>'+
  '<div class="panel"><div class="field"><label>رقم التواصل</label><input id="taxiCustomerPhone" type="tel" maxlength="40" placeholder="07xxxxxxxxx"></div>'+
  '<div class="field"><label>مكان الاستلام بالتفصيل</label><input id="taxiPickupText" maxlength="180" placeholder="المحافظة، القضاء، الحي، أقرب نقطة"></div>'+
  '<button class="secondary full" id="taxiPickupGps" type="button">📍 تحديد موقع الاستلام بدقة GPS</button><p class="muted" id="taxiPickupState">لم يتم تحديد الموقع.</p>'+
@@ -24,6 +25,11 @@ function page(){
  '<div id="taxiManagerPanel" class="hidden"><div class="section-head"><h3>إدارة طلبات التكسي والعمولة</h3></div><div class="panel"><div class="field"><label>نسبة عمولة المنصة (%)</label><input id="taxiCommissionRate" type="number" min="0" max="50" step="0.5" placeholder="يحددها المدير"></div><button class="primary full" id="taxiSaveCommission" type="button">حفظ نسبة العمولة</button><p class="muted" id="taxiCommissionState"></p></div><div id="taxiManagerRequests" class="list"></div></div>';
  const admin=$("adminDashboard");if(admin&&admin.parentNode)admin.parentNode.insertBefore(section,admin);else main.appendChild(section);
  return section;
+}
+function addTaxiDrawerItem(){
+ const nav=document.querySelector(".basha-drawer nav");if(!nav||document.getElementById("openTaxiFromDrawer"))return;
+ const btn=document.createElement("button");btn.id="openTaxiFromDrawer";btn.type="button";btn.textContent="🚕 التكسي والتوصيل والنقل";
+ btn.addEventListener("click",()=>{if(window.showPage)window.showPage("taxiDeliveryPage");const drawer=document.querySelector(".basha-drawer");if(drawer)drawer.classList.remove("open");const backdrop=document.querySelector(".basha-drawer-backdrop");if(backdrop)backdrop.classList.remove("open");});nav.appendChild(btn);
 }
 function addHomeCard(){
  const grid=$("homeServices");if(!grid||$("openTaxiDelivery"))return;
@@ -99,7 +105,7 @@ async function submitRequest(){
  btn.disabled=true;state.textContent="جارٍ إرسال الطلب إلى أصحاب التكسي…";
  try{
   const ref=db.collection("taxiRequests").doc();
-  await ref.set({customerUid:currentUser.uid,customerPhone:phone.slice(0,40),pickupText:pickupText.slice(0,180),destinationText:destinationText.slice(0,180),pickupLocation:pickup,destinationLocation:destination,fareIQD:Math.round(fare),commissionPercent:commissionRate,commissionIQD:commission,taxiNetIQD:Math.round(fare)-commission,status:"pending",createdAt:stamp(),updatedAt:stamp()});
+  await ref.set({serviceType:$("taxiServiceType").value||"taxi",customerUid:currentUser.uid,customerPhone:phone.slice(0,40),pickupText:pickupText.slice(0,180),destinationText:destinationText.slice(0,180),pickupLocation:pickup,destinationLocation:destination,fareIQD:Math.round(fare),commissionPercent:commissionRate,commissionIQD:commission,taxiNetIQD:Math.round(fare)-commission,status:"pending",createdAt:stamp(),updatedAt:stamp()});
   state.textContent="تم إرسال الطلب. ستظهر حالة القبول هنا فور استجابة صاحب التكسي."; $("taxiFare").value="";pickup=null;destination=null;$("taxiPickupState").textContent="لم يتم تحديد الموقع.";$("taxiDestinationState").textContent="لم يتم تحديد الموقع.";listenCustomer();
  }catch(e){console.error(e);state.textContent="تعذر إرسال الطلب: "+(e.code==="permission-denied"?"تحقق من نشر قواعد Firestore أو تفعيل نسبة العمولة من المدير.":e.message);}
  finally{btn.disabled=false;}
@@ -151,7 +157,7 @@ async function setup(user){
  currentUser=user||null;
  if(!user){profile={};if(taxiUnsub)taxiUnsub();if(customerUnsub)customerUnsub();taxiUnsub=customerUnsub=null;return;}
  try{const snap=await db.collection("users").doc(user.uid).get();profile=snap.exists?snap.data():{};}catch(e){console.warn(e);profile={};}
- page();addHomeCard();await loadCommission();listenCustomer();
+ page();addHomeCard();addTaxiDrawerItem();await loadCommission();listenCustomer();
  const driver=$("taxiDriverPanel");if(driver){driver.classList.toggle("hidden",profile.accountType!=="taxi");}
  if(profile.accountType==="taxi")listenTaxi();
  const manager=$("taxiManagerPanel");if(manager)manager.classList.toggle("hidden",!(await user.getIdTokenResult()).claims.admin===true);
@@ -160,7 +166,7 @@ async function setup(user){
 function init(){
  page();addHomeCard();
  if(typeof auth!=="undefined"&&auth&&auth.onAuthStateChanged)auth.onAuthStateChanged(setup);
- const observer=new MutationObserver(()=>{addHomeCard();if(!$("taxiDeliveryPage"))page();});
+ const observer=new MutationObserver(()=>{addHomeCard();addTaxiDrawerItem();if(!$("taxiDeliveryPage"))page();});
  observer.observe(document.body,{childList:true,subtree:true});setTimeout(()=>observer.disconnect(),30000);
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
