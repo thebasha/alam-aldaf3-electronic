@@ -2700,5 +2700,64 @@ button{font-size:14px;line-height:1.4}
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",installDownloadQr,{once:true});else installDownloadQr();
 })();
 </script>
+
+<!-- Independent authentication event fallback: keeps login/signup responsive if an earlier UI initializer fails. -->
+<script id="alam-auth-event-fallback">
+(function(){
+ "use strict";
+ function status(message,type){
+  var el=document.getElementById("authMessage");
+  if(el){el.textContent=message;el.dataset.state=type||"info";el.setAttribute("role",type==="error"?"alert":"status");el.setAttribute("aria-live","polite");}
+ }
+ function authService(){
+  if(!window.firebase||!firebase.auth)throw new Error("مكتبة Firebase Authentication لم تُحمّل. حدّث الصفحة وتحقق من الإنترنت.");
+  if(!firebase.apps||!firebase.apps.length)throw new Error("لم يتم تهيئة مشروع Firebase.");
+  return firebase.auth();
+ }
+ async function doLogin(){
+  var email=(document.getElementById("username")||{}).value||"";
+  var password=(document.getElementById("password")||{}).value||"";
+  email=email.trim().toLowerCase();
+  if(!email||!password){status("أدخل البريد الإلكتروني وكلمة المرور أولاً.","error");return;}
+  var btn=document.getElementById("loginBtn");
+  if(btn){btn.disabled=true;btn.setAttribute("aria-busy","true");}
+  status("جارٍ الاتصال بخدمة تسجيل الدخول…","loading");
+  try{
+   var a=authService();
+   await a.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+   await a.signInWithEmailAndPassword(email,password);
+   status("تم تسجيل الدخول. جارٍ فتح التطبيق…","success");
+   if(typeof window.showApp==="function")await window.showApp();
+   else status("تم تسجيل الدخول بنجاح، لكن واجهة التطبيق لم تتهيأ. أعد تحميل الصفحة.","error");
+  }catch(e){
+   console.error("Independent login handler:",e);
+   var map={"auth/user-not-found":"لا يوجد حساب بهذا البريد الإلكتروني.","auth/wrong-password":"كلمة المرور غير صحيحة.","auth/invalid-credential":"البريد الإلكتروني أو كلمة المرور غير صحيحة.","auth/invalid-email":"صيغة البريد الإلكتروني غير صحيحة.","auth/user-disabled":"هذا الحساب معطّل.","auth/network-request-failed":"تعذر الاتصال بالإنترنت. تحقق من الاتصال.","auth/too-many-requests":"محاولات كثيرة. انتظر قليلاً ثم حاول مجدداً.","auth/operation-not-allowed":"فعّل Email/Password من Firebase Authentication.","auth/unauthorized-domain":"أضف thebasha.github.io إلى Authorized domains في Firebase Authentication.","auth/invalid-api-key":"مفتاح Firebase غير صالح."};
+   status((map[e.code]||("تعذر تسجيل الدخول ("+(e.code||"خطأ")+")")),"error");
+  }finally{if(btn){btn.disabled=false;btn.removeAttribute("aria-busy");}}
+ }
+ function install(){
+  if(document.documentElement.dataset.alamAuthFallback==="1")return;
+  document.documentElement.dataset.alamAuthFallback="1";
+  document.addEventListener("click",function(e){
+   var target=e.target&&e.target.closest?e.target.closest("#loginBtn"):null;
+   if(!target)return;
+   e.preventDefault();e.stopImmediatePropagation();
+   doLogin();
+  },true);
+  var form=document.getElementById("signUpPanel");
+  if(form)document.addEventListener("submit",function(e){
+   if(e.target!==form)return;
+   e.preventDefault();e.stopImmediatePropagation();
+   status("جارٍ بدء إنشاء الحساب…","loading");
+   if(typeof window.registerAccount==="function"){
+    try{window.registerAccount(e);}catch(err){console.error("Registration fallback:",err);status("تعذر تشغيل التسجيل بسبب خطأ برمجي: "+(err.message||err),"error");}
+   }else{
+    status("تعذر تهيئة نموذج التسجيل. أعد تحميل الصفحة، وإذا استمر الخلل أرسل هذه الرسالة للدعم.","error");
+   }
+  },true);
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install,{once:true});else install();
+})();
+</script>
 </body>
 </html>
