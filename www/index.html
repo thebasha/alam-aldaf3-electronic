@@ -730,7 +730,7 @@ body:has(#loginView:not(.hidden)) #loginView{max-width:540px!important;padding:c
  <div class="formbox" style="width:min(480px,100%);max-height:90vh;overflow:auto">
   <div class="rowitem"><h3 id="productDetailTitle">تفاصيل المنتج</h3><button class="smalllink" id="closeProductDetail" type="button">✕</button></div>
   <img id="productDetailImage" alt="صورة المنتج" style="width:100%;max-height:260px;object-fit:contain;border-radius:14px;background:#061a35">
-  <p id="productDetailCategory" class="muted"></p><p id="productDetailDescription"></p><div class="rowitem"><strong>السعر</strong><strong id="productDetailPrice"></strong></div>
+  <p id="productDetailCategory" class="muted"></p><p id="productDetailSeller" class="muted" style="font-weight:700;color:#765c00"></p><p id="productDetailDescription"></p><div class="rowitem"><strong>السعر</strong><strong id="productDetailPrice"></strong></div>
   <div class="rowitem" style="margin-top:10px"><strong>الكمية المتوفرة</strong><strong id="productDetailQuantity"></strong></div>
   <p id="productDetailLocation" class="muted"></p>
   <a id="productDetailMapLink" class="secondary full hidden" style="display:block;text-align:center;text-decoration:none;margin-top:10px;padding:12px;border-radius:12px" target="_blank" rel="noopener noreferrer">📍 عرض موقع الناشر على الخريطة</a>
@@ -868,7 +868,8 @@ const providerCatalog=[
 function getLocalListings(){try{return JSON.parse(localStorage.getItem("alam_product_listings")||"[]")}catch{return []}}
  function refreshPendingListingsButton(){const button=$("retryPendingListings");if(button)button.classList.toggle("hidden",!getLocalListings().some(x=>String(x.id||"").startsWith("PRD-")||x.syncPending===true));}
  function formatIQD(value){const amount=Number(value);return (Number.isFinite(amount)?Math.round(amount):0).toLocaleString("en-US")+" د.ع";}
- async function retryPendingListings(){
+ async function getSellerPublicInfo(user){const snap=await db.collection("users").doc(user.uid).get();const p=snap.exists?snap.data():{};const sellerName=String(p.shopName||p.nickname||p.displayName||user.displayName||"تاجر").trim().slice(0,100)||"تاجر";const sellerUsername=String(p.username||"").trim().toLowerCase().slice(0,20);return {sellerName,sellerUsername};}
+async function retryPendingListings(){
   const button=$("retryPendingListings"),state=$("listingSaveState");
   if(!auth.currentUser){state.textContent="سجّل الدخول أولاً ثم أعد المحاولة.";return;}
   button.disabled=true;state.textContent="جارٍ إعادة مزامنة الإعلانات المحفوظة…";
@@ -877,8 +878,9 @@ function getLocalListings(){try{return JSON.parse(localStorage.getItem("alam_pro
    const pending=String(item.id||"").startsWith("PRD-")||item.syncPending===true;
    if(!pending||item.uid!==auth.currentUser.uid){remaining.push(item);continue;}
    try{
-    const ref=await db.collection("listings").add({ownerUid:auth.currentUser.uid,section:normalizeListingCategory(item.category),category:normalizeListingCategory(item.category),sparePartCategory:String(item.sparePartCategory||""),phoneModel:String(item.phoneModel||"").slice(0,90),title:String(item.title||"").slice(0,100),description:String(item.description||"").slice(0,1500),barcode:String(item.barcode||"").slice(0,32),priceIQD:Math.trunc(Number(item.price)),quantity:Math.min(999999,Math.max(1,Math.trunc(Number(item.quantity ?? 1)))),imageData:String(item.image||""),location:item.location||null,city:"",contact:"",imagePaths:[],status:Number(item.quantity||0)===0?"sold_out":"approved",createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
-    window.__approvedListings=window.__approvedListings||[];window.__approvedListings.unshift({id:ref.id,uid:auth.currentUser.uid,category:normalizeListingCategory(item.category),sparePartCategory:item.sparePartCategory||"",phoneModel:item.phoneModel||"",title:item.title,description:item.description,price:Number(item.price),quantity:Number(item.quantity ?? 0),image:item.image,location:item.location||null,status:"approved",createdAtMs:Date.now(),city:""});synced++;
+    const seller=await getSellerPublicInfo(auth.currentUser);
+    const ref=await db.collection("listings").add({ownerUid:auth.currentUser.uid,sellerName:seller.sellerName,sellerUsername:seller.sellerUsername,section:normalizeListingCategory(item.category),category:normalizeListingCategory(item.category),sparePartCategory:String(item.sparePartCategory||""),phoneModel:String(item.phoneModel||"").slice(0,90),title:String(item.title||"").slice(0,100),description:String(item.description||"").slice(0,1500),barcode:String(item.barcode||"").slice(0,32),priceIQD:Math.trunc(Number(item.price)),quantity:Math.min(999999,Math.max(1,Math.trunc(Number(item.quantity ?? 1)))),imageData:String(item.image||""),location:item.location||null,city:"",contact:"",imagePaths:[],status:Number(item.quantity||0)===0?"sold_out":"approved",createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+    window.__approvedListings=window.__approvedListings||[];window.__approvedListings.unshift({id:ref.id,uid:auth.currentUser.uid,sellerName:seller.sellerName,sellerUsername:seller.sellerUsername,category:normalizeListingCategory(item.category),sparePartCategory:item.sparePartCategory||"",phoneModel:item.phoneModel||"",title:item.title,description:item.description,price:Number(item.price),quantity:Number(item.quantity ?? 0),image:item.image,location:item.location||null,status:"approved",createdAtMs:Date.now(),city:""});synced++;
    }catch(err){lastError=err;remaining.push(item);console.error("Retry pending listing:",err);}
   }
   localStorage.setItem("alam_product_listings",JSON.stringify(remaining.slice(0,30)));refreshPendingListingsButton();
@@ -918,7 +920,7 @@ $("locationSharingEnabled").addEventListener("change",e=>{
  if(!e.target.checked){$("listingShareLocation").checked=false;pendingListingLocation=null;$("listingLocationState").textContent="مشاركة الموقع متوقفة من إعدادات حسابك.";}
 });
 let approvedListingsUnsubscribe=null;
-function loadApprovedListings(){try{if(approvedListingsUnsubscribe)approvedListingsUnsubscribe();const query=db.collection("listings").where("status","in",["approved","sold_out","sold"]).limit(150);approvedListingsUnsubscribe=query.onSnapshot(snap=>{window.__approvedListings=snap.docs.map(d=>{const x=d.data();const ts=x.createdAt&&typeof x.createdAt.toMillis==="function"?x.createdAt.toMillis():0;return {id:d.id,uid:x.ownerUid||"",category:normalizeListingCategory(x.section||x.category||"other"),sparePartCategory:x.sparePartCategory||"",phoneModel:x.phoneModel||"",title:x.title||"",description:x.description||"",price:Number(x.priceIQD||0),quantity:Number(x.quantity ?? 0),image:x.imageData||"",location:x.location||null,status:x.status,createdAtMs:ts,city:x.city||""};}).filter(x=>x.image).sort((a,b)=>b.createdAtMs-a.createdAtMs);renderStore();renderHomeCustomerListings();renderCustomerCart();const stamp=$("listingsLastUpdated");if(stamp)stamp.textContent="آخر تحديث مباشر: "+new Date().toLocaleTimeString("ar-IQ");},e=>{console.error("Live listings unavailable:",e);const stamp=$("listingsLastUpdated");if(stamp)stamp.textContent="تعذر تحميل المنتجات من الخادم: "+(e.code||e.message||"تحقق من صلاحيات Firestore");});}catch(e){console.error("Public listings unavailable:",e);}}
+function loadApprovedListings(){try{if(approvedListingsUnsubscribe)approvedListingsUnsubscribe();const query=db.collection("listings").where("status","in",["approved","sold_out","sold"]).limit(150);approvedListingsUnsubscribe=query.onSnapshot(snap=>{window.__approvedListings=snap.docs.map(d=>{const x=d.data();const ts=x.createdAt&&typeof x.createdAt.toMillis==="function"?x.createdAt.toMillis():0;return {id:d.id,uid:x.ownerUid||"",sellerName:String(x.sellerName||"تاجر غير محدد"),sellerUsername:String(x.sellerUsername||""),category:normalizeListingCategory(x.section||x.category||"other"),sparePartCategory:x.sparePartCategory||"",phoneModel:x.phoneModel||"",title:x.title||"",description:x.description||"",price:Number(x.priceIQD||0),quantity:Number(x.quantity ?? 0),image:x.imageData||"",location:x.location||null,status:x.status,createdAtMs:ts,city:x.city||""};}).filter(x=>x.image).sort((a,b)=>b.createdAtMs-a.createdAtMs);renderStore();renderHomeCustomerListings();renderCustomerCart();const stamp=$("listingsLastUpdated");if(stamp)stamp.textContent="آخر تحديث مباشر: "+new Date().toLocaleTimeString("ar-IQ");},e=>{console.error("Live listings unavailable:",e);const stamp=$("listingsLastUpdated");if(stamp)stamp.textContent="تعذر تحميل المنتجات من الخادم: "+(e.code||e.message||"تحقق من صلاحيات Firestore");});}catch(e){console.error("Public listings unavailable:",e);}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&auth.currentUser)loadApprovedListings();});
  $("retryPendingListings").addEventListener("click",retryPendingListings);
  refreshPendingListingsButton();
@@ -926,7 +928,7 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 function renderStore(){
  const all=(window.__approvedListings||[]).filter(x=>x.status==="approved");
  $("providerGrid").innerHTML='<div class="store-empty">منتجات العملاء المعتمدة تظهر هنا مباشرة.</div>';
- $("storeGrid").innerHTML=all.length?'<div class="store-grid">'+all.map(x=>'<button class="store-item" type="button" data-product-id="'+escapeHtml(x.id)+'"><img src="'+escapeHtml(x.image)+'" alt="" style="width:100%;height:130px;object-fit:cover;border-radius:12px"><strong>'+escapeHtml(x.title)+'</strong><small>'+formatIQD(x.price)+' · المتوفر '+Number(x.quantity)+'</small></button>').join("")+'</div>':'<div class="store-empty">لا توجد منتجات معروضة حالياً.</div>';
+ $("storeGrid").innerHTML=all.length?'<div class="store-grid">'+all.map(x=>'<button class="store-item" type="button" data-product-id="'+escapeHtml(x.id)+'"><img src="'+escapeHtml(x.image)+'" alt="" style="width:100%;height:130px;object-fit:cover;border-radius:12px"><strong>'+escapeHtml(x.title)+'</strong>'+sellerLabelHtml(x)+'<small>'+formatIQD(x.price)+' · المتوفر '+Number(x.quantity)+'</small></button>').join("")+'</div>':'<div class="store-empty">لا توجد منتجات معروضة حالياً.</div>';
  $("storeCount").textContent="";$("listingCount").textContent=String(all.length)+" منتج";updateCartCount();
 }
 function cartStorageKey(){return "alam_customer_cart_"+(auth.currentUser?auth.currentUser.uid:"guest");}
@@ -954,6 +956,7 @@ function renderCustomerCart(){
 let activeHomeListingCategory="all";
 function normalizeListingCategory(key){return ({phones:"accessories",telecom:"cards",internet:"cards"})[key]||key||"other";}
 function listingCategoryName(key){return ({spare_parts:"🔧 قطع غيار الهواتف ومستلزمات الصيانة",accessories:"📱 الإكسسوارات والهواتف",cards:"💳 البطاقات الإلكترونية والأرصدة",games:"🎮 الألعاب",property:"🏠 المنازل والعقارات",vehicles:"🚗 الدراجات والسيارات",pets:"🐦 الطيور والدواجن",food:"🥬 المواد الغذائية",construction:"🧱 المواد الإنشائية",other:"🛍️ قسم متنوع ومختلط"})[normalizeListingCategory(key)]||"🛍️ قسم متنوع ومختلط";}
+function sellerLabelHtml(x){const name=String(x.sellerName||"تاجر غير محدد");const username=x.sellerUsername?" · @"+String(x.sellerUsername):"";return '<small style="display:block;margin-top:5px;color:#765c00;font-weight:700">👤 التاجر: '+escapeHtml(name)+escapeHtml(username)+'</small>';}
 function renderHomeCustomerListings(){
  const root=$("homeCustomerListings"),preview=$("homeCustomerListingsPreview");
  const q=(($("homeListingSearch")&&$("homeListingSearch").value)||"").trim().toLocaleLowerCase("ar");
@@ -963,12 +966,12 @@ function renderHomeCustomerListings(){
   if(!listings.length){root.innerHTML='<div class="panel empty">لا توجد منتجات مطابقة لبحثك حالياً.</div>';}
   else{
    const groups=activeHomeListingCategory==="all"?marketplaceOrderedCategories():[normalizeListingCategory(activeHomeListingCategory)];
-   root.innerHTML=groups.map(key=>{const items=listings.filter(x=>x.category===key);return '<div class="panel home-category-panel"><div class="rowitem"><strong>'+listingCategoryName(key)+'</strong><span class="muted">'+items.length+' منتج</span></div><button class="smalllink home-add-product" type="button" data-home-add-cat="'+key+'">＋ إضافة منتج لهذا القسم</button><div class="store-grid" style="margin-top:10px">'+(items.length?items.slice(0,8).map(x=>'<button class="store-item" type="button" data-product-id="'+escapeHtml(x.id)+'"><img src="'+escapeHtml(x.image)+'" alt="" style="width:100%;height:105px;object-fit:cover;border-radius:12px"><strong>'+escapeHtml(x.title)+'</strong><small>'+formatIQD(x.price)+' · '+(x.status==="sold_out"?"نفذت الكمية":x.status==="sold"?"مباع":"متوفر")+'</small></button>').join(""):'<div class="store-empty">لا توجد منتجات في هذا القسم بعد.</div>')+'</div></div>';}).join("");
+   root.innerHTML=groups.map(key=>{const items=listings.filter(x=>x.category===key);return '<div class="panel home-category-panel"><div class="rowitem"><strong>'+listingCategoryName(key)+'</strong><span class="muted">'+items.length+' منتج</span></div><button class="smalllink home-add-product" type="button" data-home-add-cat="'+key+'">＋ إضافة منتج لهذا القسم</button><div class="store-grid" style="margin-top:10px">'+(items.length?items.slice(0,8).map(x=>'<button class="store-item" type="button" data-product-id="'+escapeHtml(x.id)+'"><img src="'+escapeHtml(x.image)+'" alt="" style="width:100%;height:105px;object-fit:cover;border-radius:12px"><strong>'+escapeHtml(x.title)+'</strong>'+sellerLabelHtml(x)+'<small>'+formatIQD(x.price)+' · '+(x.status==="sold_out"?"نفذت الكمية":x.status==="sold"?"مباع":"متوفر")+'</small></button>').join(""):'<div class="store-empty">لا توجد منتجات في هذا القسم بعد.</div>')+'</div></div>';}).join("");
   }
  }
  if(preview){
   const latest=listings;
-  preview.innerHTML=latest.length?'<div class="store-grid">'+latest.map(x=>'<button class="store-item" type="button" data-product-id="'+escapeHtml(x.id)+'"><img src="'+escapeHtml(x.image)+'" alt="" style="width:100%;height:112px;object-fit:cover;border-radius:12px"><strong>'+escapeHtml(x.title)+'</strong><small>'+listingCategoryName(x.category)+' · '+formatIQD(x.price)+' د.ع</small></button>').join("")+'</div>':'<div class="panel empty">لا توجد منشورات معتمدة حالياً. ستظهر صور ومنشورات العملاء هنا بعد موافقة الإدارة.</div>';
+  preview.innerHTML=latest.length?'<div class="store-grid">'+latest.map(x=>'<button class="store-item" type="button" data-product-id="'+escapeHtml(x.id)+'"><img src="'+escapeHtml(x.image)+'" alt="" style="width:100%;height:112px;object-fit:cover;border-radius:12px"><strong>'+escapeHtml(x.title)+'</strong>'+sellerLabelHtml(x)+'<small>'+listingCategoryName(x.category)+' · '+formatIQD(x.price)+' د.ع</small></button>').join("")+'</div>':'<div class="panel empty">لا توجد منشورات معتمدة حالياً. ستظهر صور ومنشورات العملاء هنا بعد موافقة الإدارة.</div>';
  }
 }
 let selectedProductForPurchase=null;
@@ -981,7 +984,7 @@ function showProductDetails(id){
  purchaseBtn.textContent=!isCloudProduct?"الشراء غير متاح لهذا الإعلان":x.status==="sold_out"?"نفذت الكمية":"تأكيد طلب الشراء";
  purchaseQty.value="1";purchaseQty.max=String(Math.max(1,Number(x.quantity)||1));
  $("buyProductContact").value="";$("buyProductNote").value="";$("productPurchaseState").textContent=isCloudProduct?"يمكنك إرسال طلب الشراء. الدفع عبر QR سيُفعّل بعد إضافة رمز التاجر الرسمي.":"هذا المنتج محفوظ محلياً فقط، ولا يمكن إرسال طلب شراء إلكتروني له.";
- $("productDetailTitle").textContent=x.title;$("productDetailCategory").textContent=listingCategoryName(x.category);$("productDetailImage").src=x.image;
+ $("productDetailTitle").textContent=x.title;$("productDetailCategory").textContent=listingCategoryName(x.category);$("productDetailSeller").textContent="👤 التاجر: "+(x.sellerName||"تاجر غير محدد")+(x.sellerUsername?" · @"+x.sellerUsername:"");$("productDetailImage").src=x.image;
  $("productDetailDescription").textContent=x.description;
  $("productDetailPrice").textContent=formatIQD(x.price);
  $("productDetailQuantity").textContent=String(x.quantity);
@@ -1136,11 +1139,12 @@ $("productListingForm").addEventListener("submit",async function(e){
   if(!item.title||!item.description||!Number.isInteger(item.price)||item.price<1||item.price>50000000||!Number.isInteger(item.quantity)||item.quantity<1||item.quantity>999999)throw new Error("تحقق من العنوان والسعر والكمية؛ أدخل كمية من 1 إلى 999,999 والسعر من 1 إلى 50,000,000 دينار.");
   let cloudSaved=false,cloudError=null;
   try{
-   const listingRef=await db.collection("listings").add({ownerUid:auth.currentUser.uid,section:normalizeListingCategory(item.category),category:normalizeListingCategory(item.category),sparePartCategory:item.sparePartCategory||"",phoneModel:item.phoneModel||"",title:item.title,description:item.description,barcode:item.barcode||"",priceIQD:item.price,quantity:item.quantity,imageData:item.image,location:item.location||null,city:"",contact:"",imagePaths:[],status:item.quantity===0?"sold_out":"approved",createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+   const seller=await getSellerPublicInfo(auth.currentUser);
+   const listingRef=await db.collection("listings").add({ownerUid:auth.currentUser.uid,sellerName:seller.sellerName,sellerUsername:seller.sellerUsername,section:normalizeListingCategory(item.category),category:normalizeListingCategory(item.category),sparePartCategory:item.sparePartCategory||"",phoneModel:item.phoneModel||"",title:item.title,description:item.description,barcode:item.barcode||"",priceIQD:item.price,quantity:item.quantity,imageData:item.image,location:item.location||null,city:"",contact:"",imagePaths:[],status:item.quantity===0?"sold_out":"approved",createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
    item.id=listingRef.id;
    cloudSaved=true;
    window.__approvedListings=window.__approvedListings||[];
-   window.__approvedListings=[{id:listingRef.id,uid:auth.currentUser.uid,category:normalizeListingCategory(item.category),title:item.title,description:item.description,price:item.price,quantity:item.quantity,image:item.image,location:item.location||null,status:"approved",createdAtMs:Date.now(),city:""},...window.__approvedListings.filter(x=>x.id!==listingRef.id)];
+   window.__approvedListings=[{id:listingRef.id,uid:auth.currentUser.uid,sellerName:seller.sellerName,sellerUsername:seller.sellerUsername,category:normalizeListingCategory(item.category),title:item.title,description:item.description,price:item.price,quantity:item.quantity,image:item.image,location:item.location||null,status:"approved",createdAtMs:Date.now(),city:""},...window.__approvedListings.filter(x=>x.id!==listingRef.id)];
    renderStore();renderHomeCustomerListings();
   }catch(err){cloudError=err;console.error("Listing Firestore error:",err);}
   try{
