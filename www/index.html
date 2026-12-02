@@ -745,14 +745,13 @@ body:has(#loginView:not(.hidden)) #loginView{width:100%;max-width:680px!importan
   <div class="panel"><small class="muted">الطلبات المكتملة</small><h2 id="adminCompletedCount">—</h2></div>
   <div class="panel"><small class="muted">إجمالي الحسابات المسجلة</small><h2 id="adminUsersCount">—</h2></div>
  </div>
- <div class="admin-toolbar" role="tablist" aria-label="أقسام لوحة المدير">
-  <button type="button" class="active" data-admin-tab="adminRequestsPanel">📋 الطلبات</button>
-  <button type="button" data-admin-tab="adminListingsPanel">🛍️ الإعلانات</button>
-  <button type="button" data-admin-tab="adminUsersPanel">👥 العملاء</button>
-  <button type="button" data-admin-tab="adminFeedbackPanel">✉️ الرسائل</button>
-  <button type="button" data-admin-tab="adminSubscriptionsPanel">💳 المشتركون</button>
-  <button type="button" data-admin-tab="adminAdsControlPanel">📢 إدارة الإعلانات</button>
-  <button type="button" data-admin-tab="adminVerificationPanel">🛡️ طلب المعلومات والتحقق</button>
+ <div class="admin-menu" aria-label="القائمة الرئيسية لأقسام المدير">
+  <details class="admin-menu-group" open><summary>🛍️ النشر والمنتجات</summary><div class="admin-menu-links"><button type="button" data-admin-tab="adminListingsPanel">نشر ومتابعة المنتجات والإعلانات</button></div></details>
+  <details class="admin-menu-group"><summary>🚕 التكسي والنقل</summary><div class="admin-menu-links"><button type="button" data-admin-tab="adminUsersPanel">أعضاء وسائقو التكسي</button><button type="button" data-admin-tab="adminRequestsPanel">طلبات النقل والطلبات الواردة</button><button type="button" data-admin-tab="adminSubscriptionsPanel">إعدادات اشتراك التكسي</button></div></details>
+  <details class="admin-menu-group"><summary>👥 الأعضاء والحسابات</summary><div class="admin-menu-links"><button type="button" data-admin-tab="adminUsersPanel">قائمة الأعضاء والحسابات</button><button type="button" data-admin-tab="adminFeedbackPanel">رسائل الأعضاء والشكاوى</button></div></details>
+  <details class="admin-menu-group"><summary>💳 الاشتراكات والمعلومات</summary><div class="admin-menu-links"><button type="button" data-admin-tab="adminSubscriptionsPanel">الباقات والأسعار والمشتركون</button><button type="button" data-admin-tab="adminVerificationPanel">طلبات المعلومات والتحقق والردود</button></div></details>
+  <details class="admin-menu-group"><summary>📋 الطلبات والمبيعات</summary><div class="admin-menu-links"><button type="button" data-admin-tab="adminRequestsPanel">طلبات العملاء وطلبات الشراء</button></div></details>
+  <details class="admin-menu-group"><summary>📢 الإعلانات</summary><div class="admin-menu-links"><button type="button" data-admin-tab="adminAdsControlPanel">إدارة الشريط الإعلاني</button><button type="button" data-admin-tab="adminListingsPanel">إعلانات ومنشورات المستخدمين</button></div></details>
  </div>
  <div id="adminRequestsPanel" class="admin-panel-section" data-admin-panel>
   <div class="section-head"><h3>طلبات العملاء</h3><button class="secondary" id="refreshAdminBtn" type="button">تحديث</button></div>
@@ -809,6 +808,19 @@ body:has(#loginView:not(.hidden)) #loginView{width:100%;max-width:680px!importan
  <div id="adminSubscriptionsPanel" class="admin-panel-section hidden" data-admin-panel><div class="section-head"><h3>المشتركون والاشتراكات</h3><button type="button" class="secondary" id="refreshSubscriptionsBtn">تحديث القائمة</button></div><div class="panel"><strong>💳 حساب استلام اشتراكات التجار</strong><p class="muted">وجهة الدفع الحالية: حساب متجر المدير عبر SuperQi (دفع يدوي عبر رابط المتجر). لا يتم تأكيد الدفع أو تفعيل الاشتراك تلقائياً دون API موثق.</p><a href="https://m.banqi.qi.iq/shortlink/web/csb/f6vlgqz6" target="_blank" rel="noopener noreferrer">فتح رابط حساب SuperQi للمدير</a></div><div class="panel"><div class="rowitem"><strong>اشتراكات التجار</strong><span class="badge no" id="traderSubscriptionsGlobalState">متوقفة افتراضياً</span></div><p class="muted">إيقاف أو السماح ببدء وتجديد اشتراكات التجار والنشر.</p><button type="button" class="danger" id="toggleTraderSubscriptionsBtn">تفعيل نظام اشتراكات التجار</button></div><div class="panel"><div class="rowitem"><strong>اشتراكات أصحاب التكاسي</strong><span class="badge no" id="taxiSubscriptionsGlobalState">متوقفة افتراضياً</span></div><p class="muted">إيقاف استقبال طلبات التكسي لجميع السائقين مؤقتاً أو إعادة تشغيل الخدمة.</p><button type="button" class="danger" id="toggleTaxiSubscriptionsBtn">تفعيل اشتراكات التكسي</button></div><section class="panel" id="adminSubscriptionPricingPanel" style="margin:12px 0"><div class="section-head"><h3>⚙️ إدارة أسعار وعروض الاشتراكات</h3></div><p class="muted">عدّل الأسعار بالدينار العراقي ثم احفظها. ستظهر الأسعار الجديدة للمستخدمين دون تحديث الكود.</p><div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><div class="field"><label>التاجر · شهري</label><input id="priceTraderMonthly" type="number" min="1" step="1"></div><div class="field"><label>التاجر · 3 أشهر</label><input id="priceTraderQuarterly" type="number" min="1" step="1"></div><div class="field"><label>المكتب · شهري</label><input id="priceOfficeMonthly" type="number" min="1" step="1"></div><div class="field"><label>المكتب · 3 أشهر</label><input id="priceOfficeQuarterly" type="number" min="1" step="1"></div><div class="field"><label>التكسي · شهري</label><input id="priceTaxiMonthly" type="number" min="1" step="1"></div><div class="field"><label>التكسي · 3 أشهر</label><input id="priceTaxiQuarterly" type="number" min="1" step="1"></div></div><div class="rowitem" style="flex-wrap:wrap"><button type="button" class="primary" id="saveSubscriptionPricingBtn">حفظ أسعار الاشتراكات</button><button type="button" class="secondary" id="reloadSubscriptionPricingBtn">إعادة تحميل الأسعار</button></div><p id="subscriptionPricingState" class="muted" aria-live="polite"></p></section><div id="adminSubscriptionsList" class="list"><div class="panel empty">جارٍ تحميل المشتركين…</div></div></div>
  <div class="notice" style="margin-top:14px">اعتماد الطلب هنا يغيّر حالته الإدارية فقط. لا يتم تنفيذ تحويل مالي أو شحن تلقائي. لا تعتمد أي عملية قبل التحقق من الدفع ومزود الخدمة.</div>
 </section>
+<style id="alam-admin-organized-menu">
+#adminDashboard .admin-menu{display:grid;gap:10px;margin:14px 0 18px}
+#adminDashboard .admin-menu-group{background:linear-gradient(145deg,#071b37,#0a2c4e);border:1px solid #167fc0;border-radius:14px;overflow:hidden;box-shadow:0 5px 15px #0003}
+#adminDashboard .admin-menu-group summary{list-style:none;cursor:pointer;padding:14px 15px;color:#ffd15d;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+#adminDashboard .admin-menu-group summary::-webkit-details-marker{display:none}
+#adminDashboard .admin-menu-group summary:after{content:"＋";font-size:18px;color:#b9d8ef}
+#adminDashboard .admin-menu-group[open] summary:after{content:"−"}
+#adminDashboard .admin-menu-links{display:grid;grid-template-columns:1fr;gap:7px;padding:0 10px 10px}
+#adminDashboard .admin-menu-links button{width:100%;min-height:42px;text-align:right;justify-content:flex-start;padding:10px 12px;border-radius:10px;background:#ffffff0d;border:1px solid #ffffff20;color:#edf7ff;font-size:13px;font-weight:700}
+#adminDashboard .admin-menu-links button.active{background:#0b75a8;border-color:#42c4ee;color:#fff}
+#adminDashboard .admin-panel-section{scroll-margin-top:12px}
+@media(min-width:650px){#adminDashboard .admin-menu{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
 </main>
 <div id="adminEditListingModal" class="hidden" style="position:fixed;inset:0;background:#07182de8;z-index:20;display:grid;place-items:center;padding:18px">
  <form id="adminEditListingForm" class="formbox" style="width:min(480px,100%);max-height:90vh;overflow:auto">
