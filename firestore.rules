@@ -482,17 +482,9 @@ service cloud.firestore {
         && request.resource.data.fromName is string
         && request.resource.data.fromName.size() <= 60
         && request.resource.data.fromUsername is string
-        && request.resource.data.fromUsername.matches('^[a-zA-Z0-9_ء-ي٠-٩]{3,20}
-      allow read, write: if false;
-    }
-  }
-})
+        && request.resource.data.fromUsername.matches('^[a-zA-Z0-9_ء-ي٠-٩]{3,20}$')
         && request.resource.data.toUsername is string
-        && request.resource.data.toUsername.matches('^[a-zA-Z0-9_ء-ي٠-٩]{3,20}
-      allow read, write: if false;
-    }
-  }
-})
+        && request.resource.data.toUsername.matches('^[a-zA-Z0-9_ء-ي٠-٩]{3,20}$')
         && exists(/databases/$(database)/documents/usernames/$(request.resource.data.fromUsername))
         && get(/databases/$(database)/documents/usernames/$(request.resource.data.fromUsername)).data.uid == request.auth.uid
         && exists(/databases/$(database)/documents/usernames/$(request.resource.data.toUsername))
