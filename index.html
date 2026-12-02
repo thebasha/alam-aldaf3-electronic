@@ -426,7 +426,7 @@ body:has(#loginView:not(.hidden)) #loginView{max-width:540px!important;padding:c
 .app-download-qr small{display:block;margin-top:8px;color:#bcd2e8;font-size:10px}
 #productListingForm .barcode-card #barcodeVideo{max-height:160px!important;object-fit:cover}
 </style>
-</head>
+\n<style id="auth-status-visibility-fix">\n#authMessage.auth-message{display:block;min-height:44px;margin:16px 0 0;padding:13px 12px;border:1px solid #7894b5;border-radius:12px;background:#102d4e;color:#f4f8ff;font-size:14px;line-height:1.7;text-align:center;overflow-wrap:anywhere}\n#authMessage[data-state="error"]{background:#4a1720;border-color:#ff7d89;color:#fff1f2}\n#authMessage[data-state="success"]{background:#103d32;border-color:#55c99c;color:#eafff5}\n#authMessage[data-state="loading"]{background:#123a5c;border-color:#53b8ee;color:#effaff}\n#loginBtn:disabled{opacity:.7;cursor:wait}\n</style>\n</head>
 <body>
 <div class="shell">
 <header class="top">
@@ -838,6 +838,7 @@ const firebaseConfig = {
 // abort the entire application script (which previously left the login button inert).
 let auth = null;
 let db = null;
+let authPersistenceReady = Promise.resolve();
 try {
  if (!window.firebase || !window.firebase.auth || !window.firebase.firestore) {
   throw new Error("تعذر تحميل مكتبات Firebase. تحقق من الإنترنت أو أعد تحميل الصفحة.");
@@ -846,7 +847,7 @@ try {
  auth = firebase.auth();
  db = firebase.firestore();
  // Keep Firebase sign-in across app restarts.
- auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(error => console.error("Firebase local auth persistence:", error));
+ authPersistenceReady = auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(error => { console.error("Firebase local auth persistence:", error); throw error; });
 } catch (firebaseInitError) {
  console.error("Firebase initialization failed:", firebaseInitError);
  const authStatus = document.getElementById("authMessage");
@@ -1305,20 +1306,29 @@ async function saveOrder(o,serviceIdOverride){
 }
 function renderOrders(){const orders=getOrders();const html=orders.length?orders.map(o=>'<div class="order"><div class="rowitem"><strong>'+escapeHtml(o.title)+'</strong><span class="badge">'+t("pending")+'</span></div><p class="muted">'+escapeHtml(o.date)+' · '+escapeHtml(o.amount||"—")+' '+t("iqd")+'</p><p>'+escapeHtml(o.info)+'</p><small class="muted">'+escapeHtml(o.id)+'</small></div>').join(""):'<div class="panel empty">'+t("emptyOrders")+'</div>';$("ordersList").innerHTML=html;$("recentList").innerHTML=orders.slice(0,2).map(o=>'<div class="panel rowitem"><span>'+escapeHtml(o.title)+'</span><span class="badge">'+t("pending")+'</span></div>').join("")||'<div class="panel empty">'+t("emptyOrders")+'</div>';}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+let loginInProgress = false;
+function setLoginStatus(text,type){
+ const message=$("authMessage");
+ if(!message)return;
+ message.textContent=text;
+ message.dataset.state=type||"info";
+ message.setAttribute("role",type==="error"?"alert":"status");
+ message.setAttribute("aria-live","polite");
+}
 async function login(){
  const u=$("username").value.trim().toLowerCase(),p=$("password").value;
- const message=$("authMessage"),button=$("loginBtn");
- if(!u||!p){if(message)message.textContent=t("required");else alert(t("required"));return;}
- if(button)button.disabled=true;
- if(message)message.textContent="جارٍ الاتصال والتحقق من بيانات الدخول…";
+ const button=$("loginBtn");
+ if(loginInProgress)return;
+ if(!u||!p){setLoginStatus(t("required"),"error");return;}
+ if(!auth||!auth.signInWithEmailAndPassword){setLoginStatus("خدمة تسجيل الدخول غير جاهزة. أعد تحميل الصفحة وتحقق من اتصال الإنترنت.","error");return;}
+ loginInProgress=true;
+ if(button){button.disabled=true;button.setAttribute("aria-busy","true");}
+ setLoginStatus("جارٍ الاتصال والتحقق من بيانات الدخول…","loading");
  try{
-  if(!auth||!auth.signInWithEmailAndPassword)throw new Error("خدمة تسجيل الدخول غير جاهزة. أعد تحميل الصفحة.");
-  const signInPromise=auth.signInWithEmailAndPassword(u,p);
-  const credential=await Promise.race([signInPromise,new Promise((_,reject)=>setTimeout(()=>reject(Object.assign(new Error("انتهت مهلة الاتصال بخدمة تسجيل الدخول. تحقق من الإنترنت ثم أعد المحاولة."),{code:"auth/timeout"})),20000))]);
-  sessionStorage.setItem("alam_demo_user",credential.user.uid);
-  if(message)message.textContent="تم التحقق. جارٍ فتح التطبيق…";
-  $("loginView").classList.add("hidden");$("appView").classList.remove("hidden");$("nav").classList.remove("hidden");
-  try{await showApp();}catch(startupError){console.error("Post-login startup:",startupError);}
+  await authPersistenceReady;
+  await auth.signInWithEmailAndPassword(u,p);
+  setLoginStatus("تم التحقق من الحساب. جارٍ فتح التطبيق…","success");
+  // The auth-state listener below is the single owner of opening the app.
  }catch(error){
   console.error("Firebase sign-in:",error);
   const messages={
@@ -1329,11 +1339,17 @@ async function login(){
    "auth/user-disabled":"هذا الحساب معطّل. تواصل مع الدعم.",
    "auth/network-request-failed":"تعذر الاتصال بالإنترنت. تحقق من الاتصال ثم أعد المحاولة.",
    "auth/too-many-requests":"محاولات كثيرة. انتظر قليلاً ثم حاول مجدداً.",
-   "auth/timeout":"تأخر رد خدمة تسجيل الدخول أكثر من 20 ثانية. تحقق من الإنترنت وأعد المحاولة."
+   "auth/operation-not-allowed":"تسجيل الدخول بالبريد وكلمة المرور غير مفعّل في إعدادات Firebase Authentication.",
+   "auth/invalid-api-key":"مفتاح Firebase غير صالح. يلزم فحص إعدادات المشروع.",
+   "auth/timeout":"انتهت مهلة الاتصال. تحقق من الإنترنت ثم أعد المحاولة."
   };
-  const msg=messages[error.code]||("تعذر تسجيل الدخول: "+(error.message||error.code||"خطأ غير معروف"));
-  if(message)message.textContent=msg;else alert(msg);
- }finally{if(button)button.disabled=false;}
+  const code=error&&error.code?error.code:"";
+  const msg=messages[code]||("تعذر تسجيل الدخول"+(code?" ("+code+")":"")+": "+(error&&error.message?error.message:"خطأ غير معروف"));
+  setLoginStatus(msg,"error");
+ }finally{
+  loginInProgress=false;
+  if(button){button.disabled=false;button.removeAttribute("aria-busy");}
+ }
 }
 let inactivityTimer;
 const SESSION_IDLE_MS=15*60*1000;
@@ -1713,7 +1729,7 @@ $("sendWalletRequest").addEventListener("click",async()=>{
 });
 applyLang();
 if(auth && typeof auth.onAuthStateChanged === "function"){
- auth.onAuthStateChanged(user=>{if(user){sessionStorage.setItem("alam_demo_user",user.uid);ensureUserProfile(user).finally(showApp);}else{sessionStorage.removeItem("alam_demo_user");$("year").textContent=new Date().getFullYear();$("langBtn").textContent=lang==="ar"?"English":"العربية";}});
+ auth.onAuthStateChanged(user=>{if(user){sessionStorage.setItem("alam_demo_user",user.uid);ensureUserProfile(user).catch(error=>console.error("User profile initialization:",error)).finally(()=>{showApp().catch(error=>{console.error("Open app after sign-in:",error);setLoginStatus("تم تسجيل الدخول، لكن تعذر تجهيز بعض بيانات التطبيق. أعد تحميل الصفحة.","error");});});}else{sessionStorage.removeItem("alam_demo_user");$("year").textContent=new Date().getFullYear();$("langBtn").textContent=lang==="ar"?"English":"العربية";}});
 }else{
  const authStatus=$("authMessage");
  if(authStatus)authStatus.textContent="خدمة تسجيل الدخول غير متاحة حالياً. تحقق من الاتصال بالإنترنت ثم أعد تحميل الصفحة.";
