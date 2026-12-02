@@ -1129,6 +1129,7 @@ $("startBarcodeScan")?.addEventListener("click",async()=>{
  }catch(err){stopBarcodeScanner();console.error("Camera scanner:",err);state.textContent="تعذر تشغيل الكاميرا: "+(err.message||"تحقق من أذونات الكاميرا.")+" — يمكنك إدخال رقم الباركود يدوياً.";}
 });
 $("stopBarcodeScan")?.addEventListener("click",stopBarcodeScanner);
+ let selectedListingImageFile=null;
  async function handleListingImageChange(input){
   const file=input?.files?.[0],preview=$("listingImagePreview"),state=$("listingSaveState");
   if(!file)return;
@@ -1136,11 +1137,25 @@ $("stopBarcodeScan")?.addEventListener("click",stopBarcodeScanner);
   if(file.size>20*1024*1024){state.textContent="حجم الصورة كبير جداً؛ اختر صورة أقل من 20 ميغابايت.";input.value="";return;}
   try{
    const reader=new FileReader();
-   await new Promise((resolve,reject)=>{reader.onload=resolve;reader.onerror=()=>reject(new Error("تعذرت قراءة الصورة من الهاتف."));reader.readAsDataURL(file);});
-   preview.src=reader.result;preview.classList.remove("hidden");state.textContent="تم اختيار الصورة بنجاح. أكمل بيانات المنتج ثم اضغط نشر المنتج.";
+   const dataUrl=await new Promise((resolve,reject)=>{reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error("تعذرت قراءة الصورة من الهاتف."));reader.readAsDataURL(file);});
+   selectedListingImageFile=file;
+   preview.src=dataUrl;
+   preview.classList.remove("hidden");
+   preview.style.display="block";
+   preview.style.visibility="visible";
+   preview.style.width="100%";
+   preview.style.maxHeight="240px";
+   preview.style.minHeight="120px";
+   preview.style.objectFit="contain";
+   preview.style.borderRadius="14px";
+   preview.style.marginTop="10px";
+   preview.style.background="#f1f5f9";
+   preview.style.border="1px solid #d7e0ea";
+   preview.style.padding="6px";
+   state.textContent="✓ ظهرت صورة المنتج. يمكنك تغييرها أو إكمال البيانات والنشر.";
    const barcodeState=$("barcodeScanState");
    if("BarcodeDetector" in window&&window.createImageBitmap){try{barcodeState.textContent="جارٍ فحص الصورة بحثاً عن باركود…";const bitmap=await createImageBitmap(file);const detector=new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e","code_128","code_39","itf"]});const codes=await detector.detect(bitmap);bitmap.close?.();if(codes.length){$("listingBarcode").value=codes[0].rawValue;barcodeState.textContent="تمت قراءة الباركود من الصورة؛ جارٍ البحث عن المنتج…";await lookupProductBarcode();}else{barcodeState.textContent="تم اختيار الصورة. يمكنك متابعة إدخال بيانات المنتج.";}}catch(err){console.warn("Image barcode scan:",err);barcodeState.textContent="تم اختيار الصورة؛ تعذرت قراءة الباركود منها، ويمكنك المتابعة يدوياً.";}}
-  }catch(err){preview.src="";preview.classList.add("hidden");state.textContent=err.message||"تعذر فتح الصورة؛ جرّب صورة أخرى.";input.value="";}
+  }catch(err){selectedListingImageFile=null;preview.removeAttribute("src");preview.classList.add("hidden");preview.style.display="none";state.textContent=err.message||"تعذر فتح الصورة؛ جرّب صورة أخرى.";input.value="";}
  }
  $("chooseListingGallery")?.addEventListener("click",()=> $("listingImage")?.click());
  $("chooseListingCamera")?.addEventListener("click",()=> $("listingCamera")?.click());
@@ -1153,7 +1168,7 @@ $("productListingForm").addEventListener("submit",async function(e){
  if(!auth.currentUser){state.textContent="سجّل الدخول إلى حسابك أولاً ثم أعد نشر الإعلان.";return;}
  btn.disabled=true;state.textContent="جارٍ تجهيز الصورة وإرسال الإعلان…";
  try{
-  const image=await compressListingImage($("listingImage").files[0]);
+  const image=await compressListingImage(selectedListingImageFile||$("listingImage").files[0]||$("listingCamera").files[0]);
   const sellerProfile=await db.collection("users").doc(auth.currentUser.uid).get(),sellerData=sellerProfile.exists?sellerProfile.data():{},sellerRole=(sellerData.requestedRole==="office"||sellerData.accountType==="office"||sellerData.accountType==="office_pending")?"office":"trader";
   const item={id:"PRD-"+Date.now(),uid:auth.currentUser.uid,sellerRole,priceKind:sellerRole==="trader"?"wholesale":"retail",location:null,barcode:$("listingBarcode").value.trim(),category:$("listingCategory").value,sparePartCategory:$("listingCategory").value==="spare_parts"?$("sparePartCategory").value:"",phoneModel:$("listingCategory").value==="spare_parts"?$("sparePhoneModel").value.trim():"",title:$("listingTitle").value.trim(),description:$("listingDescription").value.trim(),price:Math.trunc(Number($("listingPrice").value)),quantity:Math.trunc(Number($("listingQuantity").value)),image,status:"approved",createdAt:new Date().toISOString()};
   if(!item.title||!item.description||!Number.isInteger(item.price)||item.price<1||item.price>50000000||!Number.isInteger(item.quantity)||item.quantity<1||item.quantity>999999)throw new Error("تحقق من العنوان والسعر والكمية؛ أدخل كمية من 1 إلى 999,999 والسعر من 1 إلى 50,000,000 دينار.");
