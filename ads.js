@@ -15,7 +15,7 @@ function markNativeBannerVisible() {
   if (!document.getElementById('alam-admob-banner-style')) {
     const style = document.createElement('style');
     style.id = 'alam-admob-banner-style';
-    style.textContent = '.alam-admob-banner-active .alam-ad-banner-track{visibility:hidden}';
+    style.textContent = '.alam-admob-banner-active .alam-ad-google-slot{visibility:hidden}';
     document.head.appendChild(style);
   }
 }
