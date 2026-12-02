@@ -2824,5 +2824,9 @@ button{font-size:14px;line-height:1.4}
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install,{once:true});else install();const observer=new MutationObserver(install);observer.observe(document.body,{childList:true,subtree:true});setTimeout(()=>observer.disconnect(),30000);
 })();
 </script>
+
+<script id="alam-remove-stray-top-text">
+(function(){function clean(){var root=document.querySelector(".shell")||document.body;if(!root)return;Array.prototype.forEach.call(root.childNodes,function(n){if(n.nodeType===3&&/^(?:n\\n\\\\|n\\n|n\\\\n\\\\)$/.test(String(n.nodeValue||"").trim()))n.remove();});}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",clean,{once:true});else clean();})();
+</script>
 </body>
 </html>
