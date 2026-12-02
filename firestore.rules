@@ -137,8 +137,11 @@ service cloud.firestore {
       allow update: if (owns(uid)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'displayName', 'phone', 'governorate', 'nickname', 'username', 'about', 'hideEmail',
-          'hidePhone', 'photoData', 'locationSharingEnabled', 'locationPrecision', 'governorate', 'updatedAt'
+          'hidePhone', 'photoData', 'locationSharingEnabled', 'locationPrecision', 'driverOnline', 'driverLocation', 'driverLocationUpdatedAt', 'updatedAt'
         ])
+        && (!('driverOnline' in request.resource.data) || ((resource.data.requestedRole == 'taxi' || resource.data.accountType == 'taxi') && request.resource.data.driverOnline is bool))
+        && (!('driverLocation' in request.resource.data) || ((resource.data.requestedRole == 'taxi' || resource.data.accountType == 'taxi') && request.resource.data.driverLocation is map && request.resource.data.driverLocation.lat is number && request.resource.data.driverLocation.lng is number && request.resource.data.driverLocation.lat >= -90 && request.resource.data.driverLocation.lat <= 90 && request.resource.data.driverLocation.lng >= -180 && request.resource.data.driverLocation.lng <= 180))
+        && (!('driverLocationUpdatedAt' in request.resource.data) || request.resource.data.driverLocationUpdatedAt == request.time)
         && request.resource.data.displayName is string
         && request.resource.data.displayName.size() <= 80
         && (!('phone' in request.resource.data) || (request.resource.data.phone is string && request.resource.data.phone.size() <= 40))
@@ -594,6 +597,41 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+
+    match /transportRequests/{requestId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['customerUid','contact','kind','pickup','governorate','destination','destinationCoords','notes','status','createdAt'])
+        && request.resource.data.customerUid == request.auth.uid
+        && request.resource.data.contact is string && request.resource.data.contact.size() >= 7 && request.resource.data.contact.size() <= 40
+        && request.resource.data.kind in ['taxi','delivery','cargo']
+        && request.resource.data.pickup is map
+        && request.resource.data.pickup.lat is number && request.resource.data.pickup.lng is number
+        && request.resource.data.pickup.lat >= -90 && request.resource.data.pickup.lat <= 90
+        && request.resource.data.pickup.lng >= -180 && request.resource.data.pickup.lng <= 180
+        && request.resource.data.governorate is string && request.resource.data.governorate.size() > 0 && request.resource.data.governorate.size() <= 50
+        && request.resource.data.destination is string && request.resource.data.destination.size() >= 4 && request.resource.data.destination.size() <= 250
+        && request.resource.data.notes is string && request.resource.data.notes.size() <= 500
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time;
+      allow read: if isAdmin()
+        || (signedIn() && resource.data.customerUid == request.auth.uid)
+        || (signedIn()
+          && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.requestedRole == 'taxi'
+          && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.driverOnline == true
+          && resource.data.governorate == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.taxiGovernorate
+          && resource.data.status == 'pending');
+      allow update: if isAdmin()
+        || (signedIn()
+          && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.requestedRole == 'taxi'
+          && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.driverOnline == true
+          && resource.data.governorate == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.taxiGovernorate
+          && resource.data.status == 'pending'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','driverUid','acceptedAt'])
+          && request.resource.data.status == 'accepted'
+          && request.resource.data.driverUid == request.auth.uid
+          && request.resource.data.acceptedAt == request.time);
+      allow delete: if isAdmin();
+    }
     match /{document=**} {
       allow read, write: if false;
     }
