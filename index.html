@@ -1130,30 +1130,61 @@ $("startBarcodeScan")?.addEventListener("click",async()=>{
 });
 $("stopBarcodeScan")?.addEventListener("click",stopBarcodeScanner);
  let selectedListingImageFile=null;
- async function handleListingImageChange(input){
-  const file=input?.files?.[0],preview=$("listingImagePreview"),state=$("listingSaveState");
+ function handleListingImageChange(input){
+  const file=input&&input.files&&input.files[0];
+  const preview=$("listingImagePreview");
+  const wrap=$("listingImagePreviewWrap");
+  const state=$("listingSaveState");
   if(!file)return;
-  if(!String(file.type||"").startsWith("image/")){state.textContent="الملف المختار ليس صورة. اختر صورة من المعرض أو التقط صورة جديدة.";input.value="";return;}
-  if(file.size>20*1024*1024){state.textContent="حجم الصورة كبير جداً؛ اختر صورة أقل من 20 ميغابايت.";input.value="";return;}
-  try{
-   const reader=new FileReader();
-   const dataUrl=await new Promise((resolve,reject)=>{reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error("تعذرت قراءة الصورة من الهاتف."));reader.readAsDataURL(file);});
-   selectedListingImageFile=file;
-   const previewWrap=$("listingImagePreviewWrap");
-   preview.onload=()=>{previewWrap.style.setProperty("display","block","important");previewWrap.style.visibility="visible";state.textContent="✓ تمت معاينة صورة المنتج بنجاح. أكمل المعلومات وسيتم إرفاقها عند النشر.";};
-   preview.onerror=()=>{previewWrap.style.setProperty("display","block","important");state.textContent="تم اختيار الصورة لكن تعذر عرض المعاينة؛ جرّب صورة أخرى.";};
-   preview.removeAttribute("hidden");
-   preview.classList.remove("hidden");
-   preview.src=dataUrl;
-   previewWrap.style.setProperty("display","block","important");
-   previewWrap.style.visibility="visible";
-   preview.style.display="block";
-   preview.style.visibility="visible";
-   state.textContent="جارٍ عرض صورة المنتج…";
-   const barcodeState=$("barcodeScanState");
-   if("BarcodeDetector" in window&&window.createImageBitmap){try{barcodeState.textContent="جارٍ فحص الصورة بحثاً عن باركود…";const bitmap=await createImageBitmap(file);const detector=new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e","code_128","code_39","itf"]});const codes=await detector.detect(bitmap);bitmap.close?.();if(codes.length){$("listingBarcode").value=codes[0].rawValue;barcodeState.textContent="تمت قراءة الباركود من الصورة؛ جارٍ البحث عن المنتج…";await lookupProductBarcode();}else{barcodeState.textContent="تم اختيار الصورة. يمكنك متابعة إدخال بيانات المنتج.";}}catch(err){console.warn("Image barcode scan:",err);barcodeState.textContent="تم اختيار الصورة؛ تعذرت قراءة الباركود منها، ويمكنك المتابعة يدوياً.";}}
-  }catch(err){selectedListingImageFile=null;preview.removeAttribute("src");preview.classList.add("hidden");preview.style.display="none";state.textContent=err.message||"تعذر فتح الصورة؛ جرّب صورة أخرى.";input.value="";}
+  if(!file.type||!file.type.startsWith("image/")){
+   state.textContent="الملف المختار ليس صورة. اختر صورة من المعرض أو التقط صورة جديدة.";
+   input.value="";
+   return;
+  }
+  if(file.size>20*1024*1024){
+   state.textContent="حجم الصورة كبير جداً؛ اختر صورة أقل من 20 ميغابايت.";
+   input.value="";
+   return;
+  }
+  selectedListingImageFile=file;
+  wrap.style.setProperty("display","block","important");
+  wrap.style.setProperty("visibility","visible","important");
+  wrap.style.setProperty("width","100%","important");
+  preview.style.setProperty("display","block","important");
+  preview.style.setProperty("visibility","visible","important");
+  preview.style.setProperty("width","100%","important");
+  preview.style.setProperty("min-height","140px","important");
+  preview.style.setProperty("max-height","280px","important");
+  preview.style.setProperty("object-fit","contain","important");
+  preview.alt="معاينة صورة المنتج";
+  state.textContent="جارٍ تحميل معاينة صورة المنتج…";
+  const reader=new FileReader();
+  reader.onload=function(){
+   if(typeof reader.result!=="string"){
+    state.textContent="تعذرت قراءة الصورة؛ اختر صورة أخرى.";
+    return;
+   }
+   preview.onload=function(){
+    wrap.style.setProperty("display","block","important");
+    state.textContent="✓ ظهرت صورة المنتج. أكمل المعلومات ثم انشر المنتج.";
+   };
+   preview.onerror=function(){
+    wrap.style.setProperty("display","block","important");
+    state.textContent="تعذر عرض هذه الصورة. جرّب اختيار صورة بصيغة JPG أو PNG.";
+   };
+   preview.src=reader.result;
+   if(preview.complete&&preview.naturalWidth>0){
+    wrap.style.setProperty("display","block","important");
+    state.textContent="✓ ظهرت صورة المنتج. أكمل المعلومات ثم انشر المنتج.";
+   }
+  };
+  reader.onerror=function(){
+   selectedListingImageFile=null;
+   state.textContent="تعذرت قراءة الصورة من الهاتف. حاول اختيارها مرة أخرى.";
+  };
+  reader.readAsDataURL(file);
  }
+
  $("chooseListingGallery")?.addEventListener("click",()=> $("listingImage")?.click());
  $("chooseListingCamera")?.addEventListener("click",()=> $("listingCamera")?.click());
  $("listingImage")?.addEventListener("change",function(){handleListingImageChange(this);});
