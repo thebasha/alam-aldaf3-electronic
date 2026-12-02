@@ -716,6 +716,10 @@ body:has(#loginView:not(.hidden)) #loginView{width:100%;max-width:680px!importan
    <button class="primary full" id="saveProfileBtn" type="submit">حفظ التعديلات</button>
    <p id="profileSaveState" class="muted" aria-live="polite"></p>
   </form>
+  <section id="memberVerificationRequest" class="panel hidden" style="margin:12px 0">
+   <h3 id="memberVerificationTitle">طلب معلومات من الإدارة</h3><p id="memberVerificationInstructions" class="muted"></p>
+   <form id="memberVerificationForm"><div id="memberVerificationFields"></div><button class="primary full" type="submit">إرسال المعلومات المطلوبة</button><p id="memberVerificationState" class="muted" aria-live="polite"></p></form>
+  </section>
   <div class="section-head"><h3>الاقتراحات والشكاوى</h3></div>
   <form id="feedbackForm" class="formbox">
    <div class="field"><label for="feedbackType">نوع الرسالة</label><select id="feedbackType" required><option value="suggestion">اقتراح</option><option value="complaint">شكوى</option></select></div>
@@ -748,6 +752,7 @@ body:has(#loginView:not(.hidden)) #loginView{width:100%;max-width:680px!importan
   <button type="button" data-admin-tab="adminFeedbackPanel">✉️ الرسائل</button>
   <button type="button" data-admin-tab="adminSubscriptionsPanel">💳 المشتركون</button>
   <button type="button" data-admin-tab="adminAdsControlPanel">📢 إدارة الإعلانات</button>
+  <button type="button" data-admin-tab="adminVerificationPanel">🛡️ طلب المعلومات والتحقق</button>
  </div>
  <div id="adminRequestsPanel" class="admin-panel-section" data-admin-panel>
   <div class="section-head"><h3>طلبات العملاء</h3><button class="secondary" id="refreshAdminBtn" type="button">تحديث</button></div>
@@ -766,6 +771,26 @@ body:has(#loginView:not(.hidden)) #loginView{width:100%;max-width:680px!importan
  <div id="adminFeedbackPanel" class="admin-panel-section hidden" data-admin-panel>
   <div class="section-head"><h3>اقتراحات وشكاوى المستخدمين</h3></div>
   <div id="adminFeedbackList" class="list"><div class="panel empty">جارٍ تحميل الرسائل…</div></div>
+ </div>
+ <div id="adminVerificationPanel" class="admin-panel-section hidden" data-admin-panel>
+  <section class="panel">
+   <h3>🛡️ غرفة طلب المعلومات من المشتركين</h3>
+   <p class="muted">هذه الغرفة متوقفة افتراضياً. لا نطلب صور هوية أو صوراً شخصية. يمكنك طلب معلومات نصية إضافية من فئة محددة أو من جميع المشتركين، وتعديل الطلب أو إيقافه لاحقاً.</p>
+   <form id="verificationSettingsForm">
+    <div class="field"><label for="verificationRequestTitle">عنوان الطلب</label><input id="verificationRequestTitle" maxlength="100" placeholder="مثال: تحديث بيانات النشاط"></div>
+    <div class="field"><label for="verificationTargetRole">الفئة المستهدفة</label><select id="verificationTargetRole"><option value="all">جميع المشتركين</option><option value="trader">التجار</option><option value="office">أصحاب المكاتب</option><option value="taxi">سائقو التكسي والنقل</option><option value="consumer">المستهلكون</option></select></div>
+    <div class="field"><label for="verificationInstructions">التعليمات للمشترك</label><textarea id="verificationInstructions" maxlength="500" rows="3" placeholder="اشرح للمستخدم المعلومات المطلوبة وسبب طلبها"></textarea></div>
+    <div class="field"><label for="verificationFields">حقول المعلومات المطلوبة (كل معلومة في سطر مستقل، بحد أقصى 10)</label><textarea id="verificationFields" maxlength="1200" rows="5" placeholder="الاسم الكامل&#10;المحافظة&#10;عنوان النشاط أو المركبة"></textarea></div>
+    <div class="field"><label><input id="verificationRequired" type="checkbox"> إلزامي لإكمال الإجراء المرتبط بالطلب</label></div>
+    <div class="field"><label><input id="verificationEnabled" type="checkbox"> تفعيل الطلب وإظهاره للمشتركين المستهدفين</label></div>
+    <div class="rowitem" style="flex-wrap:wrap"><button class="primary" type="submit">حفظ إعدادات الطلب</button><button class="secondary" id="reloadVerificationSettings" type="button">إعادة تحميل</button></div>
+    <p id="verificationSettingsState" class="muted" aria-live="polite"></p>
+   </form>
+  </section>
+  <section class="panel">
+   <div class="section-head"><h3>الردود المقدمة من المشتركين</h3><button type="button" class="secondary" id="refreshVerificationSubmissions">تحديث الردود</button></div>
+   <div id="verificationSubmissionsList" class="list"><div class="panel empty">اضغط تحديث لعرض الردود.</div></div>
+  </section>
  </div>
  <div id="adminAdsControlPanel" class="admin-panel-section hidden" data-admin-panel>
   <section class="panel" id="alam-ad-manager">
@@ -1459,7 +1484,7 @@ async function ensureUserProfile(user){
   }
  }catch(e){console.warn("User profile sync:",e);}
 }
-async function showApp(){resetInactivityTimer();$("loginView").classList.add("hidden");$("appView").classList.remove("hidden");$("nav").classList.remove("hidden");applyLang();const startupTasks=[["الملف الشخصي",loadProfileEditor],["الرسائل والشكاوى",loadMyFeedback],["صلاحيات المدير",checkAdminAccess],["اشتراك التاجر",loadTraderSubscription]];for(const [label,task] of startupTasks){try{await task();}catch(error){console.error("App startup task failed ("+label+"):",error);}}if(window.startAdMob)try{window.startAdMob();}catch(error){console.error("AdMob startup:",error);}}
+async function showApp(){resetInactivityTimer();$("loginView").classList.add("hidden");$("appView").classList.remove("hidden");$("nav").classList.remove("hidden");applyLang();const startupTasks=[["الملف الشخصي",loadProfileEditor],["الرسائل والشكاوى",loadMyFeedback],["صلاحيات المدير",checkAdminAccess],["طلب معلومات التحقق",loadMemberVerificationRequest],["اشتراك التاجر",loadTraderSubscription]];for(const [label,task] of startupTasks){try{await task();}catch(error){console.error("App startup task failed ("+label+"):",error);}}if(window.startAdMob)try{window.startAdMob();}catch(error){console.error("AdMob startup:",error);}}
 async function checkAdminAccess(){
  const btn=$("openAdminBtn"),state=$("adminAccessState");
  if(!auth.currentUser){if(btn)btn.classList.add("hidden");return false;}
@@ -1583,6 +1608,8 @@ async function loadAdminDashboard(){
    $("adminUsersList").innerHTML=users.length?users.map(u=>{const banned=u.accountStatus==="banned",taxi=u.accountType==="taxi",taxiActive=u.subscriptionStatus==="active";return '<div class="panel"><div class="rowitem"><strong>'+escapeHtml(u.phone||u.displayName||"رقم غير مسجل")+'</strong><span class="badge '+(banned?"no":"")+'">'+(banned?"محظور":taxi?"صاحب تكسي":u.accountType==="taxi_pending"?"تكسي بانتظار التفعيل":u.accountType==="trader"?"تاجر":u.accountType==="office"?"مكتب":u.accountType==="office_pending"?"مكتب بانتظار الاشتراك":u.accountType==="trader_pending"?"تاجر بانتظار التفعيل":"مستهلك")+'</span></div><small class="muted">معرّف الحساب: '+escapeHtml(u.id)+'</small>'+(taxi?'<p class="muted">اشتراك التكسي: '+(taxiActive?"فعّال":"متوقف")+'</p><button type="button" class="'+(taxiActive?"danger":"primary")+'" data-taxi-subscription="'+escapeHtml(u.id)+'" data-active="'+(taxiActive?"true":"false")+'">'+(taxiActive?"إيقاف اشتراك التكسي":"تفعيل اشتراك التكسي")+'</button>':'')+'<div style="margin-top:9px"><button type="button" class="'+(banned?"primary":"danger")+'" data-user-ban="'+escapeHtml(u.id)+'" data-banned="'+(banned?"true":"false")+'">'+(banned?"رفع الحظر":"إيقاف / حظر المستخدم")+'</button></div></div>';}).join(""):'<div class="panel empty">لا توجد حسابات مسجلة بعد.</div>';
   $("adminFeedbackList").innerHTML=feedback.length?feedback.map(x=>'<div class="order"><div class="rowitem"><strong>'+escapeHtml(x.type==="complaint"?"شكوى":"اقتراح")+' · '+escapeHtml(x.subject||"بدون عنوان")+'</strong><span class="badge '+(x.status==="resolved"?"ok":"")+'">'+escapeHtml(x.status==="resolved"?"تمت المعالجة":"بانتظار المراجعة")+'</span></div><p>'+escapeHtml(x.message||"")+'</p><small class="muted">المستخدم: '+escapeHtml(x.nickname||x.uid||"—")+' · '+escapeHtml(formatAdminDate(x.createdAt))+'</small><div class="rowitem" style="margin-top:10px"><button class="primary" data-feedback-status="'+x.id+'" data-status="resolved">تمت المعالجة</button><button class="secondary" data-feedback-status="'+x.id+'" data-status="pending">إعادة للمراجعة</button></div></div>').join(""):'<div class="panel empty">لا توجد اقتراحات أو شكاوى.</div>';
   await loadAdminSubscriptions();
+  await loadVerificationSettings();
+  await loadVerificationSubmissions();
  }catch(e){console.error("Admin dashboard:",e);$("adminOrdersList").innerHTML='<div class="panel empty">تعذر تحميل البيانات. تحقق من نشر قواعد Firestore وصلاحية المدير.</div>'; $("adminListingsList").innerHTML="";$("adminUsersList").innerHTML="";}
 }
 
@@ -1619,6 +1646,66 @@ $("profileForm").addEventListener("submit",saveProfile);$("profileAvatarFile").a
   document.querySelectorAll("[data-admin-panel]").forEach(function(panel){panel.classList.toggle("hidden",panel.id!==target);});
  });
 });
+
+let activeVerificationConfig=null;
+function verificationRole(profile){const r=String(profile.requestedRole||String(profile.accountType||"").replace(/_pending$/,""));return ["trader","office","taxi","consumer"].includes(r)?r:"consumer";}
+async function loadMemberVerificationRequest(){
+ const box=$("memberVerificationRequest"),user=auth&&auth.currentUser;if(!box||!user||!db)return;
+ try{
+  const [cfgSnap,profileSnap,submissionSnap]=await Promise.all([db.collection("appSettings").doc("verificationSettings").get(),db.collection("users").doc(user.uid).get(),db.collection("verificationSubmissions").doc(user.uid).get()]);
+  if(!cfgSnap.exists){box.classList.add("hidden");return;}
+  const cfg=cfgSnap.data()||{},profile=profileSnap.exists?profileSnap.data():{},role=verificationRole(profile);
+  if(cfg.enabled!==true||!(cfg.targetRole==="all"||cfg.targetRole===role)){box.classList.add("hidden");return;}
+  activeVerificationConfig=cfg;box.classList.remove("hidden");
+  $("memberVerificationTitle").textContent=cfg.title||"طلب معلومات من الإدارة";
+  $("memberVerificationInstructions").textContent=cfg.instructions||"يرجى إدخال المعلومات المطلوبة.";
+  const prior=submissionSnap.exists?(submissionSnap.data().values||{}):{};
+  $("memberVerificationFields").innerHTML=(Array.isArray(cfg.fields)?cfg.fields:[]).map((field,i)=>'<div class="field"><label for="memberVerificationField'+i+'">'+escapeHtml(field)+(cfg.required?' *':'')+'</label><input id="memberVerificationField'+i+'" maxlength="250" '+(cfg.required?'required':'')+' value="'+escapeHtml(prior[String(i)]||"")+'"></div>').join("");
+  $("memberVerificationState").textContent=submissionSnap.exists?"سبق إرسال معلوماتك. يمكنك تحديثها وإعادة الإرسال.":"لم ترسل المعلومات بعد.";
+ }catch(e){console.warn("Member verification request:",e);box.classList.add("hidden");}
+}
+$("memberVerificationForm").addEventListener("submit",async e=>{
+ e.preventDefault();const user=auth&&auth.currentUser,cfg=activeVerificationConfig,state=$("memberVerificationState"),btn=e.submitter||$("memberVerificationForm").querySelector("button[type=submit]");
+ if(!user||!cfg||!Array.isArray(cfg.fields))return;
+ const values={};for(let i=0;i<cfg.fields.length;i++){const v=$("memberVerificationField"+i)?.value.trim()||"";if(cfg.required&&!v){state.textContent="أكمل جميع المعلومات المطلوبة.";return;}values[String(i)]=v;}
+ btn.disabled=true;state.textContent="جارٍ إرسال المعلومات…";
+ try{await db.collection("verificationSubmissions").doc(user.uid).set({uid:user.uid,requestId:String(cfg.requestId||"current"),requestTitle:String(cfg.title||"طلب معلومات"),role:verificationRole((await db.collection("users").doc(user.uid).get()).data()||{}),values,status:"pending",updatedAt:firebase.firestore.FieldValue.serverTimestamp(),createdAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});state.textContent="تم إرسال المعلومات إلى المدير للمراجعة.";}
+ catch(err){console.error(err);state.textContent="تعذر الإرسال. تحقق من اتصالك وقواعد Firestore.";}finally{btn.disabled=false;}
+});
+async function loadVerificationSettings(){
+ if(!(await checkAdminAccess()))return;
+ const state=$("verificationSettingsState");try{const snap=await db.collection("appSettings").doc("verificationSettings").get(),d=snap.exists?snap.data():{};
+ $("verificationRequestTitle").value=d.title||"";$("verificationTargetRole").value=d.targetRole||"all";$("verificationInstructions").value=d.instructions||"";
+ $("verificationFields").value=Array.isArray(d.fields)?d.fields.join("\n"):"";$("verificationRequired").checked=d.required===true;$("verificationEnabled").checked=d.enabled===true;
+ if(state)state.textContent=d.enabled===true?"الطلب مفعّل حالياً.":"الطلب متوقف افتراضياً.";
+ }catch(e){console.error(e);if(state)state.textContent="تعذر تحميل الإعدادات؛ تحقق من صلاحية المدير وقواعد Firestore.";}
+}
+$("verificationSettingsForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!(await checkAdminAccess()))return;
+ const state=$("verificationSettingsState"),btn=$("verificationSettingsForm").querySelector('button[type="submit"]');
+ const fields=$("verificationFields").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ if(fields.length>10||fields.some(x=>x.length>100)){state.textContent="أدخل من 1 إلى 10 حقول، ولا يتجاوز اسم الحقل 100 حرف.";return;}
+ if($("verificationEnabled").checked&&(! $("verificationRequestTitle").value.trim()||!fields.length)){state.textContent="اكتب عنوان الطلب وحقل معلومات واحداً على الأقل قبل التفعيل.";return;}
+ btn.disabled=true;state.textContent="جارٍ حفظ الإعدادات…";
+ try{const old=await db.collection("appSettings").doc("verificationSettings").get(),oldData=old.exists?old.data():{};
+ await db.collection("appSettings").doc("verificationSettings").set({title:$("verificationRequestTitle").value.trim().slice(0,100),targetRole:$("verificationTargetRole").value,instructions:$("verificationInstructions").value.trim().slice(0,500),fields,required:$("verificationRequired").checked,enabled:$("verificationEnabled").checked,requestId:String(oldData.requestId||("request-"+Date.now())),updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:auth.currentUser.uid},{merge:true});
+ state.textContent=$("verificationEnabled").checked?"تم حفظ الطلب وتفعيله للفئة المحددة.":"تم حفظ الإعدادات والطلب متوقف.";
+ }catch(err){console.error(err);state.textContent="فشل الحفظ. تحقق من اتصال المدير وقواعد Firestore.";}finally{btn.disabled=false;}
+});
+$("reloadVerificationSettings").addEventListener("click",loadVerificationSettings);
+$("refreshVerificationSubmissions").addEventListener("click",loadVerificationSubmissions);
+async function loadVerificationSubmissions(){
+ if(!(await checkAdminAccess()))return;const root=$("verificationSubmissionsList");root.innerHTML='<div class="panel empty">جارٍ تحميل الردود…</div>';
+ try{const snap=await db.collection("verificationSubmissions").orderBy("updatedAt","desc").limit(200).get();
+ if(!snap.size){root.innerHTML='<div class="panel empty">لا توجد ردود حتى الآن.</div>';return;}
+ const userSnaps=await Promise.all(snap.docs.map(d=>db.collection("users").doc(d.id).get()));
+ root.innerHTML=snap.docs.map((d,i)=>{const x=d.data(),u=userSnaps[i].exists?userSnaps[i].data():{},vals=x.values||{};
+ return '<article class="order"><div class="rowitem"><strong>'+escapeHtml(u.displayName||u.nickname||d.id)+'</strong><span class="badge '+(x.status==="approved"?"ok":"")+'">'+escapeHtml(x.status==="approved"?"مقبول":x.status==="rejected"?"مرفوض":"قيد المراجعة")+'</span></div><p class="muted">'+escapeHtml(x.requestTitle||"طلب معلومات")+' · '+escapeHtml(x.role||"")+' · '+escapeHtml(d.id)+'</p>'+Object.keys(vals).sort((a,b)=>Number(a)-Number(b)).map(k=>'<p><strong>'+escapeHtml((activeVerificationConfig?.fields||[])[Number(k)]||("معلومة "+(Number(k)+1)))+':</strong> '+escapeHtml(vals[k]||"—")+'</p>').join("")+'<div class="rowitem"><button type="button" class="secondary" data-verification-status="approved" data-verification-uid="'+escapeHtml(d.id)+'">اعتماد المعلومات</button><button type="button" class="danger" data-verification-status="rejected" data-verification-uid="'+escapeHtml(d.id)+'">رفض</button></div></article>';
+ }).join("");
+ }catch(e){console.error(e);root.innerHTML='<div class="panel empty">تعذر تحميل الردود. تحقق من قواعد Firestore.</div>';}
+}
+document.addEventListener("click",async e=>{const btn=e.target.closest("[data-verification-status]");if(!btn)return;if(!(await checkAdminAccess()))return;btn.disabled=true;try{await db.collection("verificationSubmissions").doc(btn.dataset.verificationUid).update({status:btn.dataset.verificationStatus,reviewedBy:auth.currentUser.uid,reviewedAt:firebase.firestore.FieldValue.serverTimestamp()});await loadVerificationSubmissions();}catch(err){console.error(err);alert("تعذر تحديث حالة المراجعة.");btn.disabled=false;}});
+
 $("openAdminBtn").addEventListener("click",loadAdminDashboard);
 $("adminBackBtn").addEventListener("click",()=>showPage("profile"));
 $("refreshAdminBtn").addEventListener("click",loadAdminDashboard);
