@@ -2546,12 +2546,12 @@ button{font-size:14px;line-height:1.4}
  "use strict";
  const $=id=>document.getElementById(id);
  let loadedAds={items:[],label:"إعلان",enabled:true};
- const cleanLines=()=>String($("alamAdMessages")?.value||"").split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean).slice(0,10).map(x=>x.slice(0,250));
+ const cleanLines=()=>String($("alamAdMessages")?.value||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,10).map(x=>x.slice(0,250));
  function preview(){const p=$("alamAdPreview");if(!p)return;const lines=cleanLines();p.textContent=lines.length?lines.join("  •  "):"سيظهر نص الإعلان هنا";}
  async function loadAds(){
   const state=$("alamAdManagerState");if(!state)return;
   try{const snap=await db.collection("appSettings").doc("publicAds").get();loadedAds=snap.exists?snap.data():{items:[],label:"إعلان",enabled:true};
-   $("alamAdMessages").value=Array.isArray(loadedAds.items)?loadedAds.items.map(x=>x.text||"").join("\\n"):"";
+   $("alamAdMessages").value=Array.isArray(loadedAds.items)?loadedAds.items.map(x=>x.text||"").join("\n"):"";
    $("alamAdLabel").value=loadedAds.label||"إعلان";$("alamAdsEnabled").checked=loadedAds.enabled!==false;
    state.textContent=snap.exists?"تم تحميل الإعلانات المحفوظة.":"لا توجد إعلانات مخصصة بعد؛ سيستمر عرض الشريط الافتراضي حتى تحفظ أول إعلان.";
    preview();
