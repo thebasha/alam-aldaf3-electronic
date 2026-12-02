@@ -3203,24 +3203,24 @@ button{font-size:14px;line-height:1.4}
   {kind:"orders",section:"orders",title:"طلباتي السابقة",selector:"#orders .section-head h3"},
   {kind:"cart",section:"cart",title:"🛒 طلباتي · سلة الشراء",selector:"#cart .store-head h2"}
  ];
- let currentUid="",unsubs=[],counts={};
+ let currentUid="",unsubs=[],counts={},bucketCounts={};
  function badge(kind){return document.querySelector('[data-alam-notify="'+kind+'"]');}
- function render(kind){const b=badge(kind);if(!b)return;const n=counts[kind]||0;b.textContent=n>99?"99+":String(n);b.style.display=n?"inline-flex":"none";b.setAttribute("aria-label",n+" عناصر جديدة");}
- function setCount(kind,n){counts[kind]=Math.max(0,n);render(kind);}
+ function render(kind){const b=badge(kind);if(!b)return;const n=Object.keys(bucketCounts).filter(k=>k.indexOf(kind+":")===0).reduce((sum,k)=>sum+(bucketCounts[k]||0),0)+(counts[kind]||0);b.textContent=n>99?"99+":String(n);b.style.display=n?"inline-flex":"none";b.setAttribute("aria-label",n+" عناصر جديدة");}
+ function setCount(kind,n){counts[kind]=Math.max(0,n);Object.keys(bucketCounts).filter(k=>k.indexOf(kind+":")===0).forEach(k=>delete bucketCounts[k]);render(kind);}
  function installBadge(t){
   const h=document.querySelector(t.selector);if(!h||h.querySelector('[data-alam-notify]'))return;
   const b=document.createElement("span");b.dataset.alamNotify=t.kind;b.textContent="0";
   b.style.cssText="display:none;align-items:center;justify-content:center;min-width:21px;height:21px;padding:0 6px;margin-inline-start:8px;border-radius:20px;background:#dc2626;color:#fff;font-size:11px;font-weight:800;vertical-align:middle;box-shadow:0 2px 7px #dc262655";
   b.title="عناصر جديدة في هذا القسم";h.appendChild(b);
  }
- function clearListeners(){unsubs.forEach(fn=>{try{fn();}catch(e){}});unsubs=[];counts={};}
+ function clearListeners(){unsubs.forEach(fn=>{try{fn();}catch(e){}});unsubs=[];counts={};bucketCounts={};}
  function subscribe(q,kind,uid,accept){
   const start=seenAt(uid,kind);
   let first=true;
   const off=q.onSnapshot(s=>{
    if(first){first=false;if(!localStorage.getItem(key(uid,kind)))saveSeen(uid,kind);}
    const n=s.docs.filter(d=>{const x=d.data()||{},ts=x.createdAt&&x.createdAt.toMillis?x.createdAt.toMillis():x.createdAtMs||0;return ts>start&&(!accept||accept(x));}).length;
-   setCount(kind,n);
+   bucketCounts[bucketKey]=n;render(kind);
   },e=>console.warn("Section notifications unavailable ("+kind+"):",e.code||e.message));
   unsubs.push(off);
  }
@@ -3235,7 +3235,7 @@ button{font-size:14px;line-height:1.4}
    // Orders placed for products owned by this merchant.
    subscribe(db.collection("productOrders").where("sellerUid","==",user.uid).limit(100),"cart",user.uid);
    // Pending taxi requests are visible to drivers in their work governorate.
-   if(gov)subscribe(db.collection("transportRequests").where("governorate","==",gov).where("status","==","pending").limit(100),"taxi",user.uid,x=>x.customerUid!==user.uid);
+   if(gov)subscribe(db.collection("transportRequests").where("governorate","==",gov).limit(100),"taxi",user.uid,x=>x.status==="pending"&&x.customerUid!==user.uid);
    // Personal service orders and purchase orders are reflected in the user's orders area.
    subscribe(db.collection("orders").where("uid","==",user.uid).limit(100),"orders",user.uid);
    subscribe(db.collection("productOrders").where("buyerUid","==",user.uid).limit(100),"orders",user.uid);
