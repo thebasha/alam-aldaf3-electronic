@@ -636,8 +636,9 @@ body{overflow-x:clip}
    <div class="alam-home-brand-name"><strong><span>عالم</span> الدفع</strong><b>الإلكتروني</b></div>
    <button class="alam-home-notice" type="button" onclick="showPage('orders')" aria-label="الطلبات والإشعارات">🔔</button>
   </div>
-  <section class="alam-ad-banner" dir="rtl" aria-label="مساحة الإعلانات">
-   <div class="alam-ad-banner-track"><span>📣 عروضك وإعلاناتك</span><i>في واجهة التطبيق</i><span>مساحة متحركة لعرض المنتجات والخدمات والعروض المميزة</span></div>
+  <section class="alam-ad-banner" dir="rtl" aria-label="مساحة إعلانات Google والعروض والمنتجات">
+   <div class="alam-ad-google-slot"><span>إعلان Google التجريبي — جارٍ التحميل</span></div>
+   <div class="alam-ad-banner-track"><span>📣 عروضك وإعلاناتك</span><i>منتجات وخدمات مميزة</i><span>تابع أحدث العروض والمنتجات المتحركة</span></div>
   </section>
   <div class="alam-home-search store-search"><input id="homeListingSearch" type="search" placeholder="ابحث عن منتج أو خدمة..." autocomplete="off" aria-label="ابحث عن منتج أو خدمة"></div>
   <div class="alam-home-shortcuts" dir="rtl">
@@ -3043,9 +3044,12 @@ button{font-size:14px;line-height:1.4}
 .alam-home-brand-centered .alam-home-brand-name{text-align:center}
 .alam-home-brand-centered .alam-home-brand-name strong{font-size:clamp(25px,6vw,34px)}
 .alam-home-brand-centered .alam-home-notice{left:13px;right:auto;top:15px}
-.alam-ad-banner{height:3cm;width:calc(100% + 26px);margin:0 -13px 13px;overflow:hidden;display:flex;align-items:center;border-top:2px solid #ffc928;border-bottom:2px solid #ffc928;background:linear-gradient(100deg,#061b43,#07539a 52%,#061b43);color:#fff;box-shadow:0 5px 15px #082b5b25}
-.alam-ad-banner-track{display:flex;align-items:center;gap:22px;white-space:nowrap;min-width:max-content;padding:0 18px;animation:alamAdScroll 22s linear infinite;font-weight:900}
-.alam-ad-banner-track span:first-child{color:#ffd34c;font-size:18px}.alam-ad-banner-track i{font-style:normal;font-size:17px}.alam-ad-banner-track span:last-child{font-size:14px;color:#e1efff}
+.alam-ad-banner{position:relative;height:3cm;min-height:108px;width:calc(100% + 26px);margin:0 -13px 13px;overflow:hidden;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;border-top:2px solid #ffc928;border-bottom:2px solid #ffc928;background:linear-gradient(100deg,#061b43,#07539a 52%,#061b43);color:#fff;box-shadow:0 5px 15px #082b5b25}
+.alam-ad-google-slot{height:58px;min-height:58px;display:flex;align-items:center;justify-content:center;color:#dcecff;font-size:11px;font-weight:700;border-bottom:1px solid #ffffff30;background:linear-gradient(90deg,#08264b,#0b4772,#08264b)}
+.alam-ad-google-slot span{padding:5px 10px;border:1px dashed #8bbbe2;border-radius:8px;background:#061b43aa}
+.alam-admob-banner-active .alam-ad-google-slot{visibility:hidden}
+.alam-ad-banner-track{height:42px;display:flex;align-items:center;gap:22px;white-space:nowrap;min-width:max-content;padding:0 18px;animation:alamAdScroll 22s linear infinite;font-weight:900}
+.alam-ad-banner-track span:first-child{color:#ffd34c;font-size:16px}.alam-ad-banner-track i{font-style:normal;font-size:14px}.alam-ad-banner-track span:last-child{font-size:12px;color:#e1efff}
 @keyframes alamAdScroll{from{transform:translateX(0)}to{transform:translateX(45%)}}
 @media(prefers-reduced-motion:reduce){.alam-ad-banner-track{animation:none;white-space:normal;min-width:0;flex-wrap:wrap}}
 </style>
