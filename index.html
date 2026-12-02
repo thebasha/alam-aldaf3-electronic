@@ -3178,5 +3178,17 @@ button{font-size:14px;line-height:1.4}
 })();
 </script>
 
+
+<script id="alam-start-native-admob">
+(function(){
+  function start(){
+    if(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform()) {
+      setTimeout(function(){ if(typeof window.startAdMob === "function") window.startAdMob(); }, 1200);
+    }
+  }
+  if(document.readyState === "complete") start();
+  else window.addEventListener("load", start, {once:true});
+})();
+</script>
 </body>
 </html>
