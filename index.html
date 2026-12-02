@@ -512,7 +512,7 @@ body:has(#loginView:not(.hidden)) #loginView{max-width:540px!important;padding:c
   <div class="panel empty">تم نقل تصفح المنتجات إلى الصفحة الرئيسية وأقسام الخدمات.</div>
  </section>
  <section id="publish" class="page">
-  <div class="store-head"><h2>📦 نشر منتج جديد</h2><p>أدخل معلومات المنتج وأضف صورته. سيظهر المنتج للمستخدمين بعد حفظه على الخادم.</p></div>
+  <div class="store-head" dir="rtl" lang="ar"><h2>📦 نشر منتج جديد</h2><p>أدخل بيانات المنتج باللغة العربية وأضف صورته. بعد نجاح النشر سيظهر مباشرة في الصفحة الرئيسية وفي قائمة منتجاتك داخل ملفك الشخصي.</p></div>
   <div class="panel" id="traderSubscriptionCard" style="margin-top:12px;margin-bottom:12px">
  <div class="rowitem"><strong>🏪 اشتراك التاجر</strong><span class="badge" id="traderSubscriptionStatus">تجربة متاحة</span></div>
  <p class="muted" id="traderSubscriptionInfo">30 يوماً مجاناً، ثم 10,000 دينار عراقي لكل شهر.</p>
@@ -521,7 +521,7 @@ body:has(#loginView:not(.hidden)) #loginView{max-width:540px!important;padding:c
  <div id="traderPaymentFields" class="hidden"><div class="field"><label for="traderPaymentReference">رقم الحوالة أو ملاحظة الدفع</label><input id="traderPaymentReference" maxlength="120" placeholder="أدخل رقم العملية أو تفاصيل التحويل"></div><p class="muted">يفعّل المدير الاشتراك بعد التحقق من استلام المبلغ. لا يوجد خصم تلقائي.</p></div>
  <p id="traderSubscriptionMessage" class="muted" aria-live="polite"></p>
 </div>
-<div class="panel" style="margin-top:12px"><form id="productListingForm">
+<div class="panel" style="margin-top:12px" dir="rtl" lang="ar"><form id="productListingForm" dir="rtl" lang="ar"><div class="notice" style="margin-bottom:12px">تعليمات النشر: اكتب اسم المنتج ووصفه باللغة العربية، وحدد السعر والكمية واختر صورة واضحة. عند نجاح الحفظ سيصبح المنتج متاحاً للعرض العام ويظهر أيضاً في ملفك الشخصي كتاجر.</div>
    <div class="field"><label for="listingImage">1) صورة المنتج *</label><small class="muted">اختر صورة واضحة من هاتفك أو جهازك (JPG أو PNG أو WEBP).</small><input id="listingImage" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" required><img id="listingImagePreview" alt="معاينة صورة المنتج" class="hidden" style="width:100%;max-height:220px;object-fit:contain;border-radius:14px;margin-top:8px;background:#071b37"></div>
    <div class="field"><label for="listingTitle">2) اسم المنتج *</label><input id="listingTitle" maxlength="90" required placeholder="مثال: هاتف سامسونغ أو بطاقة شحن"></div>
    <div class="field" id="listingQuantityField"><label for="listingQuantity">الكمية المتوفرة *</label><input id="listingQuantity" type="number" inputmode="numeric" min="1" max="999999" step="1" value="1" required placeholder="أدخل عدد القطع المتوفرة"></div>
@@ -1135,7 +1135,7 @@ $("productListingForm").addEventListener("submit",async function(e){
    const all=getLocalListings();if(!cloudSaved){item.syncPending=true;all.unshift(item);}else{const keep=all.filter(x=>x.id!==item.id);localStorage.setItem("alam_product_listings",JSON.stringify(keep.slice(0,30)));}if(!cloudSaved)localStorage.setItem("alam_product_listings",JSON.stringify(all.slice(0,30)));refreshPendingListingsButton();renderStore();
   }catch(storageError){console.warn("Local listing cache:",storageError);}
   if(cloudSaved){
-   state.textContent="تم نشر منتجك بنجاح وأصبح ظاهراً الآن في القائمة الرئيسية."; refreshPendingListingsButton()
+   state.textContent="تم نشر منتجك بنجاح، وأصبح ظاهراً الآن في الصفحة الرئيسية وقائمة منتجاتك في الملف الشخصي."; window.dispatchEvent(new Event("alam:listing-published")); refreshPendingListingsButton()
    $("productListingForm").reset();stopBarcodeScanner();$("barcodeScanState").textContent="";pendingListingLocation=null;$("listingQuantity").value="1";$("listingImagePreview").src="";$("listingImagePreview").classList.add("hidden");
   }else{
    const code=cloudError&&cloudError.code?cloudError.code:"unknown";
@@ -2249,5 +2249,40 @@ button{font-size:14px;line-height:1.4}
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" crossorigin="anonymous"></script>\n<script src="taxi-delivery.js"></script>
+
+<script id="basha-trader-published-products-ar">
+(function(){
+ "use strict";
+ const $=id=>document.getElementById(id);
+ let unsubscribe=null,busy=false;
+ function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+ function install(){
+  const profile=$("profile");if(!profile||$("bashaTraderPublishedProducts"))return;
+  const box=document.createElement("section");box.id="bashaTraderPublishedProducts";box.className="panel";box.style.margin="12px 0";
+  box.innerHTML='<div class="section-head"><h3>📦 منتجاتي المنشورة</h3><button type="button" class="secondary" id="bashaRefreshMyProducts">تحديث</button></div><p class="muted">تظهر هنا المنتجات التي نشرتها بحسابك، وتظهر المنتجات المتاحة أيضاً في الصفحة الرئيسية للمتسوقين.</p><div id="bashaMyProductsList" class="list"><div class="empty">جارٍ تحميل منتجاتك…</div></div>';
+  const anchor=$("accountCapabilities");if(anchor)anchor.insertAdjacentElement("afterend",box);else profile.prepend(box);
+  $("bashaRefreshMyProducts").addEventListener("click",()=>load(true));
+ }
+ function load(force){
+  const user=auth.currentUser;if(!user)return;
+  install();const root=$("bashaMyProductsList");if(!root||busy)return;
+  if(unsubscribe){unsubscribe();unsubscribe=null;}
+  if(force)root.innerHTML='<div class="empty">جارٍ تحديث منتجاتك…</div>';
+  busy=true;
+  unsubscribe=db.collection("listings").where("ownerUid","==",user.uid).limit(150).onSnapshot(snap=>{
+   const rows=snap.docs.map(d=>{const x=d.data();return {id:d.id,title:x.title||"منتج بلا اسم",price:Number(x.priceIQD||0),quantity:Number(x.quantity||0),image:x.imageData||"",status:x.status||"approved"};}).sort((x,y)=>x.title.localeCompare(y.title,"ar"));
+   root.innerHTML=rows.length?'<div class="store-grid">'+rows.map(x=>'<article class="store-item" style="text-align:right;align-items:stretch"><img src="'+esc(x.image)+'" alt="صورة '+esc(x.title)+'" style="width:100%;height:125px;object-fit:cover;border-radius:12px"><strong>'+esc(x.title)+'</strong><small>'+esc(x.price.toLocaleString("en-US"))+' د.ع · الكمية: '+x.quantity+'</small><span class="badge '+(x.status==="approved"?"ok":"")+'">'+(x.status==="approved"?"معروض للجميع":x.status==="sold_out"?"نفدت الكمية":x.status==="sold"?"مباع":"قيد المراجعة")+'</span><button type="button" class="secondary" data-my-product="'+esc(x.id)+'">عرض المنتج</button></article>').join("")+'</div>':'<div class="empty">لم تنشر أي منتج بعد. استخدم «نشر منتج» لإضافة أول منتج.</div>';
+   busy=false;
+  },err=>{console.error("Trader products:",err);root.innerHTML='<div class="notice">تعذر تحميل منتجاتك. تحقق من اتصال الإنترنت وصلاحيات الحساب.</div>';busy=false;});
+ }
+ document.addEventListener("click",e=>{
+  if(e.target.closest('#nav button[data-go="profile"], [data-basha-go="profile"]'))setTimeout(()=>load(true),180);
+  const item=e.target.closest("[data-my-product]");if(item)window.showProductDetails(item.dataset.myProduct);
+ });
+ window.addEventListener("alam:listing-published",()=>load(true));
+ auth.onAuthStateChanged(user=>{if(user)setTimeout(()=>load(true),300);else if(unsubscribe){unsubscribe();unsubscribe=null;}});
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install,{once:true});else install();
+})();
+</script>
 </body>
 </html>
