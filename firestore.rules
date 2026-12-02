@@ -32,9 +32,9 @@ service cloud.firestore {
       && (!('photoData' in request.resource.data) || (request.resource.data.photoData is string && request.resource.data.photoData.size() <= 220000))
       && (!('locationSharingEnabled' in request.resource.data) || request.resource.data.locationSharingEnabled is bool)
       && (!('locationPrecision' in request.resource.data) || request.resource.data.locationPrecision in ['exact', 'approx'])
-      && request.resource.data.accountType in ['consumer', 'trader_pending', 'taxi_pending']
-      && request.resource.data.requestedRole in ['consumer', 'trader', 'taxi']
-      && request.resource.data.accountType == (request.resource.data.requestedRole == 'trader' ? 'trader_pending' : (request.resource.data.requestedRole == 'taxi' ? 'taxi_pending' : 'consumer'))
+      && request.resource.data.accountType in ['consumer', 'trader_pending', 'office_pending', 'taxi_pending']
+      && request.resource.data.requestedRole in ['consumer', 'trader', 'office', 'taxi']
+      && request.resource.data.accountType == (request.resource.data.requestedRole == 'trader' ? 'trader_pending' : (request.resource.data.requestedRole == 'office' ? 'office_pending' : (request.resource.data.requestedRole == 'taxi' ? 'taxi_pending' : 'consumer')))
       && (!('verificationMethod' in request.resource.data) || request.resource.data.verificationMethod in ['email', 'phone'])
       && (!('phoneVerified' in request.resource.data) || request.resource.data.phoneVerified is bool)
       && (!('emailVerified' in request.resource.data) || request.resource.data.emailVerified == false || request.resource.data.emailVerified == null)
@@ -165,7 +165,9 @@ service cloud.firestore {
           'createdAt', 'updatedAt'
         ])
         && request.resource.data.uid == uid
-        && request.resource.data.role == 'trader'
+        && request.resource.data.role in ['trader', 'office']
+        && exists(/databases/$(database)/documents/users/$(uid))
+        && get(/databases/$(database)/documents/users/$(uid)).data.requestedRole == request.resource.data.role
         && request.resource.data.status == 'trial'
         && request.resource.data.planPriceIQD == 10000
         && request.resource.data.traderName is string
