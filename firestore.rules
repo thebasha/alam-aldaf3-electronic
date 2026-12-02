@@ -509,6 +509,36 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
 
+    match /verificationSubmissions/{uid} {
+      allow create: if owns(uid)
+        && request.resource.data.keys().hasOnly(['uid','requestId','requestTitle','role','values','status','createdAt','updatedAt'])
+        && request.resource.data.uid == uid
+        && request.resource.data.requestId is string
+        && request.resource.data.requestId.size() <= 80
+        && request.resource.data.requestTitle is string
+        && request.resource.data.requestTitle.size() <= 100
+        && request.resource.data.role in ['trader','office','taxi','consumer']
+        && request.resource.data.values is map
+        && request.resource.data.values.size() <= 10
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow read: if owns(uid) || isAdmin();
+      allow update: if (owns(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['values','updatedAt'])
+        && request.resource.data.values is map
+        && request.resource.data.values.size() <= 10
+        && request.resource.data.updatedAt == request.time)
+        || (isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewedBy','reviewedAt'])
+        && request.resource.data.status in ['pending','approved','rejected']
+        && request.resource.data.reviewedBy == request.auth.uid
+        && request.resource.data.reviewedAt == request.time);
+      allow delete: if isAdmin();
+    }
+
+
+
     match /taxiRequests/{requestId} {
       allow create: if signedIn() && validTaxiRequest();
       allow read: if isAdmin()
