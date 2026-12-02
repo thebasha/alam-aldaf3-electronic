@@ -605,18 +605,13 @@ body:has(#appView:not(.hidden)) .nav button b{font-size:11px}
 </div>
 <main id="appView" class="content hidden">
  <section id="home" class="page active">
-  <div class="alam-home-brand" dir="rtl">
-   <div class="alam-home-brand-mark" aria-hidden="true">💳</div>
+  <div class="alam-home-brand alam-home-brand-centered" dir="rtl">
    <div class="alam-home-brand-name"><strong><span>عالم</span> الدفع</strong><b>الإلكتروني</b></div>
    <button class="alam-home-notice" type="button" onclick="showPage('orders')" aria-label="الطلبات والإشعارات">🔔</button>
   </div>
-  <div class="alam-home-ticker" dir="rtl"><span>📣</span><strong>عروض وخدمات مميزة بانتظارك</strong><b>❯❯</b></div>
-  <div class="alam-home-hero" dir="rtl">
-   <div class="alam-hero-iraq" aria-hidden="true">🇮🇶</div>
-   <span>مرحباً بك في عالم الدفع</span>
-   <h2>كل خدماتك... <em>بمكان واحد!</em></h2>
-   <p>بيع • اشترِ • اطلب • انطلق</p>
-  </div>
+  <section class="alam-ad-banner" dir="rtl" aria-label="مساحة الإعلانات">
+   <div class="alam-ad-banner-track"><span>📣 عروضك وإعلاناتك</span><i>في واجهة التطبيق</i><span>مساحة متحركة لعرض المنتجات والخدمات والعروض المميزة</span></div>
+  </section>
   <div class="alam-home-search store-search"><input id="homeListingSearch" type="search" placeholder="ابحث عن منتج أو خدمة..." autocomplete="off" aria-label="ابحث عن منتج أو خدمة"></div>
   <div class="alam-home-shortcuts" dir="rtl">
    <button type="button" onclick="showPage('services')"><span>🏢</span><b>خدمات المكاتب</b></button>
@@ -3014,6 +3009,17 @@ button{font-size:14px;line-height:1.4}
 @media(min-width:600px){#adminDashboard .admin-toolbar{grid-template-columns:repeat(3,minmax(0,1fr));}}
 @media(max-width:360px){#adminDashboard .admin-toolbar button{font-size:11px!important;padding:7px 4px!important;}}
 #adminDashboard .admin-toolbar button:focus-visible{outline:3px solid #1976d2;outline-offset:2px;}
+
+/* Approved home advertising banner layout */
+.alam-home-brand-centered{min-height:76px;justify-content:center;margin-top:-4px;padding:10px 48px 13px}
+.alam-home-brand-centered .alam-home-brand-name{text-align:center}
+.alam-home-brand-centered .alam-home-brand-name strong{font-size:clamp(25px,6vw,34px)}
+.alam-home-brand-centered .alam-home-notice{left:13px;right:auto;top:15px}
+.alam-ad-banner{height:3cm;width:calc(100% + 26px);margin:0 -13px 13px;overflow:hidden;display:flex;align-items:center;border-top:2px solid #ffc928;border-bottom:2px solid #ffc928;background:linear-gradient(100deg,#061b43,#07539a 52%,#061b43);color:#fff;box-shadow:0 5px 15px #082b5b25}
+.alam-ad-banner-track{display:flex;align-items:center;gap:22px;white-space:nowrap;min-width:max-content;padding:0 18px;animation:alamAdScroll 22s linear infinite;font-weight:900}
+.alam-ad-banner-track span:first-child{color:#ffd34c;font-size:18px}.alam-ad-banner-track i{font-style:normal;font-size:17px}.alam-ad-banner-track span:last-child{font-size:14px;color:#e1efff}
+@keyframes alamAdScroll{from{transform:translateX(0)}to{transform:translateX(45%)}}
+@media(prefers-reduced-motion:reduce){.alam-ad-banner-track{animation:none;white-space:normal;min-width:0;flex-wrap:wrap}}
 </style>
 <script id="alam-mobile-admin-navigation-fix-js">
 (function(){
