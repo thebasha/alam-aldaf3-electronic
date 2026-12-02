@@ -157,44 +157,65 @@ service cloud.firestore {
     }
 
     match /subscriptions/{uid} {
+      function subscriptionGateEnabled(role) {
+        return role == 'taxi'
+          ? exists(/databases/$(database)/documents/appSettings/taxiSubscriptions)
+            && get(/databases/$(database)/documents/appSettings/taxiSubscriptions).data.enabled == true
+          : exists(/databases/$(database)/documents/appSettings/traderSubscriptions)
+            && get(/databases/$(database)/documents/appSettings/traderSubscriptions).data.enabled == true;
+      }
       allow create: if owns(uid)
-        && exists(/databases/$(database)/documents/appSettings/traderSubscriptions)
-        && get(/databases/$(database)/documents/appSettings/traderSubscriptions).data.enabled == true
         && request.resource.data.keys().hasOnly([
           'uid', 'traderName', 'email', 'phone', 'role', 'status',
-          'planPriceIQD', 'trialStartedAt', 'trialEndsAt', 'paymentStatus',
+          'planPriceIQD', 'planId', 'planName', 'planRole', 'planDays',
+          'paymentReference', 'paymentRequestedAt', 'paymentStatus',
           'createdAt', 'updatedAt'
         ])
         && request.resource.data.uid == uid
-        && request.resource.data.role in ['trader', 'office']
+        && request.resource.data.role in ['trader', 'office', 'taxi']
+        && subscriptionGateEnabled(request.resource.data.role)
         && exists(/databases/$(database)/documents/users/$(uid))
         && get(/databases/$(database)/documents/users/$(uid)).data.requestedRole == request.resource.data.role
-        && request.resource.data.status == 'trial'
-        && request.resource.data.planPriceIQD == 10000
+        && request.resource.data.status == 'pending_payment'
+        && request.resource.data.planRole == request.resource.data.role
+        && request.resource.data.planId in ['monthly', 'twoMonths']
+        && request.resource.data.planDays in [30, 60]
+        && request.resource.data.planPriceIQD is int
+        && request.resource.data.planPriceIQD > 0
+        && request.resource.data.planName is string
+        && request.resource.data.planName.size() <= 100
+        && request.resource.data.paymentReference is string
+        && request.resource.data.paymentReference.size() > 0
+        && request.resource.data.paymentReference.size() <= 120
         && request.resource.data.traderName is string
         && request.resource.data.traderName.size() <= 80
         && request.resource.data.email is string
         && request.resource.data.email.size() <= 120
         && request.resource.data.phone is string
         && request.resource.data.phone.size() <= 40
-        && request.resource.data.paymentStatus == 'not_required'
-        && request.resource.data.trialStartedAt == request.time
-        && request.resource.data.trialEndsAt >= request.time + duration.value(29, 'd')
-        && request.resource.data.trialEndsAt <= request.time + duration.value(31, 'd')
+        && request.resource.data.paymentStatus == 'pending_review'
+        && request.resource.data.paymentRequestedAt == request.time
         && request.resource.data.createdAt == request.time
         && request.resource.data.updatedAt == request.time;
       allow read: if owns(uid) || isAdmin();
       allow update: if isAdmin()
         || (owns(uid)
-          && exists(/databases/$(database)/documents/appSettings/traderSubscriptions)
-          && get(/databases/$(database)/documents/appSettings/traderSubscriptions).data.enabled == true
+          && subscriptionGateEnabled(resource.data.role)
           && resource.data.uid == uid
-          && resource.data.status in ['trial', 'active']
+          && resource.data.status in ['trial', 'active', 'expired']
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-            'status', 'paymentStatus', 'paymentReference', 'paymentRequestedAt', 'updatedAt'
+            'status', 'paymentStatus', 'paymentReference', 'paymentRequestedAt',
+            'planId', 'planName', 'planRole', 'planDays', 'planPriceIQD', 'updatedAt'
           ])
           && request.resource.data.status == 'pending_payment'
           && request.resource.data.paymentStatus == 'pending_review'
+          && request.resource.data.planRole == resource.data.role
+          && request.resource.data.planId in ['monthly', 'twoMonths']
+          && request.resource.data.planDays in [30, 60]
+          && request.resource.data.planPriceIQD is int
+          && request.resource.data.planPriceIQD > 0
+          && request.resource.data.planName is string
+          && request.resource.data.planName.size() <= 100
           && request.resource.data.paymentReference is string
           && request.resource.data.paymentReference.size() > 0
           && request.resource.data.paymentReference.size() <= 120
