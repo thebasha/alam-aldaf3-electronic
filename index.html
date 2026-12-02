@@ -2951,21 +2951,91 @@ button{font-size:14px;line-height:1.4}
 
 <script id="alam-transport-dispatch">
 (()=>{
- const el=id=>document.getElementById(id);let pickup=null,driverLoc=null,feed=null,myFeed=null,seen=new Set(),online=false;
+ const el=id=>document.getElementById(id);
+ let pickup=null,driverLoc=null,feed=null,myFeed=null,seen=new Set(),online=false,driverGovernorate="",geoWatch=null,lastLocationWrite=0,lastWrittenPoint=null;
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const distance=(a,b)=>{const r=x=>x*Math.PI/180,R=6371,d1=r(b.lat-a.lat),d2=r(b.lng-a.lng),q=Math.sin(d1/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(d2/2)**2;return 2*R*Math.asin(Math.sqrt(q));};
  const position=()=>new Promise((ok,no)=>{if(!navigator.geolocation)return no(new Error("تحديد الموقع غير مدعوم."));navigator.geolocation.getCurrentPosition(p=>ok({lat:p.coords.latitude,lng:p.coords.longitude}),e=>no(new Error(e.code===1?"اسمح للتطبيق بتحديد الموقع من إعدادات الهاتف.":"تعذر تحديد موقعك؛ حاول مجدداً.")),{enableHighAccuracy:true,timeout:18000,maximumAge:0});});
  const kind=k=>k==="cargo"?"نقل حمولة":k==="delivery"?"توصيل":"تكسي / نقل أشخاص";
  const alertUser=(title,body)=>{const n=document.createElement("div");n.style.cssText="position:fixed;z-index:99999;top:12px;left:12px;right:12px;padding:13px;border-radius:12px;background:#123654;color:white;box-shadow:0 5px 20px #0005";n.textContent=title+" — "+body;document.body.appendChild(n);setTimeout(()=>n.remove(),6000);if("Notification"in window&&Notification.permission==="granted")try{new Notification(title,{body,tag:"alam-transport"});}catch(e){}};
- function render(rows,near){const box=el(near?"transportNearbyRequests":"transportMyRequests");if(!box)return;if(!rows.length){box.innerHTML='<div class="panel empty">لا توجد طلبات حالياً.</div>';return;}box.innerHTML=rows.map(x=>{const d=x.data,km=near&&driverLoc&&d.pickup?distance(driverLoc,d.pickup):null;const status=d.status==="accepted"?"تم قبول الطلب":d.status==="completed"?"مكتمل":d.status==="cancelled"?"ملغي":"بانتظار سائق";let url=d.destinationCoords?"https://www.google.com/maps/dir/?api=1&origin="+d.pickup.lat+","+d.pickup.lng+"&destination="+d.destinationCoords.lat+","+d.destinationCoords.lng:"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(d.destination||"");return '<div class="panel" style="margin:7px 0"><div class="rowitem"><strong>'+kind(d.kind)+'</strong><span class="badge">'+status+'</span></div><p class="muted">الانطلاق: '+esc(d.pickupLabel||"الموقع الحالي")+'<br>الوجهة: '+esc(d.destination)+(km!==null?'<br>المسافة: '+km.toFixed(1)+' كم':"")+'</p><p>'+esc(d.notes||"")+'</p><a class="secondary full" style="display:block;text-align:center;padding:9px;border-radius:9px" target="_blank" rel="noopener" href="'+url+'">🗺️ فتح الموقع / المسار</a>'+(near&&d.status==="pending"?'<button class="primary full" style="margin-top:8px" data-transport-accept="'+esc(x.id)+'" type="button">قبول الطلب</button>':"")+'</div>';}).join("");}
- function watchMine(uid){if(myFeed)myFeed();myFeed=db.collection("transportRequests").where("customerUid","==",uid).limit(30).onSnapshot(s=>render(s.docs.map(d=>({id:d.id,data:d.data()})).sort((a,b)=>(b.data.createdAt?.toMillis?.()||0)-(a.data.createdAt?.toMillis?.()||0)),false),e=>{el("transportMyRequests").textContent="تعذر تحميل الطلبات: "+(e.code||e.message);});}
- function watchDrivers(uid){if(feed)feed();let firstSnapshot=true;feed=db.collection("transportRequests").where("status","==","pending").limit(100).onSnapshot(s=>{const rows=s.docs.map(d=>({id:d.id,data:d.data()})).filter(x=>x.data.customerUid!==uid).sort((a,b)=>driverLoc?((a.data.pickup?distance(driverLoc,a.data.pickup):1e9)-(b.data.pickup?distance(driverLoc,b.data.pickup):1e9)):0);s.docChanges().forEach(c=>{if(c.type==="added"&&!seen.has(c.doc.id)){seen.add(c.doc.id);if(!firstSnapshot&&c.doc.data().customerUid!==uid)alertUser("طلب "+kind(c.doc.data().kind),"طلب جديد وصل إلى قائمة الطلبات القريبة.");}});firstSnapshot=false;render(rows,true);},e=>{el("transportNearbyRequests").textContent="تعذر تحميل الطلبات: "+(e.code||e.message);});}
- function init(){if(!auth||!db)return;auth.onAuthStateChanged(async u=>{if(feed)feed();if(myFeed)myFeed();online=false;driverLoc=null;if(!u)return;watchMine(u.uid);try{const p=await db.collection("users").doc(u.uid).get(),d=p.exists?p.data():{},r=d.requestedRole||d.accountType||"";el("transportDriverPanel").classList.toggle("hidden",r!=="taxi"&&d.accountType!=="taxi");}catch(e){console.warn(e);}});}
- el("transportGetPickup")?.addEventListener("click",async()=>{const b=el("transportGetPickup");b.disabled=true;el("transportPickupState").textContent="جارٍ تحديد الموقع…";try{pickup=await position();el("transportPickupState").textContent="تم تحديد الانطلاق: "+pickup.lat.toFixed(5)+", "+pickup.lng.toFixed(5);}catch(e){pickup=null;el("transportPickupState").textContent=e.message;}finally{b.disabled=false;}});
- el("transportSubmit")?.addEventListener("click",async()=>{const b=el("transportSubmit"),s=el("transportSubmitState"),u=auth?.currentUser;if(!u){s.textContent="سجّل الدخول أولاً.";return;}const dest=el("transportDestination").value.trim(),phone=el("transportContact").value.trim();if(!pickup){s.textContent="حدد موقع الانطلاق أولاً.";return;}if(dest.length<4||phone.replace(/\D/g,"").length<7){s.textContent="أدخل الوجهة ورقم هاتف صحيحاً.";return;}b.disabled=true;s.textContent="جارٍ إرسال الطلب…";try{const lat=Number(el("transportDestLat").value),lng=Number(el("transportDestLng").value),valid=Number.isFinite(lat)&&Number.isFinite(lng)&&lat>=-90&&lat<=90&&lng>=-180&&lng<=180;const ref=await db.collection("transportRequests").add({customerUid:u.uid,contact:phone,kind:el("transportKind").value,pickup,destination:dest,destinationCoords:valid?{lat,lng}:null,notes:el("transportNotes").value.trim().slice(0,500),status:"pending",createdAt:firebase.firestore.FieldValue.serverTimestamp()});s.textContent="تم إرسال الطلب بنجاح. رقم الطلب: "+ref.id+" — سيظهر للسائقين الأقرب أولاً.";alertUser("تم إرسال الطلب","طلبك بانتظار قبول سائق.");el("transportDestination").value="";el("transportNotes").value="";}catch(e){s.textContent="تعذر إرسال الطلب: "+(e.code||e.message)+"؛ قد تحتاج قواعد Firestore إلى صلاحيات مجموعة transportRequests.";}finally{b.disabled=false;}});
- el("transportDriverToggle")?.addEventListener("click",async()=>{const b=el("transportDriverToggle"),s=el("transportDriverHint"),u=auth?.currentUser;if(!u){s.textContent="سجّل الدخول بحساب التكسي.";return;}b.disabled=true;try{const snap=await db.collection("users").doc(u.uid).get(),p=snap.exists?snap.data():{},r=p.requestedRole||p.accountType||"";if(r!=="taxi"&&p.accountType!=="taxi")throw new Error("هذه الميزة لحساب التكسي فقط.");if(online){await db.collection("users").doc(u.uid).set({driverOnline:false},{merge:true});online=false;if(feed)feed();el("transportDriverState").textContent="غير متصل";b.textContent="📍 تفعيل استقبال الطلبات";s.textContent="تم إيقاف استقبال الطلبات.";return;}driverLoc=await position();await db.collection("users").doc(u.uid).set({driverOnline:true,driverLocation:driverLoc,driverLocationUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});online=true;el("transportDriverState").textContent="متصل";b.textContent="إيقاف استقبال الطلبات";s.textContent="أنت متصل. الطلبات مرتبة حسب قرب نقطة الانطلاق من موقعك.";watchDrivers(u.uid);}catch(e){s.textContent=e.message||"تعذر تفعيل وضع السائق.";}finally{b.disabled=false;}});
+ const stopLocationWatch=()=>{if(geoWatch!==null&&navigator.geolocation)navigator.geolocation.clearWatch(geoWatch);geoWatch=null;};
+ async function saveDriverLocation(uid,point,force=false){
+  const now=Date.now(),moved=!lastWrittenPoint||distance(lastWrittenPoint,point)>=0.08;
+  if(!force&&(!moved||now-lastLocationWrite<15000))return;
+  await db.collection("users").doc(uid).set({driverOnline:true,driverLocation:point,driverLocationUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+  lastLocationWrite=now;lastWrittenPoint=point;driverLoc=point;
+ }
+ function startLocationWatch(uid){
+  stopLocationWatch();
+  if(!navigator.geolocation)throw new Error("تحديد الموقع غير مدعوم على هذا الجهاز.");
+  geoWatch=navigator.geolocation.watchPosition(async p=>{
+   const point={lat:p.coords.latitude,lng:p.coords.longitude};
+   try{await saveDriverLocation(uid,point);if(feed){} }catch(e){console.warn("تعذر تحديث موقع السائق",e);}
+  },e=>{const hint=el("transportDriverHint");if(hint)hint.textContent=e.code===1?"تم رفض إذن الموقع؛ أعد السماح به لاستقبال الطلبات حسب القرب.":"تعذر تحديث موقعك حالياً. أبقِ التطبيق مفتوحاً وتحقق من GPS.";},{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
+ }
+ function render(rows,near){
+  const box=el(near?"transportNearbyRequests":"transportMyRequests");if(!box)return;
+  if(!rows.length){box.innerHTML='<div class="panel empty">لا توجد طلبات حالياً في محافظتك.</div>';return;}
+  box.innerHTML=rows.map(x=>{const d=x.data,km=near&&driverLoc&&d.pickup?distance(driverLoc,d.pickup):null,status=d.status==="accepted"?"تم قبول الطلب":d.status==="completed"?"مكتمل":d.status==="cancelled"?"ملغي":"بانتظار سائق",url=d.destinationCoords&&d.pickup?"https://www.google.com/maps/dir/?api=1&origin="+d.pickup.lat+","+d.pickup.lng+"&destination="+d.destinationCoords.lat+","+d.destinationCoords.lng:"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(d.destination||"");
+   return '<div class="panel" style="margin:7px 0"><div class="rowitem"><strong>'+kind(d.kind)+'</strong><span class="badge">'+status+'</span></div><p class="muted">المحافظة: '+esc(d.governorate||"غير محددة")+'<br>الانطلاق: '+esc(d.pickupLabel||"الموقع الحالي")+'<br>الوجهة: '+esc(d.destination)+(km!==null?'<br><strong>تبعد عنك: '+km.toFixed(1)+' كم</strong>':"")+'</p><p>'+esc(d.notes||"")+'</p><a class="secondary full" style="display:block;text-align:center;padding:9px;border-radius:9px" target="_blank" rel="noopener" href="'+url+'">🗺️ فتح الموقع / المسار</a>'+(near&&d.status==="pending"?'<button class="primary full" style="margin-top:8px" data-transport-accept="'+esc(x.id)+'" type="button">قبول الطلب</button>':"")+'</div>';
+  }).join("");
+ }
+ function watchMine(uid){if(myFeed)myFeed();myFeed=db.collection("transportRequests").where("customerUid","==",uid).limit(30).onSnapshot(s=>render(s.docs.map(d=>({id:d.id,data:d.data()})).sort((a,b)=>(b.data.createdAt?.toMillis?.()||0)-(a.data.createdAt?.toMillis?.()||0)),false),e=>{if(el("transportMyRequests"))el("transportMyRequests").textContent="تعذر تحميل الطلبات: "+(e.code||e.message);});}
+ function watchDrivers(uid){
+  if(feed)feed();
+  let firstSnapshot=true;
+  feed=db.collection("transportRequests").where("status","==","pending").where("governorate","==",driverGovernorate).limit(100).onSnapshot(s=>{
+   const rows=s.docs.map(d=>({id:d.id,data:d.data()})).filter(x=>x.data.customerUid!==uid).sort((a,b)=>driverLoc?((a.data.pickup?distance(driverLoc,a.data.pickup):1e9)-(b.data.pickup?distance(driverLoc,b.data.pickup):1e9)):0);
+   s.docChanges().forEach(c=>{if(c.type==="added"&&!seen.has(c.doc.id)){seen.add(c.doc.id);if(!firstSnapshot&&c.doc.data().customerUid!==uid)alertUser("طلب جديد في "+driverGovernorate,kind(c.doc.data().kind)+" — جارٍ ترتيب الطلبات حسب قربك.");}});
+   firstSnapshot=false;render(rows,true);
+  },e=>{if(el("transportNearbyRequests"))el("transportNearbyRequests").textContent="تعذر تحميل طلبات محافظتك: "+(e.code||e.message)+"؛ قد تحتاج فهرساً مركباً في Firestore." ;});
+ }
+ function init(){
+  if(!auth||!db)return;
+  auth.onAuthStateChanged(async u=>{
+   if(feed)feed();if(myFeed)myFeed();stopLocationWatch();online=false;driverLoc=null;driverGovernorate="";
+   if(!u)return;
+   watchMine(u.uid);
+   try{const p=await db.collection("users").doc(u.uid).get(),d=p.exists?p.data():{},r=d.requestedRole||d.accountType||"",isTaxi=r==="taxi"||d.accountType==="taxi";
+    if(el("transportDriverPanel"))el("transportDriverPanel").classList.toggle("hidden",!isTaxi);
+    if(isTaxi){driverGovernorate=String(d.taxiGovernorate||d.governorate||"").trim();if(el("transportDriverHint"))el("transportDriverHint").textContent=driverGovernorate?"محافظة عملك: "+driverGovernorate+". ستصلك طلبات هذه المحافظة فقط.":"أكمل تحديد محافظة عملك في الملف الشخصي قبل الاتصال.";}
+   }catch(e){console.warn(e);}
+  });
+ }
+ el("transportGetPickup")?.addEventListener("click",async()=>{
+  const b=el("transportGetPickup");b.disabled=true;el("transportPickupState").textContent="جارٍ تحديد الموقع…";
+  try{pickup=await position();el("transportPickupState").textContent="تم تحديد موقع الانطلاق بنجاح.";}
+  catch(e){pickup=null;el("transportPickupState").textContent=e.message;}finally{b.disabled=false;}
+ });
+ el("transportSubmit")?.addEventListener("click",async()=>{
+  const b=el("transportSubmit"),s=el("transportSubmitState"),u=auth?.currentUser;if(!u){s.textContent="سجّل الدخول أولاً.";return;}
+  const dest=el("transportDestination").value.trim(),phone=el("transportContact").value.trim();
+  if(!pickup){s.textContent="حدد موقع الانطلاق أولاً.";return;}if(dest.length<4||phone.replace(/\D/g,"").length<7){s.textContent="أدخل الوجهة ورقم هاتف صحيحاً.";return;}
+  b.disabled=true;s.textContent="جارٍ إرسال الطلب…";
+  try{
+   const profileSnap=await db.collection("users").doc(u.uid).get(),profile=profileSnap.exists?profileSnap.data():{},governorate=String(profile.governorate||profile.cityGovernorate||"").trim();
+   if(!governorate)throw new Error("حدد محافظتك أولاً من الملف الشخصي حتى يصل طلبك إلى سائقي محافظتك.");
+   const lat=Number(el("transportDestLat").value),lng=Number(el("transportDestLng").value),valid=Number.isFinite(lat)&&Number.isFinite(lng)&&lat>=-90&&lat<=90&&lng>=-180&&lng<=180;
+   const ref=await db.collection("transportRequests").add({customerUid:u.uid,contact:phone,kind:el("transportKind").value,pickup,governorate,destination:dest,destinationCoords:valid?{lat,lng}:null,notes:el("transportNotes").value.trim().slice(0,500),status:"pending",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+   s.textContent="تم إرسال طلبك إلى سائقي محافظة "+governorate+"، وتظهر الأولوية للأقرب حسب موقعهم المباشر. رقم الطلب: "+ref.id;alertUser("تم إرسال الطلب","طلبك بانتظار أقرب سائق متاح.");el("transportDestination").value="";el("transportNotes").value="";
+  }catch(e){s.textContent="تعذر إرسال الطلب: "+(e.code||e.message);}finally{b.disabled=false;}
+ });
+ el("transportDriverToggle")?.addEventListener("click",async()=>{
+  const b=el("transportDriverToggle"),s=el("transportDriverHint"),u=auth?.currentUser;if(!u){s.textContent="سجّل الدخول بحساب التكسي.";return;}b.disabled=true;
+  try{
+   const snap=await db.collection("users").doc(u.uid).get(),p=snap.exists?snap.data():{},r=p.requestedRole||p.accountType||"";
+   if(r!=="taxi"&&p.accountType!=="taxi")throw new Error("هذه الميزة لحساب التكسي فقط.");
+   driverGovernorate=String(p.taxiGovernorate||p.governorate||"").trim();if(!driverGovernorate)throw new Error("حدد محافظة عملك في الملف الشخصي أولاً.");
+   if(online){stopLocationWatch();await db.collection("users").doc(u.uid).set({driverOnline:false},{merge:true});online=false;if(feed)feed();el("transportDriverState").textContent="غير متصل";b.textContent="📍 تفعيل استقبال الطلبات";s.textContent="تم إيقاف استقبال الطلبات.";return;}
+   driverLoc=await position();await saveDriverLocation(u.uid,driverLoc,true);online=true;el("transportDriverState").textContent="متصل";b.textContent="إيقاف استقبال الطلبات";s.textContent="أنت متصل في محافظة "+driverGovernorate+". يتم تحديث موقعك أثناء بقاء التطبيق مفتوحاً وترتيب الطلبات حسب الأقرب.";startLocationWatch(u.uid);watchDrivers(u.uid);
+  }catch(e){s.textContent=e.message||"تعذر تفعيل وضع السائق.";}finally{b.disabled=false;}
+ });
  el("transportEnableAlerts")?.addEventListener("click",async()=>{if(!("Notification"in window)){el("transportDriverHint").textContent="المتصفح لا يدعم إشعارات النظام؛ تظهر التنبيهات داخل التطبيق.";return;}const p=await Notification.requestPermission();el("transportDriverHint").textContent=p==="granted"?"تم السماح بإشعارات الطلبات.":"لم يتم السماح بإشعارات النظام." ;});
- el("transportNearbyRequests")?.addEventListener("click",async e=>{const b=e.target.closest("[data-transport-accept]");if(!b||!auth?.currentUser)return;b.disabled=true;try{const ref=db.collection("transportRequests").doc(b.dataset.transportAccept);await db.runTransaction(async tx=>{const s=await tx.get(ref);if(!s.exists||s.data().status!=="pending")throw new Error("سبق أن قبل سائق آخر هذا الطلب.");tx.update(ref,{status:"accepted",driverUid:auth.currentUser.uid,acceptedAt:firebase.firestore.FieldValue.serverTimestamp()});});alertUser("تم قبول الطلب","تواصل مع صاحب الطلب لترتيب الرحلة.");}catch(e){alertUser("تعذر قبول الطلب",e.message||"حاول مجدداً.");b.disabled=false;}});
+ el("transportNearbyRequests")?.addEventListener("click",async e=>{
+  const b=e.target.closest("[data-transport-accept]");if(!b||!auth?.currentUser)return;b.disabled=true;
+  try{const ref=db.collection("transportRequests").doc(b.dataset.transportAccept);await db.runTransaction(async tx=>{const s=await tx.get(ref);if(!s.exists||s.data().status!=="pending"||s.data().governorate!==driverGovernorate)throw new Error("الطلب لم يعد متاحاً أو لا يتبع محافظتك.");tx.update(ref,{status:"accepted",driverUid:auth.currentUser.uid,acceptedAt:firebase.firestore.FieldValue.serverTimestamp()});});alertUser("تم قبول الطلب","تواصل مع صاحب الطلب لترتيب الرحلة.");}
+  catch(e){alertUser("تعذر قبول الطلب",e.message||"حاول مجدداً.");b.disabled=false;}
+ });
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(init,300),{once:true});else setTimeout(init,300);
 })();
 </script>
