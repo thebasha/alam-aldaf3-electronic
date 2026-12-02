@@ -522,7 +522,7 @@ body:has(#loginView:not(.hidden)) #loginView{max-width:540px!important;padding:c
  <p id="traderSubscriptionMessage" class="muted" aria-live="polite"></p>
 </div>
 <div class="panel" style="margin-top:12px" dir="rtl" lang="ar"><form id="productListingForm" dir="rtl" lang="ar"><div class="notice" style="margin-bottom:12px">تعليمات النشر: اكتب اسم المنتج ووصفه باللغة العربية، وحدد السعر والكمية واختر صورة واضحة. عند نجاح الحفظ سيصبح المنتج متاحاً للعرض العام ويظهر أيضاً في ملفك الشخصي كتاجر.</div>
-   <div class="field"><label for="listingImage">1) صورة المنتج *</label><small class="muted">اختر صورة واضحة من هاتفك أو جهازك (JPG أو PNG أو WEBP).</small><input id="listingImage" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" required><img id="listingImagePreview" alt="معاينة صورة المنتج" class="hidden" style="width:100%;max-height:220px;object-fit:contain;border-radius:14px;margin-top:8px;background:#071b37"></div>
+   <div class="field"><label>1) صورة المنتج *</label><small class="muted">اختر إحدى الطريقتين لإضافة صورة واضحة (JPG أو PNG أو WEBP).</small><div style="display:flex;gap:9px;flex-wrap:wrap"><button id="chooseListingCamera" class="secondary" type="button">📷 التقاط صورة بالكاميرا</button><button id="chooseListingGallery" class="secondary" type="button">🖼️ اختيار صورة من الاستوديو</button></div><input id="listingImage" type="file" accept="image/jpeg,image/png,image/webp" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" aria-label="اختيار صورة من الاستوديو"><input id="listingCamera" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" class="hidden" aria-label="التقاط صورة بالكاميرا"><img id="listingImagePreview" alt="معاينة صورة المنتج" class="hidden" style="width:100%;max-height:220px;object-fit:contain;border-radius:14px;margin-top:8px;background:#071b37"></div>
    <div class="field"><label for="listingTitle">2) اسم المنتج *</label><input id="listingTitle" maxlength="90" required placeholder="مثال: هاتف سامسونغ أو بطاقة شحن"></div>
    <div class="field" id="listingQuantityField"><label for="listingQuantity">الكمية المتوفرة *</label><input id="listingQuantity" type="number" inputmode="numeric" min="1" max="999999" step="1" value="1" required placeholder="أدخل عدد القطع المتوفرة"></div>
    <div class="field"><label for="listingCategory">3) اختر القسم المناسب *</label><select id="listingCategory" required><option value="accessories">الهواتف والإكسسوارات</option><option value="spare_parts">قطع غيار الهواتف ومستلزمات الصيانة</option><option value="property">العقارات والمنازل</option><option value="vehicles">السيارات والدراجات</option><option value="pets">الطيور والحيوانات</option><option value="food">المواد الغذائية</option><option value="construction">المواد الإنشائية</option><option value="cards">البطاقات الإلكترونية والأرصدة</option><option value="games">الألعاب</option><option value="other">منتجات متنوعة</option></select></div>
@@ -628,6 +628,18 @@ body:has(#loginView:not(.hidden)) #loginView{max-width:540px!important;padding:c
  <section id="profile" class="page">
   <div class="profile"><img id="profileAvatar" alt="الصورة الشخصية" src="" style="width:92px;height:92px;border-radius:50%;object-fit:cover;background:#dce5ed"><div><h3 id="profileName"></h3><p class="muted" id="profileAccountType">حساب مستهلك</p></div></div>
   <div class="panel" id="accountCapabilities"><strong>✨ ميزات حسابك</strong><div class="grid" style="margin-top:10px"><div>🛒 التسوق والشراء</div><div>📦 متابعة الطلبات</div></div><p class="muted">يمكنك التسوق والشراء ومتابعة طلباتك. حساب التاجر يحتاج اعتماد الإدارة واشتراكاً فعالاً للنشر والبيع.</p></div>
+  <section class="panel" id="alamFriendsPanel" dir="rtl" lang="ar" style="margin:12px 0">
+   <div class="rowitem"><strong>👥 الأصدقاء</strong><span class="badge">للتاجر والمستهلك</span></div>
+   <p class="muted">ابحث عن صديق باسم المستخدم، وأرسل طلب صداقة. لا تظهر بيانات الهاتف أو البريد للطرف الآخر.</p>
+   <form id="alamFriendAddForm">
+    <div class="field"><label for="alamFriendUsername">اسم المستخدم للصديق</label><input id="alamFriendUsername" maxlength="20" placeholder="اكتب اسم المستخدم بدون مسافات" autocomplete="off" required></div>
+    <button class="primary full" type="submit" id="alamFriendSendBtn">إرسال طلب صداقة</button>
+    <p id="alamFriendState" class="muted" aria-live="polite"></p>
+   </form>
+   <div class="section-head"><h3>طلبات الصداقة الواردة</h3></div><div id="alamIncomingFriends" class="list"><div class="empty">جارٍ تحميل الطلبات…</div></div>
+   <div class="section-head"><h3>أصدقائي</h3></div><div id="alamFriendsList" class="list"><div class="empty">جارٍ تحميل الأصدقاء…</div></div>
+   <div class="section-head"><h3>الطلبات المرسلة</h3></div><div id="alamOutgoingFriends" class="list"><div class="empty">لا توجد طلبات مرسلة.</div></div>
+  </section>
   <button class="danger full" id="logoutBtn" type="button" style="margin:14px 0 20px">↪ تسجيل الخروج</button>
   <div class="section-head"><h3>تعديل الملف الشخصي</h3></div>
   <form id="profileForm" class="panel">
@@ -2284,5 +2296,85 @@ button{font-size:14px;line-height:1.4}
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install,{once:true});else install();
 })();
 </script>
+
+<script id="alam-friends-feature">
+(function(){
+ const byId=id=>document.getElementById(id);
+ const safe=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+ const stop=[];
+ function clearWatches(){while(stop.length){try{stop.pop()();}catch(_){}}}
+ function card(text,sub,actions){
+  return '<article class="order" style="padding:12px"><strong>'+safe(text)+'</strong>'+(sub?'<p class="muted" style="margin:4px 0">'+safe(sub)+'</p>':'')+(actions||'')+'</article>';
+ }
+ function watchFriends(user){
+  clearWatches();
+  const incoming=byId("alamIncomingFriends"),friends=byId("alamFriendsList"),outgoing=byId("alamOutgoingFriends");
+  if(!incoming||!friends||!outgoing)return;
+  incoming.innerHTML='<div class="empty">جارٍ تحميل الطلبات…</div>';
+  friends.innerHTML='<div class="empty">جارٍ تحميل الأصدقاء…</div>';
+  outgoing.innerHTML='<div class="empty">لا توجد طلبات مرسلة.</div>';
+  const fromRef=db.collection("friendRequests").where("fromUid","==",user.uid);
+  const toRef=db.collection("friendRequests").where("toUid","==",user.uid);
+  let sent=[],received=[];
+  function paint(){
+   const pendingIn=received.filter(x=>x.status==="pending");
+   incoming.innerHTML=pendingIn.length?pendingIn.map(x=>card(x.fromName||x.fromUsername||"مستخدم","@"+(x.fromUsername||""),'<div style="display:flex;gap:8px;margin-top:8px"><button class="primary" type="button" data-friend-action="accept" data-friend-id="'+safe(x.id)+'">قبول</button><button class="danger" type="button" data-friend-action="reject" data-friend-id="'+safe(x.id)+'">رفض</button></div>')).join(""):'<div class="empty">لا توجد طلبات صداقة واردة.</div>';
+   const accepted=[...sent,...received].filter(x=>x.status==="accepted");
+   const unique=new Map();
+   accepted.forEach(x=>{const other=x.fromUid===user.uid?x.toUsername:x.fromUsername;unique.set(other,x);});
+   friends.innerHTML=unique.size?[...unique.entries()].map(([name])=>card("@"+(name||"مستخدم"),"صديق متصل بحسابك")).join(""):'<div class="empty">لم تضف أصدقاء بعد.</div>';
+   const pendingOut=sent.filter(x=>x.status==="pending");
+   outgoing.innerHTML=pendingOut.length?pendingOut.map(x=>card("@"+(x.toUsername||"مستخدم"),"بانتظار قبول طلب الصداقة")).join(""):'<div class="empty">لا توجد طلبات مرسلة معلّقة.</div>';
+  }
+  stop.push(fromRef.onSnapshot(s=>{sent=s.docs.map(d=>({id:d.id,...d.data()}));paint();},e=>{console.error("Friend sent requests:",e);outgoing.innerHTML='<div class="empty">تعذر تحميل الطلبات المرسلة.</div>'; }));
+  stop.push(toRef.onSnapshot(s=>{received=s.docs.map(d=>({id:d.id,...d.data()}));paint();},e=>{console.error("Friend received requests:",e);incoming.innerHTML='<div class="empty">تعذر تحميل الطلبات الواردة.</div>'; }));
+ }
+ async function sendFriendRequest(e){
+  e.preventDefault();
+  const user=auth.currentUser,input=byId("alamFriendUsername"),state=byId("alamFriendState"),btn=byId("alamFriendSendBtn");
+  if(!user)return;
+  const targetName=String(input.value||"").trim().toLowerCase();
+  if(!/^[a-z0-9_ء-ي٠-٩]{3,20}$/i.test(targetName)){state.textContent="اكتب اسم مستخدم صحيحاً من 3 إلى 20 حرفاً أو رقماً.";return;}
+  btn.disabled=true;state.textContent="جارٍ البحث عن المستخدم…";
+  try{
+   const ownSnap=await db.collection("users").doc(user.uid).get();
+   const own=ownSnap.exists?ownSnap.data():{};
+   const ownUsername=String(own.username||"").toLowerCase();
+   if(!ownUsername)throw new Error("احفظ اسم المستخدم في ملفك الشخصي أولاً، ثم أرسل طلب الصداقة.");
+   const targetSnap=await db.collection("usernames").doc(targetName).get();
+   if(!targetSnap.exists)throw new Error("لم يتم العثور على اسم المستخدم. تحقق من كتابته.");
+   const targetUid=String(targetSnap.data().uid||"");
+   if(!targetUid||targetUid===user.uid)throw new Error("لا يمكنك إضافة حسابك الشخصي كصديق.");
+   const [sentSnap,receivedSnap]=await Promise.all([
+    db.collection("friendRequests").where("fromUid","==",user.uid).limit(150).get(),
+    db.collection("friendRequests").where("toUid","==",user.uid).limit(150).get()
+   ]);
+   const prior=[...sentSnap.docs,...receivedSnap.docs].map(d=>d.data()).find(x=>(x.fromUid===user.uid&&x.toUid===targetUid)||(x.fromUid===targetUid&&x.toUid===user.uid));
+   if(prior&&prior.status==="accepted")throw new Error("هذا المستخدم موجود بالفعل في قائمة أصدقائك.");
+   if(prior&&prior.status==="pending")throw new Error(prior.fromUid===user.uid?"طلب الصداقة مرسل مسبقاً وبانتظار الرد.":"لديك طلب صداقة وارد من هذا المستخدم؛ راجع الطلبات الواردة.");
+   await db.collection("friendRequests").add({
+    fromUid:user.uid,toUid:targetUid,fromName:String(own.nickname||own.displayName||ownUsername).slice(0,60),
+    fromUsername:ownUsername,toUsername:targetName,status:"pending",
+    createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+   });
+   input.value="";state.textContent="تم إرسال طلب الصداقة بنجاح.";
+  }catch(err){console.error("Send friend request:",err);state.textContent=err.message||"تعذر إرسال طلب الصداقة. تحقق من الاتصال وصلاحيات Firestore.";}
+  finally{btn.disabled=false;}
+ }
+ document.addEventListener("click",async e=>{
+  const btn=e.target.closest("[data-friend-action]");if(!btn)return;
+  const user=auth.currentUser;if(!user)return;
+  btn.disabled=true;
+  try{
+   const ref=db.collection("friendRequests").doc(btn.dataset.friendId);
+   await ref.update({status:btn.dataset.friendAction==="accept"?"accepted":"rejected",updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  }catch(err){console.error("Friend request update:",err);alert("تعذر تحديث طلب الصداقة. حاول مرة أخرى.");}
+  finally{btn.disabled=false;}
+ });
+ const form=byId("alamFriendAddForm");if(form)form.addEventListener("submit",sendFriendRequest);
+ auth.onAuthStateChanged(user=>{clearWatches();if(user)watchFriends(user);});
+})();
+</script>
+
 </body>
 </html>
