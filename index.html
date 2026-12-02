@@ -2230,7 +2230,8 @@ button{font-size:14px;line-height:1.4}
  function escapeTickerText(value){return String(value||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
  function applyRemoteAds(data){
   const ticker=document.getElementById("bashaNewsTicker");if(!ticker)return;
-  if(!data||data.enabled===false){ticker.style.display="none";return;}
+  if(!data)return;
+  if(data.enabled===false){ticker.style.display="none";return;}
   ticker.style.display="flex";
   if(data.label){const el=ticker.querySelector(".ticker-label-text");if(el)el.textContent=String(data.label).slice(0,30);}
   if(Array.isArray(data.items)&&data.items.length){
