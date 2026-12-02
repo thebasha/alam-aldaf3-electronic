@@ -628,6 +628,7 @@ body:has(#loginView:not(.hidden)) #loginView{width:100%;max-width:680px!importan
  <section id="transport" class="page">
   <div class="store-head"><h2>🚕 التكسي والتوصيل والنقل</h2><p>حدد الانطلاق والوجهة؛ وتظهر الطلبات للسائقين الأقرب أولاً.</p></div>
   <div class="panel"><h3>📍 إنشاء طلب</h3>
+   <div class="field"><label for="transportGovernorate">محافظة الطلب</label><select id="transportGovernorate"><option value="">اختر المحافظة</option><option>بغداد</option><option>الأنبار</option><option>نينوى</option><option>البصرة</option><option>أربيل</option><option>السليمانية</option><option>دهوك</option><option>كركوك</option><option>صلاح الدين</option><option>ديالى</option><option>واسط</option><option>بابل</option><option>كربلاء</option><option>النجف</option><option>القادسية</option><option>المثنى</option><option>ذي قار</option><option>ميسان</option></select></div>
    <div class="field"><label for="transportKind">نوع الخدمة</label><select id="transportKind"><option value="taxi">🚕 تكسي / نقل أشخاص</option><option value="delivery">📦 توصيل</option><option value="cargo">🚚 نقل حمولة</option></select></div>
    <div class="field"><label for="transportContact">رقم الهاتف</label><input id="transportContact" type="tel" maxlength="40" placeholder="07xxxxxxxxx"></div>
    <div class="field"><label>موقع الانطلاق</label><button class="secondary full" id="transportGetPickup" type="button">📍 تحديد موقعي الحالي</button><p id="transportPickupState" class="muted">لم يتم تحديد موقع الانطلاق.</p></div>
@@ -2952,7 +2953,7 @@ button{font-size:14px;line-height:1.4}
 <script id="alam-transport-dispatch">
 (()=>{
  const el=id=>document.getElementById(id);
- let pickup=null,driverLoc=null,feed=null,myFeed=null,seen=new Set(),online=false,driverGovernorate="",geoWatch=null,lastLocationWrite=0,lastWrittenPoint=null;
+ let pickup=null,driverLoc=null,feed=null,myFeed=null,seen=new Set(),online=false,driverGovernorate="",geoWatch=null,lastLocationWrite=0,lastWrittenPoint=null,driverRows=[];
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const distance=(a,b)=>{const r=x=>x*Math.PI/180,R=6371,d1=r(b.lat-a.lat),d2=r(b.lng-a.lng),q=Math.sin(d1/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(d2/2)**2;return 2*R*Math.asin(Math.sqrt(q));};
  const position=()=>new Promise((ok,no)=>{if(!navigator.geolocation)return no(new Error("تحديد الموقع غير مدعوم."));navigator.geolocation.getCurrentPosition(p=>ok({lat:p.coords.latitude,lng:p.coords.longitude}),e=>no(new Error(e.code===1?"اسمح للتطبيق بتحديد الموقع من إعدادات الهاتف.":"تعذر تحديد موقعك؛ حاول مجدداً.")),{enableHighAccuracy:true,timeout:18000,maximumAge:0});});
@@ -2970,7 +2971,7 @@ button{font-size:14px;line-height:1.4}
   if(!navigator.geolocation)throw new Error("تحديد الموقع غير مدعوم على هذا الجهاز.");
   geoWatch=navigator.geolocation.watchPosition(async p=>{
    const point={lat:p.coords.latitude,lng:p.coords.longitude};
-   try{await saveDriverLocation(uid,point);if(feed){} }catch(e){console.warn("تعذر تحديث موقع السائق",e);}
+   try{await saveDriverLocation(uid,point);if(driverRows.length)render(driverRows,true);}catch(e){console.warn("تعذر تحديث موقع السائق",e);}
   },e=>{const hint=el("transportDriverHint");if(hint)hint.textContent=e.code===1?"تم رفض إذن الموقع؛ أعد السماح به لاستقبال الطلبات حسب القرب.":"تعذر تحديث موقعك حالياً. أبقِ التطبيق مفتوحاً وتحقق من GPS.";},{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
  }
  function render(rows,near){
@@ -2985,7 +2986,7 @@ button{font-size:14px;line-height:1.4}
   if(feed)feed();
   let firstSnapshot=true;
   feed=db.collection("transportRequests").where("status","==","pending").where("governorate","==",driverGovernorate).limit(100).onSnapshot(s=>{
-   const rows=s.docs.map(d=>({id:d.id,data:d.data()})).filter(x=>x.data.customerUid!==uid).sort((a,b)=>driverLoc?((a.data.pickup?distance(driverLoc,a.data.pickup):1e9)-(b.data.pickup?distance(driverLoc,b.data.pickup):1e9)):0);
+   const rows=s.docs.map(d=>({id:d.id,data:d.data()})).filter(x=>x.data.customerUid!==uid).sort((a,b)=>driverLoc?((a.data.pickup?distance(driverLoc,a.data.pickup):1e9)-(b.data.pickup?distance(driverLoc,b.data.pickup):1e9)):0);driverRows=rows;
    s.docChanges().forEach(c=>{if(c.type==="added"&&!seen.has(c.doc.id)){seen.add(c.doc.id);if(!firstSnapshot&&c.doc.data().customerUid!==uid)alertUser("طلب جديد في "+driverGovernorate,kind(c.doc.data().kind)+" — جارٍ ترتيب الطلبات حسب قربك.");}});
    firstSnapshot=false;render(rows,true);
   },e=>{if(el("transportNearbyRequests"))el("transportNearbyRequests").textContent="تعذر تحميل طلبات محافظتك: "+(e.code||e.message)+"؛ قد تحتاج فهرساً مركباً في Firestore." ;});
@@ -2998,7 +2999,7 @@ button{font-size:14px;line-height:1.4}
    watchMine(u.uid);
    try{const p=await db.collection("users").doc(u.uid).get(),d=p.exists?p.data():{},r=d.requestedRole||d.accountType||"",isTaxi=r==="taxi"||d.accountType==="taxi";
     if(el("transportDriverPanel"))el("transportDriverPanel").classList.toggle("hidden",!isTaxi);
-    if(isTaxi){driverGovernorate=String(d.taxiGovernorate||d.governorate||"").trim();if(el("transportDriverHint"))el("transportDriverHint").textContent=driverGovernorate?"محافظة عملك: "+driverGovernorate+". ستصلك طلبات هذه المحافظة فقط.":"أكمل تحديد محافظة عملك في الملف الشخصي قبل الاتصال.";}
+    if(el("transportGovernorate")&&d.governorate)el("transportGovernorate").value=String(d.governorate);if(isTaxi){driverGovernorate=String(d.taxiGovernorate||"").trim();if(el("transportDriverHint"))el("transportDriverHint").textContent=driverGovernorate?"محافظة عملك: "+driverGovernorate+". ستصلك طلبات هذه المحافظة فقط.":"أكمل تحديد محافظة عملك في الملف الشخصي قبل الاتصال.";}
    }catch(e){console.warn(e);}
   });
  }
@@ -3013,8 +3014,8 @@ button{font-size:14px;line-height:1.4}
   if(!pickup){s.textContent="حدد موقع الانطلاق أولاً.";return;}if(dest.length<4||phone.replace(/\D/g,"").length<7){s.textContent="أدخل الوجهة ورقم هاتف صحيحاً.";return;}
   b.disabled=true;s.textContent="جارٍ إرسال الطلب…";
   try{
-   const profileSnap=await db.collection("users").doc(u.uid).get(),profile=profileSnap.exists?profileSnap.data():{},governorate=String(profile.governorate||profile.cityGovernorate||"").trim();
-   if(!governorate)throw new Error("حدد محافظتك أولاً من الملف الشخصي حتى يصل طلبك إلى سائقي محافظتك.");
+   const profileSnap=await db.collection("users").doc(u.uid).get(),profile=profileSnap.exists?profileSnap.data():{},governorate=String(el("transportGovernorate")?.value||profile.governorate||profile.cityGovernorate||"").trim();
+   if(!governorate)throw new Error("اختر المحافظة حتى يصل طلبك إلى سائقي محافظتك.");
    const lat=Number(el("transportDestLat").value),lng=Number(el("transportDestLng").value),valid=Number.isFinite(lat)&&Number.isFinite(lng)&&lat>=-90&&lat<=90&&lng>=-180&&lng<=180;
    const ref=await db.collection("transportRequests").add({customerUid:u.uid,contact:phone,kind:el("transportKind").value,pickup,governorate,destination:dest,destinationCoords:valid?{lat,lng}:null,notes:el("transportNotes").value.trim().slice(0,500),status:"pending",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
    s.textContent="تم إرسال طلبك إلى سائقي محافظة "+governorate+"، وتظهر الأولوية للأقرب حسب موقعهم المباشر. رقم الطلب: "+ref.id;alertUser("تم إرسال الطلب","طلبك بانتظار أقرب سائق متاح.");el("transportDestination").value="";el("transportNotes").value="";
@@ -3025,7 +3026,7 @@ button{font-size:14px;line-height:1.4}
   try{
    const snap=await db.collection("users").doc(u.uid).get(),p=snap.exists?snap.data():{},r=p.requestedRole||p.accountType||"";
    if(r!=="taxi"&&p.accountType!=="taxi")throw new Error("هذه الميزة لحساب التكسي فقط.");
-   driverGovernorate=String(p.taxiGovernorate||p.governorate||"").trim();if(!driverGovernorate)throw new Error("حدد محافظة عملك في الملف الشخصي أولاً.");
+   driverGovernorate=String(p.taxiGovernorate||"").trim();if(!driverGovernorate)throw new Error("حدد محافظة عملك في الملف الشخصي أولاً.");
    if(online){stopLocationWatch();await db.collection("users").doc(u.uid).set({driverOnline:false},{merge:true});online=false;if(feed)feed();el("transportDriverState").textContent="غير متصل";b.textContent="📍 تفعيل استقبال الطلبات";s.textContent="تم إيقاف استقبال الطلبات.";return;}
    driverLoc=await position();await saveDriverLocation(u.uid,driverLoc,true);online=true;el("transportDriverState").textContent="متصل";b.textContent="إيقاف استقبال الطلبات";s.textContent="أنت متصل في محافظة "+driverGovernorate+". يتم تحديث موقعك أثناء بقاء التطبيق مفتوحاً وترتيب الطلبات حسب الأقرب.";startLocationWatch(u.uid);watchDrivers(u.uid);
   }catch(e){s.textContent=e.message||"تعذر تفعيل وضع السائق.";}finally{b.disabled=false;}
