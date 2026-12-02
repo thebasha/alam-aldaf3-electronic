@@ -46,6 +46,18 @@ jobs:
       - name: Sync Capacitor assets
         run: npm run build:android
 
+      - name: Configure AdMob application ID
+        run: |
+          node - <<'NODE'
+          const fs = require('fs');
+          const p = 'android/app/src/main/AndroidManifest.xml';
+          let xml = fs.readFileSync(p, 'utf8');
+          const tag = '<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-8770009560907706~2378073590" />';
+          if (!xml.includes('com.google.android.gms.ads.APPLICATION_ID')) xml = xml.replace('</application>', '    ' + tag + '\\n  </application>');
+          else xml = xml.replace(/<meta-data android:name="com\\.google\\.android\\.gms\\.ads\\.APPLICATION_ID"[^>]*\\/>/, tag);
+          fs.writeFileSync(p, xml);
+          if (!xml.includes('ca-app-pub-8770009560907706~2378073590')) throw new Error('AdMob App ID missing from AndroidManifest');
+          NODE
       - name: Build debug APK
         run: |
           chmod +x android/gradlew
