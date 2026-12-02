@@ -1293,13 +1293,19 @@ async function saveOrder(o,serviceIdOverride){
 function renderOrders(){const orders=getOrders();const html=orders.length?orders.map(o=>'<div class="order"><div class="rowitem"><strong>'+escapeHtml(o.title)+'</strong><span class="badge">'+t("pending")+'</span></div><p class="muted">'+escapeHtml(o.date)+' · '+escapeHtml(o.amount||"—")+' '+t("iqd")+'</p><p>'+escapeHtml(o.info)+'</p><small class="muted">'+escapeHtml(o.id)+'</small></div>').join(""):'<div class="panel empty">'+t("emptyOrders")+'</div>';$("ordersList").innerHTML=html;$("recentList").innerHTML=orders.slice(0,2).map(o=>'<div class="panel rowitem"><span>'+escapeHtml(o.title)+'</span><span class="badge">'+t("pending")+'</span></div>').join("")||'<div class="panel empty">'+t("emptyOrders")+'</div>';}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 async function login(){
- const u=$("username").value.trim(),p=$("password").value;
- if(!u||!p){alert(t("required"));return;}
- const button=$("loginBtn");if(button)button.disabled=true;
+ const u=$("username").value.trim().toLowerCase(),p=$("password").value;
+ const message=$("authMessage"),button=$("loginBtn");
+ if(!u||!p){if(message)message.textContent=t("required");else alert(t("required"));return;}
+ if(button)button.disabled=true;
+ if(message)message.textContent="جارٍ الاتصال والتحقق من بيانات الدخول…";
  try{
-  const credential=await auth.signInWithEmailAndPassword(u,p);
+  if(!auth||!auth.signInWithEmailAndPassword)throw new Error("خدمة تسجيل الدخول غير جاهزة. أعد تحميل الصفحة.");
+  const signInPromise=auth.signInWithEmailAndPassword(u,p);
+  const credential=await Promise.race([signInPromise,new Promise((_,reject)=>setTimeout(()=>reject(Object.assign(new Error("انتهت مهلة الاتصال بخدمة تسجيل الدخول. تحقق من الإنترنت ثم أعد المحاولة."),{code:"auth/timeout"})),20000))]);
   sessionStorage.setItem("alam_demo_user",credential.user.uid);
-  await showApp();
+  if(message)message.textContent="تم التحقق. جارٍ فتح التطبيق…";
+  $("loginView").classList.add("hidden");$("appView").classList.remove("hidden");$("nav").classList.remove("hidden");
+  try{await showApp();}catch(startupError){console.error("Post-login startup:",startupError);}
  }catch(error){
   console.error("Firebase sign-in:",error);
   const messages={
@@ -1309,9 +1315,11 @@ async function login(){
    "auth/invalid-email":"صيغة البريد الإلكتروني غير صحيحة.",
    "auth/user-disabled":"هذا الحساب معطّل. تواصل مع الدعم.",
    "auth/network-request-failed":"تعذر الاتصال بالإنترنت. تحقق من الاتصال ثم أعد المحاولة.",
-   "auth/too-many-requests":"محاولات كثيرة. انتظر قليلاً ثم حاول مجدداً."
+   "auth/too-many-requests":"محاولات كثيرة. انتظر قليلاً ثم حاول مجدداً.",
+   "auth/timeout":"تأخر رد خدمة تسجيل الدخول أكثر من 20 ثانية. تحقق من الإنترنت وأعد المحاولة."
   };
-  alert(lang==="ar"?(messages[error.code]||("تعذر تسجيل الدخول: "+(error.message||error.code||"خطأ غير معروف"))):("Sign-in failed: "+(error.message||error.code||"Unknown error")));
+  const msg=messages[error.code]||("تعذر تسجيل الدخول: "+(error.message||error.code||"خطأ غير معروف"));
+  if(message)message.textContent=msg;else alert(msg);
  }finally{if(button)button.disabled=false;}
 }
 let inactivityTimer;
