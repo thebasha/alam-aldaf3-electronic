@@ -545,7 +545,7 @@ body:has(#loginView:not(.hidden)) #loginView{max-width:540px!important;padding:c
   <div class="field"><label for="cartDeliveryAddress">تفاصيل إضافية للعنوان (اختياري)</label><input id="cartDeliveryAddress" maxlength="240" placeholder="رقم الدار، الزقاق، علامة مميزة"></div>
   <button class="secondary full" id="captureDeliveryLocation" type="button">📍 تحديد موقعي على الخريطة</button><p id="deliveryLocationState" class="muted" aria-live="polite">لم يتم تحديد موقع التوصيل بعد.</p>
   <div id="deliveryMapWrap" class="hidden" style="margin-top:10px"><iframe id="deliveryMapFrame" title="خريطة موقع التوصيل" style="width:100%;height:230px;border:0;border-radius:12px" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe><div class="grid" style="grid-template-columns:1fr 1fr;gap:8px;margin-top:8px"><a id="deliveryGoogleMaps" class="secondary full" target="_blank" rel="noopener noreferrer" style="text-align:center;padding:12px;border-radius:10px">خرائط Google</a><a id="deliveryWaze" class="secondary full" target="_blank" rel="noopener noreferrer" style="text-align:center;padding:12px;border-radius:10px">فتح Waze للملاحة</a></div></div></div>
-  <div class="field"><label for="cartPaymentMethod">طريقة الدفع</label><select id="cartPaymentMethod"><option value="cash_on_delivery">الدفع مباشرة عند استلام الطلب</option><option value="superqi_manual">الدفع عبر SuperQi (تأكيد يدوي بعد التحقق)</option></select><small class="muted">لن يتم خصم أي مبلغ تلقائياً. يتم تأكيد الدفع بعد استلام الطلب أو التحقق من تحويل SuperQi.</small></div>
+  <div class="field"><label for="cartPaymentMethod">طريقة الدفع</label><select id="cartPaymentMethod"><option value="cash_on_delivery">الدفع مباشرة عند استلام الطلب</option><option value="superqi_manual">الدفع عبر SuperQi (تأكيد يدوي بعد التحقق)</option><option value="card_online" disabled>Visa / MasterCard (قريباً بعد ربط بوابة الدفع)</option></select><small class="muted">لن يتم خصم أي مبلغ تلقائياً. يتم تأكيد الدفع بعد استلام الطلب أو التحقق من تحويل SuperQi.</small></div>
   <div class="panel" style="margin-top:12px"><div class="rowitem"><strong>المجموع الكلي</strong><strong id="customerCartTotal">0 د.ع</strong></div>
    <button id="checkoutCustomerCart" class="primary full" type="button" style="margin-top:12px">تأكيد الطلب واختيار الدفع</button>
    <p id="customerCartState" class="muted" aria-live="polite"></p>
@@ -614,6 +614,13 @@ body:has(#loginView:not(.hidden)) #loginView{max-width:540px!important;padding:c
   </div>
   <div class="section-head"><h3 data-i="paymentMethods">طرق الدفع والخدمات</h3></div>
   <div class="list" id="walletMethods"></div>
+  <div class="section-head"><h3>💳 بطاقاتي البنكية</h3></div>
+  <div class="panel" id="savedCardsPanel">
+   <div class="rowitem"><strong>Visa / MasterCard</strong><span class="badge">قريباً</span></div>
+   <p class="muted" style="margin:10px 0">ستتمكن من ربط بطاقتك الشخصية واستخدامها للدفع لدى المتاجر بعد تفعيل بوابة دفع معتمدة تدعم حفظ البطاقة برمز آمن.</p>
+   <div class="notice">حماية بياناتك أولاً: لا تدخل رقم البطاقة أو CVV في التطبيق حالياً. لن نخزن بيانات البطاقة داخل التطبيق أو Firebase.</div>
+   <button id="requestCardLink" class="secondary full" type="button" style="margin-top:12px">تعرف على ربط البطاقة</button>
+  </div>
   <div class="notice" style="margin-top:12px" data-i="paymentNotice">زين كاش وماستركارد وسوبر كي تظهر كطرق مطلوبة، لكن الربط المالي الحقيقي يحتاج حسابات تاجر وواجهات رسمية من مزودي الخدمة.</div>
  </section>
  <section id="orders" class="page" aria-hidden="true"><div class="section-head"><h3 data-i="myOrders">طلباتي السابقة</h3></div><div id="ordersList" class="list"></div></section>
@@ -996,6 +1003,7 @@ $("checkoutCustomerCart").addEventListener("click",async()=>{
   for(const item of items){const snap=await db.collection("listings").doc(item.id).get();if(!snap.exists)throw new Error("أحد المنتجات لم يعد موجوداً.");const p=snap.data();if(p.status!=="approved"||!Number.isInteger(item.quantity)||item.quantity<1||item.quantity>Number(p.quantity))throw new Error("تغير توفر أحد المنتجات أو كميته. راجع السلة.");verified.push({id:item.id,p,quantity:item.quantity});}
   const batch=db.batch();
   const paymentMethod=$("cartPaymentMethod").value;
+  if(paymentMethod==="card_online")throw new Error("الدفع بالبطاقة غير متاح حالياً. اختر الدفع عند الاستلام إلى حين ربط بوابة الدفع الرسمية.");
   const buyerGovernorate=$("deliveryGovernorate").value,shippingBySeller=new Map();for(const {p} of verified){const sellerUid=String(p.ownerUid||"");if(shippingBySeller.has(sellerUid))continue;const sellerSnap=await db.collection("users").doc(sellerUid).get();const sellerGovernorate=sellerSnap.exists?String(sellerSnap.data().governorate||""):"";if(!sellerGovernorate)throw new Error("أحد البائعين لم يحدد محافظة محل البيع في ملفه الشخصي؛ لا يمكن حساب أجرة التوصيل.");shippingBySeller.set(sellerUid,{governorate:sellerGovernorate,fee:sellerGovernorate===buyerGovernorate?2500:5000,charged:false});}
   const orderGroupId=db.collection("productOrders").doc().id;
   let totalDeliveryFee=0;
@@ -1146,8 +1154,10 @@ function renderServices(){
  $("allServices").innerHTML=cards;
  document.querySelectorAll("[data-service]").forEach(b=>b.addEventListener("click",()=>openService(+b.dataset.service)));
  $("walletMethods").innerHTML=[["💸","ZainCash"],["💳","Mastercard"],["🟦","Super Qi"],["🌐",lang==="ar"?"تحويل يدوي":"Manual transfer"]].map(x=>'<div class="panel rowitem"><span>'+x[0]+' '+x[1]+'</span><span class="badge">'+(lang==="ar"?"يتطلب الربط":"Integration required")+'</span></div>').join("");
+ $("requestCardLink").addEventListener("click",showCardLinkNotice);
 }
 function openCardWalletTopup(){walletAction="deposit";$("walletMethod").value="Mastercard";$("walletModalTitle").textContent="طلب شحن المحفظة عبر البطاقة";$("walletModal").classList.remove("hidden");$("walletModal").style.display="grid";}
+function showCardLinkNotice(){alert(lang==="ar"?"ربط البطاقات غير مفعّل بعد. نحتاج أولاً بيانات بوابة دفع معتمدة ورابط واجهة آمنة لحفظ البطاقة برمز Token. عند تفعيلها ستتمكن من إضافة بطاقتك والدفع بها لدى المتاجر. لا ترسل رقم البطاقة أو CVV إلى الدعم أو داخل التطبيق.":"Card linking is not active yet. We first need an approved payment gateway and its secure tokenization flow. Never enter or send your card number or CVV in this app yet.");}
 function openPublishPage(){if(!auth.currentUser){alert("سجّل الدخول أولاً لنشر منتج أو إعلان.");return;}showPage("publish");setTimeout(()=>{const f=$("productListingForm");if(f)f.scrollIntoView({behavior:"smooth",block:"start"});$("listingTitle").focus({preventScroll:true});},120);}
 function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.go===id));if(id==="cart")renderCustomerCart();if(id==="home")renderHomeCustomerListings();window.scrollTo({top:0,behavior:"smooth"});}
 function openService(i){currentService=i;$("detailIcon").textContent=services[i].icon;$("detailTitle").textContent=serviceName(i);$("detailDesc").textContent=serviceDesc(i);const sub=services[i].subs;const sf=$("subcategoryField");const sel=$("subcategory");if(sub){sf.classList.remove("hidden");sel.innerHTML=sub[lang].map(x=>'<option value="'+escapeHtml(x)+'">'+escapeHtml(x)+'</option>').join("");}else{sf.classList.add("hidden");sel.innerHTML="<option value=\\\"-\\\">-</option>";}$("accountInfo").value="";$("requestAmount").value="";$("notes").value="";showPage("serviceDetail");}
