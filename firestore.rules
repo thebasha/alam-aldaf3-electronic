@@ -100,6 +100,7 @@ service cloud.firestore {
       && request.resource.data.sellerUsername.size() <= 20
       && (!("sparePartCategory" in request.resource.data) || (request.resource.data.sparePartCategory is string && request.resource.data.sparePartCategory.size() <= 80))
       && (!("phoneModel" in request.resource.data) || (request.resource.data.phoneModel is string && request.resource.data.phoneModel.size() <= 90))
+      && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountType in ['trader', 'office']
       && hasValidTraderSubscription(request.auth.uid)
       && request.resource.data.section in ['accessories', 'spare_parts', 'phones', 'cards', 'games', 'telecom', 'internet', 'property', 'vehicles', 'pets', 'food', 'construction', 'other']
       && request.resource.data.category is string
@@ -150,7 +151,7 @@ service cloud.firestore {
         && (!('photoData' in request.resource.data) || (request.resource.data.photoData is string && request.resource.data.photoData.size() <= 220000))
         && (!('locationSharingEnabled' in request.resource.data) || request.resource.data.locationSharingEnabled is bool)
         && (!('locationPrecision' in request.resource.data) || request.resource.data.locationPrecision in ['exact', 'approx'])
-        && (!('capabilities' in request.resource.data) || request.resource.data.capabilities.hasOnly(['publish', 'sell', 'request', 'purchase', 'delivery'])))
+        )
         || isAdmin();
       allow delete: if isAdmin();
     }
@@ -200,6 +201,28 @@ service cloud.firestore {
           && request.resource.data.paymentRequestedAt == request.time
           && request.resource.data.updatedAt == request.time);
       allow delete: if false;
+    }
+
+    match /accountChangeRequests/{uid} {
+      allow create: if owns(uid)
+        && request.resource.data.keys().hasOnly(['uid', 'currentRole', 'requestedRole', 'note', 'status', 'createdAt', 'updatedAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.requestedRole in ['trader', 'office']
+        && request.resource.data.currentRole in ['consumer', 'trader_pending', 'office_pending']
+        && request.resource.data.note is string
+        && request.resource.data.note.size() <= 400
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && exists(/databases/$(database)/documents/users/$(uid))
+        && get(/databases/$(database)/documents/users/$(uid)).data.accountType == request.resource.data.currentRole;
+      allow read: if owns(uid) || isAdmin();
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'reviewedBy', 'reviewedAt'])
+        && request.resource.data.status in ['approved', 'rejected']
+        && request.resource.data.reviewedBy == request.auth.uid
+        && request.resource.data.reviewedAt == request.time;
+      allow delete: if isAdmin();
     }
 
     match /usernames/{username} {
