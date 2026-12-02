@@ -847,7 +847,7 @@ try {
  auth = firebase.auth();
  db = firebase.firestore();
  // Keep Firebase sign-in across app restarts.
- authPersistenceReady = auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(error => { console.error("Firebase local auth persistence:", error); throw error; });
+ authPersistenceReady = auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(error => { console.error("Firebase local auth persistence:", error); });
 } catch (firebaseInitError) {
  console.error("Firebase initialization failed:", firebaseInitError);
  const authStatus = document.getElementById("authMessage");
