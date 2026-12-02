@@ -834,11 +834,24 @@ const firebaseConfig = {
   appId: "1:324856471079:web:85a0538a7fc09f8958b802",
   measurementId: "G-5316DT4TTS"
 };
-firebase.initializeApp(firebaseConfig);
-const auth = firebase.auth();
-// Keep Firebase sign-in across app restarts; users only need to sign in again after signing out.
-auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(error => console.error("Firebase local auth persistence:", error));
-const db = firebase.firestore();
+// Initialize Firebase defensively so a blocked CDN or initialization error does not
+// abort the entire application script (which previously left the login button inert).
+let auth = null;
+let db = null;
+try {
+ if (!window.firebase || !window.firebase.auth || !window.firebase.firestore) {
+  throw new Error("تعذر تحميل مكتبات Firebase. تحقق من الإنترنت أو أعد تحميل الصفحة.");
+ }
+ if (!firebase.apps || !firebase.apps.length) firebase.initializeApp(firebaseConfig);
+ auth = firebase.auth();
+ db = firebase.firestore();
+ // Keep Firebase sign-in across app restarts.
+ auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(error => console.error("Firebase local auth persistence:", error));
+} catch (firebaseInitError) {
+ console.error("Firebase initialization failed:", firebaseInitError);
+ const authStatus = document.getElementById("authMessage");
+ if (authStatus) authStatus.textContent = firebaseInitError.message || "تعذر تهيئة خدمة تسجيل الدخول. أعد تحميل الصفحة.";
+}
 
 const translations={
  ar:{brand:"عالم الدفع الإلكتروني",welcome:"مرحباً بك",subtitle:"خدماتك الرقمية والدفع الإلكتروني في مكان واحد",loginTitle:"تسجيل الدخول",loginHint:"أدخل بيانات حسابك للمتابعة",username:"البريد الإلكتروني",password:"كلمة المرور",login:"دخول",demoNotice:"تسجيل الدخول وإنشاء الحساب يتمان عبر Firebase Authentication.",walletBalance:"رصيد المحفظة",iqd:"د.ع",addFunds:"طلب تعبئة الرصيد",mainServices:"الخدمات الرئيسية",chooseService:"اختر الخدمة",recentOrders:"آخر الطلبات",viewAll:"عرض الكل",allServices:"جميع الخدمات",back:"رجوع",serviceNotice:"سيتم تسجيل طلبك للمراجعة. لا يتم تنفيذ الدفع أو الشحن تلقائياً في هذه النسخة.",accountInfo:"معلومات الحساب أو رقم الهاتف",amountLabel:"المبلغ بالدينار العراقي (اختياري)",notes:"ملاحظات إضافية",submitOrder:"إرسال الطلب",wallet:"المحفظة",walletExplain:"يمكنك إرسال طلب تعبئة أو سحب، وسيبقى الطلب قيد المراجعة حتى تأكيده من الإدارة ومزود الخدمة.",walletActions:"عمليات المحفظة",deposit:"طلب إيداع",depositDesc:"إرسال طلب إضافة رصيد",withdraw:"طلب سحب",withdrawDesc:"إرسال طلب سحب رصيد",paymentMethods:"طرق الدفع والخدمات",paymentNotice:"زين كاش وماستركارد وسوبر كي تظهر كطرق مطلوبة، لكن الربط المالي الحقيقي يحتاج حسابات تاجر وواجهات رسمية من مزودي الخدمة.",myOrders:"طلباتي",customerAccount:"حساب عميل",logout:"تسجيل الخروج",support:"الدعم الفني",supportHint:"اتصل بنا للاستفسار عن حالة الطلب.",adminArea:"منطقة الإدارة",adminLocked:"لوحة الإدارة مخصصة للحسابات التي تم التحقق من صلاحيتها على الخادم.",notAuthorized:"غير متاحة لهذا الحساب",paymentMethod:"طريقة الدفع",phoneRef:"رقم الهاتف أو مرجع العملية",sendRequest:"إرسال الطلب",home:"الرئيسية",store:"المتجر",services:"الخدمات",orders:"طلباتي",profile:"حسابي",emptyOrders:"لا توجد طلبات حتى الآن.",pending:"قيد المراجعة",sent:"تم إرسال الطلب إلى الخادم بنجاح، وهو الآن قيد المراجعة.",required:"يرجى إدخال المعلومات المطلوبة.",categoryLabel:"التصنيف الفرعي",depositTitle:"طلب إيداع",withdrawTitle:"طلب سحب",walletRequest:"طلب محفظة",priceFrom:"يبدأ من",serviceNames:["خدمات الدفع","البطاقات الإلكترونية","ترفيه وألعاب","اتصالات وباقات","الخدمات الرقمية والعروض","شحن الألعاب","شحن البرامج والتطبيقات","بطاقات Google Play","بطاقات App Store","تعبئة خطوط الهاتف والإنترنت","زين كاش","خدمات Mastercard","سحب أرباح المواقع العالمية","تصليح الهواتف","الإكسسوارات والهواتف","السيارات والدراجات","العقارات والمنازل","طيور الزينة والحيوانات الأليفة"],serviceDescs:["كل خدماتك المالية بمكان واحد: حوّل، استلم، ادفع، واشترِ","بطاقات شحن ومتاجر وألعاب رقمية","شحن ألعاب واشتراكات ومنصات ترفيه","رصيد وباقات إنترنت ومكالمات للشبكات العراقية","محافظ إلكترونية وخدمات واشتراكات وعروض","شحن رصيد الألعاب ومعرّف اللاعب","شراء أو تفعيل البرامج والتطبيقات","بطاقات رقمية لفئات متعددة","بطاقات متجر Apple","تعبئة الرصيد وباقات الإنترنت","طلبات تحويل وإيداع وسحب زين كاش","طلبات خدمات وبطاقات Mastercard","تقديم طلبات سحب الأرباح بعد التحقق","تسجيل طلب صيانة ومتابعة حالته","هواتف ذكية وإكسسوارات وقطع غيار","سيارات ودراجات وقطع غيار وإكسسوارات","بيع وإيجار العقارات والشقق والأراضي","طيور الزينة والقطط والكلاب والأسماك ومستلزماتها"]},
@@ -1698,7 +1711,13 @@ $("sendWalletRequest").addEventListener("click",async()=>{
  if(!result.ok){alert(lang==="ar"?"حُفظ الطلب على هذا الجهاز فقط ولم يصل إلى الخادم. لم نمسح بيانات الطلب؛ أعد المحاولة بعد إصلاح الاتصال أو الصلاحيات.":"The request is saved on this device only and was not sent to the server. Your details are still here; retry after fixing the connection or permissions.");return;}
  $("walletModal").classList.add("hidden");$("walletModal").style.display="none";$("walletAmount").value="";$("walletReference").value="";alert(t("sent"));showPage("orders");
 });
-applyLang();auth.onAuthStateChanged(user=>{if(user){sessionStorage.setItem("alam_demo_user",user.uid);ensureUserProfile(user).finally(showApp);}else{sessionStorage.removeItem("alam_demo_user");$("year").textContent=new Date().getFullYear();$("langBtn").textContent=lang==="ar"?"English":"العربية";}});
+applyLang();
+if(auth && typeof auth.onAuthStateChanged === "function"){
+ auth.onAuthStateChanged(user=>{if(user){sessionStorage.setItem("alam_demo_user",user.uid);ensureUserProfile(user).finally(showApp);}else{sessionStorage.removeItem("alam_demo_user");$("year").textContent=new Date().getFullYear();$("langBtn").textContent=lang==="ar"?"English":"العربية";}});
+}else{
+ const authStatus=$("authMessage");
+ if(authStatus)authStatus.textContent="خدمة تسجيل الدخول غير متاحة حالياً. تحقق من الاتصال بالإنترنت ثم أعد تحميل الصفحة.";
+}
 </script>
 <script src="./admob.bundle.js"></script>
 
