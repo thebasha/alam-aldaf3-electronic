@@ -3190,5 +3190,72 @@ button{font-size:14px;line-height:1.4}
   else window.addEventListener("load", start, {once:true});
 })();
 </script>
+
+<script id="alam-section-notifications">
+(function(){
+ const key=(uid,kind)=>"alam-notify-seen:"+uid+":"+kind;
+ const seenAt=(uid,kind)=>{const n=Number(localStorage.getItem(key(uid,kind))||0);return n||Date.now();};
+ const saveSeen=(uid,kind)=>{try{localStorage.setItem(key(uid,kind),String(Date.now()));}catch(e){}};
+ const targets=[
+  {kind:"market",section:"customer-ads",title:"🛍️ إعلانات العملاء",selector:"#customer-ads .store-head h2"},
+  {kind:"publish",section:"publish",title:"📦 نشر منتج جديد",selector:"#publish .store-head h2"},
+  {kind:"taxi",section:"transport",title:"🚕 التكسي والتوصيل والنقل",selector:"#transport .store-head h2"},
+  {kind:"orders",section:"orders",title:"طلباتي السابقة",selector:"#orders .section-head h3"},
+  {kind:"cart",section:"cart",title:"🛒 طلباتي · سلة الشراء",selector:"#cart .store-head h2"}
+ ];
+ let currentUid="",unsubs=[],counts={};
+ function badge(kind){return document.querySelector('[data-alam-notify="'+kind+'"]');}
+ function render(kind){const b=badge(kind);if(!b)return;const n=counts[kind]||0;b.textContent=n>99?"99+":String(n);b.style.display=n?"inline-flex":"none";b.setAttribute("aria-label",n+" عناصر جديدة");}
+ function setCount(kind,n){counts[kind]=Math.max(0,n);render(kind);}
+ function installBadge(t){
+  const h=document.querySelector(t.selector);if(!h||h.querySelector('[data-alam-notify]'))return;
+  const b=document.createElement("span");b.dataset.alamNotify=t.kind;b.textContent="0";
+  b.style.cssText="display:none;align-items:center;justify-content:center;min-width:21px;height:21px;padding:0 6px;margin-inline-start:8px;border-radius:20px;background:#dc2626;color:#fff;font-size:11px;font-weight:800;vertical-align:middle;box-shadow:0 2px 7px #dc262655";
+  b.title="عناصر جديدة في هذا القسم";h.appendChild(b);
+ }
+ function clearListeners(){unsubs.forEach(fn=>{try{fn();}catch(e){}});unsubs=[];counts={};}
+ function subscribe(q,kind,uid){
+  const start=seenAt(uid,kind);
+  let first=true;
+  const off=q.onSnapshot(s=>{
+   if(first){first=false;if(!localStorage.getItem(key(uid,kind)))saveSeen(uid,kind);}
+   const n=s.docs.filter(d=>{const x=d.data()||{},ts=x.createdAt&&x.createdAt.toMillis?x.createdAt.toMillis():x.createdAtMs||0;return ts>start;}).length;
+   setCount(kind,n);
+  },e=>console.warn("Section notifications unavailable ("+kind+"):",e.code||e.message));
+  unsubs.push(off);
+ }
+ function start(user){
+  clearListeners();currentUid=user.uid;
+  targets.forEach(installBadge);
+  const profile=db.collection("users").doc(user.uid).get().then(s=>{
+   const p=s.exists?s.data():{};
+   const gov=String(p.taxiGovernorate||p.governorate||"").trim();
+   // New public listings appear in the marketplace/publish sections.
+   subscribe(db.collection("listings").where("status","==","approved").limit(150),"market",user.uid);
+   // Orders placed for products owned by this merchant.
+   subscribe(db.collection("productOrders").where("sellerUid","==",user.uid).limit(100),"cart",user.uid);
+   // Pending taxi requests are visible to drivers in their work governorate.
+   if(gov)subscribe(db.collection("transportRequests").where("governorate","==",gov).where("status","==","pending").limit(100),"taxi",user.uid);
+   // Personal service orders and purchase orders are reflected in the user's orders area.
+   subscribe(db.collection("orders").where("uid","==",user.uid).limit(100),"orders",user.uid);
+   subscribe(db.collection("productOrders").where("buyerUid","==",user.uid).limit(100),"orders",user.uid);
+  }).catch(e=>console.warn("Notification profile:",e));
+ }
+ function markSectionSeen(section){
+  const t=targets.find(x=>x.section===section);if(!t||!currentUid)return;
+  saveSeen(currentUid,t.kind);setCount(t.kind,0);
+ }
+ document.addEventListener("click",e=>{
+  const nav=e.target.closest('#nav button[data-go]');
+  if(nav)markSectionSeen(nav.dataset.go);
+  const drawer=e.target.closest('[data-basha-go]');
+  if(drawer)markSectionSeen(drawer.dataset.bashaGo);
+  const action=e.target.closest('button[onclick*="showPage"]');
+  if(action){const m=(action.getAttribute("onclick")||"").match(/showPage\(['"]([^'"]+)['"]\)/);if(m)markSectionSeen(m[1]);}
+ });
+ if(auth&&db)auth.onAuthStateChanged(u=>{if(u)start(u);else{clearListeners();currentUid="";targets.forEach(t=>setCount(t.kind,0));}});
+})();
+</script>
+
 </body>
 </html>
