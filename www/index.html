@@ -465,7 +465,14 @@ body:has(#loginView:not(.hidden)) #loginView{max-width:540px!important;padding:c
 .app-download-qr small{display:block;margin-top:8px;color:#bcd2e8;font-size:10px}
 #productListingForm .barcode-card #barcodeVideo{max-height:160px!important;object-fit:cover}
 </style>
-\n<style id="auth-status-visibility-fix">\n#authMessage.auth-message{display:block;min-height:44px;margin:16px 0 0;padding:13px 12px;border:1px solid #7894b5;border-radius:12px;background:#102d4e;color:#f4f8ff;font-size:14px;line-height:1.7;text-align:center;overflow-wrap:anywhere}\n#authMessage[data-state="error"]{background:#4a1720;border-color:#ff7d89;color:#fff1f2}\n#authMessage[data-state="success"]{background:#103d32;border-color:#55c99c;color:#eafff5}\n#authMessage[data-state="loading"]{background:#123a5c;border-color:#53b8ee;color:#effaff}\n#loginBtn:disabled{opacity:.7;cursor:wait}\n</style>\n
+<style id="auth-status-visibility-fix">
+#authMessage.auth-message{display:block;min-height:44px;margin:16px 0 0;padding:13px 12px;border:1px solid #7894b5;border-radius:12px;background:#102d4e;color:#f4f8ff;font-size:14px;line-height:1.7;text-align:center;overflow-wrap:anywhere}
+#authMessage[data-state="error"]{background:#4a1720;border-color:#ff7d89;color:#fff1f2}
+#authMessage[data-state="success"]{background:#103d32;border-color:#55c99c;color:#eafff5}
+#authMessage[data-state="loading"]{background:#123a5c;border-color:#53b8ee;color:#effaff}
+#loginBtn:disabled{opacity:.7;cursor:wait}
+</style>
+
 <style id="responsive-auth-all-devices">
 html{min-height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body:has(#loginView:not(.hidden)){min-height:100svh;min-height:100dvh;overflow-x:hidden;overflow-y:auto;padding-bottom:env(safe-area-inset-bottom)}
@@ -523,6 +530,25 @@ body:has(#appView:not(.hidden)) .nav button.active{color:#ffd23f}
 body:has(#appView:not(.hidden)) .nav button b{font-size:11px}
 @media(max-width:390px){.alam-home-brand{padding:10px 8px 12px}.alam-home-brand-mark{width:44px;height:42px;font-size:25px}.alam-home-brand-name strong{font-size:24px}.alam-home-shortcuts{gap:6px}.alam-home-shortcuts button{min-height:96px}.alam-home-shortcuts button span{font-size:25px}.alam-home-shortcuts button b{font-size:10px}.alam-home-hero{padding:20px 9px 17px}}
 @media(min-width:650px){.alam-home-shortcuts{gap:12px}.alam-home-shortcuts button{min-height:118px}.alam-home-shortcuts button b{font-size:13px}}
+</style>
+<style id="alam-mobile-viewport-stability">
+html,body{width:100%;max-width:100%;min-width:0}
+html{overflow-x:clip}
+body{overflow-x:clip}
+.shell{width:100%;max-width:1100px;min-width:0}
+#loginView,.entry-refresh,.auth-card,#appView,.content{min-width:0;max-width:100%}
+#loginView{box-sizing:border-box}
+#loginView *,.shell *{box-sizing:border-box}
+@supports not (overflow:clip){html,body{overflow-x:hidden}}
+@media(max-width:600px){
+ body:has(#loginView:not(.hidden)) .shell{width:100%;max-width:100%;padding-left:0;padding-right:0}
+ body:has(#loginView:not(.hidden)) #loginView{width:100%;max-width:100%;margin:0;padding-left:10px;padding-right:10px}
+ .entry-refresh,.auth-card{width:100%;max-width:100%}
+}
+@media(max-width:360px){
+ body:has(#loginView:not(.hidden)) #loginView{padding-left:7px;padding-right:7px}
+ .auth-card{padding-left:12px!important;padding-right:12px!important}
+}
 </style>
 </head>
 <body>
