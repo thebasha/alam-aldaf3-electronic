@@ -3215,6 +3215,7 @@ button{font-size:14px;line-height:1.4}
  }
  function clearListeners(){unsubs.forEach(fn=>{try{fn();}catch(e){}});unsubs=[];counts={};bucketCounts={};}
  function subscribe(q,kind,uid,accept){
+  const bucketKey=kind+":"+unsubs.length;
   const start=seenAt(uid,kind);
   let first=true;
   const off=q.onSnapshot(s=>{
@@ -3231,7 +3232,8 @@ button{font-size:14px;line-height:1.4}
    const p=s.exists?s.data():{};
    const gov=String(p.taxiGovernorate||p.governorate||"").trim();
    // New public listings appear in the marketplace/publish sections.
-   const listingsQuery=db.collection("listings").where("status","==","approved").limit(150);\n   subscribe(listingsQuery,"market",user.uid,x=>x.ownerUid!==user.uid);\n   subscribe(listingsQuery,"publish",user.uid,x=>x.ownerUid!==user.uid);
+   const listingsQuery=db.collection("listings").where("status","==","approved").limit(150);
+   subscribe(listingsQuery,"market",user.uid,x=>x.ownerUid!==user.uid);\n   subscribe(listingsQuery,"publish",user.uid,x=>x.ownerUid!==user.uid);
    // Orders placed for products owned by this merchant.
    subscribe(db.collection("productOrders").where("sellerUid","==",user.uid).limit(100),"cart",user.uid);
    // Pending taxi requests are visible to drivers in their work governorate.
