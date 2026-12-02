@@ -74,9 +74,16 @@ service cloud.firestore {
       && request.resource.data.createdAt == request.time;
     }
     function hasValidTraderSubscription(uid) {
-      return exists(/databases/$(database)/documents/appSettings/traderSubscriptions)
-        && get(/databases/$(database)/documents/appSettings/traderSubscriptions).data.enabled == true
-        && exists(/databases/$(database)/documents/subscriptions/$(uid))
+      return exists(/databases/$(database)/documents/subscriptions/$(uid))
+        && (
+          (get(/databases/$(database)/documents/subscriptions/$(uid)).data.role == 'office'
+            && exists(/databases/$(database)/documents/appSettings/officeSubscriptions)
+            && get(/databases/$(database)/documents/appSettings/officeSubscriptions).data.enabled == true)
+          ||
+          (get(/databases/$(database)/documents/subscriptions/$(uid)).data.role != 'office'
+            && exists(/databases/$(database)/documents/appSettings/traderSubscriptions)
+            && get(/databases/$(database)/documents/appSettings/traderSubscriptions).data.enabled == true)
+        )
         && (
           (get(/databases/$(database)/documents/subscriptions/$(uid)).data.status == 'trial'
             && get(/databases/$(database)/documents/subscriptions/$(uid)).data.trialEndsAt > request.time)
@@ -164,8 +171,11 @@ service cloud.firestore {
         return role == 'taxi'
           ? exists(/databases/$(database)/documents/appSettings/taxiSubscriptions)
             && get(/databases/$(database)/documents/appSettings/taxiSubscriptions).data.enabled == true
-          : exists(/databases/$(database)/documents/appSettings/traderSubscriptions)
-            && get(/databases/$(database)/documents/appSettings/traderSubscriptions).data.enabled == true;
+          : role == 'office'
+            ? exists(/databases/$(database)/documents/appSettings/officeSubscriptions)
+              && get(/databases/$(database)/documents/appSettings/officeSubscriptions).data.enabled == true
+            : exists(/databases/$(database)/documents/appSettings/traderSubscriptions)
+              && get(/databases/$(database)/documents/appSettings/traderSubscriptions).data.enabled == true;
       }
       allow create: if owns(uid)
         && request.resource.data.keys().hasOnly([
@@ -181,8 +191,8 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/users/$(uid)).data.requestedRole == request.resource.data.role
         && request.resource.data.status == 'pending_payment'
         && request.resource.data.planRole == request.resource.data.role
-        && request.resource.data.planId in ['monthly', 'twoMonths']
-        && request.resource.data.planDays in [30, 60]
+        && request.resource.data.planId in ['monthly', 'threeMonths']
+        && request.resource.data.planDays in [30, 90]
         && request.resource.data.planPriceIQD is int
         && request.resource.data.planPriceIQD > 0
         && request.resource.data.planName is string
@@ -213,8 +223,8 @@ service cloud.firestore {
           && request.resource.data.status == 'pending_payment'
           && request.resource.data.paymentStatus == 'pending_review'
           && request.resource.data.planRole == resource.data.role
-          && request.resource.data.planId in ['monthly', 'twoMonths']
-          && request.resource.data.planDays in [30, 60]
+          && request.resource.data.planId in ['monthly', 'threeMonths']
+          && request.resource.data.planDays in [30, 90]
           && request.resource.data.planPriceIQD is int
           && request.resource.data.planPriceIQD > 0
           && request.resource.data.planName is string
