@@ -693,6 +693,7 @@ body:has(#loginView:not(.hidden)) #loginView{max-width:540px!important;padding:c
   <button type="button" data-admin-tab="adminUsersPanel">👥 العملاء</button>
   <button type="button" data-admin-tab="adminFeedbackPanel">✉️ الرسائل</button>
   <button type="button" data-admin-tab="adminSubscriptionsPanel">💳 المشتركون</button>
+  <button type="button" data-admin-tab="adminAdsControlPanel">📢 إدارة الإعلانات</button>
  </div>
  <div id="adminRequestsPanel" class="admin-panel-section" data-admin-panel>
   <div class="section-head"><h3>طلبات العملاء</h3><button class="secondary" id="refreshAdminBtn" type="button">تحديث</button></div>
@@ -711,6 +712,20 @@ body:has(#loginView:not(.hidden)) #loginView{max-width:540px!important;padding:c
  <div id="adminFeedbackPanel" class="admin-panel-section hidden" data-admin-panel>
   <div class="section-head"><h3>اقتراحات وشكاوى المستخدمين</h3></div>
   <div id="adminFeedbackList" class="list"><div class="panel empty">جارٍ تحميل الرسائل…</div></div>
+ </div>
+ <div id="adminAdsControlPanel" class="admin-panel-section hidden" data-admin-panel>
+  <section class="panel" id="alam-ad-manager">
+   <div class="rowitem"><h3>📢 إدارة الشريط الإعلاني المثبّت</h3><span class="badge">للمدير الرئيسي</span></div>
+   <p class="muted">اكتب كل إعلان في سطر مستقل. عند الحفظ تُستبدل رسائل الشريط الحالية بالإعلانات الجديدة وتظهر تلقائياً في الصفحة الرئيسية.</p>
+   <form id="alamAdManagerForm">
+    <div class="field"><label for="alamAdMessages">نصوص الإعلانات</label><textarea id="alamAdMessages" rows="6" maxlength="3000" placeholder="عرض خاص اليوم — اكتشف منتجاتنا الجديدة&#10;تحديث جديد في خدمات عالم الدفع الإلكتروني" required></textarea><small class="muted">كل سطر إعلان مستقل، بحد أقصى 10 إعلانات و250 حرفاً للإعلان الواحد.</small></div>
+    <div class="field"><label for="alamAdLabel">عنوان الشريط</label><input id="alamAdLabel" maxlength="30" value="إعلان" placeholder="إعلان"></div>
+    <label class="rowitem" style="justify-content:flex-start;gap:10px"><input id="alamAdsEnabled" type="checkbox" checked style="width:20px;height:20px"> عرض الإعلانات في الشريط</label>
+    <div class="rowitem" style="flex-wrap:wrap"><button class="primary" id="alamSaveAds" type="submit">حفظ وتحديث الشريط</button><button class="secondary" id="alamReloadAds" type="button">إعادة تحميل المحفوظ</button></div>
+    <p id="alamAdManagerState" class="muted" aria-live="polite">جارٍ تحميل إعدادات الإعلانات…</p>
+   </form>
+   <div class="section-head"><h4>معاينة الإعلانات</h4></div><div id="alamAdPreview" class="panel" style="background:#102a46;color:#fff;min-height:48px">سيظهر نص الإعلان هنا</div>
+  </section>
  </div>
  <div id="adminSubscriptionsPanel" class="admin-panel-section hidden" data-admin-panel><div class="section-head"><h3>المشتركون والاشتراكات</h3><button type="button" class="secondary" id="refreshSubscriptionsBtn">تحديث القائمة</button></div><div class="panel"><strong>💳 حساب استلام اشتراكات التجار</strong><p class="muted">وجهة الدفع الحالية: حساب متجر المدير عبر SuperQi (دفع يدوي عبر رابط المتجر). لا يتم تأكيد الدفع أو تفعيل الاشتراك تلقائياً دون API موثق.</p><a href="https://m.banqi.qi.iq/shortlink/web/csb/f6vlgqz6" target="_blank" rel="noopener noreferrer">فتح رابط حساب SuperQi للمدير</a></div><div class="panel"><div class="rowitem"><strong>اشتراكات التجار</strong><span class="badge no" id="traderSubscriptionsGlobalState">متوقفة افتراضياً</span></div><p class="muted">إيقاف أو السماح ببدء وتجديد اشتراكات التجار والنشر.</p><button type="button" class="danger" id="toggleTraderSubscriptionsBtn">تفعيل نظام اشتراكات التجار</button></div><div class="panel"><div class="rowitem"><strong>اشتراكات أصحاب التكاسي</strong><span class="badge no" id="taxiSubscriptionsGlobalState">متوقفة افتراضياً</span></div><p class="muted">إيقاف استقبال طلبات التكسي لجميع السائقين مؤقتاً أو إعادة تشغيل الخدمة.</p><button type="button" class="danger" id="toggleTaxiSubscriptionsBtn">تفعيل اشتراكات التكسي</button></div><div id="adminSubscriptionsList" class="list"><div class="panel empty">جارٍ تحميل المشتركين…</div></div></div>
  <div class="notice" style="margin-top:14px">اعتماد الطلب هنا يغيّر حالته الإدارية فقط. لا يتم تنفيذ تحويل مالي أو شحن تلقائي. لا تعتمد أي عملية قبل التحقق من الدفع ومزود الخدمة.</div>
@@ -2201,7 +2216,7 @@ button{font-size:14px;line-height:1.4}
 <script id="basha-news-ticker-init">
 (function(){
  "use strict";
- const messages=[
+ let messages=[
   {icon:"✨",label:"ترحيب",html:"<b>أهلاً وسهلاً بكم</b> في عالم الدفع الإلكتروني — تسوّق وبيع واستفد من خدماتنا"},
   {icon:"📘",label:"شرح التطبيق",html:"<b>تعرف على عالم الدفع الإلكتروني:</b> خدمات رقمية وتسوق وبيع وتوصيل وتكسي — افتح «شرح التطبيق وميزاته» من الرئيسية"},
   {icon:"🚕",label:"خدمة التوصيل",html:"<b>اطلب تكسي بسهولة:</b> حدد الاستلام والوصول عبر GPS، وراجع الأجرة والعمولة قبل إرسال الطلب"},
@@ -2211,7 +2226,20 @@ button{font-size:14px;line-height:1.4}
   {icon:"🛍️",label:"تسوّق",html:"<b>ابدأ الآن:</b> أضف منتجك وحدد السعر والكمية ليصل إلى المتسوقين"},
   {icon:"🔔",label:"تنبيه",html:"تابع <b>آخر العروض والإعلانات</b> والتنبيهات داخل التطبيق"}
  ];
- let current=0, timer=null;
+ let current=0, timer=null, adsUnsubscribe=null;
+ function escapeTickerText(value){return String(value||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+ function applyRemoteAds(data){
+  const ticker=document.getElementById("bashaNewsTicker");if(!ticker)return;
+  if(!data||data.enabled===false){ticker.style.display="none";return;}
+  ticker.style.display="flex";
+  if(data.label){const el=ticker.querySelector(".ticker-label-text");if(el)el.textContent=String(data.label).slice(0,30);}
+  if(Array.isArray(data.items)&&data.items.length){
+   messages=data.items.slice(0,10).map(x=>({icon:"📣",label:String(data.label||"إعلان").slice(0,30),text:String(x.text||"").slice(0,250)})).filter(x=>x.text.trim());
+   if(!messages.length)return;
+   current=0;showMessage(0);
+   if(timer)clearInterval(timer);timer=setInterval(()=>showMessage((current+1)%messages.length),10000);
+  }
+ }
  function install(){
   const app=document.getElementById("appView");
   if(!app)return;
@@ -2234,7 +2262,8 @@ button{font-size:14px;line-height:1.4}
    if(icon)icon.textContent=item.icon;
    if(label)label.textContent=item.label;
    if(track){
-    track.innerHTML='<div class="ticker-group"><span class="ticker-item">'+item.html+'</span></div><div class="ticker-group" aria-hidden="true"><span class="ticker-item">'+item.html+'</span></div>';
+    const body=item.text?escapeTickerText(item.text):item.html;
+    track.innerHTML='<div class="ticker-group"><span class="ticker-item">'+body+'</span></div><div class="ticker-group" aria-hidden="true"><span class="ticker-item">'+body+'</span></div>';
     track.style.animation="none";
     void track.offsetWidth;
     track.style.animation="";
@@ -2246,6 +2275,11 @@ button{font-size:14px;line-height:1.4}
    timer=setInterval(()=>showMessage((current+1)%messages.length),10000);
    ticker.addEventListener("mouseenter",()=>{if(timer){clearInterval(timer);timer=null;}});
    ticker.addEventListener("mouseleave",()=>{if(!timer)timer=setInterval(()=>showMessage((current+1)%messages.length),10000);});
+  }
+  if(!ticker.dataset.remoteAdsBound){
+   ticker.dataset.remoteAdsBound="1";
+   try{adsUnsubscribe=db.collection("appSettings").doc("publicAds").onSnapshot(snap=>applyRemoteAds(snap.exists?snap.data():null),err=>console.warn("Public ads settings unavailable:",err));}
+   catch(err){console.warn("Public ads setup:",err);}
   }
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install,{once:true});else install();
@@ -2503,6 +2537,49 @@ button{font-size:14px;line-height:1.4}
  const observer=new MutationObserver(()=>{boot();const admin=$("adminDashboard");if(admin&&admin.classList.contains("active"))loadAdminRoleRequests();});
  observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});setTimeout(()=>observer.disconnect(),60000);
  auth.onAuthStateChanged(user=>{if(user)setTimeout(()=>{installUserRequest();loadMyRoleRequest();},250);});
+})();
+</script>
+
+
+<script id="alam-ad-manager">
+(function(){
+ "use strict";
+ const $=id=>document.getElementById(id);
+ let loadedAds={items:[],label:"إعلان",enabled:true};
+ const cleanLines=()=>String($("alamAdMessages")?.value||"").split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean).slice(0,10).map(x=>x.slice(0,250));
+ function preview(){const p=$("alamAdPreview");if(!p)return;const lines=cleanLines();p.textContent=lines.length?lines.join("  •  "):"سيظهر نص الإعلان هنا";}
+ async function loadAds(){
+  const state=$("alamAdManagerState");if(!state)return;
+  try{const snap=await db.collection("appSettings").doc("publicAds").get();loadedAds=snap.exists?snap.data():{items:[],label:"إعلان",enabled:true};
+   $("alamAdMessages").value=Array.isArray(loadedAds.items)?loadedAds.items.map(x=>x.text||"").join("\\n"):"";
+   $("alamAdLabel").value=loadedAds.label||"إعلان";$("alamAdsEnabled").checked=loadedAds.enabled!==false;
+   state.textContent=snap.exists?"تم تحميل الإعلانات المحفوظة.":"لا توجد إعلانات مخصصة بعد؛ سيستمر عرض الشريط الافتراضي حتى تحفظ أول إعلان.";
+   preview();
+  }catch(e){console.error("Load ads:",e);state.textContent="تعذر تحميل الإعلانات. تأكد من تسجيل الدخول وصلاحية المدير.";}
+ }
+ async function saveAds(e){
+  e.preventDefault();const state=$("alamAdManagerState"),btn=$("alamSaveAds"),lines=cleanLines(),label=String($("alamAdLabel").value||"إعلان").trim().slice(0,30)||"إعلان";
+  if(!lines.length){state.textContent="اكتب إعلاناً واحداً على الأقل. يمكنك إيقاف عرض الشريط دون حذف الإعلانات.";return;}
+  try{if(!(await checkAdminAccess()))throw new Error("هذه الميزة للمدير الرئيسي فقط.");btn.disabled=true;state.textContent="جارٍ حفظ الإعلانات وتحديث الشريط…";
+   const user=auth.currentUser;if(!user)throw new Error("سجّل الدخول بحساب المدير.");
+   await db.collection("appSettings").doc("publicAds").set({label,items:lines.map(text=>({text})),enabled:$("alamAdsEnabled").checked,updatedBy:user.uid,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+   state.textContent="تم حفظ الإعلانات. سيظهر التغيير في الشريط الإعلاني المثبّت تلقائياً.";
+   preview();
+  }catch(err){console.error("Save ads:",err);state.textContent=err.message||"تعذر حفظ الإعلانات. تحقق من صلاحية المدير وقواعد Firestore.";}
+  finally{btn.disabled=false;}
+ }
+ function install(){
+  const form=$("alamAdManagerForm");if(!form||form.dataset.bound)return;
+  form.dataset.bound="1";form.addEventListener("submit",saveAds);
+  $("alamReloadAds").addEventListener("click",loadAds);
+  $("alamAdMessages").addEventListener("input",preview);
+  $("alamAdLabel").addEventListener("input",preview);
+  $("alamAdsEnabled").addEventListener("change",preview);
+  const tab=document.querySelector('[data-admin-tab="adminAdsControlPanel"]');
+  if(tab)tab.addEventListener("click",()=>loadAds());
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install,{once:true});else install();
+ const observer=new MutationObserver(install);observer.observe(document.body,{childList:true,subtree:true});setTimeout(()=>observer.disconnect(),30000);
 })();
 </script>
 
