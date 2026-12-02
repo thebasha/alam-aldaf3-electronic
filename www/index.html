@@ -1669,7 +1669,7 @@ $("memberVerificationForm").addEventListener("submit",async e=>{
  if(!user||!cfg||!Array.isArray(cfg.fields))return;
  const values={};for(let i=0;i<cfg.fields.length;i++){const v=$("memberVerificationField"+i)?.value.trim()||"";if(cfg.required&&!v){state.textContent="أكمل جميع المعلومات المطلوبة.";return;}values[String(i)]=v;}
  btn.disabled=true;state.textContent="جارٍ إرسال المعلومات…";
- try{await db.collection("verificationSubmissions").doc(user.uid).set({uid:user.uid,requestId:String(cfg.requestId||"current"),requestTitle:String(cfg.title||"طلب معلومات"),role:verificationRole((await db.collection("users").doc(user.uid).get()).data()||{}),values,status:"pending",updatedAt:firebase.firestore.FieldValue.serverTimestamp(),createdAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});state.textContent="تم إرسال المعلومات إلى المدير للمراجعة.";}
+ try{const ref=db.collection("verificationSubmissions").doc(user.uid),existing=await ref.get(),payload={uid:user.uid,requestId:String(cfg.requestId||"current"),requestTitle:String(cfg.title||"طلب معلومات"),role:verificationRole((await db.collection("users").doc(user.uid).get()).data()||{}),values,status:"pending",updatedAt:firebase.firestore.FieldValue.serverTimestamp()};if(existing.exists){await ref.update({requestId:payload.requestId,requestTitle:payload.requestTitle,role:payload.role,values,status:"pending",updatedAt:payload.updatedAt});}else{payload.createdAt=firebase.firestore.FieldValue.serverTimestamp();await ref.set(payload);}state.textContent="تم إرسال المعلومات إلى المدير للمراجعة.";}
  catch(err){console.error(err);state.textContent="تعذر الإرسال. تحقق من اتصالك وقواعد Firestore.";}finally{btn.disabled=false;}
 });
 async function loadVerificationSettings(){
