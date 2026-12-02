@@ -454,7 +454,7 @@ body:has(#loginView:not(.hidden)) #loginView{max-width:540px!important;padding:c
    <div class="field" id="signupEmailField"><label for="signupEmail">البريد الإلكتروني</label><input id="signupEmail" type="email" maxlength="120" autocomplete="email" placeholder="example@email.com"></div>
    <div class="field" id="signupPasswordField"><label for="signupPassword">كلمة المرور</label><input id="signupPassword" type="password" minlength="6" maxlength="128" autocomplete="new-password" placeholder="6 أحرف على الأقل"></div>
    <div class="field" id="signupPhoneField"><label for="signupPhone">رقم الهاتف للتأكيد (مع رمز الدولة)</label><input id="signupPhone" type="tel" maxlength="25" autocomplete="tel" placeholder="+9647xxxxxxxxx"></div>
-   <div class="field"><label for="signupRole">نوع الحساب</label><select id="signupRole" required><option value="consumer">🛒 مستهلك / زبون — تسوق وشراء</option><option value="trader">🏪 تاجر — عرض المنتجات واستقبال الطلبات</option><option value="taxi">🚕 صاحب تكسي — استقبال طلبات التوصيل</option></select></div>
+   <div class="field"><label for="signupRole">نوع الحساب</label><select id="signupRole" required><option value="consumer">🛒 مستهلك / زبون — تسوق وشراء</option><option value="trader">🏪 تاجر — عرض المنتجات واستقبال الطلبات</option><option value="office">🏢 مكتب — الاشتراك بالعروض ونشر منتجات المكتب</option><option value="taxi">🚕 صاحب تكسي — استقبال طلبات التوصيل</option></select></div>
    <div id="signupTraderFields" class="panel hidden" style="margin:10px 0;padding:13px;background:#082747;border:1px solid #d9ae45">
     <strong style="color:#ffd36b">بيانات المتجر أو النشاط التجاري</strong>
     <p class="muted" style="color:#d8e7f7!important;margin:5px 0 10px">أكمل هذه المعلومات حتى نجهز ملف التاجر. صلاحية البيع والنشر تُفعّل وفق اعتماد الإدارة والاشتراك.</p>
@@ -514,7 +514,7 @@ body:has(#loginView:not(.hidden)) #loginView{max-width:540px!important;padding:c
  <section id="publish" class="page">
   <div class="store-head" dir="rtl" lang="ar"><h2>📦 نشر منتج جديد</h2><p>أدخل بيانات المنتج باللغة العربية وأضف صورته. بعد نجاح النشر سيظهر مباشرة في الصفحة الرئيسية وفي قائمة منتجاتك داخل ملفك الشخصي.</p></div>
   <div class="panel" id="traderSubscriptionCard" style="margin-top:12px;margin-bottom:12px">
- <div class="rowitem"><strong>🏪 اشتراك التاجر</strong><span class="badge" id="traderSubscriptionStatus">تجربة متاحة</span></div>
+ <div class="rowitem"><strong>🏪 اشتراك التاجر / المكتب</strong><span class="badge" id="traderSubscriptionStatus">تجربة متاحة</span></div>
  <p class="muted" id="traderSubscriptionInfo">30 يوماً مجاناً، ثم 10,000 دينار عراقي لكل شهر.</p>
  <div class="rowitem" style="flex-wrap:wrap"><button type="button" class="primary" id="startTraderTrialBtn">ابدأ التجربة المجانية</button><button type="button" class="secondary hidden" id="requestTraderPaymentBtn">إرسال طلب تجديد / تأكيد الدفع</button></div>
  <div class="panel" style="margin-top:10px"><strong>💳 دفع اشتراك التاجر إلى حساب المدير</strong><p class="muted">افتح رابط متجر المدير في SuperQi لإتمام الدفع، ثم أرسل رقم العملية ليتمكن المدير من مطابقة التحويل وتفعيل الاشتراك.</p><a class="primary" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:11px 16px;border-radius:10px" href="https://m.banqi.qi.iq/shortlink/web/csb/f6vlgqz6" target="_blank" rel="noopener noreferrer">الدفع إلى حساب المدير عبر SuperQi</a><div class="notice" style="margin-top:10px"><strong>خيار التحويل عبر رقم SuperQi</strong><p style="margin:6px 0">يمكنك استخدام رقم الاستلام المسجل لدى المدير: <b dir="ltr">07733661844</b>. بعد التحويل، أدخل رقم العملية في طلب تأكيد الدفع. لا ترسل الرقم السري أو رمز OTP.</p><p style="margin:0">يتم تفعيل الاشتراك بعد مطابقة وصول المبلغ يدوياً من المدير؛ لا يوجد خصم أو تحويل تلقائي حالياً.</p></div></div>
@@ -1230,12 +1230,12 @@ async function loadProfileEditor(){
   $("profilePhone").value=p.phone||"";$("profileEmail").value=user.email||p.email||"";$("profileAbout").value=p.about||"";$("profileGovernorate").value=p.governorate||"";
   $("hideProfileEmail").checked=p.hideEmail!==false;$("hideProfilePhone").checked=p.hidePhone!==false;
   $("profileName").textContent=p.nickname||p.displayName||p.username||"حسابي";
-  const roleLabel=p.accountType==="trader"?"تاجر معتمد":p.accountType==="trader_pending"?"طلب تاجر بانتظار اعتماد الإدارة":p.accountType==="taxi"?"صاحب تكسي":p.accountType==="taxi_pending"?"صاحب تكسي – بانتظار تفعيل الاشتراك":p.accountType==="buyer_seller"?"حساب سابق":"مستهلك";
+  const roleLabel=p.accountType==="trader"?"تاجر معتمد":(p.accountType==="trader_pending"||p.accountType==="office_pending")?"طلب تاجر بانتظار اعتماد الإدارة":p.accountType==="office"?"مكتب مشترك":p.accountType==="office_pending"?"مكتب بانتظار الاشتراك":p.accountType==="taxi"?"صاحب تكسي":p.accountType==="taxi_pending"?"صاحب تكسي – بانتظار تفعيل الاشتراك":p.accountType==="buyer_seller"?"حساب سابق":"مستهلك";
   $("profileAccountType").textContent=roleLabel;
-  $("accountCapabilities").innerHTML=p.accountType==="trader"?
+  $("accountCapabilities").innerHTML=(p.accountType==="trader"||p.accountType==="office")?
    '<strong>✨ صلاحيات التاجر / المكتب</strong><div class="grid" style="margin-top:10px"><div>📦 نشر المنتجات</div><div>🏷️ إدارة الأسعار والمخزون</div><div>📬 استقبال الطلبات</div><div>🛒 الشراء والتسوق</div></div><p class="muted">لا يُسمح بالنشر والبيع إلا بوجود اشتراك فعّال للتاجر أو المكتب.</p>':
    p.accountType==="trader_pending"?
-   '<strong>⏳ طلب تفعيل حساب التاجر</strong><p class="muted">بيانات متجرك مسجلة وبانتظار مراجعة الإدارة. يمكنك استخدام التطبيق كمستهلك حتى اعتماد حسابك.</p>':
+   '<strong>⏳ حساب المكتب / التاجر بانتظار الاشتراك</strong><p class="muted">بيانات النشاط مسجلة. اشترك بالعروض من قسم النشر، وبعد تفعيل الاشتراك يمكنك نشر المنتجات.</p>':
    (p.accountType==="taxi"||p.accountType==="taxi_pending")?
    '<strong>🚕 حساب صاحب تكسي</strong><p class="muted">بيانات المركبة ومنطقة العمل محفوظة. استقبال طلبات التوصيل متاح بعد تفعيل اشتراك التكسي.</p>':
    '<strong>✨ حساب المستهلك</strong><div class="grid" style="margin-top:10px"><div>🛍️ تصفح المنتجات</div><div>🛒 الشراء وطلب المنتجات</div><div>🚚 متابعة التوصيل</div></div><p class="muted">حساب بسيط للتسوق والشراء دون الحاجة إلى إدخال بيانات متجر.</p>';
@@ -1319,7 +1319,7 @@ async function loadTraderSubscription(){
 }
 async function canTraderPublish(){
  if(!auth.currentUser){alert("سجّل الدخول أولاً.");return false;}
- try{const gateSnap=await db.collection("appSettings").doc("traderSubscriptions").get();if(!gateSnap.exists||gateSnap.data().enabled!==true){await loadTraderSubscription();$("traderSubscriptionMessage").textContent="اشتراكات التجار متوقفة حالياً حتى ربط نظام التحصيل.";return false;}const snap=await db.collection("subscriptions").doc(auth.currentUser.uid).get(),x=snap.exists?snap.data():null;
+ try{const gateSnap=await db.collection("appSettings").doc("traderSubscriptions").get();if(!gateSnap.exists||gateSnap.data().enabled!==true){await loadTraderSubscription();$("traderSubscriptionMessage").textContent="اشتراكات التجار والمكاتب متوقفة حالياً حتى ربط نظام التحصيل.";return false;}const snap=await db.collection("subscriptions").doc(auth.currentUser.uid).get(),x=snap.exists?snap.data():null;
   const trial=x&&x.status==="trial"&&subDate(x.trialEndsAt)&&subDate(x.trialEndsAt).getTime()>Date.now();
   const active=x&&x.status==="active"&&subDate(x.expiresAt)&&subDate(x.expiresAt).getTime()>Date.now();
   if(trial||active)return true;
@@ -1328,9 +1328,9 @@ async function canTraderPublish(){
 }
 $("startTraderTrialBtn").addEventListener("click",async()=>{
  const user=auth.currentUser,btn=$("startTraderTrialBtn"),msg=$("traderSubscriptionMessage");if(!user)return;btn.disabled=true;msg.textContent="جارٍ بدء التجربة المجانية…";
- try{const gate=await db.collection("appSettings").doc("traderSubscriptions").get();if(!gate.exists||gate.data().enabled!==true)throw new Error("اشتراكات التجار متوقفة مؤقتاً حتى ربط نظام التحصيل.");const ref=db.collection("subscriptions").doc(user.uid),existing=await ref.get();if(existing.exists)throw new Error("التجربة المجانية متاحة مرة واحدة فقط لكل حساب.");
+ try{const gate=await db.collection("appSettings").doc("traderSubscriptions").get();if(!gate.exists||gate.data().enabled!==true)throw new Error("اشتراكات التجار والمكاتب متوقفة مؤقتاً حتى ربط نظام التحصيل.");const ref=db.collection("subscriptions").doc(user.uid),existing=await ref.get();if(existing.exists)throw new Error("التجربة المجانية متاحة مرة واحدة فقط لكل حساب.");
   const ps=await db.collection("users").doc(user.uid).get(),p=ps.exists?ps.data():{};
-  await ref.set({uid:user.uid,traderName:String(p.nickname||p.displayName||user.displayName||"تاجر").slice(0,80),email:String(user.email||p.email||"").slice(0,120),phone:String(p.phone||"").slice(0,40),role:"trader",status:"trial",planPriceIQD:TRADER_PLAN_PRICE_IQD,trialStartedAt:firebase.firestore.FieldValue.serverTimestamp(),trialEndsAt:firebase.firestore.Timestamp.fromMillis(Date.now()+TRADER_PERIOD_DAYS*86400000),paymentStatus:"not_required",createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  await ref.set({uid:user.uid,traderName:String(p.nickname||p.displayName||user.displayName||"تاجر").slice(0,80),email:String(user.email||p.email||"").slice(0,120),phone:String(p.phone||"").slice(0,40),role:(p.requestedRole==="office"?"office":"trader"),status:"trial",planPriceIQD:TRADER_PLAN_PRICE_IQD,trialStartedAt:firebase.firestore.FieldValue.serverTimestamp(),trialEndsAt:firebase.firestore.Timestamp.fromMillis(Date.now()+TRADER_PERIOD_DAYS*86400000),paymentStatus:"not_required",createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
   msg.textContent="بدأت تجربتك المجانية لمدة 30 يوماً. يمكنك الآن نشر منتجاتك.";await loadTraderSubscription();
  }catch(e){console.error(e);msg.textContent=e.code==="permission-denied"?"تعذر بدء التجربة. تأكد من نشر قواعد Firestore وأن الحساب لم يستخدم التجربة سابقاً.":e.message||"تعذر بدء التجربة.";}finally{btn.disabled=false;}
 });
@@ -1342,7 +1342,7 @@ async function loadAdminSubscriptions(){
  if(!(await checkAdminAccess()))return;const root=$("adminSubscriptionsList");if(!root)return;const [gateSnap,taxiGateSnap]=await Promise.all([db.collection("appSettings").doc("traderSubscriptions").get(),db.collection("appSettings").doc("taxiSubscriptions").get()]);const enabled=gateSnap.exists&&gateSnap.data().enabled===true,taxiEnabled=taxiGateSnap.exists&&taxiGateSnap.data().enabled===true,toggle=$("toggleTraderSubscriptionsBtn"),state=$("traderSubscriptionsGlobalState"),taxiToggle=$("toggleTaxiSubscriptionsBtn"),taxiState=$("taxiSubscriptionsGlobalState");if(toggle){toggle.textContent=enabled?"إيقاف اشتراكات التجار":"تفعيل اشتراكات التجار";toggle.className=enabled?"danger":"primary";}if(state){state.textContent=enabled?"مفعّلة":"متوقفة";state.className=enabled?"badge ok":"badge no";}if(taxiToggle){taxiToggle.textContent=taxiEnabled?"إيقاف اشتراكات التكسي":"تفعيل اشتراكات التكسي";taxiToggle.className=taxiEnabled?"danger":"primary";}if(taxiState){taxiState.textContent=taxiEnabled?"مفعّلة":"متوقفة";taxiState.className=taxiEnabled?"badge ok":"badge no";}root.innerHTML='<div class="panel empty">جارٍ تحميل المشتركين…</div>';
  try{const snap=await db.collection("subscriptions").orderBy("createdAt","desc").limit(300).get(),rows=snap.docs.map(d=>({id:d.id,...d.data()}));
  root.innerHTML=rows.length?rows.map(x=>{const label=x.status==="active"?"فعال":x.status==="trial"?"تجربة مجانية":x.status==="pending_payment"?"بانتظار الدفع":"منتهي",end=x.status==="trial"?x.trialEndsAt:x.expiresAt;
- return '<div class="order"><div class="rowitem"><strong>'+escapeHtml((x.role==="office"?"🏢 مكتب · ":"🏪 تاجر · ")+(x.traderName||x.email||x.uid))+'</strong><span class="badge '+(x.status==="active"?"ok":"")+'">'+label+'</span></div><p class="muted">البريد: '+escapeHtml(x.email||"—")+' · الهاتف: '+escapeHtml(x.phone||"—")+'</p><p class="muted">الدفع: '+escapeHtml(x.paymentStatus||"—")+' · المبلغ: '+formatIQD(x.planPriceIQD||10000)+' د.ع</p><p class="muted">بداية التجربة: '+escapeHtml(subDateText(x.trialStartedAt))+' · نهاية الفترة: '+escapeHtml(subDateText(end))+'</p><p class="muted">مرجع الدفع: '+escapeHtml(x.paymentReference||"لم يرسل")+' · UID: '+escapeHtml(x.uid||x.id)+'</p><div class="rowitem" style="flex-wrap:wrap"><button class="primary" type="button" data-sub-action="activate" data-uid="'+escapeHtml(x.id)+'">تأكيد الدفع وتفعيل 30 يوماً</button><button class="secondary" type="button" data-sub-action="trial" data-uid="'+escapeHtml(x.id)+'">منح تجربة 30 يوماً</button><button class="danger" type="button" data-sub-action="expire" data-uid="'+escapeHtml(x.id)+'">إيقاف الاشتراك</button></div></div>';}).join(""):'<div class="panel empty">لا توجد اشتراكات بعد.</div>';
+ return '<div class="order"><div class="rowitem"><strong>'+escapeHtml((x.role==="office"?"🏢 مكتب · ":"🏪 تاجر · ")+((x.role==="office"?"🏢 مكتب · ":"🏪 تاجر · ")+(x.traderName||x.email||x.uid)))+'</strong><span class="badge '+(x.status==="active"?"ok":"")+'">'+label+'</span></div><p class="muted">البريد: '+escapeHtml(x.email||"—")+' · الهاتف: '+escapeHtml(x.phone||"—")+'</p><p class="muted">الدفع: '+escapeHtml(x.paymentStatus||"—")+' · المبلغ: '+formatIQD(x.planPriceIQD||10000)+' د.ع</p><p class="muted">بداية التجربة: '+escapeHtml(subDateText(x.trialStartedAt))+' · نهاية الفترة: '+escapeHtml(subDateText(end))+'</p><p class="muted">مرجع الدفع: '+escapeHtml(x.paymentReference||"لم يرسل")+' · UID: '+escapeHtml(x.uid||x.id)+'</p><div class="rowitem" style="flex-wrap:wrap"><button class="primary" type="button" data-sub-action="activate" data-uid="'+escapeHtml(x.id)+'">تأكيد الدفع وتفعيل 30 يوماً</button><button class="secondary" type="button" data-sub-action="trial" data-uid="'+escapeHtml(x.id)+'">منح تجربة 30 يوماً</button><button class="danger" type="button" data-sub-action="expire" data-uid="'+escapeHtml(x.id)+'">إيقاف الاشتراك</button></div></div>';}).join(""):'<div class="panel empty">لا توجد اشتراكات بعد.</div>';
  }catch(e){console.error(e);root.innerHTML='<div class="panel empty">تعذر تحميل القائمة. تأكد من نشر قواعد Firestore.</div>';}
 }
 $("refreshSubscriptionsBtn").addEventListener("click",loadAdminSubscriptions);
@@ -1483,14 +1483,14 @@ async function registerAccount(event){
  event.preventDefault();
  const name=$("signupName").value.trim(),email=$("signupEmail").value.trim(),password=$("signupPassword").value;
  const role=$("signupRole").value,method=$("signupVerifyMethod").value,shopName=$("signupShopName").value.trim();
- const traderPhone=$("signupTraderPhone").value.trim(),taxiPhone=role==="taxi"?$("signupTaxiPhone").value.trim():"",phone=normalizeIraqiPhone(role==="trader"?traderPhone:role==="taxi"?taxiPhone:$("signupPhone").value);
+ const traderPhone=$("signupTraderPhone").value.trim(),taxiPhone=role==="taxi"?$("signupTaxiPhone").value.trim():"",phone=normalizeIraqiPhone((role==="trader"||role==="office")?traderPhone:role==="taxi"?taxiPhone:$("signupPhone").value);
  const governorate=$("signupTraderGovernorate").value,city=$("signupTraderCity").value.trim(),businessActivity=$("signupBusinessActivity").value;
  const taxiVehicle=role==="taxi"?$("signupTaxiVehicle").value:"",taxiPlate=role==="taxi"?$("signupTaxiPlate").value.trim():"",taxiGovernorate=role==="taxi"?$("signupTaxiGovernorate").value:"",taxiCity=role==="taxi"?$("signupTaxiCity").value.trim():"";
  const message=$("authMessage"),button=$("signupSubmitBtn");
  if(!name){message.textContent="أدخل الاسم الكامل.";return;}
  if(method==="email"&&(!email||password.length<6)){message.textContent="أدخل بريداً إلكترونياً صحيحاً وكلمة مرور لا تقل عن 6 أحرف.";return;}
  if(method==="phone"&&!phone){message.textContent="أدخل رقم هاتف صحيحاً مع رمز الدولة، مثال +9647xxxxxxxxx.";return;}
- if(role==="trader"&&(!shopName||!traderPhone||!governorate||!city||!businessActivity)){message.textContent="أكمل جميع بيانات المتجر ورقم الهاتف والمحافظة والمدينة ونوع النشاط.";return;}
+ if((role==="trader"||role==="office")&&(!shopName||!traderPhone||!governorate||!city||!businessActivity)){message.textContent="أكمل جميع بيانات المتجر ورقم الهاتف والمحافظة والمدينة ونوع النشاط.";return;}
  if(role==="taxi"&&(!taxiPhone||!taxiVehicle||!taxiPlate||!taxiGovernorate||!taxiCity)){message.textContent="أكمل رقم الهاتف ونوع المركبة ورقم اللوحة والمحافظة ومنطقة العمل.";return;}
  button.disabled=true;
  try{
@@ -1517,7 +1517,7 @@ async function registerAccount(event){
    await user.sendEmailVerification();
   }
   await user.updateProfile({displayName:name});
-  const userData={uid:user.uid,displayName:name,email:method==="email"?email:"",phone:method==="phone"?phone:(role==="trader"?traderPhone:role==="taxi"?taxiPhone:""),verificationMethod:method,phoneVerified:method==="phone",emailVerified:method==="email"?false:null,accountType:role==="trader"?"trader_pending":role==="taxi"?"taxi_pending":"consumer",requestedRole:role,capabilities:role==="taxi"?["taxi_delivery","delivery"]:["request","purchase","delivery"],...(role==="trader"?{shopName,phone:traderPhone,governorate,city,businessActivity}:{}),...(role==="taxi"?{taxiVehicle,taxiPlate,taxiGovernorate,taxiCity,phone:taxiPhone,subscriptionStatus:"inactive"}:{}),createdAt:firebase.firestore.FieldValue.serverTimestamp()};
+  const userData={uid:user.uid,displayName:name,email:method==="email"?email:"",phone:method==="phone"?phone:((role==="trader"||role==="office")?traderPhone:role==="taxi"?taxiPhone:""),verificationMethod:method,phoneVerified:method==="phone",emailVerified:method==="email"?false:null,accountType:role==="trader"?"trader_pending":role==="office"?"office_pending":role==="taxi"?"taxi_pending":"consumer",requestedRole:role,capabilities:role==="taxi"?["taxi_delivery","delivery"]:["request","purchase","delivery"],...((role==="trader"||role==="office")?{shopName,phone:traderPhone,governorate,city,businessActivity}:{}),...(role==="taxi"?{taxiVehicle,taxiPlate,taxiGovernorate,taxiCity,phone:taxiPhone,subscriptionStatus:"inactive"}:{}),createdAt:firebase.firestore.FieldValue.serverTimestamp()};
   await db.collection("users").doc(user.uid).set(userData,{merge:true});
   if(method==="phone"){
    sessionStorage.setItem("alam_demo_user",user.uid);
@@ -1526,7 +1526,7 @@ async function registerAccount(event){
    message.textContent="تم تأكيد رقم الهاتف وإنشاء حسابك بنجاح.";
   }else{
    await auth.signOut();
-   message.textContent=role==="trader"?"تم إنشاء حساب التاجر وإرسال رسالة التحقق إلى بريدك. سيبقى طلب التاجر بانتظار اعتماد الإدارة قبل تفعيل البيع والنشر.":"تم إنشاء حساب المستهلك وإرسال رسالة التحقق إلى بريدك. افتح الرسالة وأكّد بريدك ثم سجّل الدخول.";
+   message.textContent=(role==="trader"||role==="office")?("تم إنشاء حساب "+(role==="office"?"المكتب":"التاجر")+" وإرسال رسالة التحقق. يمكنك الاشتراك بالعروض بعد تأكيد الحساب، ويُفعّل النشر بعد الاشتراك."):role==="taxi"?"تم إنشاء حساب التكسي وإرسال رسالة التحقق.":"تم إنشاء حساب الزبون وإرسال رسالة التحقق. افتح الرسالة وأكّد بريدك ثم سجّل الدخول.";
    $("signupSubmitBtn").textContent="إنشاء الحساب وإرسال رسالة التحقق";
   }
  }catch(error){
@@ -1554,7 +1554,7 @@ async function confirmLoginPhoneCode(){
  finally{button.disabled=false;}
 }
 $("showSignupBtn").addEventListener("click",()=>{$("signInPanel").classList.add("hidden");$("phoneLoginPanel").classList.add("hidden");$("signUpPanel").classList.remove("hidden");$("authMessage").textContent="اختر نوع الحساب وطريقة تأكيده.";refreshSignupVerificationUI();});
-$("signupRole").addEventListener("change",()=>{const role=$("signupRole").value;$("signupTraderFields").classList.toggle("hidden",role!=="trader");$("signupTaxiFields").classList.toggle("hidden",role!=="taxi");refreshSignupVerificationUI();});
+$("signupRole").addEventListener("change",()=>{const role=$("signupRole").value;$("signupTraderFields").classList.toggle("hidden",role!=="trader"&&role!=="office");$("signupTaxiFields").classList.toggle("hidden",role!=="taxi");refreshSignupVerificationUI();});
 $("signupVerifyMethod").addEventListener("change",()=>{signupPhoneConfirmation=null;$("signupOtpArea").classList.add("hidden");if(signupRecaptcha){try{signupRecaptcha.clear();}catch(_){}signupRecaptcha=null;}refreshSignupVerificationUI();});
 $("showLoginBtn").addEventListener("click",()=>{$("signUpPanel").classList.add("hidden");$("signInPanel").classList.remove("hidden");$("phoneLoginPanel").classList.add("hidden");$("authMessage").textContent="🔒 أمان حسابك وبياناتك أولويتنا";});
 $("showPhoneLoginBtn").addEventListener("click",()=>{$("signInPanel").classList.add("hidden");$("phoneLoginPanel").classList.remove("hidden");$("authMessage").textContent="أدخل رقم الهاتف المرتبط بحسابك.";});
