@@ -1687,6 +1687,7 @@ async function registerAccount(event){
   if(error.code==="auth/captcha-check-failed"||error.code==="auth/too-many-requests"){signupPhoneConfirmation=null;if(signupRecaptcha){try{signupRecaptcha.clear();}catch(_){}signupRecaptcha=null;}$("signupOtpArea").classList.add("hidden");}
  }finally{accountRegistrationInProgress=false;button.disabled=false;refreshSignupVerificationUI();}
 }
+window.registerAccount = registerAccount;
 async function sendLoginPhoneCode(){
  const phone=normalizeIraqiPhone($("loginPhone").value),message=$("authMessage"),button=$("sendLoginCodeBtn");
  if(!phone){message.textContent="أدخل رقم هاتف صحيحاً مع رمز الدولة، مثال +9647xxxxxxxxx.";return;}
