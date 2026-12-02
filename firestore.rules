@@ -460,6 +460,48 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+
+    match /friendRequests/{requestId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+          'fromUid', 'toUid', 'fromName', 'fromUsername', 'toUsername',
+          'status', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.fromUid == request.auth.uid
+        && request.resource.data.toUid is string
+        && request.resource.data.toUid != request.auth.uid
+        && request.resource.data.fromName is string
+        && request.resource.data.fromName.size() <= 60
+        && request.resource.data.fromUsername is string
+        && request.resource.data.fromUsername.matches('^[a-zA-Z0-9_ء-ي٠-٩]{3,20}
+      allow read, write: if false;
+    }
+  }
+})
+        && request.resource.data.toUsername is string
+        && request.resource.data.toUsername.matches('^[a-zA-Z0-9_ء-ي٠-٩]{3,20}
+      allow read, write: if false;
+    }
+  }
+})
+        && exists(/databases/$(database)/documents/usernames/$(request.resource.data.fromUsername))
+        && get(/databases/$(database)/documents/usernames/$(request.resource.data.fromUsername)).data.uid == request.auth.uid
+        && exists(/databases/$(database)/documents/usernames/$(request.resource.data.toUsername))
+        && get(/databases/$(database)/documents/usernames/$(request.resource.data.toUsername)).data.uid == request.resource.data.toUid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow read: if isAdmin()
+        || (signedIn() && (resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid));
+      allow update: if signedIn()
+        && resource.data.toUid == request.auth.uid
+        && resource.data.status == 'pending'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && request.resource.data.status in ['accepted', 'rejected']
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if isAdmin();
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
