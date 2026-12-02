@@ -426,7 +426,23 @@ body:has(#loginView:not(.hidden)) #loginView{max-width:540px!important;padding:c
 .app-download-qr small{display:block;margin-top:8px;color:#bcd2e8;font-size:10px}
 #productListingForm .barcode-card #barcodeVideo{max-height:160px!important;object-fit:cover}
 </style>
-\n<style id="auth-status-visibility-fix">\n#authMessage.auth-message{display:block;min-height:44px;margin:16px 0 0;padding:13px 12px;border:1px solid #7894b5;border-radius:12px;background:#102d4e;color:#f4f8ff;font-size:14px;line-height:1.7;text-align:center;overflow-wrap:anywhere}\n#authMessage[data-state="error"]{background:#4a1720;border-color:#ff7d89;color:#fff1f2}\n#authMessage[data-state="success"]{background:#103d32;border-color:#55c99c;color:#eafff5}\n#authMessage[data-state="loading"]{background:#123a5c;border-color:#53b8ee;color:#effaff}\n#loginBtn:disabled{opacity:.7;cursor:wait}\n</style>\n</head>
+\n<style id="auth-status-visibility-fix">\n#authMessage.auth-message{display:block;min-height:44px;margin:16px 0 0;padding:13px 12px;border:1px solid #7894b5;border-radius:12px;background:#102d4e;color:#f4f8ff;font-size:14px;line-height:1.7;text-align:center;overflow-wrap:anywhere}\n#authMessage[data-state="error"]{background:#4a1720;border-color:#ff7d89;color:#fff1f2}\n#authMessage[data-state="success"]{background:#103d32;border-color:#55c99c;color:#eafff5}\n#authMessage[data-state="loading"]{background:#123a5c;border-color:#53b8ee;color:#effaff}\n#loginBtn:disabled{opacity:.7;cursor:wait}\n</style>\n
+<style id="responsive-auth-all-devices">
+html{min-height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body:has(#loginView:not(.hidden)){min-height:100svh;min-height:100dvh;overflow-x:hidden;overflow-y:auto;padding-bottom:env(safe-area-inset-bottom)}
+body:has(#loginView:not(.hidden)) .shell{width:100%;max-width:720px!important;min-height:100svh;min-height:100dvh;margin:0 auto;padding:0 0 calc(18px + env(safe-area-inset-bottom))!important}
+body:has(#loginView:not(.hidden)) #loginView{width:100%;max-width:680px!important;margin:0 auto!important;padding:clamp(8px,2.5vw,22px)!important}
+.entry-refresh{width:100%;min-width:0}.auth-card{width:100%;min-width:0;max-height:none;overflow:visible}
+#signInPanel,#phoneLoginPanel,#signUpPanel{width:100%;min-width:0}#signUpPanel{max-height:none;overflow:visible;padding-bottom:4px}
+.auth-card .field{min-width:0}.auth-card .field input,.auth-card .field select,.auth-card .field textarea{width:100%;min-width:0;max-width:100%;min-height:48px;font-size:16px;line-height:1.4;touch-action:manipulation}
+.auth-card button{min-height:48px;max-width:100%;white-space:normal;overflow-wrap:anywhere;touch-action:manipulation}
+#signupSubmitBtn,#loginBtn,#showSignupBtn{width:100%;display:block;position:relative;z-index:2}#authMessage{overflow-wrap:anywhere;word-break:break-word}
+@media(max-width:480px){body:has(#loginView:not(.hidden)) .shell{max-width:100%!important}body:has(#loginView:not(.hidden)) #loginView{padding:8px 10px 18px!important}.entry-refresh{padding:13px 12px 12px!important;border-radius:18px!important}.entry-main{gap:8px;padding:12px 0 10px}.entry-orb{flex-basis:48px;width:48px;height:48px;font-size:28px;border-radius:15px}.entry-refresh .auth-brand h1{font-size:clamp(19px,5.4vw,25px)!important}.entry-refresh .auth-brand p{font-size:10px;line-height:1.55}.entry-ad{padding:9px 10px}.entry-refresh .auth-services{gap:5px;flex-wrap:wrap;justify-content:center}.entry-refresh .auth-services span{font-size:9px;padding:5px 7px}.auth-card{padding:clamp(13px,4vw,19px)!important;border-radius:18px!important}.auth-title{margin-bottom:13px}.auth-title h2{font-size:clamp(19px,5vw,23px)!important}.auth-card .field{margin:11px 0}.auth-card .field label{font-size:13px}.auth-card .field input,.auth-card .field select{min-height:48px;padding:11px 12px}.auth-login,.auth-register{min-height:50px;font-size:16px}}
+@media(max-width:350px){body:has(#loginView:not(.hidden)) #loginView{padding:6px!important}.entry-topline{font-size:9px}.entry-mark{width:27px;height:27px}.entry-orb{display:none}.entry-refresh .auth-services span{font-size:8px}.auth-card{padding:12px!important}.auth-title h2{font-size:18px!important}}
+@media(min-width:700px){body:has(#loginView:not(.hidden)) #loginView{padding:22px 26px 30px!important}.auth-card{padding:26px!important}#signUpPanel .panel{padding:16px}}
+@media(orientation:landscape) and (max-height:560px){body:has(#loginView:not(.hidden)) .shell{min-height:100%}.entry-refresh{padding:10px 14px!important}.entry-main{padding:7px 0}.entry-orb{width:42px;height:42px;flex-basis:42px;font-size:24px}.entry-ad{display:none}.auth-card{padding:14px!important}.auth-title{margin-bottom:8px}}
+</style>
+</head>
 <body>
 <div class="shell">
 <header class="top">
@@ -1688,6 +1704,7 @@ async function registerAccount(event){
  }finally{accountRegistrationInProgress=false;button.disabled=false;refreshSignupVerificationUI();}
 }
 window.registerAccount = registerAccount;
+window.refreshSignupVerificationUI = refreshSignupVerificationUI;
 async function sendLoginPhoneCode(){
  const phone=normalizeIraqiPhone($("loginPhone").value),message=$("authMessage"),button=$("sendLoginCodeBtn");
  if(!phone){message.textContent="أدخل رقم هاتف صحيحاً مع رمز الدولة، مثال +9647xxxxxxxxx.";return;}
@@ -2744,6 +2761,12 @@ button{font-size:14px;line-height:1.4}
    if(!target)return;
    e.preventDefault();e.stopImmediatePropagation();
    doLogin();
+  },true);
+  document.addEventListener("click",function(e){
+   var openSignup=e.target&&e.target.closest?e.target.closest("#showSignupBtn"):null;
+   var openLogin=e.target&&e.target.closest?e.target.closest("#showLoginBtn"):null;
+   if(openSignup){e.preventDefault();e.stopImmediatePropagation();var si=document.getElementById("signInPanel"),pl=document.getElementById("phoneLoginPanel"),sf=document.getElementById("signUpPanel"),msg=document.getElementById("authMessage");if(si)si.classList.add("hidden");if(pl)pl.classList.add("hidden");if(sf)sf.classList.remove("hidden");if(msg){msg.textContent="اختر نوع الحساب وطريقة تأكيده.";msg.dataset.state="";}if(typeof window.refreshSignupVerificationUI==="function")window.refreshSignupVerificationUI();return;}
+   if(openLogin){e.preventDefault();e.stopImmediatePropagation();var sf2=document.getElementById("signUpPanel"),si2=document.getElementById("signInPanel"),pl2=document.getElementById("phoneLoginPanel"),msg2=document.getElementById("authMessage");if(sf2)sf2.classList.add("hidden");if(pl2)pl2.classList.add("hidden");if(si2)si2.classList.remove("hidden");if(msg2)msg2.textContent="🔒 أمان حسابك وبياناتك أولويتنا";return;}
   },true);
   var form=document.getElementById("signUpPanel");
   if(form)document.addEventListener("submit",function(e){
