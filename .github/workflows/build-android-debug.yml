@@ -54,7 +54,13 @@ jobs:
           let xml = fs.readFileSync(p, 'utf8');
           const tag = '<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-8770009560907706~2378073590" />';
           if (!xml.includes('com.google.android.gms.ads.APPLICATION_ID')) xml = xml.replace('</application>', '    ' + tag + '\n  </application>');
-          else xml = xml.replace(/<meta-data android:name="com\\.google\\.android\\.gms\\.ads\\.APPLICATION_ID"[^>]*\\/>/, tag);
+          else {
+            const marker = 'com.google.android.gms.ads.APPLICATION_ID';
+            const markerAt = xml.indexOf(marker);
+            const metaStart = xml.lastIndexOf('<meta-data', markerAt);
+            const metaEnd = xml.indexOf('/>', markerAt);
+            if (metaStart >= 0 && metaEnd >= 0) xml = xml.slice(0, metaStart) + tag + xml.slice(metaEnd + 2);
+          }
           fs.writeFileSync(p, xml);
           if (!xml.includes('ca-app-pub-8770009560907706~2378073590')) throw new Error('AdMob App ID missing from AndroidManifest');
           NODE
