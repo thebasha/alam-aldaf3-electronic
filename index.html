@@ -1420,7 +1420,8 @@ async function ensureUserProfile(user){
   if(!snap.exists){
    const email=String(user.email||"");
    const displayName=String(user.displayName||email.split("@")[0]||"عميل").slice(0,80);
-   await ref.set({uid:user.uid,displayName,email,accountType:"consumer",capabilities:["request","purchase","delivery"],createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+   const phoneUser=!!user.phoneNumber&&!user.email;
+   await ref.set({uid:user.uid,displayName,email,phone:String(user.phoneNumber||""),verificationMethod:phoneUser?"phone":"email",phoneVerified:phoneUser,emailVerified:false,accountType:"consumer",requestedRole:"consumer",capabilities:["request","purchase","delivery"],createdAt:firebase.firestore.FieldValue.serverTimestamp()});
   }else if(!snap.data().accountType||!Array.isArray(snap.data().capabilities)){
    await ref.set({...(!snap.data().accountType?{accountType:"consumer"}:{}),...(!Array.isArray(snap.data().capabilities)?{capabilities:["request","purchase","delivery"]}:{})},{merge:true});
   }
@@ -1625,6 +1626,7 @@ function makePhoneRecaptcha(containerId,existing){
  const verifier=new firebase.auth.RecaptchaVerifier(containerId,{size:"invisible",callback:function(){}, "expired-callback":function(){if(typeof toast==="function")toast("انتهت صلاحية التحقق الأمني. أعد المحاولة.");}});
  return verifier;
 }
+let accountRegistrationInProgress = false;
 async function registerAccount(event){
  event.preventDefault();
  const name=$("signupName").value.trim(),email=$("signupEmail").value.trim(),password=$("signupPassword").value;
@@ -1638,8 +1640,10 @@ async function registerAccount(event){
  if(method==="phone"&&!phone){message.textContent="أدخل رقم هاتف صحيحاً مع رمز الدولة، مثال +9647xxxxxxxxx.";return;}
  if((role==="trader"||role==="office")&&(!shopName||!traderPhone||!governorate||!city||!businessActivity)){message.textContent="أكمل جميع بيانات المتجر ورقم الهاتف والمحافظة والمدينة ونوع النشاط.";return;}
  if(role==="taxi"&&(!taxiPhone||!taxiVehicle||!taxiPlate||!taxiGovernorate||!taxiCity)){message.textContent="أكمل رقم الهاتف ونوع المركبة ورقم اللوحة والمحافظة ومنطقة العمل.";return;}
+ accountRegistrationInProgress = true;
  button.disabled=true;
  try{
+  await authPersistenceReady;
   if(method==="phone"&&!signupPhoneConfirmation){
    message.textContent="جارٍ إرسال رمز التحقق برسالة SMS…";
    auth.languageCode="ar";
@@ -1681,7 +1685,7 @@ async function registerAccount(event){
   message.textContent=errors[error.code]||("تعذر إكمال التسجيل: "+(error.message||"تحقق من إعدادات Firebase Authentication."));
   if(error.code==="auth/invalid-verification-code")$("signupPhoneCode").focus();
   if(error.code==="auth/captcha-check-failed"||error.code==="auth/too-many-requests"){signupPhoneConfirmation=null;if(signupRecaptcha){try{signupRecaptcha.clear();}catch(_){}signupRecaptcha=null;}$("signupOtpArea").classList.add("hidden");}
- }finally{button.disabled=false;refreshSignupVerificationUI();}
+ }finally{accountRegistrationInProgress=false;button.disabled=false;refreshSignupVerificationUI();}
 }
 async function sendLoginPhoneCode(){
  const phone=normalizeIraqiPhone($("loginPhone").value),message=$("authMessage"),button=$("sendLoginCodeBtn");
@@ -1729,7 +1733,7 @@ $("sendWalletRequest").addEventListener("click",async()=>{
 });
 applyLang();
 if(auth && typeof auth.onAuthStateChanged === "function"){
- auth.onAuthStateChanged(user=>{if(user){sessionStorage.setItem("alam_demo_user",user.uid);ensureUserProfile(user).catch(error=>console.error("User profile initialization:",error)).finally(()=>{showApp().catch(error=>{console.error("Open app after sign-in:",error);setLoginStatus("تم تسجيل الدخول، لكن تعذر تجهيز بعض بيانات التطبيق. أعد تحميل الصفحة.","error");});});}else{sessionStorage.removeItem("alam_demo_user");$("year").textContent=new Date().getFullYear();$("langBtn").textContent=lang==="ar"?"English":"العربية";}});
+ auth.onAuthStateChanged(user=>{if(user){if(accountRegistrationInProgress)return;sessionStorage.setItem("alam_demo_user",user.uid);ensureUserProfile(user).catch(error=>{console.error("User profile initialization:",error);setLoginStatus("تم تسجيل الدخول لكن تعذر إنشاء ملف المستخدم في قاعدة البيانات. تحقق من صلاحيات users ثم أعد المحاولة.","error");}).finally(()=>{showApp().catch(error=>{console.error("Open app after sign-in:",error);setLoginStatus("تم تسجيل الدخول، لكن تعذر تجهيز بعض بيانات التطبيق. أعد تحميل الصفحة.","error");});});}else{sessionStorage.removeItem("alam_demo_user");$("year").textContent=new Date().getFullYear();$("langBtn").textContent=lang==="ar"?"English":"العربية";}});
 }else{
  const authStatus=$("authMessage");
  if(authStatus)authStatus.textContent="خدمة تسجيل الدخول غير متاحة حالياً. تحقق من الاتصال بالإنترنت ثم أعد تحميل الصفحة.";
