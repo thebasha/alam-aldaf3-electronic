@@ -3205,7 +3205,9 @@ button{font-size:14px;line-height:1.4}
  ];
  let currentUid="",unsubs=[],counts={},bucketCounts={};
  function badge(kind){return document.querySelector('[data-alam-notify="'+kind+'"]');}
- function render(kind){const b=badge(kind);if(!b)return;const n=Object.keys(bucketCounts).filter(k=>k.indexOf(kind+":")===0).reduce((sum,k)=>sum+(bucketCounts[k]||0),0)+(counts[kind]||0);b.textContent=n>99?"99+":String(n);b.style.display=n?"inline-flex":"none";b.setAttribute("aria-label",n+" عناصر جديدة");}
+ function prefs(){try{return JSON.parse(localStorage.getItem("alam-notify-style:"+currentUid)||"{}")}catch(e){return {}}}
+ function render(kind){const b=badge(kind);if(!b)return;const n=Object.keys(bucketCounts).filter(k=>k.indexOf(kind+":")===0).reduce((sum,k)=>sum+(bucketCounts[k]||0),0)+(counts[kind]||0);const p=prefs(),style=p.style||"bell",color=p.color||"red";const colors={red:"#dc2626",blue:"#1677c8",gold:"#c58b12"};b.style.background=colors[color]||colors.red;b.style.display=n?"inline-flex":"none";b.style.width=style==="dot"?"12px":"auto";b.style.minWidth=style==="dot"?"12px":"21px";b.style.height=style==="dot"?"12px":"21px";b.style.padding=style==="dot"?"0":"0 6px";b.style.borderRadius=style==="dot"?"50%":"20px";b.textContent=style==="dot"?"":style==="star"?"★ "+(n>99?"99+":n):"🔔 "+(n>99?"99+":n);b.setAttribute("aria-label",n+" عناصر جديدة");}
+ function setupStyleSettings(){const page=document.getElementById("bashaSettingsPage");if(!page||page.querySelector("#alamNotifyStyle"))return;const wrap=document.createElement("div");wrap.id="alamNotifyStyle";wrap.className="panel";wrap.style.marginTop="12px";wrap.innerHTML='<h3>🔔 تخصيص التنبيهات</h3><p class="muted">اختر شكل التنبيه ولونه. الإعداد خاص بحسابك على هذا الجهاز.</p><label class="field">شكل التنبيه<select id="alamNotifyStyleSelect" class="input"><option value="bell">جرس مع رقم</option><option value="dot">نقطة فقط</option><option value="star">نجمة مع رقم</option></select></label><label class="field">لون التنبيه<select id="alamNotifyColorSelect" class="input"><option value="red">أحمر</option><option value="blue">أزرق</option><option value="gold">ذهبي</option></select></label><p class="muted" id="alamNotifySaved">يتم حفظ اختيارك تلقائياً.</p>';page.appendChild(wrap);const a=wrap.querySelector("#alamNotifyStyleSelect"),b=wrap.querySelector("#alamNotifyColorSelect");const p=prefs();a.value=p.style||"bell";b.value=p.color||"red";function save(){if(!currentUid)return;localStorage.setItem("alam-notify-style:"+currentUid,JSON.stringify({style:a.value,color:b.value}));targets.forEach(t=>render(t.kind));wrap.querySelector("#alamNotifySaved").textContent="تم حفظ شكل التنبيهات على هذا الجهاز."}a.addEventListener("change",save);b.addEventListener("change",save);}
  function setCount(kind,n){counts[kind]=Math.max(0,n);Object.keys(bucketCounts).filter(k=>k.indexOf(kind+":")===0).forEach(k=>delete bucketCounts[k]);render(kind);}
  function installBadge(t){
   const h=document.querySelector(t.selector);if(!h||h.querySelector('[data-alam-notify]'))return;
@@ -3227,7 +3229,7 @@ button{font-size:14px;line-height:1.4}
  }
  function start(user){
   clearListeners();currentUid=user.uid;
-  targets.forEach(installBadge);
+  targets.forEach(installBadge);setupStyleSettings();
   const profile=db.collection("users").doc(user.uid).get().then(s=>{
    const p=s.exists?s.data():{};
    const gov=String(p.taxiGovernorate||p.governorate||"").trim();
