@@ -2783,5 +2783,31 @@ button{font-size:14px;line-height:1.4}
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install,{once:true});else install();
 })();
 </script>
+
+<style id="alam-mobile-admin-navigation-fix">
+/* Keep every administrator section reachable on narrow phone screens. */
+#adminDashboard .admin-toolbar{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px!important;overflow:visible!important;overflow-x:visible!important;position:relative!important;}
+#adminDashboard .admin-toolbar button{width:100%;min-width:0;min-height:42px;white-space:normal!important;line-height:1.35;padding:8px 6px!important;display:flex;align-items:center;justify-content:center;text-align:center;touch-action:manipulation;}
+#adminDashboard .admin-panel-section{width:100%;min-width:0;scroll-margin-top:14px;}
+@media(min-width:600px){#adminDashboard .admin-toolbar{grid-template-columns:repeat(3,minmax(0,1fr));}}
+@media(max-width:360px){#adminDashboard .admin-toolbar button{font-size:11px!important;padding:7px 4px!important;}}
+#adminDashboard .admin-toolbar button:focus-visible{outline:3px solid #1976d2;outline-offset:2px;}
+</style>
+<script id="alam-mobile-admin-navigation-fix-js">
+(function(){
+ document.addEventListener('click',function(event){
+  var tab=event.target&&event.target.closest?event.target.closest('[data-admin-tab]'):null;
+  if(!tab)return;
+  var targetId=tab.getAttribute('data-admin-tab');
+  var target=document.getElementById(targetId);
+  if(!target)return;
+  document.querySelectorAll('#adminDashboard [data-admin-tab]').forEach(function(item){
+   var active=item===tab;item.classList.toggle('active',active);item.setAttribute('aria-selected',active?'true':'false');
+  });
+  document.querySelectorAll('#adminDashboard [data-admin-panel]').forEach(function(panel){panel.classList.toggle('hidden',panel!==target);});
+  target.scrollIntoView({behavior:'smooth',block:'start'});
+ },true);
+})();
+</script>
 </body>
 </html>
