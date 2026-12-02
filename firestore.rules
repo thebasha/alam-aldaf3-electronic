@@ -525,7 +525,11 @@ service cloud.firestore {
         && request.resource.data.updatedAt == request.time;
       allow read: if owns(uid) || isAdmin();
       allow update: if (owns(uid)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['values','updatedAt'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['requestId','requestTitle','role','values','status','updatedAt'])
+        && request.resource.data.status == 'pending'
+        && request.resource.data.requestId is string && request.resource.data.requestId.size() <= 80
+        && request.resource.data.requestTitle is string && request.resource.data.requestTitle.size() <= 100
+        && request.resource.data.role in ['trader','office','taxi','consumer']
         && request.resource.data.values is map
         && request.resource.data.values.size() <= 10
         && request.resource.data.updatedAt == request.time)
