@@ -522,7 +522,7 @@ body:has(#loginView:not(.hidden)) #loginView{max-width:540px!important;padding:c
  <p id="traderSubscriptionMessage" class="muted" aria-live="polite"></p>
 </div>
 <div class="panel" style="margin-top:12px" dir="rtl" lang="ar"><form id="productListingForm" dir="rtl" lang="ar"><div class="notice" style="margin-bottom:12px">تعليمات النشر: اكتب اسم المنتج ووصفه باللغة العربية، وحدد السعر والكمية واختر صورة واضحة. عند نجاح الحفظ سيصبح المنتج متاحاً للعرض العام ويظهر أيضاً في ملفك الشخصي كتاجر.</div>
-   <div class="field"><label>1) صورة المنتج *</label><small class="muted">اختر إحدى الطريقتين لإضافة صورة واضحة (JPG أو PNG أو WEBP).</small><div style="display:flex;gap:9px;flex-wrap:wrap"><button id="chooseListingCamera" class="secondary" type="button">📷 التقاط صورة بالكاميرا</button><button id="chooseListingGallery" class="secondary" type="button">🖼️ اختيار صورة من الاستوديو</button></div><input id="listingImage" type="file" accept="image/jpeg,image/png,image/webp" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" aria-label="اختيار صورة من الاستوديو"><input id="listingCamera" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" class="hidden" aria-label="التقاط صورة بالكاميرا"><img id="listingImagePreview" alt="معاينة صورة المنتج" class="hidden" style="width:100%;max-height:220px;object-fit:contain;border-radius:14px;margin-top:8px;background:#071b37"></div>
+   <div class="field"><label>1) صورة المنتج *</label><small class="muted">اختر إحدى الطريقتين لإضافة صورة واضحة (JPG أو PNG أو WEBP).</small><div style="display:flex;gap:9px;flex-wrap:wrap"><button id="chooseListingCamera" class="secondary" type="button">📷 التقاط صورة بالكاميرا</button><button id="chooseListingGallery" class="secondary" type="button">🖼️ اختيار صورة من الاستوديو</button></div><input id="listingImage" type="file" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" aria-label="اختيار صورة من الاستوديو"><input id="listingCamera" type="file" accept="image/*" capture="environment" class="hidden" aria-label="التقاط صورة بالكاميرا"><img id="listingImagePreview" alt="معاينة صورة المنتج" class="hidden" style="width:100%;max-height:220px;object-fit:contain;border-radius:14px;margin-top:8px;background:#071b37"></div>
    <div class="field"><label for="listingTitle">2) اسم المنتج *</label><input id="listingTitle" maxlength="90" required placeholder="مثال: هاتف سامسونغ أو بطاقة شحن"></div>
    <div class="field" id="listingQuantityField"><label for="listingQuantity">الكمية المتوفرة *</label><input id="listingQuantity" type="number" inputmode="numeric" min="1" max="999999" step="1" value="1" required placeholder="أدخل عدد القطع المتوفرة"></div>
    <div class="field"><label for="listingCategory">3) اختر القسم المناسب *</label><select id="listingCategory" required><option value="accessories">الهواتف والإكسسوارات</option><option value="spare_parts">قطع غيار الهواتف ومستلزمات الصيانة</option><option value="property">العقارات والمنازل</option><option value="vehicles">السيارات والدراجات</option><option value="pets">الطيور والحيوانات</option><option value="food">المواد الغذائية</option><option value="construction">المواد الإنشائية</option><option value="cards">البطاقات الإلكترونية والأرصدة</option><option value="games">الألعاب</option><option value="other">منتجات متنوعة</option></select></div>
@@ -1033,7 +1033,7 @@ $("checkoutCustomerCart").addEventListener("click",async()=>{
 });
 $("submitProductPurchase").addEventListener("click",()=>{addSelectedProductToCart();if($("productPurchaseState").textContent.includes("تمت إضافة"))$("submitProductPurchase").textContent="أضيف إلى السلة";});
 async function compressListingImage(file){
- if(!file||!/^image\/(jpeg|png|webp)$/.test(file.type))throw new Error("اختر صورة بصيغة JPG أو PNG أو WEBP.");
+ if(!file||!String(file.type||"").startsWith("image/"))throw new Error("اختر ملف صورة صالحاً من الهاتف.");
  if(file.size>8*1024*1024)throw new Error("حجم الصورة الأصلي كبير؛ اختر صورة أقل من 8 ميغابايت.");
  const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error("تعذرت قراءة الصورة."));reader.readAsDataURL(file);});
  const img=await new Promise((resolve,reject)=>{const picture=new Image();picture.onload=()=>resolve(picture);picture.onerror=()=>reject(new Error("ملف الصورة غير صالح."));picture.src=data;});
@@ -1126,7 +1126,23 @@ $("startBarcodeScan")?.addEventListener("click",async()=>{
  }catch(err){stopBarcodeScanner();console.error("Camera scanner:",err);state.textContent="تعذر تشغيل الكاميرا: "+(err.message||"تحقق من أذونات الكاميرا.")+" — يمكنك إدخال رقم الباركود يدوياً.";}
 });
 $("stopBarcodeScan")?.addEventListener("click",stopBarcodeScanner);
-$("listingImage")?.addEventListener("change",async()=>{const file=$("listingImage").files[0],preview=$("listingImagePreview"),state=$("barcodeScanState");if(!file){preview.src="";preview.classList.add("hidden");return;}const reader=new FileReader();reader.onload=()=>{preview.src=reader.result;preview.classList.remove("hidden");};reader.readAsDataURL(file);if("BarcodeDetector" in window&&window.createImageBitmap){try{state.textContent="جارٍ فحص الصورة بحثاً عن باركود…";const bitmap=await createImageBitmap(file);const detector=new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e","code_128","code_39","itf"]});const codes=await detector.detect(bitmap);bitmap.close?.();if(codes.length){$("listingBarcode").value=codes[0].rawValue;state.textContent="تمت قراءة الباركود من الصورة؛ جارٍ البحث عن المنتج…";await lookupProductBarcode();}else{state.textContent="تم اختيار الصورة. لم يظهر باركود واضح؛ يمكنك متابعة إدخال بيانات المنتج.";}}catch(err){console.warn("Image barcode scan:",err);state.textContent="تم اختيار الصورة؛ تعذر قراءة باركود منها، ويمكنك المتابعة يدوياً.";}}else{state.textContent="تم اختيار الصورة. لقراءة الباركود من الصورة استخدم ماسح الكاميرا المباشر.";}});
+ async function handleListingImageChange(input){
+  const file=input?.files?.[0],preview=$("listingImagePreview"),state=$("listingSaveState");
+  if(!file)return;
+  if(!String(file.type||"").startsWith("image/")){state.textContent="الملف المختار ليس صورة. اختر صورة من المعرض أو التقط صورة جديدة.";input.value="";return;}
+  if(file.size>20*1024*1024){state.textContent="حجم الصورة كبير جداً؛ اختر صورة أقل من 20 ميغابايت.";input.value="";return;}
+  try{
+   const reader=new FileReader();
+   await new Promise((resolve,reject)=>{reader.onload=resolve;reader.onerror=()=>reject(new Error("تعذرت قراءة الصورة من الهاتف."));reader.readAsDataURL(file);});
+   preview.src=reader.result;preview.classList.remove("hidden");state.textContent="تم اختيار الصورة بنجاح. أكمل بيانات المنتج ثم اضغط نشر المنتج.";
+   const barcodeState=$("barcodeScanState");
+   if("BarcodeDetector" in window&&window.createImageBitmap){try{barcodeState.textContent="جارٍ فحص الصورة بحثاً عن باركود…";const bitmap=await createImageBitmap(file);const detector=new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e","code_128","code_39","itf"]});const codes=await detector.detect(bitmap);bitmap.close?.();if(codes.length){$("listingBarcode").value=codes[0].rawValue;barcodeState.textContent="تمت قراءة الباركود من الصورة؛ جارٍ البحث عن المنتج…";await lookupProductBarcode();}else{barcodeState.textContent="تم اختيار الصورة. يمكنك متابعة إدخال بيانات المنتج.";}}catch(err){console.warn("Image barcode scan:",err);barcodeState.textContent="تم اختيار الصورة؛ تعذرت قراءة الباركود منها، ويمكنك المتابعة يدوياً.";}}
+  }catch(err){preview.src="";preview.classList.add("hidden");state.textContent=err.message||"تعذر فتح الصورة؛ جرّب صورة أخرى.";input.value="";}
+ }
+ $("chooseListingGallery")?.addEventListener("click",()=> $("listingImage")?.click());
+ $("chooseListingCamera")?.addEventListener("click",()=> $("listingCamera")?.click());
+ $("listingImage")?.addEventListener("change",function(){handleListingImageChange(this);});
+ $("listingCamera")?.addEventListener("change",function(){handleListingImageChange(this);});
 $("productListingForm").addEventListener("submit",async function(e){
  e.preventDefault();
  if(!(await canTraderPublish()))return;
