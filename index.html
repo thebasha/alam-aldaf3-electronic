@@ -2186,6 +2186,94 @@ body:has(#appView:not(.hidden)) .basha-side-tools{display:flex}
 </script>
 
 
+
+<style id="compact-navigation-ui">
+.basha-drawer{width:min(285px,84vw);padding:15px 12px}
+.basha-drawer-head{margin-bottom:10px;padding-bottom:10px}
+.basha-drawer-head strong{font-size:18px}
+.basha-accordion{border:1px solid #ffffff20;border-radius:10px;margin:6px 0;overflow:hidden;background:#ffffff08}
+.basha-accordion-toggle{width:100%;min-height:42px;padding:8px 11px;display:flex;align-items:center;gap:9px;text-align:right;background:transparent;color:#fff;font-size:14px;font-weight:800}
+.basha-accordion-toggle .basha-chevron{margin-right:auto;transition:transform .18s;font-size:12px}
+.basha-accordion.open .basha-chevron{transform:rotate(180deg)}
+.basha-accordion-panel{display:none;padding:3px 8px 8px;background:#020f20aa}
+.basha-accordion.open .basha-accordion-panel{display:grid;gap:4px}
+.basha-accordion-panel button{width:100%;min-height:35px;padding:7px 10px;text-align:right;border-radius:8px;background:#ffffff10;color:#eaf5ff;font-size:12px;border:1px solid #ffffff12}
+.basha-accordion-panel button:active{background:#e8b94f;color:#132b43}
+#bashaProfileNavigation{margin:0 0 10px;padding:8px;border:1px solid var(--line);border-radius:13px;background:#ffffff}
+#bashaProfileNavigation .basha-accordion{background:#f7f9fc;border-color:#e4eaf0;margin:5px 0}
+#bashaProfileNavigation .basha-accordion-toggle{color:#17334b;min-height:40px;font-size:13px}
+#bashaProfileNavigation .basha-accordion-panel{background:#edf3f8}
+#bashaProfileNavigation .basha-accordion-panel button{background:#fff;color:#24425d;border-color:#e2eaf1;min-height:34px}
+#bashaProfileNavigation .basha-accordion-panel button:active{background:#e8b94f;color:#132b43}
+@media(max-width:420px){.basha-drawer{width:min(275px,86vw)}}
+</style>
+<script id="compact-navigation-script">
+(function(){
+ const groups=[
+  {title:"الملف الشخصي",icon:"👤",items:[["بياناتي","profile"],["تعديل الملف الشخصي","profileForm"],["الأصدقاء","alamFriendsPanel"]]},
+  {title:"التجارة والبيع",icon:"🛍️",items:[["نشر منتج","publish"],["المتجر","store"],["قطع الغيار","spareParts"]]},
+  {title:"الطلبات والمشتريات",icon:"📦",items:[["الطلبات","orders"],["سلة المشتريات","cart"],["مشترياتي والفواتير","bashaPurchaseHistory"]]},
+  {title:"الخدمات والتنقل",icon:"🚕",items:[["الخدمات","services"],["النقل والتوصيل","transport"]]},
+  {title:"الحسابات والاشتراكات",icon:"💳",items:[["المحفظة","wallet"],["الاشتراك","traderSubscriptionCard"],["الفواتير","bashaPurchaseHistory"]]},
+  {title:"الدعم والتواصل",icon:"🎧",items:[["الدعم","action:support"],["الشكاوى والمقترحات","action:feedback"],["دعوة الأصدقاء","action:invite"],["حول التطبيق","action:about"]]},
+  {title:"الإدارة",icon:"🛡️",items:[["لوحة المدير","action:admin"],["إدارة الإعلانات","alam-ad-manager"],["إدارة الاشتراكات","adminSubscriptionPricingPanel"]],admin:true}
+ ];
+ function buildAccordionMenu(host,profileMode){
+  if(!host||host.dataset.compactBuilt==="1")return;
+  host.dataset.compactBuilt="1";
+  host.innerHTML="";
+  groups.forEach((g,index)=>{
+   const wrap=document.createElement("section");wrap.className="basha-accordion"+(index===0?" open":"");
+   const toggle=document.createElement("button");toggle.type="button";toggle.className="basha-accordion-toggle";toggle.setAttribute("aria-expanded",index===0?"true":"false");
+   toggle.innerHTML="<span>"+g.icon+"</span><span>"+g.title+"</span><span class='basha-chevron'>⌄</span>";
+   const panel=document.createElement("div");panel.className="basha-accordion-panel";
+   g.items.forEach(([label,target])=>{
+    const b=document.createElement("button");b.type="button";b.textContent=label;
+    b.addEventListener("click",()=>{
+     if(target.startsWith("action:")){
+      const action=target.slice(7);
+      if(action==="invite"){document.getElementById("bashaInviteFriends")?.click();return;}
+      const existing=document.querySelector('[data-basha-action="'+action+'"]');
+      if(existing){existing.click();return;}
+      if(action==="admin"){document.getElementById("adminDashboard")?.scrollIntoView({behavior:"smooth"});return;}
+      return;
+     }
+     const el=document.getElementById(target);
+     if(profileMode&&el){
+      if(["profile","publish","store","spareParts","cart","orders","services","transport","wallet"].includes(target)){
+       if(typeof window.showPage==="function")window.showPage(target);
+      }else el.scrollIntoView({behavior:"smooth",block:"start"});
+     }else if(el){
+      if(typeof window.showPage==="function"&&el.classList.contains("page"))window.showPage(target);
+      else {const profile=document.getElementById("profile");if(profile&&typeof window.showPage==="function")window.showPage("profile");setTimeout(()=>document.getElementById(target)?.scrollIntoView({behavior:"smooth",block:"start"}),100);}
+     }
+     if(!profileMode){document.getElementById("bashaDrawer")?.classList.remove("open");document.getElementById("bashaDrawerBackdrop")?.classList.remove("open");}
+    });
+    panel.appendChild(b);
+   });
+   toggle.addEventListener("click",()=>{
+    const opening=!wrap.classList.contains("open");
+    host.querySelectorAll(".basha-accordion").forEach(x=>{x.classList.remove("open");x.querySelector(".basha-accordion-toggle")?.setAttribute("aria-expanded","false");});
+    if(opening){wrap.classList.add("open");toggle.setAttribute("aria-expanded","true");}
+   });
+   wrap.append(toggle,panel);host.appendChild(wrap);
+  });
+ }
+ function init(){
+  const drawer=document.getElementById("bashaDrawer");
+  const nav=drawer?.querySelector("nav");
+  if(nav)buildAccordionMenu(nav,false);
+  const profile=document.getElementById("profile");
+  if(profile&&!document.getElementById("bashaProfileNavigation")){
+   const menu=document.createElement("div");menu.id="bashaProfileNavigation";menu.setAttribute("aria-label","أقسام الملف الشخصي");
+   const heading=document.createElement("div");heading.textContent="أقسام الحساب";heading.style.cssText="font-weight:800;font-size:13px;padding:3px 5px 7px;color:#17334b";
+   menu.appendChild(heading);profile.insertBefore(menu,profile.firstChild);buildAccordionMenu(menu,true);
+  }
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+})();
+</script>
+
 <style id="spare-parts-ui">
 #spareParts .store-search input{font-size:17px;padding:13px 14px;border-radius:13px}
 #sparePartsCategories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;overflow:visible}
