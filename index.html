@@ -1317,7 +1317,7 @@ function stopBarcodeScanner(){
  $("stopBarcodeScan")?.classList.add("hidden");
 }
 async function lookupProductBarcode(){
- const code=$("listingBarcode").value.trim(),state=$("barcodeScanState");
+ const code=($("listingBarcode")?.value||"").trim(),state=$("barcodeScanState");
  if(!code||code.length>32){state.textContent="أدخل باركوداً صحيحاً لا يتجاوز 32 خانة.";return;}if(!/^\d{8,14}$/.test(code)){state.textContent="تم حفظ رمز المنتج: "+code+" — أدخل اسم المنتج وتفاصيله يدوياً، فالاستعلام التلقائي متاح لأرقام EAN/UPC فقط.";return;}
  state.textContent="جارٍ البحث عن بيانات المنتج…";
  try{
