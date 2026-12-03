@@ -75,6 +75,9 @@ service cloud.firestore {
     }
     function hasValidTraderSubscription(uid) {
       return exists(/databases/$(database)/documents/subscriptions/$(uid))
+        && exists(/databases/$(database)/documents/users/$(uid))
+        && get(/databases/$(database)/documents/users/$(uid)).data.accountType
+          == get(/databases/$(database)/documents/subscriptions/$(uid)).data.role
         && (
           (get(/databases/$(database)/documents/subscriptions/$(uid)).data.role == 'office'
             && exists(/databases/$(database)/documents/appSettings/officeSubscriptions)
@@ -440,6 +443,7 @@ service cloud.firestore {
         || (signedIn()
           && resource.data.ownerUid == request.auth.uid
           && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountType in ['trader', 'office']
+          && resource.data.sellerRole == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountType
           && hasValidTraderSubscription(request.auth.uid)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
             'category', 'title', 'description', 'barcode', 'priceIQD', 'quantity', 'status', 'city', 'contact',
