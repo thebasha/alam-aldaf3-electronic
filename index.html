@@ -1305,12 +1305,26 @@ async function compressListingImage(file){
    try{img=await loadImage(objectUrl);}
    catch(objectUrlError){
     URL.revokeObjectURL(objectUrl);objectUrl="";
-    const reader=new FileReader();
-    dataUrl=await new Promise((resolve,reject)=>{
-     reader.onload=()=>typeof reader.result==="string"?resolve(reader.result):reject(new Error("تعذرت قراءة ملف الصورة من الهاتف."));
-     reader.onerror=()=>reject(new Error("تعذرت قراءة ملف الصورة من الهاتف."));
-     reader.readAsDataURL(file);
-    });
+    // Some Android WebViews expose gallery content as a File that fails readAsDataURL.
+    // Retry through the File/Blob ArrayBuffer API and build a data URL manually.
+    try{
+     const buffer=await file.arrayBuffer();
+     const bytes=new Uint8Array(buffer);
+     let binary="";
+     const chunkSize=0x8000;
+     for(let offset=0;offset<bytes.length;offset+=chunkSize){
+      binary+=String.fromCharCode.apply(null,bytes.subarray(offset,Math.min(offset+chunkSize,bytes.length)));
+     }
+     const mime=(file.type&&file.type.startsWith("image/"))?file.type:"image/jpeg";
+     dataUrl="data:"+mime+";base64,"+btoa(binary);
+    }catch(arrayBufferError){
+     const reader=new FileReader();
+     dataUrl=await new Promise((resolve,reject)=>{
+      reader.onload=()=>typeof reader.result==="string"?resolve(reader.result):reject(new Error("تعذرت قراءة الصورة من الهاتف. أعد اختيارها من معرض الصور."));
+      reader.onerror=()=>reject(new Error("تعذرت قراءة الصورة من الهاتف. أعد اختيارها من معرض الصور."));
+      try{reader.readAsDataURL(file);}catch(readError){reject(readError);}
+     });
+    }
     img=await loadImage(dataUrl);
    }
   }
