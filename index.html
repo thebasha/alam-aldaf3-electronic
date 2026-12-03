@@ -1286,19 +1286,33 @@ $("submitProductPurchase").addEventListener("click",()=>{addSelectedProductToCar
 async function compressListingImage(file){
  if(!file||!String(file.type||"").startsWith("image/"))throw new Error("اختر ملف صورة صالحاً من الهاتف.");
  if(file.size>8*1024*1024)throw new Error("حجم الصورة الأصلي كبير؛ اختر صورة أقل من 8 ميغابايت.");
- const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error("تعذرت قراءة الصورة."));reader.readAsDataURL(file);});
- const img=await new Promise((resolve,reject)=>{const picture=new Image();picture.onload=()=>resolve(picture);picture.onerror=()=>reject(new Error("ملف الصورة غير صالح."));picture.src=data;});
- const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");
- if(!ctx)throw new Error("تعذر تجهيز الصورة على هذا الجهاز.");
- let scale=Math.min(1,1000/Math.max(img.width,img.height)),out="";
- for(let attempt=0;attempt<12;attempt++){
-  canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
-  ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
-  const quality=Math.max(.38,.76-attempt*.035);out=canvas.toDataURL("image/jpeg",quality);
-  if(out.length<=400000)return out;
-  scale*=.86;
+ let img=null,objectUrl="";
+ try{
+  if("createImageBitmap" in window){img=await createImageBitmap(file);}
+  else{
+   objectUrl=URL.createObjectURL(file);
+   img=await new Promise((resolve,reject)=>{const picture=new Image();picture.onload=()=>resolve(picture);picture.onerror=()=>reject(new Error("ملف الصورة غير صالح أو لا يدعم المتصفح قراءته."));picture.src=objectUrl;});
+  }
+  const width=img.width||img.naturalWidth,height=img.height||img.naturalHeight;
+  if(!width||!height)throw new Error("تعذر تحديد أبعاد الصورة. اختر صورة JPG أو PNG.");
+  const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");
+  if(!ctx)throw new Error("تعذر تجهيز الصورة على هذا الجهاز.");
+  let scale=Math.min(1,1000/Math.max(width,height)),out="";
+  for(let attempt=0;attempt<12;attempt++){
+   canvas.width=Math.max(1,Math.round(width*scale));canvas.height=Math.max(1,Math.round(height*scale));
+   ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+   const quality=Math.max(.38,.76-attempt*.035);out=canvas.toDataURL("image/jpeg",quality);
+   if(out.length<=400000)return out;
+   scale*=.86;
+  }
+  throw new Error("تعذر تصغير الصورة إلى الحجم المسموح. اختر صورة أصغر أو التقط صورة جديدة.");
+ }catch(err){
+  console.error("Listing image processing:",err);
+  throw new Error(err&&err.message?err.message:"تعذر تجهيز الصورة للنشر. اختر صورة JPG أو PNG.");
+ }finally{
+  if(img&&typeof img.close==="function")img.close();
+  if(objectUrl)URL.revokeObjectURL(objectUrl);
  }
- throw new Error("تعذر تصغير الصورة إلى الحجم المسموح. اختر صورة أصغر أو التقط صورة جديدة.");
 }
 document.addEventListener("click",function(e){
  const cat=e.target.closest("[data-store-cat]");if(cat){activeStoreCategory=cat.dataset.storeCat;document.querySelectorAll("[data-store-cat]").forEach(b=>b.classList.toggle("active",b===cat));renderStore();return;}
