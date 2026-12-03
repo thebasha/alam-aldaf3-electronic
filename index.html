@@ -1415,24 +1415,21 @@ $("startBarcodeScan")?.addEventListener("click",async()=>{
  }catch(err){stopBarcodeScanner();console.error("Camera scanner:",err);state.textContent="تعذر تشغيل الكاميرا: "+(err.message||"تحقق من أذونات الكاميرا.")+" — يمكنك إدخال رقم الباركود يدوياً.";}
 });
 $("stopBarcodeScan")?.addEventListener("click",stopBarcodeScanner);
- let selectedListingImageFile=null;
+ let selectedListingImageFile=null,selectedListingImagePreviewUrl="";
  function handleListingImageChange(input){
   const file=input&&input.files&&input.files[0];
-  const preview=$("listingImagePreview");
-  const wrap=$("listingImagePreviewWrap");
-  const state=$("listingSaveState");
+  const preview=$("listingImagePreview"),wrap=$("listingImagePreviewWrap"),state=$("listingSaveState");
   if(!file)return;
-  if(!file.type||!file.type.startsWith("image/")){
-   state.textContent="الملف المختار ليس صورة. اختر صورة من المعرض أو التقط صورة جديدة.";
-   input.value="";
-   return;
+  if(!file.type||!file.type.toLowerCase().startsWith("image/")){
+   state.textContent="الملف المختار ليس صورة. اختر صورة JPG أو PNG.";
+   input.value="";return;
   }
   if(file.size>20*1024*1024){
    state.textContent="حجم الصورة كبير جداً؛ اختر صورة أقل من 20 ميغابايت.";
-   input.value="";
-   return;
+   input.value="";return;
   }
   selectedListingImageFile=file;
+  if(selectedListingImagePreviewUrl){URL.revokeObjectURL(selectedListingImagePreviewUrl);selectedListingImagePreviewUrl="";}
   wrap.style.setProperty("display","block","important");
   wrap.style.setProperty("visibility","visible","important");
   wrap.style.setProperty("width","100%","important");
@@ -1444,31 +1441,27 @@ $("stopBarcodeScan")?.addEventListener("click",stopBarcodeScanner);
   preview.style.setProperty("object-fit","contain","important");
   preview.alt="معاينة صورة المنتج";
   state.textContent="جارٍ تحميل معاينة صورة المنتج…";
-  const reader=new FileReader();
-  reader.onload=function(){
-   if(typeof reader.result!=="string"){
-    state.textContent="تعذرت قراءة الصورة؛ اختر صورة أخرى.";
-    return;
-   }
+  try{
+   // Use a blob URL for the preview. Some Android WebViews fail FileReader.readAsDataURL
+   // on gallery content URIs even though the selected File can still be decoded normally.
+   selectedListingImagePreviewUrl=URL.createObjectURL(file);
    preview.onload=function(){
     wrap.style.setProperty("display","block","important");
     state.textContent="✓ ظهرت صورة المنتج. أكمل المعلومات ثم انشر المنتج.";
    };
    preview.onerror=function(){
-    wrap.style.setProperty("display","block","important");
-    state.textContent="تعذر عرض هذه الصورة. جرّب اختيار صورة بصيغة JPG أو PNG.";
+    state.textContent="تعذر عرض الصورة المختارة. جرّب صورة JPG أو PNG أخرى.";
    };
-   preview.src=reader.result;
+   preview.src=selectedListingImagePreviewUrl;
    if(preview.complete&&preview.naturalWidth>0){
     wrap.style.setProperty("display","block","important");
     state.textContent="✓ ظهرت صورة المنتج. أكمل المعلومات ثم انشر المنتج.";
    }
-  };
-  reader.onerror=function(){
+  }catch(err){
    selectedListingImageFile=null;
-   state.textContent="تعذرت قراءة الصورة من الهاتف. حاول اختيارها مرة أخرى.";
-  };
-  reader.readAsDataURL(file);
+   state.textContent="تعذر فتح الصورة من الهاتف. اختر صورة أخرى من المعرض.";
+   console.error("Listing image preview:",err);
+  }
  }
 
  $("chooseListingGallery")?.addEventListener("click",()=> $("listingImage")?.click());
@@ -1501,7 +1494,7 @@ $("productListingForm").addEventListener("submit",async function(e){
   }catch(storageError){console.warn("Local listing cache:",storageError);}
   if(cloudSaved){
    state.textContent="تم نشر منتجك بنجاح، وأصبح ظاهراً الآن في الصفحة الرئيسية وقائمة منتجاتك في الملف الشخصي."; window.dispatchEvent(new Event("alam:listing-published")); refreshPendingListingsButton()
-   $("productListingForm").reset();stopBarcodeScanner();$("barcodeScanState").textContent="";pendingListingLocation=null;$("listingQuantity").value="1";$("listingImagePreview").removeAttribute("src");$("listingImagePreview").classList.add("hidden");$("listingImagePreviewWrap").style.setProperty("display","none","important");selectedListingImageFile=null;
+   $("productListingForm").reset();stopBarcodeScanner();$("barcodeScanState").textContent="";pendingListingLocation=null;$("listingQuantity").value="1";$("listingImagePreview").removeAttribute("src");$("listingImagePreview").classList.add("hidden");$("listingImagePreviewWrap").style.setProperty("display","none","important");if(selectedListingImagePreviewUrl){URL.revokeObjectURL(selectedListingImagePreviewUrl);selectedListingImagePreviewUrl="";}selectedListingImageFile=null;
   }else{
    const code=cloudError&&cloudError.code?cloudError.code:"unknown";
    const detail=cloudError&&cloudError.message?cloudError.message:"تعذر الاتصال بالخادم.";
