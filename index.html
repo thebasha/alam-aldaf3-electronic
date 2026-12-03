@@ -622,11 +622,11 @@ body{overflow-x:clip}
   </form>
   <p id="authMessage" class="auth-message" aria-live="polite">🔒 أمان حسابك وبياناتك أولويتنا</p>
    <section id="appDownloadQrPanel" class="app-download-qr" aria-labelledby="appDownloadQrTitle">
-    <div><strong id="appDownloadQrTitle">📲 تنزيل تطبيق عالم الدفع الإلكتروني</strong><p>امسح الرمز بكاميرا هاتفك لفتح رابط التطبيق.</p></div>
-    <div id="appDownloadQr" class="app-download-qr-code" role="img" aria-label="رمز QR لفتح رابط تنزيل التطبيق"></div>
+    <div><strong id="appDownloadQrTitle">📲 تنزيل تطبيق عالم الدفع الإلكتروني</strong><p>امسح الرمز لتنزيل ملف APK مباشرة.</p></div>
+    <div id="appDownloadQr" class="app-download-qr-code" role="img" aria-label="رمز QR لتنزيل ملف APK مباشرة"></div>
     <a id="appDownloadLink" href="https://thebasha.github.io/alam-aldaf3-electronic/" target="_blank" rel="noopener noreferrer">فتح رابط التطبيق</a>
     <button id="downloadAppQrBtn" class="secondary" type="button">حفظ صورة QR</button>
-    <small id="appDownloadQrState" aria-live="polite">رمز التنزيل يفتح صفحة التطبيق الرسمية.</small>
+    <small id="appDownloadQrState" aria-live="polite">رمز التنزيل يفتح ملف APK الرسمي مباشرة.</small>
    </section>
  </div>
 </div>
@@ -2095,7 +2095,7 @@ body:has(#appView:not(.hidden)) .basha-side-tools{display:flex}
   const invite=$id("bashaInviteFriends");
   if(invite)invite.addEventListener("click",()=>{
    const user=typeof auth!=="undefined"&&auth.currentUser;if(!user){alert("سجّل الدخول أولاً لإنشاء رمز دعوتك الخاص.");return;}
-   const code=String(user.uid||"");const url=new URL(window.location.href);url.search="";url.hash="";url.searchParams.set("invite",code);const link=url.toString();
+   const code=String(user.uid||"");const url=new URL(window.location.href);url.search="";url.hash="";url.searchParams.set("invite",code);const link=url.toString();const apkLink="https://github.com/thebasha/alam-aldaf3-electronic/releases/latest/download/app-debug.apk";const shareText="انضم إلى عالم الدفع الإلكتروني.\nرابط الدعوة: "+link+"\nرابط تحميل التطبيق APK مباشرة: "+apkLink+"\nكود الدعوة: "+code;
    let modal=document.getElementById("bashaInviteModal");
    if(!modal){modal=document.createElement("div");modal.id="bashaInviteModal";modal.style.cssText="position:fixed;inset:0;z-index:10020;background:#000b;display:flex;align-items:center;justify-content:center;padding:16px";
     modal.innerHTML='<section dir="rtl" style="width:min(100%,390px);max-height:90vh;overflow:auto;background:#0b2441;color:#fff;border:1px solid #e7b85b;border-radius:18px;padding:18px;text-align:center;box-shadow:0 18px 50px #0008"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><strong style="font-size:18px">👥 دعوة الأصدقاء</strong><button type="button" id="bashaInviteClose" aria-label="إغلاق" style="background:#183b5d;color:#fff;border-radius:9px;padding:7px 12px">✕</button></div><p style="color:#c7d8e9;font-size:13px">شارك رابطك أو اجعل صديقك يمسح رمز QR للانضمام إلى عالم الدفع الإلكتروني.</p><div id="bashaInviteQr" style="background:#fff;border-radius:12px;padding:12px;width:190px;min-height:190px;margin:12px auto;display:flex;align-items:center;justify-content:center"></div><div style="font-size:12px;color:#c7d8e9">رمز الدعوة الخاص بك</div><div id="bashaInviteCode" dir="ltr" style="font-size:12px;overflow-wrap:anywhere;background:#07182d;padding:9px;border-radius:8px;margin:7px 0 12px"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button type="button" id="bashaInviteShare" style="background:#087eaa;color:white;padding:11px;border-radius:9px">مشاركة الرابط</button><button type="button" id="bashaInviteCopy" style="background:#e7b85b;color:#10243a;padding:11px;border-radius:9px">نسخ الرابط</button><button type="button" id="bashaInviteCopyCode" style="background:#183b5d;color:white;padding:10px;border-radius:9px">نسخ كود الدعوة</button><button type="button" id="bashaInviteSaveQr" style="background:#183b5d;color:white;padding:10px;border-radius:9px">حفظ صورة QR</button></div><p id="bashaInviteStatus" aria-live="polite" style="font-size:12px;color:#b9d4e9;margin-bottom:0"></p></section>';
@@ -2105,8 +2105,8 @@ body:has(#appView:not(.hidden)) .basha-side-tools{display:flex}
    const codeEl=modal.querySelector("#bashaInviteCode"),qr=modal.querySelector("#bashaInviteQr"),status=modal.querySelector("#bashaInviteStatus");codeEl.textContent=code;qr.innerHTML="";
    if(window.QRCode)new QRCode(qr,{text:link,width:166,height:166,colorDark:"#071a32",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H});else qr.textContent="تعذر تحميل رمز QR؛ استخدم رابط الدعوة.";
    const copy=async value=>{try{await navigator.clipboard.writeText(value);status.textContent="تم النسخ بنجاح.";}catch(_){window.prompt("انسخ النص:",value);}};
-   modal.querySelector("#bashaInviteShare").onclick=async()=>{try{if(navigator.share)await navigator.share({title:"دعوة إلى عالم الدفع الإلكتروني",text:"انضم إلى عالم الدفع الإلكتروني عبر رابط دعوتي:",url:link});else await copy(link);}catch(err){if(err&&err.name!=="AbortError")status.textContent="تعذرت المشاركة؛ يمكنك نسخ الرابط.";}};
-   modal.querySelector("#bashaInviteCopy").onclick=()=>copy(link);
+   modal.querySelector("#bashaInviteShare").onclick=async()=>{try{if(navigator.share)await navigator.share({title:"دعوة إلى عالم الدفع الإلكتروني",text:shareText,url:link});else await copy(link);}catch(err){if(err&&err.name!=="AbortError")status.textContent="تعذرت المشاركة؛ يمكنك نسخ الرابط.";}};
+   modal.querySelector("#bashaInviteCopy").onclick=()=>copy(shareText);
    modal.querySelector("#bashaInviteCopyCode").onclick=()=>copy(code);
    modal.querySelector("#bashaInviteSaveQr").onclick=()=>{const canvas=qr.querySelector("canvas");if(!canvas){status.textContent="رمز QR غير جاهز للحفظ.";return;}const a=document.createElement("a");a.href=canvas.toDataURL("image/png");a.download="alam-invite-qr.png";a.click();status.textContent="تم تجهيز صورة رمز الدعوة للحفظ."};
   });
@@ -2964,11 +2964,11 @@ button{font-size:14px;line-height:1.4}
   const root=document.getElementById("appDownloadQr"),link=document.getElementById("appDownloadLink"),button=document.getElementById("downloadAppQrBtn"),state=document.getElementById("appDownloadQrState");
   if(!root||root.dataset.ready==="1")return;
   root.dataset.ready="1";
-  const url=new URL(window.location.href);url.search="";url.hash="";
-  link.href=url.toString();
+  const url="https://github.com/thebasha/alam-aldaf3-electronic/releases/latest/download/app-debug.apk";
+  link.href=url;link.textContent="تنزيل APK مباشرة";
   if(!window.QRCode){state.textContent="تعذر تحميل مولّد QR. استخدم رابط التطبيق أدناه.";return;}
   root.innerHTML="";
-  new QRCode(root,{text:url.toString(),width:168,height:168,colorDark:"#071a32",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H});
+  new QRCode(root,{text:url,width:168,height:168,colorDark:"#071a32",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H});
   button.addEventListener("click",function(){
    const canvas=root.querySelector("canvas"),img=root.querySelector("img");
    let data="";
