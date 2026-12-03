@@ -95,7 +95,7 @@ service cloud.firestore {
 
     function validListing() {
       return request.resource.data.keys().hasOnly([
-        'ownerUid', 'sellerName', 'sellerUsername', 'section', 'category', 'sparePartCategory', 'phoneModel', 'title', 'description', 'barcode', 'priceIQD',
+        'ownerUid', 'sellerName', 'sellerUsername', 'sellerRole', 'priceKind', 'section', 'category', 'sparePartCategory', 'phoneModel', 'title', 'description', 'barcode', 'priceIQD',
         'quantity', 'city', 'contact', 'imagePaths', 'imageData', 'location',
         'status', 'createdAt', 'updatedAt'
       ])
@@ -108,6 +108,8 @@ service cloud.firestore {
       && (!("sparePartCategory" in request.resource.data) || (request.resource.data.sparePartCategory is string && request.resource.data.sparePartCategory.size() <= 80))
       && (!("phoneModel" in request.resource.data) || (request.resource.data.phoneModel is string && request.resource.data.phoneModel.size() <= 90))
       && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountType in ['trader', 'office']
+      && request.resource.data.sellerRole == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountType
+      && request.resource.data.priceKind == (request.resource.data.sellerRole == 'trader' ? 'wholesale' : 'retail')
       && hasValidTraderSubscription(request.auth.uid)
       && request.resource.data.section in ['accessories', 'spare_parts', 'phones', 'cards', 'games', 'telecom', 'internet', 'property', 'vehicles', 'pets', 'food', 'construction', 'other']
       && request.resource.data.category is string
