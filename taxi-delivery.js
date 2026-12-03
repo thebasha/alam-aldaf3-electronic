@@ -15,7 +15,7 @@ function page(){
  '<div class="panel"><div class="field"><label>رقم التواصل</label><input id="taxiCustomerPhone" type="tel" maxlength="40" placeholder="07xxxxxxxxx"></div>'+
  '<div class="field"><label>مكان الاستلام بالتفصيل</label><input id="taxiPickupText" maxlength="180" placeholder="المحافظة، القضاء، الحي، أقرب نقطة"></div>'+
  '<button class="secondary full" id="taxiPickupGps" type="button">📍 تحديد موقع الاستلام بدقة GPS</button><p class="muted" id="taxiPickupState">لم يتم تحديد الموقع.</p>'+
- '<div class="field"><label>مكان الوصول بالتفصيل</label><input id="taxiDestinationText" maxlength="180" placeholder="المحافظة، القضاء، الحي، أقرب نقطة"></div>'+
+ '<div class="field"><label>مكان الوصول بالتفصيل</label><p class="muted">اكتب العنوان مثل: الأنبار، الفلوجة، حي المعلمين، شارع أربعين، قرب السوق.</p><div class="grid" style="grid-template-columns:1fr 1fr;gap:8px"><div class="field"><label for="taxiDestGovernorate">المحافظة</label><input id="taxiDestGovernorate" maxlength="60" placeholder="مثال: الأنبار"></div><div class="field"><label for="taxiDestCity">المدينة / القضاء</label><input id="taxiDestCity" maxlength="60" placeholder="مثال: الفلوجة"></div><div class="field"><label for="taxiDestDistrict">الحي / المنطقة</label><input id="taxiDestDistrict" maxlength="80" placeholder="مثال: حي المعلمين"></div><div class="field"><label for="taxiDestStreet">الشارع / الزقاق</label><input id="taxiDestStreet" maxlength="100" placeholder="مثال: شارع أربعين"></div><div class="field"><label for="taxiDestBuilding">رقم الدار أو البناية</label><input id="taxiDestBuilding" maxlength="50" placeholder="رقم الدار (اختياري)"></div><div class="field"><label for="taxiDestLandmark">أقرب نقطة دالة</label><input id="taxiDestLandmark" maxlength="100" placeholder="قرب جامع / مدرسة / سوق"></div></div><div class="field"><label for="taxiDestinationText">تفاصيل إضافية للوجهة (اختياري)</label><textarea id="taxiDestinationText" maxlength="220" rows="2" placeholder="أي وصف يساعد السائق في الوصول"></textarea></div><p class="muted" id="taxiDestAddressState">يمكنك تعبئة العنوان يدوياً أو اختيار نقطة الوصول من الخريطة.</p></div>'+
  '<button class="secondary full" id="taxiDestinationGps" type="button">🎯 تحديد موقع الوصول بدقة GPS</button><p class="muted" id="taxiDestinationState">لم يتم تحديد الموقع.</p><div class="panel taxi-map-panel"><div class="rowitem"><strong>🗺️ خريطة داخل التطبيق</strong><span class="muted" id="taxiMapStatus">اختر نقطة على الخريطة</span></div><div class="taxi-map-actions"><button class="secondary" id="taxiMapPickup" type="button">تحديد الاستلام على الخريطة</button><button class="secondary" id="taxiMapDestination" type="button">تحديد الوصول على الخريطة</button><button class="secondary" id="taxiMapLocate" type="button">موقعي الحالي</button></div><div id="taxiMap" role="application" aria-label="خريطة تحديد مواقع الاستلام والوصول"></div><p class="muted">الخريطة من OpenStreetMap. اضغط على أحد الزرين ثم اختر النقطة على الخريطة، أو استخدم GPS.</p></div>'+
  '<div class="field"><label>أجرة التوصيل المقترحة بالدينار العراقي</label><input id="taxiFare" type="number" min="0" step="250" placeholder="أدخل الأجرة المتفق عليها"></div>'+
  '<div class="notice" id="taxiCommissionPreview">يتم عرض عمولة المنصة وصافي مستحق صاحب التكسي قبل إرسال الطلب.</div>'+
@@ -47,11 +47,13 @@ function getPosition(){
 async function capture(which){
  const btn=$(which==="pickup"?"taxiPickupGps":"taxiDestinationGps"),state=$(which==="pickup"?"taxiPickupState":"taxiDestinationState");
  btn.disabled=true;state.textContent="جارٍ طلب إذن GPS وتحديد الموقع الدقيق…";
- try{const point=await getPosition();if(which==="pickup")pickup=point;else destination=point;state.textContent="تم تحديد الموقع بدقة تقريبية "+point.accuracy+" متر.";state.dataset.ready="1";initTaxiMap();}
+ try{const point=await getPosition();if(which==="pickup")pickup=point;else{destination=point;reverseGeocodeDestination(point);}state.textContent="تم تحديد الموقع بدقة تقريبية "+point.accuracy+" متر.";state.dataset.ready="1";initTaxiMap();}
  catch(e){state.textContent=e.message;}finally{btn.disabled=false;}
 }
 let taxiMap=null,pickupMarker=null,destinationMarker=null,routeLayer=null,mapTarget="pickup";
 function mapStatus(message){const el=$("taxiMapStatus");if(el)el.textContent=message;}
+function destinationAddress(){const fields=[["المحافظة","taxiDestGovernorate"],["المدينة","taxiDestCity"],["الحي","taxiDestDistrict"],["الشارع","taxiDestStreet"],["رقم الدار","taxiDestBuilding"],["أقرب نقطة","taxiDestLandmark"]];const parts=fields.map(([label,id])=>{const v=($(id)?.value||"").trim();return v?label+": "+v:"";}).filter(Boolean);const extra=($( "taxiDestinationText")?.value||"").trim();if(extra)parts.push("تفاصيل إضافية: "+extra);return parts.join("، ");}
+async function reverseGeocodeDestination(point){const state=$("taxiDestAddressState");if(state)state.textContent="جارٍ استخراج تفاصيل العنوان من الخريطة…";try{const url="https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat="+encodeURIComponent(point.lat)+"&lon="+encodeURIComponent(point.lng)+"&zoom=18&addressdetails=1";const response=await fetch(url,{headers:{Accept:"application/json"}});if(!response.ok)throw new Error("geocoding unavailable");const data=await response.json(),a=data.address||{};const set=(id,value)=>{const el=$(id);if(el&&value&&!el.value.trim())el.value=value;};set("taxiDestGovernorate",a.state||a.governorate||a.region||"");set("taxiDestCity",a.city||a.town||a.village||a.municipality||a.county||"");set("taxiDestDistrict",a.suburb||a.neighbourhood||a.quarter||a.city_district||"");set("taxiDestStreet",[a.road,a.pedestrian,a.residential,a.path].find(Boolean)||"");set("taxiDestBuilding",a.house_number||"");if(state)state.textContent=data.display_name?"تم جلب عنوان تقريبي من الخريطة؛ راجعه وأضف أقرب نقطة دالة.":"تم تحديد النقطة؛ أكمل تفاصيل العنوان يدوياً.";}catch(e){if(state)state.textContent="تم تحديد النقطة على الخريطة. أكمل تفاصيل المحافظة والمدينة والشارع يدوياً.";}}
 function refreshMapMarkers(){
  if(!taxiMap||!window.L)return;
  if(pickupMarker){taxiMap.removeLayer(pickupMarker);pickupMarker=null;}
@@ -76,7 +78,7 @@ function initTaxiMap(){
   taxiMap.on("click",e=>{
    const point={lat:Number(e.latlng.lat.toFixed(6)),lng:Number(e.latlng.lng.toFixed(6)),accuracy:0,precision:"map"};
    if(mapTarget==="pickup"){pickup=point;const st=$("taxiPickupState");if(st){st.textContent="تم اختيار موقع الاستلام من الخريطة.";st.dataset.ready="1";}}
-   else{destination=point;const st=$("taxiDestinationState");if(st){st.textContent="تم اختيار موقع الوصول من الخريطة.";st.dataset.ready="1";}}
+   else{destination=point;const st=$("taxiDestinationState");if(st){st.textContent="تم اختيار موقع الوصول من الخريطة.";st.dataset.ready="1";}reverseGeocodeDestination(point);}
    refreshMapMarkers();mapStatus(mapTarget==="pickup"?"تم تحديد موقع الاستلام":"تم تحديد موقع الوصول");
   });
   taxiMap.whenReady(()=>mapStatus("الخريطة جاهزة — اختر صور الأقمار أو الشوارع"));
@@ -152,16 +154,16 @@ function listenTaxi(){
  },err=>rootError("taxiIncomingRequests",err));
 }
 async function submitRequest(){
- const btn=$("taxiSubmit"),state=$("taxiRequestState"),fare=Number($("taxiFare").value),phone=$("taxiCustomerPhone").value.trim(),pickupText=$("taxiPickupText").value.trim(),destinationText=$("taxiDestinationText").value.trim();
+ const btn=$("taxiSubmit"),state=$("taxiRequestState"),fare=Number($("taxiFare").value),phone=$("taxiCustomerPhone").value.trim(),pickupText=$("taxiPickupText").value.trim(),destinationText=destinationAddress();
  if(!currentUser){state.textContent="سجّل الدخول أولاً.";return;}
- if(!phone||!pickupText||!destinationText||!pickup||!destination||!Number.isFinite(fare)||fare<=0){state.textContent="أكمل رقم الهاتف ومكاني الاستلام والوصول وحدد الموقعين عبر GPS وأدخل الأجرة.";return;}
+ if(!phone||!pickupText||!destinationText||!pickup||!destination||!Number.isFinite(fare)||fare<=0){state.textContent="أكمل رقم الهاتف وعنوان الاستلام وتفاصيل الوجهة (المحافظة والمدينة والشارع على الأقل)، وحدد الموقعين على الخريطة أو GPS وأدخل الأجرة.";return;}
  if(commissionRate===null){state.textContent="لم يحدد المدير نسبة العمولة بعد.";return;}
  const commission=Math.round(fare*commissionRate/100);
  btn.disabled=true;state.textContent="جارٍ إرسال الطلب إلى أصحاب التكسي…";
  try{
   const ref=db.collection("taxiRequests").doc();
-  await ref.set({serviceType:$("taxiServiceType").value||"taxi",customerUid:currentUser.uid,customerPhone:phone.slice(0,40),pickupText:pickupText.slice(0,180),destinationText:destinationText.slice(0,180),pickupLocation:pickup,destinationLocation:destination,fareIQD:Math.round(fare),commissionPercent:commissionRate,commissionIQD:commission,taxiNetIQD:Math.round(fare)-commission,status:"pending",createdAt:stamp(),updatedAt:stamp()});
-  state.textContent="تم إرسال الطلب. ستظهر حالة القبول هنا فور استجابة صاحب التكسي."; $("taxiFare").value="";pickup=null;destination=null;$("taxiPickupState").textContent="لم يتم تحديد الموقع.";$("taxiDestinationState").textContent="لم يتم تحديد الموقع.";listenCustomer();
+  await ref.set({serviceType:$("taxiServiceType").value||"taxi",customerUid:currentUser.uid,customerPhone:phone.slice(0,40),pickupText:pickupText.slice(0,180),destinationText:destinationText.slice(0,500),destinationAddress:{governorate:($("taxiDestGovernorate").value||"").trim(),city:($("taxiDestCity").value||"").trim(),district:($("taxiDestDistrict").value||"").trim(),street:($("taxiDestStreet").value||"").trim(),building:($("taxiDestBuilding").value||"").trim(),landmark:($("taxiDestLandmark").value||"").trim(),extra:($("taxiDestinationText").value||"").trim()},pickupLocation:pickup,destinationLocation:destination,fareIQD:Math.round(fare),commissionPercent:commissionRate,commissionIQD:commission,taxiNetIQD:Math.round(fare)-commission,status:"pending",createdAt:stamp(),updatedAt:stamp()});
+  state.textContent="تم إرسال الطلب. ستظهر حالة القبول هنا فور استجابة صاحب التكسي."; $("taxiFare").value="";["taxiDestGovernorate","taxiDestCity","taxiDestDistrict","taxiDestStreet","taxiDestBuilding","taxiDestLandmark","taxiDestinationText"].forEach(id=>{if($(id))$(id).value="";});pickup=null;destination=null;$("taxiPickupState").textContent="لم يتم تحديد الموقع.";$("taxiDestinationState").textContent="لم يتم تحديد الموقع.";listenCustomer();
  }catch(e){console.error(e);state.textContent="تعذر إرسال الطلب: "+(e.code==="permission-denied"?"تحقق من نشر قواعد Firestore أو تفعيل نسبة العمولة من المدير.":e.message);}
  finally{btn.disabled=false;}
 }
