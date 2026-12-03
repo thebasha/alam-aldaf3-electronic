@@ -1391,62 +1391,28 @@ $("startBarcodeScan")?.addEventListener("click",async()=>{
  }catch(err){stopBarcodeScanner();console.error("Camera scanner:",err);state.textContent="تعذر تشغيل الكاميرا: "+(err.message||"تحقق من أذونات الكاميرا.")+" — يمكنك إدخال رقم الباركود يدوياً.";}
 });
 $("stopBarcodeScan")?.addEventListener("click",stopBarcodeScanner);
- let selectedListingImageFile=null;
- function handleListingImageChange(input){
+ let selectedListingImageFile=null,selectedListingImageData="",listingPreviewRequest=0;
+ async function handleListingImageChange(input){
   const file=input&&input.files&&input.files[0];
-  const preview=$("listingImagePreview");
-  const wrap=$("listingImagePreviewWrap");
-  const state=$("listingSaveState");
+  const preview=$("listingImagePreview"),wrap=$("listingImagePreviewWrap"),state=$("listingSaveState");
   if(!file)return;
-  if(!file.type||!file.type.startsWith("image/")){
-   state.textContent="الملف المختار ليس صورة. اختر صورة من المعرض أو التقط صورة جديدة.";
-   input.value="";
-   return;
-  }
-  if(file.size>20*1024*1024){
-   state.textContent="حجم الصورة كبير جداً؛ اختر صورة أقل من 20 ميغابايت.";
-   input.value="";
-   return;
-  }
-  selectedListingImageFile=file;
-  wrap.style.setProperty("display","block","important");
-  wrap.style.setProperty("visibility","visible","important");
-  wrap.style.setProperty("width","100%","important");
-  preview.style.setProperty("display","block","important");
-  preview.style.setProperty("visibility","visible","important");
-  preview.style.setProperty("width","100%","important");
-  preview.style.setProperty("min-height","140px","important");
-  preview.style.setProperty("max-height","280px","important");
-  preview.style.setProperty("object-fit","contain","important");
-  preview.alt="معاينة صورة المنتج";
-  state.textContent="جارٍ تحميل معاينة صورة المنتج…";
-  const reader=new FileReader();
-  reader.onload=function(){
-   if(typeof reader.result!=="string"){
-    state.textContent="تعذرت قراءة الصورة؛ اختر صورة أخرى.";
-    return;
-   }
-   preview.onload=function(){
-    wrap.style.setProperty("display","block","important");
-    state.textContent="✓ ظهرت صورة المنتج. أكمل المعلومات ثم انشر المنتج.";
-   };
-   preview.onerror=function(){
-    wrap.style.setProperty("display","block","important");
-    state.textContent="تعذر عرض هذه الصورة. جرّب اختيار صورة بصيغة JPG أو PNG.";
-   };
-   preview.src=reader.result;
-   if(preview.complete&&preview.naturalWidth>0){
-    wrap.style.setProperty("display","block","important");
-    state.textContent="✓ ظهرت صورة المنتج. أكمل المعلومات ثم انشر المنتج.";
-   }
-  };
-  reader.onerror=function(){
-   selectedListingImageFile=null;
-   state.textContent="تعذرت قراءة الصورة من الهاتف. حاول اختيارها مرة أخرى.";
-  };
-  reader.readAsDataURL(file);
+  const request=++listingPreviewRequest;
+  if(!file.type||!file.type.toLowerCase().startsWith("image/")){state.textContent="الملف المختار ليس صورة. اختر صورة JPG أو PNG أو WEBP.";input.value="";selectedListingImageFile=null;selectedListingImageData="";return;}
+  if(file.size>20*1024*1024){state.textContent="حجم الصورة كبير جداً؛ اختر صورة أقل من 20 ميغابايت.";input.value="";selectedListingImageFile=null;selectedListingImageData="";return;}
+  selectedListingImageFile=file;selectedListingImageData="";
+  wrap.style.setProperty("display","block","important");wrap.style.setProperty("visibility","visible","important");wrap.style.setProperty("width","100%","important");
+  preview.style.setProperty("display","block","important");preview.style.setProperty("visibility","visible","important");preview.style.setProperty("width","100%","important");preview.style.setProperty("height","auto","important");preview.style.setProperty("min-height","120px","important");preview.style.setProperty("max-height","320px","important");preview.style.setProperty("object-fit","contain","important");
+  preview.alt="معاينة صورة المنتج";state.textContent="جارٍ تجهيز الصورة وعرض المعاينة…";
+  try{
+   const normalized=await compressListingImage(file);
+   if(request!==listingPreviewRequest)return;
+   selectedListingImageData=normalized;
+   preview.onload=function(){if(request===listingPreviewRequest)state.textContent="✓ ظهرت صورة المنتج. أكمل المعلومات ثم انشر المنتج.";};
+   preview.onerror=function(){if(request===listingPreviewRequest)state.textContent="تعذر عرض الصورة بعد تجهيزها. اختر صورة أخرى.";};
+   preview.src=normalized;
+   if(preview.complete&&preview.naturalWidth>0)state.textContent="✓ ظهرت صورة المنتج. أكمل المعلومات ثم انشر المنتج.";
+  }catch(err){if(request!==listingPreviewRequest)return;selectedListingImageFile=null;selectedListingImageData="";preview.removeAttribute("src");state.textContent=(err&&err.message?err.message:"تعذر تجهيز الصورة للمعاينة.")+" — جرّب صورة أخرى بصيغة JPG أو PNG.";console.error("Listing image preview:",err);}
  }
-
  $("chooseListingGallery")?.addEventListener("click",()=> $("listingImage")?.click());
  $("chooseListingCamera")?.addEventListener("click",()=> $("listingCamera")?.click());
  $("listingImage")?.addEventListener("change",function(){handleListingImageChange(this);});
@@ -1458,7 +1424,7 @@ $("productListingForm").addEventListener("submit",async function(e){
  if(!auth.currentUser){state.textContent="سجّل الدخول إلى حسابك أولاً ثم أعد نشر الإعلان.";return;}
  btn.disabled=true;state.textContent="جارٍ تجهيز الصورة وإرسال الإعلان…";
  try{
-  const image=await compressListingImage(selectedListingImageFile||$("listingImage").files[0]||$("listingCamera").files[0]);
+  const image=selectedListingImageData||await compressListingImage(selectedListingImageFile||$("listingImage").files[0]||$("listingCamera").files[0]);
   const sellerProfile=await db.collection("users").doc(auth.currentUser.uid).get(),sellerData=sellerProfile.exists?sellerProfile.data():{},sellerRole=sellerData.accountType==="office"?"office":"trader";
   const item={id:"PRD-"+Date.now(),uid:auth.currentUser.uid,sellerRole,priceKind:sellerRole==="trader"?"wholesale":"retail",location:null,barcode:($("listingBarcode")?.value||"").trim(),category:$("listingCategory").value,sparePartCategory:$("listingCategory").value==="spare_parts"?$("sparePartCategory").value:"",phoneModel:$("listingCategory").value==="spare_parts"?$("sparePhoneModel").value.trim():"",title:$("listingTitle").value.trim(),description:$("listingDescription").value.trim(),price:Math.trunc(Number($("listingPrice").value)),quantity:Math.trunc(Number($("listingQuantity").value)),image,status:"approved",createdAt:new Date().toISOString()};
   if(!item.title||!item.description||!Number.isInteger(item.price)||item.price<1||item.price>50000000||!Number.isInteger(item.quantity)||item.quantity<1||item.quantity>999999)throw new Error("تحقق من العنوان والسعر والكمية؛ أدخل كمية من 1 إلى 999,999 والسعر من 1 إلى 50,000,000 دينار.");
