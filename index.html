@@ -1345,13 +1345,13 @@ $("barcodePhotoInput")?.addEventListener("change",async e=>{
    const detector=new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e","code_128","code_39","itf","qr_code","data_matrix","pdf417","aztec","codabar"]});
    const bitmap=await createImageBitmap(file),codes=await detector.detect(bitmap);if(bitmap.close)bitmap.close();
    if(!codes.length)throw new Error("لم يظهر باركود واضح في الصورة. قرّب الصورة واجعل الرمز واضحاً.");
-   $("listingBarcode").value=codes[0].rawValue;
+   ($("listingBarcode")?.value||"")=codes[0].rawValue;
   }else if(window.ZXing&&window.ZXing.BrowserMultiFormatReader){
    const reader=new ZXing.BrowserMultiFormatReader(),url=URL.createObjectURL(file),img=new Image();
-   try{await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error("تعذرت قراءة الصورة."));img.src=url;});const result=await reader.decodeFromImageElement(img);$("listingBarcode").value=result.getText();}
+   try{await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error("تعذرت قراءة الصورة."));img.src=url;});const result=await reader.decodeFromImageElement(img);($("listingBarcode")?.value||"")=result.getText();}
    finally{URL.revokeObjectURL(url);if(reader.reset)reader.reset();}
   }else{throw new Error("قراءة الباركود من الصور غير مدعومة على هذا الجهاز؛ استخدم الكاميرا المباشرة.");}
-  state.textContent="تم استخراج الباركود: "+$("listingBarcode").value+" — جارٍ جلب التفاصيل.";
+  state.textContent="تم استخراج الباركود: "+($("listingBarcode")?.value||"")+" — جارٍ جلب التفاصيل.";
   await lookupProductBarcode();
  }catch(err){console.warn("Barcode photo scan:",err);state.textContent=err.message||"تعذرت قراءة الباركود. جرّب صورة أوضح وإضاءة جيدة.";}
  finally{e.target.value="";}
@@ -1365,12 +1365,12 @@ $("startBarcodeScan")?.addEventListener("click",async()=>{
    const detector=new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e","code_128","code_39","itf","qr_code","data_matrix","pdf417","aztec","codabar"]});
    barcodeStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});
    video.srcObject=barcodeStream;await video.play();state.textContent="وجّه كاميرا الهاتف نحو الباركود وثبّت الصورة قليلاً.";
-   const scan=async()=>{if(!barcodeStream)return;try{const codes=await detector.detect(video);if(codes.length){const code=codes[0].rawValue;$("listingBarcode").value=code;stopBarcodeScanner();state.textContent="تمت قراءة الباركود: "+code+" — جارٍ البحث عن المنتج.";await lookupProductBarcode();return;}}catch(err){console.warn("Barcode detection:",err);}barcodeFrame=requestAnimationFrame(scan);};scan();
+   const scan=async()=>{if(!barcodeStream)return;try{const codes=await detector.detect(video);if(codes.length){const code=codes[0].rawValue;($("listingBarcode")?.value||"")=code;stopBarcodeScanner();state.textContent="تمت قراءة الباركود: "+code+" — جارٍ البحث عن المنتج.";await lookupProductBarcode();return;}}catch(err){console.warn("Barcode detection:",err);}barcodeFrame=requestAnimationFrame(scan);};scan();
   }else if(window.ZXing&&window.ZXing.BrowserMultiFormatReader){
    state.textContent="جارٍ تشغيل ماسح الباركود… اسمح باستخدام الكاميرا.";
    const reader=new ZXing.BrowserMultiFormatReader();
    barcodeControls=await reader.decodeFromVideoDevice(undefined,video,(result,error)=>{
-    if(result){const code=result.getText();$("listingBarcode").value=code;stopBarcodeScanner();state.textContent="تمت قراءة الباركود: "+code+" — جارٍ البحث عن المنتج.";lookupProductBarcode();}
+    if(result){const code=result.getText();($("listingBarcode")?.value||"")=code;stopBarcodeScanner();state.textContent="تمت قراءة الباركود: "+code+" — جارٍ البحث عن المنتج.";lookupProductBarcode();}
    });
    state.textContent="وجّه كاميرا الهاتف الخلفية نحو الباركود.";
   }else{throw new Error("لم يتم تحميل مكتبة قراءة الباركود. تحقق من اتصال الإنترنت ثم أعد المحاولة.");}
@@ -1446,7 +1446,7 @@ $("productListingForm").addEventListener("submit",async function(e){
  try{
   const image=await compressListingImage(selectedListingImageFile||$("listingImage").files[0]||$("listingCamera").files[0]);
   const sellerProfile=await db.collection("users").doc(auth.currentUser.uid).get(),sellerData=sellerProfile.exists?sellerProfile.data():{},sellerRole=sellerData.accountType==="office"?"office":"trader";
-  const item={id:"PRD-"+Date.now(),uid:auth.currentUser.uid,sellerRole,priceKind:sellerRole==="trader"?"wholesale":"retail",location:null,barcode:$("listingBarcode").value.trim(),category:$("listingCategory").value,sparePartCategory:$("listingCategory").value==="spare_parts"?$("sparePartCategory").value:"",phoneModel:$("listingCategory").value==="spare_parts"?$("sparePhoneModel").value.trim():"",title:$("listingTitle").value.trim(),description:$("listingDescription").value.trim(),price:Math.trunc(Number($("listingPrice").value)),quantity:Math.trunc(Number($("listingQuantity").value)),image,status:"approved",createdAt:new Date().toISOString()};
+  const item={id:"PRD-"+Date.now(),uid:auth.currentUser.uid,sellerRole,priceKind:sellerRole==="trader"?"wholesale":"retail",location:null,barcode:($("listingBarcode")?.value||"").trim(),category:$("listingCategory").value,sparePartCategory:$("listingCategory").value==="spare_parts"?$("sparePartCategory").value:"",phoneModel:$("listingCategory").value==="spare_parts"?$("sparePhoneModel").value.trim():"",title:$("listingTitle").value.trim(),description:$("listingDescription").value.trim(),price:Math.trunc(Number($("listingPrice").value)),quantity:Math.trunc(Number($("listingQuantity").value)),image,status:"approved",createdAt:new Date().toISOString()};
   if(!item.title||!item.description||!Number.isInteger(item.price)||item.price<1||item.price>50000000||!Number.isInteger(item.quantity)||item.quantity<1||item.quantity>999999)throw new Error("تحقق من العنوان والسعر والكمية؛ أدخل كمية من 1 إلى 999,999 والسعر من 1 إلى 50,000,000 دينار.");
   let cloudSaved=false,cloudError=null;
   try{
