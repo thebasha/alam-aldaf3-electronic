@@ -1,0 +1,22 @@
+name: Test Friday Market security
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'firestore.rules'
+      - 'storage.rules'
+      - 'tests/**'
+      - 'firebase.json'
+      - 'package.json'
+      - 'package-lock.json'
+jobs:
+  market-rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+      - name: Run Firestore and Storage emulator tests
+        run: npx firebase emulators:exec --only firestore,storage --project demo-alam-aldaf3-electronic "npm run test:market"
