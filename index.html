@@ -1468,7 +1468,7 @@ $("productListingForm").addEventListener("submit",async function(e){
  try{
   const image=selectedListingImageData||await compressListingImage(selectedListingImageFile||$("listingImage").files[0]||$("listingCamera").files[0]);
   const sellerProfile=await db.collection("users").doc(auth.currentUser.uid).get(),sellerData=sellerProfile.exists?sellerProfile.data():{},sellerRole=sellerData.accountType==="office"?"office":"trader";
-  const item={id:"PRD-"+Date.now(),uid:auth.currentUser.uid,sellerRole,priceKind:sellerRole==="trader"?"wholesale":"retail",location:null,barcode:($("listingBarcode")?.value||"").trim(),category:$("listingCategory").value,listingSubcategory:window.__alamSelectedListingSubcategory||"",sparePartCategory:$("listingCategory").value==="spare_parts"?$("sparePartCategory").value:"",listingSubcategory:$("listingCategory").value==="electrical"?$("electricalCategory").value:(window.__alamSelectedListingSubcategory||""),phoneModel:$("listingCategory").value==="spare_parts"?$("sparePhoneModel").value.trim():"",title:$("listingTitle").value.trim(),description:$("listingDescription").value.trim(),price:Math.trunc(Number($("listingPrice").value)),quantity:Math.trunc(Number($("listingQuantity").value)),image,status:"approved",createdAt:new Date().toISOString()};
+  const item={id:"PRD-"+Date.now(),uid:auth.currentUser.uid,sellerRole,priceKind:sellerRole==="trader"?"wholesale":"retail",location:null,barcode:($("listingBarcode")?.value||"").trim(),category:$("listingCategory").value,listingSubcategory:window.__alamSelectedListingSubcategory||"",sparePartCategory:$("listingCategory").value==="spare_parts"?$("sparePartCategory").value:"",phoneModel:$("listingCategory").value==="spare_parts"?$("sparePhoneModel").value.trim():"",title:$("listingTitle").value.trim(),description:$("listingDescription").value.trim(),price:Math.trunc(Number($("listingPrice").value)),quantity:Math.trunc(Number($("listingQuantity").value)),image,status:"approved",createdAt:new Date().toISOString()};
   if(!item.title||!item.description||!Number.isInteger(item.price)||item.price<1||item.price>50000000||!Number.isInteger(item.quantity)||item.quantity<1||item.quantity>999999)throw new Error("تحقق من العنوان والسعر والكمية؛ أدخل كمية من 1 إلى 999,999 والسعر من 1 إلى 50,000,000 دينار.");
   let cloudSaved=false,cloudError=null;
   try{
@@ -2338,7 +2338,7 @@ body:has(#appView:not(.hidden)) .basha-side-tools{display:flex}
   const show=e.target.value==="spare_parts";
   $("sparePartFields")?.classList.toggle("hidden",!show);
   $("sparePhoneModelField")?.classList.toggle("hidden",!show);
-  $("electricalCategoryFields")?.classList.toggle("hidden",e.target.value!=="electrical");
+  $("electricalCategoryFields")?.classList.add("hidden");
   if(e.target.value!=="electrical")window.__alamSelectedListingSubcategory="";
  });
  $("electricalCategory")?.addEventListener("change",e=>{window.__alamSelectedListingSubcategory=e.target.value;});
@@ -3949,6 +3949,7 @@ const style=document.createElement("style");style.textContent=".alam-subcategory
 (function(){
 "use strict";
 const TAX={
+ electrical:{label:"⚡ الكهربائيات",subs:["الأسلاك والكابلات الكهربائية","المفاتيح والقواطع الكهربائية","الأفياش والمقابس","الإنارة ومصابيح LED","الثريات والكشافات","الأجهزة المنزلية الكهربائية","المراوح والمبردات","السخانات والمضخات","لوحات التوزيع الكهربائية","الحمايات ومنظمات الجهد","ألواح الطاقة الشمسية","الإنفرترات والمحولات","بطاريات الطاقة الشمسية","الأدوات والمعدات الكهربائية","قطع الغيار الكهربائية","مولدات الكهرباء ومستلزماتها","مستلزمات التمديدات والتأسيس","أجهزة القياس والفحص","مستلزمات كهربائية أخرى"]},
  solar_energy:{label:"☀️ الطاقة الشمسية",subs:["ألواح شمسية","بطاريات الطاقة الشمسية","إنفرترات ومحولات","منظمات الشحن MPPT / PWM","هياكل وقواعد تثبيت","كوابل وأسلاك وموصلات MC4","قواطع وفيوزات وحمايات","صناديق تجميع وتوزيع","عدادات ومراقبة الطاقة","مضخات مياه شمسية","إنارة وكشافات شمسية","سخانات شمسية","ملحقات وأدوات تركيب","أنظمة شمسية جاهزة"]},
  accessories:{label:"📱 الهواتف",subs:["هواتف جديدة","هواتف مستعملة","انفنكس","نوكيا","هواوي","سامسونج","آيفون","شاومي","ريلمي","أوبو","فيفو","تيكنو","إكسسوارات الهواتف","شواحن وكابلات","سماعات وملحقات"]},
  vehicles:{label:"🚗 السيارات والدراجات",subs:["سيارات صالون","سيارات دفع رباعي","بيك أب وحمولات","شاحنات وحافلات","مركبات تجارية","دراجات هوائية","دراجات نارية","سكوترات كهربائية","قطع غيار السيارات","قطع غيار الدراجات","إكسسوارات ومستلزمات المركبات"]},
@@ -3961,6 +3962,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function options(select,includeSolar){
  if(!select)return;
+ if(!Array.from(select.options).some(o=>o.value==="electrical"))select.add(new Option("⚡ الكهربائيات","electrical"));
  if(includeSolar&&!Array.from(select.options).some(o=>o.value==="solar_energy"))select.add(new Option("الطاقة الشمسية","solar_energy"));
  if(!Array.from(select.options).some(o=>o.value==="computers"))select.add(new Option("🖥️ الحاسبات والكمبيوتر","computers"));
 }
@@ -3988,10 +3990,12 @@ function install(){
  ];
  categoryLists.forEach(([id,attr])=>{
   const root=$(id);if(!root)return;
+  if(!root.querySelector('['+attr+'="electrical"]')){const b=document.createElement("button");b.type="button";b.setAttribute(attr,"electrical");b.textContent="⚡ الكهربائيات";root.appendChild(b);}
   if(!root.querySelector('[data-category-solar]')){const b=document.createElement("button");b.type="button";b.setAttribute(attr,"solar_energy");b.dataset.categorySolar="1";b.textContent="☀️ الطاقة الشمسية";root.appendChild(b);}
   if(!root.querySelector('['+attr+'="computers"]')){const b=document.createElement("button");b.type="button";b.setAttribute(attr,"computers");b.textContent="🖥️ الحاسبات";root.appendChild(b);}
  });
  const serviceRoot=$("serviceListingCategories");
+ if(serviceRoot&&!serviceRoot.querySelector('[data-service-listing-cat="electrical"]')){const b=document.createElement("button");b.className="service";b.type="button";b.dataset.serviceListingCat="electrical";b.innerHTML='<div class="service-icon">⚡</div><strong>الكهربائيات</strong><small>أسلاك وإنارة وأجهزة وطاقة شمسية ومستلزمات كهربائية</small>';serviceRoot.appendChild(b);}
  if(serviceRoot&&!serviceRoot.querySelector('[data-service-listing-cat="solar_energy"]')){
   const b=document.createElement("button");b.className="service";b.type="button";b.dataset.serviceListingCat="solar_energy";b.innerHTML='<div class="service-icon">☀️</div><strong>الطاقة الشمسية</strong><small>ألواح وبطاريات ومحولات وملحقات</small>';serviceRoot.appendChild(b);
  }
