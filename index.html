@@ -3372,5 +3372,103 @@ button{font-size:14px;line-height:1.4}
 })();
 </script>
 
+
+<style id="alam-chatgpt-sidebar-v3">
+#bashaDrawer{width:min(330px,88vw)!important;padding:14px 12px!important;background:#101b2b!important;border-left:1px solid #29384d!important;color:#e8eef7!important}
+#bashaDrawer .basha-drawer-head{padding:8px 6px 14px!important;border-bottom:1px solid #29384d!important}
+#bashaDrawer .basha-drawer-head strong{font-size:17px!important;color:#f7fafc}
+#bashaDrawer nav{display:grid!important;gap:7px!important}
+#bashaDrawer .alam-menu-group{border:1px solid #29384d;border-radius:12px;overflow:hidden;background:#172437}
+#bashaDrawer .alam-menu-toggle{width:100%;min-height:48px;display:flex;align-items:center;gap:11px;padding:10px 13px;background:transparent;color:#f1f5f9;text-align:right;font-size:14px;font-weight:700}
+#bashaDrawer .alam-menu-toggle .alam-chevron{margin-right:auto;color:#9fb1c7;transition:transform .18s}
+#bashaDrawer .alam-menu-group.open .alam-chevron{transform:rotate(180deg)}
+#bashaDrawer .alam-menu-items{display:none;padding:5px 8px 9px;background:#0d1725}
+#bashaDrawer .alam-menu-group.open .alam-menu-items{display:grid;gap:4px}
+#bashaDrawer .alam-menu-items button{width:100%;min-height:40px;padding:8px 12px;border-radius:9px;background:#1a2a40;border:1px solid #2a3b52;color:#e2eaf4;text-align:right;font-size:13px}
+#bashaDrawer .alam-menu-items button:active{background:#284361}
+#bashaDrawer .basha-drawer-tools{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px}
+#bashaDrawer .basha-drawer-mini{font-size:12px}
+#alamFriendsPage #alamFriendsPanel{margin:0!important}
+#alamFriendsPanel .muted{display:none!important}
+#alamFriendsList article,#alamIncomingFriends article,#alamOutgoingFriends article{padding:10px 12px!important}
+#alamFriendsList article>p,#alamIncomingFriends article>p,#alamOutgoingFriends article>p{display:none!important}
+#alamFriendsList article>strong,#alamIncomingFriends article>strong,#alamOutgoingFriends article>strong{font-size:14px}
+#alamMessagesPage .alam-message-intro{padding:14px;border:1px solid #29415d;border-radius:13px;background:#14263b;color:#dce8f5;line-height:1.8}
+@media(max-width:420px){#bashaDrawer{width:min(305px,88vw)!important}}
+</style>
+<script id="alam-chatgpt-sidebar-v3-script">
+(function(){
+ const $=id=>document.getElementById(id);
+ const app=$("appView"),drawer=$("bashaDrawer");
+ if(!app||!drawer||drawer.dataset.alamV3==="1")return;
+ drawer.dataset.alamV3="1";
+ function page(id,title,description){
+  let p=$(id);if(p)return p;
+  p=document.createElement("section");p.id=id;p.className="page";
+  p.innerHTML='<div class="rowitem"><h2>'+title+'</h2><button type="button" class="smalllink" data-alam-back>رجوع</button></div>'+(description?'<p class="muted">'+description+'</p>': '');
+  app.appendChild(p);
+  p.querySelector("[data-alam-back]").addEventListener("click",()=>window.showPage("home"));
+  return p;
+ }
+ const friends=page("alamFriendsPage","👥 الأصدقاء","قائمة الأصدقاء — تظهر أسماء الأشخاص فقط.");
+ const friendsPanel=$("alamFriendsPanel");if(friendsPanel&&friendsPanel.parentElement!==friends)friends.appendChild(friendsPanel);
+ const feedback=page("alamFeedbackPage","✉️ الاقتراحات والشكاوى","أرسل اقتراحك أو شكواك وتابع الرد من الإدارة.");
+ const feedbackForm=$("feedbackForm"),feedbackList=$("myFeedbackList");
+ if(feedbackForm){const heading=feedbackForm.previousElementSibling;if(heading&&heading.classList.contains("section-head"))feedback.appendChild(heading);feedback.appendChild(feedbackForm);}
+ if(feedbackList){const heading=feedbackList.previousElementSibling;if(heading&&heading.classList.contains("section-head"))feedback.appendChild(heading);feedback.appendChild(feedbackList);}
+ const messages=page("alamMessagesPage","💬 رسائلي","رسائل الإدارة والتنبيهات والتحديثات الخاصة بالتطبيق.");
+ const updatePage=$("bashaUpdatesPage");
+ if(updatePage){messages.appendChild(updatePage);updatePage.classList.remove("page","active");updatePage.style.display="block";}
+ else {
+  const box=document.createElement("div");box.className="alam-message-intro";
+  box.innerHTML="ستظهر هنا رسائل الإدارة والتنبيهات والتحديثات الجديدة. يمكنك متابعة الإعلانات الرسمية من هذا القسم.";
+  messages.appendChild(box);
+ }
+ function openPage(id){
+  if(id==="profile"){window.showPage("profile");}
+  else if(id==="friends"){window.showPage("alamFriendsPage");}
+  else if(id==="feedback"){window.showPage("alamFeedbackPage");}
+  else if(id==="messages"){window.showPage("alamMessagesPage");}
+  else if(id==="transport"){window.showPage("transport");}
+  else if(id==="publish"){window.showPage("publish");}
+  else if(id==="invoices"){window.showPage("profile");setTimeout(()=>{const x=$("bashaPurchaseHistory")||$("bashaPurchaseRows");x?.scrollIntoView({behavior:"smooth",block:"start"});},160);}
+  else if(id==="admin"){
+   if(typeof window.loadAdminDashboard==="function")Promise.resolve(window.loadAdminDashboard()).then(()=>window.showPage("adminDashboard")).catch(()=>alert("منطقة الإدارة متاحة لحساب المدير المعتمد فقط."));
+   else $("openAdminBtn")?.click();
+  }
+  else if(id==="support")window.showPage("bashaSupportPage");
+  else if(id==="about")window.showPage("bashaAboutPage");
+  else if(id==="stock"){window.showPage("adminDashboard");setTimeout(()=>$("adminInventoryPanel")?.scrollIntoView({behavior:"smooth"}),120);}
+  drawer.classList.remove("open");$("bashaDrawerBackdrop")?.classList.remove("open");
+ }
+ const groups=[
+  {title:"الملف الشخصي",icon:"👤",items:[["بيانات الملف الشخصي","profile"],["الأصدقاء","friends"],["حسابي والفواتير","invoices"]]},
+  {title:"الاقتراحات والشكاوى",icon:"✉️",direct:"feedback"},
+  {title:"رسائلي",icon:"💬",direct:"messages"},
+  {title:"منطقة الإدارة",icon:"🛡️",direct:"admin",admin:true},
+  {title:"طلبات التكسي والتوصيل",icon:"🚕",direct:"transport"},
+  {title:"التجارة والبيع",icon:"🛍️",items:[["نشر منتج","publish"],["البيع والمخزون","stock"]]},
+  {title:"المساعدة والمعلومات",icon:"🎧",items:[["الدعم الفني","support"],["حول التطبيق","about"]]}
+ ];
+ const nav=drawer.querySelector("nav");nav.innerHTML="";
+ groups.forEach((g,i)=>{
+  const wrap=document.createElement("section");wrap.className="alam-menu-group"+(i===0?" open":"");
+  const head=document.createElement("button");head.type="button";head.className="alam-menu-toggle";
+  head.innerHTML="<span>"+g.icon+"</span><span>"+g.title+"</span>"+(g.direct?"":"<span class='alam-chevron'>⌄</span>");
+  if(g.direct)head.addEventListener("click",()=>openPage(g.direct));
+  else{
+   const items=document.createElement("div");items.className="alam-menu-items";
+   g.items.forEach(([label,target])=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.addEventListener("click",()=>openPage(target));items.appendChild(b);});
+   head.addEventListener("click",()=>{const was=wrap.classList.contains("open");nav.querySelectorAll(".alam-menu-group").forEach(x=>x.classList.remove("open"));if(!was)wrap.classList.add("open");});
+   wrap.append(head,items);
+  }
+  if(g.direct)wrap.appendChild(head);
+  nav.appendChild(wrap);
+ });
+ const oldTools=$("bashaDrawerTools");if(oldTools){oldTools.querySelector('[data-basha-action="feedback"]')?.remove();oldTools.querySelector('[data-basha-action="support"]')?.remove();}
+ const toggle=$("bashaMenuToggle");if(toggle){toggle.setAttribute("aria-label","فتح القائمة الجانبية");toggle.setAttribute("title","القائمة الرئيسية");}
+})();
+</script>
+
 </body>
 </html>
