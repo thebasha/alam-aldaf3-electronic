@@ -3470,5 +3470,89 @@ button{font-size:14px;line-height:1.4}
 })();
 </script>
 
+
+<style id="alam-category-drag-v1">
+#marketplaceCategoryManager{padding:8px!important}
+#marketplaceCategoryManager> .rowitem:first-child,
+#marketplaceCategoryManager>p,
+#marketplaceCategoryManager>.store-tabs,
+#marketplaceCategoryManager>#marketplaceAutoSort,
+#marketplaceCategoryManager>#marketplaceReset,
+#marketplaceCategoryManager>.rowitem:last-child{display:none!important}
+#marketplaceOrderList{display:grid;gap:5px;margin:0!important}
+#marketplaceOrderList>.rowitem{min-height:43px!important;padding:7px 11px!important;margin:0!important;border:1px solid var(--line)!important;border-radius:9px!important;background:var(--white,#fff)!important;touch-action:pan-y;cursor:grab;user-select:none}
+#marketplaceOrderList>.rowitem strong{font-size:14px!important;font-weight:700!important}
+#marketplaceOrderList>.rowitem small,#marketplaceOrderList>.rowitem button{display:none!important}
+#marketplaceOrderList>.rowitem:after{content:"⠿";margin-inline-start:auto;color:#8193a7;font-size:19px}
+#marketplaceOrderList>.rowitem.alam-dragging{opacity:.45;border-style:dashed!important}
+#serviceListingCategories .service small,#home #homeProductCategories .service small{display:none!important}
+#serviceListingCategories .service .service-icon,#home #homeProductCategories .service .service-icon{display:none!important}
+#serviceListingCategories .service,#home #homeProductCategories .service{min-height:44px!important;padding:9px 12px!important;gap:0!important}
+#serviceListingCategories .service strong,#home #homeProductCategories .service strong{font-size:14px!important}
+</style>
+<script id="alam-category-drag-v1">
+(function(){
+ "use strict";
+ const $=id=>document.getElementById(id);
+ const ids=["accessories","spare_parts","cards","games","property","vehicles","pets","food","construction","other"];
+ const uid=()=>{try{return typeof auth!=="undefined"&&auth.currentUser?auth.currentUser.uid:"guest"}catch(_){return "guest"}};
+ function activeMode(){const b=document.querySelector("#marketplaceCategoryManager [data-market-mode].active");return b?.dataset.marketMode||"consumer"}
+ function key(){return "alam_marketplace_preferences_"+uid()+"_"+activeMode()}
+ function persist(order){
+  try{const k=key(),v=JSON.parse(localStorage.getItem(k)||"{}");v.order=[...new Set(order.filter(x=>ids.includes(x)))];localStorage.setItem(k,JSON.stringify(v));}catch(e){}
+ }
+ function applyOrder(){
+  const k=key();let v={};try{v=JSON.parse(localStorage.getItem(k)||"{}")}catch(e){}
+  const order=[...new Set([...(Array.isArray(v.order)?v.order:[]).filter(x=>ids.includes(x)),...ids])];
+  const root=$("marketplaceOrderList");
+  if(root){
+   const rows=[...root.children];rows.sort((a,b)=>order.indexOf(a.querySelector("[data-move-category]")?.dataset.moveCategory)-order.indexOf(b.querySelector("[data-move-category]")?.dataset.moveCategory));
+   rows.forEach(row=>{const b=row.querySelector("[data-move-category]");if(b){row.dataset.categoryId=b.dataset.moveCategory;const strong=row.querySelector("strong");if(strong)strong.textContent=strong.textContent.replace(/\s*استخدام\s*\d+/,"").trim();row.querySelectorAll("small,button").forEach(x=>x.remove());}root.appendChild(row);});
+  }
+ }
+ function installDrag(root){
+  if(!root||root.dataset.alamDragReady==="1")return;
+  root.dataset.alamDragReady="1";
+  let dragged=null, pointer=null;
+  root.addEventListener("pointerdown",e=>{
+   const row=e.target.closest(".rowitem");if(!row||!root.contains(row))return;
+   if(e.target.closest("button"))return;
+   dragged=row;pointer=e.pointerId;
+  });
+  root.addEventListener("pointermove",e=>{
+   if(!dragged||e.pointerId!==pointer)return;
+   const target=document.elementFromPoint(e.clientX,e.clientY)?.closest(".rowitem");
+   if(!target||target===dragged||!root.contains(target))return;
+   const r=target.getBoundingClientRect();
+   root.insertBefore(dragged,e.clientY<r.top+r.height/2?target:target.nextSibling);
+   dragged.classList.add("alam-dragging");
+  });
+  const finish=e=>{
+   if(!dragged||e.pointerId!==pointer)return;
+   dragged.classList.remove("alam-dragging");
+   const order=[...root.children].map(row=>row.dataset.categoryId||row.querySelector("[data-move-category]")?.dataset.moveCategory).filter(Boolean);
+   if(order.length)persist(order);
+   dragged=null;pointer=null;
+   const page=$("services");
+   if(page?.classList.contains("active")){
+    const nav=$("serviceListingCategories");
+    if(nav){const buttons=[...nav.querySelectorAll("[data-service-listing-cat]")];buttons.sort((a,b)=>order.indexOf(a.dataset.serviceListingCat)-order.indexOf(b.dataset.serviceListingCat));buttons.forEach(x=>nav.appendChild(x));}
+   }
+   if(typeof window.renderHomeCustomerListings==="function")window.renderHomeCustomerListings();
+   ["homeMainTabs","homeListingTabs"].forEach(id=>{const el=$(id);if(!el)return;const bs=[...el.querySelectorAll("[data-home-main-cat],[data-home-cat]")];bs.sort((a,b)=>order.indexOf(a.dataset.homeMainCat||a.dataset.homeCat)-order.indexOf(b.dataset.homeMainCat||b.dataset.homeCat));bs.forEach(x=>el.appendChild(x));});
+  };
+  root.addEventListener("pointerup",finish);root.addEventListener("pointercancel",finish);
+ }
+ function setup(){
+  const root=$("marketplaceOrderList");if(!root)return;
+  applyOrder();installDrag(root);
+ }
+ const observer=new MutationObserver(setup);
+ function start(){setup();const root=$("marketplaceOrderList");if(root)observer.observe(root,{childList:true});}
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
+ document.addEventListener("click",e=>{if(e.target.closest("[data-market-mode]"))setTimeout(setup,0)});
+})();
+</script>
+
 </body>
 </html>
