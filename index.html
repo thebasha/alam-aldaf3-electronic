@@ -514,7 +514,7 @@ body:has(#appView:not(.hidden)) .content{padding:12px 13px 28px}
 .alam-hero-iraq{position:absolute;left:13px;top:12px;font-size:34px;opacity:.85}
 .alam-home-search{margin:0 0 13px!important}
 .alam-home-search input{border:1px solid #a9c8ed!important;border-radius:28px!important;padding:14px 18px!important;box-shadow:0 4px 12px #092d5c17}
-.alam-home-shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 16px}
+.alam-home-shortcuts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:0 0 16px}
 .alam-home-shortcuts button{min-width:0;min-height:105px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:9px 4px;border-radius:16px;border:1px solid #2b8ad4;background:linear-gradient(160deg,#087bdb,#06458e 66%,#061b48);color:#fff;box-shadow:0 4px 0 #e9b52c,0 7px 14px #092b561e}
 .alam-home-shortcuts button span{font-size:29px;line-height:1.2}
 .alam-home-shortcuts button b{font-size:11px;line-height:1.4}
@@ -4276,7 +4276,9 @@ function installHealth(){
  }
  const shortcuts=document.querySelector(".alam-home-shortcuts");
  if(shortcuts&&!shortcuts.querySelector("[data-alam-health-shortcut]")){
-  const b=document.createElement("button");b.type="button";b.dataset.alamHealthShortcut="1";b.innerHTML="<span>🏥</span><b>الأطباء والصيدليات</b>";b.addEventListener("click",()=>{window.showPage("alamHealthPage");loadHealth();});shortcuts.appendChild(b);
+  const b=document.createElement("button");b.type="button";b.dataset.alamHealthShortcut="1";b.innerHTML="<span>🏥</span><b>الأطباء والصيدليات</b>";b.addEventListener("click",()=>{window.showPage("alamHealthPage");loadHealth();});
+  const wallet=shortcuts.querySelector('button[onclick*="wallet"]');
+  if(wallet) wallet.insertAdjacentElement("afterend",b); else shortcuts.appendChild(b);
  }
 }
 async function loadHealth(){
