@@ -29,6 +29,15 @@ service firebase.storage {
     match /user-uploads/{uid}/{fileName} {
       allow read, write: if isAdmin() || signedIn() && request.auth.uid == uid;
     }
+    // Friday Market media: signed-in members may view; owners upload/delete their own media and admins can delete any.
+    match /market-media/{uid}/{fileName} {
+      allow read: if signedIn();
+      allow create, update: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.size < 50 * 1024 * 1024
+        && request.resource.contentType.matches('(image/(jpeg|png|webp)|video/(mp4|webm|quicktime))');
+      allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
+    }
     match /{allPaths=**} {
       allow read, write: if false;
     }
