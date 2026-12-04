@@ -739,6 +739,42 @@ service cloud.firestore {
       allow update: if false;
     }
 
+
+    // Construction, transport, and employment advertisements.
+    match /serviceListings/{listingId} {
+      allow read: if signedIn() && resource.data.status == 'active';
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['ownerUid','ownerName','kind','category','title','area','details','contact','status','createdAt'])
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerName is string && request.resource.data.ownerName.size() <= 80
+        && request.resource.data.kind in ['construction','transport']
+        && request.resource.data.category is string && request.resource.data.category.size() <= 60
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 100
+        && request.resource.data.area is string && request.resource.data.area.size() > 0 && request.resource.data.area.size() <= 80
+        && request.resource.data.details is string && request.resource.data.details.size() <= 700
+        && request.resource.data.contact is string && request.resource.data.contact.size() >= 7 && request.resource.data.contact.size() <= 40
+        && request.resource.data.status == 'active'
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if isAdmin() || (signedIn() && resource.data.ownerUid == request.auth.uid);
+    }
+
+    match /jobListings/{listingId} {
+      allow read: if signedIn() && resource.data.status == 'active';
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['ownerUid','ownerName','kind','jobType','title','area','details','contact','status','createdAt'])
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerName is string && request.resource.data.ownerName.size() <= 80
+        && request.resource.data.kind == 'jobs'
+        && request.resource.data.jobType in ['offer','seeking']
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 100
+        && request.resource.data.area is string && request.resource.data.area.size() > 0 && request.resource.data.area.size() <= 80
+        && request.resource.data.details is string && request.resource.data.details.size() <= 700
+        && request.resource.data.contact is string && request.resource.data.contact.size() >= 7 && request.resource.data.contact.size() <= 40
+        && request.resource.data.status == 'active'
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if isAdmin() || (signedIn() && resource.data.ownerUid == request.auth.uid);
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
