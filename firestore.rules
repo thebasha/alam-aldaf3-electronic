@@ -2127,6 +2127,22 @@ service cloud.firestore {
           && request.resource.data.acceptedAt == request.time);
       allow delete: if isAdmin();
     }
+    // Profile visitors: each visitor keeps one record per viewed profile.
+    // The profile owner can read their visitors; a visitor can write only their own record.
+    match /profileVisits/{profileUid}/visitors/{visitorUid} {
+      allow create, update: if signedIn()
+        && request.auth.uid == visitorUid
+        && profileUid != visitorUid
+        && request.resource.data.keys().hasOnly(['visitorUid','visitorName','visitedAt'])
+        && request.resource.data.visitorUid == request.auth.uid
+        && request.resource.data.visitorName is string
+        && request.resource.data.visitorName.size() <= 60
+        && request.resource.data.visitedAt == request.time;
+      allow read: if signedIn() && request.auth.uid == profileUid;
+      allow delete: if signedIn()
+        && (request.auth.uid == profileUid || request.auth.uid == visitorUid);
+    }
+
     match /userFollows/{followId} {
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(['followerUid','followingUid','createdAt'])
