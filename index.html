@@ -4180,7 +4180,7 @@ async function copyOfficeFiles(indices){
   setStatus(indices==="all"?"تم نسخ روابط جميع المستمسكات.":"تم نسخ روابط وجهي المستند.");
  }catch(e){console.warn("Copy office document links:",e);setStatus("تعذر نسخ الروابط: "+(e.message||"تحقق من صلاحيات الملفات"));}
 }
-function openRequest(id){
+async function openRequest(id){
  selectedRequest=id;
  if(chatOff){chatOff();chatOff=null;}
  const u=auth.currentUser;if(!u)return;
