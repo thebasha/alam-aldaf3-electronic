@@ -775,6 +775,41 @@ service cloud.firestore {
       allow update, delete: if isAdmin() || (signedIn() && resource.data.ownerUid == request.auth.uid);
     }
 
+
+    match /feedPosts/{postId} {
+      function fridayMarketEnabled() {
+        return exists(/databases/$(database)/documents/appSettings/fridayMarket)
+          && get(/databases/$(database)/documents/appSettings/fridayMarket).data.enabled == true;
+      }
+      function validFeedPost() {
+        return request.resource.data.keys().hasOnly([
+          'ownerUid', 'ownerName', 'ownerPhoto', 'kind', 'caption',
+          'mediaPath', 'mediaUrl', 'mediaType', 'status', 'createdAt'
+        ])
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerName is string
+        && request.resource.data.ownerName.size() > 0
+        && request.resource.data.ownerName.size() <= 80
+        && request.resource.data.ownerPhoto is string
+        && request.resource.data.ownerPhoto.size() <= 220000
+        && request.resource.data.kind in ['post', 'story']
+        && request.resource.data.caption is string
+        && request.resource.data.caption.size() <= 1200
+        && !request.resource.data.caption.matches('(?i).*(https?://|www\\.|[a-z0-9-]+\\.(com|net|org|io|co|me|ly|app|site|info|biz|ir|iq)(/|\\b)).*')
+        && request.resource.data.mediaPath is string
+        && request.resource.data.mediaPath.matches('^market-media/[A-Za-z0-9_-]+/[A-Za-z0-9._-]{1,120}$')
+        && request.resource.data.mediaUrl is string
+        && request.resource.data.mediaUrl.matches('^https://firebasestorage\\.googleapis\\.com/.*$')
+        && request.resource.data.mediaType.matches('^(image/(jpeg|png|webp)|video/(mp4|webm|quicktime))$')
+        && request.resource.data.status == 'active'
+        && request.resource.data.createdAt == request.time;
+      }
+      allow read: if isAdmin() || (signedIn() && fridayMarketEnabled());
+      allow create: if signedIn() && fridayMarketEnabled() && validFeedPost();
+      allow update: if false;
+      allow delete: if isAdmin() || (signedIn() && resource.data.ownerUid == request.auth.uid);
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
