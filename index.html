@@ -998,7 +998,7 @@ body{overflow-x:clip}
    <strong>شارك منشوراً أو قصة</strong>
    <label for="fmKind">نوع المشاركة</label><select id="fmKind"><option value="post">منشور يبقى حتى حذفه</option><option value="story">قصة تبقى حتى حذفها</option></select>
    <label for="fmCaption">النص</label><textarea id="fmCaption" maxlength="1200" placeholder="اكتب وصفاً أو رسالة…"></textarea>
-   <label for="fmMedia">صورة أو مقطع فيديو</label><input id="fmMedia" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" required>
+   <label for="fmMedia">صورة أو مقطع فيديو</label><input id="fmMedia" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime">
    <div class="fm-hint">مسموح الصور والفيديو فقط. الروابط الخارجية محظورة. الحد الأقصى للفيديو أو الصورة 50 ميغابايت. لا تنتهي القصص تلقائياً؛ تبقى حتى يحذفها صاحبها أو المدير.</div>
    <button class="fm-btn gold" id="fmPublishBtn" type="submit">نشر المشاركة</button>
   </form>
@@ -4599,18 +4599,20 @@ const mo=new MutationObserver(awInstall);if(document.body)mo.observe(document.bo
  async function publish(e){
   e.preventDefault();const user=auth&&auth.currentUser;if(!user){status("سجّل الدخول أولاً.",true);return;}
   const file=$("fmMedia").files[0],caption=$("fmCaption").value.trim(),kind=$("fmKind").value,button=$("fmPublishBtn");
-  if(!file){status("اختر صورة أو مقطع فيديو.",true);return;}
-  if(!/^image\/(jpeg|png|webp)$|^video\/(mp4|webm|quicktime)$/.test(file.type)){status("نوع الملف غير مدعوم. استخدم JPG أو PNG أو WEBP أو MP4 أو WEBM.",true);return;}
-  if(file.size>50*1024*1024){status("حجم الملف أكبر من 50 ميغابايت.",true);return;}
+  if(!file&&!caption){status("اكتب نصاً أو أرفق صورة أو فيديو.",true);return;}
+  if(file&&!/^image\/(jpeg|png|webp)$|^video\/(mp4|webm|quicktime)$/.test(file.type)){status("نوع الملف غير مدعوم. استخدم JPG أو PNG أو WEBP أو MP4 أو WEBM.",true);return;}
+  if(file&&file.size>50*1024*1024){status("حجم الملف أكبر من 50 ميغابايت.",true);return;}
   if(linkPattern.test(caption)){status("الروابط الخارجية ممنوعة في سوق الجمعة. احذف الرابط من النص.",true);return;}
   button.disabled=true;status("جارٍ رفع الوسيط ونشر المشاركة…");
   let path="";
   try{
-   const person=await profileName(user),clean=file.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(-90)||"media";
-   path="market-media/"+user.uid+"/"+Date.now()+"-"+clean;
-   const ref=firebase.storage().ref().child(path);await ref.put(file,{contentType:file.type});
-   const url=await ref.getDownloadURL();
-   await db.collection("feedPosts").add({ownerUid:user.uid,ownerName:person.name,ownerPhoto:person.photo,kind:kind,caption:caption,mediaPath:path,mediaUrl:url,mediaType:file.type,status:"active",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+   const person=await profileName(user);let url="",mediaType="";
+   if(file){const clean=file.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(-90)||"media";
+    path="market-media/"+user.uid+"/"+Date.now()+"-"+clean;
+    const ref=firebase.storage().ref().child(path);await ref.put(file,{contentType:file.type});
+    url=await ref.getDownloadURL();mediaType=file.type;
+   }
+   await db.collection("feedPosts").add({ownerUid:user.uid,ownerName:person.name,ownerPhoto:person.photo,kind:kind,caption:caption,mediaPath:path,mediaUrl:url,mediaType:mediaType,status:"active",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
    $("fmPublishForm").reset();status("تم النشر بنجاح.");await load();
   }catch(err){console.error("Friday market publish:",err);if(path)try{await firebase.storage().ref().child(path).delete();}catch(_){}status("تعذر النشر. تحقق من نشر قواعد Firebase ومن اتصال الإنترنت.",true);}
   finally{button.disabled=false;}
@@ -4644,5 +4646,75 @@ const mo=new MutationObserver(awInstall);if(document.body)mo.observe(document.bo
  if(auth&&typeof auth.onAuthStateChanged==="function")auth.onAuthStateChanged(user=>{if(user&&$("fridayMarketPage")&&$("fridayMarketPage").classList.contains("active"))load();});
 })();
 </script>
+
+<style id="friday-social-feed-v2">
+.fm-post-owner{align-items:center}.fm-caption{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8;margin:9px 0 12px;color:#f5f8ff;font-size:15px}
+.fm-social-actions{display:flex;align-items:center;gap:16px;border-top:1px solid #ffffff20;padding-top:10px;margin-top:10px}
+.fm-social-actions button{background:transparent;color:#d9eaff;padding:7px 4px;font-weight:700}
+.fm-social-actions button.liked{color:#ff6d91}.fm-comment-list{display:grid;gap:8px;margin:10px 0}
+.fm-comment{background:#061a31;border:1px solid #174b70;border-radius:12px;padding:9px 11px;font-size:12px}
+.fm-comment b{display:block;color:#ffd15d;margin-bottom:4px}.fm-comment p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
+.fm-comment-form{display:flex;gap:7px;margin-top:9px}.fm-comment-form input{min-width:0;flex:1;border:1px solid #54718e;border-radius:11px;background:#04172f;color:#fff;padding:10px}
+.fm-comment-form button{border-radius:10px;background:#ffca35;color:#14243a;padding:8px 12px;font-weight:800}
+.fm-empty-media{padding:18px;text-align:center;background:#061a31;border-radius:12px;color:#adc7df}
+</style>
+<script id="friday-social-feed-runtime-v2">
+(function(){
+ "use strict";
+ const $=id=>document.getElementById(id);
+ const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const stamp=v=>v&&v.toMillis?v.toMillis():v&&v.toDate?v.toDate().getTime():0;
+ let postsStop=null,settingStop=null,admin=false,enabled=true,rows=[],childStops=new Map(),likeData={},commentData={};
+ const fallback="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' fill='%231c5078'/%3E%3Ctext x='40' y='53' text-anchor='middle' font-size='40' fill='white'%3E%F0%9F%91%A4%3C/text%3E%3C/svg%3E";
+ function msg(t,bad){const el=$("fmStatus");if(el)el.innerHTML=t?'<div class="'+(bad?"fm-alert":"fm-hint")+'">'+esc(t)+'</div>':"";}
+ function media(x){const u=typeof x.mediaUrl==="string"&&x.mediaUrl.startsWith("https://firebasestorage.googleapis.com/")?x.mediaUrl:"";if(!u)return x.caption?'<div class="fm-empty-media">منشور نصّي</div>':"";return String(x.mediaType||"").startsWith("video/")?'<video class="fm-media" src="'+esc(u)+'" controls playsinline preload="metadata"></video>':'<img class="fm-media" src="'+esc(u)+'" alt="صورة المنشور" loading="lazy">';}
+ function stopChildren(){for(const x of childStops.values())x.forEach(fn=>{try{fn()}catch(_){}});childStops.clear();}
+ function watchChildren(){
+  const wanted=new Set(rows.map(x=>x.id));
+  for(const [id,stops] of childStops){if(!wanted.has(id)){stops.forEach(fn=>fn());childStops.delete(id);delete likeData[id];delete commentData[id];}}
+  rows.forEach(x=>{if(childStops.has(x.id))return;const id=x.id,stops=[];
+   stops.push(db.collection("feedPosts").doc(id).collection("likes").onSnapshot(s=>{likeData[id]=s.docs.map(d=>d.id);render();},e=>console.warn("feed likes",e)));
+   stops.push(db.collection("feedPosts").doc(id).collection("comments").orderBy("createdAt","asc").limit(40).onSnapshot(s=>{commentData[id]=s.docs.map(d=>({id:d.id,...d.data()}));render();},e=>console.warn("feed comments",e)));
+   childStops.set(id,stops);
+  });
+ }
+ function render(){
+  const root=$("fmPosts");if(!root)return;
+  const user=auth&&auth.currentUser;
+  root.innerHTML=rows.length?rows.map(x=>{
+   const likes=likeData[x.id]||[],comments=commentData[x.id]||[],liked=!!(user&&likes.includes(user.uid));
+   const own=!!(user&&(admin||x.ownerUid===user.uid));
+   return '<article class="fm-card fm-post" data-fm-post="'+esc(x.id)+'"><div class="fm-post-head"><div class="fm-post-owner"><img class="fm-avatar" src="'+esc(x.ownerPhoto||fallback)+'" alt=""><div><strong>'+esc(x.ownerName||"مستخدم")+'</strong><small>سوق الجمعة · '+(stamp(x.createdAt)?new Date(stamp(x.createdAt)).toLocaleString("ar-IQ"):"الآن")+'</small></div></div>'+(own?'<button class="fm-delete" type="button" data-fm-delete="'+esc(x.id)+'">حذف</button>':"")+'</div>'+(x.caption?'<p class="fm-caption">'+esc(x.caption)+'</p>':"")+media(x)+'<div class="fm-social-actions"><button type="button" class="'+(liked?"liked":"")+'" data-fm-like="'+esc(x.id)+'">'+(liked?"♥ أعجبك":"♡ إعجاب")+' · '+likes.length+'</button><span>💬 '+comments.length+' تعليق</span></div><div class="fm-comment-list">'+comments.map(c=>'<div class="fm-comment"><b>'+esc(c.userName||"مستخدم")+'</b><p>'+esc(c.text||"")+'</p></div>').join("")+'</div><form class="fm-comment-form" data-fm-comment="'+esc(x.id)+'"><input name="comment" maxlength="500" placeholder="اكتب تعليقاً…" required><button type="submit">إرسال</button></form></article>';
+  }).join(""):'<div class="fm-card fm-empty">لا توجد منشورات بعد. كن أول من يشارك.</div>';
+ }
+ async function toggleLike(id){
+  const u=auth&&auth.currentUser;if(!u){msg("سجّل الدخول أولاً.",true);return;}
+  const ref=db.collection("feedPosts").doc(id).collection("likes").doc(u.uid);
+  try{const snap=await ref.get();if(snap.exists)await ref.delete();else await ref.set({uid:u.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});}
+  catch(e){console.error(e);msg("تعذر تسجيل الإعجاب. تحقق من قواعد Firestore.",true);}
+ }
+ async function addComment(id,text){
+  const u=auth&&auth.currentUser;if(!u){msg("سجّل الدخول أولاً.",true);return;}
+  const value=String(text||"").trim();if(!value||value.length>500)return;
+  if(/(https?:\/\/|www\.|(?:^|\s)[a-z0-9-]+\.(?:com|net|org|io|co|me|ly|app|site|info|biz|ir|iq)(?:\/|\b))/i.test(value)){msg("الروابط الخارجية ممنوعة في التعليقات.",true);return;}
+  try{const profile=await db.collection("users").doc(u.uid).get(),p=profile.exists?profile.data():{};const name=String(p.nickname||p.shopName||p.displayName||u.displayName||"مستخدم").slice(0,80);
+   await db.collection("feedPosts").doc(id).collection("comments").add({uid:u.uid,userName:name,text:value,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  }catch(e){console.error(e);msg("تعذر إرسال التعليق. تحقق من قواعد Firestore.",true);}
+ }
+ function start(){
+  if(!auth||!db)return;
+  if(settingStop)settingStop();if(postsStop)postsStop();
+  auth.currentUser&&auth.currentUser.getIdTokenResult(true).then(t=>{admin=t.claims.admin===true;}).catch(()=>{admin=false;});
+  settingStop=db.collection("appSettings").doc("fridayMarket").onSnapshot(s=>{enabled=s.exists?s.data().enabled===true:false;const toggle=$("fmAdminToggle");if(toggle){toggle.textContent=enabled?"إيقاف السوق":"إعادة تفعيل السوق";toggle.classList.toggle("hidden",!admin);}if(!enabled&&!admin){stopChildren();$("fmStories").innerHTML="";$("fmPosts").innerHTML='<div class="fm-alert">سوق الجمعة متوقف مؤقتاً من المدير.</div>';$("fmPublishForm").classList.add("hidden");}else{$("fmPublishForm").classList.remove("hidden");}});
+  postsStop=db.collection("feedPosts").where("kind","==","post").limit(60).onSnapshot(s=>{rows=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.status==="active").sort((a,b)=>stamp(b.createdAt)-stamp(a.createdAt));if(!enabled&&!admin)return;watchChildren();render();},e=>{console.error("Friday live feed",e);msg("تعذر تحديث المنشورات مباشرة. تحقق من قواعد Firestore.",true);});
+ }
+ document.addEventListener("click",e=>{const b=e.target.closest("[data-fm-like]");if(b){toggleLike(b.dataset.fmLike);}});
+ document.addEventListener("submit",e=>{const f=e.target.closest("[data-fm-comment]");if(f){e.preventDefault();const input=f.querySelector('[name="comment"]'),value=input.value;input.value="";addComment(f.dataset.fmComment,value);}});
+ const oldShow=window.showPage;if(typeof oldShow==="function")window.showPage=function(id){oldShow(id);if(id==="fridayMarketPage"&&auth&&auth.currentUser)start();};
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>{if(auth&&auth.currentUser)start();},{once:true});else if(auth&&auth.currentUser)start();
+ auth&&auth.onAuthStateChanged&&auth.onAuthStateChanged(u=>{if(u)start();else{if(postsStop)postsStop();if(settingStop)settingStop();stopChildren();}});
+})();
+</script>
+
 </body>
 </html>
