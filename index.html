@@ -1263,6 +1263,7 @@ $("checkoutCustomerCart").addEventListener("click",async()=>{
  if(!user){state.textContent="سجّل الدخول أولاً لإرسال طلب السلة.";return;}
  if(!items.length){state.textContent="السلة فارغة.";return;}
  const buyerContact=$("cartBuyerContact").value.trim();if(buyerContact.length<7){state.textContent="أدخل رقم هاتف صحيحاً للتواصل قبل إرسال الطلب.";return;}
+ const buyerProfileSnap=await db.collection("users").doc(user.uid).get();const buyerProfile=buyerProfileSnap.exists?buyerProfileSnap.data():{};const buyerName=String(buyerProfile.nickname||buyerProfile.displayName||buyerProfile.fullName||user.displayName||user.email||"مشتري").slice(0,100);const buyerEmail=String(buyerProfile.email||user.email||"").slice(0,120);
  if(!$("deliveryGovernorate").value||!$("deliveryDistrict").value||!$("deliveryArea").value.trim()){state.textContent="اختر المحافظة والقضاء واكتب الحي أو المنطقة لإكمال عنوان التوصيل.";return;}
  if(!pendingDeliveryLocation){state.textContent="حدد موقع التوصيل على الخريطة أولاً حتى يتمكن البائع من إيصال طلبك.";return;}
  btn.disabled=true;state.textContent="جارٍ التحقق من المنتجات وإرسال الطلبات…";
@@ -1277,7 +1278,7 @@ $("checkoutCustomerCart").addEventListener("click",async()=>{
   let totalDeliveryFee=0;
   const receiptItems=verified.map(({id,p,quantity})=>{const shipping=shippingBySeller.get(String(p.ownerUid||""));const deliveryFeeIQD=shipping.charged?0:shipping.fee;shipping.charged=true;totalDeliveryFee+=deliveryFeeIQD;return {listingId:id,productTitle:String(p.title||"منتج").slice(0,100),unitPriceIQD:Number(p.priceIQD)||0,quantity,totalIQD:(Number(p.priceIQD)||0)*quantity,deliveryFeeIQD,sellerUid:String(p.ownerUid||""),sellerGovernorate:shipping.governorate};});
   const itemsSubtotalIQD=receiptItems.reduce((n,v)=>n+v.totalIQD,0),grandTotalIQD=itemsSubtotalIQD+totalDeliveryFee;
-  verified.forEach(({id,p,quantity},index)=>{const line=receiptItems[index],ref=db.collection("productOrders").doc();batch.set(ref,{buyerUid:user.uid,sellerUid:String(p.ownerUid||""),listingId:id,productTitle:line.productTitle,unitPriceIQD:line.unitPriceIQD,quantity,totalIQD:line.totalIQD,deliveryFeeIQD:line.deliveryFeeIQD,totalWithDeliveryIQD:line.totalIQD+line.deliveryFeeIQD,orderGroupId,receiptItems,itemsSubtotalIQD,deliveryTotalIQD:totalDeliveryFee,grandTotalIQD,sellerGovernorate:line.sellerGovernorate,buyerGovernorate,buyerContact:buyerContact.slice(0,40),note:"طلب من سلة المشتريات",deliveryGovernorate:buyerGovernorate,deliveryDistrict:$("deliveryDistrict").value,deliveryArea:$("deliveryArea").value.trim().slice(0,180),deliveryAddress:[$("deliveryArea").value.trim(),$("cartDeliveryAddress").value.trim()].filter(Boolean).join("، ").slice(0,240),deliveryLocation:pendingDeliveryLocation,status:paymentMethod==="cash_on_delivery"?"awaiting_delivery":"awaiting_payment",paymentStatus:"unpaid",paymentMethod,deliveryStatus:"pending",createdAt:firebase.firestore.FieldValue.serverTimestamp()});});
+  verified.forEach(({id,p,quantity},index)=>{const line=receiptItems[index],ref=db.collection("productOrders").doc();batch.set(ref,{buyerUid:user.uid,buyerName,buyerEmail,buyerPhone:buyerContact.slice(0,40),sellerUid:String(p.ownerUid||""),listingId:id,productTitle:line.productTitle,unitPriceIQD:line.unitPriceIQD,quantity,totalIQD:line.totalIQD,deliveryFeeIQD:line.deliveryFeeIQD,totalWithDeliveryIQD:line.totalIQD+line.deliveryFeeIQD,orderGroupId,receiptItems,itemsSubtotalIQD,deliveryTotalIQD:totalDeliveryFee,grandTotalIQD,sellerGovernorate:line.sellerGovernorate,buyerGovernorate,buyerContact:buyerContact.slice(0,40),note:"طلب من سلة المشتريات",deliveryGovernorate:buyerGovernorate,deliveryDistrict:$("deliveryDistrict").value,deliveryArea:$("deliveryArea").value.trim().slice(0,180),deliveryAddress:[$("deliveryArea").value.trim(),$("cartDeliveryAddress").value.trim()].filter(Boolean).join("، ").slice(0,240),deliveryLocation:pendingDeliveryLocation,status:paymentMethod==="cash_on_delivery"?"awaiting_delivery":"awaiting_payment",paymentStatus:"unpaid",paymentMethod,deliveryStatus:"pending",createdAt:firebase.firestore.FieldValue.serverTimestamp()});});
   await batch.commit();saveCustomerCart([]);pendingDeliveryLocation=null;$("deliveryLocationState").textContent="تم إرسال موقع التوصيل مع الطلب.";state.textContent="تم إرسال الطلب. أجرة التوصيل المضافة: "+formatIQD(totalDeliveryFee)+" (٢٥٠٠ داخل المحافظة و٥٠٠٠ بين المحافظات). "+(paymentMethod==="cash_on_delivery"?"ادفع المبلغ عند الاستلام.":"الدفع عبر SuperQi يحتاج التحقق من التحويل قبل تأكيد الدفع.");
   if(window.bashaPrintReceipt)window.bashaPrintReceipt({id:orderGroupId,orderGroupId,receiptItems,itemsSubtotalIQD,deliveryTotalIQD:totalDeliveryFee,grandTotalIQD,paymentMethod,paymentStatus:"unpaid",deliveryStatus:"pending"});
   renderCustomerCart();
@@ -2089,7 +2090,7 @@ body:has(#appView:not(.hidden)) .basha-side-tools{display:flex}
   if(brand&&brandLogo)brandLogo.replaceWith(tools);else document.body.appendChild(tools);
   const backdrop=document.createElement("div");backdrop.id="bashaDrawerBackdrop";backdrop.className="basha-drawer-backdrop";
   const drawer=document.createElement("aside");drawer.id="bashaDrawer";drawer.className="basha-drawer";drawer.setAttribute("aria-label","القائمة الجانبية");
-  drawer.innerHTML='<div class="basha-drawer-head"><strong>القائمة الرئيسية</strong><button type="button" id="bashaDrawerClose" aria-label="إغلاق">✕</button></div><nav><button type="button" data-basha-go="profile">👤　الملف الشخصي</button><button type="button" data-basha-action="admin">🛡️　المدير</button><button type="button" data-basha-go="publish">＋　نشر منتج</button><button type="button" id="bashaAccountInvoices">🧾　حسابي والفواتير</button></nav><div class="basha-drawer-tools" id="bashaDrawerTools"><button type="button" class="basha-drawer-mini" data-basha-action="support">🎧 دعم</button><button type="button" class="basha-drawer-mini" data-basha-action="feedback">✉️ شكاوى</button><button type="button" class="basha-drawer-mini" id="bashaInviteFriends">👥 دعوة</button><button type="button" class="basha-drawer-mini" data-basha-action="about">ℹ️ عنا</button></div><p style="font-size:13px;color:#c9d9e8;margin-top:20px">عالم الدفع الإلكتروني</p>';
+  drawer.innerHTML='<div class="basha-drawer-head"><strong>القائمة الرئيسية</strong><button type="button" id="bashaDrawerClose" aria-label="إغلاق">✕</button></div><nav><button type="button" data-basha-go="profile">👤　الملف الشخصي</button><button type="button" data-basha-action="admin">🛡️　المدير</button><button type="button" data-basha-go="publish">＋　نشر منتج</button><button type="button" id="bashaSellerOrdersMenu">🛒　سلة طلبات الزبائن</button><button type="button" id="bashaAccountInvoices">🧾　حسابي والفواتير</button></nav><div class="basha-drawer-tools" id="bashaDrawerTools"><button type="button" class="basha-drawer-mini" data-basha-action="support">🎧 دعم</button><button type="button" class="basha-drawer-mini" data-basha-action="feedback">✉️ شكاوى</button><button type="button" class="basha-drawer-mini" id="bashaInviteFriends">👥 دعوة</button><button type="button" class="basha-drawer-mini" data-basha-action="about">ℹ️ عنا</button></div><p style="font-size:13px;color:#c9d9e8;margin-top:20px">عالم الدفع الإلكتروني</p>';
   document.body.append(backdrop,drawer);
   const quick=$id("feedbackShortcut")?.closest(".quick-tools");
   if(quick)quick.classList.add("hidden");
@@ -2375,16 +2376,38 @@ body:has(#loginView:not(.hidden)) .auth-message{margin:10px 0 0;padding-top:10px
 <script id="basha-seller-orders">
 (function(){
  const $=id=>document.getElementById(id);
+ const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const money=v=>Math.round(Number(v)||0).toLocaleString("en-US")+" د.ع";
+ const statusLabel=o=>o.status==="rejected"?"مرفوض":o.status==="awaiting_delivery"?"بانتظار التوصيل":o.status==="confirmed"?"مؤكد":o.status==="completed"?"مكتمل":"بانتظار الدفع والتحقق";
+ const paymentLabel=v=>v==="cash_on_delivery"?"الدفع عند الاستلام":v==="superqi_manual"?"SuperQi — تحقق يدوي":v==="card_online"?"بطاقة إلكترونية":"غير محدد";
  function install(){
   const profile=$("profile");if(!profile||$("bashaSellerOrders"))return;
   const box=document.createElement("section");box.id="bashaSellerOrders";box.className="panel basha-purchases";
-  box.innerHTML='<div class="section-head"><h3>🚚 طلبات الشراء على منتجاتي</h3><button type="button" class="secondary" id="bashaRefreshSales">تحديث</button></div><div id="bashaSalesRows" class="list"><div class="empty">جارٍ تحميل طلبات البيع…</div></div>';
+  box.innerHTML='<div class="section-head"><div><h3>🛒 سلة طلبات الزبائن</h3><p class="muted">كل طلبات الشراء مجمّعة باسم المشتري مع تفاصيل الفاتورة والتوصيل.</p></div><button type="button" class="secondary" id="bashaRefreshSales">تحديث</button></div><div id="bashaSalesRows" class="list"><div class="empty">جارٍ تحميل طلبات الزبائن…</div></div>';
   const purchase=$("bashaPurchaseHistory");if(purchase)purchase.insertAdjacentElement("afterend",box);else profile.appendChild(box);
-  async function load(){const root=$("bashaSalesRows");root.innerHTML='<div class="empty">جارٍ تحميل طلبات البيع…</div>';try{const user=auth.currentUser;if(!user)throw new Error("سجّل الدخول لعرض طلبات البيع.");const snap=await db.collection("productOrders").where("sellerUid","==",user.uid).limit(100).get();const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt&&b.createdAt.toMillis?b.createdAt.toMillis():0)-(a.createdAt&&a.createdAt.toMillis?a.createdAt.toMillis():0));if(!rows.length){root.innerHTML='<div class="empty">لا توجد طلبات شراء على منتجاتك حتى الآن.</div>';return;}root.innerHTML=rows.map(o=>{const loc=o.deliveryLocation;const map=loc&&Number.isFinite(loc.lat)&&Number.isFinite(loc.lng)?'https://www.google.com/maps?q='+encodeURIComponent(loc.lat+','+loc.lng):'';return '<article class="basha-purchase-row"><strong>'+safe(o.productTitle||"منتج")+'</strong><p>الكمية: '+Number(o.quantity||0)+' · المنتجات: '+Number(o.totalIQD||0).toLocaleString("en-US")+' · التوصيل: '+Number(o.deliveryFeeIQD||0).toLocaleString("en-US")+' · الإجمالي: '+Number(o.totalWithDeliveryIQD||o.totalIQD||0).toLocaleString("en-US")+' د.ع</p><p>هاتف المشتري: '+safe(o.buyerContact||"—")+'</p><p>العنوان: '+safe(o.deliveryAddress||"لم يضف عنواناً نصياً")+'</p><p>حالة الطلب: '+safe(o.status||"قيد المراجعة")+'</p>'+(map?'<a href="'+map+'" target="_blank" rel="noopener noreferrer">📍 فتح موقع التوصيل على الخريطة</a>':'<p>لا يوجد موقع توصيل مرفق.</p>')+'</article>';}).join("");}catch(e){root.innerHTML='<div class="notice">'+safe(e.message||"تعذر تحميل طلبات البيع.")+'</div>';}}
-  function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-  $("bashaRefreshSales").addEventListener("click",load);window.bashaLoadSales=load;load();
+  async function load(){
+   const root=$("bashaSalesRows");if(!root)return;root.innerHTML='<div class="empty">جارٍ تحميل طلبات الزبائن…</div>';
+   try{
+    const user=auth.currentUser;if(!user)throw new Error("سجّل الدخول لعرض طلبات الزبائن.");
+    const snap=await db.collection("productOrders").where("sellerUid","==",user.uid).limit(150).get();
+    const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt&&b.createdAt.toMillis?b.createdAt.toMillis():0)-(a.createdAt&&a.createdAt.toMillis?a.createdAt.toMillis():0));
+    if(!rows.length){root.innerHTML='<div class="empty">لا توجد طلبات شراء على منتجاتك حتى الآن.</div>';return;}
+    const groups=new Map();rows.forEach(o=>{const key=o.orderGroupId||o.id;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(o);});
+    const buyerIds=[...new Set(rows.map(o=>o.buyerUid).filter(Boolean))],profiles={};
+    await Promise.all(buyerIds.map(async uid=>{try{const s=await db.collection("users").doc(uid).get();profiles[uid]=s.exists?s.data():{};}catch(_){profiles[uid]={};}}));
+    root.innerHTML=[...groups.entries()].map(([groupId,items])=>{
+     const first=items[0],buyer=profiles[first.buyerUid]||{},buyerName=first.buyerName||buyer.nickname||buyer.displayName||buyer.fullName||buyer.email||"مشتري غير معروف";
+     const lines=items.map(o=>'<div style="display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #dce5ed"><span><b>'+safe(o.productTitle||"منتج")+'</b><small style="display:block;color:#718096">الكمية: '+Number(o.quantity||0)+' × '+money(o.unitPriceIQD||0)+'</small></span><b>'+money(o.totalIQD||0)+'</b></div>').join("");
+     const productsTotal=items.reduce((n,o)=>n+(Number(o.totalIQD)||0),0),shipping=items.reduce((n,o)=>n+(Number(o.deliveryFeeIQD)||0),0),grand=productsTotal+shipping;
+     const loc=first.deliveryLocation,map=loc&&Number.isFinite(loc.lat)&&Number.isFinite(loc.lng)?'https://www.google.com/maps?q='+encodeURIComponent(loc.lat+','+loc.lng):"";
+     const status=items.some(o=>o.status==="rejected")?"rejected":items.some(o=>o.status==="awaiting_delivery")?"awaiting_delivery":items.every(o=>o.status==="confirmed"||o.status==="completed")?"confirmed":"pending";
+     return '<article class="basha-purchase-row" style="border:1px solid #d7e2ed;border-radius:14px;padding:13px;margin:9px 0"><div class="rowitem"><strong>👤 '+safe(buyerName)+'</strong><span class="badge '+(status==="confirmed"?"ok":status==="rejected"?"no":"")+'">'+statusLabel({status})+'</span></div><p class="muted">رقم الفاتورة: '+safe(groupId)+'</p><div style="margin:8px 0">'+lines+'</div><p>📞 هاتف المشتري: <b dir="ltr">'+safe(first.buyerPhone||first.buyerContact||buyer.phone||"—")+'</b></p><p>✉️ البريد الإلكتروني: '+safe(first.buyerEmail||buyer.email||"—")+'</p><p>📍 المحافظة: '+safe(first.deliveryGovernorate||first.buyerGovernorate||"—")+' · القضاء: '+safe(first.deliveryDistrict||"—")+'</p><p>العنوان: '+safe(first.deliveryAddress||first.deliveryArea||"لم يضف عنواناً نصياً")+'</p>'+(map?'<p><a href="'+map+'" target="_blank" rel="noopener noreferrer">📍 فتح موقع التوصيل على الخريطة</a></p>':'<p class="muted">لم يرفق موقع GPS.</p>')+'<div class="rowitem" style="flex-wrap:wrap"><span>طريقة الدفع: <b>'+paymentLabel(first.paymentMethod)+'</b></span><span>حالة الدفع: <b>'+safe(first.paymentStatus==="confirmed"?"تم تأكيد الدفع":first.paymentStatus==="unpaid"?"غير مدفوع":first.paymentStatus||"قيد التحقق")+'</b></span></div><p>حالة التوصيل: '+safe(first.deliveryStatus==="delivered"?"تم التسليم":first.deliveryStatus==="pending"?"بانتظار التوصيل":first.deliveryStatus||"قيد المتابعة")+'</p><div style="border-top:1px solid #dce5ed;padding-top:9px;margin-top:9px"><p>مجموع منتجاتك: <b>'+money(productsTotal)+'</b></p><p>أجرة التوصيل: <b>'+money(shipping)+'</b></p><p style="font-size:17px">الإجمالي: <strong>'+money(grand)+'</strong></p></div></article>';
+    }).join("");
+   }catch(e){root.innerHTML='<div class="notice">'+safe(e.message||"تعذر تحميل طلبات الزبائن.")+'</div>';}
+  }
+  $("bashaRefreshSales")?.addEventListener("click",load);window.bashaLoadSales=load;load();
  }
- document.addEventListener("click",e=>{const b=e.target.closest('#nav button[data-go="profile"], [data-basha-go="profile"]');if(b)setTimeout(()=>window.bashaLoadSales&&window.bashaLoadSales(),150);});
+ document.addEventListener("click",e=>{const b=e.target.closest('#nav button[data-go="profile"], [data-basha-go="profile"], #bashaSellerOrdersMenu');if(b)setTimeout(()=>window.bashaLoadSales&&window.bashaLoadSales(),150);});
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install,{once:true});else install();
  if(typeof auth!=="undefined"&&auth&&typeof auth.onAuthStateChanged==="function")auth.onAuthStateChanged(user=>{if(user)setTimeout(()=>window.bashaLoadSales&&window.bashaLoadSales(),350);});
 })();
@@ -3705,5 +3728,27 @@ button{font-size:14px;line-height:1.4}
 })();
 </script>
 
+
+<script id="alam-seller-order-live-alerts">
+(function(){
+ let off=null,uid="",known=new Set(),first=true;
+ const seenKey=id=>"alam-seller-orders-seen:"+id;
+ const readSeen=id=>Number(localStorage.getItem(seenKey(id))||0);
+ const saveSeen=id=>{try{localStorage.setItem(seenKey(id),String(Date.now()));}catch(_){}};
+ function badge(){let b=document.getElementById("alamSellerOrderBadge");const menu=document.getElementById("bashaMenuToggle");if(!menu)return null;if(!b){b=document.createElement("span");b.id="alamSellerOrderBadge";b.style.cssText="position:absolute;top:-5px;left:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:20px;background:#dc2626;color:#fff;font-size:11px;font-weight:900;display:none;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 8px #0005";menu.style.position="relative";menu.appendChild(b);}return b;}
+ function showCount(n){const b=badge();if(!b)return;b.textContent=n>99?"99+":String(n);b.style.display=n?"inline-flex":"none";}
+ function toast(o){
+  let t=document.getElementById("alamSellerOrderToast");if(t)t.remove();t=document.createElement("button");t.id="alamSellerOrderToast";t.type="button";t.dir="rtl";t.style.cssText="position:fixed;z-index:100100;top:12px;left:12px;right:68px;max-width:520px;margin:auto;padding:13px 15px;border-radius:14px;border:1px solid #e7b85b;background:linear-gradient(120deg,#092544,#07547b);color:#fff;text-align:right;box-shadow:0 8px 28px #0008;font-weight:700";t.innerHTML="🔔 طلب شراء جديد من "+String(o.buyerName||"زبون")+" — "+String(o.productTitle||"منتج")+"<small style='display:block;margin-top:4px;color:#ffe08a;font-weight:500'>اضغط لعرض سلة طلبات الزبائن</small>";t.addEventListener("click",()=>{document.getElementById("nav")?.querySelector('[data-go="profile"]')?.click();setTimeout(()=>{document.getElementById("bashaSellerOrders")?.scrollIntoView({behavior:"smooth",block:"start"});window.bashaLoadSales&&window.bashaLoadSales();},250);t.remove();});document.body.appendChild(t);setTimeout(()=>t.remove(),9000);if(navigator.vibrate)navigator.vibrate([120,60,120]);if("Notification"in window&&Notification.permission==="granted"){try{new Notification("طلب شراء جديد",{body:(o.buyerName||"زبون")+" — "+(o.productTitle||"منتج")});}catch(_){}}
+ }
+ function stop(){if(off){off();off=null;}known.clear();first=true;}
+ function start(user){stop();uid=user.uid;db.collection("users").doc(uid).get().then(p=>{const role=p.exists?p.data().accountType:"";if(role!=="trader"&&role!=="office")return;const q=db.collection("productOrders").where("sellerUid","==",uid).limit(150);off=q.onSnapshot(s=>{
+   const ts=readSeen(uid),now=Date.now();let unread=0;
+   s.docs.forEach(d=>{const x=d.data()||{},created=x.createdAt&&x.createdAt.toMillis?x.createdAt.toMillis():0;if(created>ts)unread++;if(!known.has(d.id)&&!first&&x.buyerUid!==uid)toast(x);known.add(d.id);});
+   showCount(unread);first=false;
+  },e=>console.warn("Seller order alerts:",e.code||e.message));}).catch(e=>console.warn("Seller profile for alerts:",e));}
+ document.addEventListener("click",e=>{if(e.target.closest("#bashaSellerOrdersMenu,#bashaSellerOrders")){if(uid)saveSeen(uid);showCount(0);}});
+ if(typeof auth!=="undefined"&&auth&&auth.onAuthStateChanged)auth.onAuthStateChanged(user=>{if(user)start(user);else{stop();uid="";showCount(0);}});
+})();
+</script>
 </body>
 </html>
