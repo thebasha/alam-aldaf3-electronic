@@ -4044,7 +4044,9 @@ function install(){
  }
  const shortcuts=document.querySelector(".alam-home-shortcuts");
  if(shortcuts&&!shortcuts.querySelector("[data-alam-office-shortcut]")){
-  const b=document.createElement("button");b.type="button";b.dataset.alamOfficeShortcut="1";b.innerHTML="<span>🖨️</span><b>المكاتب والاستنساخ</b>";b.addEventListener("click",()=>{window.showPage("alamOfficePage");loadPage();});shortcuts.appendChild(b);
+  const b=document.createElement("button");b.type="button";b.dataset.alamOfficeShortcut="1";b.innerHTML="<span>📸</span><b>التصوير والاستنساخ</b>";b.addEventListener("click",()=>{window.showPage("alamOfficePage");loadPage();});
+  const health=shortcuts.querySelector("[data-alam-health-shortcut]");
+  if(health) health.insertAdjacentElement("afterend",b); else shortcuts.appendChild(b);
  }
 }
 function setStatus(t){const el=$("alamOfficeStatus");if(el)el.textContent=t||"";}
