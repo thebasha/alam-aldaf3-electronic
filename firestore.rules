@@ -596,7 +596,7 @@ service cloud.firestore {
         && request.resource.data.requestId.size() <= 80
         && request.resource.data.requestTitle is string
         && request.resource.data.requestTitle.size() <= 100
-        && request.resource.data.role in ['trader','office','taxi','consumer']
+        && request.resource.data.role in ['trader','office','doctor','pharmacy','taxi','consumer']
         && request.resource.data.values is map
         && request.resource.data.values.size() <= 10
         && request.resource.data.status == 'pending'
@@ -608,7 +608,7 @@ service cloud.firestore {
         && request.resource.data.status == 'pending'
         && request.resource.data.requestId is string && request.resource.data.requestId.size() <= 80
         && request.resource.data.requestTitle is string && request.resource.data.requestTitle.size() <= 100
-        && request.resource.data.role in ['trader','office','taxi','consumer']
+        && request.resource.data.role in ['trader','office','doctor','pharmacy','taxi','consumer']
         && request.resource.data.values is map
         && request.resource.data.values.size() <= 10
         && request.resource.data.updatedAt == request.time)
