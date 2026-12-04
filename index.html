@@ -3746,7 +3746,7 @@ button{font-size:14px;line-height:1.4}
    s.docs.forEach(d=>{const x=d.data()||{},created=x.createdAt&&x.createdAt.toMillis?x.createdAt.toMillis():0;if(created>ts)unread++;if(!known.has(d.id)&&!first&&x.buyerUid!==uid)toast(x);known.add(d.id);});
    showCount(unread);first=false;
   },e=>console.warn("Seller order alerts:",e.code||e.message));}).catch(e=>console.warn("Seller profile for alerts:",e));}
- document.addEventListener("click",e=>{if(e.target.closest("#bashaSellerOrdersMenu,#bashaSellerOrders")){if(uid)saveSeen(uid);showCount(0);}});
+ document.addEventListener("click",e=>{const menu=e.target.closest("#bashaSellerOrdersMenu");if(menu){if(uid)saveSeen(uid);showCount(0);document.getElementById("nav")?.querySelector('[data-go="profile"]')?.click();setTimeout(()=>{document.getElementById("bashaSellerOrders")?.scrollIntoView({behavior:"smooth",block:"start"});window.bashaLoadSales&&window.bashaLoadSales();},250);return;}if(e.target.closest("#bashaSellerOrders")){if(uid)saveSeen(uid);showCount(0);}});
  if(typeof auth!=="undefined"&&auth&&auth.onAuthStateChanged)auth.onAuthStateChanged(user=>{if(user)start(user);else{stop();uid="";showCount(0);}});
 })();
 </script>
