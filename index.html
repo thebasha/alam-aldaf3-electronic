@@ -3678,17 +3678,26 @@ button{font-size:14px;line-height:1.4}
  const root=document.getElementById("serviceListingCategories");
  const output=document.getElementById("serviceListingProducts");
  if(!root||!output)return;
+ const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const category=v=>({phones:"accessories",telecom:"cards",internet:"cards"})[v]||v||"other";
+ const money=v=>(Number.isFinite(Number(v))?Math.round(Number(v)):0).toLocaleString("en-US")+" د.ع";
  function render(id){
-  const all=(window.__approvedListings||[]).filter(x=>x.image&&normalizeListingCategory(x.category)===normalizeListingCategory(id)).slice().sort((a,b)=>(b.createdAtMs||0)-(a.createdAtMs||0));
-  output.innerHTML=all.length?'<div class="store-grid">'+all.map(x=>'<button class="store-item" type="button" data-product-id="'+escapeHtml(x.id)+'"><img src="'+escapeHtml(x.image)+'" alt=""><strong>'+escapeHtml(x.title)+'</strong>'+sellerLabelHtml(x)+'<small>'+(x.priceKind==="wholesale"?"سعر جملة · ":x.priceKind==="retail"?"سعر مفرد · ":"السعر المعلن · ")+formatIQD(x.price)+' · '+(x.status==="sold_out"?"نفذت الكمية":x.status==="sold"?"مباع":"متوفر")+'</small></button>').join("")+'</div>':'<div class="panel empty">لا توجد منتجات منشورة في هذا القسم حالياً.</div>';
+  try{
+   const rows=Array.isArray(window.__approvedListings)?window.__approvedListings:[];
+   const all=rows.filter(x=>x&&x.image&&category(x.category)===category(id)).slice().sort((a,b)=>(Number(b.createdAtMs)||0)-(Number(a.createdAtMs)||0));
+   output.innerHTML=all.length?'<div class="store-grid">'+all.map(x=>'<button class="store-item" type="button" data-product-id="'+esc(x.id)+'"><img src="'+esc(x.image)+'" alt=""><strong>'+esc(x.title||"منتج")+'</strong><small style="display:block;margin-top:5px">👤 التاجر: '+esc(x.sellerName||"تاجر غير محدد")+'</small><small>'+ (x.priceKind==="wholesale"?"سعر جملة · ":x.priceKind==="retail"?"سعر مفرد · ":"السعر المعلن · ")+money(x.price)+' · '+(x.status==="sold_out"?"نفذت الكمية":x.status==="sold"?"مباع":"متوفر")+'</small></button>').join("")+'</div>':'<div class="panel empty">لا توجد منتجات منشورة في هذا القسم حالياً.</div>';
+  }catch(err){
+   console.error("تعذر عرض منتجات القسم:",err);
+   output.innerHTML='<div class="panel empty">تعذر تحميل منتجات هذا القسم. حاول مرة أخرى.</div>';
+  }
  }
  root.addEventListener("click",function(e){
   const button=e.target.closest("[data-service-listing-cat]");
-  if(!button)return;
-  e.preventDefault();e.stopImmediatePropagation();
+  if(!button||!root.contains(button))return;
+  e.preventDefault();
   root.querySelectorAll("[data-service-listing-cat]").forEach(x=>x.classList.toggle("active",x===button));
   render(button.dataset.serviceListingCat);
- },true);
+ });
  document.addEventListener("alam:listings-updated",function(){
   const selected=root.querySelector(".service.active[data-service-listing-cat]");
   if(selected)render(selected.dataset.serviceListingCat);
