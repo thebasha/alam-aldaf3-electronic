@@ -650,7 +650,7 @@ body{overflow-x:clip}
   <div class="alam-home-products-head" dir="rtl"><h3>🛒 أحدث المنتجات</h3><button type="button" onclick="showPage('customer-ads')">المزيد ❮</button></div>
   <button class="primary full alam-publish-cta" type="button" onclick="openPublishPage()">＋ نشر منتج جديد</button>
   <div class="store-tabs" id="marketplaceTypeTabs" aria-label="قوائم السوق" style="display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap"><button type="button" class="active" data-market-type="all">🛍️ الكل</button><button type="button" data-market-type="trader">📦 قائمة التاجر · جملة</button><button type="button" data-market-type="office">🏢 قائمة المكتب · مفرد</button></div>
-  <div class="store-search"><input id="homeListingSearch" type="search" placeholder="ابحث عن منتج أو وصف..." autocomplete="off" aria-label="ابحث في منتجات المستخدمين"></div>
+  <div class="store-search"><input id="homeListingSearchSecondary" type="search" placeholder="ابحث عن منتج أو وصف..." autocomplete="off" aria-label="ابحث في منتجات المستخدمين"></div>
   <div class="store-tabs home-listing-tabs" id="homeMainTabs" aria-label="أقسام المنتجات">
    <button class="active" type="button" data-home-main-cat="all">الكل</button><button type="button" data-home-main-cat="accessories">الهواتف والإكسسوارات</button><button type="button" data-home-main-cat="spare_parts">قطع الغيار</button><button type="button" data-home-main-cat="cards">البطاقات والأرصدة</button><button type="button" data-home-main-cat="games">الألعاب</button><button type="button" data-home-main-cat="property">العقارات</button><button type="button" data-home-main-cat="vehicles">السيارات والدراجات</button><button type="button" data-home-main-cat="pets">الطيور والحيوانات</button><button type="button" data-home-main-cat="food">المواد الغذائية</button><button type="button" data-home-main-cat="construction">المواد الإنشائية</button><button type="button" data-home-main-cat="other">متنوع</button>
   </div>
@@ -1357,7 +1357,7 @@ document.addEventListener("click",function(e){
  const cat=e.target.closest("[data-store-cat]");if(cat){activeStoreCategory=cat.dataset.storeCat;document.querySelectorAll("[data-store-cat]").forEach(b=>b.classList.toggle("active",b===cat));renderStore();return;}
  const item=e.target.closest("[data-product-id]");if(item){showProductDetails(item.dataset.productId);return;}
 });
-document.addEventListener("input",function(e){if(e.target&&e.target.id==="storeSearch")renderStore();if(e.target&&e.target.id==="homeListingSearch")renderHomeCustomerListings();});
+document.addEventListener("input",function(e){if(e.target&&e.target.id==="storeSearch")renderStore();if(e.target&&(e.target.id==="homeListingSearch"||e.target.id==="homeListingSearchSecondary")){const other=$(e.target.id==="homeListingSearch"?"homeListingSearchSecondary":"homeListingSearch");if(other)other.value=e.target.value;renderHomeCustomerListings();}});
 document.addEventListener("click",function(e){const marketType=e.target.closest("[data-market-type]");if(marketType){activeMarketplaceType=marketType.dataset.marketType;document.querySelectorAll("[data-market-type]").forEach(x=>x.classList.toggle("active",x===marketType));renderHomeCustomerListings();return;}const mainCat=e.target.closest("[data-home-main-cat]");if(mainCat){activeHomeListingCategory=mainCat.dataset.homeMainCat;document.querySelectorAll("[data-home-main-cat]").forEach(x=>x.classList.toggle("active",x===mainCat));document.querySelectorAll("[data-home-cat]").forEach(x=>x.classList.toggle("active",x.dataset.homeCat===activeHomeListingCategory));renderHomeCustomerListings();return;}const add=e.target.closest("[data-home-add-cat]");if(add){if(!auth.currentUser){alert("سجّل الدخول أولاً لإضافة منتج.");return;}const category=add.dataset.homeAddCat;$("listingCategory").value=category;openPublishPage();return;}const shop=e.target.closest("[data-home-shop-cat]");if(shop){activeHomeListingCategory=shop.dataset.homeShopCat;document.querySelectorAll("[data-home-cat]").forEach(x=>x.classList.toggle("active",x.dataset.homeCat===activeHomeListingCategory));renderHomeCustomerListings();showPage("customer-ads");return;}const b=e.target.closest("[data-home-cat]");if(b){activeHomeListingCategory=b.dataset.homeCat;document.querySelectorAll("[data-home-cat]").forEach(x=>x.classList.toggle("active",x===b));renderHomeCustomerListings();}});
 // Barcode scanner: native BarcodeDetector with ZXing fallback for Android WebView.
 let barcodeStream=null,barcodeFrame=null,barcodeControls=null;
@@ -3004,7 +3004,7 @@ button{font-size:14px;line-height:1.4}
 </script>
 
 
-<script id="alam-ad-manager">
+<script id="alam-ad-manager-script">
 (function(){
  "use strict";
  const $=id=>document.getElementById(id);
@@ -3491,7 +3491,7 @@ button{font-size:14px;line-height:1.4}
 #serviceListingCategories .service,#home #homeProductCategories .service{min-height:44px!important;padding:9px 12px!important;gap:0!important}
 #serviceListingCategories .service strong,#home #homeProductCategories .service strong{font-size:14px!important}
 </style>
-<script id="alam-category-drag-v1">
+<script id="alam-category-drag-v1-script">
 (function(){
  "use strict";
  const $=id=>document.getElementById(id);
@@ -3567,7 +3567,7 @@ button{font-size:14px;line-height:1.4}
 .alam-category-drop-before{box-shadow:inset 0 3px 0 var(--blue,#087f91)!important}
 .alam-category-drop-after{box-shadow:inset 0 -3px 0 var(--blue,#087f91)!important}
 </style>
-<script id="alam-category-longpress-v2">
+<script id="alam-category-longpress-v2-script">
 (function(){
  "use strict";
  const ids=["accessories","spare_parts","cards","games","property","vehicles","pets","food","construction","other"];
@@ -3672,7 +3672,7 @@ button{font-size:14px;line-height:1.4}
 #services #serviceListingProducts .store-item{min-width:0;padding:9px 7px}
 #services #serviceListingProducts .store-item img{width:100%;height:115px;object-fit:cover;border-radius:10px}
 </style>
-<script id="alam-service-category-topbar-v1">
+<script id="alam-service-category-topbar-v1-script">
 (function(){
  "use strict";
  const root=document.getElementById("serviceListingCategories");
