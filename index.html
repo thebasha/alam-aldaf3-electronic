@@ -1208,7 +1208,7 @@ function renderCustomerCart(){
 }
 let activeHomeListingCategory="all";
 function normalizeListingCategory(key){return ({phones:"accessories",telecom:"cards",internet:"cards"})[key]||key||"other";}
-function listingCategoryName(key){return ({spare_parts:"🔧 قطع غيار الهواتف ومستلزمات الصيانة",accessories:"📱 الإكسسوارات والهواتف",cards:"💳 البطاقات الإلكترونية والأرصدة",games:"🎮 الألعاب",property:"🏠 المنازل والعقارات",vehicles:"🚗 الدراجات والسيارات",pets:"🐦 الطيور والدواجن",food:"🥬 المواد الغذائية",construction:"🧱 المواد الإنشائية",other:"🛍️ قسم متنوع ومختلط"})[normalizeListingCategory(key)]||"🛍️ قسم متنوع ومختلط";}
+function listingCategoryName(key){return ({solar_energy:"☀️ الطاقة الشمسية",spare_parts:"🔧 قطع غيار الهواتف ومستلزمات الصيانة",accessories:"📱 الهواتف والإكسسوارات",cards:"💳 البطاقات الإلكترونية والأرصدة",games:"🎮 الألعاب",property:"🏠 البناء والعقارات",vehicles:"🚗 السيارات والدراجات",pets:"🐦 الطيور والدواجن",food:"🥬 المواد الغذائية",construction:"🧱 المواد الإنشائية",other:"🛍️ قسم متنوع ومختلط"})[normalizeListingCategory(key)]||"🛍️ قسم متنوع ومختلط";}
 function sellerLabelHtml(x){const name=String(x.sellerName||"تاجر غير محدد");const username=x.sellerUsername?" · @"+String(x.sellerUsername):"";return '<small style="display:block;margin-top:5px;color:#765c00;font-weight:700">👤 التاجر: '+escapeHtml(name)+escapeHtml(username)+'</small>';}
 function renderHomeCustomerListings(){
  const root=$("homeCustomerListings"),preview=$("homeCustomerListingsPreview");
@@ -2598,8 +2598,8 @@ button{font-weight:700}
 <script id="basha-marketplace-categories-v2">
 (function(){
  "use strict";
- const ids=["accessories","spare_parts","cards","games","property","vehicles","pets","food","construction","other"];
- const labels={accessories:"📱 الهواتف والإكسسوارات",spare_parts:"🔧 قطع الغيار",cards:"💳 البطاقات والأرصدة",games:"🎮 الألعاب",property:"🏠 العقارات",vehicles:"🚗 السيارات والدراجات",pets:"🐦 الطيور والحيوانات",food:"🥬 المواد الغذائية",construction:"🧱 المواد الإنشائية",other:"🛍️ منتجات متنوعة"};
+ const ids=["solar_energy","accessories","spare_parts","cards","games","property","vehicles","pets","food","construction","other"];
+ const labels={solar_energy:"☀️ الطاقة الشمسية",accessories:"📱 الهواتف",spare_parts:"🔧 قطع الغيار",cards:"💳 البطاقات والأرصدة",games:"🎮 الألعاب",property:"🏠 البناء والعقارات",vehicles:"🚗 السيارات والدراجات",pets:"🐦 الطيور والحيوانات",food:"🥬 المواد الغذائية",construction:"🧱 المواد الإنشائية",other:"🛍️ منتجات متنوعة"};
  let mode="consumer";
  const uid=()=>{try{return typeof auth!=="undefined"&&auth.currentUser?auth.currentUser.uid:"guest";}catch(_){return "guest";}};
  const prefKey=()=> "alam_marketplace_preferences_"+uid()+"_"+mode;
