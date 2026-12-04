@@ -4389,5 +4389,103 @@ if(document.readyState!=="loading")installHealth();
 const mo=new MutationObserver(installHealth);if(document.body)mo.observe(document.body,{childList:true,subtree:true});setTimeout(()=>mo.disconnect(),25000);
 })();
 </script>
+
+<style id="alam-work-transport-style">
+#alamWorkTransportPage .aw-card{background:linear-gradient(145deg,#071b37,#0a2c4e);border:1px solid #167fc0;border-radius:14px;padding:13px;margin:10px 0;color:#f4f8ff}
+#alamWorkTransportPage .aw-muted{color:#b9d0e7;font-size:12px}
+#alamWorkTransportPage .aw-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#alamWorkTransportPage input,#alamWorkTransportPage select,#alamWorkTransportPage textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid #6685aa;border-radius:9px;background:#06152b;color:#fff;margin-top:5px}
+#alamWorkTransportPage label{display:block;font-size:13px;font-weight:700;margin:8px 0}
+#alamWorkTransportPage .aw-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
+#alamWorkTransportPage .aw-tabs button{border-radius:20px;padding:9px 12px;background:#123b60;color:#fff;border:1px solid #168bd4}
+#alamWorkTransportPage .aw-tabs button.active{background:#e7b85b;color:#17263c}
+#alamWorkTransportPage .aw-listing{border:1px solid #167fc0;border-radius:12px;padding:12px;margin:8px 0;background:#061a34}
+#alamWorkTransportPage .aw-listing h4{margin:0 0 6px;color:#ffd15d}
+#alamWorkTransportPage .aw-action{margin-top:9px}
+@media(max-width:420px){#alamWorkTransportPage .aw-grid{grid-template-columns:1fr}}
+</style>
+<script id="alam-work-transport-v1">
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let awMode="construction",awRows=[];
+function awUser(){return typeof auth!=="undefined"?auth.currentUser:null;}
+function awStatus(t){const e=$("awStatus");if(e)e.textContent=t||"";}
+function awInstall(){
+ const app=$("appView");if(!app)return;
+ if(!$("alamWorkTransportPage")){
+  const page=document.createElement("section");page.id="alamWorkTransportPage";page.className="page";
+  page.innerHTML='<div class="rowitem"><h2>🏗️ البناء والنقليات والعمل</h2><button type="button" class="smalllink" id="awBack">رجوع</button></div><p class="aw-muted">خدمات البناء والنقل وفرص العمل والبحث عن وظيفة في مكان واحد.</p><div id="awStatus" class="aw-muted" aria-live="polite"></div><div class="aw-tabs" id="awTabs"><button type="button" data-aw-mode="construction">🏗️ البناء والتعمير</button><button type="button" data-aw-mode="transport">🚚 النقليات</button><button type="button" data-aw-mode="jobs">💼 فرص العمل</button></div><div id="awContent"></div>';
+  app.appendChild(page);
+  page.addEventListener("click",awClick);page.addEventListener("submit",awSubmit);
+  $("awBack").addEventListener("click",()=>window.showPage("home"));
+ }
+ const nav=$("bashaDrawer")?.querySelector("nav");
+ if(nav&&!nav.querySelector("[data-aw-open]")){
+  const b=document.createElement("button");b.type="button";b.dataset.awOpen="1";b.textContent="🏗️　البناء والنقليات وفرص العمل";
+  b.addEventListener("click",()=>{window.showPage("alamWorkTransportPage");awLoad();$("bashaDrawer")?.classList.remove("open");$("bashaDrawerBackdrop")?.classList.remove("open");});nav.appendChild(b);
+ }
+ const shortcuts=document.querySelector(".alam-home-shortcuts");
+ if(shortcuts&&!shortcuts.querySelector("[data-aw-shortcut]")){
+  const b=document.createElement("button");b.type="button";b.dataset.awShortcut="1";b.innerHTML="<span>🏗️</span><b>البناء والعمل والنقليات</b>";
+  b.addEventListener("click",()=>{window.showPage("alamWorkTransportPage");awLoad();});shortcuts.appendChild(b);
+ }
+}
+function awSetMode(mode){
+ awMode=mode;
+ document.querySelectorAll("#awTabs [data-aw-mode]").forEach(b=>b.classList.toggle("active",b.dataset.awMode===mode));
+ awRender();
+}
+function awRender(){
+ const root=$("awContent");if(!root)return;
+ if(awMode==="jobs"){root.innerHTML=awJobsForm()+awJobResults();return;}
+ const opts=awMode==="construction"?["البناء","اللبخ","البياض","البورك","الصبغ"]:["السيارات الصغيرة","السيارات الكبيرة","التكسي","التريلات"];
+ root.innerHTML='<div class="aw-card"><h3>'+(awMode==="construction"?"🏗️ نشر خدمة بناء أو تعمير":"🚛 عرض سيارة أو خدمة نقل")+'</h3><form id="awServiceForm"><div class="aw-grid"><label>نوع الخدمة<select id="awCategory">'+opts.map(x=>'<option>'+x+'</option>').join("")+'</select></label><label>المحافظة / المنطقة<input id="awArea" maxlength="80" required placeholder="مثال: الأنبار - الرمادي"></label></div><label>عنوان الإعلان<input id="awTitle" maxlength="100" required placeholder="اكتب عنواناً واضحاً"></label><label>تفاصيل الخدمة<textarea id="awDetails" maxlength="700" rows="3" placeholder="التفاصيل، الأجور، أوقات العمل..."></textarea></label><label>رقم التواصل<input id="awContact" maxlength="40" required placeholder="رقم الهاتف"></label><button class="primary full aw-action" type="submit">نشر الإعلان</button></form></div><div class="aw-card"><h3>الإعلانات المتاحة</h3><div id="awResults">'+awServiceResults()+'</div></div>';
+}
+function awJobsForm(){
+ return '<div class="aw-card"><h3>💼 أضف إعلان عمل</h3><form id="awJobForm"><div class="aw-grid"><label>نوع الإعلان<select id="awJobType"><option value="offer">فرصة عمل متاحة</option><option value="seeking">أبحث عن عمل</option></select></label><label>المحافظة / المنطقة<input id="awJobArea" maxlength="80" required placeholder="مثال: الرمادي"></label></div><label>المهنة / عنوان الوظيفة<input id="awJobTitle" maxlength="100" required placeholder="مثال: عامل بناء، سائق، محاسب"></label><label>الخبرة أو تفاصيل العمل<textarea id="awJobDetails" maxlength="700" rows="3"></textarea></label><label>رقم التواصل<input id="awJobContact" maxlength="40" required></label><button class="primary full" type="submit">نشر الإعلان</button></form></div><div class="aw-card"><h3>الوظائف والباحثون عن عمل</h3><div id="awJobResults">'+awJobResults()+'</div></div>';
+}
+function awServiceResults(){
+ const rows=awRows.filter(x=>x.kind===awMode);
+ if(!rows.length)return '<p class="aw-muted">لا توجد إعلانات حالياً. كن أول من يضيف إعلاناً.</p>';
+ return rows.map(x=>'<article class="aw-listing"><h4>'+esc(x.title)+'</h4><div class="aw-muted">'+esc(x.category)+' · '+esc(x.area)+'</div><p>'+esc(x.details||"")+'</p><div>للتواصل: <b dir="ltr">'+esc(x.contact)+'</b></div></article>').join("");
+}
+function awJobResults(){
+ const rows=awRows.filter(x=>x.kind==="jobs");
+ if(!rows.length)return '<p class="aw-muted">لا توجد إعلانات وظائف حالياً.</p>';
+ return rows.map(x=>'<article class="aw-listing"><h4>'+(x.jobType==="offer"?"🟢 فرصة عمل: ":"🔎 يبحث عن عمل: ")+esc(x.title)+'</h4><div class="aw-muted">'+esc(x.area)+'</div><p>'+esc(x.details||"")+'</p><div>للتواصل: <b dir="ltr">'+esc(x.contact)+'</b></div></article>').join("");
+}
+async function awLoad(){
+ const root=$("awContent");if(!root)return;
+ if(!awUser()){root.innerHTML='<div class="aw-card">يرجى تسجيل الدخول لعرض الإعلانات وإضافة إعلان.</div>';return;}
+ root.innerHTML='<div class="aw-card">جارٍ تحميل الإعلانات…</div>';
+ try{
+  const [s,j]=await Promise.all([db.collection("serviceListings").where("status","==","active").limit(100).get(),db.collection("jobListings").where("status","==","active").limit(100).get()]);
+  awRows=s.docs.map(d=>({id:d.id,...d.data()})).concat(j.docs.map(d=>({id:d.id,...d.data(),kind:"jobs"})));
+  awSetMode(awMode);
+ }catch(e){console.error("Work and transport:",e);root.innerHTML='<div class="aw-card">تعذر تحميل الإعلانات. تأكد من نشر تحديث قواعد Firestore المرفق.</div>';}
+}
+async function awPublish(e){
+ e.preventDefault();const u=awUser();if(!u){awStatus("سجّل الدخول أولاً.");return;}
+ const isJob=e.target.id==="awJobForm",btn=e.submitter;if(btn)btn.disabled=true;
+ try{
+  const job=isJob;
+  const data=job?{ownerUid:u.uid,ownerName:u.displayName||"",kind:"jobs",jobType:$("awJobType").value,title:$("awJobTitle").value.trim(),area:$("awJobArea").value.trim(),details:$("awJobDetails").value.trim(),contact:$("awJobContact").value.trim(),status:"active",createdAt:firebase.firestore.FieldValue.serverTimestamp()}:{ownerUid:u.uid,ownerName:u.displayName||"",kind:awMode,category:$("awCategory").value,title:$("awTitle").value.trim(),area:$("awArea").value.trim(),details:$("awDetails").value.trim(),contact:$("awContact").value.trim(),status:"active",createdAt:firebase.firestore.FieldValue.serverTimestamp()};
+  if(!data.title||!data.area||!data.contact)throw new Error("أكمل الحقول المطلوبة.");
+  await db.collection(job?"jobListings":"serviceListings").add(data);
+  awStatus("تم نشر إعلانك بنجاح.");await awLoad();
+ }catch(err){console.error(err);awStatus(err.message==="أكمل الحقول المطلوبة."?err.message:"تعذر النشر. إذا كانت القواعد قديمة، انشر تحديث Firestore أولاً.");}
+ finally{if(btn)btn.disabled=false;}
+}
+function awClick(e){const b=e.target.closest("button");if(!b)return;if(b.dataset.awMode){awSetMode(b.dataset.awMode);}}
+function awSubmit(e){if(e.target.id==="awServiceForm"||e.target.id==="awJobForm")awPublish(e);}
+const previous=window.showPage;
+if(typeof previous==="function")window.showPage=function(id){previous(id);if(id==="alamWorkTransportPage")awLoad();};
+document.addEventListener("DOMContentLoaded",awInstall,{once:true});if(document.readyState!=="loading")awInstall();
+const mo=new MutationObserver(awInstall);if(document.body)mo.observe(document.body,{childList:true,subtree:true});setTimeout(()=>mo.disconnect(),25000);
+})();
+</script>
+
 </body>
 </html>
