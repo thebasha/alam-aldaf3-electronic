@@ -2,7 +2,7 @@ import { AdMob, AdmobConsentStatus, BannerAdPosition, BannerAdSize, BannerAdPlug
 
 const ADMOB_APP_ID = 'ca-app-pub-8770009560907706~2378073590';
 const PRODUCTION_BANNER_ID = 'ca-app-pub-8770009560907706/7985623491';
-const USE_TEST_ADS = true;
+const USE_TEST_ADS = false;
 const TEST_BANNER_ID = 'ca-app-pub-3940256099942544/6300978111';
 
 let startPromise = null;
@@ -41,7 +41,7 @@ function clearResponseTimer() {
 
 function markNativeBannerVisible() {
   clearResponseTimer();
-  setAdStatus('تم تحميل إعلان Google التجريبي بنجاح.');
+  setAdStatus('تم تحميل إعلان Google بنجاح.');
   document.body.classList.add('alam-admob-banner-active');
   if (!document.getElementById('alam-admob-banner-style')) {
     const style = document.createElement('style');
@@ -89,7 +89,7 @@ async function startAdMob() {
 
       if (!listenersRegistered) {
         await AdMob.addListener(BannerAdPluginEvents.Loaded, () => {
-          console.info('AdMob: test banner loaded.');
+          console.info('AdMob: production banner loaded.');
           if (retryTimer) clearTimeout(retryTimer);
           retryTimer = null;
           markNativeBannerVisible();
@@ -97,22 +97,22 @@ async function startAdMob() {
         await AdMob.addListener(BannerAdPluginEvents.FailedToLoad, error => {
           clearResponseTimer();
           const details = errorDetails(error);
-          console.warn('AdMob: test banner failed to load:', error);
-          setAdStatus('تعذر تحميل إعلان Google التجريبي — ' + details, true);
+          console.warn('AdMob: production banner failed to load:', error);
+          setAdStatus('تعذر تحميل إعلان Google — ' + details, true);
           scheduleRetry();
         });
         listenersRegistered = true;
       }
 
-      setAdStatus('تم إرسال طلب الإعلان التجريبي إلى Google…');
+      setAdStatus('تم إرسال طلب الإعلان إلى Google…');
       await AdMob.showBanner({
         adId: USE_TEST_ADS ? TEST_BANNER_ID : PRODUCTION_BANNER_ID,
         adSize: BannerAdSize.BANNER,
         position: BannerAdPosition.TOP_CENTER,
         margin: 78,
-        isTesting: USE_TEST_ADS
+        isTesting: false
       });
-      console.info('AdMob: showBanner request sent (test mode).');
+      console.info('AdMob: showBanner request sent (production mode).');
       clearResponseTimer();
       responseTimer = setTimeout(() => {
         if (!document.body.classList.contains('alam-admob-banner-active')) {
