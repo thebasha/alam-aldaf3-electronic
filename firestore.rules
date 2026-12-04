@@ -344,7 +344,7 @@ service cloud.firestore {
       let listing = get(/databases/$(database)/documents/listings/$(request.resource.data.listingId)).data;
       let delivery = request.resource.data.deliveryLocation;
       return request.resource.data.keys().hasOnly([
-        'buyerUid', 'buyerName', 'buyerEmail', 'buyerPhone', 'sellerUid', 'listingId', 'productTitle', 'unitPriceIQD', 'quantity',
+        'buyerUid', 'buyerName', 'sellerUid', 'listingId', 'productTitle', 'unitPriceIQD', 'quantity',
         'totalIQD', 'deliveryFeeIQD', 'totalWithDeliveryIQD', 'orderGroupId',
         'receiptItems', 'itemsSubtotalIQD', 'deliveryTotalIQD', 'grandTotalIQD',
         'sellerGovernorate', 'buyerGovernorate', 'buyerContact', 'note',
@@ -355,11 +355,6 @@ service cloud.firestore {
       && request.resource.data.buyerName is string
       && request.resource.data.buyerName.size() > 0
       && request.resource.data.buyerName.size() <= 100
-      && request.resource.data.buyerEmail is string
-      && request.resource.data.buyerEmail.size() <= 120
-      && request.resource.data.buyerPhone is string
-      && request.resource.data.buyerPhone.size() >= 7
-      && request.resource.data.buyerPhone.size() <= 40
       && request.resource.data.sellerUid == listing.ownerUid
       && request.resource.data.listingId is string
       && listing.status == 'approved'
