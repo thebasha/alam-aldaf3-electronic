@@ -18,6 +18,14 @@ service firebase.storage {
         && request.resource.contentType.matches('image/(jpeg|png|webp)');
       allow delete: if isAdmin() || signedIn() && request.auth.uid == uid;
     }
+    match /subscription-proofs/{uid}/{fileName} {
+      allow read: if isAdmin() || signedIn() && request.auth.uid == uid;
+      allow write: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp)');
+      allow delete: if isAdmin() || signedIn() && request.auth.uid == uid;
+    }
     match /user-uploads/{uid}/{fileName} {
       allow read, write: if isAdmin() || signedIn() && request.auth.uid == uid;
     }
