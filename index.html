@@ -3508,7 +3508,7 @@ button{font-size:14px;line-height:1.4}
   const root=$("marketplaceOrderList");
   if(root){
    const rows=[...root.children];rows.sort((a,b)=>order.indexOf(a.querySelector("[data-move-category]")?.dataset.moveCategory)-order.indexOf(b.querySelector("[data-move-category]")?.dataset.moveCategory));
-   rows.forEach(row=>{const b=row.querySelector("[data-move-category]");if(b){row.dataset.categoryId=b.dataset.moveCategory;const strong=row.querySelector("strong");if(strong)strong.textContent=strong.textContent.replace(/\s*استخدام\s*\d+/,"").trim();row.querySelectorAll("small,button").forEach(x=>x.remove());}root.appendChild(row);});
+   rows.forEach(row=>{const b=row.querySelector("[data-move-category]");if(b){row.dataset.categoryId=b.dataset.moveCategory;const strong=row.querySelector("strong");if(strong)strong.textContent=strong.textContent.replace(/\s*استخدام\s*\d+/,"").trim();row.querySelectorAll("small,button").forEach(x=>x.remove());}if(root.children[rows.indexOf(row)]!==row)root.insertBefore(row,root.children[rows.indexOf(row)]||null);});
   }
  }
  function installDrag(root){
