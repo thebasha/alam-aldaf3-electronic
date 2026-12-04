@@ -213,6 +213,10 @@ service cloud.firestore {
             && request.resource.data.paymentStatus == 'pending_review'
             && request.resource.data.paymentProofPath is string
             && request.resource.data.paymentProofPath.matches('^subscription-proofs/' + uid + '/.*')
+            && request.resource.data.paymentProofUrl is string
+            && request.resource.data.paymentProofUrl.size() <= 2000
+            && request.resource.data.proofUploadedAt == request.time
+            && request.resource.data.paymentRequestedAt == request.time)
           ||
           (request.resource.data.status == 'trial'
             && request.resource.data.paymentStatus == 'not_required'
@@ -235,6 +239,9 @@ service cloud.firestore {
           && request.resource.data.paymentStatus == 'pending_review'
           && request.resource.data.paymentProofPath is string
           && request.resource.data.paymentProofPath.matches('^subscription-proofs/' + uid + '/.*')
+          && request.resource.data.paymentProofUrl is string
+          && request.resource.data.paymentProofUrl.size() <= 2000
+          && request.resource.data.proofUploadedAt == request.time
           && request.resource.data.planRole == resource.data.role
           && request.resource.data.planId in ['monthly', 'threeMonths']
           && request.resource.data.planDays in [30, 90]
