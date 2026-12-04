@@ -4258,7 +4258,7 @@ const $=id=>document.getElementById(id), esc=v=>String(v??"").replace(/[&<>"']/g
 let healthPage=null,healthProfile=null,healthProviders=[],healthRole="";
 const statusText={requested:"بانتظار تأكيد الجهة",confirmed:"تم تأكيد الحجز",arrived:"تم تسجيل الوصول",waiting:"بانتظار الدور",in_service:"قيد الخدمة",completed:"مكتمل",cancelled:"ملغي"};
 function msg(t){const e=$("alamHealthStatus");if(e)e.textContent=t||"";}
-function user(){return window.auth?.currentUser||null;}
+function user(){return typeof auth!=="undefined"?auth.currentUser:null;}
 function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function installHealth(){
  const app=$("appView");if(!app)return;
@@ -4292,7 +4292,7 @@ async function loadHealth(){
   const mine=my.docs.map(d=>({id:d.id,...d.data()}));
   const bookings=await db.collection("healthAppointments").where("customerUid","==",u.uid).limit(60).get();
   const myBookings=bookings.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));
-  root.innerHTML=renderHealthSearch()+renderMyBookings(myBookings)+renderProviderTools(mine);
+  root.innerHTML=renderHealthSearch()+renderMyBookings(myBookings)+renderProviderTools(mine)+'<div class="health-panel"><h3>📥 حجوزات جهتي الطبية</h3><div id="healthProviderAppointments">جارٍ تحميل الحجوزات…</div></div>';loadProviderAppointments();if(healthRole==="admin"||healthProfile?.isAdmin===true)loadAdminQueue();
  }catch(e){console.error("Health directory:",e);root.innerHTML='<div class="health-panel">تعذر تحميل البيانات. تحقق من اتصال Firebase وقواعد Firestore.</div>';msg("لم تكتمل قراءة دليل الجهات الطبية أو الحجوزات.");}
 }
 function renderHealthSearch(){
@@ -4353,7 +4353,7 @@ async function loadAdminQueue(){
  }catch(e){root.textContent="تعذر تحميل قائمة المراجعة.";}
 }
 async function updateAppointment(id){
- const status=$("[data-health-status='"+id+"']")?.value,queue=$("[data-health-queue='"+id+"']")?.value,wait=$("[data-health-wait='"+id+"']")?.value;
+ const status=document.querySelector("[data-health-status='"+id+"']")?.value,queue=document.querySelector("[data-health-queue='"+id+"']")?.value,wait=document.querySelector("[data-health-wait='"+id+"']")?.value;
  try{await db.collection("healthAppointments").doc(id).update({status,queueNumber:queue?Math.max(1,Math.min(999,Number(queue))):null,waitMinutes:wait!==""?Math.max(0,Math.min(1440,Number(wait))):null,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});msg("تم تحديث حالة الحجز ووقت الانتظار.");}
  catch(e){msg("تعذر تحديث الحجز. تحقق من صلاحيات حساب الجهة الطبية.");}
 }
