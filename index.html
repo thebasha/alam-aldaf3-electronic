@@ -748,6 +748,7 @@ body{overflow-x:clip}
    <button class="service" type="button" data-service-listing-cat="construction"><div class="service-icon">🧱</div><strong>المواد الإنشائية</strong><small>مواد البناء والتشطيب</small></button>
    <button class="service" type="button" data-service-listing-cat="other"><div class="service-icon">🛍️</div><strong>منتجات متنوعة</strong><small>أقسام ومنتجات أخرى</small></button>
   </div>
+  <div id="serviceListingProducts" class="list" aria-live="polite"><div class="panel empty">اختر قسماً لعرض المنتجات.</div></div>
   <button class="service" type="button" onclick="showPage(\'transport\')"><div class="service-icon">🚕</div><strong>التكسي والتوصيل والنقل</strong><small>طلب تكسي أو نقل أشخاص أو حمولة وتحديد الوجهة</small></button>
   <div class="hidden" aria-hidden="true"><div id="allServices"></div></div>
  </section>
@@ -3642,6 +3643,56 @@ button{font-size:14px;line-height:1.4}
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
  const oldShow=window.showPage;
  if(typeof oldShow==="function")window.showPage=function(id){oldShow(id);if(id==="services")setTimeout(()=>syncSurfaces(currentOrder()),0);};
+})();
+</script>
+
+
+<style id="alam-service-category-topbar-v1">
+#services #serviceListingCategories{
+ display:flex!important;flex-wrap:nowrap!important;gap:7px!important;
+ overflow-x:auto!important;overflow-y:hidden!important;
+ padding:5px 2px 10px!important;margin:0 0 10px!important;
+ scrollbar-width:none!important;overscroll-behavior-x:contain;
+ -webkit-overflow-scrolling:touch;
+}
+#services #serviceListingCategories::-webkit-scrollbar{display:none}
+#services #serviceListingCategories .service{
+ flex:0 0 auto!important;width:auto!important;min-width:fit-content!important;
+ min-height:38px!important;height:38px!important;padding:8px 14px!important;
+ border:1px solid var(--line)!important;border-radius:22px!important;
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ background:var(--white,#fff)!important;box-shadow:none!important;
+}
+#services #serviceListingCategories .service .service-icon,
+#services #serviceListingCategories .service small{display:none!important}
+#services #serviceListingCategories .service strong{font-size:13px!important;white-space:nowrap!important;font-weight:700!important}
+#services #serviceListingCategories .service.active{background:var(--blue,#087f91)!important;color:#fff!important;border-color:var(--blue,#087f91)!important}
+#services #serviceListingProducts{margin-top:8px}
+#services #serviceListingProducts .store-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#services #serviceListingProducts .store-item{min-width:0;padding:9px 7px}
+#services #serviceListingProducts .store-item img{width:100%;height:115px;object-fit:cover;border-radius:10px}
+</style>
+<script id="alam-service-category-topbar-v1">
+(function(){
+ "use strict";
+ const root=document.getElementById("serviceListingCategories");
+ const output=document.getElementById("serviceListingProducts");
+ if(!root||!output)return;
+ function render(id){
+  const all=(window.__approvedListings||[]).filter(x=>x.image&&normalizeListingCategory(x.category)===normalizeListingCategory(id)).slice().sort((a,b)=>(b.createdAtMs||0)-(a.createdAtMs||0));
+  output.innerHTML=all.length?'<div class="store-grid">'+all.map(x=>'<button class="store-item" type="button" data-product-id="'+escapeHtml(x.id)+'"><img src="'+escapeHtml(x.image)+'" alt=""><strong>'+escapeHtml(x.title)+'</strong>'+sellerLabelHtml(x)+'<small>'+(x.priceKind==="wholesale"?"سعر جملة · ":x.priceKind==="retail"?"سعر مفرد · ":"السعر المعلن · ")+formatIQD(x.price)+' · '+(x.status==="sold_out"?"نفذت الكمية":x.status==="sold"?"مباع":"متوفر")+'</small></button>').join("")+'</div>':'<div class="panel empty">لا توجد منتجات منشورة في هذا القسم حالياً.</div>';
+ }
+ root.addEventListener("click",function(e){
+  const button=e.target.closest("[data-service-listing-cat]");
+  if(!button)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  root.querySelectorAll("[data-service-listing-cat]").forEach(x=>x.classList.toggle("active",x===button));
+  render(button.dataset.serviceListingCat);
+ },true);
+ document.addEventListener("alam:listings-updated",function(){
+  const selected=root.querySelector(".service.active[data-service-listing-cat]");
+  if(selected)render(selected.dataset.serviceListingCat);
+ });
 })();
 </script>
 
