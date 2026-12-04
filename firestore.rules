@@ -2127,6 +2127,20 @@ service cloud.firestore {
           && request.resource.data.acceptedAt == request.time);
       allow delete: if isAdmin();
     }
+    match /userFollows/{followId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['followerUid','followingUid','createdAt'])
+        && request.resource.data.followerUid == request.auth.uid
+        && request.resource.data.followingUid is string
+        && request.resource.data.followingUid != request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && exists(/databases/$(database)/documents/users/$(request.resource.data.followingUid))
+        && followId == request.auth.uid + '_' + request.resource.data.followingUid;
+      allow read, delete: if signedIn()
+        && resource.data.followerUid == request.auth.uid;
+      allow update: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
