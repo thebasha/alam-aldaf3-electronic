@@ -4585,7 +4585,7 @@ const mo=new MutationObserver(awInstall);if(document.body)mo.observe(document.bo
    await adminCheck();
    let setting=await db.collection("appSettings").doc("fridayMarket").get();
    if(!setting.exists&&fmAdmin){await db.collection("appSettings").doc("fridayMarket").set({enabled:true,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});setting=await db.collection("appSettings").doc("fridayMarket").get();}
-   fmEnabled=!setting.exists||setting.data().enabled===true;
+   fmEnabled=setting.exists?setting.data().enabled===true:fmAdmin;
    const toggle=$("fmAdminToggle");if(toggle){toggle.textContent=fmEnabled?"إيقاف السوق":"إعادة تفعيل السوق";toggle.classList.toggle("hidden",!fmAdmin);}
    if(!fmEnabled&&!fmAdmin){$("fmStories").innerHTML="";$("fmPosts").innerHTML='<div class="fm-alert">سوق الجمعة متوقف مؤقتاً من المدير. يرجى العودة لاحقاً.</div>';$("fmPublishForm").classList.add("hidden");status("");return;}
    $("fmPublishForm").classList.remove("hidden");
