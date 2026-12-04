@@ -597,7 +597,7 @@ body{overflow-x:clip}
    <div class="field" id="signupEmailField"><label for="signupEmail">البريد الإلكتروني</label><input id="signupEmail" type="email" maxlength="120" autocomplete="email" placeholder="example@email.com"></div>
    <div class="field" id="signupPasswordField"><label for="signupPassword">كلمة المرور</label><input id="signupPassword" type="password" minlength="6" maxlength="128" autocomplete="new-password" placeholder="6 أحرف على الأقل"></div>
    <div class="field" id="signupPhoneField"><label for="signupPhone">رقم الهاتف للتأكيد (مع رمز الدولة)</label><input id="signupPhone" type="tel" maxlength="25" autocomplete="tel" placeholder="+9647xxxxxxxxx"></div>
-   <div class="field"><label for="signupRole">نوع الحساب</label><select id="signupRole" required><option value="consumer">🛒 مستهلك / زبون — تسوق وشراء</option><option value="trader">🏪 تاجر — عرض المنتجات واستقبال الطلبات</option><option value="office">🏢 صاحب مكتب — اشتراك المكتب وخدماته</option><option value="taxi">🚕 صاحب تكسي — استقبال طلبات التوصيل</option></select></div>
+   <div class="field"><label for="signupRole">نوع الحساب</label><select id="signupRole" required><option value="consumer">🛒 مستهلك / زبون — تسوق وشراء</option><option value="trader">🏪 تاجر — عرض المنتجات واستقبال الطلبات</option><option value="office">🖨️ مكتب استنساخ — استقبال المستمسكات والطباعة</option><option value="doctor">🩺 دكتور — الحجوزات ومواعيد المرضى</option><option value="pharmacy">💊 صيدلية — عرض المنتجات واستقبال الطلبات</option><option value="taxi">🚕 صاحب تكسي — استقبال طلبات التوصيل</option></select></div>
    <div id="signupTraderFields" class="panel hidden" style="margin:10px 0;padding:13px;background:#082747;border:1px solid #d9ae45">
     <strong style="color:#ffd36b">بيانات المتجر أو النشاط التجاري</strong>
     <p class="muted" style="color:#d8e7f7!important;margin:5px 0 10px">أكمل هذه المعلومات حتى نجهز ملف التاجر. صلاحية البيع والنشر تُفعّل وفق اعتماد الإدارة والاشتراك.</p>
@@ -1659,11 +1659,11 @@ async function checkAdminAccess(){
 function formatAdminDate(value){try{const d=value&&typeof value.toDate==="function"?value.toDate():null;return d?d.toLocaleString("ar-IQ"):"—";}catch{return "—";}}
 
 const TRADER_PLAN_PRICE_IQD=20000,TRADER_PERIOD_DAYS=30;
-const DEFAULT_SUBSCRIPTION_PRICING={trader:{monthly:20000,threeMonths:50000},office:{monthly:15000,threeMonths:35000},taxi:{monthly:10000,threeMonths:25000}};
+const DEFAULT_SUBSCRIPTION_PRICING={trader:{monthly:20000,threeMonths:50000},office:{monthly:15000,threeMonths:35000},doctor:{monthly:20000,threeMonths:50000},pharmacy:{monthly:20000,threeMonths:50000},taxi:{monthly:10000,threeMonths:25000}};
 let SUBSCRIPTION_PRICING=JSON.parse(JSON.stringify(DEFAULT_SUBSCRIPTION_PRICING));
 let ACTIVE_SUBSCRIPTION_ROLE="trader";
-async function loadSubscriptionPricing(){try{const snap=await db.collection("appSettings").doc("subscriptionPricing").get();if(snap.exists){const d=snap.data()||{};["trader","office","taxi"].forEach(role=>{const monthly=Number(d[role]?.monthly),threeMonths=Number(d[role]?.threeMonths);if(Number.isFinite(monthly)&&monthly>0)SUBSCRIPTION_PRICING[role].monthly=Math.round(monthly);if(Number.isFinite(threeMonths)&&threeMonths>0)SUBSCRIPTION_PRICING[role].threeMonths=Math.round(threeMonths);});}}catch(e){console.warn("Subscription pricing load:",e);}return SUBSCRIPTION_PRICING;}
-function selectedTraderPlan(){const key=$("traderSubscriptionPlan")?.value||"monthly",role=ACTIVE_SUBSCRIPTION_ROLE,days=key==="threeMonths"?90:30;return {id:key,role,name:(role==="office"?"اشتراك المكتب":role==="taxi"?"اشتراك التكسي":"اشتراك التاجر")+(key==="threeMonths"?" · 3 أشهر":" · شهر واحد"),days,price:SUBSCRIPTION_PRICING[role]?.[key]||DEFAULT_SUBSCRIPTION_PRICING[role]?.[key]||20000};}
+async function loadSubscriptionPricing(){try{const snap=await db.collection("appSettings").doc("subscriptionPricing").get();if(snap.exists){const d=snap.data()||{};["trader","office","doctor","pharmacy","taxi"].forEach(role=>{const monthly=Number(d[role]?.monthly),threeMonths=Number(d[role]?.threeMonths);if(Number.isFinite(monthly)&&monthly>0)SUBSCRIPTION_PRICING[role].monthly=Math.round(monthly);if(Number.isFinite(threeMonths)&&threeMonths>0)SUBSCRIPTION_PRICING[role].threeMonths=Math.round(threeMonths);});}}catch(e){console.warn("Subscription pricing load:",e);}return SUBSCRIPTION_PRICING;}
+function selectedTraderPlan(){const key=$("traderSubscriptionPlan")?.value||"monthly",role=ACTIVE_SUBSCRIPTION_ROLE,days=key==="threeMonths"?90:30;return {id:key,role,name:({office:"اشتراك مكتب الاستنساخ",doctor:"اشتراك الدكتور",pharmacy:"اشتراك الصيدلية",taxi:"اشتراك التكسي",trader:"اشتراك التاجر"}[role]||"اشتراك الحساب")+(key==="threeMonths"?" · 3 أشهر":" · شهر واحد"),days,price:SUBSCRIPTION_PRICING[role]?.[key]||DEFAULT_SUBSCRIPTION_PRICING[role]?.[key]||20000};}
 function updateTraderPlanPreview(){const p=selectedTraderPlan(),box=$("traderPlanDetails");if(box)box.textContent=p.name+": "+p.days+" يوماً مقابل "+formatIQD(p.price)+" دينار عراقي. بعد الاختيار أكمل الدفع وأرسل رقم العملية لمراجعة المدير.";}
 const traderPlanSelect=$("traderSubscriptionPlan"),traderPlanButton=$("chooseTraderPlanBtn");
 if(traderPlanSelect)traderPlanSelect.addEventListener("change",updateTraderPlanPreview);
@@ -1676,12 +1676,12 @@ function subDays(v){const d=subDate(v);return d?Math.max(0,Math.ceil((d.getTime(
 async function loadTraderSubscription(){
  const user=auth.currentUser;if(!user)return null;const card=$("traderSubscriptionCard");if(!card)return null;
  try{const profile=await db.collection("users").doc(user.uid).get(),p=profile.exists?profile.data():{};
- ACTIVE_SUBSCRIPTION_ROLE=["trader","office","taxi"].includes(p.requestedRole)?p.requestedRole:(["trader","office","taxi"].includes(String(p.accountType||"").replace(/_pending$/,""))?String(p.accountType).replace(/_pending$/,""):"consumer");
+ ACTIVE_SUBSCRIPTION_ROLE=["trader","office","doctor","pharmacy","taxi"].includes(p.requestedRole)?p.requestedRole:(["trader","office","doctor","pharmacy","taxi"].includes(String(p.accountType||"").replace(/_pending$/,""))?String(p.accountType).replace(/_pending$/,""):"consumer");
  card.classList.toggle("hidden",ACTIVE_SUBSCRIPTION_ROLE==="consumer");if(ACTIVE_SUBSCRIPTION_ROLE==="consumer")return null;await loadSubscriptionPricing();
- const roleNames={trader:"🏪 اشتراك التاجر",office:"🏢 اشتراك المكتب",taxi:"🚕 اشتراك التكسي"};$("subscriptionRoleHeading").textContent="📋 "+roleNames[ACTIVE_SUBSCRIPTION_ROLE];$("subscriptionRoleItem").textContent=roleNames[ACTIVE_SUBSCRIPTION_ROLE]+" — الباقات والأسعار الخاصة بهذا الحساب فقط.";
+ const roleNames={trader:"🏪 اشتراك التاجر",office:"🖨️ اشتراك مكتب الاستنساخ",doctor:"🩺 اشتراك الدكتور",pharmacy:"💊 اشتراك الصيدلية",taxi:"🚕 اشتراك التكسي"};$("subscriptionRoleHeading").textContent="📋 "+roleNames[ACTIVE_SUBSCRIPTION_ROLE];$("subscriptionRoleItem").textContent=roleNames[ACTIVE_SUBSCRIPTION_ROLE]+" — الباقات والأسعار الخاصة بهذا الحساب فقط.";
  const select=$("traderSubscriptionPlan");select.querySelector('option[value="monthly"]').textContent="اشتراك شهري · "+formatIQD(SUBSCRIPTION_PRICING[ACTIVE_SUBSCRIPTION_ROLE].monthly)+" د.ع";select.querySelector('option[value="threeMonths"]').textContent="اشتراك 3 أشهر · "+formatIQD(SUBSCRIPTION_PRICING[ACTIVE_SUBSCRIPTION_ROLE].threeMonths)+" د.ع";updateTraderPlanPreview();
  const status=$("traderSubscriptionStatus"),info=$("traderSubscriptionInfo"),start=$("startTraderTrialBtn"),pay=$("requestTraderPaymentBtn"),fields=$("traderPaymentFields"),gateway=$("traderPaymentGatewayPanel"),msg=$("traderSubscriptionMessage");
- const gateId=ACTIVE_SUBSCRIPTION_ROLE==="taxi"?"taxiSubscriptions":ACTIVE_SUBSCRIPTION_ROLE==="office"?"officeSubscriptions":"traderSubscriptions",gateSnap=await db.collection("appSettings").doc(gateId).get(),gate=gateSnap.exists&&gateSnap.data().enabled===true;
+ const gateId=({taxi:"taxiSubscriptions",office:"officeSubscriptions",doctor:"doctorSubscriptions",pharmacy:"pharmacySubscriptions",trader:"traderSubscriptions"})[ACTIVE_SUBSCRIPTION_ROLE],gateSnap=await db.collection("appSettings").doc(gateId).get(),gate=gateSnap.exists&&gateSnap.data().enabled===true;
  const snap=await db.collection("subscriptions").doc(user.uid).get(),x=snap.exists?snap.data():null;card.dataset.status=x?x.status:"none";if(gateway)gateway.classList.add("hidden");
  if(!gate){status.textContent="الاشتراكات متوقفة مؤقتاً";info.textContent="الاشتراكات متوقفة حالياً من المدير.";start.classList.add("hidden");pay.classList.add("hidden");fields.classList.add("hidden");return x;}
  if(!x){status.textContent="اختر باقة الاشتراك";info.textContent="اختر الباقة لعرض السعر والمدة وكود الدفع. يبدأ الاشتراك بعد موافقة المدير على صورة الإيصال.";start.classList.add("hidden");pay.classList.add("hidden");fields.classList.add("hidden");}
@@ -1936,14 +1936,14 @@ async function registerAccount(event){
  event.preventDefault();
  const name=$("signupName").value.trim(),email=$("signupEmail").value.trim(),password=$("signupPassword").value;
  const role=$("signupRole").value,method=$("signupVerifyMethod").value,shopName=$("signupShopName").value.trim();
- const traderPhone=$("signupTraderPhone").value.trim(),taxiPhone=role==="taxi"?$("signupTaxiPhone").value.trim():"",phone=normalizeIraqiPhone((role==="trader"||role==="office")?traderPhone:role==="taxi"?taxiPhone:$("signupPhone").value);
+ const traderPhone=$("signupTraderPhone").value.trim(),taxiPhone=role==="taxi"?$("signupTaxiPhone").value.trim():"",professionalRole=["trader","office","doctor","pharmacy"].includes(role),phone=normalizeIraqiPhone(professionalRole?traderPhone:role==="taxi"?taxiPhone:$("signupPhone").value);
  const governorate=$("signupTraderGovernorate").value,city=$("signupTraderCity").value.trim(),businessActivity=$("signupBusinessActivity").value;
  const taxiVehicle=role==="taxi"?$("signupTaxiVehicle").value:"",taxiPlate=role==="taxi"?$("signupTaxiPlate").value.trim():"",taxiGovernorate=role==="taxi"?$("signupTaxiGovernorate").value:"",taxiCity=role==="taxi"?$("signupTaxiCity").value.trim():"";
  const message=$("authMessage"),button=$("signupSubmitBtn");
  if(!name){message.textContent="أدخل الاسم الكامل.";return;}
  if(method==="email"&&(!email||password.length<6)){message.textContent="أدخل بريداً إلكترونياً صحيحاً وكلمة مرور لا تقل عن 6 أحرف.";return;}
  if(method==="phone"&&!phone){message.textContent="أدخل رقم هاتف صحيحاً مع رمز الدولة، مثال +9647xxxxxxxxx.";return;}
- if((role==="trader"||role==="office")&&(!shopName||!traderPhone||!governorate||!city||!businessActivity)){message.textContent="أكمل جميع بيانات المتجر ورقم الهاتف والمحافظة والمدينة ونوع النشاط.";return;}
+ if(professionalRole&&(!shopName||!traderPhone||!governorate||!city||!businessActivity)){message.textContent="أكمل اسم النشاط ورقم الهاتف والمحافظة والمدينة ونوع النشاط.";return;}
  if(role==="taxi"&&(!taxiPhone||!taxiVehicle||!taxiPlate||!taxiGovernorate||!taxiCity)){message.textContent="أكمل رقم الهاتف ونوع المركبة ورقم اللوحة والمحافظة ومنطقة العمل.";return;}
  accountRegistrationInProgress = true;
  button.disabled=true;
@@ -1972,7 +1972,7 @@ async function registerAccount(event){
    await user.sendEmailVerification();
   }
   await user.updateProfile({displayName:name});
-  const userData={uid:user.uid,displayName:name,email:method==="email"?email:"",phone:method==="phone"?phone:((role==="trader"||role==="office")?traderPhone:role==="taxi"?taxiPhone:""),verificationMethod:method,phoneVerified:method==="phone",emailVerified:method==="email"?false:null,accountType:role==="trader"?"trader_pending":role==="office"?"office_pending":role==="taxi"?"taxi_pending":"consumer",requestedRole:role,capabilities:role==="taxi"?["taxi_delivery","delivery"]:["request","purchase","delivery"],...((role==="trader"||role==="office")?{shopName,phone:traderPhone,governorate,city,businessActivity}:{}),...(role==="taxi"?{taxiVehicle,taxiPlate,taxiGovernorate,taxiCity,phone:taxiPhone,subscriptionStatus:"inactive"}:{}),createdAt:firebase.firestore.FieldValue.serverTimestamp()};
+  const userData={uid:user.uid,displayName:name,email:method==="email"?email:"",phone:method==="phone"?phone:(professionalRole?traderPhone:role==="taxi"?taxiPhone:""),verificationMethod:method,phoneVerified:method==="phone",emailVerified:method==="email"?false:null,accountType:({trader:"trader_pending",office:"office_pending",doctor:"doctor_pending",pharmacy:"pharmacy_pending",taxi:"taxi_pending"})[role]||"consumer",requestedRole:role,capabilities:role==="taxi"?["taxi_delivery","delivery"]:["request","purchase","delivery"],...(professionalRole?{shopName,phone:traderPhone,governorate,city,businessActivity}:{}),...(role==="taxi"?{taxiVehicle,taxiPlate,taxiGovernorate,taxiCity,phone:taxiPhone,subscriptionStatus:"inactive"}:{}),createdAt:firebase.firestore.FieldValue.serverTimestamp()};
   await db.collection("users").doc(user.uid).set(userData,{merge:true});
   if(method==="phone"){
    sessionStorage.setItem("alam_demo_user",user.uid);
@@ -1981,7 +1981,7 @@ async function registerAccount(event){
    message.textContent="تم تأكيد رقم الهاتف وإنشاء حسابك بنجاح.";
   }else{
    await auth.signOut();
-   message.textContent=(role==="trader"||role==="office")?("تم إنشاء حساب "+(role==="office"?"المكتب":"التاجر")+" وإرسال رسالة التحقق. يمكنك الاشتراك بالعروض بعد تأكيد الحساب، ويُفعّل النشر بعد الاشتراك."):role==="taxi"?"تم إنشاء حساب التكسي وإرسال رسالة التحقق.":"تم إنشاء حساب الزبون وإرسال رسالة التحقق. افتح الرسالة وأكّد بريدك ثم سجّل الدخول.";
+   message.textContent=professionalRole?("تم إنشاء حساب "+({trader:"التاجر",office:"مكتب الاستنساخ",doctor:"الدكتور",pharmacy:"الصيدلية"}[role])+" وإرسال رسالة التحقق. يمكنك اختيار اشتراك حسابك بعد تأكيد الحساب."):role==="taxi"?"تم إنشاء حساب التكسي وإرسال رسالة التحقق.":"تم إنشاء حساب الزبون وإرسال رسالة التحقق. افتح الرسالة وأكّد بريدك ثم سجّل الدخول.";
    $("signupSubmitBtn").textContent="إنشاء الحساب وإرسال رسالة التحقق";
   }
  }catch(error){
@@ -2011,7 +2011,7 @@ async function confirmLoginPhoneCode(){
  finally{button.disabled=false;}
 }
 $("showSignupBtn").addEventListener("click",()=>{$("signInPanel").classList.add("hidden");$("phoneLoginPanel").classList.add("hidden");$("signUpPanel").classList.remove("hidden");$("authMessage").textContent="اختر نوع الحساب وطريقة تأكيده.";refreshSignupVerificationUI();});
-$("signupRole").addEventListener("change",()=>{const role=$("signupRole").value;$("signupTraderFields").classList.toggle("hidden",role!=="trader"&&role!=="office");$("signupTaxiFields").classList.toggle("hidden",role!=="taxi");refreshSignupVerificationUI();});
+$("signupRole").addEventListener("change",()=>{const role=$("signupRole").value;$("signupTraderFields").classList.toggle("hidden",!["trader","office","doctor","pharmacy"].includes(role));$("signupTaxiFields").classList.toggle("hidden",role!=="taxi");refreshSignupVerificationUI();});
 $("signupVerifyMethod").addEventListener("change",()=>{signupPhoneConfirmation=null;$("signupOtpArea").classList.add("hidden");if(signupRecaptcha){try{signupRecaptcha.clear();}catch(_){}signupRecaptcha=null;}refreshSignupVerificationUI();});
 $("showLoginBtn").addEventListener("click",()=>{$("signUpPanel").classList.add("hidden");$("signInPanel").classList.remove("hidden");$("phoneLoginPanel").classList.add("hidden");$("authMessage").textContent="🔒 أمان حسابك وبياناتك أولويتنا";});
 $("showPhoneLoginBtn").addEventListener("click",()=>{$("signInPanel").classList.add("hidden");$("phoneLoginPanel").classList.remove("hidden");$("authMessage").textContent="أدخل رقم الهاتف المرتبط بحسابك.";});
@@ -3225,7 +3225,7 @@ button{font-size:14px;line-height:1.4}
 (function(){
  const $=id=>document.getElementById(id);
  const roles={trader:"التاجر",office:"صاحب المكتب",taxi:"التكسي"};
- function fill(){["trader","office","taxi"].forEach(role=>{const monthly=$("price"+role[0].toUpperCase()+role.slice(1)+"Monthly"),threeMonths=$("price"+role[0].toUpperCase()+role.slice(1)+"Quarterly");if(monthly)monthly.value=SUBSCRIPTION_PRICING[role].monthly;if(threeMonths)threeMonths.value=SUBSCRIPTION_PRICING[role].threeMonths;});}
+ function fill(){["trader","office","doctor","pharmacy","taxi"].forEach(role=>{const monthly=$("price"+role[0].toUpperCase()+role.slice(1)+"Monthly"),threeMonths=$("price"+role[0].toUpperCase()+role.slice(1)+"Quarterly");if(monthly)monthly.value=SUBSCRIPTION_PRICING[role].monthly;if(threeMonths)threeMonths.value=SUBSCRIPTION_PRICING[role].threeMonths;});}
  async function load(){const state=$("subscriptionPricingState");if(state)state.textContent="جارٍ تحميل الأسعار المحفوظة…";await loadSubscriptionPricing();fill();if(state)state.textContent="تم تحميل الأسعار الحالية."}
  async function save(){const btn=$("saveSubscriptionPricingBtn"),state=$("subscriptionPricingState");try{if(!(await checkAdminAccess()))throw new Error("هذه الإعدادات للمدير الرئيسي فقط.");const data={};for(const role of Object.keys(roles)){data[role]={};for(const plan of ["monthly","threeMonths"]){const id="price"+role[0].toUpperCase()+role.slice(1)+(plan==="monthly"?"Monthly":"Quarterly"),value=Number($(id)?.value);if(!Number.isSafeInteger(value)||value<1||value>100000000)throw new Error("أدخل سعراً صحيحاً لكل عرض.");data[role][plan]=value;}}btn.disabled=true;await db.collection("appSettings").doc("subscriptionPricing").set({...data,updatedBy:auth.currentUser.uid,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});SUBSCRIPTION_PRICING=data;fill();updateTraderPlanPreview();if(state)state.textContent="تم حفظ الأسعار بنجاح، وستظهر الأسعار الجديدة للمستخدمين."; }catch(e){console.error("Save subscription prices:",e);if(state)state.textContent=e.message||"تعذر حفظ الأسعار. تحقق من صلاحية المدير وقواعد Firestore.";}finally{if(btn)btn.disabled=false;}}
  function install(){const panel=$("adminSubscriptionPricingPanel");if(!panel||panel.dataset.bound)return;panel.dataset.bound="1";$("saveSubscriptionPricingBtn").addEventListener("click",save);$("reloadSubscriptionPricingBtn").addEventListener("click",load);const tab=document.querySelector('[data-admin-tab="adminSubscriptionsPanel"]');if(tab)tab.addEventListener("click",load);load();}
