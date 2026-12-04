@@ -3996,5 +3996,202 @@ window.alamSubcategoryLabel=function(id,value){const c=TAX[id];return c&&c.subs.
 })();
 </script>
 
+
+<!-- ALAM OFFICE DOCUMENT SERVICES + PRIVATE MESSAGING -->
+<style id="alam-office-service-style">
+#alamOfficePage .office-panel{background:var(--panel,#fff);border:1px solid var(--line,#dce3ea);border-radius:15px;padding:13px;margin:10px 0}
+#alamOfficePage .office-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#alamOfficePage .office-grid button{min-width:0}
+#alamOfficePage .office-field{display:block;margin:10px 0}
+#alamOfficePage .office-field label{display:block;font-weight:700;margin-bottom:5px}
+#alamOfficePage input,#alamOfficePage select,#alamOfficePage textarea{max-width:100%;box-sizing:border-box}
+#alamOfficePage .office-doc-row{border:1px dashed var(--line,#ccd5df);border-radius:12px;padding:10px;margin:8px 0}
+#alamOfficePage .office-chat{height:min(48vh,420px);overflow:auto;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg,#f6f8fa)}
+#alamOfficePage .office-msg{max-width:88%;padding:9px 11px;border-radius:12px;margin:7px 0;overflow-wrap:anywhere}
+#alamOfficePage .office-msg.mine{margin-right:auto;background:#d9f2e5}
+#alamOfficePage .office-msg.theirs{margin-left:auto;background:#e5edf8}
+#alamOfficePage .office-muted{font-size:12px;color:var(--muted,#687786)}
+#alamOfficePage .office-status{display:inline-block;border-radius:20px;padding:4px 9px;background:#eaf2f7;font-size:12px}
+#alamOfficePage .office-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+#alamOfficePage button{touch-action:manipulation}
+@media(max-width:420px){#alamOfficePage .office-grid{grid-template-columns:1fr}}
+</style>
+<script id="alam-office-document-service-v1">
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const TYPES=["معاملة زواج","معاملة سيارة","إجازة سوق","جواز سفر","بطاقة وطنية / مستمسكات","معاملة سكن أو عقار","معاملة دراسية","معاملة حكومية أخرى","طباعة واستنساخ فقط","أخرى"];
+const MAX_FILE=8*1024*1024, MAX_DOCS=8;
+let page=null, selectedRequest=null, chatOff=null, requestOff=null, offices=[], docsCount=0, currentRole="";
+function statusLabel(s){return ({new:"جديد",review:"قيد المراجعة",need_docs:"بانتظار مستندات",processing:"قيد التجهيز",ready:"جاهز للاستلام",completed:"مكتمل",cancelled:"ملغي"})[s]||"جديد";}
+function install(){
+ const app=$("appView");if(!app)return;
+ page=$("alamOfficePage");
+ if(!page){
+  page=document.createElement("section");page.id="alamOfficePage";page.className="page";
+  page.innerHTML='<div class="rowitem"><h2>🏢 المكاتب والتصوير والاستنساخ</h2><button class="smalllink" type="button" id="alamOfficeBack">رجوع</button></div><p class="muted">أرسل مستنداتك وصورتك من المنزل إلى مكتب تختاره، وتابع تجهيز معاملتك وتواصل مع المكتب برسائل خاصة.</p><div id="alamOfficeRoleTools"></div><div id="alamOfficeStatus" class="office-muted" aria-live="polite"></div><div id="alamOfficeContent"></div>';
+  app.appendChild(page);
+  $("alamOfficeBack").addEventListener("click",()=>window.showPage("home"));
+  page.addEventListener("click",onClick);
+  page.addEventListener("submit",onSubmit);
+  page.addEventListener("change",onChange);
+ }
+ const nav=$("bashaDrawer")?.querySelector("nav");
+ if(nav&&!nav.querySelector("[data-alam-office-open]")){
+  const b=document.createElement("button");b.type="button";b.dataset.alamOfficeOpen="1";b.textContent="🖨️　المكاتب والتصوير والاستنساخ";
+  b.addEventListener("click",()=>{window.showPage("alamOfficePage");loadPage();$("bashaDrawer")?.classList.remove("open");$("bashaDrawerBackdrop")?.classList.remove("open");});nav.appendChild(b);
+ }
+ const shortcuts=document.querySelector(".alam-home-shortcuts");
+ if(shortcuts&&!shortcuts.querySelector("[data-alam-office-shortcut]")){
+  const b=document.createElement("button");b.type="button";b.dataset.alamOfficeShortcut="1";b.innerHTML="<span>🖨️</span><b>المكاتب والاستنساخ</b>";b.addEventListener("click",()=>{window.showPage("alamOfficePage");loadPage();});shortcuts.appendChild(b);
+ }
+}
+function setStatus(t){const el=$("alamOfficeStatus");if(el)el.textContent=t||"";}
+function fileInputMarkup(id,label,accept){return '<label class="office-field"><label for="'+id+'">'+label+'</label><input id="'+id+'" type="file" accept="'+accept+'" /></label>';}
+function renderCustomerForm(){
+ const root=$("alamOfficeContent");
+ root.innerHTML='<div class="office-panel"><h3>📄 إرسال معاملة إلى مكتب</h3><form id="alamOfficeRequestForm"><label class="office-field"><label for="alamOfficeSelect">اختر المكتب</label><select id="alamOfficeSelect" required><option value="">جارٍ تحميل المكاتب…</option></select></label><label class="office-field"><label for="alamOfficeType">نوع المعاملة</label><select id="alamOfficeType" required>'+TYPES.map(x=>'<option>'+esc(x)+'</option>').join("")+'</select></label><label class="office-field"><label for="alamOfficeNotes">تفاصيل وملاحظات للموظف</label><textarea id="alamOfficeNotes" rows="3" maxlength="1200" placeholder="اكتب المطلوب أو أي تفاصيل مهمة…"></textarea></label><h4>📷 المستندات — كل مستند بصورة أو ملف مستقل</h4><div id="alamOfficeDocs"></div><button class="secondary" type="button" id="alamOfficeAddDoc">＋ إضافة مستند آخر</button>'+fileInputMarkup("alamOfficePortrait","الصورة الشخصية","image/*")+'<p class="office-muted">الصور والملفات خاصة بالطلب. الحد الأقصى 8 مستندات، وحجم الملف الواحد 8 ميغابايت.</p><button class="primary full" type="submit" id="alamOfficeSubmit">إرسال الطلب إلى المكتب</button></form></div><div class="office-panel"><h3>📬 طلباتي السابقة</h3><div id="alamOfficeMyRequests">جارٍ تحميل الطلبات…</div></div>';
+ docsCount=0;addDocRow();loadOffices();loadCustomerRequests();
+}
+function addDocRow(){
+ if(docsCount>=MAX_DOCS){setStatus("وصلت إلى الحد الأعلى: 8 مستندات.");return;}
+ const id=++docsCount,wrap=$("alamOfficeDocs");if(!wrap)return;
+ const row=document.createElement("div");row.className="office-doc-row";row.dataset.docRow=String(id);
+ row.innerHTML='<label class="office-field"><label for="alamOfficeDocName'+id+'">اسم المستند</label><select id="alamOfficeDocName'+id+'"><option>البطاقة الوطنية - الوجه الأمامي</option><option>البطاقة الوطنية - الوجه الخلفي</option><option>بطاقة السكن</option><option>شهادة الجنسية</option><option>الجواز</option><option>مستند آخر</option></select></label>'+fileInputMarkup("alamOfficeDocFile"+id,"صوّر أو اختر ملف المستند","image/*,application/pdf")+'<button type="button" class="smalllink" data-remove-doc="'+id+'">حذف هذا المستند</button>';
+ wrap.appendChild(row);
+}
+async function loadOffices(){
+ const sel=$("alamOfficeSelect");if(!sel)return;
+ try{
+  const snap=await db.collection("users").where("accountType","==","office").limit(100).get();
+  offices=snap.docs.map(d=>({uid:d.id,...d.data()})).filter(x=>x.uid!==auth.currentUser?.uid);
+  sel.innerHTML='<option value="">اختر مكتباً…</option>'+offices.map(o=>'<option value="'+esc(o.uid)+'">'+esc(o.officeName||o.businessName||o.displayName||o.nickname||o.username||"مكتب")+(o.governorate?" — "+esc(o.governorate):"")+'</option>').join("");
+  if(!offices.length)sel.innerHTML='<option value="">لا توجد مكاتب مسجلة حالياً</option>';
+ }catch(e){console.warn("Office directory:",e);sel.innerHTML='<option value="">تعذر تحميل المكاتب — تحقق من صلاحيات قراءة ملفات المكاتب</option>';setStatus("لم نتمكن من جلب المكاتب. قد تحتاج قواعد Firestore إلى السماح بقراءة بيانات المكاتب العامة فقط.");}
+}
+function fileMeta(file){
+ if(!file)return "اختر ملفاً";
+ if(file.size>MAX_FILE)return "حجم الملف أكبر من 8 ميغابايت";
+ if(!(file.type.startsWith("image/")||file.type==="application/pdf"))return "نوع الملف غير مدعوم";
+ return "";
+}
+function getStorage(){if(!window.firebase?.storage)throw new Error("خدمة تخزين الملفات غير مهيأة في التطبيق.");return firebase.storage();}
+async function uploadFile(path,file){
+ const err=fileMeta(file);if(err)throw new Error(err);
+ const ref=getStorage().ref(path);
+ await ref.put(file,{contentType:file.type,customMetadata:{uploadedBy:auth.currentUser.uid}});
+ return {path,name:file.name,type:file.type,size:file.size};
+}
+async function submitRequest(e){
+ e.preventDefault();
+ const user=auth.currentUser;if(!user){setStatus("سجّل الدخول أولاً.");return;}
+ const officeUid=$("alamOfficeSelect")?.value,type=$("alamOfficeType")?.value;
+ if(!officeUid){setStatus("اختر المكتب الذي تريد إرسال المعاملة إليه.");return;}
+ const docRows=[...$("alamOfficeDocs").querySelectorAll("[data-doc-row]")].map(row=>({name:row.querySelector("select").value,file:row.querySelector('input[type="file"]').files[0]})).filter(x=>x.file);
+ const portrait=$("alamOfficePortrait").files[0];
+ if(!docRows.length&&!portrait){setStatus("أرفق مستنداً واحداً على الأقل أو صورة شخصية.");return;}
+ for(const x of docRows){const er=fileMeta(x.file);if(er){setStatus(x.name+": "+er);return;}}
+ if(portrait){const er=fileMeta(portrait);if(er){setStatus("الصورة الشخصية: "+er);return;}}
+ const btn=$("alamOfficeSubmit");btn.disabled=true;btn.textContent="جارٍ إرسال الطلب والملفات…";
+ let requestRef=null;
+ try{
+  requestRef=db.collection("officeRequests").doc();
+  const office=offices.find(x=>x.uid===officeUid)||{};
+  await requestRef.set({customerUid:user.uid,customerName:user.displayName||"",officeUid,officeName:office.officeName||office.businessName||office.displayName||office.nickname||"مكتب",type,notes:String($("alamOfficeNotes").value||"").slice(0,1200),status:"new",createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp(),documentCount:docRows.length+(portrait?1:0)});
+  const uploads=[];
+  for(let i=0;i<docRows.length;i++){const x=docRows[i];uploads.push({...await uploadFile("officeRequests/"+requestRef.id+"/"+user.uid+"/doc_"+(i+1),x.file),label:x.name});}
+  if(portrait)uploads.push({...await uploadFile("officeRequests/"+requestRef.id+"/"+user.uid+"/portrait",portrait),label:"الصورة الشخصية"});
+  await requestRef.update({files:uploads,filesUploadedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  await requestRef.collection("messages").add({senderUid:user.uid,text:"تم إرسال طلب المعاملة والمرفقات.",createdAt:firebase.firestore.FieldValue.serverTimestamp(),system:true});
+  setStatus("تم إرسال طلبك إلى المكتب بنجاح. رقم الطلب: "+requestRef.id);
+  $("alamOfficeRequestForm").reset();$("alamOfficeDocs").replaceChildren();docsCount=0;addDocRow();loadCustomerRequests();
+ }catch(err){
+  console.error("Office request submission:",err);
+  setStatus("تعذر إكمال الإرسال: "+(err.message||"خطأ غير معروف")+". إذا أنشئ الطلب وبقي رفع الملفات، تواصل مع المكتب أو أعد المحاولة بعد ضبط قواعد التخزين.");
+  if(requestRef){try{await requestRef.update({status:"upload_error",uploadErrorAt:firebase.firestore.FieldValue.serverTimestamp()});}catch(_){}}
+ }finally{btn.disabled=false;btn.textContent="إرسال الطلب إلى المكتب";}
+}
+async function loadCustomerRequests(){
+ const root=$("alamOfficeMyRequests"),u=auth.currentUser;if(!root||!u)return;
+ root.textContent="جارٍ تحميل طلباتك…";
+ try{
+  const snap=await db.collection("officeRequests").where("customerUid","==",u.uid).limit(50).get();
+  const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>((b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0)));
+  root.innerHTML=rows.length?rows.map(x=>'<div class="office-doc-row"><strong>'+esc(x.type||"معاملة")+'</strong><div class="office-muted">المكتب: '+esc(x.officeName||"مكتب")+'</div><span class="office-status">'+esc(statusLabel(x.status))+'</span><div class="office-actions"><button type="button" class="secondary" data-open-office-request="'+esc(x.id)+'">فتح الطلب والمراسلة</button></div></div>').join(""):"لا توجد طلبات سابقة.";
+ }catch(e){console.warn("Customer office requests:",e);root.textContent="تعذر تحميل الطلبات. تحقق من قواعد Firestore.";}
+}
+async function loadOfficeInbox(){
+ const root=$("alamOfficeContent"),u=auth.currentUser;if(!root||!u)return;
+ root.innerHTML='<div class="office-panel"><h3>📥 الطلبات الواردة إلى مكتبك</h3><div id="alamOfficeInboxList">جارٍ تحميل الطلبات…</div></div>';
+ try{
+  const snap=await db.collection("officeRequests").where("officeUid","==",u.uid).limit(100).get();
+  const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>((b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0)));
+  $("alamOfficeInboxList").innerHTML=rows.length?rows.map(x=>'<div class="office-doc-row"><strong>'+esc(x.type||"معاملة")+'</strong><div class="office-muted">الزبون: '+esc(x.customerName||"زبون")+'</div><span class="office-status">'+esc(statusLabel(x.status))+'</span><div class="office-actions"><button type="button" class="secondary" data-open-office-request="'+esc(x.id)+'">عرض الملفات والمراسلة</button></div></div>').join(""):"لا توجد طلبات واردة حالياً.";
+ }catch(e){console.warn("Office inbox:",e);$("alamOfficeInboxList").textContent="تعذر تحميل الطلبات الواردة. تأكد من قواعد Firestore.";}
+}
+async function openRequest(id){
+ selectedRequest=id;
+ if(chatOff){chatOff();chatOff=null;}
+ const u=auth.currentUser;if(!u)return;
+ const root=$("alamOfficeContent");root.innerHTML='<div class="office-panel"><button class="smalllink" type="button" id="alamOfficeBackList">رجوع للطلبات</button><h3>💬 محادثة المعاملة</h3><div id="alamOfficeRequestInfo" class="office-muted">جارٍ تحميل التفاصيل…</div><div id="alamOfficeFiles"></div><div class="office-chat" id="alamOfficeChat"></div><form id="alamOfficeMessageForm"><label class="office-field"><label for="alamOfficeMessage">رسالتك</label><textarea id="alamOfficeMessage" rows="2" maxlength="1500" required placeholder="اكتب رسالتك للمكتب أو للزبون…"></textarea></label><button class="primary full" type="submit">إرسال الرسالة</button></form><div id="alamOfficeStatusActions" class="office-actions"></div></div>';
+ $("alamOfficeBackList").addEventListener("click",()=>loadPage());
+ try{
+  const snap=await db.collection("officeRequests").doc(id).get();if(!snap.exists)throw new Error("الطلب غير موجود");
+  const x=snap.data();if(x.customerUid!==u.uid&&x.officeUid!==u.uid)throw new Error("ليس لديك صلاحية الوصول إلى هذا الطلب");
+  $("alamOfficeRequestInfo").innerHTML="<strong>"+esc(x.type||"معاملة")+"</strong><br>المكتب: "+esc(x.officeName||"مكتب")+"<br>الحالة: "+esc(statusLabel(x.status))+"<br>ملاحظات الزبون: "+esc(x.notes||"لا توجد");
+  const files=Array.isArray(x.files)?x.files:[];
+  $("alamOfficeFiles").innerHTML=files.length?'<div class="office-doc-row"><strong>المرفقات الخاصة</strong>'+files.map(f=>'<div class="office-actions"><span>'+esc(f.label||f.name||"مستند")+'</span><button class="secondary" type="button" data-office-download="'+esc(f.path)+'">فتح / تنزيل</button></div>').join("")+'</div>':"لا توجد مرفقات محفوظة بعد.";
+  if(x.officeUid===u.uid){
+   $("alamOfficeStatusActions").innerHTML='<label>تحديث حالة الطلب <select id="alamOfficeStatusSelect">'+["review","need_docs","processing","ready","completed","cancelled"].map(v=>'<option value="'+v+'" '+(x.status===v?"selected":"")+'>'+statusLabel(v)+'</option>').join("")+'</select></label><button class="secondary" type="button" id="alamOfficeSaveStatus">حفظ الحالة</button>';
+  }
+  $("alamOfficeMessageForm").addEventListener("submit",sendMessage);
+  $("alamOfficeSaveStatus")?.addEventListener("click",()=>updateStatus(id));
+  const q=db.collection("officeRequests").doc(id).collection("messages").orderBy("createdAt","asc").limit(150);
+  chatOff=q.onSnapshot(s=>{const chat=$("alamOfficeChat");if(!chat)return;chat.innerHTML=s.docs.map(d=>{const m=d.data(),mine=m.senderUid===u.uid;return '<div class="office-msg '+(mine?"mine":"theirs")+'">'+esc(m.text||"")+'<div class="office-muted">'+(mine?"أنت":x.officeUid===u.uid?"الزبون":"المكتب")+'</div></div>';}).join("")||'<div class="office-muted">ابدأ المحادثة بإرسال رسالة.</div>';chat.scrollTop=chat.scrollHeight;},e=>{console.warn("Office chat:",e);setStatus("تعذر تحميل الرسائل. تحقق من صلاحيات المحادثة.");});
+ }catch(e){setStatus(e.message||"تعذر فتح الطلب.");}
+}
+async function sendMessage(e){
+ e.preventDefault();const u=auth.currentUser,textValue=String($("alamOfficeMessage").value||"").trim();if(!u||!selectedRequest||!textValue)return;
+ const btn=e.submitter;if(btn)btn.disabled=true;
+ try{await db.collection("officeRequests").doc(selectedRequest).collection("messages").add({senderUid:u.uid,text:textValue.slice(0,1500),createdAt:firebase.firestore.FieldValue.serverTimestamp()});$("alamOfficeMessage").value="";}
+ catch(err){console.warn("Office message:",err);setStatus("تعذر إرسال الرسالة. تحقق من قواعد Firestore.");}
+ finally{if(btn)btn.disabled=false;}
+}
+async function updateStatus(id){
+ try{await db.collection("officeRequests").doc(id).update({status:$("alamOfficeStatusSelect").value,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});setStatus("تم تحديث حالة المعاملة.");}
+ catch(e){setStatus("تعذر تحديث الحالة. تحقق من صلاحيات المكتب.");}
+}
+async function openFile(path){
+ try{const url=await getStorage().ref(path).getDownloadURL();window.open(url,"_blank","noopener");}
+ catch(e){setStatus("تعذر فتح الملف. تحقق من صلاحيات قراءة الملفات للمكتب والزبون.");}
+}
+async function loadPage(){
+ const u=auth.currentUser;if(!u){$("alamOfficeContent").innerHTML='<div class="office-panel">سجّل الدخول لاستخدام خدمات المكاتب.</div>';return;}
+ setStatus("");
+ try{const p=await db.collection("users").doc(u.uid).get();const d=p.exists?p.data():{};currentRole=d.accountType||d.requestedRole||"consumer";}
+ catch(e){currentRole="consumer";}
+ $("alamOfficeRoleTools").innerHTML=currentRole==="office"?'<div class="office-actions"><button type="button" class="primary" id="alamOfficeInboxBtn">📥 طلبات زبائني</button><button type="button" class="secondary" id="alamOfficeNewRequestBtn">عرض واجهة الزبون</button></div>':'';
+ $("alamOfficeInboxBtn")?.addEventListener("click",loadOfficeInbox);
+ $("alamOfficeNewRequestBtn")?.addEventListener("click",renderCustomerForm);
+ if(selectedRequest){selectedRequest=null;if(chatOff){chatOff();chatOff=null;}}
+ renderCustomerForm();
+}
+async function onSubmit(e){if(e.target.id==="alamOfficeRequestForm")return submitRequest(e);if(e.target.id==="alamOfficeMessageForm")return sendMessage(e);}
+function onChange(e){}
+function onClick(e){
+ if(e.target.closest("#alamOfficeAddDoc")){addDocRow();return;}
+ const rm=e.target.closest("[data-remove-doc]");if(rm){rm.closest("[data-doc-row]")?.remove();return;}
+ const open=e.target.closest("[data-open-office-request]");if(open){openRequest(open.dataset.openOfficeRequest);return;}
+ const dl=e.target.closest("[data-office-download]");if(dl){openFile(dl.dataset.officeDownload);return;}
+}
+document.addEventListener("DOMContentLoaded",install,{once:true});
+if(document.readyState!=="loading")install();
+const oldShow=window.showPage;if(typeof oldShow==="function")window.showPage=function(id){oldShow(id);if(id==="alamOfficePage")loadPage();else if(chatOff){chatOff();chatOff=null;}};
+if(auth?.onAuthStateChanged)auth.onAuthStateChanged(()=>{if(page?.classList.contains("active"))loadPage();});
+const observer=new MutationObserver(install);observer.observe(document.body,{childList:true,subtree:true});setTimeout(()=>observer.disconnect(),25000);
+})();
+</script>
+
 </body>
 </html>
