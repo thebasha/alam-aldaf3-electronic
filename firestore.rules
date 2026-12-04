@@ -755,7 +755,13 @@ service cloud.firestore {
         && request.resource.data.contact is string && request.resource.data.contact.size() >= 7 && request.resource.data.contact.size() <= 40
         && request.resource.data.status == 'active'
         && request.resource.data.createdAt == request.time;
-      allow update, delete: if isAdmin() || (signedIn() && resource.data.ownerUid == request.auth.uid);
+      allow update: if isAdmin() || (signedIn()
+        && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.status == resource.data.status
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ownerName','kind','category','title','area','details','contact']));
+      allow delete: if isAdmin() || (signedIn() && resource.data.ownerUid == request.auth.uid);
     }
 
     match /jobListings/{listingId} {
@@ -841,24 +847,6 @@ service cloud.firestore {
         allow update: if false;
         allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
       }
-    }
-
-    match /{document=**} {
-      allow read, write: if false;
-    }
-  }
-}
-)
-        && request.resource.data.mediaUrl is string
-        && request.resource.data.mediaUrl.matches('^https://firebasestorage\\.googleapis\\.com/.*$')
-        && request.resource.data.mediaType.matches('^(image/(jpeg|png|webp)|video/(mp4|webm|quicktime))$')
-        && request.resource.data.status == 'active'
-        && request.resource.data.createdAt == request.time;
-      }
-      allow read: if isAdmin() || (signedIn() && fridayMarketEnabled());
-      allow create: if signedIn() && fridayMarketEnabled() && validFeedPost();
-      allow update: if false;
-      allow delete: if isAdmin() || (signedIn() && resource.data.ownerUid == request.auth.uid);
     }
 
     match /{document=**} {
