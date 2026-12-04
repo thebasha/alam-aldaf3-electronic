@@ -209,7 +209,6 @@ service cloud.firestore {
             && request.resource.data.planId in ['monthly', 'threeMonths']
             && request.resource.data.planDays in [30, 90]
             && request.resource.data.paymentReference is string
-            && request.resource.data.paymentReference.size() > 0
             && request.resource.data.paymentReference.size() <= 120
             && request.resource.data.paymentStatus == 'pending_review'
             && request.resource.data.paymentProofPath is string
@@ -244,7 +243,6 @@ service cloud.firestore {
           && request.resource.data.planName is string
           && request.resource.data.planName.size() <= 100
           && request.resource.data.paymentReference is string
-          && request.resource.data.paymentReference.size() > 0
           && request.resource.data.paymentReference.size() <= 120
           && request.resource.data.paymentRequestedAt == request.time
           && request.resource.data.updatedAt == request.time);
