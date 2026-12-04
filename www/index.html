@@ -3808,6 +3808,7 @@ button{font-size:14px;line-height:1.4}
   if(nav&&!nav.querySelector('[data-alam-open-members]')){
    const b=document.createElement("button");b.type="button";b.dataset.alamOpenMembers="1";b.textContent="👥　الأعضاء والمشتركون";b.addEventListener("click",()=>{window.showPage("alamMembersPage");load();$("bashaDrawer")?.classList.remove("open");$("bashaDrawerBackdrop")?.classList.remove("open");});nav.appendChild(b);
   }
+  const sub=$("traderSubscriptionCard");if(sub&&!sub.querySelector("[data-open-members-from-sub]")){const go=document.createElement("button");go.type="button";go.className="secondary full";go.dataset.openMembersFromSub="1";go.textContent="👥 الانتقال إلى الأعضاء والمشتركين";go.style.marginTop="10px";go.addEventListener("click",()=>{window.showPage("alamMembersPage");load();});sub.appendChild(go);}
  }
  function sellerGroups(){
   const rows=(window.__approvedListings||[]).filter(x=>x&&x.uid&&["trader","office"].includes(x.sellerRole));
