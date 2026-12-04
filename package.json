@@ -16,7 +16,7 @@
     "@capacitor/cli": "^7.4.3",
     "esbuild": "^0.25.0",
     "@firebase/rules-unit-testing": "^4.0.1",
-    "firebase": "^10.14.1",
+    "firebase": "^11.0.0",
     "firebase-tools": "^14.22.0"
   }
 }
