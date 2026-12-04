@@ -3748,6 +3748,63 @@ button{font-size:14px;line-height:1.4}
  });
 })();
 </script>
+<script id="alam-subcategory-browse-v1">
+(function(){
+"use strict";
+const TAX={"solar_energy":["ألواح شمسية","بطاريات الطاقة الشمسية","إنفرترات ومحولات","منظمات الشحن MPPT / PWM","هياكل وقواعد تثبيت","كوابل وأسلاك وموصلات MC4","قواطع وفيوزات وحمايات","صناديق تجميع وتوزيع","عدادات ومراقبة الطاقة","مضخات مياه شمسية","إنارة وكشافات شمسية","سخانات شمسية","ملحقات وأدوات تركيب","أنظمة شمسية جاهزة"],"accessories":["هواتف جديدة","هواتف مستعملة","انفنكس","نوكيا","هواوي","سامسونج","آيفون","شاومي","ريلمي","أوبو","فيفو","تيكنو","إكسسوارات الهواتف","شواحن وكابلات","سماعات وملحقات"],"vehicles":["سيارات صالون","سيارات دفع رباعي","بيك أب وحمولات","شاحنات وحافلات","مركبات تجارية","دراجات هوائية","دراجات نارية","سكوترات كهربائية","قطع غيار السيارات","قطع غيار الدراجات","إكسسوارات ومستلزمات المركبات"],"property":["مواد البناء","منازل للبيع","منازل للإيجار","شقق وعمارات","المزارع والبساتين","قطع أراضٍ سكنية","قطع أراضٍ تجارية","عقارات ومحال تجارية","أراضٍ زراعية"],"food":["الحبوب والرز والبقوليات","الطحين والمواد الجافة","الزيوت والسمن","السكر والشاي والقهوة","الألبان والأجبان","اللحوم والدواجن","الأسماك","الخضروات والفواكه","المعلبات والمحفوظات","المشروبات والعصائر","المخبوزات والحلويات","التوابل والبهارات","المواد الغذائية بالجملة","مواد التنظيف المنزلية"],"construction":["السمنت والجبس","الحديد وحديد التسليح","الرمل والحصى","الطابوق والبلوك","الأخشاب والألواح","السيراميك والبورسلان","الرخام والمرمر","الأصباغ والدهانات","العوازل المائية والحرارية","الأنابيب والصحيات","الكهربائيات والإنارة","الأبواب والشبابيك","الأدوات الصحية","معدات وعدد البناء","مواد التشطيب والديكور"]};
+const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=v=>({phones:"accessories",telecom:"cards",internet:"cards"})[v]||v||"other";
+const $=id=>document.getElementById(id);
+let serviceCategory="",serviceSubcategory="",homeSubcategory="",homeCategory="all",listingPage="home";
+function products(){return Array.isArray(window.__approvedListings)?window.__approvedListings:[];}
+function chipsHtml(id,selected,attr){const subs=TAX[norm(id)]||[];if(!subs.length)return "";return '<div class="alam-subcategory-chips" data-subcategory-surface="'+attr+'"><button type="button" data-'+attr+'="all" class="'+(!selected?"active":"")+'">الكل</button>'+subs.map(v=>'<button type="button" data-'+attr+'="'+esc(v)+'" class="'+(selected===v?"active":"")+'">'+esc(v)+'</button>').join("")+'</div>';}
+function ensureServiceChips(){let el=$("alamServiceSubcategories");if(!el){el=document.createElement("div");el.id="alamServiceSubcategories";const output=$("serviceListingProducts");output?.parentNode.insertBefore(el,output);}return el;}
+function renderService(id,sub){
+ serviceCategory=norm(id);serviceSubcategory=sub||"";
+ const holder=ensureServiceChips();holder.innerHTML=chipsHtml(serviceCategory,serviceSubcategory,"service-subcategory");
+ const rows=products().filter(x=>x&&x.image&&norm(x.category)===serviceCategory&&(!serviceSubcategory||String(x.listingSubcategory||"")===serviceSubcategory)).sort((a,b)=>(Number(b.createdAtMs)||0)-(Number(a.createdAtMs)||0));
+ const output=$("serviceListingProducts");if(!output)return;
+ output.innerHTML=rows.length?'<div class="store-grid">'+rows.map(x=>'<button class="store-item" type="button" data-product-id="'+esc(x.id)+'"><img src="'+esc(x.image)+'" alt=""><strong>'+esc(x.title||"منتج")+'</strong><small>'+esc(x.listingSubcategory||"")+'</small><small style="display:block;margin-top:5px">👤 التاجر: '+esc(x.sellerName||"تاجر غير محدد")+'</small><small>'+ (x.priceKind==="wholesale"?"سعر جملة · ":x.priceKind==="retail"?"سعر مفرد · ":"السعر المعلن · ")+Number(x.price||0).toLocaleString("en-US")+" د.ع · "+(x.status==="sold_out"?"نفذت الكمية":x.status==="sold"?"مباع":"متوفر")+'</small></button>').join("")+'</div>':'<div class="panel empty">لا توجد منتجات في هذا التصنيف حالياً.</div>';
+}
+function ensureHomeChips(){
+ const tabs=$("homeMainTabs");if(!tabs)return null;
+ let el=$("alamHomeSubcategories");if(!el){el=document.createElement("div");el.id="alamHomeSubcategories";tabs.parentNode.insertBefore(el,tabs.nextSibling);}return el;
+}
+function renderHomeChips(id){
+ homeCategory=norm(id);homeSubcategory="";
+ const el=ensureHomeChips();if(!el)return;
+ el.innerHTML=chipsHtml(homeCategory,"","home-subcategory");
+}
+document.addEventListener("click",e=>{
+ const sc=e.target.closest("[data-service-listing-cat]");
+ if(sc){serviceCategory=norm(sc.dataset.serviceListingCat);serviceSubcategory="";setTimeout(()=>renderService(serviceCategory,""),0);return;}
+ const ss=e.target.closest("[data-service-subcategory]");
+ if(ss){const v=ss.dataset.serviceSubcategory;renderService(serviceCategory,v==="all"?"":v);return;}
+ const hc=e.target.closest("[data-home-main-cat],[data-home-cat]");
+ if(hc){const id=hc.dataset.homeMainCat||hc.dataset.homeCat;if(id&&id!=="all")renderHomeChips(id);else{$("alamHomeSubcategories")?.replaceChildren();homeCategory="all";homeSubcategory="";}return;}
+ const hs=e.target.closest("[data-home-subcategory]");
+ if(hs){homeSubcategory=hs.dataset.homeSubcategory==="all"?"":hs.dataset.homeSubcategory;const el=$("alamHomeSubcategories");if(el)el.innerHTML=chipsHtml(homeCategory,homeSubcategory,"home-subcategory");window.renderHomeCustomerListings?.();return;}
+});
+const oldHome=window.renderHomeCustomerListings;
+if(typeof oldHome==="function")window.renderHomeCustomerListings=function(){
+ oldHome();
+ const root=$("homeCustomerListings");
+ if(root&&homeSubcategory){
+  [...root.querySelectorAll(".store-item[data-product-id]")].forEach(card=>{
+   const id=card.dataset.productId,x=products().find(p=>String(p.id)===String(id));
+   if(x&&String(x.listingSubcategory||"")!==homeSubcategory)card.remove();
+  });
+  [...root.querySelectorAll(".home-category-panel")].forEach(panel=>{
+   const cards=[...panel.querySelectorAll(".store-item")];
+   if(cards.length===0&&!panel.querySelector(".store-empty")){const grid=panel.querySelector(".store-grid");if(grid)grid.innerHTML='<div class="store-empty">لا توجد منتجات في هذا التصنيف بعد.</div>';}
+  });
+ }
+};
+document.addEventListener("alam:listings-updated",()=>{if(serviceCategory)renderService(serviceCategory,serviceSubcategory);});
+const style=document.createElement("style");style.textContent=".alam-subcategory-chips{display:flex;gap:7px;overflow-x:auto;padding:8px 2px 11px;margin:0 0 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.alam-subcategory-chips button{flex:0 0 auto;border:1px solid var(--line,#d8e0e8);border-radius:18px;padding:7px 11px;background:#fff;color:var(--ink,#203040);font-size:12px;font-weight:700;white-space:nowrap}.alam-subcategory-chips button.active{background:var(--blue,#087f91);border-color:var(--blue,#087f91);color:#fff}";document.head.appendChild(style);
+})();
+</script>
+
 
 
 <script id="alam-seller-order-live-alerts">
