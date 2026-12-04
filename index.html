@@ -3771,5 +3771,104 @@ button{font-size:14px;line-height:1.4}
  if(typeof auth!=="undefined"&&auth&&auth.onAuthStateChanged)auth.onAuthStateChanged(user=>{if(user)start(user);else{stop();uid="";showCount(0);}});
 })();
 </script>
+
+<style id="alam-members-follow-style">
+#alamMembersPage .member-card{border:1px solid var(--line);border-radius:14px;padding:12px;margin:9px 0;background:var(--white,#fff)}
+#alamMembersPage .member-head{display:flex;align-items:center;gap:10px}
+#alamMembersPage .member-avatar{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#e8f3f8;color:#075779;font-size:21px;flex:none}
+#alamMembersPage .member-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+#alamMembersPage .member-actions button{flex:1;min-width:110px}
+#alamMembersPage .member-products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+#alamMembersPage .member-product{border:1px solid var(--line);border-radius:11px;padding:7px;background:#fff;text-align:right;color:var(--ink);min-width:0}
+#alamMembersPage .member-product img{width:100%;height:105px;object-fit:cover;border-radius:8px}
+#alamMembersPage .member-product strong{display:block;font-size:12px;margin:5px 0;overflow-wrap:anywhere}
+#alamMembersPage .member-tabs{display:flex;gap:7px;overflow:auto;margin:10px 0}
+#alamMembersPage .member-tabs button{white-space:nowrap}
+#alamMembersPage .member-tabs button.active{background:#0b4168!important;color:#fff!important}
+</style>
+<script id="alam-members-follow-feature">
+(function(){
+ "use strict";
+ const $=id=>document.getElementById(id), esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const roleName=r=>r==="office"?"صاحب مكتب":"تاجر";
+ let page,mode="all",search="",following=new Set(),profiles=[],currentSeller="";
+ function install(){
+  const app=$("appView");if(!app)return;
+  page=$("alamMembersPage");
+  if(!page){
+   page=document.createElement("section");page.id="alamMembersPage";page.className="page";
+   page.innerHTML='<div class="rowitem"><h2>👥 الأعضاء والمشتركون</h2><button class="smalllink" type="button" id="alamMembersBack">رجوع</button></div><p class="muted">اكتشف التجار وأصحاب المكاتب، تابع حساباتهم لتصلك منشوراتهم، وارجع إلى بضائعهم من هنا.</p><input id="alamMembersSearch" type="search" placeholder="ابحث عن تاجر أو مكتب أو منتج" style="width:100%;margin:8px 0"><div class="member-tabs"><button class="secondary active" data-member-mode="all" type="button">كل الأعضاء</button><button class="secondary" data-member-mode="following" type="button">متابعاتي</button></div><div id="alamMembersStatus" class="muted">جارٍ تحميل الأعضاء…</div><div id="alamMembersList"></div>';
+   app.appendChild(page);
+   $("alamMembersBack").addEventListener("click",()=>window.showPage("home"));
+   $("alamMembersSearch").addEventListener("input",e=>{search=e.target.value.trim().toLocaleLowerCase("ar");render();});
+   page.querySelectorAll("[data-member-mode]").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.memberMode;page.querySelectorAll("[data-member-mode]").forEach(x=>x.classList.toggle("active",x===b));render();}));
+   page.addEventListener("click",onAction);
+  }
+  const nav=$("bashaDrawer")?.querySelector("nav");
+  if(nav&&!nav.querySelector('[data-alam-open-members]')){
+   const b=document.createElement("button");b.type="button";b.dataset.alamOpenMembers="1";b.textContent="👥　الأعضاء والمشتركون";b.addEventListener("click",()=>{window.showPage("alamMembersPage");load();$("bashaDrawer")?.classList.remove("open");$("bashaDrawerBackdrop")?.classList.remove("open");});nav.appendChild(b);
+  }
+ }
+ function sellerGroups(){
+  const rows=(window.__approvedListings||[]).filter(x=>x&&x.uid&&["trader","office"].includes(x.sellerRole));
+  const map=new Map();
+  rows.forEach(x=>{let p=map.get(x.uid);if(!p){p={uid:x.uid,name:x.sellerName||"حساب تجاري",username:x.sellerUsername||"",role:x.sellerRole,products:[]};map.set(x.uid,p);}p.products.push(x);});
+  return [...map.values()].map(p=>({...p,products:p.products.sort((a,b)=>(b.createdAtMs||0)-(a.createdAtMs||0))})).sort((a,b)=>a.name.localeCompare(b.name,"ar"));
+ }
+ async function load(){
+  const user=auth.currentUser;if(!user){$("alamMembersStatus").textContent="سجّل الدخول لمشاهدة الأعضاء ومتابعتهم.";return;}
+  $("alamMembersStatus").textContent="جارٍ تحميل المتابعات…";
+  try{const snap=await db.collection("userFollows").where("followerUid","==",user.uid).limit(300).get();following=new Set(snap.docs.map(d=>String(d.data().followingUid||"")));profiles=sellerGroups();render();}
+  catch(e){console.warn("Member follows:",e);profiles=sellerGroups();render();$("alamMembersStatus").textContent="تعذر تحميل قائمة المتابعات. تحقق من نشر قواعد Firestore الجديدة.";}
+ }
+ function render(){
+  if(!page)return;
+  profiles=sellerGroups();
+  const list=mode==="following"?profiles.filter(p=>following.has(p.uid)):profiles;
+  const filtered=list.filter(p=>[p.name,p.username,p.role,...p.products.map(x=>x.title)].join(" ").toLocaleLowerCase("ar").includes(search));
+  $("alamMembersStatus").textContent=mode==="following"?"الحسابات التي تتابعها: "+filtered.length:"التجار وأصحاب المكاتب الذين لديهم بضائع منشورة: "+filtered.length;
+  $("alamMembersList").innerHTML=filtered.length?filtered.map(p=>{
+   const mine=auth.currentUser&&p.uid===auth.currentUser.uid;
+   return '<article class="member-card"><div class="member-head"><div class="member-avatar">'+(p.role==="office"?"🏢":"🏪")+'</div><div style="min-width:0;flex:1"><strong>'+esc(p.name)+'</strong><div class="muted">'+roleName(p.role)+(p.username?" · @"+esc(p.username):"")+'</div><small class="muted">'+p.products.length+' منشور/منتج</small></div></div><div class="member-actions"><button class="primary" type="button" data-member-products="'+esc(p.uid)+'">مشاهدة بضائعه</button>'+(mine?'':('<button class="secondary" type="button" data-member-follow="'+esc(p.uid)+'">'+(following.has(p.uid)?"إلغاء المتابعة":"＋ متابعة")+'</button>'))+(mine||!p.username?'':'<button class="secondary" type="button" data-member-friend="'+esc(p.uid)+'" data-member-username="'+esc(p.username)+'">إضافة صديق</button>')+'</div><div id="alamSellerProducts_'+esc(p.uid)+'" class="member-products" hidden></div></article>';
+  }).join(""):'<div class="panel empty">'+(mode==="following"?"لم تتابع أي تاجر أو مكتب بعد. افتح «كل الأعضاء» للعثور عليهم.":"لا توجد حسابات تجارية لديها منشورات ظاهرة حالياً.")+'</div>';
+ }
+ async function onAction(e){
+  const follow=e.target.closest("[data-member-follow]"),products=e.target.closest("[data-member-products]"),friend=e.target.closest("[data-member-friend]");
+  const user=auth.currentUser;if(!user){alert("سجّل الدخول أولاً.");return;}
+  if(follow){
+   const target=follow.dataset.memberFollow;if(!target||target===user.uid)return;follow.disabled=true;
+   const id=user.uid+"_"+target,ref=db.collection("userFollows").doc(id);
+   try{if(following.has(target)){await ref.delete();following.delete(target);}else{await ref.set({followerUid:user.uid,followingUid:target,createdAt:firebase.firestore.FieldValue.serverTimestamp()});following.add(target);}render();}
+   catch(err){console.error("Follow member:",err);alert("تعذرت العملية. تأكد من نشر قواعد Firestore الخاصة بالمتابعة.");follow.disabled=false;}
+   return;
+  }
+  if(products){
+   const p=profiles.find(x=>x.uid===products.dataset.memberProducts);if(!p)return;const box=$("alamSellerProducts_"+p.uid);
+   if(!box)return;box.hidden=!box.hidden;
+   if(!box.hidden)box.innerHTML=p.products.length?p.products.map(x=>'<button class="member-product" type="button" data-member-product="'+esc(x.id)+'"><img src="'+esc(x.image||"")+'" alt=""><strong>'+esc(x.title||"منتج")+'</strong><small>'+esc((Number(x.price)||0).toLocaleString("en-US"))+' د.ع · '+esc(x.status==="sold_out"?"نفذت الكمية":x.status==="sold"?"مباع":"متوفر")+'</small></button>').join(""):'<div class="muted">لا توجد بضائع متاحة حالياً.</div>';
+   return;
+  }
+  const product=e.target.closest("[data-member-product]");if(product){window.showProductDetails?.(product.dataset.memberProduct);return;}
+  if(friend){
+   const targetName=String(friend.dataset.memberUsername||"").toLowerCase();friend.disabled=true;
+   try{
+    const ownSnap=await db.collection("users").doc(user.uid).get(),own=ownSnap.exists?ownSnap.data():{},fromUsername=String(own.username||"").toLowerCase();
+    if(!fromUsername)throw new Error("احفظ اسم المستخدم في ملفك الشخصي أولاً.");
+    const targetSnap=await db.collection("usernames").doc(targetName).get();if(!targetSnap.exists||targetSnap.data().uid!==friend.dataset.memberFriend)throw new Error("تعذر التحقق من حساب هذا العضو.");
+    const [a,b]=await Promise.all([db.collection("friendRequests").where("fromUid","==",user.uid).limit(150).get(),db.collection("friendRequests").where("toUid","==",user.uid).limit(150).get()]);
+    const prior=[...a.docs,...b.docs].map(d=>d.data()).find(x=>(x.fromUid===user.uid&&x.toUid===friend.dataset.memberFriend)||(x.fromUid===friend.dataset.memberFriend&&x.toUid===user.uid));
+    if(prior)throw new Error(prior.status==="accepted"?"هذا العضو صديقك بالفعل.":"يوجد طلب صداقة سابق بينكما.");
+    await db.collection("friendRequests").add({fromUid:user.uid,toUid:friend.dataset.memberFriend,fromName:String(own.nickname||own.displayName||fromUsername).slice(0,60),fromUsername,toUsername:targetName,status:"pending",createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+    alert("تم إرسال طلب الصداقة.");
+   }catch(err){alert(err.message||"تعذر إرسال طلب الصداقة.");friend.disabled=false;}
+  }
+ }
+ document.addEventListener("alam:listings-updated",()=>{profiles=sellerGroups();if(page?.classList.contains("active"))render();});
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>{install();auth.onAuthStateChanged(u=>{if(u)load();else{following.clear();profiles=[];}});},{once:true});else{install();auth.onAuthStateChanged(u=>{if(u)load();else{following.clear();profiles=[];}});}
+ const observer=new MutationObserver(install);observer.observe(document.body,{childList:true,subtree:true});setTimeout(()=>observer.disconnect(),30000);
+ const oldShow=window.showPage;if(typeof oldShow==="function")window.showPage=function(id){oldShow(id);if(id==="alamMembersPage")load();};
+})();
+</script>
+
 </body>
 </html>
