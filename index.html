@@ -4238,5 +4238,147 @@ const observer=new MutationObserver(install);observer.observe(document.body,{chi
 })();
 </script>
 
+<style id="alam-health-booking-style">
+#alamHealthPage .health-panel{background:var(--panel,#fff);border:1px solid var(--line,#d8e0e8);border-radius:14px;padding:13px;margin:10px 0}
+#alamHealthPage .health-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#alamHealthPage .health-field{display:block;margin:9px 0}
+#alamHealthPage .health-field label{display:block;font-weight:700;margin-bottom:5px}
+#alamHealthPage input,#alamHealthPage select,#alamHealthPage textarea{width:100%;max-width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line,#ccd5df);border-radius:9px;background:var(--bg,#fff);color:inherit}
+#alamHealthPage .health-card{border:1px solid var(--line,#d8e0e8);border-radius:12px;padding:11px;margin:9px 0}
+#alamHealthPage .health-muted{font-size:12px;color:var(--muted,#687786)}
+#alamHealthPage .health-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+#alamHealthPage button{touch-action:manipulation}
+#alamHealthPage .health-pill{display:inline-block;padding:4px 8px;border-radius:18px;background:#eaf2f7;font-size:12px}
+@media(max-width:420px){#alamHealthPage .health-grid{grid-template-columns:1fr}}
+</style>
+<script id="alam-health-booking-v1">
+(function(){
+"use strict";
+const $=id=>document.getElementById(id), esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let healthPage=null,healthProfile=null,healthProviders=[],healthRole="";
+const statusText={requested:"بانتظار تأكيد الجهة",confirmed:"تم تأكيد الحجز",arrived:"تم تسجيل الوصول",waiting:"بانتظار الدور",in_service:"قيد الخدمة",completed:"مكتمل",cancelled:"ملغي"};
+function msg(t){const e=$("alamHealthStatus");if(e)e.textContent=t||"";}
+function user(){return window.auth?.currentUser||null;}
+function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function installHealth(){
+ const app=$("appView");if(!app)return;
+ if(!$("alamHealthPage")){
+  healthPage=document.createElement("section");healthPage.id="alamHealthPage";healthPage.className="page";
+  healthPage.innerHTML='<div class="rowitem"><h2>🏥 الصيدليات والأطباء والحجوزات</h2><button type="button" class="smalllink" id="alamHealthBack">رجوع</button></div><p class="muted">ابحث عن طبيب أو صيدلية، احجز موعد حضور، وتابع تأكيد الحجز ووقت الانتظار.</p><div id="alamHealthStatus" class="health-muted" aria-live="polite"></div><div id="alamHealthContent"></div>';
+  app.appendChild(healthPage);
+  healthPage.addEventListener("click",healthClick);healthPage.addEventListener("submit",healthSubmit);
+  $("alamHealthBack").addEventListener("click",()=>window.showPage("home"));
+ }
+ const nav=$("bashaDrawer")?.querySelector("nav");
+ if(nav&&!nav.querySelector("[data-alam-health-open]")){
+  const b=document.createElement("button");b.type="button";b.dataset.alamHealthOpen="1";b.textContent="🏥　الصيدليات والأطباء والحجوزات";
+  b.addEventListener("click",()=>{window.showPage("alamHealthPage");loadHealth();$("bashaDrawer")?.classList.remove("open");$("bashaDrawerBackdrop")?.classList.remove("open");});nav.appendChild(b);
+ }
+ const shortcuts=document.querySelector(".alam-home-shortcuts");
+ if(shortcuts&&!shortcuts.querySelector("[data-alam-health-shortcut]")){
+  const b=document.createElement("button");b.type="button";b.dataset.alamHealthShortcut="1";b.innerHTML="<span>🏥</span><b>الأطباء والصيدليات</b>";b.addEventListener("click",()=>{window.showPage("alamHealthPage");loadHealth();});shortcuts.appendChild(b);
+ }
+}
+async function loadHealth(){
+ const root=$("alamHealthContent"),u=user();if(!root)return;
+ msg("");
+ if(!u){root.innerHTML='<div class="health-panel">سجّل الدخول لاستخدام الحجوزات.</div>';return;}
+ root.innerHTML='<div class="health-panel">جارٍ تحميل الجهات الطبية والحجوزات…</div>';
+ try{
+  const p=await db.collection("users").doc(u.uid).get();healthProfile=p.exists?p.data():{};healthRole=healthProfile.accountType||healthProfile.requestedRole||"";
+  const snap=await db.collection("healthcareProviders").where("verificationStatus","==","verified").limit(150).get();
+  healthProviders=snap.docs.map(d=>({id:d.id,...d.data()}));
+  const my=await db.collection("healthcareProviders").where("ownerUid","==",u.uid).limit(10).get();
+  const mine=my.docs.map(d=>({id:d.id,...d.data()}));
+  const bookings=await db.collection("healthAppointments").where("customerUid","==",u.uid).limit(60).get();
+  const myBookings=bookings.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));
+  root.innerHTML=renderHealthSearch()+renderMyBookings(myBookings)+renderProviderTools(mine);
+ }catch(e){console.error("Health directory:",e);root.innerHTML='<div class="health-panel">تعذر تحميل البيانات. تحقق من اتصال Firebase وقواعد Firestore.</div>';msg("لم تكتمل قراءة دليل الجهات الطبية أو الحجوزات.");}
+}
+function renderHealthSearch(){
+ return '<div class="health-panel"><h3>🔎 البحث عن جهة طبية</h3><div class="health-grid"><label class="health-field">نوع الجهة<select id="healthSearchType"><option value="">الكل</option><option value="doctor">أطباء</option><option value="pharmacy">صيدليات</option></select></label><label class="health-field">المحافظة / المنطقة<input id="healthSearchArea" placeholder="مثال: بغداد، الرمادي"></label></div><label class="health-field">الاختصاص أو الاسم<input id="healthSearchTerm" placeholder="اسم الطبيب أو اختصاصه أو اسم الصيدلية"></label><button class="primary full" type="button" id="healthSearchBtn">بحث</button><div id="healthProviderResults">'+renderProviderCards(healthProviders)+'</div></div>';
+}
+function renderProviderCards(rows){
+ if(!rows.length)return '<p class="health-muted">لا توجد جهات طبية موثقة حالياً. يمكن للجهات التسجيل بانتظار مراجعة الإدارة.</p>';
+ return rows.map(x=>'<article class="health-card"><strong>'+(x.type==="doctor"?"👨‍⚕️ ":"💊 ")+esc(x.name||"جهة طبية")+'</strong><div class="health-muted">'+esc(x.type==="doctor"?"طبيب":"صيدلية")+' · '+esc(x.specialty||"")+' · '+esc(x.area||"")+'</div><p>'+esc(x.description||"")+'</p><div class="health-muted">الهاتف: '+esc(x.phone||"غير مضاف")+' · '+esc(x.address||"")+'</div><button class="primary full" type="button" data-health-book="'+esc(x.id)+'">اختيار وحجز موعد</button></article>').join("");
+}
+function renderMyBookings(rows){
+ return '<div class="health-panel"><h3>📅 حجوزاتي ومتابعة الانتظار</h3>'+(rows.length?rows.map(x=>'<article class="health-card"><strong>'+esc(x.providerName||"جهة طبية")+'</strong><div>'+esc(x.date||"")+' · '+esc(x.time||"")+'</div><div class="health-pill">'+esc(statusText[x.status]||statusText.requested)+'</div><p class="health-muted">رقم الدور: '+esc(x.queueNumber||"قيد التحديد")+' · وقت الانتظار التقديري: '+esc(x.waitMinutes??"غير محدد")+' دقيقة</p><div class="health-muted">ملاحظات: '+esc(x.note||"—")+'</div></article>').join(""):'<p class="health-muted">لا توجد حجوزات حتى الآن.</p>')+'</div>';
+}
+function renderProviderTools(mine){
+ const isAdmin=healthRole==="admin"||healthProfile?.isAdmin===true;
+ return '<div class="health-panel"><h3>🩺 تسجيل / إدارة جهة طبية</h3><p class="health-muted">يمكن للطبيب أو الصيدلية إرسال بيانات الجهة للمراجعة. لا تظهر في نتائج البحث إلا بعد اعتماد الإدارة والتحقق من الترخيص.</p><form id="healthProviderForm"><div class="health-grid"><label class="health-field">نوع الجهة<select id="healthProviderType" required><option value="doctor">طبيب / عيادة</option><option value="pharmacy">صيدلية</option></select></label><label class="health-field">اسم الطبيب أو الصيدلية<input id="healthProviderName" maxlength="100" required></label><label class="health-field">الاختصاص / الخدمة<input id="healthProviderSpecialty" maxlength="100" placeholder="مثال: أطفال، أسنان، أدوية"></label><label class="health-field">المحافظة / المنطقة<input id="healthProviderArea" maxlength="100" required></label><label class="health-field">العنوان<input id="healthProviderAddress" maxlength="180"></label><label class="health-field">رقم التواصل<input id="healthProviderPhone" maxlength="30"></label></div><label class="health-field">نبذة عن الخدمات<textarea id="healthProviderDescription" rows="2" maxlength="500"></textarea></label><button class="primary full" type="submit">إرسال بيانات الجهة للمراجعة</button></form><div id="healthMyProviders">'+(mine.length?mine.map(x=>'<div class="health-card"><strong>'+esc(x.name)+'</strong><div class="health-muted">حالة التوثيق: '+esc(x.verificationStatus==="verified"?"موثق":x.verificationStatus==="rejected"?"مرفوض":"بانتظار مراجعة الإدارة")+'</div></div>').join(""):"")+'</div>'+(isAdmin?'<h4>مراجعة الجهات الطبية</h4><div id="healthAdminQueue">جارٍ التحميل…</div>':'')+'</div>';
+}
+async function openHealthBooking(id){
+ const p=healthProviders.find(x=>x.id===id);if(!p)return;
+ const root=$("alamHealthContent");
+ root.innerHTML='<div class="health-panel"><button type="button" class="smalllink" id="healthBackSearch">رجوع للبحث</button><h3>حجز موعد — '+esc(p.name)+'</h3><p class="health-muted">'+esc(p.type==="doctor"?"طبيب":"صيدلية")+' · '+esc(p.specialty||"")+' · '+esc(p.area||"")+'</p><form id="healthAppointmentForm"><label class="health-field">موعد الحضور (التاريخ)<input id="healthDate" type="date" min="'+today()+'" required></label><label class="health-field">وقت الحضور المطلوب<input id="healthTime" type="time" required></label><label class="health-field">نوع الزيارة<select id="healthVisitType"><option>كشف / استشارة</option><option>متابعة</option><option>استلام وصفة أو دواء</option><option>استفسار عن توفر دواء</option><option>خدمة أخرى</option></select></label><label class="health-field">ملاحظة اختيارية<textarea id="healthNote" rows="2" maxlength="300" placeholder="اكتب ملاحظة غير طبية أو تفاصيل الموعد"></textarea></label><p class="health-muted">الموعد يصبح مؤكداً بعد موافقة الجهة الطبية. وقت الانتظار ورقم الدور يظهران بعد تحديثهما من الجهة.</p><button class="primary full" type="submit">إرسال طلب الحجز</button></form></div>';
+ $("healthBackSearch").addEventListener("click",loadHealth);
+ $("healthAppointmentForm").dataset.providerId=id;
+}
+async function saveProvider(e){
+ e.preventDefault();const u=user();if(!u)return;
+ const name=$("healthProviderName").value.trim(),area=$("healthProviderArea").value.trim();if(!name||!area)return;
+ const btn=e.submitter;if(btn)btn.disabled=true;
+ try{
+  const ref=db.collection("healthcareProviders").doc();
+  await ref.set({ownerUid:u.uid,type:$("healthProviderType").value,name,specialty:$("healthProviderSpecialty").value.trim(),area,address:$("healthProviderAddress").value.trim(),phone:$("healthProviderPhone").value.trim(),description:$("healthProviderDescription").value.trim(),verificationStatus:"pending",createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  msg("تم إرسال بيانات الجهة، وستظهر للناس بعد مراجعة الإدارة والتحقق من الترخيص.");loadHealth();
+ }catch(err){console.error(err);msg("تعذر إرسال البيانات. تحقق من قواعد Firestore.");}
+ finally{if(btn)btn.disabled=false;}
+}
+async function saveAppointment(e){
+ e.preventDefault();const u=user(),form=e.target,id=form.dataset.providerId,p=healthProviders.find(x=>x.id===id);if(!u||!p)return;
+ const date=$("healthDate").value,time=$("healthTime").value;if(!date||date<today()||!time){msg("اختر تاريخاً ووقتاً صحيحين في المستقبل.");return;}
+ const btn=e.submitter;if(btn)btn.disabled=true;
+ try{
+  const ref=db.collection("healthAppointments").doc();
+  await ref.set({customerUid:u.uid,customerName:u.displayName||"",providerId:p.id,providerOwnerUid:p.ownerUid,providerName:p.name,providerType:p.type,date,time,visitType:$("healthVisitType").value,note:$("healthNote").value.trim(),status:"requested",queueNumber:null,waitMinutes:null,createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  msg("تم إرسال طلب الحجز. انتظر تأكيد الجهة الطبية.");loadHealth();
+ }catch(err){console.error(err);msg("تعذر إرسال الحجز. تحقق من قواعد Firestore.");}
+ finally{if(btn)btn.disabled=false;}
+}
+async function loadProviderAppointments(){
+ const u=user(),root=$("healthProviderAppointments");if(!u||!root)return;
+ try{
+  const snap=await db.collection("healthAppointments").where("providerOwnerUid","==",u.uid).limit(100).get();
+  const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.date||"").localeCompare(b.date||"")||(a.time||"").localeCompare(b.time||""));
+  root.innerHTML=rows.length?rows.map(x=>'<article class="health-card"><strong>'+esc(x.providerName)+' — '+esc(x.customerName||"مراجع")+'</strong><div>'+esc(x.date)+' · '+esc(x.time)+' · '+esc(x.visitType)+'</div><div class="health-pill">'+esc(statusText[x.status]||"بانتظار التأكيد")+'</div><div class="health-grid"><label class="health-field">الحالة<select data-health-status="'+x.id+'">'+Object.entries(statusText).map(([k,v])=>'<option value="'+k+'" '+(x.status===k?"selected":"")+'>'+v+'</option>').join("")+'</select></label><label class="health-field">رقم الدور<input type="number" min="1" max="999" data-health-queue="'+x.id+'" value="'+(x.queueNumber??"")+'"></label><label class="health-field">انتظار تقديري (دقيقة)<input type="number" min="0" max="1440" data-health-wait="'+x.id+'" value="'+(x.waitMinutes??"")+'"></label></div><button class="secondary" type="button" data-health-update="'+x.id+'">حفظ تحديث الحجز</button></article>').join(""):'<p class="health-muted">لا توجد حجوزات واردة.</p>';
+ }catch(e){root.textContent="تعذر تحميل الحجوزات الواردة. تحقق من قواعد Firestore.";}
+}
+async function loadAdminQueue(){
+ const root=$("healthAdminQueue");if(!root)return;
+ try{const snap=await db.collection("healthcareProviders").where("verificationStatus","==","pending").limit(100).get();
+ root.innerHTML=snap.empty?"لا توجد جهات بانتظار المراجعة.":snap.docs.map(d=>{const x=d.data();return '<article class="health-card"><strong>'+esc(x.name)+'</strong><div>'+esc(x.type)+" · "+esc(x.specialty||"")+' · '+esc(x.area||"")+'</div><div class="health-muted">رقم التواصل: '+esc(x.phone||"غير مضاف")+'</div><div class="health-actions"><button class="primary" type="button" data-health-verify="'+d.id+'">اعتماد بعد التحقق</button><button class="secondary" type="button" data-health-reject="'+d.id+'">رفض</button></div></article>';}).join("");
+ }catch(e){root.textContent="تعذر تحميل قائمة المراجعة.";}
+}
+async function updateAppointment(id){
+ const status=$("[data-health-status='"+id+"']")?.value,queue=$("[data-health-queue='"+id+"']")?.value,wait=$("[data-health-wait='"+id+"']")?.value;
+ try{await db.collection("healthAppointments").doc(id).update({status,queueNumber:queue?Math.max(1,Math.min(999,Number(queue))):null,waitMinutes:wait!==""?Math.max(0,Math.min(1440,Number(wait))):null,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});msg("تم تحديث حالة الحجز ووقت الانتظار.");}
+ catch(e){msg("تعذر تحديث الحجز. تحقق من صلاحيات حساب الجهة الطبية.");}
+}
+async function moderateProvider(id,status){
+ try{await db.collection("healthcareProviders").doc(id).update({verificationStatus:status,verifiedAt:firebase.firestore.FieldValue.serverTimestamp()});msg(status==="verified"?"تم اعتماد الجهة.":"تم رفض الجهة.");loadHealth();}
+ catch(e){msg("تعذر تحديث التوثيق. تأكد من صلاحيات المدير في قواعد Firestore.");}
+}
+function healthClick(e){
+ const b=e.target.closest("button");if(!b)return;
+ if(b.id==="healthSearchBtn"){const type=$("healthSearchType").value,area=$("healthSearchArea").value.trim().toLowerCase(),term=$("healthSearchTerm").value.trim().toLowerCase();const rows=healthProviders.filter(x=>(!type||x.type===type)&&(!area||String(x.area||"").toLowerCase().includes(area))&&(!term||[x.name,x.specialty,x.description].some(v=>String(v||"").toLowerCase().includes(term))));$("healthProviderResults").innerHTML=renderProviderCards(rows);return;}
+ if(b.dataset.healthBook){openHealthBooking(b.dataset.healthBook);return;}
+ if(b.dataset.healthUpdate){updateAppointment(b.dataset.healthUpdate);return;}
+ if(b.dataset.healthVerify){moderateProvider(b.dataset.healthVerify,"verified");return;}
+ if(b.dataset.healthReject){moderateProvider(b.dataset.healthReject,"rejected");return;}
+}
+async function healthSubmit(e){
+ if(e.target.id==="healthProviderForm")return saveProvider(e);
+ if(e.target.id==="healthAppointmentForm")return saveAppointment(e);
+}
+const oldShowPage=window.showPage;
+if(typeof oldShowPage==="function")window.showPage=function(id){oldShowPage(id);if(id==="alamHealthPage")loadHealth();};
+document.addEventListener("DOMContentLoaded",installHealth,{once:true});
+if(document.readyState!=="loading")installHealth();
+const mo=new MutationObserver(installHealth);if(document.body)mo.observe(document.body,{childList:true,subtree:true});setTimeout(()=>mo.disconnect(),25000);
+})();
+</script>
 </body>
 </html>
