@@ -200,12 +200,12 @@ service cloud.firestore {
         && request.resource.data.planRole == request.resource.data.role
         && request.resource.data.planPriceIQD is int
         && request.resource.data.planPriceIQD > 0
-        && request.resource.data.planName is string
-        && request.resource.data.planName.size() <= 100
         && request.resource.data.createdAt == request.time
         && request.resource.data.updatedAt == request.time
         && (
           (request.resource.data.status == 'pending_payment'
+            && request.resource.data.planName is string
+            && request.resource.data.planName.size() <= 100
             && request.resource.data.planId in ['monthly', 'threeMonths']
             && request.resource.data.planDays in [30, 90]
             && request.resource.data.paymentReference is string
