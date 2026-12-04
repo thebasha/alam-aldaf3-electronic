@@ -4,7 +4,8 @@
   "private": true,
   "description": "عالم الدفع الإلكتروني - Android prototype",
   "scripts": {
-    "build:android": "npx esbuild ads.js --bundle --platform=browser --format=iife --outfile=www/admob.bundle.js && npx cap sync android"
+    "build:android": "npx esbuild ads.js --bundle --platform=browser --format=iife --outfile=www/admob.bundle.js && npx cap sync android",
+    "test:market": "node --test tests/friday-market.rules.test.js"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",
@@ -13,6 +14,9 @@
   },
   "devDependencies": {
     "@capacitor/cli": "^7.4.3",
-    "esbuild": "^0.25.0"
+    "esbuild": "^0.25.0",
+    "@firebase/rules-unit-testing": "^4.0.1",
+    "firebase": "^10.14.1",
+    "firebase-tools": "^14.22.0"
   }
 }
