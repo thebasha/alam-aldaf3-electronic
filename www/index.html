@@ -3508,7 +3508,7 @@ button{font-size:14px;line-height:1.4}
   const root=$("marketplaceOrderList");
   if(root){
    const rows=[...root.children];rows.sort((a,b)=>order.indexOf(a.querySelector("[data-move-category]")?.dataset.moveCategory)-order.indexOf(b.querySelector("[data-move-category]")?.dataset.moveCategory));
-   rows.forEach(row=>{const b=row.querySelector("[data-move-category]");if(b){row.dataset.categoryId=b.dataset.moveCategory;const strong=row.querySelector("strong");if(strong)strong.textContent=strong.textContent.replace(/\s*استخدام\s*\d+/,"").trim();row.querySelectorAll("small,button").forEach(x=>x.remove());}root.appendChild(row);});
+   rows.forEach(row=>{const b=row.querySelector("[data-move-category]");if(b){row.dataset.categoryId=b.dataset.moveCategory;const strong=row.querySelector("strong");if(strong)strong.textContent=strong.textContent.replace(/\s*استخدام\s*\d+/,"").trim();row.querySelectorAll("small,button").forEach(x=>x.remove());}if(root.children[rows.indexOf(row)]!==row)root.insertBefore(row,root.children[rows.indexOf(row)]||null);});
   }
  }
  function installDrag(root){
@@ -3591,7 +3591,7 @@ button{font-size:14px;line-height:1.4}
    const root=document.querySelector(parent);if(!root)return;
    const nodes=[...root.querySelectorAll(sel)];
    nodes.sort((a,b)=>order.indexOf(idOf(a))-order.indexOf(idOf(b)));
-   nodes.forEach(n=>root.appendChild(n));
+   nodes.forEach((n,i)=>{if(root.children[i]!==n)root.insertBefore(n,root.children[i]||null);});
   });
   const panels=document.querySelector("#homeCustomerListings");
   if(panels){
@@ -3601,7 +3601,7 @@ button{font-size:14px;line-height:1.4}
     const y=b.querySelector("[data-home-add-cat]")?.dataset.homeAddCat||"";
     return order.indexOf(x)-order.indexOf(y);
    });
-   nodes.forEach(n=>panels.appendChild(n));
+   nodes.forEach((n,i)=>{if(panels.children[i]!==n)panels.insertBefore(n,panels.children[i]||null);});
   }
  }
  function candidates(){return [...document.querySelectorAll("#homeMainTabs [data-home-main-cat]:not([data-home-main-cat='all']),#homeListingTabs [data-home-cat]:not([data-home-cat='all'])")]}
