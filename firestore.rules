@@ -848,21 +848,3 @@ service cloud.firestore {
     }
   }
 }
-)
-        && request.resource.data.mediaUrl is string
-        && request.resource.data.mediaUrl.matches('^https://firebasestorage\\.googleapis\\.com/.*$')
-        && request.resource.data.mediaType.matches('^(image/(jpeg|png|webp)|video/(mp4|webm|quicktime))$')
-        && request.resource.data.status == 'active'
-        && request.resource.data.createdAt == request.time;
-      }
-      allow read: if isAdmin() || (signedIn() && fridayMarketEnabled());
-      allow create: if signedIn() && fridayMarketEnabled() && validFeedPost();
-      allow update: if false;
-      allow delete: if isAdmin() || (signedIn() && resource.data.ownerUid == request.auth.uid);
-    }
-
-    match /{document=**} {
-      allow read, write: if false;
-    }
-  }
-}
