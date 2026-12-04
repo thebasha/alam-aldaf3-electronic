@@ -4130,7 +4130,50 @@ async function loadOfficeInbox(){
   $("alamOfficeInboxList").innerHTML=rows.length?rows.map(x=>'<div class="office-doc-row"><strong>'+esc(x.type||"معاملة")+'</strong><div class="office-muted">الزبون: '+esc(x.customerName||"زبون")+'</div><span class="office-status">'+esc(statusLabel(x.status))+'</span><div class="office-actions"><button type="button" class="secondary" data-open-office-request="'+esc(x.id)+'">عرض الملفات والمراسلة</button></div></div>').join(""):"لا توجد طلبات واردة حالياً.";
  }catch(e){console.warn("Office inbox:",e);$("alamOfficeInboxList").textContent="تعذر تحميل الطلبات الواردة. تأكد من قواعد Firestore.";}
 }
-async function openRequest(id){
+async function renderOfficeFiles(files){
+ if(!files.length)return "لا توجد مرفقات محفوظة بعد.";
+ const groups=new Map(),other=[];
+ files.forEach((f,i)=>{
+  const label=String(f.label||f.name||"مستند");
+  const front=/الوجه الأمامي|الوجه الامامي|وجه أمامي|وجه امامي/.test(label);
+  const back=/الوجه الخلفي|الوجه الخلفي|وجه خلفي/.test(label);
+  if(front||back){
+   const base=label.replace(/\s*[-–—]?\s*(الوجه الأمامي|الوجه الامامي|وجه أمامي|وجه امامي|الوجه الخلفي|وجه خلفي)\s*/g,"").trim()||"المستند";
+   if(!groups.has(base))groups.set(base,[]);
+   groups.get(base).push({f,i,side:front?"الوجه الأمامي":"الوجه الخلفي"});
+  }else other.push({f,i});
+ });
+ let html='<div class="office-doc-row"><strong>📁 المستمسكات مرتبة حسب المستند</strong><div class="office-actions"><button class="primary" type="button" data-office-copy-all="1">📋 نسخ روابط جميع المستمسكات</button></div><p class="office-muted">تُنسخ الروابط الخاصة بملفات الطلب لتتمكن من فتحها أو تنزيلها.</p>';
+ for(const [name,items] of groups){
+  html+='<div class="office-doc-row"><strong>'+esc(name)+'</strong><div class="office-muted">'+items.map(x=>esc(x.side)).join(" + ")+'</div><div class="office-actions">';
+  items.forEach(x=>{html+='<button class="secondary" type="button" data-office-download="'+esc(x.f.path)+'">'+esc(x.side)+' — فتح</button>';});
+  html+='<button class="secondary" type="button" data-office-copy-group="'+items.map(x=>x.i).join(",")+'">📋 نسخ وجهي المستند</button></div></div>';
+ }
+ if(other.length){
+  html+='<div class="office-doc-row"><strong>📄 مستندات وصور أخرى</strong><div class="office-actions">';
+  other.forEach(x=>{html+='<button class="secondary" type="button" data-office-download="'+esc(x.f.path)+'">'+esc(x.f.label||x.f.name||"مستند")+' — فتح</button>';});
+  html+='</div></div>';
+ }
+ html+='</div>';return html;
+}
+async function copyOfficeFiles(indices){
+ try{
+  const snap=await db.collection("officeRequests").doc(selectedRequest).get();
+  if(!snap.exists)throw new Error("الطلب غير موجود");
+  const data=snap.data(),files=Array.isArray(data.files)?data.files:[];
+  const chosen=indices==="all"?files:indices.map(i=>files[i]).filter(Boolean);
+  if(!chosen.length)throw new Error("لا توجد ملفات لنسخها");
+  const urls=await Promise.all(chosen.map(f=>getStorage().ref(f.path).getDownloadURL()));
+  const lines=chosen.map((f,i)=>(f.label||f.name||"مستند")+" : "+urls[i]).join("\n");
+  if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(lines);
+  else{
+   const area=document.createElement("textarea");area.value=lines;area.style.position="fixed";area.style.opacity="0";document.body.appendChild(area);area.select();
+   if(!document.execCommand("copy"))throw new Error("المتصفح لم يسمح بالنسخ");area.remove();
+  }
+  setStatus(indices==="all"?"تم نسخ روابط جميع المستمسكات.":"تم نسخ روابط وجهي المستند.");
+ }catch(e){console.warn("Copy office document links:",e);setStatus("تعذر نسخ الروابط: "+(e.message||"تحقق من صلاحيات الملفات"));}
+}
+function openRequest(id){
  selectedRequest=id;
  if(chatOff){chatOff();chatOff=null;}
  const u=auth.currentUser;if(!u)return;
@@ -4141,7 +4184,7 @@ async function openRequest(id){
   const x=snap.data();if(x.customerUid!==u.uid&&x.officeUid!==u.uid)throw new Error("ليس لديك صلاحية الوصول إلى هذا الطلب");
   $("alamOfficeRequestInfo").innerHTML="<strong>"+esc(x.type||"معاملة")+"</strong><br>المكتب: "+esc(x.officeName||"مكتب")+"<br>الحالة: "+esc(statusLabel(x.status))+"<br>ملاحظات الزبون: "+esc(x.notes||"لا توجد");
   const files=Array.isArray(x.files)?x.files:[];
-  $("alamOfficeFiles").innerHTML=files.length?'<div class="office-doc-row"><strong>المرفقات الخاصة</strong>'+files.map(f=>'<div class="office-actions"><span>'+esc(f.label||f.name||"مستند")+'</span><button class="secondary" type="button" data-office-download="'+esc(f.path)+'">فتح / تنزيل</button></div>').join("")+'</div>':"لا توجد مرفقات محفوظة بعد.";
+  $("alamOfficeFiles").innerHTML=renderOfficeFiles(files);
   if(x.officeUid===u.uid){
    $("alamOfficeStatusActions").innerHTML='<label>تحديث حالة الطلب <select id="alamOfficeStatusSelect">'+["review","need_docs","processing","ready","completed","cancelled"].map(v=>'<option value="'+v+'" '+(x.status===v?"selected":"")+'>'+statusLabel(v)+'</option>').join("")+'</select></label><button class="secondary" type="button" id="alamOfficeSaveStatus">حفظ الحالة</button>';
   }
