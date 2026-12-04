@@ -10,6 +10,7 @@ let listenersRegistered = false;
 let retryTimer = null;
 let responseTimer = null;
 let initialized = false;
+let consentConfigurationMissing = false;
 
 function setAdStatus(message, isError = false) {
   const slot = document.querySelector('.alam-ad-google-slot');
@@ -62,6 +63,10 @@ function scheduleRetry() {
 async function startAdMob() {
   if (!window.Capacitor || typeof window.Capacitor.isNativePlatform !== 'function' || !window.Capacitor.isNativePlatform()) {
     setAdStatus('إعلانات Google تظهر داخل تطبيق Android فقط.');
+    return false;
+  }
+  if (consentConfigurationMissing) {
+    setAdStatus('يلزم إعداد نموذج موافقة الخصوصية في حساب AdMob قبل تشغيل الإعلانات.', true);
     return false;
   }
   if (startPromise) return startPromise;
@@ -124,11 +129,19 @@ async function startAdMob() {
     } catch (error) {
       clearResponseTimer();
       console.warn('AdMob initialization/banner error:', error);
-      setAdStatus('حدث خطأ أثناء تشغيل إعلان Google — ' + errorDetails(error), true);
+      const details = errorDetails(error);
+      const consentConfigError = /publisher misconfiguration|no form\(s\) configured|no forms configured/i.test(details);
+      if (consentConfigError) {
+        consentConfigurationMissing = true;
+        setAdStatus('إعداد ناقص في AdMob: أنشئ وانشر نموذج موافقة الخصوصية لهذا التطبيق، ثم أعد فتح التطبيق.', true);
+        console.error('AdMob UMP consent message is not configured for this app ID. Ads are safely paused until the message is published.');
+      } else {
+        setAdStatus('حدث خطأ أثناء تشغيل إعلان Google — ' + details, true);
+      }
       return false;
     } finally {
       startPromise = null;
-      if (!document.body.classList.contains('alam-admob-banner-active')) scheduleRetry();
+      if (!consentConfigurationMissing && !document.body.classList.contains('alam-admob-banner-active')) scheduleRetry();
     }
   })();
 
