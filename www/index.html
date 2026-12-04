@@ -3558,7 +3558,7 @@ button{font-size:14px;line-height:1.4}
 
 <style id="alam-category-longpress-v2">
 #marketplaceCategoryManager,#marketplaceOrderList{display:none!important}
-#serviceListingCategories [data-service-listing-cat],
+
 #homeMainTabs [data-home-main-cat]:not([data-home-main-cat="all"]),
 #homeListingTabs [data-home-cat]:not([data-home-cat="all"]){
  cursor:grab;user-select:none;-webkit-user-select:none;
@@ -3604,7 +3604,7 @@ button{font-size:14px;line-height:1.4}
    nodes.forEach(n=>panels.appendChild(n));
   }
  }
- function candidates(){return [...document.querySelectorAll("#serviceListingCategories [data-service-listing-cat],#homeMainTabs [data-home-main-cat]:not([data-home-main-cat='all']),#homeListingTabs [data-home-cat]:not([data-home-cat='all'])")]}
+ function candidates(){return [...document.querySelectorAll("#homeMainTabs [data-home-main-cat]:not([data-home-main-cat='all']),#homeListingTabs [data-home-cat]:not([data-home-cat='all'])")]}
  function clearMarks(){candidates().forEach(n=>n.classList.remove("alam-category-hold","alam-category-drop-before","alam-category-drop-after"))}
  function reorder(target){
   if(!drag||!target||target===drag||!drag.parentElement||drag.parentElement!==target.parentElement)return;
@@ -3624,7 +3624,7 @@ button{font-size:14px;line-height:1.4}
   }else{drag=null;active=false}
  }
  document.addEventListener("pointerdown",e=>{
-  const el=e.target.closest("#serviceListingCategories [data-service-listing-cat],#homeMainTabs [data-home-main-cat]:not([data-home-main-cat='all']),#homeListingTabs [data-home-cat]:not([data-home-cat='all'])");
+  const el=e.target.closest("#homeMainTabs [data-home-main-cat]:not([data-home-main-cat='all']),#homeListingTabs [data-home-cat]:not([data-home-cat='all'])");
   if(!el||e.button!==0)return;
   drag=el;startX=e.clientX;startY=e.clientY;
   timer=setTimeout(()=>{active=true;drag.classList.add("alam-category-hold");},520);
@@ -3633,7 +3633,7 @@ button{font-size:14px;line-height:1.4}
   if(!drag)return;
   if(!active){if(Math.abs(e.clientX-startX)+Math.abs(e.clientY-startY)>12){clearTimeout(timer);timer=null;drag=null;}return;}
   e.preventDefault();
-  const t=document.elementFromPoint(e.clientX,e.clientY)?.closest("#serviceListingCategories [data-service-listing-cat],#homeMainTabs [data-home-main-cat]:not([data-home-main-cat='all']),#homeListingTabs [data-home-cat]:not([data-home-cat='all'])");
+  const t=document.elementFromPoint(e.clientX,e.clientY)?.closest("#homeMainTabs [data-home-main-cat]:not([data-home-main-cat='all']),#homeListingTabs [data-home-cat]:not([data-home-cat='all'])");
   if(t&&t.parentElement===drag.parentElement&&t!==drag){startY=e.clientY;reorder(t);}
  },{passive:false});
  document.addEventListener("pointerup",finish);
