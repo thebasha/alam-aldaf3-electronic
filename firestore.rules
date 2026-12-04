@@ -184,34 +184,43 @@ service cloud.firestore {
           'uid', 'traderName', 'email', 'phone', 'role', 'status',
           'planPriceIQD', 'planId', 'planName', 'planRole', 'planDays',
           'paymentReference', 'paymentRequestedAt', 'paymentStatus',
-          'createdAt', 'updatedAt'
+          'trialStartedAt', 'trialEndsAt', 'createdAt', 'updatedAt'
         ])
         && request.resource.data.uid == uid
         && request.resource.data.role in ['trader', 'office', 'taxi']
         && subscriptionGateEnabled(request.resource.data.role)
         && exists(/databases/$(database)/documents/users/$(uid))
         && get(/databases/$(database)/documents/users/$(uid)).data.requestedRole == request.resource.data.role
-        && request.resource.data.status == 'pending_payment'
-        && request.resource.data.planRole == request.resource.data.role
-        && request.resource.data.planId in ['monthly', 'threeMonths']
-        && request.resource.data.planDays in [30, 90]
-        && request.resource.data.planPriceIQD is int
-        && request.resource.data.planPriceIQD > 0
-        && request.resource.data.planName is string
-        && request.resource.data.planName.size() <= 100
-        && request.resource.data.paymentReference is string
-        && request.resource.data.paymentReference.size() > 0
-        && request.resource.data.paymentReference.size() <= 120
         && request.resource.data.traderName is string
         && request.resource.data.traderName.size() <= 80
         && request.resource.data.email is string
         && request.resource.data.email.size() <= 120
         && request.resource.data.phone is string
         && request.resource.data.phone.size() <= 40
-        && request.resource.data.paymentStatus == 'pending_review'
-        && request.resource.data.paymentRequestedAt == request.time
+        && request.resource.data.planRole == request.resource.data.role
+        && request.resource.data.planPriceIQD is int
+        && request.resource.data.planPriceIQD > 0
+        && request.resource.data.planName is string
+        && request.resource.data.planName.size() <= 100
         && request.resource.data.createdAt == request.time
-        && request.resource.data.updatedAt == request.time;
+        && request.resource.data.updatedAt == request.time
+        && (
+          (request.resource.data.status == 'pending_payment'
+            && request.resource.data.planId in ['monthly', 'threeMonths']
+            && request.resource.data.planDays in [30, 90]
+            && request.resource.data.paymentReference is string
+            && request.resource.data.paymentReference.size() > 0
+            && request.resource.data.paymentReference.size() <= 120
+            && request.resource.data.paymentStatus == 'pending_review'
+            && request.resource.data.paymentRequestedAt == request.time)
+          ||
+          (request.resource.data.status == 'trial'
+            && request.resource.data.paymentStatus == 'not_required'
+            && request.resource.data.trialStartedAt == request.time
+            && request.resource.data.trialEndsAt is timestamp
+            && request.resource.data.trialEndsAt > request.time
+            && request.resource.data.trialEndsAt <= request.time + duration.value(31, 'd'))
+        );
       allow read: if owns(uid) || isAdmin();
       allow update: if isAdmin()
         || (owns(uid)
@@ -336,8 +345,11 @@ service cloud.firestore {
       let delivery = request.resource.data.deliveryLocation;
       return request.resource.data.keys().hasOnly([
         'buyerUid', 'sellerUid', 'listingId', 'productTitle', 'unitPriceIQD', 'quantity',
-        'totalIQD', 'buyerContact', 'note', 'deliveryAddress', 'deliveryLocation',
-        'deliveryStatus', 'status', 'paymentStatus', 'paymentMethod', 'createdAt'
+        'totalIQD', 'deliveryFeeIQD', 'totalWithDeliveryIQD', 'orderGroupId',
+        'receiptItems', 'itemsSubtotalIQD', 'deliveryTotalIQD', 'grandTotalIQD',
+        'sellerGovernorate', 'buyerGovernorate', 'buyerContact', 'note',
+        'deliveryGovernorate', 'deliveryDistrict', 'deliveryArea', 'deliveryAddress',
+        'deliveryLocation', 'deliveryStatus', 'status', 'paymentStatus', 'paymentMethod', 'createdAt'
       ])
       && request.resource.data.buyerUid == request.auth.uid
       && request.resource.data.sellerUid == listing.ownerUid
@@ -349,19 +361,48 @@ service cloud.firestore {
       && request.resource.data.quantity >= 1
       && request.resource.data.quantity <= listing.quantity
       && request.resource.data.totalIQD == listing.priceIQD * request.resource.data.quantity
+      && request.resource.data.deliveryFeeIQD is int
+      && request.resource.data.deliveryFeeIQD >= 0
+      && request.resource.data.deliveryFeeIQD <= 5000
+      && request.resource.data.totalWithDeliveryIQD == request.resource.data.totalIQD + request.resource.data.deliveryFeeIQD
+      && request.resource.data.orderGroupId is string
+      && request.resource.data.orderGroupId.size() > 0
+      && request.resource.data.orderGroupId.size() <= 80
+      && request.resource.data.receiptItems is list
+      && request.resource.data.receiptItems.size() > 0
+      && request.resource.data.receiptItems.size() <= 50
+      && request.resource.data.itemsSubtotalIQD is int
+      && request.resource.data.itemsSubtotalIQD >= request.resource.data.totalIQD
+      && request.resource.data.deliveryTotalIQD is int
+      && request.resource.data.deliveryTotalIQD >= request.resource.data.deliveryFeeIQD
+      && request.resource.data.grandTotalIQD == request.resource.data.itemsSubtotalIQD + request.resource.data.deliveryTotalIQD
+      && request.resource.data.sellerGovernorate is string
+      && request.resource.data.sellerGovernorate.size() <= 50
+      && request.resource.data.buyerGovernorate is string
+      && request.resource.data.buyerGovernorate.size() > 0
+      && request.resource.data.buyerGovernorate.size() <= 50
       && request.resource.data.buyerContact is string
       && request.resource.data.buyerContact.size() >= 7
       && request.resource.data.buyerContact.size() <= 40
       && request.resource.data.note is string
       && request.resource.data.note.size() <= 300
+      && request.resource.data.deliveryGovernorate is string
+      && request.resource.data.deliveryGovernorate.size() <= 50
+      && request.resource.data.deliveryDistrict is string
+      && request.resource.data.deliveryDistrict.size() <= 80
+      && request.resource.data.deliveryArea is string
+      && request.resource.data.deliveryArea.size() <= 180
       && request.resource.data.deliveryAddress is string
       && request.resource.data.deliveryAddress.size() <= 240
-      && delivery is map
-      && delivery.lat is number
-      && delivery.lng is number
-      && delivery.precision in ['exact', 'approx']
+      && (delivery == null
+        || (delivery is map
+          && delivery.lat is number
+          && delivery.lat >= -90 && delivery.lat <= 90
+          && delivery.lng is number
+          && delivery.lng >= -180 && delivery.lng <= 180
+          && delivery.precision in ['exact', 'approx']))
       && request.resource.data.deliveryStatus == 'pending'
-      && request.resource.data.status in ['awaiting_delivery', 'awaiting_payment']
+      && request.resource.data.status == (request.resource.data.paymentMethod == 'cash_on_delivery' ? 'awaiting_delivery' : 'awaiting_payment')
       && request.resource.data.paymentStatus == 'unpaid'
       && request.resource.data.paymentMethod in ['cash_on_delivery', 'superqi_manual']
       && request.resource.data.createdAt == request.time;
