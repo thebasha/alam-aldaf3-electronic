@@ -4226,6 +4226,8 @@ function onClick(e){
  if(e.target.closest("#alamOfficeAddDoc")){addDocRow();return;}
  const rm=e.target.closest("[data-remove-doc]");if(rm){rm.closest("[data-doc-row]")?.remove();return;}
  const open=e.target.closest("[data-open-office-request]");if(open){openRequest(open.dataset.openOfficeRequest);return;}
+ const copyAll=e.target.closest("[data-office-copy-all]");if(copyAll){copyOfficeFiles("all");return;}
+ const copyGroup=e.target.closest("[data-office-copy-group]");if(copyGroup){copyOfficeFiles(copyGroup.dataset.officeCopyGroup.split(",").map(Number));return;}
  const dl=e.target.closest("[data-office-download]");if(dl){openFile(dl.dataset.officeDownload);return;}
 }
 document.addEventListener("DOMContentLoaded",install,{once:true});
