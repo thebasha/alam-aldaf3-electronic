@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1d35">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'self' https://www.google.com https://www.recaptcha.net https://router.project-osrm.org; img-src 'self' data: https://*.tile.openstreetmap.org https://server.arcgisonline.com; style-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://www.google.com https://www.recaptcha.net https://unpkg.com https://cdn.jsdelivr.net; connect-src 'self' https://www.google.com https://www.recaptcha.net https://router.project-osrm.org https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://world.openfoodfacts.org; font-src 'self' data:; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'self' https://www.google.com https://www.recaptcha.net https://router.project-osrm.org; img-src 'self' data: https://firebasestorage.googleapis.com; media-src 'self' blob: https://firebasestorage.googleapis.com https://*.tile.openstreetmap.org https://server.arcgisonline.com; style-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://www.google.com https://www.recaptcha.net https://unpkg.com https://cdn.jsdelivr.net; connect-src 'self' https://www.google.com https://www.recaptcha.net https://router.project-osrm.org https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://world.openfoodfacts.org; font-src 'self' data:; upgrade-insecure-requests">
 <title>عالم الدفع الإلكتروني | Alam Electronic Payment</title>
 <style>
 :root{--navy:#0b1d35;--navy2:#142d4d;--blue:#087eaa;--cyan:#20b8c5;--gold:#e7b85b;--bg:#f3f6fa;--ink:#17263c;--muted:#718096;--line:#e6ebf1;--white:#fff;--green:#13865b;--red:#bd4545;--shadow:0 10px 28px #102b4810}
@@ -552,6 +552,42 @@ body{overflow-x:clip}
 }
 </style>
 <!-- AdMob Banner: native Android preview uses Google's demo ad until verified. -->
+
+<style id="friday-market-v1">
+#fridayMarketPage{direction:rtl;color:#f4f8ff}
+.fm-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:4px 0 14px}
+.fm-head h2{margin:0;color:#ffd15d;font-size:21px}
+.fm-actions{display:flex;gap:8px;flex-wrap:wrap}
+.fm-btn{border:1px solid #268bc5;border-radius:12px;padding:9px 13px;background:#0b3155;color:#fff;font-weight:700}
+.fm-btn.gold{background:linear-gradient(180deg,#ffe47c,#ffbd25);color:#10233a;border-color:#ffe7a1}
+.fm-card{background:linear-gradient(145deg,#092746,#06172d);border:1px solid #1a6b9d;border-radius:17px;padding:14px;margin:0 0 13px;box-shadow:0 8px 22px #0004}
+.fm-stories{display:flex;gap:12px;overflow-x:auto;padding:7px 2px 13px}
+.fm-story{flex:0 0 78px;width:78px;border:0;background:transparent;color:#fff;text-align:center;padding:0}
+.fm-story-ring{display:grid;place-items:center;width:68px;height:68px;margin:0 auto 6px;border-radius:50%;padding:3px;background:linear-gradient(135deg,#ffcf42,#08a8ed,#8a56f5)}
+.fm-story-ring img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:3px solid #071a31;background:#173c5c}
+.fm-story b{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fm-form{display:grid;gap:9px}
+.fm-form label{font-weight:700;font-size:13px}
+.fm-form textarea,.fm-form select,.fm-form input[type=file]{width:100%;border:1px solid #54718e;border-radius:11px;background:#04172f;color:#fff;padding:11px}
+.fm-form textarea{min-height:75px;resize:vertical}
+.fm-hint{font-size:11px;color:#b9cce0;line-height:1.7}
+.fm-post{overflow:hidden}
+.fm-post-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.fm-post-owner{display:flex;align-items:center;gap:9px;min-width:0}
+.fm-avatar{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#1c5078;border:1px solid #61c9ed}
+.fm-post-owner strong{display:block;font-size:13px}
+.fm-post-owner small{display:block;color:#b4c9de;font-size:10px;margin-top:3px}
+.fm-media{display:block;width:100%;max-height:560px;object-fit:contain;background:#020a15;border-radius:12px}
+.fm-caption{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8;margin:10px 2px 2px;font-size:14px}
+.fm-delete{border:1px solid #a94b55;background:#54242d;color:#fff;border-radius:10px;padding:7px 10px;font-size:11px}
+.fm-empty{text-align:center;padding:22px;color:#b9cce0}
+.fm-alert{border:1px solid #a87822;background:#3a2b13;color:#ffe5a6;border-radius:13px;padding:13px;line-height:1.8}
+.fm-viewer{position:fixed;inset:0;z-index:9999;background:#000e;display:none;align-items:center;justify-content:center;padding:18px}
+.fm-viewer.open{display:flex}
+.fm-viewer-inner{width:min(720px,100%);max-height:92vh;overflow:auto;background:#071a31;border:1px solid #288bc4;border-radius:18px;padding:12px}
+.fm-viewer-inner video,.fm-viewer-inner img{display:block;width:100%;max-height:72vh;object-fit:contain;background:#000;border-radius:12px}
+@media(min-width:700px){#fridayMarketPage .fm-feed{max-width:720px;margin:auto}.fm-card{padding:17px}}
+</style>
 </head>
 <body>
 <div class="shell">
@@ -952,6 +988,24 @@ body{overflow-x:clip}
 #adminDashboard .admin-panel-section{scroll-margin-top:12px}
 @media(min-width:650px){#adminDashboard .admin-menu{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
+
+<section id="fridayMarketPage" class="page">
+ <div class="fm-head"><div><h2>🟣 سوق الجمعة</h2><div class="fm-hint">مساحة مشتركة لمنشورات وقصص جميع المشتركين</div></div><div class="fm-actions"><button type="button" class="fm-btn" id="fmRefresh">↻ تحديث</button><button type="button" class="fm-btn hidden" id="fmAdminToggle">إيقاف السوق</button></div></div>
+ <div id="fmStatus" aria-live="polite"></div>
+ <div class="fm-feed">
+  <div class="fm-card"><strong>القصص</strong><div class="fm-stories" id="fmStories"><div class="fm-empty">جارٍ تحميل القصص…</div></div></div>
+  <form class="fm-card fm-form" id="fmPublishForm">
+   <strong>شارك منشوراً أو قصة</strong>
+   <label for="fmKind">نوع المشاركة</label><select id="fmKind"><option value="post">منشور يبقى حتى حذفه</option><option value="story">قصة تبقى حتى حذفها</option></select>
+   <label for="fmCaption">النص</label><textarea id="fmCaption" maxlength="1200" placeholder="اكتب وصفاً أو رسالة…"></textarea>
+   <label for="fmMedia">صورة أو مقطع فيديو</label><input id="fmMedia" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" required>
+   <div class="fm-hint">مسموح الصور والفيديو فقط. الروابط الخارجية محظورة. الحد الأقصى للفيديو أو الصورة 50 ميغابايت. لا تنتهي القصص تلقائياً؛ تبقى حتى يحذفها صاحبها أو المدير.</div>
+   <button class="fm-btn gold" id="fmPublishBtn" type="submit">نشر المشاركة</button>
+  </form>
+  <div id="fmPosts"><div class="fm-empty">جارٍ تحميل المنشورات…</div></div>
+ </div>
+ <div class="fm-viewer" id="fmStoryViewer" role="dialog" aria-modal="true"><div class="fm-viewer-inner"><div class="fm-head"><strong id="fmViewerOwner">القصة</strong><button class="fm-btn" type="button" id="fmViewerClose">إغلاق ✕</button></div><div id="fmViewerMedia"></div><p id="fmViewerCaption" class="fm-caption"></p><div id="fmViewerDelete"></div></div></div>
+</section>
 </main>
 <div id="adminEditListingModal" class="hidden" style="position:fixed;inset:0;background:#07182de8;z-index:20;display:grid;place-items:center;padding:18px">
  <form id="adminEditListingForm" class="formbox" style="width:min(480px,100%);max-height:90vh;overflow:auto">
@@ -993,6 +1047,7 @@ body{overflow-x:clip}
  <button class="active" data-go="home" type="button"><span aria-hidden="true">⌂</span><b>الرئيسية</b></button>
  <button data-go="services" type="button"><span aria-hidden="true">▦</span><b>الأقسام</b></button>
  <button data-go="cart" type="button"><span aria-hidden="true">🛒</span><b>طلباتي <small id="navCartCount">0</small></b></button>
+ <button data-go="fridayMarketPage" type="button"><span aria-hidden="true">🟣</span><b>سوق الجمعة</b></button>
 </div></nav>
 
 <div class="quick-tools" aria-label="أدوات مساعدة">
@@ -4495,5 +4550,99 @@ const mo=new MutationObserver(awInstall);if(document.body)mo.observe(document.bo
 })();
 </script>
 
+
+<script id="friday-market-runtime-v1">
+(function(){
+ "use strict";
+ const $=id=>document.getElementById(id);
+ const esc=value=>String(value==null?"":value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+ let fmAdmin=false,fmEnabled=true,fmLoading=false,fmPosts=[],fmStories=[];
+ const stamp=x=>x&&x.toMillis?x.toMillis():x&&x.toDate?x.toDate().getTime():0;
+ const linkPattern=/(https?:\/\/|www\.|(?:^|\s)[a-z0-9-]+\.(?:com|net|org|io|co|me|ly|app|site|info|biz|ir|iq)(?:\/|\b))/i;
+ const safeMedia=x=>typeof x==="string"&&x.startsWith("https://firebasestorage.googleapis.com/")?x:"";
+ const profileName=async user=>{try{const s=await db.collection("users").doc(user.uid).get(),p=s.exists?s.data():{};return {name:String(p.nickname||p.shopName||p.displayName||user.displayName||"مشترك").slice(0,80),photo:String(p.photoData||"").startsWith("data:image/")?p.photoData:""};}catch(_){return {name:user.displayName||"مشترك",photo:""};}};
+ function status(message,error){const el=$("fmStatus");if(el)el.innerHTML=message?'<div class="'+(error?"fm-alert":"fm-hint")+'">'+esc(message)+'</div>':"";}
+ async function adminCheck(){fmAdmin=false;try{if(auth&&auth.currentUser){const t=await auth.currentUser.getIdTokenResult(true);fmAdmin=t.claims.admin===true;}}catch(e){console.warn("Friday market admin check:",e);}const b=$("fmAdminToggle");if(b)b.classList.toggle("hidden",!fmAdmin);}
+ function mediaMarkup(post,story){const url=safeMedia(post.mediaUrl);if(!url)return '<div class="fm-empty">تعذر عرض الوسيط</div>';const type=String(post.mediaType||"");return type.startsWith("video/")?'<video class="fm-media" src="'+esc(url)+'" controls playsinline preload="metadata"></video>':'<img class="fm-media" src="'+esc(url)+'" alt="وسيط من سوق الجمعة" loading="lazy">';}
+ function canDelete(post){return !!(auth&&auth.currentUser&&(fmAdmin||post.ownerUid===auth.currentUser.uid));}
+ function deleteButton(post){return canDelete(post)?'<button class="fm-delete" type="button" data-fm-delete="'+esc(post.id)+'">حذف</button>':"";}
+ function renderStories(){
+  const root=$("fmStories");if(!root)return;
+  const latest=new Map();fmStories.slice().sort((a,b)=>stamp(b.createdAt)-stamp(a.createdAt)).forEach(x=>{if(!latest.has(x.ownerUid))latest.set(x.ownerUid,x);});
+  const rows=[...latest.values()];
+  root.innerHTML=rows.length?rows.map(x=>'<button type="button" class="fm-story" data-fm-story="'+esc(x.id)+'"><span class="fm-story-ring"><img src="'+esc(x.ownerPhoto||"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 80 80%27%3E%3Crect width=%2780%27 height=%2780%27 fill=%27%231c5078%27/%3E%3Ctext x=%2740%27 y=%2752%27 text-anchor=%27middle%27 font-size=%2738%27 fill=%27white%27%3E%F0%9F%91%A4%3C/text%3E%3C/svg%3E")+'" alt=""></span><b>'+esc(x.ownerName||"مشترك")+'</b></button>').join(""):'<div class="fm-empty">لا توجد قصص بعد. أضف أول قصة.</div>';
+ }
+ function renderPosts(){
+  const root=$("fmPosts");if(!root)return;
+  const rows=fmPosts.slice().sort((a,b)=>stamp(b.createdAt)-stamp(a.createdAt));
+  root.innerHTML=rows.length?rows.map(x=>'<article class="fm-card fm-post"><div class="fm-post-head"><div class="fm-post-owner"><img class="fm-avatar" src="'+esc(x.ownerPhoto||"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 80 80%27%3E%3Crect width=%2780%27 height=%2780%27 fill=%27%231c5078%27/%3E%3Ctext x=%2740%27 y=%2752%27 text-anchor=%27middle%27 font-size=%2738%27 fill=%27white%27%3E%F0%9F%91%A4%3C/text%3E%3C/svg%3E")+'" alt=""><div><strong>'+esc(x.ownerName||"مشترك")+'</strong><small>منشور في سوق الجمعة</small></div></div>'+deleteButton(x)+'</div>'+mediaMarkup(x,false)+(x.caption?'<p class="fm-caption">'+esc(x.caption)+'</p>':"")+'</article>').join(""):'<div class="fm-card fm-empty">لا توجد منشورات بعد. كن أول من يشارك.</div>';
+ }
+ async function load(){
+  if(fmLoading||!$("fridayMarketPage"))return;
+  if(!auth||!auth.currentUser||!db){status("سجّل الدخول لعرض سوق الجمعة.",true);return;}
+  fmLoading=true;status("جارٍ تحميل سوق الجمعة…");
+  try{
+   await adminCheck();
+   let setting=await db.collection("appSettings").doc("fridayMarket").get();
+   if(!setting.exists&&fmAdmin){await db.collection("appSettings").doc("fridayMarket").set({enabled:true,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});setting=await db.collection("appSettings").doc("fridayMarket").get();}
+   fmEnabled=!setting.exists||setting.data().enabled===true;
+   const toggle=$("fmAdminToggle");if(toggle){toggle.textContent=fmEnabled?"إيقاف السوق":"إعادة تفعيل السوق";toggle.classList.toggle("hidden",!fmAdmin);}
+   if(!fmEnabled&&!fmAdmin){$("fmStories").innerHTML="";$("fmPosts").innerHTML='<div class="fm-alert">سوق الجمعة متوقف مؤقتاً من المدير. يرجى العودة لاحقاً.</div>';$("fmPublishForm").classList.add("hidden");status("");return;}
+   $("fmPublishForm").classList.remove("hidden");
+   const [posts,stories]=await Promise.all([db.collection("feedPosts").where("kind","==","post").limit(100).get(),db.collection("feedPosts").where("kind","==","story").limit(100).get()]);
+   fmPosts=posts.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.status==="active");
+   fmStories=stories.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.status==="active");
+   renderStories();renderPosts();status("");
+  }catch(e){console.error("Friday market load:",e);status("تعذر تحميل السوق. قد تحتاج قواعد Firestore وStorage إلى النشر من Firebase Console.",true);}
+  finally{fmLoading=false;}
+ }
+ async function publish(e){
+  e.preventDefault();const user=auth&&auth.currentUser;if(!user){status("سجّل الدخول أولاً.",true);return;}
+  const file=$("fmMedia").files[0],caption=$("fmCaption").value.trim(),kind=$("fmKind").value,button=$("fmPublishBtn");
+  if(!file){status("اختر صورة أو مقطع فيديو.",true);return;}
+  if(!/^image\/(jpeg|png|webp)$|^video\/(mp4|webm|quicktime)$/.test(file.type)){status("نوع الملف غير مدعوم. استخدم JPG أو PNG أو WEBP أو MP4 أو WEBM.",true);return;}
+  if(file.size>50*1024*1024){status("حجم الملف أكبر من 50 ميغابايت.",true);return;}
+  if(linkPattern.test(caption)){status("الروابط الخارجية ممنوعة في سوق الجمعة. احذف الرابط من النص.",true);return;}
+  button.disabled=true;status("جارٍ رفع الوسيط ونشر المشاركة…");
+  let path="";
+  try{
+   const person=await profileName(user),clean=file.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(-90)||"media";
+   path="market-media/"+user.uid+"/"+Date.now()+"-"+clean;
+   const ref=firebase.storage().ref().child(path);await ref.put(file,{contentType:file.type});
+   const url=await ref.getDownloadURL();
+   await db.collection("feedPosts").add({ownerUid:user.uid,ownerName:person.name,ownerPhoto:person.photo,kind:kind,caption:caption,mediaPath:path,mediaUrl:url,mediaType:file.type,status:"active",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+   $("fmPublishForm").reset();status("تم النشر بنجاح.");await load();
+  }catch(err){console.error("Friday market publish:",err);if(path)try{await firebase.storage().ref().child(path).delete();}catch(_){}status("تعذر النشر. تحقق من نشر قواعد Firebase ومن اتصال الإنترنت.",true);}
+  finally{button.disabled=false;}
+ }
+ async function removePost(id){
+  const post=fmPosts.concat(fmStories).find(x=>x.id===id);if(!post||!canDelete(post))return;
+  if(!confirm("هل تريد حذف هذه المشاركة نهائياً؟"))return;
+  try{await db.collection("feedPosts").doc(id).delete();if(post.mediaPath)try{await firebase.storage().ref().child(post.mediaPath).delete();}catch(e){console.warn("Media cleanup:",e);}fmPosts=fmPosts.filter(x=>x.id!==id);fmStories=fmStories.filter(x=>x.id!==id);renderPosts();renderStories();const viewer=$("fmStoryViewer");if(viewer)viewer.classList.remove("open");status("تم حذف المشاركة.");}
+  catch(e){console.error(e);status("تعذر حذف المشاركة. تحقق من الصلاحيات.",true);}
+ }
+ function openStory(id){
+  const x=fmStories.find(y=>y.id===id);if(!x)return;
+  $("fmViewerOwner").textContent=x.ownerName||"قصة";
+  $("fmViewerMedia").innerHTML=mediaMarkup(x,true);
+  $("fmViewerCaption").textContent=x.caption||"";
+  $("fmViewerDelete").innerHTML=canDelete(x)?'<button class="fm-delete" type="button" data-fm-delete="'+esc(x.id)+'">حذف القصة</button>':"";
+  $("fmStoryViewer").classList.add("open");
+ }
+ function install(){
+  const page=$("fridayMarketPage");if(!page||page.dataset.ready)return;page.dataset.ready="1";
+  $("fmRefresh").addEventListener("click",load);
+  $("fmPublishForm").addEventListener("submit",publish);
+  $("fmAdminToggle").addEventListener("click",async()=>{if(!fmAdmin)return;const next=!fmEnabled;try{await db.collection("appSettings").doc("fridayMarket").set({enabled:next,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});fmEnabled=next;status(next?"تمت إعادة تفعيل سوق الجمعة.":"تم إيقاف سوق الجمعة عن المشتركين.");await load();}catch(e){console.error(e);status("تعذر تغيير حالة السوق. تحقق من صلاحيات المدير.",true);}});
+  $("fmViewerClose").addEventListener("click",()=>$("fmStoryViewer").classList.remove("open"));
+  page.addEventListener("click",e=>{const story=e.target.closest("[data-fm-story]");if(story){openStory(story.dataset.fmStory);return;}const del=e.target.closest("[data-fm-delete]");if(del)removePost(del.dataset.fmDelete);});
+  if(auth&&auth.currentUser)load();
+ }
+ const base=window.showPage;
+ if(typeof base==="function")window.showPage=function(id){base(id);if(id==="fridayMarketPage")load();};
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install,{once:true});else install();
+ if(auth&&typeof auth.onAuthStateChanged==="function")auth.onAuthStateChanged(user=>{if(user&&$("fridayMarketPage")&&$("fridayMarketPage").classList.contains("active"))load();});
+})();
+</script>
 </body>
 </html>
