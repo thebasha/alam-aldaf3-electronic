@@ -1133,7 +1133,7 @@ async function retryPendingListings(){
    try{
     const seller=await getSellerPublicInfo(auth.currentUser);
     const ref=await db.collection("listings").add({ownerUid:auth.currentUser.uid,sellerName:seller.sellerName,sellerUsername:seller.sellerUsername,sellerRole:seller.sellerRole,priceKind:seller.sellerRole==="trader"?"wholesale":"retail",section:normalizeListingCategory(item.category),category:normalizeListingCategory(item.category),sparePartCategory:String(item.sparePartCategory||""),phoneModel:String(item.phoneModel||"").slice(0,90),title:String(item.title||"").slice(0,100),description:String(item.description||"").slice(0,1500),barcode:String(item.barcode||"").slice(0,32),priceIQD:Math.trunc(Number(item.price)),quantity:Math.min(999999,Math.max(1,Math.trunc(Number(item.quantity ?? 1)))),imageData:String(item.image||""),location:item.location||null,city:"",contact:"",imagePaths:[],status:Number(item.quantity||0)===0?"sold_out":"approved",createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
-    window.__approvedListings=window.__approvedListings||[];window.__approvedListings.unshift({id:ref.id,uid:auth.currentUser.uid,sellerName:seller.sellerName,sellerUsername:seller.sellerUsername,sellerRole:seller.sellerRole,priceKind:seller.sellerRole==="trader"?"wholesale":"retail",category:normalizeListingCategory(item.category),sparePartCategory:item.sparePartCategory||"",phoneModel:item.phoneModel||"",title:item.title,description:item.description,price:Number(item.price),quantity:Number(item.quantity ?? 0),image:item.image,location:item.location||null,status:"approved",createdAtMs:Date.now(),city:""});synced++;
+    window.__approvedListings=window.__approvedListings||[];window.__approvedListings.unshift({id:ref.id,uid:auth.currentUser.uid,sellerName:seller.sellerName,sellerUsername:seller.sellerUsername,sellerRole:seller.sellerRole,priceKind:seller.sellerRole==="trader"?"wholesale":"retail",category:normalizeListingCategory(item.category),listingSubcategory:String(item.listingSubcategory||""),sparePartCategory:item.sparePartCategory||"",phoneModel:item.phoneModel||"",title:item.title,description:item.description,price:Number(item.price),quantity:Number(item.quantity ?? 0),image:item.image,location:item.location||null,status:"approved",createdAtMs:Date.now(),city:""});synced++;
    }catch(err){lastError=err;remaining.push(item);console.error("Retry pending listing:",err);}
   }
   localStorage.setItem("alam_product_listings",JSON.stringify(remaining.slice(0,30)));refreshPendingListingsButton();
@@ -1173,7 +1173,7 @@ $("locationSharingEnabled").addEventListener("change",e=>{
  if(!e.target.checked){$("listingShareLocation").checked=false;pendingListingLocation=null;$("listingLocationState").textContent="مشاركة الموقع متوقفة من إعدادات حسابك.";}
 });
 let approvedListingsUnsubscribe=null;
-function loadApprovedListings(){try{if(approvedListingsUnsubscribe)approvedListingsUnsubscribe();const query=db.collection("listings").where("status","in",["approved","sold_out","sold"]).limit(150);approvedListingsUnsubscribe=query.onSnapshot(snap=>{window.__approvedListings=snap.docs.map(d=>{const x=d.data();const ts=x.createdAt&&typeof x.createdAt.toMillis==="function"?x.createdAt.toMillis():0;return {id:d.id,uid:x.ownerUid||"",sellerName:String(x.sellerName||"تاجر غير محدد"),sellerUsername:String(x.sellerUsername||""),sellerRole:(x.sellerRole==="office"?"office":x.sellerRole==="trader"?"trader":"legacy"),priceKind:x.priceKind==="retail"?"retail":x.priceKind==="wholesale"?"wholesale":"",category:normalizeListingCategory(x.section||x.category||"other"),sparePartCategory:x.sparePartCategory||"",phoneModel:x.phoneModel||"",title:x.title||"",description:x.description||"",price:Number(x.priceIQD||0),quantity:Number(x.quantity ?? 0),image:x.imageData||"",location:x.location||null,status:x.status,createdAtMs:ts,city:x.city||""};}).filter(x=>x.image).sort((a,b)=>b.createdAtMs-a.createdAtMs);renderStore();renderHomeCustomerListings();renderCustomerCart();const stamp=$("listingsLastUpdated");if(stamp)stamp.textContent="آخر تحديث مباشر: "+new Date().toLocaleTimeString("ar-IQ");},e=>{console.error("Live listings unavailable:",e);const stamp=$("listingsLastUpdated");if(stamp)stamp.textContent="تعذر تحميل المنتجات من الخادم: "+(e.code||e.message||"تحقق من صلاحيات Firestore");});}catch(e){console.error("Public listings unavailable:",e);}}
+function loadApprovedListings(){try{if(approvedListingsUnsubscribe)approvedListingsUnsubscribe();const query=db.collection("listings").where("status","in",["approved","sold_out","sold"]).limit(150);approvedListingsUnsubscribe=query.onSnapshot(snap=>{window.__approvedListings=snap.docs.map(d=>{const x=d.data();const ts=x.createdAt&&typeof x.createdAt.toMillis==="function"?x.createdAt.toMillis():0;return {id:d.id,uid:x.ownerUid||"",sellerName:String(x.sellerName||"تاجر غير محدد"),sellerUsername:String(x.sellerUsername||""),sellerRole:(x.sellerRole==="office"?"office":x.sellerRole==="trader"?"trader":"legacy"),priceKind:x.priceKind==="retail"?"retail":x.priceKind==="wholesale"?"wholesale":"",category:normalizeListingCategory(x.section||x.category||"other"),listingSubcategory:String(x.listingSubcategory||""),sparePartCategory:x.sparePartCategory||"",phoneModel:x.phoneModel||"",title:x.title||"",description:x.description||"",price:Number(x.priceIQD||0),quantity:Number(x.quantity ?? 0),image:x.imageData||"",location:x.location||null,status:x.status,createdAtMs:ts,city:x.city||""};}).filter(x=>x.image).sort((a,b)=>b.createdAtMs-a.createdAtMs);renderStore();renderHomeCustomerListings();renderCustomerCart();const stamp=$("listingsLastUpdated");if(stamp)stamp.textContent="آخر تحديث مباشر: "+new Date().toLocaleTimeString("ar-IQ");},e=>{console.error("Live listings unavailable:",e);const stamp=$("listingsLastUpdated");if(stamp)stamp.textContent="تعذر تحميل المنتجات من الخادم: "+(e.code||e.message||"تحقق من صلاحيات Firestore");});}catch(e){console.error("Public listings unavailable:",e);}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&auth.currentUser)loadApprovedListings();});
  $("retryPendingListings").addEventListener("click",retryPendingListings);
  refreshPendingListingsButton();
@@ -1467,7 +1467,7 @@ $("productListingForm").addEventListener("submit",async function(e){
  try{
   const image=selectedListingImageData||await compressListingImage(selectedListingImageFile||$("listingImage").files[0]||$("listingCamera").files[0]);
   const sellerProfile=await db.collection("users").doc(auth.currentUser.uid).get(),sellerData=sellerProfile.exists?sellerProfile.data():{},sellerRole=sellerData.accountType==="office"?"office":"trader";
-  const item={id:"PRD-"+Date.now(),uid:auth.currentUser.uid,sellerRole,priceKind:sellerRole==="trader"?"wholesale":"retail",location:null,barcode:($("listingBarcode")?.value||"").trim(),category:$("listingCategory").value,sparePartCategory:$("listingCategory").value==="spare_parts"?$("sparePartCategory").value:"",phoneModel:$("listingCategory").value==="spare_parts"?$("sparePhoneModel").value.trim():"",title:$("listingTitle").value.trim(),description:$("listingDescription").value.trim(),price:Math.trunc(Number($("listingPrice").value)),quantity:Math.trunc(Number($("listingQuantity").value)),image,status:"approved",createdAt:new Date().toISOString()};
+  const item={id:"PRD-"+Date.now(),uid:auth.currentUser.uid,sellerRole,priceKind:sellerRole==="trader"?"wholesale":"retail",location:null,barcode:($("listingBarcode")?.value||"").trim(),category:$("listingCategory").value,listingSubcategory:window.__alamSelectedListingSubcategory||"",sparePartCategory:$("listingCategory").value==="spare_parts"?$("sparePartCategory").value:"",phoneModel:$("listingCategory").value==="spare_parts"?$("sparePhoneModel").value.trim():"",title:$("listingTitle").value.trim(),description:$("listingDescription").value.trim(),price:Math.trunc(Number($("listingPrice").value)),quantity:Math.trunc(Number($("listingQuantity").value)),image,status:"approved",createdAt:new Date().toISOString()};
   if(!item.title||!item.description||!Number.isInteger(item.price)||item.price<1||item.price>50000000||!Number.isInteger(item.quantity)||item.quantity<1||item.quantity>999999)throw new Error("تحقق من العنوان والسعر والكمية؛ أدخل كمية من 1 إلى 999,999 والسعر من 1 إلى 50,000,000 دينار.");
   let cloudSaved=false,cloudError=null;
   try{
@@ -1476,7 +1476,7 @@ $("productListingForm").addEventListener("submit",async function(e){
    item.id=listingRef.id;
    cloudSaved=true;
    window.__approvedListings=window.__approvedListings||[];
-   window.__approvedListings=[{id:listingRef.id,uid:auth.currentUser.uid,sellerName:seller.sellerName,sellerUsername:seller.sellerUsername,sellerRole:item.sellerRole,priceKind:item.priceKind,category:normalizeListingCategory(item.category),title:item.title,description:item.description,price:item.price,quantity:item.quantity,image:item.image,location:item.location||null,status:"approved",createdAtMs:Date.now(),city:""},...window.__approvedListings.filter(x=>x.id!==listingRef.id)];
+   window.__approvedListings=[{id:listingRef.id,uid:auth.currentUser.uid,sellerName:seller.sellerName,sellerUsername:seller.sellerUsername,sellerRole:item.sellerRole,priceKind:item.priceKind,category:normalizeListingCategory(item.category),listingSubcategory:item.listingSubcategory||"",title:item.title,description:item.description,price:item.price,quantity:item.quantity,image:item.image,location:item.location||null,status:"approved",createdAtMs:Date.now(),city:""},...window.__approvedListings.filter(x=>x.id!==listingRef.id)];
    renderStore();renderHomeCustomerListings();
   }catch(err){cloudError=err;console.error("Listing Firestore error:",err);}
   try{
@@ -3868,6 +3868,68 @@ button{font-size:14px;line-height:1.4}
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>{install();auth.onAuthStateChanged(u=>{if(u)load();else{following.clear();profiles=[];}});},{once:true});else{install();auth.onAuthStateChanged(u=>{if(u)load();else{following.clear();profiles=[];}});}
  const observer=new MutationObserver(install);observer.observe(document.body,{childList:true,subtree:true});setTimeout(()=>observer.disconnect(),30000);
  const oldShow=window.showPage;if(typeof oldShow==="function")window.showPage=function(id){oldShow(id);if(id==="alamMembersPage")load();};
+})();
+</script>
+
+
+<!-- ALAM CATEGORY TAXONOMY UPDATE 2026-12 -->
+<style>
+#alamSubcategoryChips{display:flex;gap:7px;overflow-x:auto;padding:7px 1px 10px;scrollbar-width:none}
+#alamSubcategoryChips button{flex:0 0 auto;border:1px solid var(--line);border-radius:20px;padding:8px 12px;background:#fff;color:var(--ink);font-size:12px;font-weight:700}
+#alamSubcategoryChips button.active{background:var(--blue,#087f91);color:#fff}
+#listingSubcategoryField{margin-top:8px}
+</style>
+<script id="alam-category-taxonomy-update">
+(function(){
+"use strict";
+const TAX={
+ solar_energy:{label:"☀️ الطاقة الشمسية",subs:["ألواح شمسية","بطاريات الطاقة الشمسية","إنفرترات ومحولات","منظمات الشحن MPPT / PWM","هياكل وقواعد تثبيت","كوابل وأسلاك وموصلات MC4","قواطع وفيوزات وحمايات","صناديق تجميع وتوزيع","عدادات ومراقبة الطاقة","مضخات مياه شمسية","إنارة وكشافات شمسية","سخانات شمسية","ملحقات وأدوات تركيب","أنظمة شمسية جاهزة"]},
+ accessories:{label:"📱 الهواتف",subs:["هواتف جديدة","هواتف مستعملة","انفنكس","نوكيا","هواوي","سامسونج","آيفون","شاومي","ريلمي","أوبو","فيفو","تيكنو","إكسسوارات الهواتف","شواحن وكابلات","سماعات وملحقات"]},
+ vehicles:{label:"🚗 السيارات والدراجات",subs:["سيارات صالون","سيارات دفع رباعي","بيك أب وحمولات","شاحنات وحافلات","مركبات تجارية","دراجات هوائية","دراجات نارية","سكوترات كهربائية","قطع غيار السيارات","قطع غيار الدراجات","إكسسوارات ومستلزمات المركبات"]},
+ property:{label:"🏠 البناء والعقارات",subs:["مواد البناء","منازل للبيع","منازل للإيجار","شقق وعمارات","المزارع والبساتين","قطع أراضٍ سكنية","قطع أراضٍ تجارية","عقارات ومحال تجارية","أراضٍ زراعية"]},
+ food:{label:"🥬 المواد الغذائية",subs:["الحبوب والرز والبقوليات","الطحين والمواد الجافة","الزيوت والسمن","السكر والشاي والقهوة","الألبان والأجبان","اللحوم والدواجن","الأسماك","الخضروات والفواكه","المعلبات والمحفوظات","المشروبات والعصائر","المخبوزات والحلويات","التوابل والبهارات","المواد الغذائية بالجملة","مواد التنظيف المنزلية"]},
+ construction:{label:"🧱 المواد الإنشائية",subs:["السمنت والجبس","الحديد وحديد التسليح","الرمل والحصى","الطابوق والبلوك","الأخشاب والألواح","السيراميك والبورسلان","الرخام والمرمر","الأصباغ والدهانات","العوازل المائية والحرارية","الأنابيب والصحيات","الكهربائيات والإنارة","الأبواب والشبابيك","الأدوات الصحية","معدات وعدد البناء","مواد التشطيب والديكور"]}
+};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function options(select,includeSolar){
+ if(!select)return;
+ if(includeSolar&&!Array.from(select.options).some(o=>o.value==="solar_energy"))select.add(new Option("الطاقة الشمسية","solar_energy"));
+}
+function install(){
+ const cat=$("listingCategory"),form=$("productListingForm");if(!cat||!form)return;
+ options(cat,true);
+ const desc=$("listingDescription")?.closest(".field");
+ if(desc&&!$("listingSubcategoryField")){
+  const field=document.createElement("div");field.className="field hidden";field.id="listingSubcategoryField";
+  field.innerHTML='<label for="listingSubcategory">التصنيف الفرعي *</label><select id="listingSubcategory"></select>';
+  desc.parentNode.insertBefore(field,desc);
+ }
+ function update(){
+  const cfg=TAX[cat.value],field=$("listingSubcategoryField"),sel=$("listingSubcategory");
+  if(!field||!sel)return;
+  if(!cfg){field.classList.add("hidden");sel.required=false;sel.innerHTML="";return;}
+  const old=sel.value;sel.innerHTML=cfg.subs.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join("");
+  if(cfg.subs.includes(old))sel.value=old;
+  field.classList.remove("hidden");sel.required=true;
+ }
+ cat.addEventListener("change",update);update();
+ form.addEventListener("submit",()=>{window.__alamSelectedListingSubcategory=$("listingSubcategory")?.value||"";},true);
+ const categoryLists=[
+  ["homeMainTabs","data-home-main-cat"],["homeListingTabs","data-home-cat"]
+ ];
+ categoryLists.forEach(([id,attr])=>{
+  const root=$(id);if(!root)return;
+  if(!root.querySelector('[data-category-solar]')){const b=document.createElement("button");b.type="button";b.setAttribute(attr,"solar_energy");b.dataset.categorySolar="1";b.textContent="☀️ الطاقة الشمسية";root.appendChild(b);}
+ });
+ const serviceRoot=$("serviceListingCategories");
+ if(serviceRoot&&!serviceRoot.querySelector('[data-service-listing-cat="solar_energy"]')){
+  const b=document.createElement("button");b.className="service";b.type="button";b.dataset.serviceListingCat="solar_energy";b.innerHTML='<div class="service-icon">☀️</div><strong>الطاقة الشمسية</strong><small>ألواح وبطاريات ومحولات وملحقات</small>';serviceRoot.appendChild(b);
+ }
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install,{once:true});else install();
+window.alamMarketplaceTaxonomy=TAX;
+window.alamSubcategoryLabel=function(id,value){const c=TAX[id];return c&&c.subs.includes(value)?value:"";};
 })();
 </script>
 
