@@ -1,6 +1,16 @@
 name: Test Friday Market security
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'firestore.rules'
+      - 'storage.rules'
+      - 'tests/**'
+      - 'firebase.json'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/test-friday-market.yml'
   pull_request:
     paths:
       - 'firestore.rules'
