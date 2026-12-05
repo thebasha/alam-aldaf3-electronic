@@ -832,7 +832,14 @@ service cloud.firestore {
         && request.resource.data.mediaType is string
         && (
           (request.resource.data.mediaPath == '' && request.resource.data.mediaUrl == '' && request.resource.data.mediaType == '')
-          || (request.resource.data.mediaPath.matches('^market-media/' + request.auth.uid + '/[A-Za-z0-9._-]{1,120} {
+          || (request.resource.data.mediaPath.matches('^market-media/' + request.auth.uid + '/[A-Za-z0-9._-]{1,120}')
+            && request.resource.data.mediaUrl.matches('^https://firebasestorage\\.googleapis\\.com/.*')
+            && request.resource.data.mediaType.matches('^(image/(jpeg|png|webp)|video/(mp4|webm|quicktime))'))
+        )
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if isAdmin() || (signedIn() && resource.data.ownerUid == request.auth.uid);
+
+      match /likes/{uid} {
         allow read: if signedIn() && fridayMarketEnabled();
         allow create: if owns(uid)
           && request.resource.data.keys().hasOnly(['uid', 'createdAt'])
