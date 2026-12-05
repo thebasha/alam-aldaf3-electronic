@@ -71,6 +71,7 @@ exports.transferWallet = onCall(async (request) => {
   const senderRef = db.doc("wallets/" + uid);
   const receiverIndexRef = db.doc("walletNumberIndex/" + toWalletNumber);
   const feeRef = db.doc("walletPlatformRevenue/main");
+  const settingsRef = db.doc("walletSettings/main");
   const outcome = await db.runTransaction(async (tx) => {
     const prior = await tx.get(transferRef);
     if (prior.exists) return { duplicate: true, transfer: prior.data() };
@@ -223,7 +224,8 @@ exports.getWalletVerificationStatus = onCall(async (request) => {
   return {
     status: snap.exists ? snap.data().status : "not_submitted",
     reviewNote: snap.exists ? (snap.data().reviewNote || "") : "",
-    transferFeeIQD: settings.exists ? settings.data().transferFeeIQD : DEFAULT_FEE_IQD
+    transferFeeIQD: settings.exists ? settings.data().transferFeeIQD : DEFAULT_FEE_IQD,
+    promotionFeeIQD: settings.exists && Number.isSafeInteger(settings.data().promotionFeeIQD) ? settings.data().promotionFeeIQD : 1000
   };
 });
 
@@ -264,15 +266,17 @@ exports.submitWalletVerification = onCall(async (request) => {
 
 exports.listWalletAdminQueue = onCall(async (request) => {
   requireAdmin(request);
-  const [verifications, deposits, withdrawals] = await Promise.all([
+  const [verifications, deposits, withdrawals, promotions] = await Promise.all([
     db.collection("walletVerifications").where("status", "==", "pending_review").limit(50).get(),
     db.collection("walletDepositRequests").where("status", "==", "pending_review").limit(50).get(),
-    db.collection("walletWithdrawalRequests").where("status", "==", "pending_review").limit(50).get()
+    db.collection("walletWithdrawalRequests").where("status", "==", "pending_review").limit(50).get(),
+    db.collection("promotionOrders").where("status", "==", "pending_review").limit(50).get()
   ]);
   const verRows = verifications.docs.map(doc => { const d = doc.data(); return { uid: doc.id, fullName: d.fullName || "", nationalIdLast4: d.nationalIdLast4 || "", phoneNumber: d.phoneNumber || "", idDocumentPath: d.idDocumentPath || "", status: d.status }; });
   const depositRows = deposits.docs.map(doc => { const d = doc.data(); return { id: doc.id, uid: d.uid, amountIQD: d.amountIQD, method: d.method, reference: d.reference, status: d.status }; });
   const withdrawalRows = withdrawals.docs.map(doc => { const d = doc.data(); return { id: doc.id, uid: d.uid, amountIQD: d.amountIQD, method: d.method, destination: d.destination, status: d.status }; });
-  return { verifications: verRows, deposits: depositRows, withdrawals: withdrawalRows };
+  const promotionRows = promotions.docs.map(doc => { const d = doc.data(); return { id: doc.id, uid: d.uid, platform: d.platform, serviceType: d.serviceType, targetUrl: d.targetUrl, budgetIQD: d.budgetIQD, feeIQD: d.feeIQD, totalIQD: d.totalIQD, status: d.status }; });
+  return { verifications: verRows, deposits: depositRows, withdrawals: withdrawalRows, promotions: promotionRows };
 });
 
 exports.reviewWalletVerification = onCall(async (request) => {
@@ -347,4 +351,78 @@ exports.getWalletAnnouncements = onCall(async (request) => {
   const snap = await db.collection("walletAnnouncements").where("active", "==", true).limit(30).get();
   return { announcements: snap.docs.map(d => ({ id: d.id, ...d.data() }))
     .filter(x => x.audience === "all" || (verified.exists && verified.data().status === "approved")) };
+});
+
+
+// Promotion campaigns: only compliant advertising, creator partnerships and content services.
+// Artificial follower/like/view sales are intentionally not offered.
+exports.createPromotionOrder = onCall(async (request) => {
+  const uid = requireUser(request);
+  const { platform, serviceType, targetUrl, budgetIQD, requestId } = request.data || {};
+  const platforms = ["instagram","facebook","tiktok","youtube","x","telegram","snapchat","other"];
+  const types = ["official_ads","creator_campaign","content_production","marketing_consultation"];
+  if (!platforms.includes(platform) || !types.includes(serviceType) ||
+      typeof targetUrl !== "string" || !(targetUrl.toLowerCase().startsWith("https://") || targetUrl.toLowerCase().startsWith("http://")) || targetUrl.length > 500 ||
+      !validAmount(budgetIQD) || budgetIQD < 1000 || !validRequestId(requestId)) {
+    throw new HttpsError("invalid-argument", "بيانات طلب الترويج غير صالحة.");
+  }
+  const id = crypto.createHash("sha256").update(uid + ":promotion:" + requestId).digest("hex");
+  const orderRef = db.doc("promotionOrders/" + id);
+  const walletRef = db.doc("wallets/" + uid);
+  const settingsRef = db.doc("walletSettings/main");
+  await db.runTransaction(async (tx) => {
+    const prior = await tx.get(orderRef);
+    if (prior.exists) return;
+    await requireVerifiedWallet(uid, tx);
+    const [walletSnap, settingsSnap] = await Promise.all([tx.get(walletRef), tx.get(settingsRef)]);
+    if (!walletSnap.exists || walletSnap.data().status !== "active") throw new HttpsError("failed-precondition", "المحفظة غير مفعلة.");
+    const feeIQD = settingsSnap.exists && Number.isSafeInteger(settingsSnap.data().promotionFeeIQD) ? settingsSnap.data().promotionFeeIQD : 1000;
+    const totalIQD = budgetIQD + feeIQD;
+    if (!Number.isSafeInteger(totalIQD) || walletSnap.data().balanceIQD < totalIQD) throw new HttpsError("failed-precondition", "رصيد المحفظة لا يكفي للميزانية والعمولة.");
+    const revenueRef = db.doc("walletPromotionRevenue/main");
+    const revenueSnap = await tx.get(revenueRef);
+    const now = FieldValue.serverTimestamp();
+    tx.update(walletRef, { balanceIQD: walletSnap.data().balanceIQD - totalIQD, updatedAt: now });
+    tx.create(orderRef, { uid, platform, serviceType, targetUrl, budgetIQD, feeIQD, totalIQD, currency: CURRENCY, status: "pending_review", createdAt: now });
+    tx.create(db.doc("walletTransactions/" + id + "_promotion"), { uid, type: "promotion_order", amountIQD: -totalIQD, budgetIQD, feeIQD, promotionOrderId: id, createdAt: now });
+    tx.set(revenueRef, { totalIQD: (revenueSnap.exists ? Number(revenueSnap.data().totalIQD || 0) : 0) + feeIQD, currency: CURRENCY, updatedAt: now }, { merge: true });
+    tx.set(db.doc("walletAdminNotifications/" + id), { type: "promotion_order", uid, status: "unread", message: "طلب ترويج جديد بانتظار المراجعة", createdAt: now });
+  });
+  return { success: true, status: "pending_review" };
+});
+
+exports.updatePromotionFee = onCall(async (request) => {
+  const adminUid = requireAdmin(request);
+  const { feeIQD } = request.data || {};
+  if (!Number.isSafeInteger(feeIQD) || feeIQD < 0 || feeIQD > 100000) throw new HttpsError("invalid-argument", "عمولة الترويج يجب أن تكون بين صفر و100,000 دينار.");
+  await db.doc("walletSettings/main").set({ promotionFeeIQD: feeIQD, promotionFeeUpdatedBy: adminUid, promotionFeeUpdatedAt: FieldValue.serverTimestamp() }, { merge: true });
+  await db.collection("walletAdminNotifications").add({ type: "promotion_fee_changed", status: "unread", feeIQD, message: "تم تغيير عمولة الترويج إلى " + feeIQD + " دينار", createdAt: FieldValue.serverTimestamp() });
+  return { success: true, feeIQD };
+});
+
+exports.reviewPromotionOrder = onCall(async (request) => {
+  const adminUid = requireAdmin(request);
+  const { promotionOrderId, decision } = request.data || {};
+  if (typeof promotionOrderId !== "string" || !/^[a-f0-9]{64}$/.test(promotionOrderId) || !["approve","reject"].includes(decision)) throw new HttpsError("invalid-argument", "طلب ترويج غير صالح.");
+  const orderRef = db.doc("promotionOrders/" + promotionOrderId);
+  await db.runTransaction(async (tx) => {
+    const orderSnap = await tx.get(orderRef);
+    if (!orderSnap.exists || orderSnap.data().status !== "pending_review") throw new HttpsError("failed-precondition", "طلب الترويج غير موجود أو تمت مراجعته.");
+    const d = orderSnap.data();
+    const now = FieldValue.serverTimestamp();
+    if (decision === "approve") {
+      tx.update(orderRef, { status: "approved_for_fulfillment", reviewedBy: adminUid, reviewedAt: now });
+    } else {
+      const walletRef = db.doc("wallets/" + d.uid);
+      const revenueRef = db.doc("walletPromotionRevenue/main");
+      const [walletSnap, revenueSnap] = await Promise.all([tx.get(walletRef), tx.get(revenueRef)]);
+      if (!walletSnap.exists) throw new HttpsError("not-found", "محفظة المستخدم غير موجودة.");
+      const revenueTotal = revenueSnap.exists ? Number(revenueSnap.data().totalIQD || 0) : 0;
+      tx.update(walletRef, { balanceIQD: walletSnap.data().balanceIQD + d.totalIQD, updatedAt: now });
+      tx.set(revenueRef, { totalIQD: Math.max(0, revenueTotal - d.feeIQD), currency: CURRENCY, updatedAt: now }, { merge: true });
+      tx.create(db.doc("walletTransactions/" + promotionOrderId + "_refund"), { uid: d.uid, type: "promotion_refund", amountIQD: d.totalIQD, promotionOrderId, createdAt: now });
+      tx.update(orderRef, { status: "rejected_refunded", reviewedBy: adminUid, reviewedAt: now });
+    }
+  });
+  return { success: true, decision };
 });
