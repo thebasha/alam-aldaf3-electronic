@@ -426,3 +426,186 @@ exports.reviewPromotionOrder = onCall(async (request) => {
   });
   return { success: true, decision };
 });
+
+
+// Digital products catalog. Prices and inventory are always read from Firestore on the server.
+const DIGITAL_CATEGORIES = ["games","apps","cards","telecom","promotion"];
+const DIGITAL_TYPES = ["gift_card","id_topup","manual"];
+function cleanDigitalText(value, max) { return typeof value === "string" ? value.trim().slice(0, max) : ""; }
+
+exports.listDigitalProducts = onCall(async (request) => {
+  requireUser(request);
+  const snap = await db.collection("digitalProducts").where("active", "==", true).limit(200).get();
+  return { products: snap.docs.map(d => { const p = d.data(); return {
+    id: d.id, nameAr: p.nameAr, nameEn: p.nameEn, descriptionAr: p.descriptionAr || "",
+    descriptionEn: p.descriptionEn || "", category: p.category, fulfillmentType: p.fulfillmentType,
+    priceIQD: p.priceIQD, commissionIQD: p.commissionIQD || 0, stockCount: p.stockCount || 0
+  }; }) };
+});
+
+exports.createDigitalProduct = onCall(async (request) => {
+  const adminUid = requireAdmin(request), d = request.data || {};
+  const nameAr = cleanDigitalText(d.nameAr,100), nameEn = cleanDigitalText(d.nameEn,100);
+  const descriptionAr = cleanDigitalText(d.descriptionAr,500), descriptionEn = cleanDigitalText(d.descriptionEn,500);
+  if (!nameAr || !nameEn || !DIGITAL_CATEGORIES.includes(d.category) || !DIGITAL_TYPES.includes(d.fulfillmentType) ||
+      !validAmount(d.priceIQD) || !Number.isSafeInteger(d.commissionIQD) || d.commissionIQD < 0 || d.commissionIQD > 100000 ||
+      typeof d.active !== "boolean") throw new HttpsError("invalid-argument","تحقق من اسم المنتج وتصنيفه وطريقة تسليمه والسعر والعمولة.");
+  const ref = db.collection("digitalProducts").doc();
+  await ref.set({ nameAr,nameEn,descriptionAr,descriptionEn,category:d.category,fulfillmentType:d.fulfillmentType,
+    priceIQD:d.priceIQD,commissionIQD:d.commissionIQD,active:d.active,stockCount:0,
+    createdBy:adminUid,createdAt:FieldValue.serverTimestamp(),updatedAt:FieldValue.serverTimestamp() });
+  return { success:true, productId:ref.id };
+});
+
+exports.updateDigitalProduct = onCall(async (request) => {
+  const adminUid = requireAdmin(request), d = request.data || {};
+  if (typeof d.productId !== "string" || !/^[A-Za-z0-9_-]{10,40}$/.test(d.productId)) throw new HttpsError("invalid-argument","رقم المنتج غير صالح.");
+  const patch = {};
+  if (d.nameAr !== undefined) patch.nameAr = cleanDigitalText(d.nameAr,100);
+  if (d.nameEn !== undefined) patch.nameEn = cleanDigitalText(d.nameEn,100);
+  if (d.descriptionAr !== undefined) patch.descriptionAr = cleanDigitalText(d.descriptionAr,500);
+  if (d.descriptionEn !== undefined) patch.descriptionEn = cleanDigitalText(d.descriptionEn,500);
+  if (d.category !== undefined) { if (!DIGITAL_CATEGORIES.includes(d.category)) throw new HttpsError("invalid-argument","التصنيف غير صالح."); patch.category=d.category; }
+  if (d.fulfillmentType !== undefined) { if (!DIGITAL_TYPES.includes(d.fulfillmentType)) throw new HttpsError("invalid-argument","طريقة التسليم غير صالحة."); patch.fulfillmentType=d.fulfillmentType; }
+  if (d.priceIQD !== undefined) { if (!validAmount(d.priceIQD)) throw new HttpsError("invalid-argument","السعر غير صالح."); patch.priceIQD=d.priceIQD; }
+  if (d.commissionIQD !== undefined) { if (!Number.isSafeInteger(d.commissionIQD)||d.commissionIQD<0||d.commissionIQD>100000) throw new HttpsError("invalid-argument","العمولة غير صالحة."); patch.commissionIQD=d.commissionIQD; }
+  if (d.active !== undefined) { if (typeof d.active!=="boolean") throw new HttpsError("invalid-argument","حالة النشر غير صالحة."); patch.active=d.active; }
+  patch.updatedBy=adminUid; patch.updatedAt=FieldValue.serverTimestamp();
+  await db.doc("digitalProducts/"+d.productId).update(patch);
+  return { success:true };
+});
+
+exports.addDigitalProductCodes = onCall(async (request) => {
+  const adminUid = requireAdmin(request), d=request.data||{};
+  if (typeof d.productId!=="string" || !Array.isArray(d.codes) || d.codes.length<1 || d.codes.length>200) throw new HttpsError("invalid-argument","اختر منتجاً وأدخل من 1 إلى 200 كود.");
+  const productRef=db.doc("digitalProducts/"+d.productId), snap=await productRef.get();
+  if(!snap.exists || snap.data().fulfillmentType!=="gift_card") throw new HttpsError("failed-precondition","الأكواد متاحة لمنتجات البطاقات الرقمية فقط.");
+  const codes=[...new Set(d.codes.map(x=>cleanDigitalText(x,256)).filter(x=>x.length>=4))];
+  if(!codes.length || codes.length!==d.codes.length) throw new HttpsError("invalid-argument","يوجد كود فارغ أو قصير أو مكرر.");
+  const batch=db.batch();
+  codes.forEach(code=>batch.create(db.collection("digitalProductCodes").doc(),{productId:d.productId,code,status:"available",createdBy:adminUid,createdAt:FieldValue.serverTimestamp()}));
+  batch.update(productRef,{stockCount:FieldValue.increment(codes.length),updatedAt:FieldValue.serverTimestamp()});
+  await batch.commit();
+  return {success:true,added:codes.length};
+});
+
+exports.createDigitalOrder = onCall(async (request) => {
+  const uid=requireUser(request), d=request.data||{};
+  const {productId,quantity=1,targetId="",requestId}=d;
+  if(typeof productId!=="string" || !/^[A-Za-z0-9_-]{10,40}$/.test(productId) ||
+     !Number.isSafeInteger(quantity) || quantity<1 || quantity>5 || !validRequestId(requestId) ||
+     typeof targetId!=="string" || targetId.length>120) throw new HttpsError("invalid-argument","بيانات الطلب غير صالحة.");
+  const orderId=crypto.createHash("sha256").update(uid+":digital:"+requestId).digest("hex");
+  const orderRef=db.doc("digitalOrders/"+orderId), walletRef=db.doc("wallets/"+uid), productRef=db.doc("digitalProducts/"+productId);
+  let deliveredCodes=[];
+  const result=await db.runTransaction(async tx=>{
+    const prior=await tx.get(orderRef);
+    if(prior.exists){
+      if(prior.data().uid!==uid) throw new HttpsError("permission-denied","غير مصرح.");
+      return {duplicate:true,status:prior.data().status,totalIQD:prior.data().totalIQD};
+    }
+    await requireVerifiedWallet(uid,tx);
+    const [productSnap,walletSnap]=await Promise.all([tx.get(productRef),tx.get(walletRef)]);
+    if(!productSnap.exists || productSnap.data().active!==true) throw new HttpsError("not-found","الخدمة غير متاحة حالياً.");
+    if(!walletSnap.exists || walletSnap.data().status!=="active") throw new HttpsError("failed-precondition","المحفظة غير مفعلة.");
+    const p=productSnap.data();
+    if(!DIGITAL_CATEGORIES.includes(p.category)||!DIGITAL_TYPES.includes(p.fulfillmentType)||!validAmount(p.priceIQD)) throw new HttpsError("failed-precondition","بيانات المنتج غير مكتملة.");
+    if(p.fulfillmentType==="id_topup" && targetId.trim().length<3) throw new HttpsError("invalid-argument","أدخل Player ID أو UID الصحيح.");
+    if(p.fulfillmentType==="gift_card" && Number(p.stockCount||0)<quantity) throw new HttpsError("resource-exhausted","الكمية المطلوبة غير متوفرة حالياً.");
+    const fee=Number.isSafeInteger(p.commissionIQD)?p.commissionIQD:0;
+    const subtotal=p.priceIQD*quantity,total=subtotal+fee;
+    if(!Number.isSafeInteger(total)||walletSnap.data().balanceIQD<total) throw new HttpsError("failed-precondition","رصيد المحفظة لا يكفي لإتمام الشراء.");
+    let codeDocs=[];
+    if(p.fulfillmentType==="gift_card"){
+      const q=db.collection("digitalProductCodes").where("productId","==",productId).where("status","==","available").limit(quantity);
+      const codesSnap=await tx.get(q);
+      if(codesSnap.size<quantity) throw new HttpsError("resource-exhausted","مخزون الأكواد غير كافٍ. لم يتم خصم أي مبلغ.");
+      codeDocs=codesSnap.docs;
+    }
+    const now=FieldValue.serverTimestamp();
+    tx.update(walletRef,{balanceIQD:walletSnap.data().balanceIQD-total,updatedAt:now});
+    const immediate=p.fulfillmentType==="gift_card";
+    const status=immediate?"completed":"awaiting_fulfillment";
+    const order={uid,productId,productNameAr:p.nameAr,productNameEn:p.nameEn,category:p.category,fulfillmentType:p.fulfillmentType,
+      quantity,targetId:targetId.trim(),unitPriceIQD:p.priceIQD,subtotalIQD:subtotal,commissionIQD:fee,totalIQD:total,
+      status,currency:CURRENCY,createdAt:now,updatedAt:now};
+    tx.create(orderRef,order);
+    tx.create(db.doc("walletTransactions/"+orderId+"_digital"),{uid,type:"digital_purchase",amountIQD:-total,subtotalIQD:subtotal,feeIQD:fee,digitalOrderId:orderId,createdAt:now});
+    if(fee>0){
+      const revRef=db.doc("walletPlatformRevenue/main"),rev=await tx.get(revRef);
+      tx.set(revRef,{totalIQD:(rev.exists?Number(rev.data().totalIQD||0):0)+fee,currency:CURRENCY,updatedAt:now},{merge:true});
+    }
+    if(immediate){
+      deliveredCodes=codeDocs.map(x=>x.data().code);
+      codeDocs.forEach(codeDoc=>tx.update(codeDoc.ref,{status:"sold",orderId,buyerUid:uid,soldAt:now}));
+      tx.update(productRef,{stockCount:FieldValue.increment(-quantity),updatedAt:now});
+      tx.create(db.doc("digitalOrderDeliveries/"+orderId),{uid,orderId,codes:deliveredCodes,createdAt:now});
+    }else{
+      tx.create(db.doc("walletAdminNotifications/"+orderId),{type:"digital_order",uid,status:"unread",message:"طلب شحن رقمي مدفوع بانتظار التنفيذ",createdAt:now});
+    }
+    return {duplicate:false,status,totalIQD:total};
+  });
+  if(result.duplicate && result.status==="completed"){
+    const delivery=await db.doc("digitalOrderDeliveries/"+orderId).get();
+    deliveredCodes=delivery.exists?delivery.data().codes||[]:[];
+  }
+  return {success:true,orderId,status:result.status,totalIQD:result.totalIQD,codes:deliveredCodes};
+});
+
+exports.getMyDigitalOrders = onCall(async (request)=>{
+  const uid=requireUser(request);
+  const snap=await db.collection("digitalOrders").where("uid","==",uid).orderBy("createdAt","desc").limit(50).get();
+  return {orders:snap.docs.map(d=>{const x=d.data();return {id:d.id,productNameAr:x.productNameAr,productNameEn:x.productNameEn,quantity:x.quantity,totalIQD:x.totalIQD,status:x.status,fulfillmentType:x.fulfillmentType,createdAt:x.createdAt};})};
+});
+
+exports.getDigitalOrderDelivery = onCall(async(request)=>{
+  const uid=requireUser(request),{orderId}=request.data||{};
+  if(typeof orderId!=="string"||!/^[a-f0-9]{64}$/.test(orderId)) throw new HttpsError("invalid-argument","رقم الطلب غير صالح.");
+  const order=await db.doc("digitalOrders/"+orderId).get();
+  if(!order.exists||order.data().uid!==uid||order.data().status!=="completed") throw new HttpsError("permission-denied","التسليم غير متاح لهذا الطلب.");
+  const snap=await db.doc("digitalOrderDeliveries/"+orderId).get();
+  return {codes:snap.exists?snap.data().codes||[]:[],note:snap.exists?snap.data().note||"":""};
+});
+
+exports.listDigitalAdminData = onCall(async(request)=>{
+  requireAdmin(request);
+  const [products,orders]=await Promise.all([
+    db.collection("digitalProducts").orderBy("createdAt","desc").limit(200).get(),
+    db.collection("digitalOrders").orderBy("createdAt","desc").limit(100).get()
+  ]);
+  return {products:products.docs.map(d=>({id:d.id,...d.data()})),
+    orders:orders.docs.map(d=>({id:d.id,...d.data()}))};
+});
+
+exports.fulfillDigitalOrder = onCall(async(request)=>{
+  const adminUid=requireAdmin(request),{orderId,note}=request.data||{};
+  if(typeof orderId!=="string"||!/^[a-f0-9]{64}$/.test(orderId)||typeof note!=="string"||note.trim().length<2||note.length>1000)
+    throw new HttpsError("invalid-argument","أدخل رقم الطلب وتفاصيل التنفيذ.");
+  const orderRef=db.doc("digitalOrders/"+orderId);
+  await db.runTransaction(async tx=>{
+    const order=await tx.get(orderRef);
+    if(!order.exists||order.data().status!=="awaiting_fulfillment") throw new HttpsError("failed-precondition","الطلب غير موجود أو تمت معالجته.");
+    const d=order.data(),now=FieldValue.serverTimestamp();
+    tx.update(orderRef,{status:"completed",fulfilledBy:adminUid,fulfillmentNote:note.trim(),fulfilledAt:now,updatedAt:now});
+    tx.create(db.doc("digitalOrderDeliveries/"+orderId),{uid:d.uid,orderId,note:note.trim(),createdAt:now});
+  });
+  return {success:true};
+});
+
+exports.refundDigitalOrder = onCall(async(request)=>{
+  const adminUid=requireAdmin(request),{orderId,reason}=request.data||{};
+  if(typeof orderId!=="string"||!/^[a-f0-9]{64}$/.test(orderId)||typeof reason!=="string"||reason.trim().length<3||reason.length>500)
+    throw new HttpsError("invalid-argument","سبب الاسترجاع مطلوب.");
+  const orderRef=db.doc("digitalOrders/"+orderId);
+  await db.runTransaction(async tx=>{
+    const order=await tx.get(orderRef);
+    if(!order.exists||order.data().status!=="awaiting_fulfillment") throw new HttpsError("failed-precondition","لا يمكن استرجاع هذا الطلب بعد تنفيذه أو تسليمه.");
+    const d=order.data(),walletRef=db.doc("wallets/"+d.uid),wallet=await tx.get(walletRef);
+    if(!wallet.exists) throw new HttpsError("not-found","محفظة الزبون غير موجودة.");
+    const now=FieldValue.serverTimestamp();
+    tx.update(walletRef,{balanceIQD:wallet.data().balanceIQD+d.totalIQD,updatedAt:now});
+    tx.create(db.doc("walletTransactions/"+orderId+"_refund"),{uid:d.uid,type:"digital_refund",amountIQD:d.totalIQD,digitalOrderId:orderId,reason:reason.trim(),createdAt:now});
+    tx.update(orderRef,{status:"refunded",refundReason:reason.trim(),refundedBy:adminUid,refundedAt:now,updatedAt:now});
+  });
+  return {success:true};
+});
