@@ -1,0 +1,53 @@
+name: Deploy secure wallet Cloud Functions
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'functions/**'
+      - 'firebase.json'
+      - '.github/workflows/deploy-wallet-functions.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-wallet:
+    runs-on: ubuntu-latest
+    env:
+      FIREBASE_PROJECT_ID: alam-aldaf3-electronic-922f5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 20
+          package-manager-cache: false
+
+      - name: Validate Cloud Functions source
+        working-directory: functions
+        run: |
+          node --check index.js
+          npm install --package-lock-only --ignore-scripts
+          npm ci --ignore-scripts
+
+      - name: Install Firebase CLI
+        run: npm install --global firebase-tools
+
+      - name: Configure service account
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then
+            echo "::error::Missing FIREBASE_SERVICE_ACCOUNT repository secret."
+            exit 1
+          fi
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase-service-account.json"
+          node -e "const c=require(process.env.RUNNER_TEMP + '/firebase-service-account.json'); if(c.type !== 'service_account' || c.project_id !== process.env.FIREBASE_PROJECT_ID || !c.client_email || !c.private_key) process.exit(1); console.log('Service account JSON is valid.');"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/firebase-service-account.json" >> "$GITHUB_ENV"
+
+      - name: Deploy wallet functions
+        run: firebase deploy --only functions --project "$FIREBASE_PROJECT_ID" --non-interactive
