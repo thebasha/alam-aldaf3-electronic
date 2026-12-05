@@ -4757,7 +4757,7 @@ const mo=new MutationObserver(awInstall);if(document.body)mo.observe(document.bo
   root.innerHTML=rows.length?rows.map(x=>{
    const likes=likeData[x.id]||[],comments=commentData[x.id]||[],liked=!!(user&&likes.includes(user.uid));
    const own=!!(user&&(admin||x.ownerUid===user.uid));
-   return '<article class="fm-card fm-post" data-fm-post="'+esc(x.id)+'"><div class="fm-post-head"><div class="fm-post-intro"><div class="fm-post-owner"><img class="fm-avatar" src="'+esc(x.ownerPhoto||fallback)+'" alt=""><div class="fm-post-identity"><strong>'+esc(x.ownerName||"مستخدم")+'</strong><small>'+(stamp(x.createdAt)?new Date(stamp(x.createdAt)).toLocaleString("ar-IQ"):"الآن")+'</small></div></div>'+(x.caption?'<p class="fm-caption">'+esc(x.caption)+'</p>':"")+'</div>'+(own?'<button class="fm-delete" type="button" data-fm-delete="'+esc(x.id)+'">حذف</button>':"")+'</div>'+media(x)+'<div class="fm-social-actions"><button type="button" class="'+(liked?"liked":"")+'" data-fm-like="'+esc(x.id)+'">'+(liked?"♥ أعجبك":"♡ إعجاب")+' · '+likes.length+'</button><span>💬 '+comments.length+' تعليق</span></div><div class="fm-comment-list">'+comments.map(c=>'<div class="fm-comment"><b>'+esc(c.userName||"مستخدم")+'</b><p>'+esc(c.text||"")+'</p></div>').join("")+'</div><form class="fm-comment-form" data-fm-comment="'+esc(x.id)+'"><input name="comment" maxlength="500" placeholder="اكتب تعليقاً…" required><button type="submit">إرسال</button></form></article>';
+   return '<article class="fm-card fm-post" data-fm-post="'+esc(x.id)+'"><div class="fm-post-head"><div class="fm-post-intro"><div class="fm-post-owner"><img class="fm-avatar" src="'+esc(x.ownerPhoto||fallback)+'" alt=""><div class="fm-post-identity"><strong>'+esc(x.ownerName||"مستخدم")+'</strong><small>'+(stamp(x.createdAt)?new Date(stamp(x.createdAt)).toLocaleString("ar-IQ"):"الآن")+'</small></div></div>'+(x.caption?'<p class="fm-caption">'+esc(x.caption)+'</p>':"")+'</div>'+(own?((x.ownerUid===user.uid?'<button class="fm-edit" type="button" data-fm-edit="'+esc(x.id)+'">تعديل</button>':"")+'<button class="fm-delete" type="button" data-fm-delete="'+esc(x.id)+'">حذف</button>'):"")+'</div>'+media(x)+'<div class="fm-social-actions"><button type="button" class="'+(liked?"liked":"")+'" data-fm-like="'+esc(x.id)+'">'+(liked?"♥ أعجبك":"♡ إعجاب")+' · '+likes.length+'</button><span>💬 '+comments.length+' تعليق</span></div><div class="fm-comment-list">'+comments.map(c=>'<div class="fm-comment"><b>'+esc(c.userName||"مستخدم")+'</b><p>'+esc(c.text||"")+'</p></div>').join("")+'</div><form class="fm-comment-form" data-fm-comment="'+esc(x.id)+'"><input name="comment" maxlength="500" placeholder="اكتب تعليقاً…" required><button type="submit">إرسال</button></form></article>';
   }).join(""):'<div class="fm-card fm-empty">لا توجد منشورات بعد. كن أول من يشارك.</div>';
  }
  async function toggleLike(id){
@@ -4786,6 +4786,83 @@ const mo=new MutationObserver(awInstall);if(document.body)mo.observe(document.bo
  const oldShow=window.showPage;if(typeof oldShow==="function")window.showPage=function(id){oldShow(id);if(id==="fridayMarketPage"&&auth&&auth.currentUser)start();};
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>{if(auth&&auth.currentUser)start();},{once:true});else if(auth&&auth.currentUser)start();
  auth&&auth.onAuthStateChanged&&auth.onAuthStateChanged(u=>{if(u)start();else{if(postsStop)postsStop();if(settingStop)settingStop();stopChildren();}});
+})();
+</script>
+
+
+<style id="friday-market-tiktok-update">
+/* TikTok-like compact vertical feed */
+#fridayMarketPage .fm-feed{display:grid;gap:12px}
+#fridayMarketPage #fmPosts{display:grid;gap:14px;max-height:calc(100dvh - 245px);overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y proximity;padding:2px 3px 18px;scrollbar-width:thin}
+#fridayMarketPage .fm-post{scroll-snap-align:start;border-radius:18px;padding:13px;background:linear-gradient(155deg,#071a34,#0a2c4e);border:1px solid #167fc0}
+#fridayMarketPage .fm-post .fm-media{display:block;width:100%;max-height:62dvh;min-height:180px;object-fit:contain;background:#020b18;border-radius:14px}
+#fridayMarketPage .fm-post-head{align-items:center}
+#fridayMarketPage .fm-post-actions{display:flex;gap:7px}
+#fridayMarketPage .fm-edit,#fridayMarketPage .fm-delete{border-radius:9px;padding:7px 10px;font-weight:700}
+#fridayMarketPage .fm-edit{background:#123e62;color:#d9f2ff;border:1px solid #268fc1}
+#fridayMarketPage .fm-delete{background:#522332;color:#ffe1e7;border:1px solid #9c5267}
+#fridayMarketPage .fm-form{border-radius:17px}
+#fridayMarketPage .fm-form input[type=file]{max-width:100%;color:#d9eaff}
+#fridayMarketPage .fm-hint{line-height:1.7}
+#fridayMarketPage .fm-social-actions{justify-content:space-around}
+#fridayMarketPage .fm-social-actions button{font-size:15px}
+#adminDashboard .admin-menu{gap:7px}
+#adminDashboard .admin-menu-group{border-radius:12px}
+#adminDashboard .admin-menu-group>summary{padding:10px 12px;font-size:13px}
+#adminDashboard .admin-menu-links{padding:0 8px 8px}
+#adminDashboard .admin-menu-links button{min-height:36px;padding:8px 10px;font-size:12px}
+@media(max-width:600px){#fridayMarketPage #fmPosts{max-height:none;overflow:visible;scroll-snap-type:y proximity}#fridayMarketPage .fm-post .fm-media{max-height:58dvh}#adminDashboard .admin-menu{grid-template-columns:1fr}}
+</style>
+<script id="friday-market-tiktok-controls">
+(function(){
+ "use strict";
+ const $=id=>document.getElementById(id);
+ const form=$("fmPublishForm"),fileInput=$("fmMedia"),caption=$("fmCaption");
+ const status=t=>{const el=$("fmStatus");if(el)el.innerHTML=t?'<div class="fm-hint">'+String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))+'</div>':"";};
+ function videoDuration(file){return new Promise((resolve,reject)=>{const v=document.createElement("video"),u=URL.createObjectURL(file);v.preload="metadata";v.onloadedmetadata=()=>{const d=v.duration;URL.revokeObjectURL(u);if(Number.isFinite(d))resolve(d);else reject(new Error("تعذر قراءة مدة الفيديو"));};v.onerror=()=>{URL.revokeObjectURL(u);reject(new Error("تعذر قراءة الفيديو"));};v.src=u;});}
+ let durationCheck=Promise.resolve(true),durationState="none";
+ if(fileInput){
+  fileInput.addEventListener("change",()=>{
+   const f=fileInput.files&&fileInput.files[0];durationState="none";
+   if(!f||!f.type.startsWith("video/"))return;
+   durationState="checking";status("جارٍ التحقق من مدة الفيديو…");
+   durationCheck=videoDuration(f).then(d=>{durationState=d<=60?"ok":"long";status(d<=60?"الفيديو مناسب للنشر.":"مدة الفيديو تجاوزت دقيقة واحدة. اختر فيديو أقصر.");return d<=60;}).catch(()=>{durationState="bad";status("تعذر التحقق من مدة الفيديو. اختر ملف فيديو آخر.");return false;});
+  });
+ }
+ if(form)form.addEventListener("submit",e=>{
+  const f=fileInput&&fileInput.files&&fileInput.files[0];
+  if(!f||!f.type.startsWith("video/"))return;
+  if(durationState!=="ok"){e.preventDefault();e.stopImmediatePropagation();if(durationState==="checking")status("انتظر انتهاء فحص مدة الفيديو ثم اضغط نشر مرة أخرى.");else status("يجب اختيار فيديو مدته 60 ثانية أو أقل.");}
+ },true);
+ async function editPost(id){
+  const user=window.auth&&auth.currentUser,db=window.db;
+  if(!user||!db){status("سجّل الدخول أولاً.");return;}
+  const snap=await db.collection("feedPosts").doc(id).get();
+  if(!snap.exists){status("المنشور غير موجود.");return;}
+  const post=snap.data();if(post.ownerUid!==user.uid){status("يمكن لصاحب المنشور فقط تعديله.");return;}
+  const modal=document.createElement("div");modal.style.cssText="position:fixed;inset:0;z-index:9999;background:#020b18eF;display:grid;place-items:center;padding:16px";
+  modal.innerHTML='<form style="width:min(480px,100%);background:#092342;color:#fff;border:1px solid #238cc0;border-radius:18px;padding:17px;display:grid;gap:12px"><b>تعديل منشور سوق الجمعة</b><label>النص<textarea id="fmEditCaption" maxlength="1200" style="width:100%;min-height:110px;background:#04172f;color:#fff;border:1px solid #54718e;border-radius:10px;padding:10px"></textarea></label><label>استبدال الصورة أو الفيديو (اختياري)<input id="fmEditFile" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" style="display:block;max-width:100%;margin-top:7px"></label><small>الفيديو يجب ألا يتجاوز 60 ثانية.</small><div style="display:flex;gap:8px"><button type="submit" class="primary" style="flex:1">حفظ التعديل</button><button type="button" id="fmEditCancel" class="secondary">إلغاء</button></div></form>';
+  document.body.appendChild(modal);modal.querySelector("#fmEditCaption").value=post.caption||"";
+  modal.querySelector("#fmEditCancel").onclick=()=>modal.remove();
+  modal.querySelector("form").onsubmit=async e=>{
+   e.preventDefault();const btn=modal.querySelector('button[type="submit"]'),text=modal.querySelector("#fmEditCaption").value.trim(),file=modal.querySelector("#fmEditFile").files[0];
+   if(/(https?:\/\/|www\.)/i.test(text)){status("الروابط الخارجية غير مسموحة.");return;}
+   if(file&&!/^image\/(jpeg|png|webp)$|^video\/(mp4|webm|quicktime)$/.test(file.type)){status("نوع الملف غير مدعوم.");return;}
+   if(file&&file.size>50*1024*1024){status("حجم الملف أكبر من 50 ميغابايت.");return;}
+   btn.disabled=true;let newPath="";
+   try{
+    if(file&&file.type.startsWith("video/")){const d=await videoDuration(file);if(d>60)throw new Error("الفيديو يجب ألا يتجاوز 60 ثانية.");}
+    let patch={caption:text,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+    if(file){newPath="market-media/"+user.uid+"/"+Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(-90);const ref=firebase.storage().ref().child(newPath);await ref.put(file,{contentType:file.type});patch.mediaPath=newPath;patch.mediaUrl=await ref.getDownloadURL();patch.mediaType=file.type;}
+    await db.collection("feedPosts").doc(id).update(patch);
+    if(newPath&&post.mediaPath)try{await firebase.storage().ref().child(post.mediaPath).delete();}catch(err){console.warn("Old media cleanup",err);}
+    modal.remove();status("تم تعديل المنشور."); 
+   }catch(err){if(newPath)try{await firebase.storage().ref().child(newPath).delete();}catch(_){}status(err.message||"تعذر حفظ التعديل.");btn.disabled=false;}
+  };
+ }
+ document.addEventListener("click",e=>{const b=e.target.closest("[data-fm-edit]");if(b){editPost(b.dataset.fmEdit).catch(err=>{console.error(err);status("تعذر فتح شاشة التعديل.");});}});
+ // Keep every manager group collapsed initially to reduce menu height.
+ document.querySelectorAll("#adminDashboard .admin-menu-group[open]").forEach(x=>x.removeAttribute("open"));
 })();
 </script>
 
