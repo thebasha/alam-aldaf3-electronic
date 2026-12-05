@@ -362,7 +362,7 @@ exports.createPromotionOrder = onCall(async (request) => {
   const platforms = ["instagram","facebook","tiktok","youtube","x","telegram","snapchat","other"];
   const types = ["official_ads","creator_campaign","content_production","marketing_consultation"];
   if (!platforms.includes(platform) || !types.includes(serviceType) ||
-      typeof targetUrl !== "string" || !/^https?:\\/\\//i.test(targetUrl) || targetUrl.length > 500 ||
+      typeof targetUrl !== "string" || !(targetUrl.toLowerCase().startsWith("https://") || targetUrl.toLowerCase().startsWith("http://")) || targetUrl.length > 500 ||
       !validAmount(budgetIQD) || budgetIQD < 1000 || !validRequestId(requestId)) {
     throw new HttpsError("invalid-argument", "بيانات طلب الترويج غير صالحة.");
   }
