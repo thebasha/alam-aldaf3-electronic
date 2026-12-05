@@ -855,7 +855,7 @@ body{overflow-x:clip}
   <div class="field"><label data-ds="descEn">Description in English</label><textarea id="dsDescEn" maxlength="500"></textarea></div>
   <div class="field"><label data-ds="category">التصنيف</label><select id="dsCategory"><option value="games">شحن الألعاب</option><option value="apps">شحن البرامج</option><option value="cards">البطاقات</option><option value="telecom">الرصيد والاتصالات</option><option value="promotion">الترويج الرقمي</option></select></div>
   <div class="field"><label data-ds="type">طريقة التسليم</label><select id="dsType"><option value="gift_card">بطاقة/كود رقمي</option><option value="id_topup">شحن بواسطة ID / UID</option><option value="manual">خدمة ينفذها المدير</option></select></div>
-  <div class="field"><label data-ds="price">سعر البيع للزبون (د.ع)</label><input id="dsPrice" type="number" min="1" max="50000000"></div>
+  <div class="field"><label data-ds="cost">سعر الشراء من المجهز (د.ع)</label><input id="dsCost" type="number" min="0" max="50000000" value="0"></div><div class="field"><label data-ds="price">سعر البيع للزبون (د.ع)</label><input id="dsPrice" type="number" min="1" max="50000000"></div>
   <div class="field"><label data-ds="fee">عمولة التطبيق (د.ع)</label><input id="dsFee" type="number" min="0" max="100000" value="0"></div>
   <div class="field"><label data-ds="active">حالة النشر</label><select id="dsActive"><option value="true">منشور للجميع</option><option value="false">مسودة / مخفي</option></select></div>
   <button class="primary full" id="dsCreateProduct" type="button" data-ds="publish">حفظ ونشر المنتج</button><p id="dsAdminState" class="muted" aria-live="polite"></p>
