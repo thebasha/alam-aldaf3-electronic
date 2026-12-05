@@ -259,8 +259,10 @@ exports.listWalletAdminQueue = onCall(async (request) => {
     db.collection("walletDepositRequests").where("status", "==", "pending_review").limit(50).get(),
     db.collection("walletWithdrawalRequests").where("status", "==", "pending_review").limit(50).get()
   ]);
-  const safe = (snap) => snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-  return { verifications: safe(verifications), deposits: safe(deposits), withdrawals: safe(withdrawals) };
+  const verRows = verifications.docs.map(doc => { const d = doc.data(); return { uid: doc.id, fullName: d.fullName || "", nationalIdLast4: d.nationalIdLast4 || "", phoneNumber: d.phoneNumber || "", idDocumentPath: d.idDocumentPath || "", status: d.status }; });
+  const depositRows = deposits.docs.map(doc => { const d = doc.data(); return { id: doc.id, uid: d.uid, amountIQD: d.amountIQD, method: d.method, reference: d.reference, status: d.status }; });
+  const withdrawalRows = withdrawals.docs.map(doc => { const d = doc.data(); return { id: doc.id, uid: d.uid, amountIQD: d.amountIQD, method: d.method, destination: d.destination, status: d.status }; });
+  return { verifications: verRows, deposits: depositRows, withdrawals: withdrawalRows };
 });
 
 exports.reviewWalletVerification = onCall(async (request) => {
@@ -326,7 +328,7 @@ exports.getWalletSettings = onCall(async (request) => {
 exports.listWalletAdminNotifications = onCall(async (request) => {
   requireAdmin(request);
   const snap = await db.collection("walletAdminNotifications").orderBy("createdAt", "desc").limit(30).get();
-  return { notifications: snap.docs.map(d => ({ id: d.id, ...d.data() })) };
+  return { notifications: snap.docs.map(d => { const x = d.data(); return { id: d.id, type: x.type || "", message: x.message || "", status: x.status || "" }; }) };
 });
 
 exports.getWalletAnnouncements = onCall(async (request) => {
