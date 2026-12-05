@@ -4835,9 +4835,9 @@ const mo=new MutationObserver(awInstall);if(document.body)mo.observe(document.bo
   if(durationState!=="ok"){e.preventDefault();e.stopImmediatePropagation();if(durationState==="checking")status("انتظر انتهاء فحص مدة الفيديو ثم اضغط نشر مرة أخرى.");else status("يجب اختيار فيديو مدته 60 ثانية أو أقل.");}
  },true);
  async function editPost(id){
-  const user=window.auth&&auth.currentUser,db=window.db;
+  const user=auth&&auth.currentUser,dbRef=db;
   if(!user||!db){status("سجّل الدخول أولاً.");return;}
-  const snap=await db.collection("feedPosts").doc(id).get();
+  const snap=await dbRef.collection("feedPosts").doc(id).get();
   if(!snap.exists){status("المنشور غير موجود.");return;}
   const post=snap.data();if(post.ownerUid!==user.uid){status("يمكن لصاحب المنشور فقط تعديله.");return;}
   const modal=document.createElement("div");modal.style.cssText="position:fixed;inset:0;z-index:9999;background:#020b18eF;display:grid;place-items:center;padding:16px";
@@ -4854,7 +4854,7 @@ const mo=new MutationObserver(awInstall);if(document.body)mo.observe(document.bo
     if(file&&file.type.startsWith("video/")){const d=await videoDuration(file);if(d>60)throw new Error("الفيديو يجب ألا يتجاوز 60 ثانية.");}
     let patch={caption:text,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
     if(file){newPath="market-media/"+user.uid+"/"+Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(-90);const ref=firebase.storage().ref().child(newPath);await ref.put(file,{contentType:file.type});patch.mediaPath=newPath;patch.mediaUrl=await ref.getDownloadURL();patch.mediaType=file.type;}
-    await db.collection("feedPosts").doc(id).update(patch);
+    await dbRef.collection("feedPosts").doc(id).update(patch);
     if(newPath&&post.mediaPath)try{await firebase.storage().ref().child(post.mediaPath).delete();}catch(err){console.warn("Old media cleanup",err);}
     modal.remove();status("تم تعديل المنشور."); 
    }catch(err){if(newPath)try{await firebase.storage().ref().child(newPath).delete();}catch(_){}status(err.message||"تعذر حفظ التعديل.");btn.disabled=false;}
