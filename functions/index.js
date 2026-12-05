@@ -522,6 +522,8 @@ exports.createDigitalOrder = onCall(async (request) => {
       if(codesSnap.size<quantity) throw new HttpsError("resource-exhausted","مخزون الأكواد غير كافٍ. لم يتم خصم أي مبلغ.");
       codeDocs=codesSnap.docs;
     }
+    let revenueSnap=null;
+    if(fee>0) revenueSnap=await tx.get(db.doc("walletPlatformRevenue/main"));
     const now=FieldValue.serverTimestamp();
     tx.update(walletRef,{balanceIQD:walletSnap.data().balanceIQD-total,updatedAt:now});
     const immediate=p.fulfillmentType==="gift_card";
@@ -532,8 +534,8 @@ exports.createDigitalOrder = onCall(async (request) => {
     tx.create(orderRef,order);
     tx.create(db.doc("walletTransactions/"+orderId+"_digital"),{uid,type:"digital_purchase",amountIQD:-total,subtotalIQD:subtotal,feeIQD:fee,digitalOrderId:orderId,createdAt:now});
     if(fee>0){
-      const revRef=db.doc("walletPlatformRevenue/main"),rev=await tx.get(revRef);
-      tx.set(revRef,{totalIQD:(rev.exists?Number(rev.data().totalIQD||0):0)+fee,currency:CURRENCY,updatedAt:now},{merge:true});
+      const revRef=db.doc("walletPlatformRevenue/main");
+      tx.set(revRef,{totalIQD:(revenueSnap.exists?Number(revenueSnap.data().totalIQD||0):0)+fee,currency:CURRENCY,updatedAt:now},{merge:true});
     }
     if(immediate){
       deliveredCodes=codeDocs.map(x=>x.data().code);
