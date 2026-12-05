@@ -9,14 +9,18 @@ on:
       - 'firebase.json'
       - 'package.json'
       - 'package-lock.json'
+permissions:
+  contents: read
+
 jobs:
   market-rules:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
+          package-manager-cache: false
       - run: npm install
       - name: Run Firestore and Storage emulator tests
         run: npx firebase emulators:exec --only firestore,storage --project demo-alam-aldaf3-electronic "npm run test:market"
