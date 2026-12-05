@@ -38,6 +38,17 @@ service firebase.storage {
         && request.resource.contentType.matches('(image/(jpeg|png|webp)|video/(mp4|webm|quicktime))');
       allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
     }
+
+    // Highly restricted wallet identity proof: only its owner and admins may access.
+    match /wallet-kyc/{uid}/{fileName} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow create, update: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp)');
+      allow delete: if isAdmin();
+    }
+
     match /{allPaths=**} {
       allow read, write: if false;
     }
