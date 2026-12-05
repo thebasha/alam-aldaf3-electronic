@@ -152,6 +152,7 @@ exports.requestWalletWithdrawal = onCall(async (request) => {
   }
   const ref = db.doc("walletWithdrawalRequests/" + crypto.createHash("sha256").update(uid + ":" + requestId).digest("hex"));
   await db.runTransaction(async (tx) => {
+    await requireVerifiedWallet(uid, tx);
     const prior = await tx.get(ref);
     if (prior.exists) return;
     const walletRef = db.doc("wallets/" + uid);
