@@ -1736,6 +1736,8 @@ function newWalletRequestId(){return "w_"+Date.now()+"_"+Math.random().toString(
 async function loadWalletAccount(){
  if(!auth||!auth.currentUser||!walletFunctions)return;
  try{
+  const verificationStatus=await loadWalletVerification();
+  if(verificationStatus!=="approved"){$("walletNumberLabel").textContent="بانتظار التوثيق";$("walletHistory").textContent="أكمل توثيق الهوية ورقم الهاتف أولاً.";return;}
   const result=await walletFunctions.httpsCallable("ensureWallet")({});
   $("walletNumberLabel").textContent=result.data.walletNumber;
   $("balance2").textContent=Number(result.data.balanceIQD||0).toLocaleString("en-US");
@@ -2156,9 +2158,9 @@ $("sendWalletRequest").addEventListener("click",async()=>{
 $("walletTransferButton").addEventListener("click",async()=>{
  const toWalletNumber=$("walletRecipient").value.trim(),amountIQD=Number($("walletTransferAmount").value);
  if(!/^[1-9][0-9]{7}$/.test(toWalletNumber)||!Number.isSafeInteger(amountIQD)||amountIQD<=0){alert("أدخل رقم محفظة صحيحاً ومبلغاً صحيحاً.");return;}
- if(!confirm("سيتم إرسال "+amountIQD.toLocaleString("en-US")+" د.ع مع عمولة 500 د.ع. إجمالي الخصم: "+(amountIQD+500).toLocaleString("en-US")+" د.ع. هل تؤكد؟"))return;
+ const currentFee=Number(($("walletFeeLabel").textContent||"500").replace(/,/g,""));if(!confirm("سيتم إرسال "+amountIQD.toLocaleString("en-US")+" د.ع مع عمولة "+currentFee.toLocaleString("en-US")+" د.ع. إجمالي الخصم: "+(amountIQD+currentFee).toLocaleString("en-US")+" د.ع. هل تؤكد؟"))return;
  $("walletTransferButton").disabled=true;
- try{await walletFunctions.httpsCallable("transferWallet")({toWalletNumber,amountIQD,requestId:newWalletRequestId()});alert("تم التحويل بنجاح. عمولة التطبيق 500 د.ع.");$("walletRecipient").value="";$("walletTransferAmount").value="";await loadWalletAccount();}
+ try{await walletFunctions.httpsCallable("transferWallet")({toWalletNumber,amountIQD,requestId:newWalletRequestId()});alert("تم التحويل بنجاح.");$("walletRecipient").value="";$("walletTransferAmount").value="";await loadWalletAccount();}
  catch(error){console.error("Wallet transfer:",error);alert(error.message||"تعذر تنفيذ التحويل.");}
  finally{$("walletTransferButton").disabled=false;}
 });
