@@ -602,9 +602,9 @@ body{overflow-x:clip}
 #sadaqaNotice button{border:0;border-radius:10px;padding:10px 22px;background:#e7b85b;color:#10233a;font-weight:900;cursor:pointer}
 @media(max-width:480px){#sadaqaShortcut{top:10px;left:9px;padding:8px 10px;font-size:11px}#sadaqaShortcut .sadaqa-icon{font-size:17px}}
 </style>
-<button id="sadaqaShortcut" type="button" aria-haspopup="dialog" aria-controls="sadaqaNotice" aria-label="تبرع صدقة جارية"><span class="sadaqa-icon" aria-hidden="true">🤲</span><span>تبرع · صدقة جارية</span></button>
+<button id="sadaqaShortcut" type="button" aria-haspopup="dialog" aria-controls="sadaqaNotice" aria-label="الأذكار والاستغفار"><span class="sadaqa-icon" aria-hidden="true">📿</span><span>الأذكار والاستغفار</span></button>
 <div id="sadaqaNotice" role="dialog" aria-modal="true" aria-labelledby="sadaqaNoticeTitle">
- <div class="sadaqa-panel"><h2 id="sadaqaNoticeTitle">🤲 صدقة جارية</h2><p>نسأل الله أن يتقبل منكم صالح الأعمال. سيتم توفير تفاصيل وآلية التبرع هنا قريباً.</p><button id="sadaqaNoticeClose" type="button">إغلاق</button></div>
+ <div class="sadaqa-panel"><h2 id="sadaqaNoticeTitle">📿 الأذكار والاستغفار</h2><p id="dailyDhikrText">سبحان الله وبحمده، سبحان الله العظيم</p><div style="font-size:26px;font-weight:900;margin:12px 0"><span id="dhikrCount">0</span><small style="font-size:13px"> استغفار</small></div><button id="dhikrCountBtn" type="button">أستغفر الله العظيم</button><button id="sadaqaNoticeClose" type="button" style="margin-right:8px">إغلاق</button></div>
 </div>
 <div class="shell">
 <header class="top">
@@ -937,6 +937,24 @@ body{overflow-x:clip}
   <details class="admin-menu-group"><summary>💳 الاشتراكات والمعلومات</summary><div class="admin-menu-links"><button type="button" data-admin-tab="adminSubscriptionsPanel">الباقات والأسعار والمشتركون</button><button type="button" data-admin-tab="adminVerificationPanel">طلبات المعلومات والتحقق والردود</button></div></details>
   <details class="admin-menu-group"><summary>📋 الطلبات والمبيعات</summary><div class="admin-menu-links"><button type="button" data-admin-tab="adminRequestsPanel">طلبات العملاء وطلبات الشراء</button></div></details>
   <details class="admin-menu-group"><summary>📢 الإعلانات</summary><div class="admin-menu-links"><button type="button" data-admin-tab="adminAdsControlPanel">إدارة الشريط الإعلاني</button><button type="button" data-admin-tab="adminListingsPanel">إعلانات ومنشورات المستخدمين</button></div></details>
+  <details class="admin-menu-group"><summary>🛠️ التحكم الشامل</summary><div class="admin-menu-links"><button type="button" data-admin-tab="adminGlobalControlsPanel">إعدادات النشر والصلاحيات العامة</button><button type="button" data-admin-tab="adminSubscriptionsPanel">الأسعار والعروض والاشتراكات</button></div></details>
+ </div>
+ <div id="adminGlobalControlsPanel" class="admin-panel-section hidden" data-admin-panel>
+  <section class="panel">
+   <h3>🛠️ غرفة التحكم الشامل</h3>
+   <p class="muted">إدارة النشر العام وسوق الجمعة والاشتراكات لجميع الفئات. المحتوى السابق يبقى قابلاً للمشاهدة عند إيقاف النشر.</p>
+   <div class="rowitem"><strong>النشر في التطبيق للجميع</strong><span id="globalPublishingState" class="badge">جارٍ التحميل</span></div>
+   <button type="button" class="danger" id="toggleGlobalPublishingBtn">إيقاف النشر للجميع</button>
+   <hr>
+   <div class="rowitem"><strong>النشر في سوق الجمعة</strong><span id="fridayPublishingState" class="badge">جارٍ التحميل</span></div>
+   <button type="button" class="secondary" id="toggleFridayPublishingBtn">إيقاف النشر في سوق الجمعة</button>
+   <hr>
+   <div class="rowitem"><strong>جميع الاشتراكات</strong><span id="allSubscriptionsState" class="badge">جارٍ التحميل</span></div>
+   <p class="muted">التجار، المكاتب، التكسي، الأطباء والصيدليات.</p>
+   <div class="rowitem" style="flex-wrap:wrap"><button type="button" class="primary" id="enableAllSubscriptionsBtn">تفعيل جميع الاشتراكات</button><button type="button" class="danger" id="disableAllSubscriptionsBtn">إيقاف جميع الاشتراكات</button></div>
+   <p id="globalControlsState" class="muted" aria-live="polite"></p>
+  </section>
+  <section class="panel"><h3>🧩 إدارة المنتجات والأسعار</h3><p class="muted">تعديل المنتجات الفردية من إدارة المنتجات، وتغيير أسعار الباقات والعروض من قسم الاشتراكات.</p><button type="button" class="primary" data-admin-tab="adminListingsPanel">إدارة المنتجات</button><button type="button" class="secondary" data-admin-tab="adminSubscriptionsPanel">إدارة الأسعار والعروض</button></section>
  </div>
  <div id="adminRequestsPanel" class="admin-panel-section" data-admin-panel>
   <div class="section-head"><h3>طلبات العملاء</h3><button class="secondary" id="refreshAdminBtn" type="button">تحديث</button></div>
@@ -2054,6 +2072,7 @@ async function registerAccount(event){
  if(!name){message.textContent="أدخل الاسم الكامل.";return;}
  if(method==="email"&&(!email||password.length<6)){message.textContent="أدخل بريداً إلكترونياً صحيحاً وكلمة مرور لا تقل عن 6 أحرف.";return;}
  if(method==="phone"&&!phone){message.textContent="أدخل رقم هاتف صحيحاً مع رمز الدولة، مثال +9647xxxxxxxxx.";return;}
+ if(["trader","office","doctor","pharmacy","taxi"].includes(role)&&method!=="phone"){message.textContent="لإنشاء حساب مشترك أو مهني، يجب اختيار التحقق برقم الهاتف وإدخال رمز SMS المكوّن من 6 أرقام أولاً.";return;}
  if(professionalRole&&(!shopName||!traderPhone||!governorate||!city||!businessActivity)){message.textContent="أكمل اسم النشاط ورقم الهاتف والمحافظة والمدينة ونوع النشاط.";return;}
  if(role==="taxi"&&(!taxiPhone||!taxiVehicle||!taxiPlate||!taxiGovernorate||!taxiCity)){message.textContent="أكمل رقم الهاتف ونوع المركبة ورقم اللوحة والمحافظة ومنطقة العمل.";return;}
  accountRegistrationInProgress = true;
@@ -4863,6 +4882,52 @@ const mo=new MutationObserver(awInstall);if(document.body)mo.observe(document.bo
  document.addEventListener("click",e=>{const b=e.target.closest("[data-fm-edit]");if(b){editPost(b.dataset.fmEdit).catch(err=>{console.error(err);status("تعذر فتح شاشة التعديل.");});}});
  // Keep every manager group collapsed initially to reduce menu height.
  document.querySelectorAll("#adminDashboard .admin-menu-group[open]").forEach(x=>x.removeAttribute("open"));
+})();
+</script>
+
+
+<script id="alam-admin-global-controls-and-dhikr">
+(function(){
+ "use strict";
+ const $=id=>document.getElementById(id),roles=["trader","office","taxi","doctor","pharmacy"];
+ let publishing=true,friday=true;
+ async function admin(){if(!auth||!auth.currentUser)throw Error("سجّل الدخول بحساب المدير.");const t=await auth.currentUser.getIdTokenResult(true);if(t.claims.admin!==true)throw Error("هذه الغرفة للمدير المعتمد فقط.");}
+ async function save(id,data){await admin();await db.collection("appSettings").doc(id).set({...data,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:auth.currentUser.uid},{merge:true});}
+ async function refresh(){
+  await admin();
+  const docs=await Promise.all([db.collection("appSettings").doc("platformControls").get(),db.collection("appSettings").doc("fridayMarket").get(),...roles.map(r=>db.collection("appSettings").doc(r+"Subscriptions").get())]);
+  publishing=!docs[0].exists||docs[0].data().publishingEnabled!==false;
+  friday=!docs[1].exists||docs[1].data().publishEnabled!==false;
+  $("globalPublishingState").textContent=publishing?"النشر مفتوح":"النشر متوقف";
+  $("globalPublishingState").className="badge "+(publishing?"ok":"no");
+  $("toggleGlobalPublishingBtn").textContent=publishing?"إيقاف النشر للجميع":"تشغيل النشر للجميع";
+  $("toggleGlobalPublishingBtn").className=publishing?"danger":"primary";
+  $("fridayPublishingState").textContent=friday?"النشر مفتوح":"النشر متوقف";
+  $("fridayPublishingState").className="badge "+(friday?"ok":"no");
+  $("toggleFridayPublishingBtn").textContent=friday?"إيقاف النشر في سوق الجمعة":"تشغيل النشر في سوق الجمعة";
+  const count=docs.slice(2).filter(d=>d.exists&&d.data().enabled===true).length;
+  $("allSubscriptionsState").textContent=count===5?"جميع الفئات مفعّلة":count===0?"جميع الفئات متوقفة":count+" من 5 فئات مفعّلة";
+ }
+ async function allSubs(enabled){await admin();const batch=db.batch();roles.forEach(r=>batch.set(db.collection("appSettings").doc(r+"Subscriptions"),{enabled,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:auth.currentUser.uid},{merge:true}));await batch.commit();await refresh();$("globalControlsState").textContent=enabled?"تم تفعيل اشتراكات جميع الفئات.":"تم إيقاف اشتراكات جميع الفئات.";}
+ async function action(btn,fn){btn.disabled=true;$("globalControlsState").textContent="جارٍ حفظ التغييرات…";try{await fn();}catch(e){console.error(e);$("globalControlsState").textContent=e.message||"تعذر حفظ التغيير؛ تحقق من صلاحيات المدير وقواعد Firebase.";}finally{btn.disabled=false;}}
+ function install(){const panel=$("adminGlobalControlsPanel");if(!panel||panel.dataset.bound)return;panel.dataset.bound="1";
+  $("toggleGlobalPublishingBtn").addEventListener("click",e=>action(e.currentTarget,async()=>{publishing=!publishing;await save("platformControls",{publishingEnabled:publishing});await refresh();$("globalControlsState").textContent=publishing?"تم تشغيل النشر للجميع.":"تم إيقاف النشر للجميع؛ المحتوى السابق باقٍ.";}));
+  $("toggleFridayPublishingBtn").addEventListener("click",e=>action(e.currentTarget,async()=>{friday=!friday;await save("fridayMarket",{publishEnabled:friday});await refresh();$("globalControlsState").textContent=friday?"تم السماح بالنشر في سوق الجمعة.":"تم إيقاف النشر في سوق الجمعة.";}));
+  $("enableAllSubscriptionsBtn").addEventListener("click",e=>action(e.currentTarget,()=>allSubs(true)));
+  $("disableAllSubscriptionsBtn").addEventListener("click",e=>action(e.currentTarget,()=>allSubs(false)));
+  const tab=document.querySelector('[data-admin-tab="adminGlobalControlsPanel"]');if(tab)tab.addEventListener("click",()=>refresh().catch(e=>{$("globalControlsState").textContent=e.message;}));
+  refresh().catch(()=>{});
+ }
+ const dhikr=["أستغفر الله العظيم وأتوب إليه","سبحان الله وبحمده، سبحان الله العظيم","لا إله إلا الله وحده لا شريك له","اللهم صلِّ وسلم على نبينا محمد","الحمد لله، وسبحان الله، والله أكبر"];
+ let index=0,count=0;
+ const phrase=$("dailyDhikrText"),number=$("dhikrCount"),increment=$("dhikrCountBtn"),open=$("sadaqaShortcut"),modal=$("sadaqaNotice"),close=$("sadaqaNoticeClose");
+ if(phrase){phrase.textContent=dhikr[0];setInterval(()=>{index=(index+1)%dhikr.length;phrase.textContent=dhikr[index];},12000);}
+ if(increment)increment.addEventListener("click",()=>{count++;if(number)number.textContent=String(count);});
+ if(open&&modal)open.addEventListener("click",()=>modal.classList.add("open"));
+ if(close&&modal)close.addEventListener("click",()=>modal.classList.remove("open"));
+ if(modal)modal.addEventListener("click",e=>{if(e.target===modal)modal.classList.remove("open");});
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install,{once:true});else install();
+ const observer=new MutationObserver(install);observer.observe(document.body,{childList:true,subtree:true});setTimeout(()=>observer.disconnect(),30000);
 })();
 </script>
 
