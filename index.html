@@ -855,7 +855,7 @@ body{overflow-x:clip}
   </div>
   <div class="notice" style="margin-top:12px" data-i="paymentNotice">زين كاش وماستركارد وسوبر كي تظهر كطرق مطلوبة، لكن الربط المالي الحقيقي يحتاج حسابات تاجر وواجهات رسمية من مزودي الخدمة.</div>
  </section>
- <section id="orders" class="page" aria-hidden="true"><div class="section-head"><h3 data-i="myOrders">طلباتي السابقة</h3></div><div id="ordersList" class="list"></div></section>
+<section id="adminWalletPanel" class="page"><h2>💳 إدارة المحفظة</h2><div class="panel"><h3>تغيير عمولة التحويل</h3><input id="adminWalletFee" type="number" min="0" max="100000"><button id="adminWalletSaveFee" class="primary full">حفظ العمولة</button><p id="adminWalletFeeState" class="muted"></p></div><div class="panel"><h3>إرسال تنبيه</h3><input id="adminWalletNoticeTitle" placeholder="عنوان التنبيه" maxlength="100"><textarea id="adminWalletNoticeMessage" placeholder="نص التنبيه" maxlength="1000"></textarea><select id="adminWalletNoticeAudience"><option value="all">جميع المستخدمين</option><option value="verified">الموثقون فقط</option></select><button id="adminWalletSendNotice" class="primary full">إرسال التنبيه</button><p id="adminWalletNoticeState" class="muted"></p></div><h3>طلبات التوثيق والإيداع والسحب</h3><button id="adminWalletRefresh" class="secondary">تحديث الطلبات</button><div id="adminWalletQueue" class="list"></div></section> <section id="orders" class="page" aria-hidden="true"><div class="section-head"><h3 data-i="myOrders">طلباتي السابقة</h3></div><div id="ordersList" class="list"></div></section>
  <section id="profile" class="page">
   <div class="profile"><img id="profileAvatar" alt="الصورة الشخصية" src="" style="width:92px;height:92px;border-radius:50%;object-fit:cover;background:#dce5ed"><div><h3 id="profileName"></h3><p class="muted" id="profileAccountType">حساب مستهلك</p></div></div>
 <div class="panel" id="traderSubscriptionCard" style="margin-top:12px;margin-bottom:12px">
@@ -930,7 +930,7 @@ body{overflow-x:clip}
   <div class="panel"><small class="muted">الطلبات المكتملة</small><h2 id="adminCompletedCount">—</h2></div>
   <div class="panel"><small class="muted">إجمالي الحسابات المسجلة</small><h2 id="adminUsersCount">—</h2></div>
  </div>
- <div class="admin-menu" aria-label="القائمة الرئيسية لأقسام المدير">
+ <div class="admin-menu" aria-label="القائمة الرئيسية لأقسام المدير"><button id="adminWalletMenuBtn" type="button">💳 إدارة المحفظة</button>
   <details class="admin-menu-group" open><summary>🛍️ النشر والمنتجات</summary><div class="admin-menu-links"><button type="button" data-admin-tab="adminListingsPanel">نشر ومتابعة المنتجات والإعلانات</button></div></details>
   <details class="admin-menu-group"><summary>🚕 التكسي والنقل</summary><div class="admin-menu-links"><button type="button" data-admin-tab="adminUsersPanel">أعضاء وسائقو التكسي</button><button type="button" data-admin-tab="adminRequestsPanel">طلبات النقل والطلبات الواردة</button><button type="button" data-admin-tab="adminSubscriptionsPanel">إعدادات اشتراك التكسي</button></div></details>
   <details class="admin-menu-group"><summary>👥 الأعضاء والحسابات</summary><div class="admin-menu-links"><button type="button" data-admin-tab="adminUsersPanel">قائمة الأعضاء والحسابات</button><button type="button" data-admin-tab="adminFeedbackPanel">رسائل الأعضاء والشكاوى</button></div></details>
