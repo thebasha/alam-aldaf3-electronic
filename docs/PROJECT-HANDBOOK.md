@@ -36,12 +36,17 @@
 - نسخة Android مبنية باستخدام Capacitor.
 
 ## حالة آخر فحص معروف
-- آخر تشغيل معروف للبناء (commit adb4044): بناء Android نجح، ونشر الويب نجح.
-- نشر قواعد Firebase فشل لأن GitHub Actions Secret باسم FIREBASE_SERVICE_ACCOUNT غير موجود.
-- ملف firestore.rules كان يحوي كتلة زائدة بعد إغلاق القواعد؛ أزيلت في فرع fix/firestore-rules-trailing-duplicate.
-- الإصلاح موجود في Pull Request #8: https://github.com/thebasha/alam-aldaf3-electronic/pull/8
-- لم يتم حتى الآن نشر قواعد Firebase بعد الإصلاح.
-- ملف APK الناتج حالياً Debug وليس إصداراً موقعاً للنشر العام.
+
+آخر فحص: 2026-12-05
+
+- نشر GitHub Pages نجح في التشغيل 47519828297.
+- سر GitHub Actions باسم FIREBASE_SERVICE_ACCOUNT موجود واجتاز فحص JSON، ومطابق لمعرّف مشروع Firebase.
+- نشر قواعد Firestore لم يكتمل: حساب الخدمة حصل على HTTP 403 عند اختبار القواعد عبر firebaserules.googleapis.com؛ يحتاج صلاحية Firebase Rules المناسبة على مشروع Google Cloud.
+- سبق أن ظهر نقص صلاحية Storage؛ يجب التحقق من صلاحية Cloud Storage for Firebase Admin أيضاً قبل اعتبار النشر مكتملاً.
+- بناء Android على commit الحالي كان قيد التنفيذ عند آخر فحص؛ لا تعتبر APK جديداً متاحاً حتى يكتمل التشغيل وتظهر artifact/release.
+- آخر APK منشور معروف هو Debug للاختبار، وليس إصداراً موقعاً جاهزاً للنشر العام.
+- توجد اختبارات قواعد سوق الجمعة في tests/friday-market.rules.test.js وworkflow مخصص لها؛ تم تحديث workflow إلى Node.js 24 وActions الحديثة في commit ea899689.
+- حدود الدفع كما في README: زين كاش وMastercard وSuper Qi طلبات مراجعة يدوية فقط، ولا يوجد تكامل حي يؤكد التحصيل آلياً.
 
 ## إعدادات سرية لا تحفظ هنا
 لا تضع مفاتيح API الخاصة أو JSON لحساب الخدمة أو كلمات المرور أو مفاتيح التوقيع في هذا الملف أو في Git.
