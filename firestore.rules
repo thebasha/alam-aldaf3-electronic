@@ -8,6 +8,14 @@ service cloud.firestore {
           || !exists(/databases/$(database)/documents/users/$(request.auth.uid))
           || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountStatus != 'banned');
     }
+    function globalPublishingEnabled() {
+      return !exists(/databases/$(database)/documents/appSettings/platformControls)
+        || get(/databases/$(database)/documents/appSettings/platformControls).data.publishingEnabled != false;
+    }
+    function fridayMarketPublishingEnabled() {
+      return !exists(/databases/$(database)/documents/appSettings/fridayMarket)
+        || get(/databases/$(database)/documents/appSettings/fridayMarket).data.publishEnabled != false;
+    }
     function isAdmin() {
       return signedIn() && request.auth.token.admin == true;
     }
@@ -496,7 +504,7 @@ service cloud.firestore {
     }
 
     match /listings/{listingId} {
-      allow create: if signedIn() && validListing();
+      allow create: if signedIn() && globalPublishingEnabled() && validListing();
       allow read: if isAdmin()
         || (resource.data.status in ['approved', 'sold_out', 'sold'])
         || (signedIn() && resource.data.ownerUid == request.auth.uid);
@@ -811,7 +819,7 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time;
       }
       allow read: if isAdmin() || (signedIn() && fridayMarketEnabled());
-      allow create: if signedIn() && fridayMarketEnabled() && validFeedPost();
+      allow create: if signedIn() && fridayMarketEnabled() && globalPublishingEnabled() && fridayMarketPublishingEnabled() && validFeedPost();
       allow update: if signedIn()
         && resource.data.ownerUid == request.auth.uid
         && request.resource.data.ownerUid == resource.data.ownerUid
