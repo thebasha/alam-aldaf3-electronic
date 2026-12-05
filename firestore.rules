@@ -832,7 +832,1149 @@ service cloud.firestore {
         && request.resource.data.mediaType is string
         && (
           (request.resource.data.mediaPath == '' && request.resource.data.mediaUrl == '' && request.resource.data.mediaType == '')
-          || (request.resource.data.mediaPath.matches('^market-media/' + request.auth.uid + '/[A-Za-z0-9._-]{1,120}
+          || (request.resource.data.mediaPath.matches('^market-media/' + request.auth.uid + '/[A-Za-z0-9._-]{1,120} {
+        allow read: if signedIn() && fridayMarketEnabled();
+        allow create: if owns(uid)
+          && request.resource.data.keys().hasOnly(['uid', 'createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.createdAt == request.time
+          && fridayMarketEnabled();
+        allow update: if false;
+        allow delete: if owns(uid) || isAdmin();
+      }
+
+      match /comments/{commentId} {
+        allow read: if signedIn() && fridayMarketEnabled();
+        allow create: if signedIn() && fridayMarketEnabled()
+          && request.resource.data.keys().hasOnly(['uid', 'userName', 'text', 'createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.userName is string
+          && request.resource.data.userName.size() > 0
+          && request.resource.data.userName.size() <= 80
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 500
+          && !request.resource.data.text.matches('(?i).*(https?://|www\\.|[a-z0-9-]+\\.(com|net|org|io|co|me|ly|app|site|info|biz|ir|iq)(/|\\b)).*')
+          && request.resource.data.createdAt == request.time;
+        allow update: if false;
+        allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      }
+    }
+
+
+    // Wallet financial records are server-managed only. Clients may read only their own records.
+    match /wallets/{uid} {
+      allow read: if owns(uid) || isAdmin();
+      allow write: if false;
+    }
+    match /walletNumberIndex/{walletNumber} {
+      allow read, write: if false;
+    }
+    match /walletTransactions/{transactionId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletTransfers/{transferId} {
+      allow read: if isAdmin() || (signedIn() && (resource.data.senderUid == request.auth.uid || resource.data.receiverUid == request.auth.uid));
+      allow write: if false;
+    }
+    match /walletDepositRequests/{requestId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletWithdrawalRequests/{requestId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletPayments/{paymentId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletPlatformRevenue/{documentId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /systemCounters/{counterId} {
+      allow read, write: if false;
+    }
+
+
+    // Wallet verification evidence and manager-only controls.
+    match /walletVerifications/{uid} {
+      allow read, write: if isAdmin();
+    }
+    match /walletSettings/{documentId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+    match /walletAdminNotifications/{notificationId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /walletAnnouncements/{announcementId} {
+      allow read: if signedIn() && resource.data.active == true
+        && (resource.data.audience == 'all'
+          || (exists(/databases/$(database)/documents/walletVerifications/$(request.auth.uid))
+            && get(/databases/$(database)/documents/walletVerifications/$(request.auth.uid)).data.status == 'approved'));
+      allow write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+)
+            && request.resource.data.mediaUrl.matches('^https://firebasestorage\\.googleapis\\.com/.*
+
+      match /likes/{uid} {
+        allow read: if signedIn() && fridayMarketEnabled();
+        allow create: if owns(uid)
+          && request.resource.data.keys().hasOnly(['uid', 'createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.createdAt == request.time
+          && fridayMarketEnabled();
+        allow update: if false;
+        allow delete: if owns(uid) || isAdmin();
+      }
+
+      match /comments/{commentId} {
+        allow read: if signedIn() && fridayMarketEnabled();
+        allow create: if signedIn() && fridayMarketEnabled()
+          && request.resource.data.keys().hasOnly(['uid', 'userName', 'text', 'createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.userName is string
+          && request.resource.data.userName.size() > 0
+          && request.resource.data.userName.size() <= 80
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 500
+          && !request.resource.data.text.matches('(?i).*(https?://|www\\.|[a-z0-9-]+\\.(com|net|org|io|co|me|ly|app|site|info|biz|ir|iq)(/|\\b)).*')
+          && request.resource.data.createdAt == request.time;
+        allow update: if false;
+        allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      }
+    }
+
+
+    // Wallet financial records are server-managed only. Clients may read only their own records.
+    match /wallets/{uid} {
+      allow read: if owns(uid) || isAdmin();
+      allow write: if false;
+    }
+    match /walletNumberIndex/{walletNumber} {
+      allow read, write: if false;
+    }
+    match /walletTransactions/{transactionId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletTransfers/{transferId} {
+      allow read: if isAdmin() || (signedIn() && (resource.data.senderUid == request.auth.uid || resource.data.receiverUid == request.auth.uid));
+      allow write: if false;
+    }
+    match /walletDepositRequests/{requestId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletWithdrawalRequests/{requestId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletPayments/{paymentId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletPlatformRevenue/{documentId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /systemCounters/{counterId} {
+      allow read, write: if false;
+    }
+
+
+    // Wallet verification evidence and manager-only controls.
+    match /walletVerifications/{uid} {
+      allow read, write: if isAdmin();
+    }
+    match /walletSettings/{documentId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+    match /walletAdminNotifications/{notificationId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /walletAnnouncements/{announcementId} {
+      allow read: if signedIn() && resource.data.active == true
+        && (resource.data.audience == 'all'
+          || (exists(/databases/$(database)/documents/walletVerifications/$(request.auth.uid))
+            && get(/databases/$(database)/documents/walletVerifications/$(request.auth.uid)).data.status == 'approved'));
+      allow write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+)
+            && request.resource.data.mediaType.matches('^(image/(jpeg|png|webp)|video/(mp4|webm|quicktime))
+
+      match /likes/{uid} {
+        allow read: if signedIn() && fridayMarketEnabled();
+        allow create: if owns(uid)
+          && request.resource.data.keys().hasOnly(['uid', 'createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.createdAt == request.time
+          && fridayMarketEnabled();
+        allow update: if false;
+        allow delete: if owns(uid) || isAdmin();
+      }
+
+      match /comments/{commentId} {
+        allow read: if signedIn() && fridayMarketEnabled();
+        allow create: if signedIn() && fridayMarketEnabled()
+          && request.resource.data.keys().hasOnly(['uid', 'userName', 'text', 'createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.userName is string
+          && request.resource.data.userName.size() > 0
+          && request.resource.data.userName.size() <= 80
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 500
+          && !request.resource.data.text.matches('(?i).*(https?://|www\\.|[a-z0-9-]+\\.(com|net|org|io|co|me|ly|app|site|info|biz|ir|iq)(/|\\b)).*')
+          && request.resource.data.createdAt == request.time;
+        allow update: if false;
+        allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      }
+    }
+
+
+    // Wallet financial records are server-managed only. Clients may read only their own records.
+    match /wallets/{uid} {
+      allow read: if owns(uid) || isAdmin();
+      allow write: if false;
+    }
+    match /walletNumberIndex/{walletNumber} {
+      allow read, write: if false;
+    }
+    match /walletTransactions/{transactionId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletTransfers/{transferId} {
+      allow read: if isAdmin() || (signedIn() && (resource.data.senderUid == request.auth.uid || resource.data.receiverUid == request.auth.uid));
+      allow write: if false;
+    }
+    match /walletDepositRequests/{requestId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletWithdrawalRequests/{requestId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletPayments/{paymentId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletPlatformRevenue/{documentId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /systemCounters/{counterId} {
+      allow read, write: if false;
+    }
+
+
+    // Wallet verification evidence and manager-only controls.
+    match /walletVerifications/{uid} {
+      allow read, write: if isAdmin();
+    }
+    match /walletSettings/{documentId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+    match /walletAdminNotifications/{notificationId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /walletAnnouncements/{announcementId} {
+      allow read: if signedIn() && resource.data.active == true
+        && (resource.data.audience == 'all'
+          || (exists(/databases/$(database)/documents/walletVerifications/$(request.auth.uid))
+            && get(/databases/$(database)/documents/walletVerifications/$(request.auth.uid)).data.status == 'approved'));
+      allow write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+))
+        )
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if isAdmin() || (signedIn() && resource.data.ownerUid == request.auth.uid);
+
+      match /likes/{uid} {
+        allow read: if signedIn() && fridayMarketEnabled();
+        allow create: if owns(uid)
+          && request.resource.data.keys().hasOnly(['uid', 'createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.createdAt == request.time
+          && fridayMarketEnabled();
+        allow update: if false;
+        allow delete: if owns(uid) || isAdmin();
+      }
+
+      match /comments/{commentId} {
+        allow read: if signedIn() && fridayMarketEnabled();
+        allow create: if signedIn() && fridayMarketEnabled()
+          && request.resource.data.keys().hasOnly(['uid', 'userName', 'text', 'createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.userName is string
+          && request.resource.data.userName.size() > 0
+          && request.resource.data.userName.size() <= 80
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 500
+          && !request.resource.data.text.matches('(?i).*(https?://|www\\.|[a-z0-9-]+\\.(com|net|org|io|co|me|ly|app|site|info|biz|ir|iq)(/|\\b)).*')
+          && request.resource.data.createdAt == request.time;
+        allow update: if false;
+        allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      }
+    }
+
+
+    // Wallet financial records are server-managed only. Clients may read only their own records.
+    match /wallets/{uid} {
+      allow read: if owns(uid) || isAdmin();
+      allow write: if false;
+    }
+    match /walletNumberIndex/{walletNumber} {
+      allow read, write: if false;
+    }
+    match /walletTransactions/{transactionId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletTransfers/{transferId} {
+      allow read: if isAdmin() || (signedIn() && (resource.data.senderUid == request.auth.uid || resource.data.receiverUid == request.auth.uid));
+      allow write: if false;
+    }
+    match /walletDepositRequests/{requestId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletWithdrawalRequests/{requestId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletPayments/{paymentId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletPlatformRevenue/{documentId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /systemCounters/{counterId} {
+      allow read, write: if false;
+    }
+
+
+    // Wallet verification evidence and manager-only controls.
+    match /walletVerifications/{uid} {
+      allow read, write: if isAdmin();
+    }
+    match /walletSettings/{documentId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+    match /walletAdminNotifications/{notificationId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /walletAnnouncements/{announcementId} {
+      allow read: if signedIn() && resource.data.active == true
+        && (resource.data.audience == 'all'
+          || (exists(/databases/$(database)/documents/walletVerifications/$(request.auth.uid))
+            && get(/databases/$(database)/documents/walletVerifications/$(request.auth.uid)).data.status == 'approved'));
+      allow write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+)
+            && request.resource.data.mediaUrl.matches('^https://firebasestorage\\.googleapis\\.com/.* {
+        allow read: if signedIn() && fridayMarketEnabled();
+        allow create: if owns(uid)
+          && request.resource.data.keys().hasOnly(['uid', 'createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.createdAt == request.time
+          && fridayMarketEnabled();
+        allow update: if false;
+        allow delete: if owns(uid) || isAdmin();
+      }
+
+      match /comments/{commentId} {
+        allow read: if signedIn() && fridayMarketEnabled();
+        allow create: if signedIn() && fridayMarketEnabled()
+          && request.resource.data.keys().hasOnly(['uid', 'userName', 'text', 'createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.userName is string
+          && request.resource.data.userName.size() > 0
+          && request.resource.data.userName.size() <= 80
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 500
+          && !request.resource.data.text.matches('(?i).*(https?://|www\\.|[a-z0-9-]+\\.(com|net|org|io|co|me|ly|app|site|info|biz|ir|iq)(/|\\b)).*')
+          && request.resource.data.createdAt == request.time;
+        allow update: if false;
+        allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      }
+    }
+
+
+    // Wallet financial records are server-managed only. Clients may read only their own records.
+    match /wallets/{uid} {
+      allow read: if owns(uid) || isAdmin();
+      allow write: if false;
+    }
+    match /walletNumberIndex/{walletNumber} {
+      allow read, write: if false;
+    }
+    match /walletTransactions/{transactionId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletTransfers/{transferId} {
+      allow read: if isAdmin() || (signedIn() && (resource.data.senderUid == request.auth.uid || resource.data.receiverUid == request.auth.uid));
+      allow write: if false;
+    }
+    match /walletDepositRequests/{requestId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletWithdrawalRequests/{requestId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletPayments/{paymentId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletPlatformRevenue/{documentId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /systemCounters/{counterId} {
+      allow read, write: if false;
+    }
+
+
+    // Wallet verification evidence and manager-only controls.
+    match /walletVerifications/{uid} {
+      allow read, write: if isAdmin();
+    }
+    match /walletSettings/{documentId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+    match /walletAdminNotifications/{notificationId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /walletAnnouncements/{announcementId} {
+      allow read: if signedIn() && resource.data.active == true
+        && (resource.data.audience == 'all'
+          || (exists(/databases/$(database)/documents/walletVerifications/$(request.auth.uid))
+            && get(/databases/$(database)/documents/walletVerifications/$(request.auth.uid)).data.status == 'approved'));
+      allow write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+)
+            && request.resource.data.mediaUrl.matches('^https://firebasestorage\\.googleapis\\.com/.*
+
+      match /likes/{uid} {
+        allow read: if signedIn() && fridayMarketEnabled();
+        allow create: if owns(uid)
+          && request.resource.data.keys().hasOnly(['uid', 'createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.createdAt == request.time
+          && fridayMarketEnabled();
+        allow update: if false;
+        allow delete: if owns(uid) || isAdmin();
+      }
+
+      match /comments/{commentId} {
+        allow read: if signedIn() && fridayMarketEnabled();
+        allow create: if signedIn() && fridayMarketEnabled()
+          && request.resource.data.keys().hasOnly(['uid', 'userName', 'text', 'createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.userName is string
+          && request.resource.data.userName.size() > 0
+          && request.resource.data.userName.size() <= 80
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 500
+          && !request.resource.data.text.matches('(?i).*(https?://|www\\.|[a-z0-9-]+\\.(com|net|org|io|co|me|ly|app|site|info|biz|ir|iq)(/|\\b)).*')
+          && request.resource.data.createdAt == request.time;
+        allow update: if false;
+        allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      }
+    }
+
+
+    // Wallet financial records are server-managed only. Clients may read only their own records.
+    match /wallets/{uid} {
+      allow read: if owns(uid) || isAdmin();
+      allow write: if false;
+    }
+    match /walletNumberIndex/{walletNumber} {
+      allow read, write: if false;
+    }
+    match /walletTransactions/{transactionId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletTransfers/{transferId} {
+      allow read: if isAdmin() || (signedIn() && (resource.data.senderUid == request.auth.uid || resource.data.receiverUid == request.auth.uid));
+      allow write: if false;
+    }
+    match /walletDepositRequests/{requestId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletWithdrawalRequests/{requestId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletPayments/{paymentId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletPlatformRevenue/{documentId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /systemCounters/{counterId} {
+      allow read, write: if false;
+    }
+
+
+    // Wallet verification evidence and manager-only controls.
+    match /walletVerifications/{uid} {
+      allow read, write: if isAdmin();
+    }
+    match /walletSettings/{documentId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+    match /walletAdminNotifications/{notificationId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /walletAnnouncements/{announcementId} {
+      allow read: if signedIn() && resource.data.active == true
+        && (resource.data.audience == 'all'
+          || (exists(/databases/$(database)/documents/walletVerifications/$(request.auth.uid))
+            && get(/databases/$(database)/documents/walletVerifications/$(request.auth.uid)).data.status == 'approved'));
+      allow write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+)
+            && request.resource.data.mediaType.matches('^(image/(jpeg|png|webp)|video/(mp4|webm|quicktime))
+
+      match /likes/{uid} {
+        allow read: if signedIn() && fridayMarketEnabled();
+        allow create: if owns(uid)
+          && request.resource.data.keys().hasOnly(['uid', 'createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.createdAt == request.time
+          && fridayMarketEnabled();
+        allow update: if false;
+        allow delete: if owns(uid) || isAdmin();
+      }
+
+      match /comments/{commentId} {
+        allow read: if signedIn() && fridayMarketEnabled();
+        allow create: if signedIn() && fridayMarketEnabled()
+          && request.resource.data.keys().hasOnly(['uid', 'userName', 'text', 'createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.userName is string
+          && request.resource.data.userName.size() > 0
+          && request.resource.data.userName.size() <= 80
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 500
+          && !request.resource.data.text.matches('(?i).*(https?://|www\\.|[a-z0-9-]+\\.(com|net|org|io|co|me|ly|app|site|info|biz|ir|iq)(/|\\b)).*')
+          && request.resource.data.createdAt == request.time;
+        allow update: if false;
+        allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      }
+    }
+
+
+    // Wallet financial records are server-managed only. Clients may read only their own records.
+    match /wallets/{uid} {
+      allow read: if owns(uid) || isAdmin();
+      allow write: if false;
+    }
+    match /walletNumberIndex/{walletNumber} {
+      allow read, write: if false;
+    }
+    match /walletTransactions/{transactionId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletTransfers/{transferId} {
+      allow read: if isAdmin() || (signedIn() && (resource.data.senderUid == request.auth.uid || resource.data.receiverUid == request.auth.uid));
+      allow write: if false;
+    }
+    match /walletDepositRequests/{requestId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletWithdrawalRequests/{requestId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletPayments/{paymentId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletPlatformRevenue/{documentId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /systemCounters/{counterId} {
+      allow read, write: if false;
+    }
+
+
+    // Wallet verification evidence and manager-only controls.
+    match /walletVerifications/{uid} {
+      allow read, write: if isAdmin();
+    }
+    match /walletSettings/{documentId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+    match /walletAdminNotifications/{notificationId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /walletAnnouncements/{announcementId} {
+      allow read: if signedIn() && resource.data.active == true
+        && (resource.data.audience == 'all'
+          || (exists(/databases/$(database)/documents/walletVerifications/$(request.auth.uid))
+            && get(/databases/$(database)/documents/walletVerifications/$(request.auth.uid)).data.status == 'approved'));
+      allow write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+))
+        )
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if isAdmin() || (signedIn() && resource.data.ownerUid == request.auth.uid);
+
+      match /likes/{uid} {
+        allow read: if signedIn() && fridayMarketEnabled();
+        allow create: if owns(uid)
+          && request.resource.data.keys().hasOnly(['uid', 'createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.createdAt == request.time
+          && fridayMarketEnabled();
+        allow update: if false;
+        allow delete: if owns(uid) || isAdmin();
+      }
+
+      match /comments/{commentId} {
+        allow read: if signedIn() && fridayMarketEnabled();
+        allow create: if signedIn() && fridayMarketEnabled()
+          && request.resource.data.keys().hasOnly(['uid', 'userName', 'text', 'createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.userName is string
+          && request.resource.data.userName.size() > 0
+          && request.resource.data.userName.size() <= 80
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 500
+          && !request.resource.data.text.matches('(?i).*(https?://|www\\.|[a-z0-9-]+\\.(com|net|org|io|co|me|ly|app|site|info|biz|ir|iq)(/|\\b)).*')
+          && request.resource.data.createdAt == request.time;
+        allow update: if false;
+        allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      }
+    }
+
+
+    // Wallet financial records are server-managed only. Clients may read only their own records.
+    match /wallets/{uid} {
+      allow read: if owns(uid) || isAdmin();
+      allow write: if false;
+    }
+    match /walletNumberIndex/{walletNumber} {
+      allow read, write: if false;
+    }
+    match /walletTransactions/{transactionId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletTransfers/{transferId} {
+      allow read: if isAdmin() || (signedIn() && (resource.data.senderUid == request.auth.uid || resource.data.receiverUid == request.auth.uid));
+      allow write: if false;
+    }
+    match /walletDepositRequests/{requestId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletWithdrawalRequests/{requestId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletPayments/{paymentId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletPlatformRevenue/{documentId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /systemCounters/{counterId} {
+      allow read, write: if false;
+    }
+
+
+    // Wallet verification evidence and manager-only controls.
+    match /walletVerifications/{uid} {
+      allow read, write: if isAdmin();
+    }
+    match /walletSettings/{documentId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+    match /walletAdminNotifications/{notificationId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /walletAnnouncements/{announcementId} {
+      allow read: if signedIn() && resource.data.active == true
+        && (resource.data.audience == 'all'
+          || (exists(/databases/$(database)/documents/walletVerifications/$(request.auth.uid))
+            && get(/databases/$(database)/documents/walletVerifications/$(request.auth.uid)).data.status == 'approved'));
+      allow write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+)
+            && request.resource.data.mediaType.matches('^(image/(jpeg|png|webp)|video/(mp4|webm|quicktime)) {
+        allow read: if signedIn() && fridayMarketEnabled();
+        allow create: if owns(uid)
+          && request.resource.data.keys().hasOnly(['uid', 'createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.createdAt == request.time
+          && fridayMarketEnabled();
+        allow update: if false;
+        allow delete: if owns(uid) || isAdmin();
+      }
+
+      match /comments/{commentId} {
+        allow read: if signedIn() && fridayMarketEnabled();
+        allow create: if signedIn() && fridayMarketEnabled()
+          && request.resource.data.keys().hasOnly(['uid', 'userName', 'text', 'createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.userName is string
+          && request.resource.data.userName.size() > 0
+          && request.resource.data.userName.size() <= 80
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 500
+          && !request.resource.data.text.matches('(?i).*(https?://|www\\.|[a-z0-9-]+\\.(com|net|org|io|co|me|ly|app|site|info|biz|ir|iq)(/|\\b)).*')
+          && request.resource.data.createdAt == request.time;
+        allow update: if false;
+        allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      }
+    }
+
+
+    // Wallet financial records are server-managed only. Clients may read only their own records.
+    match /wallets/{uid} {
+      allow read: if owns(uid) || isAdmin();
+      allow write: if false;
+    }
+    match /walletNumberIndex/{walletNumber} {
+      allow read, write: if false;
+    }
+    match /walletTransactions/{transactionId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletTransfers/{transferId} {
+      allow read: if isAdmin() || (signedIn() && (resource.data.senderUid == request.auth.uid || resource.data.receiverUid == request.auth.uid));
+      allow write: if false;
+    }
+    match /walletDepositRequests/{requestId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletWithdrawalRequests/{requestId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletPayments/{paymentId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletPlatformRevenue/{documentId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /systemCounters/{counterId} {
+      allow read, write: if false;
+    }
+
+
+    // Wallet verification evidence and manager-only controls.
+    match /walletVerifications/{uid} {
+      allow read, write: if isAdmin();
+    }
+    match /walletSettings/{documentId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+    match /walletAdminNotifications/{notificationId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /walletAnnouncements/{announcementId} {
+      allow read: if signedIn() && resource.data.active == true
+        && (resource.data.audience == 'all'
+          || (exists(/databases/$(database)/documents/walletVerifications/$(request.auth.uid))
+            && get(/databases/$(database)/documents/walletVerifications/$(request.auth.uid)).data.status == 'approved'));
+      allow write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+)
+            && request.resource.data.mediaUrl.matches('^https://firebasestorage\\.googleapis\\.com/.*
+
+      match /likes/{uid} {
+        allow read: if signedIn() && fridayMarketEnabled();
+        allow create: if owns(uid)
+          && request.resource.data.keys().hasOnly(['uid', 'createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.createdAt == request.time
+          && fridayMarketEnabled();
+        allow update: if false;
+        allow delete: if owns(uid) || isAdmin();
+      }
+
+      match /comments/{commentId} {
+        allow read: if signedIn() && fridayMarketEnabled();
+        allow create: if signedIn() && fridayMarketEnabled()
+          && request.resource.data.keys().hasOnly(['uid', 'userName', 'text', 'createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.userName is string
+          && request.resource.data.userName.size() > 0
+          && request.resource.data.userName.size() <= 80
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 500
+          && !request.resource.data.text.matches('(?i).*(https?://|www\\.|[a-z0-9-]+\\.(com|net|org|io|co|me|ly|app|site|info|biz|ir|iq)(/|\\b)).*')
+          && request.resource.data.createdAt == request.time;
+        allow update: if false;
+        allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      }
+    }
+
+
+    // Wallet financial records are server-managed only. Clients may read only their own records.
+    match /wallets/{uid} {
+      allow read: if owns(uid) || isAdmin();
+      allow write: if false;
+    }
+    match /walletNumberIndex/{walletNumber} {
+      allow read, write: if false;
+    }
+    match /walletTransactions/{transactionId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletTransfers/{transferId} {
+      allow read: if isAdmin() || (signedIn() && (resource.data.senderUid == request.auth.uid || resource.data.receiverUid == request.auth.uid));
+      allow write: if false;
+    }
+    match /walletDepositRequests/{requestId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletWithdrawalRequests/{requestId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletPayments/{paymentId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletPlatformRevenue/{documentId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /systemCounters/{counterId} {
+      allow read, write: if false;
+    }
+
+
+    // Wallet verification evidence and manager-only controls.
+    match /walletVerifications/{uid} {
+      allow read, write: if isAdmin();
+    }
+    match /walletSettings/{documentId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+    match /walletAdminNotifications/{notificationId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /walletAnnouncements/{announcementId} {
+      allow read: if signedIn() && resource.data.active == true
+        && (resource.data.audience == 'all'
+          || (exists(/databases/$(database)/documents/walletVerifications/$(request.auth.uid))
+            && get(/databases/$(database)/documents/walletVerifications/$(request.auth.uid)).data.status == 'approved'));
+      allow write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+)
+            && request.resource.data.mediaType.matches('^(image/(jpeg|png|webp)|video/(mp4|webm|quicktime))
+
+      match /likes/{uid} {
+        allow read: if signedIn() && fridayMarketEnabled();
+        allow create: if owns(uid)
+          && request.resource.data.keys().hasOnly(['uid', 'createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.createdAt == request.time
+          && fridayMarketEnabled();
+        allow update: if false;
+        allow delete: if owns(uid) || isAdmin();
+      }
+
+      match /comments/{commentId} {
+        allow read: if signedIn() && fridayMarketEnabled();
+        allow create: if signedIn() && fridayMarketEnabled()
+          && request.resource.data.keys().hasOnly(['uid', 'userName', 'text', 'createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.userName is string
+          && request.resource.data.userName.size() > 0
+          && request.resource.data.userName.size() <= 80
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 500
+          && !request.resource.data.text.matches('(?i).*(https?://|www\\.|[a-z0-9-]+\\.(com|net|org|io|co|me|ly|app|site|info|biz|ir|iq)(/|\\b)).*')
+          && request.resource.data.createdAt == request.time;
+        allow update: if false;
+        allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      }
+    }
+
+
+    // Wallet financial records are server-managed only. Clients may read only their own records.
+    match /wallets/{uid} {
+      allow read: if owns(uid) || isAdmin();
+      allow write: if false;
+    }
+    match /walletNumberIndex/{walletNumber} {
+      allow read, write: if false;
+    }
+    match /walletTransactions/{transactionId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletTransfers/{transferId} {
+      allow read: if isAdmin() || (signedIn() && (resource.data.senderUid == request.auth.uid || resource.data.receiverUid == request.auth.uid));
+      allow write: if false;
+    }
+    match /walletDepositRequests/{requestId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletWithdrawalRequests/{requestId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletPayments/{paymentId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletPlatformRevenue/{documentId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /systemCounters/{counterId} {
+      allow read, write: if false;
+    }
+
+
+    // Wallet verification evidence and manager-only controls.
+    match /walletVerifications/{uid} {
+      allow read, write: if isAdmin();
+    }
+    match /walletSettings/{documentId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+    match /walletAdminNotifications/{notificationId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /walletAnnouncements/{announcementId} {
+      allow read: if signedIn() && resource.data.active == true
+        && (resource.data.audience == 'all'
+          || (exists(/databases/$(database)/documents/walletVerifications/$(request.auth.uid))
+            && get(/databases/$(database)/documents/walletVerifications/$(request.auth.uid)).data.status == 'approved'));
+      allow write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+))
+        )
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if isAdmin() || (signedIn() && resource.data.ownerUid == request.auth.uid);
+
+      match /likes/{uid} {
+        allow read: if signedIn() && fridayMarketEnabled();
+        allow create: if owns(uid)
+          && request.resource.data.keys().hasOnly(['uid', 'createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.createdAt == request.time
+          && fridayMarketEnabled();
+        allow update: if false;
+        allow delete: if owns(uid) || isAdmin();
+      }
+
+      match /comments/{commentId} {
+        allow read: if signedIn() && fridayMarketEnabled();
+        allow create: if signedIn() && fridayMarketEnabled()
+          && request.resource.data.keys().hasOnly(['uid', 'userName', 'text', 'createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.userName is string
+          && request.resource.data.userName.size() > 0
+          && request.resource.data.userName.size() <= 80
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 500
+          && !request.resource.data.text.matches('(?i).*(https?://|www\\.|[a-z0-9-]+\\.(com|net|org|io|co|me|ly|app|site|info|biz|ir|iq)(/|\\b)).*')
+          && request.resource.data.createdAt == request.time;
+        allow update: if false;
+        allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      }
+    }
+
+
+    // Wallet financial records are server-managed only. Clients may read only their own records.
+    match /wallets/{uid} {
+      allow read: if owns(uid) || isAdmin();
+      allow write: if false;
+    }
+    match /walletNumberIndex/{walletNumber} {
+      allow read, write: if false;
+    }
+    match /walletTransactions/{transactionId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletTransfers/{transferId} {
+      allow read: if isAdmin() || (signedIn() && (resource.data.senderUid == request.auth.uid || resource.data.receiverUid == request.auth.uid));
+      allow write: if false;
+    }
+    match /walletDepositRequests/{requestId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletWithdrawalRequests/{requestId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletPayments/{paymentId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletPlatformRevenue/{documentId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /systemCounters/{counterId} {
+      allow read, write: if false;
+    }
+
+
+    // Wallet verification evidence and manager-only controls.
+    match /walletVerifications/{uid} {
+      allow read, write: if isAdmin();
+    }
+    match /walletSettings/{documentId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+    match /walletAdminNotifications/{notificationId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /walletAnnouncements/{announcementId} {
+      allow read: if signedIn() && resource.data.active == true
+        && (resource.data.audience == 'all'
+          || (exists(/databases/$(database)/documents/walletVerifications/$(request.auth.uid))
+            && get(/databases/$(database)/documents/walletVerifications/$(request.auth.uid)).data.status == 'approved'));
+      allow write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+))
+        )
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if isAdmin() || (signedIn() && resource.data.ownerUid == request.auth.uid);
 
       match /likes/{uid} {
         allow read: if signedIn() && fridayMarketEnabled();
