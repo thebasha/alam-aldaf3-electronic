@@ -211,6 +211,8 @@ service cloud.firestore {
         && subscriptionGateEnabled(request.resource.data.role)
         && exists(/databases/$(database)/documents/users/$(uid))
         && get(/databases/$(database)/documents/users/$(uid)).data.requestedRole == request.resource.data.role
+        && get(/databases/$(database)/documents/users/$(uid)).data.phoneVerified == true
+        && request.auth.token.phone_number is string
         && request.resource.data.traderName is string
         && request.resource.data.traderName.size() <= 80
         && request.resource.data.email is string
