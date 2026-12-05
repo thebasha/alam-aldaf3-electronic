@@ -448,11 +448,11 @@ exports.createDigitalProduct = onCall(async (request) => {
   const nameAr = cleanDigitalText(d.nameAr,100), nameEn = cleanDigitalText(d.nameEn,100);
   const descriptionAr = cleanDigitalText(d.descriptionAr,500), descriptionEn = cleanDigitalText(d.descriptionEn,500);
   if (!nameAr || !nameEn || !DIGITAL_CATEGORIES.includes(d.category) || !DIGITAL_TYPES.includes(d.fulfillmentType) ||
-      !validAmount(d.priceIQD) || !Number.isSafeInteger(d.commissionIQD) || d.commissionIQD < 0 || d.commissionIQD > 100000 ||
+      !validAmount(d.priceIQD) || !Number.isSafeInteger(d.costPriceIQD) || d.costPriceIQD < 0 || d.costPriceIQD > 50000000 || !Number.isSafeInteger(d.commissionIQD) || d.commissionIQD < 0 || d.commissionIQD > 100000 ||
       typeof d.active !== "boolean") throw new HttpsError("invalid-argument","تحقق من اسم المنتج وتصنيفه وطريقة تسليمه والسعر والعمولة.");
   const ref = db.collection("digitalProducts").doc();
   await ref.set({ nameAr,nameEn,descriptionAr,descriptionEn,category:d.category,fulfillmentType:d.fulfillmentType,
-    priceIQD:d.priceIQD,commissionIQD:d.commissionIQD,active:d.active,stockCount:0,
+    priceIQD:d.priceIQD,costPriceIQD:d.costPriceIQD,commissionIQD:d.commissionIQD,active:d.active,stockCount:0,
     createdBy:adminUid,createdAt:FieldValue.serverTimestamp(),updatedAt:FieldValue.serverTimestamp() });
   return { success:true, productId:ref.id };
 });
@@ -468,6 +468,7 @@ exports.updateDigitalProduct = onCall(async (request) => {
   if (d.category !== undefined) { if (!DIGITAL_CATEGORIES.includes(d.category)) throw new HttpsError("invalid-argument","التصنيف غير صالح."); patch.category=d.category; }
   if (d.fulfillmentType !== undefined) { if (!DIGITAL_TYPES.includes(d.fulfillmentType)) throw new HttpsError("invalid-argument","طريقة التسليم غير صالحة."); patch.fulfillmentType=d.fulfillmentType; }
   if (d.priceIQD !== undefined) { if (!validAmount(d.priceIQD)) throw new HttpsError("invalid-argument","السعر غير صالح."); patch.priceIQD=d.priceIQD; }
+  if (d.costPriceIQD !== undefined) { if (!Number.isSafeInteger(d.costPriceIQD)||d.costPriceIQD<0||d.costPriceIQD>50000000) throw new HttpsError("invalid-argument","سعر الشراء غير صالح."); patch.costPriceIQD=d.costPriceIQD; }
   if (d.commissionIQD !== undefined) { if (!Number.isSafeInteger(d.commissionIQD)||d.commissionIQD<0||d.commissionIQD>100000) throw new HttpsError("invalid-argument","العمولة غير صالحة."); patch.commissionIQD=d.commissionIQD; }
   if (d.active !== undefined) { if (typeof d.active!=="boolean") throw new HttpsError("invalid-argument","حالة النشر غير صالحة."); patch.active=d.active; }
   patch.updatedBy=adminUid; patch.updatedAt=FieldValue.serverTimestamp();
