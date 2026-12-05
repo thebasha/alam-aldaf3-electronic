@@ -4,17 +4,17 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() {
       return request.auth != null
-        && (request.auth.token.admin == true
+        && (request.auth.token.get('admin', false) == true
           || !exists(/databases/$(database)/documents/users/$(request.auth.uid))
           || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountStatus != 'banned');
     }
     function globalPublishingEnabled() {
       return !exists(/databases/$(database)/documents/appSettings/platformControls)
-        || get(/databases/$(database)/documents/appSettings/platformControls).data.publishingEnabled != false;
+        || get(/databases/$(database)/documents/appSettings/platformControls).data.get('publishingEnabled', true) == true;
     }
     function fridayMarketPublishingEnabled() {
       return !exists(/databases/$(database)/documents/appSettings/fridayMarket)
-        || get(/databases/$(database)/documents/appSettings/fridayMarket).data.publishEnabled != false;
+        || get(/databases/$(database)/documents/appSettings/fridayMarket).data.get('publishEnabled', true) == true;
     }
     function isAdmin() {
       return signedIn() && request.auth.token.admin == true;
