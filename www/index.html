@@ -835,6 +835,36 @@ body{overflow-x:clip}
    </form>
   </div>
  </section>
+ <section id="digitalServices" class="page">
+ <div class="section-head"><h2>🎮 <span data-ds="title">عالم الشحن والخدمات الرقمية</span></h2><button class="secondary" id="digitalRefresh" type="button" data-ds="refresh">تحديث</button></div>
+ <p class="muted" data-ds="intro">بطاقات رقمية، شحن ألعاب بالـ ID، تعبئة البرامج والتطبيقات، وخدمات ترويج موثوقة. الأسعار والمخزون تظهر بعد نشرها من الإدارة.</p>
+ <div class="panel">
+  <div class="field"><label data-ds="category">التصنيف</label><select id="digitalCategory"><option value="all">الكل</option><option value="games">شحن الألعاب</option><option value="apps">شحن البرامج والتطبيقات</option><option value="cards">البطاقات الإلكترونية</option><option value="telecom">الرصيد والاتصالات</option><option value="promotion">الترويج الرقمي</option></select></div>
+  <div class="field"><label data-ds="search">بحث</label><input id="digitalSearch" type="search" placeholder="ابحث عن خدمة أو بطاقة"></div>
+ </div>
+ <div id="digitalProductGrid" class="grid"><div class="panel empty" data-ds="loading">جارٍ تحميل الخدمات المنشورة…</div></div>
+ <div class="panel"><h3 data-ds="instructionsTitle">تعليمات الشراء</h3><ol><li data-ds="instruction1">تأكد من اختيار المنتج والفئة الصحيحة قبل الدفع.</li><li data-ds="instruction2">أدخل Player ID أو UID أو رقم الهاتف فقط إذا طلبته الخدمة.</li><li data-ds="instruction3">اعرض السعر والعمولة والإجمالي ثم أكد الدفع من المحفظة.</li><li data-ds="instruction4">البطاقات المتوفرة تُسلّم بعد نجاح الخصم، والشحن اليدوي يظهر قيد التنفيذ حتى ينجزه المدير.</li><li data-ds="instruction5">لا تشارك كلمة المرور أو رمز OTP مع أي شخص.</li></ol></div>
+ <div class="panel"><h3 data-ds="myOrders">طلباتي في عالم الشحن</h3><button class="secondary" id="digitalOrdersRefresh" type="button" data-ds="refresh">تحديث</button><div id="digitalMyOrders" class="list"></div></div>
+</section>
+<section id="adminDigitalServices" class="page">
+ <div class="rowitem"><h2 data-ds="adminTitle">إدارة عالم الشحن</h2><button class="smalllink" type="button" data-back-admin>رجوع</button></div>
+ <div class="panel"><h3 data-ds="productFormTitle">إضافة منتج أو خدمة</h3>
+  <div class="field"><label data-ds="nameAr">الاسم بالعربية</label><input id="dsNameAr" maxlength="100"></div>
+  <div class="field"><label data-ds="nameEn">Name in English</label><input id="dsNameEn" maxlength="100"></div>
+  <div class="field"><label data-ds="descAr">الوصف بالعربية</label><textarea id="dsDescAr" maxlength="500"></textarea></div>
+  <div class="field"><label data-ds="descEn">Description in English</label><textarea id="dsDescEn" maxlength="500"></textarea></div>
+  <div class="field"><label data-ds="category">التصنيف</label><select id="dsCategory"><option value="games">شحن الألعاب</option><option value="apps">شحن البرامج</option><option value="cards">البطاقات</option><option value="telecom">الرصيد والاتصالات</option><option value="promotion">الترويج الرقمي</option></select></div>
+  <div class="field"><label data-ds="type">طريقة التسليم</label><select id="dsType"><option value="gift_card">بطاقة/كود رقمي</option><option value="id_topup">شحن بواسطة ID / UID</option><option value="manual">خدمة ينفذها المدير</option></select></div>
+  <div class="field"><label data-ds="price">سعر البيع للزبون (د.ع)</label><input id="dsPrice" type="number" min="1" max="50000000"></div>
+  <div class="field"><label data-ds="fee">عمولة التطبيق (د.ع)</label><input id="dsFee" type="number" min="0" max="100000" value="0"></div>
+  <div class="field"><label data-ds="active">حالة النشر</label><select id="dsActive"><option value="true">منشور للجميع</option><option value="false">مسودة / مخفي</option></select></div>
+  <button class="primary full" id="dsCreateProduct" type="button" data-ds="publish">حفظ ونشر المنتج</button><p id="dsAdminState" class="muted" aria-live="polite"></p>
+ </div>
+ <div class="panel"><h3 data-ds="stockTitle">إضافة أكواد البطاقات للمخزون</h3><div class="field"><label data-ds="chooseProduct">اختر منتج البطاقة</label><select id="dsStockProduct"></select></div><div class="field"><label data-ds="codes">الأكواد (كل كود في سطر مستقل)</label><textarea id="dsCodes" rows="5" maxlength="30000"></textarea></div><button class="primary full" id="dsAddCodes" type="button" data-ds="addCodes">إضافة الأكواد للمخزون</button><p class="muted" data-ds="codeWarning">الأكواد سرية ولا تظهر للزبائن إلا بعد خصم المبلغ بنجاح.</p></div>
+ <div class="panel"><div class="rowitem"><h3 data-ds="catalogManage">المنتجات والأسعار والنشر</h3><button class="secondary" id="dsAdminRefresh" type="button" data-ds="refresh">تحديث</button></div><div id="dsAdminProducts" class="list"></div></div>
+ <div class="panel"><div class="rowitem"><h3 data-ds="ordersManage">طلبات الشحن والتنفيذ</h3><button class="secondary" id="dsAdminOrdersRefresh" type="button" data-ds="refresh">تحديث</button></div><div id="dsAdminOrders" class="list"></div></div>
+</section>
+
  <section id="wallet" class="page">
   <div class="panel"><h3 data-i="walletAlerts">🔔 تنبيهات المحفظة</h3><div id="walletAnnouncementsList" class="list">لا توجد تنبيهات حالياً.</div></div><div class="panel" id="walletKycPanel"><h3 data-i="walletKycTitle">🔐 توثيق المحفظة قبل التفعيل</h3><p class="muted" data-i="walletKycExplain">يلزم توثيق رقم الهاتف عبر رمز التحقق، والاسم الرباعي وآخر أربعة أرقام من الهوية الموحدة وصورة الهوية لمراجعة المدير. لا تكتب رقم الهوية كاملاً.</p><div id="walletKycState" class="notice">جارٍ التحقق من حالة التوثيق…</div><div id="walletKycForm"><div class="field"><label data-i="walletKycFullName">الاسم الرباعي</label><input id="walletKycFullName" maxlength="100"></div><div class="field"><label data-i="walletKycLast4">آخر أربعة أرقام من الهوية</label><input id="walletKycLast4" inputmode="numeric" maxlength="4"></div><div class="field"><label data-i="walletKycImage">صورة الهوية</label><input id="walletKycFile" type="file" accept="image/jpeg,image/png,image/webp"></div><button class="primary full" id="walletKycSubmit" type="button" data-i="walletKycSubmit">إرسال طلب التوثيق</button></div></div><div class="panel"><h3 data-i="wallet">محفظة الباشا الرقمية</h3><div class="amount" style="color:var(--navy)"><span id="balance2">0</span> <span data-i="iqd">د.ع</span></div><p class="muted"><span data-i="walletNumberLabelText">رقم محفظتك</span>: <strong id="walletNumberLabel">جارٍ الإصدار...</strong></p><p class="muted" data-i="walletExplain">استقبل الأموال وحوّلها وادفع من رصيدك داخل التطبيق.</p></div>
   <div class="panel"><h3 data-i="walletTransferTitle">إرسال الأموال إلى محفظة أخرى</h3><div class="field"><label data-i="walletRecipient">رقم محفظة المستلم</label><input id="walletRecipient" inputmode="numeric" maxlength="8" placeholder="مثال: 10000001"></div><div class="field"><label data-i="walletTransferAmount">المبلغ بالدينار العراقي</label><input id="walletTransferAmount" type="number" min="1" step="1" placeholder="المبلغ"></div><p class="muted"><span data-i="transferFeeLabel">العمولة الحالية</span>: <strong id="walletFeeLabel">500</strong> د.ع وتضاف إلى إجمالي الخصم.</p><p id="walletTransferNotice" class="muted" aria-live="polite"></p><button id="walletTransferButton" class="primary full" type="button" data-i="walletTransferConfirm">تأكيد التحويل</button></div>
@@ -867,7 +897,7 @@ body{overflow-x:clip}
   <button class="primary full" id="promoSubmitButton" type="button" data-i="promoSubmit">إرسال طلب الترويج والدفع</button><p id="promoOrderState" class="muted" aria-live="polite"></p>
  </div>
  </section>
-<section id="adminWalletPanel" class="page"><h2>💳 إدارة المحفظة</h2><div class="panel"><h3 data-i="promoAdminFee">عمولة الترويج (دينار)</h3><input id="adminWalletPromoFee" type="number" min="0" max="100000" value="1000"><button id="adminPromoSaveFee" class="primary full" data-i="promoAdminSave">حفظ عمولة الترويج</button><p id="adminPromoFeeState" class="muted"></p></div><div class="panel"><h3>تغيير عمولة التحويل</h3><input id="adminWalletFee" type="number" min="0" max="100000"><button id="adminWalletSaveFee" class="primary full">حفظ العمولة</button><p id="adminWalletFeeState" class="muted"></p></div><div class="panel"><h3>إرسال تنبيه</h3><input id="adminWalletNoticeTitle" placeholder="عنوان التنبيه" maxlength="100"><textarea id="adminWalletNoticeMessage" placeholder="نص التنبيه" maxlength="1000"></textarea><select id="adminWalletNoticeAudience"><option value="all">جميع المستخدمين</option><option value="verified">الموثقون فقط</option></select><button id="adminWalletSendNotice" class="primary full">إرسال التنبيه</button><p id="adminWalletNoticeState" class="muted"></p></div><h3>طلبات التوثيق والإيداع والسحب</h3><button id="adminWalletRefresh" class="secondary">تحديث الطلبات</button><div id="adminWalletQueue" class="list"></div></section> <section id="orders" class="page" aria-hidden="true"><div class="section-head"><h3 data-i="myOrders">طلباتي السابقة</h3></div><div id="ordersList" class="list"></div></section>
+<section id="adminWalletPanel" class="page"><h2>💳 إدارة المحفظة</h2><div class="panel"><h3 data-i="promoAdminFee">عمولة الترويج (دينار)</h3><input id="adminPromoFee" type="number" min="0" max="100000" value="1000"><button id="adminPromoSaveFee" class="primary full" data-i="promoAdminSave">حفظ عمولة الترويج</button><p id="adminPromoFeeState" class="muted"></p></div><div class="panel"><h3>تغيير عمولة التحويل</h3><input id="adminWalletFee" type="number" min="0" max="100000"><button id="adminWalletSaveFee" class="primary full">حفظ العمولة</button><p id="adminWalletFeeState" class="muted"></p></div><div class="panel"><h3>إرسال تنبيه</h3><input id="adminWalletNoticeTitle" placeholder="عنوان التنبيه" maxlength="100"><textarea id="adminWalletNoticeMessage" placeholder="نص التنبيه" maxlength="1000"></textarea><select id="adminWalletNoticeAudience"><option value="all">جميع المستخدمين</option><option value="verified">الموثقون فقط</option></select><button id="adminWalletSendNotice" class="primary full">إرسال التنبيه</button><p id="adminWalletNoticeState" class="muted"></p></div><h3>طلبات التوثيق والإيداع والسحب</h3><button id="adminWalletRefresh" class="secondary">تحديث الطلبات</button><div id="adminWalletQueue" class="list"></div></section> <section id="orders" class="page" aria-hidden="true"><div class="section-head"><h3 data-i="myOrders">طلباتي السابقة</h3></div><div id="ordersList" class="list"></div></section>
  <section id="profile" class="page">
   <div class="profile"><img id="profileAvatar" alt="الصورة الشخصية" src="" style="width:92px;height:92px;border-radius:50%;object-fit:cover;background:#dce5ed"><div><h3 id="profileName"></h3><p class="muted" id="profileAccountType">حساب مستهلك</p></div></div>
 <div class="panel" id="traderSubscriptionCard" style="margin-top:12px;margin-bottom:12px">
@@ -942,7 +972,7 @@ body{overflow-x:clip}
   <div class="panel"><small class="muted">الطلبات المكتملة</small><h2 id="adminCompletedCount">—</h2></div>
   <div class="panel"><small class="muted">إجمالي الحسابات المسجلة</small><h2 id="adminUsersCount">—</h2></div>
  </div>
- <div class="admin-menu" aria-label="القائمة الرئيسية لأقسام المدير"><button id="adminWalletMenuBtn" type="button">💳 إدارة المحفظة</button>
+ <div class="admin-menu" aria-label="القائمة الرئيسية لأقسام المدير"><button id="adminWalletMenuBtn" type="button">💳 إدارة المحفظة</button><button id="adminDigitalServicesBtn" type="button">🎮 إدارة عالم الشحن</button>
   <details class="admin-menu-group" open><summary>🛍️ النشر والمنتجات</summary><div class="admin-menu-links"><button type="button" data-admin-tab="adminListingsPanel">نشر ومتابعة المنتجات والإعلانات</button></div></details>
   <details class="admin-menu-group"><summary>🚕 التكسي والنقل</summary><div class="admin-menu-links"><button type="button" data-admin-tab="adminUsersPanel">أعضاء وسائقو التكسي</button><button type="button" data-admin-tab="adminRequestsPanel">طلبات النقل والطلبات الواردة</button><button type="button" data-admin-tab="adminSubscriptionsPanel">إعدادات اشتراك التكسي</button></div></details>
   <details class="admin-menu-group"><summary>👥 الأعضاء والحسابات</summary><div class="admin-menu-links"><button type="button" data-admin-tab="adminUsersPanel">قائمة الأعضاء والحسابات</button><button type="button" data-admin-tab="adminFeedbackPanel">رسائل الأعضاء والشكاوى</button></div></details>
@@ -1076,6 +1106,7 @@ body{overflow-x:clip}
 <nav id="nav" class="nav hidden" aria-label="التنقل الرئيسي"><div class="navinner">
  <button class="active" data-go="home" type="button"><span aria-hidden="true">⌂</span><b>الرئيسية</b></button>
  <button data-go="services" type="button"><span aria-hidden="true">▦</span><b>الأقسام</b></button>
+ <button data-go="digitalServices" type="button"><span aria-hidden="true">🎮</span><b>عالم الشحن</b></button>
  <button data-go="cart" type="button"><span aria-hidden="true">🛒</span><b>طلباتي <small id="navCartCount">0</small></b></button>
  <button data-go="fridayMarketPage" type="button"><span aria-hidden="true">🟣</span><b>سوق الجمعة</b></button>
 </div></nav>
@@ -2207,6 +2238,7 @@ if(auth && typeof auth.onAuthStateChanged === "function"){
  if(authStatus)authStatus.textContent="خدمة تسجيل الدخول غير متاحة حالياً. تحقق من الاتصال بالإنترنت ثم أعد تحميل الصفحة.";
 }
 </script>
+<script src="./digital-services.js"></script>
 <script src="./admob.bundle.js"></script>
 
 <style id="basha-ui-refresh">
