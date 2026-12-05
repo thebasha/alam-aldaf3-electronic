@@ -1,6 +1,7 @@
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { initializeApp } = require("firebase-admin/app");
 const { getFirestore, FieldValue } = require("firebase-admin/firestore");
+const { getStorage } = require("firebase-admin/storage");
 const crypto = require("node:crypto");
 
 initializeApp();
@@ -238,7 +239,16 @@ exports.submitWalletVerification = onCall(async (request) => {
       typeof idDocumentPath !== "string" || !idDocumentPath.startsWith("wallet-kyc/" + uid + "/") || idDocumentPath.length > 300) {
     throw new HttpsError("invalid-argument", "أدخل الاسم الرباعي وآخر أربعة أرقام من الهوية وارفع صورة الهوية إلى المسار الآمن المخصص.");
   }
+  const proofFile = getStorage().bucket().file(idDocumentPath);
+  const [proofExists] = await proofFile.exists();
+  if (!proofExists) throw new HttpsError("failed-precondition", "صورة الهوية لم تكتمل عملية رفعها.");
+  const [proofMetadata] = await proofFile.getMetadata();
+  if (!/^image\/(jpeg|png|webp)$/.test(proofMetadata.contentType || "") || Number(proofMetadata.size || 0) > 5 * 1024 * 1024) {
+    throw new HttpsError("invalid-argument", "ملف الهوية غير صالح أو حجمه أكبر من 5 ميغابايت.");
+  }
   const ref = db.doc("walletVerifications/" + uid);
+  const existing = await ref.get();
+  if (existing.exists && existing.data().status === "approved") throw new HttpsError("failed-precondition", "تم توثيق هويتك مسبقاً.");
   await ref.set({
     uid, fullName: fullName.trim(), nationalIdLast4, phoneNumber,
     idDocumentPath, status: "pending_review",
