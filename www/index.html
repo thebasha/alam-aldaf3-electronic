@@ -590,6 +590,21 @@ body{overflow-x:clip}
 </style>
 </head>
 <body>
+<style id="sadaqa-shortcut-style">
+#sadaqaShortcut{position:fixed;top:14px;left:14px;z-index:10050;display:flex;align-items:center;gap:7px;padding:10px 13px;border:1px solid #f0cf78;border-radius:999px;background:linear-gradient(135deg,#075b47,#0b8b69);color:#fff;font:800 13px inherit;box-shadow:0 5px 18px #0005;cursor:pointer;direction:rtl}
+#sadaqaShortcut .sadaqa-icon{font-size:19px;line-height:1}
+#sadaqaNotice{position:fixed;inset:0;z-index:10060;display:none;align-items:center;justify-content:center;padding:18px;background:#020b1dcc}
+#sadaqaNotice.open{display:flex}
+#sadaqaNotice .sadaqa-panel{width:min(360px,100%);padding:22px;border:1px solid #e7b85b;border-radius:20px;background:#082744;color:#fff;text-align:center;box-shadow:0 16px 45px #0008}
+#sadaqaNotice h2{margin:0 0 10px;color:#ffe09a;font-size:20px}
+#sadaqaNotice p{margin:0 0 18px;line-height:1.9}
+#sadaqaNotice button{border:0;border-radius:10px;padding:10px 22px;background:#e7b85b;color:#10233a;font-weight:900;cursor:pointer}
+@media(max-width:480px){#sadaqaShortcut{top:10px;left:9px;padding:8px 10px;font-size:11px}#sadaqaShortcut .sadaqa-icon{font-size:17px}}
+</style>
+<button id="sadaqaShortcut" type="button" aria-haspopup="dialog" aria-controls="sadaqaNotice" aria-label="تبرع صدقة جارية"><span class="sadaqa-icon" aria-hidden="true">🤲</span><span>تبرع · صدقة جارية</span></button>
+<div id="sadaqaNotice" role="dialog" aria-modal="true" aria-labelledby="sadaqaNoticeTitle">
+ <div class="sadaqa-panel"><h2 id="sadaqaNoticeTitle">🤲 صدقة جارية</h2><p>نسأل الله أن يتقبل منكم صالح الأعمال. سيتم توفير تفاصيل وآلية التبرع هنا قريباً.</p><button id="sadaqaNoticeClose" type="button">إغلاق</button></div>
+</div>
 <div class="shell">
 <header class="top">
  <div class="toprow">
@@ -1066,6 +1081,17 @@ body{overflow-x:clip}
 <div class="footer">© <span id="year"></span> Alam Electronic Payment</div>
 </div>
 <script>
+(function(){
+ const trigger=document.getElementById("sadaqaShortcut");
+ const dialog=document.getElementById("sadaqaNotice");
+ const close=document.getElementById("sadaqaNoticeClose");
+ if(trigger&&dialog&&close){
+  trigger.addEventListener("click",function(){dialog.classList.add("open");close.focus();});
+  close.addEventListener("click",function(){dialog.classList.remove("open");trigger.focus();});
+  dialog.addEventListener("click",function(event){if(event.target===dialog)dialog.classList.remove("open");});
+  document.addEventListener("keydown",function(event){if(event.key==="Escape")dialog.classList.remove("open");});
+ }
+})();
 /* Navigation is deliberately independent of Firebase so menu taps still work if Firebase loading fails. */
 window.showPage = function(id){
  document.querySelectorAll(".page").forEach(function(page){page.classList.toggle("active",page.id===id);});
