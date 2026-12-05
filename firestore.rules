@@ -843,6 +843,43 @@ service cloud.firestore {
       }
     }
 
+
+    // Wallet financial records are server-managed only. Clients may read only their own records.
+    match /wallets/{uid} {
+      allow read: if owns(uid) || isAdmin();
+      allow write: if false;
+    }
+    match /walletNumberIndex/{walletNumber} {
+      allow read, write: if false;
+    }
+    match /walletTransactions/{transactionId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletTransfers/{transferId} {
+      allow read: if isAdmin() || (signedIn() && (resource.data.senderUid == request.auth.uid || resource.data.receiverUid == request.auth.uid));
+      allow write: if false;
+    }
+    match /walletDepositRequests/{requestId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletWithdrawalRequests/{requestId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletPayments/{paymentId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletPlatformRevenue/{documentId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /systemCounters/{counterId} {
+      allow read, write: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
