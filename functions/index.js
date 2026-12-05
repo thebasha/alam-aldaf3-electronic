@@ -322,3 +322,17 @@ exports.getWalletSettings = onCall(async (request) => {
   const snap = await db.doc("walletSettings/main").get();
   return { transferFeeIQD: snap.exists ? snap.data().transferFeeIQD : DEFAULT_FEE_IQD, currency: CURRENCY };
 });
+
+exports.listWalletAdminNotifications = onCall(async (request) => {
+  requireAdmin(request);
+  const snap = await db.collection("walletAdminNotifications").orderBy("createdAt", "desc").limit(30).get();
+  return { notifications: snap.docs.map(d => ({ id: d.id, ...d.data() })) };
+});
+
+exports.getWalletAnnouncements = onCall(async (request) => {
+  const uid = requireUser(request);
+  const verified = await db.doc("walletVerifications/" + uid).get();
+  const snap = await db.collection("walletAnnouncements").where("active", "==", true).limit(30).get();
+  return { announcements: snap.docs.map(d => ({ id: d.id, ...d.data() }))
+    .filter(x => x.audience === "all" || (verified.exists && verified.data().status === "approved")) };
+});
