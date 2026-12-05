@@ -901,6 +901,24 @@ service cloud.firestore {
       allow write: if false;
     }
 
+
+    // Digital services catalog: public active products; all financial and inventory writes are server-only.
+    match /digitalProducts/{productId} {
+      allow read: if (signedIn() && (resource.data.active == true || isAdmin()));
+      allow write: if false;
+    }
+    match /digitalProductCodes/{codeId} {
+      allow read, write: if false;
+    }
+    match /digitalOrders/{orderId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /digitalOrderDeliveries/{orderId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
