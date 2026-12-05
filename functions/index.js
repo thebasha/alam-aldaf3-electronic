@@ -207,6 +207,18 @@ exports.payWithWallet = onCall(async (request) => {
 
 // Wallet identity verification: phone must be Firebase-verified; national ID is represented
 // by last four digits plus a private Storage proof path (never store the full ID number).
+
+exports.getWalletVerificationStatus = onCall(async (request) => {
+  const uid = requireUser(request);
+  const snap = await db.doc("walletVerifications/" + uid).get();
+  const settings = await db.doc("walletSettings/main").get();
+  return {
+    status: snap.exists ? snap.data().status : "not_submitted",
+    reviewNote: snap.exists ? (snap.data().reviewNote || "") : "",
+    transferFeeIQD: settings.exists ? settings.data().transferFeeIQD : DEFAULT_FEE_IQD
+  };
+});
+
 exports.submitWalletVerification = onCall(async (request) => {
   const uid = requireUser(request);
   const { fullName, nationalIdLast4, idDocumentPath } = request.data || {};
