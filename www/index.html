@@ -4806,8 +4806,9 @@ const mo=new MutationObserver(awInstall);if(document.body)mo.observe(document.bo
 (function(){
  const sayings=["سبحان الله وبحمده، سبحان الله العظيم","أستغفر الله العظيم وأتوب إليه","لا إله إلا الله وحده لا شريك له","اللهم صلِّ وسلم على نبينا محمد","لا حول ولا قوة إلا بالله","سبحان الله، والحمد لله، ولا إله إلا الله، والله أكبر","حسبي الله لا إله إلا هو عليه توكلت","اللهم إنك عفو تحب العفو فاعفُ عنا","رب اغفر لي وتب علي إنك أنت التواب الرحيم","يا حي يا قيوم برحمتك أستغيث","اللهم ارزقنا حسن الخاتمة","ربنا آتنا في الدنيا حسنة وفي الآخرة حسنة","اللهم اجعل ألسنتنا عامرة بذكرك","أستغفر الله الذي لا إله إلا هو الحي القيوم وأتوب إليه","اللهم أعنا على ذكرك وشكرك وحسن عبادتك","الحمد لله حمداً كثيراً طيباً مباركاً فيه","اللهم اهدنا واغفر لنا وارحمنا","رب اشرح لي صدري ويسر لي أمري","اللهم إني أسألك العفو والعافية","سبحانك اللهم وبحمدك، أشهد أن لا إله إلا أنت","اللهم بارك لنا فيما رزقتنا","ربنا لا تزغ قلوبنا بعد إذ هديتنا","اللهم اغفر للمؤمنين والمؤمنات","اللهم اجعل هذا اليوم خيراً وبركة"];
  const dhikr=document.getElementById("homeDhikrText");
- function refreshDhikr(){if(dhikr)dhikr.textContent=sayings[new Date().getHours()%sayings.length];}
- refreshDhikr();window.setInterval(refreshDhikr,60000);
+ let dhikrIndex=new Date().getHours()%sayings.length;
+ function refreshDhikr(){if(!dhikr)return;dhikr.textContent=sayings[dhikrIndex];dhikrIndex=(dhikrIndex+1)%sayings.length;}
+ refreshDhikr();window.setInterval(refreshDhikr,10000);
  const donate=document.getElementById("homeDonateBtn"),dialog=document.getElementById("sadaqaNotice"),close=document.getElementById("sadaqaNoticeClose");
  if(donate&&dialog)donate.addEventListener("click",function(){dialog.classList.add("open");if(close)close.focus();});
  const langButton=document.getElementById("langBtn");
