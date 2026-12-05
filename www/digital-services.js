@@ -11,7 +11,16 @@ function dsCall(name,data){if(!window.firebase||!firebase.functions)throw new Er
 function dsEscape(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 let dsProducts=[],dsAdminProducts=[];
 function dsMoney(n){return Number(n||0).toLocaleString(dsLang()==="ar"?"ar-IQ":"en-US")+" "+dsT("currency")}
-function dsApplyText(){document.querySelectorAll("[data-ds]").forEach(el=>{const k=el.dataset.ds;if(dsText[dsLang()][k])el.textContent=dsT(k)});const search=$ds("digitalSearch");if(search)search.placeholder=dsLang()==="ar"?"ابحث عن خدمة أو بطاقة":"Search services or cards"}
+function dsTranslateOptions(){
+ const maps={
+  digitalCategory:{all:["الكل","All"],games:["شحن الألعاب","Game top-ups"],apps:["شحن البرامج والتطبيقات","Apps and software"],cards:["البطاقات الإلكترونية","Digital cards"],telecom:["الرصيد والاتصالات","Telecom"],promotion:["الترويج الرقمي","Promotion"]},
+  dsCategory:{games:["شحن الألعاب","Game top-ups"],apps:["شحن البرامج","Apps"],cards:["البطاقات","Cards"],telecom:["الرصيد والاتصالات","Telecom"],promotion:["الترويج الرقمي","Promotion"]},
+  dsType:{gift_card:["بطاقة/كود رقمي","Digital card/code"],id_topup:["شحن بواسطة ID / UID","Top-up by ID / UID"],manual:["خدمة ينفذها المدير","Admin fulfillment"]},
+  dsActive:{true:["منشور للجميع","Published"],false:["مسودة / مخفي","Draft / hidden"]}
+ };
+ Object.entries(maps).forEach(([id,values])=>{const select=$ds(id);if(select)Array.from(select.options).forEach(option=>{const pair=values[option.value];if(pair)option.textContent=dsLang()==="ar"?pair[0]:pair[1]})});
+}
+function dsApplyText(){dsTranslateOptions();document.querySelectorAll("[data-ds]").forEach(el=>{const k=el.dataset.ds;if(dsText[dsLang()][k])el.textContent=dsT(k)});const search=$ds("digitalSearch");if(search)search.placeholder=dsLang()==="ar"?"ابحث عن خدمة أو بطاقة":"Search services or cards"}
 function dsRenderProducts(){
  const root=$ds("digitalProductGrid");if(!root)return;
  const category=$ds("digitalCategory")?.value||"all",term=($ds("digitalSearch")?.value||"").toLowerCase();
