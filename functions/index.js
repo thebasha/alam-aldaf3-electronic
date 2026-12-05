@@ -55,7 +55,7 @@ exports.ensureWallet = onCall(async (request) => {
 exports.transferWallet = onCall(async (request) => {
   const uid = requireUser(request);
   const { toWalletNumber, amountIQD, requestId } = request.data || {};
-  if (!validAmount(amountIQD) || !validRequestId(requestId) || typeof toWalletNumber !== "string" || !/^1[0-9]{7}$/.test(toWalletNumber)) {
+  if (!validAmount(amountIQD) || !validRequestId(requestId) || typeof toWalletNumber !== "string" || !/^[1-9][0-9]{7}$/.test(toWalletNumber)) {
     throw new HttpsError("invalid-argument", "تحقق من رقم المحفظة والمبلغ ورقم العملية.");
   }
   const id = crypto.createHash("sha256").update(uid + ":" + requestId).digest("hex");
@@ -88,7 +88,7 @@ exports.transferWallet = onCall(async (request) => {
     tx.create(receiverLedger, { uid: receiverUid, type: "transfer_in", amountIQD, counterpartyWallet: senderSnap.data().walletNumber, transferId: id, createdAt: now });
     return { duplicate: false, transfer };
   });
-  return { success: true, duplicate: outcome.duplicate, amountIQD, feeIQD: FEE_IQD, totalDebitIQD: amountIQD + FEE_IQD };
+  return { success: true, duplicate: outcome.duplicate, amountIQD: outcome.transfer.amountIQD, feeIQD: outcome.transfer.feeIQD, totalDebitIQD: outcome.transfer.totalDebitIQD };
 });
 
 exports.requestWalletDeposit = onCall(async (request) => {
