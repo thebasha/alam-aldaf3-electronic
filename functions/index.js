@@ -556,7 +556,7 @@ exports.createDigitalOrder = onCall(async (request) => {
 
 exports.getMyDigitalOrders = onCall(async (request)=>{
   const uid=requireUser(request);
-  const snap=await db.collection("digitalOrders").where("uid","==",uid).orderBy("createdAt","desc").limit(50).get();
+  const snap=await db.collection("digitalOrders").where("uid","==",uid).limit(50).get();
   return {orders:snap.docs.map(d=>{const x=d.data();return {id:d.id,productNameAr:x.productNameAr,productNameEn:x.productNameEn,quantity:x.quantity,totalIQD:x.totalIQD,status:x.status,fulfillmentType:x.fulfillmentType,createdAt:x.createdAt};})};
 });
 
@@ -602,10 +602,12 @@ exports.refundDigitalOrder = onCall(async(request)=>{
   await db.runTransaction(async tx=>{
     const order=await tx.get(orderRef);
     if(!order.exists||order.data().status!=="awaiting_fulfillment") throw new HttpsError("failed-precondition","لا يمكن استرجاع هذا الطلب بعد تنفيذه أو تسليمه.");
-    const d=order.data(),walletRef=db.doc("wallets/"+d.uid),wallet=await tx.get(walletRef);
+    const d=order.data(),walletRef=db.doc("wallets/"+d.uid),revenueRef=db.doc("walletPlatformRevenue/main");
+    const [wallet,revenue]=await Promise.all([tx.get(walletRef),tx.get(revenueRef)]);
     if(!wallet.exists) throw new HttpsError("not-found","محفظة الزبون غير موجودة.");
     const now=FieldValue.serverTimestamp();
     tx.update(walletRef,{balanceIQD:wallet.data().balanceIQD+d.totalIQD,updatedAt:now});
+    if(Number(d.commissionIQD||0)>0) tx.set(revenueRef,{totalIQD:Math.max(0,Number(revenue.exists?revenue.data().totalIQD||0:0)-Number(d.commissionIQD||0)),currency:CURRENCY,updatedAt:now},{merge:true});
     tx.create(db.doc("walletTransactions/"+orderId+"_refund"),{uid:d.uid,type:"digital_refund",amountIQD:d.totalIQD,digitalOrderId:orderId,reason:reason.trim(),createdAt:now});
     tx.update(orderRef,{status:"refunded",refundReason:reason.trim(),refundedBy:adminUid,refundedAt:now,updatedAt:now});
   });
