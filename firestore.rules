@@ -776,6 +776,7 @@ service cloud.firestore {
     }
 
 
+    // Friday Market: members may edit only their own post text/media; identity, type and creation time stay immutable.
     match /feedPosts/{postId} {
       function fridayMarketEnabled() {
         return exists(/databases/$(database)/documents/appSettings/fridayMarket)
