@@ -880,6 +880,27 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+
+    // Wallet verification evidence and manager-only controls.
+    match /walletVerifications/{uid} {
+      allow read, write: if isAdmin();
+    }
+    match /walletSettings/{documentId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+    match /walletAdminNotifications/{notificationId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /walletAnnouncements/{announcementId} {
+      allow read: if signedIn() && resource.data.active == true
+        && (resource.data.audience == 'all'
+          || (exists(/databases/$(database)/documents/walletVerifications/$(request.auth.uid))
+            && get(/databases/$(database)/documents/walletVerifications/$(request.auth.uid)).data.status == 'approved'));
+      allow write: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
