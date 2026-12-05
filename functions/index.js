@@ -71,6 +71,7 @@ exports.transferWallet = onCall(async (request) => {
   const senderRef = db.doc("wallets/" + uid);
   const receiverIndexRef = db.doc("walletNumberIndex/" + toWalletNumber);
   const feeRef = db.doc("walletPlatformRevenue/main");
+  const settingsRef = db.doc("walletSettings/main");
   const outcome = await db.runTransaction(async (tx) => {
     const prior = await tx.get(transferRef);
     if (prior.exists) return { duplicate: true, transfer: prior.data() };
@@ -347,4 +348,51 @@ exports.getWalletAnnouncements = onCall(async (request) => {
   const snap = await db.collection("walletAnnouncements").where("active", "==", true).limit(30).get();
   return { announcements: snap.docs.map(d => ({ id: d.id, ...d.data() }))
     .filter(x => x.audience === "all" || (verified.exists && verified.data().status === "approved")) };
+});
+
+
+// Promotion campaigns: only compliant advertising, creator partnerships and content services.
+// Artificial follower/like/view sales are intentionally not offered.
+exports.createPromotionOrder = onCall(async (request) => {
+  const uid = requireUser(request);
+  const { platform, serviceType, targetUrl, budgetIQD, requestId } = request.data || {};
+  const platforms = ["instagram","facebook","tiktok","youtube","x","telegram","snapchat","other"];
+  const types = ["official_ads","creator_campaign","content_production","marketing_consultation"];
+  if (!platforms.includes(platform) || !types.includes(serviceType) ||
+      typeof targetUrl !== "string" || !/^https?:\\/\\//i.test(targetUrl) || targetUrl.length > 500 ||
+      !validAmount(budgetIQD) || budgetIQD < 1000 || !validRequestId(requestId)) {
+    throw new HttpsError("invalid-argument", "بيانات طلب الترويج غير صالحة.");
+  }
+  const id = crypto.createHash("sha256").update(uid + ":promotion:" + requestId).digest("hex");
+  const orderRef = db.doc("promotionOrders/" + id);
+  const walletRef = db.doc("wallets/" + uid);
+  const settingsRef = db.doc("walletSettings/main");
+  await db.runTransaction(async (tx) => {
+    const prior = await tx.get(orderRef);
+    if (prior.exists) return;
+    await requireVerifiedWallet(uid, tx);
+    const [walletSnap, settingsSnap] = await Promise.all([tx.get(walletRef), tx.get(settingsRef)]);
+    if (!walletSnap.exists || walletSnap.data().status !== "active") throw new HttpsError("failed-precondition", "المحفظة غير مفعلة.");
+    const feeIQD = settingsSnap.exists && Number.isSafeInteger(settingsSnap.data().promotionFeeIQD) ? settingsSnap.data().promotionFeeIQD : 1000;
+    const totalIQD = budgetIQD + feeIQD;
+    if (!Number.isSafeInteger(totalIQD) || walletSnap.data().balanceIQD < totalIQD) throw new HttpsError("failed-precondition", "رصيد المحفظة لا يكفي للميزانية والعمولة.");
+    const now = FieldValue.serverTimestamp();
+    tx.update(walletRef, { balanceIQD: walletSnap.data().balanceIQD - totalIQD, updatedAt: now });
+    tx.create(orderRef, { uid, platform, serviceType, targetUrl, budgetIQD, feeIQD, totalIQD, currency: CURRENCY, status: "pending_review", createdAt: now });
+    tx.create(db.doc("walletTransactions/" + id + "_promotion"), { uid, type: "promotion_order", amountIQD: -totalIQD, budgetIQD, feeIQD, promotionOrderId: id, createdAt: now });
+    const revenueRef = db.doc("walletPromotionRevenue/main");
+    const revenueSnap = await tx.get(revenueRef);
+    tx.set(revenueRef, { totalIQD: (revenueSnap.exists ? Number(revenueSnap.data().totalIQD || 0) : 0) + feeIQD, currency: CURRENCY, updatedAt: now }, { merge: true });
+    tx.set(db.doc("walletAdminNotifications/" + id), { type: "promotion_order", uid, status: "unread", message: "طلب ترويج جديد بانتظار المراجعة", createdAt: now });
+  });
+  return { success: true, status: "pending_review" };
+});
+
+exports.updatePromotionFee = onCall(async (request) => {
+  const adminUid = requireAdmin(request);
+  const { feeIQD } = request.data || {};
+  if (!Number.isSafeInteger(feeIQD) || feeIQD < 0 || feeIQD > 100000) throw new HttpsError("invalid-argument", "عمولة الترويج يجب أن تكون بين صفر و100,000 دينار.");
+  await db.doc("walletSettings/main").set({ promotionFeeIQD: feeIQD, promotionFeeUpdatedBy: adminUid, promotionFeeUpdatedAt: FieldValue.serverTimestamp() }, { merge: true });
+  await db.collection("walletAdminNotifications").add({ type: "promotion_fee_changed", status: "unread", feeIQD, message: "تم تغيير عمولة الترويج إلى " + feeIQD + " دينار", createdAt: FieldValue.serverTimestamp() });
+  return { success: true, feeIQD };
 });
