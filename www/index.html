@@ -407,6 +407,7 @@ body:has(#loginView:not(.hidden)) #loginView{max-width:580px!important;padding:c
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
 <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
@@ -835,7 +836,9 @@ body{overflow-x:clip}
   </div>
  </section>
  <section id="wallet" class="page">
-  <div class="panel"><h3 data-i="wallet">المحفظة الإلكترونية</h3><div class="amount" style="color:var(--navy)"><span id="balance2">0</span> <span data-i="iqd">د.ع</span></div><p class="muted" data-i="walletExplain">يمكنك إرسال طلب تعبئة أو سحب، وسيبقى الطلب قيد المراجعة حتى تأكيده من الإدارة ومزود الخدمة.</p></div>
+  <div class="panel"><h3 data-i="wallet">محفظة الباشا الرقمية</h3><div class="amount" style="color:var(--navy)"><span id="balance2">0</span> <span data-i="iqd">د.ع</span></div><p class="muted">رقم محفظتك: <strong id="walletNumberLabel">جارٍ الإصدار...</strong></p><p class="muted" data-i="walletExplain">استقبل الأموال وحوّلها وادفع من رصيدك داخل التطبيق.</p></div>
+  <div class="panel"><h3>إرسال الأموال إلى محفظة أخرى</h3><div class="field"><label>رقم محفظة المستلم</label><input id="walletRecipient" inputmode="numeric" maxlength="8" placeholder="مثال: 10000001"></div><div class="field"><label>المبلغ بالدينار العراقي</label><input id="walletTransferAmount" type="number" min="1" step="1" placeholder="المبلغ"></div><p class="muted">عمولة التحويل 500 د.ع تضاف إلى إجمالي الخصم، وستظهر قبل التأكيد.</p><p id="walletTransferNotice" class="muted" aria-live="polite"></p><button id="walletTransferButton" class="primary full" type="button">تأكيد التحويل</button></div>
+  <div class="section-head"><h3>سجل حركات المحفظة</h3></div><div id="walletHistory" class="list"><div class="panel empty">جارٍ تحميل الحركات...</div></div>
   <div class="section-head"><h3 data-i="walletActions">عمليات المحفظة</h3></div>
   <div class="grid">
    <button class="service" data-wallet="deposit"><div class="service-icon">⬇️</div><strong data-i="deposit">طلب إيداع</strong><small data-i="depositDesc">إرسال طلب إضافة رصيد</small></button>
@@ -1118,6 +1121,7 @@ const firebaseConfig = {
 // abort the entire application script (which previously left the login button inert).
 let auth = null;
 let db = null;
+let walletFunctions = null;
 let authPersistenceReady = Promise.resolve();
 try {
  if (!window.firebase || !window.firebase.auth || !window.firebase.firestore) {
@@ -1126,6 +1130,7 @@ try {
  if (!firebase.apps || !firebase.apps.length) firebase.initializeApp(firebaseConfig);
  auth = firebase.auth();
  db = firebase.firestore();
+ walletFunctions = firebase.functions();
  // Keep Firebase sign-in across app restarts.
  authPersistenceReady = auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(error => { console.error("Firebase local auth persistence:", error); });
 } catch (firebaseInitError) {
@@ -1726,7 +1731,24 @@ async function ensureUserProfile(user){
   }
  }catch(e){console.warn("User profile sync:",e);}
 }
-async function showApp(){resetInactivityTimer();$("loginView").classList.add("hidden");$("appView").classList.remove("hidden");$("nav").classList.remove("hidden");applyLang();const startupTasks=[["الملف الشخصي",loadProfileEditor],["الرسائل والشكاوى",loadMyFeedback],["صلاحيات المدير",checkAdminAccess],["طلب معلومات التحقق",loadMemberVerificationRequest],["اشتراك التاجر",loadTraderSubscription]];for(const [label,task] of startupTasks){try{await task();}catch(error){console.error("App startup task failed ("+label+"):",error);}}if(window.startAdMob)try{window.startAdMob();}catch(error){console.error("AdMob startup:",error);}}
+
+function newWalletRequestId(){return "w_"+Date.now()+"_"+Math.random().toString(36).slice(2,14);}
+async function loadWalletAccount(){
+ if(!auth||!auth.currentUser||!walletFunctions)return;
+ try{
+  const result=await walletFunctions.httpsCallable("ensureWallet")({});
+  $("walletNumberLabel").textContent=result.data.walletNumber;
+  $("balance2").textContent=Number(result.data.balanceIQD||0).toLocaleString("en-US");
+  await loadWalletHistory();
+ }catch(error){console.error("Wallet initialization:",error);$("walletNumberLabel").textContent="غير متاح حالياً";$("walletHistory").innerHTML='<div class="panel empty">تعذر تحميل المحفظة. تحقق من نشر وظائف Firebase.</div>';}
+}
+async function loadWalletHistory(){
+ if(!auth.currentUser)return;
+ const snap=await db.collection("walletTransactions").where("uid","==",auth.currentUser.uid).limit(30).get();
+ if(snap.empty){$("walletHistory").innerHTML='<div class="panel empty">لا توجد حركات مالية حتى الآن.</div>';return;}
+ $("walletHistory").innerHTML=snap.docs.map(doc=>{const x=doc.data();const label=({transfer_in:"استلام تحويل",transfer_out:"إرسال تحويل",deposit:"إيداع",withdrawal:"سحب",subscription_payment:"دفع اشتراك",product_payment:"شراء منتج"})[x.type]||"عملية محفظة";return '<div class="panel rowitem"><span><strong>'+label+'</strong><small class="muted" style="display:block">'+(x.createdAt&&x.createdAt.toDate?x.createdAt.toDate().toLocaleString("ar-IQ"):"")+'</small></span><strong>'+Number(x.amountIQD||0).toLocaleString("en-US")+' د.ع</strong></div>';}).join("");
+}
+async function showApp(){resetInactivityTimer();$("loginView").classList.add("hidden");$("appView").classList.remove("hidden");$("nav").classList.remove("hidden");applyLang();const startupTasks=[["المحفظة الرقمية",loadWalletAccount],["الملف الشخصي",loadProfileEditor],["الرسائل والشكاوى",loadMyFeedback],["صلاحيات المدير",checkAdminAccess],["طلب معلومات التحقق",loadMemberVerificationRequest],["اشتراك التاجر",loadTraderSubscription]];for(const [label,task] of startupTasks){try{await task();}catch(error){console.error("App startup task failed ("+label+"):",error);}}if(window.startAdMob)try{window.startAdMob();}catch(error){console.error("AdMob startup:",error);}}
 async function checkAdminAccess(){
  const btn=$("openAdminBtn"),state=$("adminAccessState");
  if(!auth.currentUser){if(btn)btn.classList.add("hidden");return false;}
@@ -2120,10 +2142,25 @@ $("orderForm").addEventListener("submit",async e=>{
  showPage("orders");
 });
 $("sendWalletRequest").addEventListener("click",async()=>{
- const amount=Number($("walletAmount").value),ref=$("walletReference").value.trim();if(!amount||amount<250||!ref){alert(t("required"));return;}
- const result=await saveOrder({id:"ALM-"+Date.now(),title:t(walletAction),date:new Date().toLocaleString(lang==="ar"?"ar-IQ":"en-US"),amount:String(amount),info:$("walletMethod").value+" · "+ref,status:"pending"},"wallet");
- if(!result.ok){alert(lang==="ar"?"حُفظ الطلب على هذا الجهاز فقط ولم يصل إلى الخادم. لم نمسح بيانات الطلب؛ أعد المحاولة بعد إصلاح الاتصال أو الصلاحيات.":"The request is saved on this device only and was not sent to the server. Your details are still here; retry after fixing the connection or permissions.");return;}
- $("walletModal").classList.add("hidden");$("walletModal").style.display="none";$("walletAmount").value="";$("walletReference").value="";alert(t("sent"));showPage("orders");
+ const amountIQD=Number($("walletAmount").value),reference=$("walletReference").value.trim();if(!Number.isSafeInteger(amountIQD)||amountIQD<250||!reference){alert(t("required"));return;}
+ const methodMap={"زين كاش":"zaincash","Mastercard":"other","سوبر كي":"superqi","تحويل يدوي":"bank_transfer"};
+ const method=methodMap[$("walletMethod").value]||"other";
+ try{
+  const callable=walletAction==="deposit"?"requestWalletDeposit":"requestWalletWithdrawal";
+  const payload=walletAction==="deposit"?{amountIQD,method,reference,requestId:newWalletRequestId()}:{amountIQD,method,destination:reference,requestId:newWalletRequestId()};
+  await walletFunctions.httpsCallable(callable)(payload);
+  $("walletModal").classList.add("hidden");$("walletModal").style.display="none";$("walletAmount").value="";$("walletReference").value="";
+  alert(walletAction==="deposit"?"تم إرسال طلب الإيداع للمراجعة. لن يضاف الرصيد إلا بعد تأكيد المدير.":"تم إرسال طلب السحب للمراجعة. سيتم التحقق من الرصيد قبل التنفيذ.");
+ }catch(error){console.error("Wallet request:",error);alert(error.message||"تعذر إرسال الطلب. أعد المحاولة لاحقاً.");}
+});
+$("walletTransferButton").addEventListener("click",async()=>{
+ const toWalletNumber=$("walletRecipient").value.trim(),amountIQD=Number($("walletTransferAmount").value);
+ if(!/^[1-9][0-9]{7}$/.test(toWalletNumber)||!Number.isSafeInteger(amountIQD)||amountIQD<=0){alert("أدخل رقم محفظة صحيحاً ومبلغاً صحيحاً.");return;}
+ if(!confirm("سيتم إرسال "+amountIQD.toLocaleString("en-US")+" د.ع مع عمولة 500 د.ع. إجمالي الخصم: "+(amountIQD+500).toLocaleString("en-US")+" د.ع. هل تؤكد؟"))return;
+ $("walletTransferButton").disabled=true;
+ try{await walletFunctions.httpsCallable("transferWallet")({toWalletNumber,amountIQD,requestId:newWalletRequestId()});alert("تم التحويل بنجاح. عمولة التطبيق 500 د.ع.");$("walletRecipient").value="";$("walletTransferAmount").value="";await loadWalletAccount();}
+ catch(error){console.error("Wallet transfer:",error);alert(error.message||"تعذر تنفيذ التحويل.");}
+ finally{$("walletTransferButton").disabled=false;}
 });
 applyLang();
 if(auth && typeof auth.onAuthStateChanged === "function"){
