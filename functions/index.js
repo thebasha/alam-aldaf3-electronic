@@ -37,6 +37,7 @@ exports.ensureWallet = onCall(async (request) => {
   const uid = requireUser(request);
   const walletRef = db.doc("wallets/" + uid);
   const result = await db.runTransaction(async (tx) => {
+    await requireVerifiedWallet(uid, tx);
     const existing = await tx.get(walletRef);
     if (existing.exists) return existing.data();
     const counterRef = db.doc("systemCounters/walletNumbers");
@@ -72,15 +73,18 @@ exports.transferWallet = onCall(async (request) => {
   const outcome = await db.runTransaction(async (tx) => {
     const prior = await tx.get(transferRef);
     if (prior.exists) return { duplicate: true, transfer: prior.data() };
-    await requireVerifiedWallet(uid, tx);\n    const [senderSnap, receiverIndexSnap] = await Promise.all([tx.get(senderRef), tx.get(receiverIndexRef)]);
+    await requireVerifiedWallet(uid, tx);
+    const [senderSnap, receiverIndexSnap] = await Promise.all([tx.get(senderRef), tx.get(receiverIndexRef)]);
     if (!senderSnap.exists || senderSnap.data().status !== "active") throw new HttpsError("failed-precondition", "محفظتك غير مفعلة.");
     if (!receiverIndexSnap.exists) throw new HttpsError("not-found", "رقم المحفظة المستلمة غير موجود.");
     const receiverUid = receiverIndexSnap.data().uid;
     if (receiverUid === uid) throw new HttpsError("invalid-argument", "لا يمكنك التحويل إلى محفظتك نفسها.");
     const receiverRef = db.doc("wallets/" + receiverUid);
-    await requireVerifiedWallet(receiverUid, tx);\n    const [receiverSnap, feeSnap, settingsSnap] = await Promise.all([tx.get(receiverRef), tx.get(feeRef), tx.get(settingsRef)]);
+    await requireVerifiedWallet(receiverUid, tx);
+    const [receiverSnap, feeSnap, settingsSnap] = await Promise.all([tx.get(receiverRef), tx.get(feeRef), tx.get(settingsRef)]);
     if (!receiverSnap.exists || receiverSnap.data().status !== "active") throw new HttpsError("failed-precondition", "محفظة المستلم غير مفعلة.");
-    const feeIQD = settingsSnap.exists && Number.isSafeInteger(settingsSnap.data().transferFeeIQD) ? settingsSnap.data().transferFeeIQD : DEFAULT_FEE_IQD;\n    const total = amountIQD + feeIQD;
+    const feeIQD = settingsSnap.exists && Number.isSafeInteger(settingsSnap.data().transferFeeIQD) ? settingsSnap.data().transferFeeIQD : DEFAULT_FEE_IQD;
+    const total = amountIQD + feeIQD;
     if (!Number.isSafeInteger(total) || senderSnap.data().balanceIQD < total) throw new HttpsError("failed-precondition", "الرصيد لا يكفي للمبلغ والعمولة.");
     const now = FieldValue.serverTimestamp();
     const transfer = { senderUid: uid, receiverUid, fromWalletNumber: senderSnap.data().walletNumber, toWalletNumber, amountIQD, feeIQD, totalDebitIQD: total, currency: CURRENCY, status: "completed", createdAt: now };
@@ -105,6 +109,7 @@ exports.requestWalletDeposit = onCall(async (request) => {
   }
   const ref = db.doc("walletDepositRequests/" + crypto.createHash("sha256").update(uid + ":" + requestId).digest("hex"));
   await db.runTransaction(async (tx) => {
+    await requireVerifiedWallet(uid, tx);
     const prior = await tx.get(ref);
     if (prior.exists) return;
     tx.create(ref, { uid, amountIQD, method, reference: reference.trim(), status: "pending_review", currency: CURRENCY, createdAt: FieldValue.serverTimestamp() });
@@ -192,6 +197,7 @@ exports.payWithWallet = onCall(async (request) => {
   const paymentRef = db.doc("walletPayments/" + id);
   const walletRef = db.doc("wallets/" + uid);
   await db.runTransaction(async (tx) => {
+    await requireVerifiedWallet(uid, tx);
     const prior = await tx.get(paymentRef);
     if (prior.exists) return;
     const walletSnap = await tx.get(walletRef);
