@@ -589,6 +589,18 @@ body{overflow-x:clip}
 .fm-viewer-inner video,.fm-viewer-inner img{display:block;width:100%;max-height:72vh;object-fit:contain;background:#000;border-radius:12px}
 @media(min-width:700px){#fridayMarketPage .fm-feed{max-width:720px;margin:auto}.fm-card{padding:17px}}
 </style>
+<style id="home-dhikr-bar-style">
+#sadaqaShortcut{display:none!important}
+.home-dhikr-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 13px;padding:10px 11px;border:1px solid #d8b84c;border-radius:15px;background:linear-gradient(105deg,#092b42,#124b48 70%,#153b36);color:#fff;box-shadow:0 5px 16px #0002;min-width:0}
+.home-dhikr-content{display:flex;align-items:center;gap:9px;min-width:0;flex:1}
+.home-dhikr-icon{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;border-radius:11px;background:#ffffff18;font-size:20px}
+.home-dhikr-copy{min-width:0;display:grid;gap:2px}
+.home-dhikr-copy small{font-size:10px;color:#f3d77b;font-weight:800}
+.home-dhikr-copy strong{font-size:clamp(11px,2.8vw,14px);line-height:1.6;color:#fff;font-weight:700;overflow-wrap:anywhere}
+.home-donate-btn{flex:0 0 auto;min-width:62px;padding:9px 14px;border:1px solid #ffe49a;border-radius:11px;background:linear-gradient(180deg,#ffe58a,#e7b849);color:#172b36;font-size:13px;font-weight:900;box-shadow:0 2px 0 #a67a24}
+#langBtn{min-width:42px;width:42px;height:40px;padding:6px;font-weight:900;font-size:15px}
+@media(max-width:360px){.home-dhikr-bar{gap:7px;padding:8px}.home-dhikr-icon{width:31px;height:31px;flex-basis:31px}.home-donate-btn{min-width:54px;padding:8px 10px}}
+</style>
 </head>
 <body>
 <style id="sadaqa-shortcut-style">
@@ -610,7 +622,7 @@ body{overflow-x:clip}
 <header class="top">
  <div class="toprow">
   <div class="brand"><div class="logo">ع</div><div><h1 data-i="brand">عالم الدفع الإلكتروني</h1><small>Alam Electronic Payment</small></div></div>
-  <button class="lang" id="langBtn" type="button">English</button>
+  <button class="lang" id="langBtn" type="button" aria-label="تبديل اللغة">A</button>
  </div>
  <div class="welcome"><h2 data-i="welcome">مرحباً بك</h2><p data-i="subtitle">خدماتك الرقمية والدفع الإلكتروني في مكان واحد</p></div>
 </header>
@@ -693,6 +705,7 @@ body{overflow-x:clip}
    <div class="alam-ad-google-slot"><span>إعلان Google التجريبي — جارٍ التحميل</span></div>
    <div class="alam-ad-banner-track"><span>📣 عروضك وإعلاناتك</span><i>منتجات وخدمات مميزة</i><span>تابع أحدث العروض والمنتجات المتحركة</span></div>
   </section>
+  <section class="home-dhikr-bar" dir="rtl" aria-label="الأذكار والاستغفار"><div class="home-dhikr-content"><span class="home-dhikr-icon" aria-hidden="true">📿</span><div class="home-dhikr-copy"><small>ذكر واستغفار</small><strong id="homeDhikrText" aria-live="polite">سبحان الله وبحمده، سبحان الله العظيم</strong></div></div><button id="homeDonateBtn" class="home-donate-btn" type="button" aria-haspopup="dialog" aria-controls="sadaqaNotice">تبرع</button></section>
   <div class="alam-home-search store-search"><input id="homeListingSearch" type="search" placeholder="ابحث عن منتج أو خدمة..." autocomplete="off" aria-label="ابحث عن منتج أو خدمة"></div>
   <div class="alam-home-shortcuts" dir="rtl">
    <button type="button" onclick="showPage('services')"><span>🏢</span><b>خدمات المكاتب</b></button>
@@ -1158,7 +1171,7 @@ const services=[
 let lang=localStorage.getItem("alam_lang")||"ar", currentService=0, walletAction="deposit";
 const $=id=>document.getElementById(id);
 const t=key=>translations[lang][key]||key;
-function applyLang(){document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";$("langBtn").textContent=lang==="ar"?"English":"العربية";document.querySelectorAll("[data-i]").forEach(el=>{const k=el.dataset.i;if(translations[lang][k])el.textContent=t(k)});renderServices();renderStore();loadApprovedListings();renderOrders();$("year").textContent=new Date().getFullYear();$("username").placeholder=t("username");$("password").placeholder=t("password");}
+function applyLang(){document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";$("langBtn").textContent=lang==="ar"?"A":"R";document.querySelectorAll("[data-i]").forEach(el=>{const k=el.dataset.i;if(translations[lang][k])el.textContent=t(k)});renderServices();renderStore();loadApprovedListings();renderOrders();$("year").textContent=new Date().getFullYear();$("username").placeholder=t("username");$("password").placeholder=t("password");}
 function serviceName(i){return translations[lang].serviceNames[i]}
 function serviceDesc(i){return translations[lang].serviceDescs[i]}
 let activeStoreCategory="all";
@@ -2174,7 +2187,7 @@ $("adminWalletRefresh").addEventListener("click",loadWalletAdminPanel);
 
 applyLang();
 if(auth && typeof auth.onAuthStateChanged === "function"){
- auth.onAuthStateChanged(user=>{if(user){if(accountRegistrationInProgress)return;sessionStorage.setItem("alam_demo_user",user.uid);ensureUserProfile(user).catch(error=>{console.error("User profile initialization:",error);setLoginStatus("تم تسجيل الدخول لكن تعذر إنشاء ملف المستخدم في قاعدة البيانات. تحقق من صلاحيات users ثم أعد المحاولة.","error");}).finally(()=>{showApp().catch(error=>{console.error("Open app after sign-in:",error);setLoginStatus("تم تسجيل الدخول، لكن تعذر تجهيز بعض بيانات التطبيق. أعد تحميل الصفحة.","error");});});}else{sessionStorage.removeItem("alam_demo_user");$("year").textContent=new Date().getFullYear();$("langBtn").textContent=lang==="ar"?"English":"العربية";}});
+ auth.onAuthStateChanged(user=>{if(user){if(accountRegistrationInProgress)return;sessionStorage.setItem("alam_demo_user",user.uid);ensureUserProfile(user).catch(error=>{console.error("User profile initialization:",error);setLoginStatus("تم تسجيل الدخول لكن تعذر إنشاء ملف المستخدم في قاعدة البيانات. تحقق من صلاحيات users ثم أعد المحاولة.","error");}).finally(()=>{showApp().catch(error=>{console.error("Open app after sign-in:",error);setLoginStatus("تم تسجيل الدخول، لكن تعذر تجهيز بعض بيانات التطبيق. أعد تحميل الصفحة.","error");});});}else{sessionStorage.removeItem("alam_demo_user");$("year").textContent=new Date().getFullYear();$("langBtn").textContent=lang==="ar"?"A":"R";}});
 }else{
  const authStatus=$("authMessage");
  if(authStatus)authStatus.textContent="خدمة تسجيل الدخول غير متاحة حالياً. تحقق من الاتصال بالإنترنت ثم أعد تحميل الصفحة.";
@@ -4789,5 +4802,19 @@ const mo=new MutationObserver(awInstall);if(document.body)mo.observe(document.bo
 })();
 </script>
 
+<script id="home-dhikr-language-behavior">
+(function(){
+ const sayings=["سبحان الله وبحمده، سبحان الله العظيم","أستغفر الله العظيم وأتوب إليه","لا إله إلا الله وحده لا شريك له","اللهم صلِّ وسلم على نبينا محمد","لا حول ولا قوة إلا بالله","سبحان الله، والحمد لله، ولا إله إلا الله، والله أكبر","حسبي الله لا إله إلا هو عليه توكلت","اللهم إنك عفو تحب العفو فاعفُ عنا","رب اغفر لي وتب علي إنك أنت التواب الرحيم","يا حي يا قيوم برحمتك أستغيث","اللهم ارزقنا حسن الخاتمة","ربنا آتنا في الدنيا حسنة وفي الآخرة حسنة","اللهم اجعل ألسنتنا عامرة بذكرك","أستغفر الله الذي لا إله إلا هو الحي القيوم وأتوب إليه","اللهم أعنا على ذكرك وشكرك وحسن عبادتك","الحمد لله حمداً كثيراً طيباً مباركاً فيه","اللهم اهدنا واغفر لنا وارحمنا","رب اشرح لي صدري ويسر لي أمري","اللهم إني أسألك العفو والعافية","سبحانك اللهم وبحمدك، أشهد أن لا إله إلا أنت","اللهم بارك لنا فيما رزقتنا","ربنا لا تزغ قلوبنا بعد إذ هديتنا","اللهم اغفر للمؤمنين والمؤمنات","اللهم اجعل هذا اليوم خيراً وبركة"];
+ const dhikr=document.getElementById("homeDhikrText");
+ function refreshDhikr(){if(dhikr)dhikr.textContent=sayings[new Date().getHours()%sayings.length];}
+ refreshDhikr();window.setInterval(refreshDhikr,60000);
+ const donate=document.getElementById("homeDonateBtn"),dialog=document.getElementById("sadaqaNotice"),close=document.getElementById("sadaqaNoticeClose");
+ if(donate&&dialog)donate.addEventListener("click",function(){dialog.classList.add("open");if(close)close.focus();});
+ const langButton=document.getElementById("langBtn");
+ function refreshLangLabel(){if(langButton)langButton.textContent=document.documentElement.dir==="rtl"?"A":"R";}
+ refreshLangLabel();
+ if(langButton){langButton.addEventListener("click",refreshLangLabel);new MutationObserver(refreshLangLabel).observe(document.documentElement,{attributes:true,attributeFilter:["dir"]});}
+})();
+</script>
 </body>
 </html>
