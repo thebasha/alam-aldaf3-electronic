@@ -4994,7 +4994,7 @@ const mo=new MutationObserver(awInstall);if(document.body)mo.observe(document.bo
 (function(){
  const $=id=>document.getElementById(id);
  async function load(){
-  if(!window.db)return;
+  if(!db)return;
   try{
    const snap=await db.collection("appSettings").doc("branchInfo").get();
    const d=snap.exists?snap.data():{};
