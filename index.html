@@ -1257,7 +1257,7 @@ async function retryPendingListings(){
    if(!pending||item.uid!==auth.currentUser.uid){remaining.push(item);continue;}
    try{
     const seller=await getSellerPublicInfo(auth.currentUser);
-    const ref=db.collection("listings").doc();const payload={ownerUid:auth.currentUser.uid,sellerName:seller.sellerName,sellerUsername:seller.sellerUsername,sellerRole:seller.sellerRole,priceKind:seller.sellerRole==="trader"?"wholesale":"retail",section:normalizeListingCategory(item.category),category:normalizeListingCategory(item.category),sparePartCategory:String(item.sparePartCategory||""),phoneModel:String(item.phoneModel||"").slice(0,90),title:String(item.title||"").slice(0,100),description:String(item.description||"").slice(0,1500),barcode:String(item.barcode||"").slice(0,32),priceIQD:Math.trunc(Number(item.price)),quantity:Math.min(999999,Math.max(1,Math.trunc(Number(item.quantity ?? 1)))),imageData:String(item.image||""),location:item.location||null,city:"",contact:"",imagePaths:[],status:Number(item.quantity||0)===0?"sold_out":"approved",createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});const batch=db.batch();batch.set(db.collection("dailyAdLimits").doc(auth.currentUser.uid),{uid:auth.currentUser.uid,lastListingId:ref.id,lastPostedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});batch.set(ref,payload);await batch.commit();
+    const ref=db.collection("listings").doc();const payload={ownerUid:auth.currentUser.uid,sellerName:seller.sellerName,sellerUsername:seller.sellerUsername,sellerRole:seller.sellerRole,priceKind:seller.sellerRole==="trader"?"wholesale":"retail",section:normalizeListingCategory(item.category),category:normalizeListingCategory(item.category),sparePartCategory:String(item.sparePartCategory||""),phoneModel:String(item.phoneModel||"").slice(0,90),title:String(item.title||"").slice(0,100),description:String(item.description||"").slice(0,1500),barcode:String(item.barcode||"").slice(0,32),priceIQD:Math.trunc(Number(item.price)),quantity:Math.min(999999,Math.max(1,Math.trunc(Number(item.quantity ?? 1)))),imageData:String(item.image||""),location:item.location||null,city:"",contact:"",imagePaths:[],status:Number(item.quantity||0)===0?"sold_out":"approved",createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()};if(permission==="admin"){await ref.set(payload);}else{const batch=db.batch();batch.set(db.collection("dailyAdLimits").doc(auth.currentUser.uid),{uid:auth.currentUser.uid,lastListingId:ref.id,lastPostedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});batch.set(ref,payload);await batch.commit();}
     window.__approvedListings=window.__approvedListings||[];window.__approvedListings.unshift({id:ref.id,uid:auth.currentUser.uid,sellerName:seller.sellerName,sellerUsername:seller.sellerUsername,sellerRole:seller.sellerRole,priceKind:seller.sellerRole==="trader"?"wholesale":"retail",category:normalizeListingCategory(item.category),listingSubcategory:String(item.listingSubcategory||""),sparePartCategory:item.sparePartCategory||"",phoneModel:item.phoneModel||"",title:item.title,description:item.description,price:Number(item.price),quantity:Number(item.quantity ?? 0),image:item.image,location:item.location||null,status:"approved",createdAtMs:Date.now(),city:""});synced++;
    }catch(err){lastError=err;remaining.push(item);console.error("Retry pending listing:",err);}
   }
@@ -1594,7 +1594,7 @@ $("productListingForm").addEventListener("submit",async function(e){
   const sellerProfile=await db.collection("users").doc(auth.currentUser.uid).get(),sellerData=sellerProfile.exists?sellerProfile.data():{},sellerRole=sellerData.accountType==="office"?"office":"trader";
   const item={id:"PRD-"+Date.now(),uid:auth.currentUser.uid,sellerRole,priceKind:sellerRole==="trader"?"wholesale":"retail",location:null,barcode:($("listingBarcode")?.value||"").trim(),category:$("listingCategory").value,listingSubcategory:window.__alamSelectedListingSubcategory||"",sparePartCategory:$("listingCategory").value==="spare_parts"?$("sparePartCategory").value:"",phoneModel:$("listingCategory").value==="spare_parts"?$("sparePhoneModel").value.trim():"",title:$("listingTitle").value.trim(),description:$("listingDescription").value.trim(),price:Math.trunc(Number($("listingPrice").value)),quantity:Math.trunc(Number($("listingQuantity").value)),image,status:"approved",createdAt:new Date().toISOString()};
   if(!item.title||!item.description||!Number.isInteger(item.price)||item.price<1||item.price>50000000||!Number.isInteger(item.quantity)||item.quantity<1||item.quantity>999999)throw new Error("تحقق من العنوان والسعر والكمية؛ أدخل كمية من 1 إلى 999,999 والسعر من 1 إلى 50,000,000 دينار.");
-  let cloudSaved=false,cloudError=null;
+  let cloudSaved=false,cloudError=null,promotionRequested=false;
   try{
    const seller=await getSellerPublicInfo(auth.currentUser);
    const listingRef=db.collection("listings").doc();
@@ -1603,19 +1603,24 @@ $("productListingForm").addEventListener("submit",async function(e){
     const settings=await db.collection("appSettings").doc("adSubscriptions").get();
     const requestRef=db.collection("adPromotionRequests").doc();
     await requestRef.set({...listingPayload,listingId:listingRef.id,ownerUid:auth.currentUser.uid,promotionFeeIQD:Number(settings.data().priceIQD||1000),promotionStatus:"pending_payment",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-    throw new Error("تم إرسال طلب ترويج الإعلان إلى المدير. سيظهر للجميع بعد تأكيد استلام مبلغ "+Number(settings.data().priceIQD||1000).toLocaleString("ar-IQ")+" دينار.");
+    promotionRequested=true;
+   }else if(publishPermission==="admin"){
+    await listingRef.set(listingPayload);
+    item.id=listingRef.id;cloudSaved=true;
+   }else{
+    const batch=db.batch();
+    const limitRef=db.collection("dailyAdLimits").doc(auth.currentUser.uid);
+    batch.set(limitRef,{uid:auth.currentUser.uid,lastListingId:listingRef.id,lastPostedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+    batch.set(listingRef,listingPayload);
+    await batch.commit();
+    item.id=listingRef.id;cloudSaved=true;
    }
-   const batch=db.batch();
-   const limitRef=db.collection("dailyAdLimits").doc(auth.currentUser.uid);
-   batch.set(limitRef,{uid:auth.currentUser.uid,lastListingId:listingRef.id,lastPostedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
-   batch.set(listingRef,listingPayload);
-   await batch.commit();
-   item.id=listingRef.id;
-   cloudSaved=true;
+   if(cloudSaved){
    window.__approvedListings=window.__approvedListings||[];
    window.__approvedListings=[{id:listingRef.id,uid:auth.currentUser.uid,sellerName:seller.sellerName,sellerUsername:seller.sellerUsername,sellerRole:item.sellerRole,priceKind:item.priceKind,category:normalizeListingCategory(item.category),listingSubcategory:item.listingSubcategory||"",title:item.title,description:item.description,price:item.price,quantity:item.quantity,image:item.image,location:item.location||null,status:"approved",createdAtMs:Date.now(),city:""},...window.__approvedListings.filter(x=>x.id!==listingRef.id)];
    renderStore();renderHomeCustomerListings();
   }catch(err){cloudError=err;console.error("Listing Firestore error:",err);}
+  if(promotionRequested){state.textContent="تم إرسال طلب ترويج الإعلان إلى المدير. بعد تأكيد استلام "+Number((await db.collection("appSettings").doc("adSubscriptions").get()).data().priceIQD||1000).toLocaleString("ar-IQ")+" دينار سيُنشر إعلانك للجميع.";return;}
   try{
    const all=getLocalListings();if(!cloudSaved){item.syncPending=true;all.unshift(item);}else{const keep=all.filter(x=>x.id!==item.id);localStorage.setItem("alam_product_listings",JSON.stringify(keep.slice(0,30)));}if(!cloudSaved)localStorage.setItem("alam_product_listings",JSON.stringify(all.slice(0,30)));refreshPendingListingsButton();renderStore();
   }catch(storageError){console.warn("Local listing cache:",storageError);}
@@ -1853,7 +1858,7 @@ async function canPublishListing(){
  try{
   const profile=await db.collection("users").doc(auth.currentUser.uid).get();
   const isAdmin=await checkAdminAccess().catch(()=>false);
-  if(isAdmin)return true;
+  if(isAdmin)return "admin";
   if(!profile.exists||profile.data().accountStatus==="banned"){$("listingSaveState").textContent="هذا الحساب غير مسموح له بالنشر حالياً.";return false;}
   const limit=await db.collection("dailyAdLimits").doc(auth.currentUser.uid).get();
   const last=limit.exists&&limit.data().lastPostedAt&&typeof limit.data().lastPostedAt.toDate==="function"?limit.data().lastPostedAt.toDate().getTime():0;
