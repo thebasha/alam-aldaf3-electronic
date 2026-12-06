@@ -633,6 +633,56 @@ body{overflow-x:clip}
 <style id="hide-duplicate-home-search">#home #homeListingSearchSecondary{display:none!important}</style>
 
 <style id="hide-marketplace-type-tabs">#home #marketplaceTypeTabs{display:none!important}</style>
+
+<style id="basha-login-fit-viewport">
+/* Login-only compact layout: keep the complete sign-in screen inside the visible viewport. */
+@supports (height: 100svh) {
+ body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) { min-height:100svh; height:100svh; overflow:hidden; }
+}
+body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .shell { min-height:100vh; min-height:100svh; display:flex; flex-direction:column; justify-content:center; padding:0 10px; }
+body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) #loginView { width:100%; max-width:490px; box-sizing:border-box; margin:auto; padding:8px 10px; }
+body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-hero { min-height:0; height:auto; padding:10px 13px 9px; border-radius:18px 18px 10px 10px; }
+body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .entry-topline { min-height:30px; font-size:10px; }
+body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .entry-mark { width:34px; height:34px; }
+body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .entry-mark svg { width:34px; height:34px; }
+body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .entry-main { gap:9px; margin:4px 0 7px; }
+body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .entry-logo-orb { width:48px; height:48px; min-width:48px; font-size:25px; }
+body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-brand h1 { font-size:clamp(19px,4.8vw,25px); line-height:1.25; margin:0; }
+body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-brand strong { font-size:12px; margin-top:2px; }
+body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-brand p { font-size:10px; line-height:1.45; margin:3px 0 0; }
+body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .entry-ad { display:none!important; }
+body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-services { position:static; display:flex; flex-wrap:nowrap; overflow:hidden; justify-content:flex-start; gap:5px; margin-top:5px; }
+body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-services span { flex:0 0 auto; white-space:nowrap; font-size:9px; padding:4px 7px; }
+body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-card { margin-top:7px; padding:12px 16px; border-radius:16px; }
+body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-title { margin-bottom:7px; }
+body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-title h2 { font-size:19px; margin:0 0 3px; }
+body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-title p { font-size:10px; margin:0; }
+body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-card .field { margin:7px 0; gap:3px; }
+body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-card .field label { font-size:11px; }
+body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-card .field input { min-height:39px; height:39px; box-sizing:border-box; padding:7px 11px; font-size:13px; border-radius:10px; }
+body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-login,
+body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-register { min-height:40px; padding:8px 10px; font-size:14px; border-radius:10px; }
+body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-link { margin:3px auto; padding:4px 8px; font-size:11px; }
+body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-separator { margin:5px 0; font-size:10px; }
+@media(max-height:650px) {
+ body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) #loginView { padding-top:4px; padding-bottom:4px; }
+ body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-hero { padding:7px 11px; }
+ body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .entry-main { margin:2px 0 4px; }
+ body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-brand p { display:none; }
+ body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-card { padding:8px 13px; margin-top:5px; }
+ body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-card .field { margin:5px 0; }
+ body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-card .field input { min-height:35px; height:35px; }
+ body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-login,
+ body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-register { min-height:36px; padding:6px 8px; }
+ body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-title { margin-bottom:5px; }
+}
+@media(max-width:360px) {
+ body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .entry-logo-orb { width:40px; height:40px; min-width:40px; }
+ body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-brand h1 { font-size:18px; }
+ body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-services span { font-size:8px; padding:3px 5px; }
+}
+</style>
+
 </head>
 <body>
 <style id="sadaqa-shortcut-style">
