@@ -717,16 +717,17 @@ body{overflow-x:clip}
   </section>
   <div class="alam-home-search store-search"><input id="homeListingSearch" type="search" placeholder="ابحث عن منتج أو خدمة..." autocomplete="off" aria-label="ابحث عن منتج أو خدمة"></div>
   <div class="alam-home-section-title" dir="rtl"><h3>✨ خدمات التطبيق</h3><span>اختر الخدمة التي تحتاجها</span></div>
-  <div class="alam-home-shortcuts alam-home-shortcuts-modern" dir="rtl">
-   <button type="button" onclick="showPage('wallet')"><span>💳</span><b>المحفظة والبطاقات</b><small>رصيدك ووسائل الدفع</small></button>
-   <button type="button" onclick="showPage('customer-ads')"><span>🛍️</span><b>السوق والإعلانات</b><small>تصفح عروض المشتركين</small></button>
-   <button type="button" onclick="showPage('services')"><span>🏢</span><b>خدمات المكاتب</b><small>الخدمات المتاحة</small></button>
-   <button type="button" onclick="showPage('transport')"><span>🚕</span><b>التكسي والنقل</b><small>اطلب خدمة النقل</small></button>
-   <button type="button" onclick="openPublishPage()"><span>📢</span><b>انشر إعلانك</b><small>اعرض منتجك للجميع</small></button>
-   <button type="button" onclick="showPage('orders')"><span>🧾</span><b>طلباتي</b><small>تابع عملياتك</small></button>
-   <button type="button" onclick="showPage('profile')"><span>👤</span><b>حسابي</b><small>بياناتك وإعداداتك</small></button>
-   <button type="button" onclick="showPage('fridayMarketPage')"><span>🏪</span><b>سوق الجمعة</b><small>تصفح السوق</small></button>
+  <div class="alam-home-shortcuts alam-home-shortcuts-modern home-icon-shortcuts" dir="rtl" aria-label="أقسام التطبيق">
+   <button type="button" data-home-shortcut="wallet" aria-label="المحفظة والبطاقات" aria-expanded="false" title="المحفظة والبطاقات"><span>💳</span></button>
+   <button type="button" data-home-shortcut="market" aria-label="السوق والإعلانات" aria-expanded="false" title="السوق والإعلانات"><span>🛍️</span></button>
+   <button type="button" data-home-shortcut="services" aria-label="خدمات المكاتب" aria-expanded="false" title="خدمات المكاتب"><span>🏢</span></button>
+   <button type="button" data-home-shortcut="transport" aria-label="التكسي والنقل" aria-expanded="false" title="التكسي والنقل"><span>🚕</span></button>
+   <button type="button" data-home-shortcut="publish" aria-label="انشر إعلانك" aria-expanded="false" title="انشر إعلانك"><span>📢</span></button>
+   <button type="button" data-home-shortcut="orders" aria-label="طلباتي" aria-expanded="false" title="طلباتي"><span>🧾</span></button>
+   <button type="button" data-home-shortcut="profile" aria-label="حسابي" aria-expanded="false" title="حسابي"><span>👤</span></button>
+   <button type="button" data-home-shortcut="friday" aria-label="سوق الجمعة" aria-expanded="false" title="سوق الجمعة"><span>🏪</span></button>
   </div>
+  <section id="homeShortcutDetails" class="home-shortcut-details" dir="rtl" aria-live="polite" hidden></section>
   <div class="hidden" aria-hidden="true"><div id="homeServices"></div><div id="homePayments"></div><div id="recentList"></div></div>
   <section class="home-friday-preview" dir="rtl"><div class="rowitem"><div><h3>🟣 سوق الجمعة</h3><p>منشورات وأخبار المشتركين — تصفح المجتمع في مكان واحد.</p></div><button type="button" onclick="showPage('fridayMarketPage')">فتح السوق ←</button></div><div class="home-friday-cats"><span>🚗 سيارات</span><span>🏠 عقارات</span><span>📱 هواتف</span><span>🛋️ أثاث</span><span>👕 ملابس</span><span>🧰 خدمات</span><span>🛍️ متنوع</span></div></section>
  </section>
@@ -5088,6 +5089,47 @@ body:has(#appView:not(.hidden)) .top .welcome{display:none!important}
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",syncWallet,{once:true});else syncWallet();
  const balance=el("balance2");if(balance&&window.MutationObserver)new MutationObserver(syncWallet).observe(balance,{childList:true,subtree:true,characterData:true});
  window.addEventListener("focus",syncWallet);
+})();
+</script>
+<style id="home-icon-only-accordion">
+/* Keep the existing page background; show shortcut icons without text cards. */
+.home-icon-shortcuts{grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:4px 0 10px}
+.home-icon-shortcuts button{min-height:0!important;height:62px!important;width:62px;justify-self:center;display:grid!important;place-items:center!important;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;color:inherit!important}
+.home-icon-shortcuts button>span{grid-row:auto!important;width:54px!important;height:54px!important;display:grid!important;place-items:center!important;border-radius:50%!important;background:linear-gradient(145deg,#fff,#e8f1fb)!important;border:2px solid #d5e5f6!important;box-shadow:0 3px 10px #082b5b18!important;font-size:27px!important}
+.home-icon-shortcuts button[aria-expanded="true"]>span{border-color:#e9b52c!important;box-shadow:0 0 0 3px #e9b52c45,0 4px 12px #082b5b22!important;transform:translateY(-2px)}
+.home-shortcut-details{margin:0 0 16px;padding:13px 15px;border:1px solid #c5d9f3;border-radius:15px;background:rgba(255,255,255,.94);color:#173451;box-shadow:0 4px 13px #183b5a0c}
+.home-shortcut-details[hidden]{display:none!important}
+.home-shortcut-details h4{margin:0 0 5px;font-size:14px;color:#0b3970}
+.home-shortcut-details p{margin:0 0 10px;font-size:11px;line-height:1.7;color:#53677c}
+.home-shortcut-details button{border:0;border-radius:10px;padding:9px 15px;background:#073879;color:#fff;font-weight:800;font-size:11px}
+@media(max-width:390px){.home-icon-shortcuts{gap:9px}.home-icon-shortcuts button{width:56px;height:56px!important}.home-icon-shortcuts button>span{width:49px!important;height:49px!important;font-size:25px!important}}
+</style>
+<script id="home-icon-shortcut-accordion">
+(function(){
+ const root=document.querySelector(".home-icon-shortcuts"),panel=document.getElementById("homeShortcutDetails");
+ if(!root||!panel||root.dataset.accordionReady)return;
+ root.dataset.accordionReady="1";
+ const data={
+  wallet:{title:"المحفظة والبطاقات",desc:"تابع رصيدك، وعمليات الإيداع والتحويل والسحب، والبطاقات ووسائل الدفع المرتبطة بحسابك.",page:"wallet",action:"فتح المحفظة"},
+  market:{title:"السوق والإعلانات",desc:"تصفح منتجات وإعلانات المشتركين حسب الأصناف، وشاهد أحدث العروض والمنتجات المنشورة.",page:"customer-ads",action:"تصفح المتجر"},
+  services:{title:"خدمات المكاتب",desc:"اكتشف الخدمات المتاحة داخل التطبيق والأقسام التي تقدمها المكاتب والمشتركون.",page:"services",action:"عرض الخدمات"},
+  transport:{title:"التكسي والنقل",desc:"انتقل إلى خدمات التكسي والنقل واطلب الخدمة من داخل التطبيق.",page:"transport",action:"فتح التكسي والنقل"},
+  publish:{title:"انشر إعلانك",desc:"أضف منتجك أو خدمتك مع الصورة والسعر والتفاصيل ليظهر في القسم المناسب وملفك الشخصي.",page:"publish",action:"بدء النشر"},
+  orders:{title:"طلباتي",desc:"تابع طلباتك والعمليات والإشعارات المتعلقة بحسابك.",page:"orders",action:"عرض طلباتي"},
+  profile:{title:"حسابي",desc:"اعرض معلوماتك الشخصية ومنشوراتك ومنتجاتك وإعدادات الحساب.",page:"profile",action:"فتح الملف الشخصي"},
+  friday:{title:"سوق الجمعة",desc:"تصفح منشورات المجتمع وسوق الجمعة ضمن أصناف السيارات والعقارات والهواتف والأثاث والخدمات وغيرها.",page:"fridayMarketPage",action:"دخول سوق الجمعة"}
+ };
+ root.addEventListener("click",function(e){
+  const btn=e.target.closest("[data-home-shortcut]");if(!btn)return;
+  const key=btn.dataset.homeShortcut,item=data[key];if(!item)return;
+  const wasOpen=btn.getAttribute("aria-expanded")==="true";
+  root.querySelectorAll("[data-home-shortcut]").forEach(b=>b.setAttribute("aria-expanded","false"));
+  if(wasOpen){panel.hidden=true;panel.innerHTML="";return;}
+  btn.setAttribute("aria-expanded","true");
+  panel.innerHTML="<h4>"+item.title+"</h4><p>"+item.desc+"</p><button type='button' data-home-shortcut-open='"+item.page+"'>"+item.action+"</button>";
+  panel.hidden=false;
+ });
+ panel.addEventListener("click",function(e){const b=e.target.closest("[data-home-shortcut-open]");if(!b)return;if(typeof window.showPage==="function")window.showPage(b.dataset.homeShortcutOpen);});
 })();
 </script>
 </body>
