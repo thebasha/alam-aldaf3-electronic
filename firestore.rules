@@ -109,7 +109,7 @@ service cloud.firestore {
 
     function validListing() {
       return request.resource.data.keys().hasOnly([
-        'ownerUid', 'sellerName', 'sellerUsername', 'sellerRole', 'priceKind', 'section', 'category', 'sparePartCategory', 'phoneModel', 'title', 'description', 'barcode', 'priceIQD',
+        'ownerUid', 'sellerName', 'sellerUsername', 'sellerRole', 'priceKind', 'section', 'category', 'listingSubcategory', 'sparePartCategory', 'phoneModel', 'title', 'description', 'barcode', 'priceIQD',
         'quantity', 'city', 'contact', 'imagePaths', 'imageData', 'location',
         'status', 'createdAt', 'updatedAt'
       ])
@@ -121,10 +121,10 @@ service cloud.firestore {
       && request.resource.data.sellerUsername.size() <= 20
       && (!("sparePartCategory" in request.resource.data) || (request.resource.data.sparePartCategory is string && request.resource.data.sparePartCategory.size() <= 80))
       && (!("phoneModel" in request.resource.data) || (request.resource.data.phoneModel is string && request.resource.data.phoneModel.size() <= 90))
-      && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountType in ['trader', 'office']
+      && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountType in ['consumer', 'trader', 'office']
       && request.resource.data.sellerRole == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountType
       && request.resource.data.priceKind == (request.resource.data.sellerRole == 'trader' ? 'wholesale' : 'retail')
-      && hasValidTraderSubscription(request.auth.uid)
+      && (!('listingSubcategory' in request.resource.data) || (request.resource.data.listingSubcategory is string && request.resource.data.listingSubcategory.size() <= 80))
       && request.resource.data.section in ['accessories', 'spare_parts', 'phones', 'cards', 'games', 'telecom', 'internet', 'property', 'vehicles', 'pets', 'food', 'construction', 'other']
       && request.resource.data.category is string
       && request.resource.data.category.size() <= 60
@@ -149,7 +149,7 @@ service cloud.firestore {
       && request.resource.data.imageData is string
       && request.resource.data.imageData.size() <= 450000
       && (request.resource.data.location == null || request.resource.data.location is map)
-      && request.resource.data.status == 'approved'
+      && request.resource.data.status in ['approved', 'sold_out']
       && request.resource.data.createdAt == request.time
       && request.resource.data.updatedAt == request.time;
     }
@@ -505,16 +505,56 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    match /dailyAdLimits/{uid} {
+      allow read: if owns(uid) || isAdmin();
+      allow create, update: if owns(uid)
+        && request.resource.data.keys().hasOnly(['uid','lastListingId','lastPostedAt'])
+        && request.resource.data.uid == uid
+        && request.resource.data.lastListingId is string
+        && request.resource.data.lastPostedAt == request.time
+        && (!exists(/databases/$(database)/documents/dailyAdLimits/$(uid))
+          || get(/databases/$(database)/documents/dailyAdLimits/$(uid)).data.lastPostedAt <= request.time - duration.value(1, 'd'))
+        && getAfter(/databases/$(database)/documents/listings/$(request.resource.data.lastListingId)).data.ownerUid == uid
+        && getAfter(/databases/$(database)/documents/listings/$(request.resource.data.lastListingId)).data.createdAt == request.time;
+      allow delete: if isAdmin();
+    }
+
+    match /adPromotionRequests/{requestId} {
+      allow create: if owns(request.resource.data.ownerUid)
+        && exists(/databases/$(database)/documents/appSettings/adSubscriptions)
+        && get(/databases/$(database)/documents/appSettings/adSubscriptions).data.enabled == true
+        && request.resource.data.keys().hasOnly([
+          'ownerUid','sellerName','sellerUsername','sellerRole','priceKind','section','category','listingSubcategory','sparePartCategory','phoneModel','title','description','barcode','priceIQD','quantity','city','contact','imagePaths','imageData','location','status','createdAt','updatedAt','listingId','promotionFeeIQD','promotionStatus'
+        ])
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.sellerName is string
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 100
+        && request.resource.data.description is string && request.resource.data.description.size() <= 1500
+        && request.resource.data.imageData is string && request.resource.data.imageData.size() <= 450000
+        && request.resource.data.listingId is string
+        && request.resource.data.promotionFeeIQD == get(/databases/$(database)/documents/appSettings/adSubscriptions).data.priceIQD
+        && request.resource.data.promotionStatus == 'pending_payment'
+        && request.resource.data.createdAt == request.time;
+      allow read: if isAdmin() || (signedIn() && resource.data.ownerUid == request.auth.uid);
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['promotionStatus','approvedListingId','reviewedBy','reviewedAt'])
+        && request.resource.data.promotionStatus in ['approved','rejected']
+        && request.resource.data.reviewedBy == request.auth.uid
+        && request.resource.data.reviewedAt == request.time;
+      allow delete: if isAdmin();
+    }
+
     match /listings/{listingId} {
-      allow create: if signedIn() && globalPublishingEnabled() && validListing();
+      allow create: if signedIn() && globalPublishingEnabled()
+        && (isAdmin() || (validListing()
+          && getAfter(/databases/$(database)/documents/dailyAdLimits/$(request.auth.uid)).data.lastListingId == listingId
+          && getAfter(/databases/$(database)/documents/dailyAdLimits/$(request.auth.uid)).data.lastPostedAt == request.time));
       allow read: if isAdmin()
         || (resource.data.status in ['approved', 'sold_out', 'sold'])
         || (signedIn() && resource.data.ownerUid == request.auth.uid);
       allow update: if isAdmin()
         || (signedIn()
           && resource.data.ownerUid == request.auth.uid
-          && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountType in ['trader', 'office']
-          && hasValidTraderSubscription(request.auth.uid)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
             'category', 'title', 'description', 'barcode', 'priceIQD', 'quantity', 'status', 'city', 'contact',
             'imagePaths', 'updatedAt'
