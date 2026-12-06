@@ -5565,80 +5565,88 @@ button[aria-label="الأذكار والاستغفار"]{display:none!important;
 @media(max-width:390px){#home .alam-revenue-ad-bar{min-height:32px!important;padding:3px 7px!important}#home .alam-revenue-ad-label{font-size:10px!important}#home .alam-revenue-ad-slot{font-size:9px!important}}
 </style>
 
-<style id="alam-soft-modern-theme-v1">
+
+<style id="alam-material3-semantic-theme-v2">
+/* Material 3-inspired semantic color roles: one coherent palette, calm surfaces, accessible contrast. */
 :root{
  color-scheme:light;
- --ui-bg:#f5f7fa;--ui-surface:#ffffff;--ui-surface-soft:#f0f3f7;
- --ui-text:#263445;--ui-muted:#687586;--ui-border:#e1e6ed;
- --ui-primary:#4776a8;--ui-primary-hover:#3d6897;
- --ui-success:#43856a;--ui-danger:#bd6262;--ui-warning:#b58a43;
+ --md-primary:#315f91;--md-on-primary:#ffffff;--md-primary-container:#d7e6f7;--md-on-primary-container:#102f50;
+ --md-secondary:#52677d;--md-on-secondary:#ffffff;--md-secondary-container:#e0e8f0;--md-on-secondary-container:#26394c;
+ --md-tertiary:#6b6386;--md-on-tertiary:#ffffff;--md-tertiary-container:#e9e2f5;
+ --md-bg:#f5f7fa;--md-on-bg:#1d2937;--md-surface:#ffffff;--md-on-surface:#1d2937;
+ --md-surface-variant:#e9eef3;--md-on-surface-variant:#536273;--md-outline:#c8d1db;
+ --md-success:#28734f;--md-success-container:#d8f0e1;
+ --md-warning:#8a5b13;--md-warning-container:#ffedc9;
+ --md-error:#b3261e;--md-error-container:#f9dedc;
+ --md-shadow:0 2px 8px rgba(24,42,62,.07);
 }
-html,body,#appView{background:var(--ui-bg)!important;color:var(--ui-text)!important}
-#appView{color:var(--ui-text)!important}
-#appView h1,#appView h2,#appView h3,#appView h4,
-#appView label,#appView p,#appView span,#appView strong,
-#appView small,#appView li,#appView a:not(.btn):not(button){
- text-shadow:none!important;
+html{color-scheme:light}
+body:has(#appView:not(.hidden)){background:var(--md-bg)!important;color:var(--md-on-bg)!important}
+#appView{background:transparent!important;color:var(--md-on-surface)!important}
+#appView :is(h1,h2,h3,h4,h5,h6,strong,b,label,p,li,dt,dd,th,td){color:var(--md-on-surface)!important;text-shadow:none!important}
+#appView :is(small,.muted,.text-muted,.hint,.helper-text){color:var(--md-on-surface-variant)!important}
+#appView a:not(.btn){color:var(--md-primary)!important}
+#appView :is(.panel,.order,.profile,.formbox,.service,.loginbox,.page .card,.card,.section,.box,.modal-content,.list-group-item){
+ background:var(--md-surface)!important;color:var(--md-on-surface)!important;
+ border:1px solid var(--md-outline)!important;box-shadow:var(--md-shadow)!important;
 }
-#appView h1,#appView h2,#appView h3,#appView h4,
-#appView label,#appView p,#appView li{color:var(--ui-text)}
-#appView small,.muted,.text-muted{color:var(--ui-muted)!important}
-#appView input,#appView select,#appView textarea{
- background:#fff!important;color:var(--ui-text)!important;
- border:1px solid var(--ui-border)!important;box-shadow:none!important;
+#appView :is(input,select,textarea){
+ background:var(--md-surface)!important;color:var(--md-on-surface)!important;
+ border:1px solid var(--md-outline)!important;box-shadow:none!important;
 }
-#appView input::placeholder,#appView textarea::placeholder{color:#929dab!important}
-#appView button,#appView .btn{
- box-shadow:none!important;text-shadow:none!important;
+#appView :is(input,select,textarea)::placeholder{color:#687789!important;opacity:1}
+#appView :is(input,select,textarea):focus{outline:2px solid var(--md-primary)!important;outline-offset:1px!important;border-color:var(--md-primary)!important}
+#appView .primary,#appView .auth-login,#appView button.primary{
+ background:var(--md-primary)!important;color:var(--md-on-primary)!important;border:1px solid var(--md-primary)!important;box-shadow:none!important
 }
-#appView button:not(.danger):not(.delete):not(.btn-danger),
-#appView .btn:not(.btn-danger):not(.danger){
- background:var(--ui-primary)!important;color:#fff!important;
- border-color:var(--ui-primary)!important;
+#appView .secondary{
+ background:var(--md-secondary-container)!important;color:var(--md-on-secondary-container)!important;border:1px solid var(--md-outline)!important;box-shadow:none!important
 }
-#appView button:active,#appView .btn:active{filter:brightness(.96)}
-#appView .card,#appView .panel,#appView .modal-content,
-#appView .section-card,#appView .list-group-item{
- background:var(--ui-surface)!important;color:var(--ui-text)!important;
- border-color:var(--ui-border)!important;box-shadow:0 1px 4px #2634450a!important;
+#appView :is(.danger,.btn-danger,.delete){
+ background:var(--md-error-container)!important;color:var(--md-error)!important;border:1px solid #e7b9b6!important;box-shadow:none!important
 }
-#appView nav,#appView .navbar,#appView .bottom-nav,
-#appView .sidebar,#appView .menu{
- background:#fff!important;color:var(--ui-text)!important;
- border-color:var(--ui-border)!important;box-shadow:none!important;
+#appView :is(.success,.text-success,.status-success){color:var(--md-success)!important}
+#appView :is(.warning,.text-warning,.status-warning){color:var(--md-warning)!important}
+#appView :is(.nav,.navbar,.bottom-nav,.sidebar,.menu){
+ background:var(--md-surface)!important;color:var(--md-on-surface)!important;border-color:var(--md-outline)!important;box-shadow:0 -2px 10px rgba(24,42,62,.06)!important
 }
-#appView .active,#appView .selected{color:var(--ui-primary)!important}
-#appView .success,#appView .text-success{color:var(--ui-success)!important}
-#appView .danger,#appView .delete,.btn-danger{background:var(--ui-danger)!important;color:#fff!important}
-#home .alam-unified-ad-zone{
- background:#edf2f7!important;border:1px solid #e0e6ee!important;
- box-shadow:none!important;
+#appView .nav button{color:var(--md-on-surface-variant)!important;background:transparent!important}
+#appView .nav button.active{color:var(--md-primary)!important;background:var(--md-primary-container)!important}
+#appView .section-head h3{color:var(--md-on-surface)!important}
+#appView .service-icon{background:var(--md-secondary-container)!important;color:var(--md-primary)!important;border:1px solid var(--md-outline)!important}
+#appView .balance{background:var(--md-primary)!important;color:#fff!important;box-shadow:var(--md-shadow)!important}
+#appView .balance :is(span,small,strong,p){color:#fff!important}
+#appView .top{background:#24496f!important;color:#fff!important;border:0!important;box-shadow:none!important}
+#appView .top :is(h1,h2,h3,p,small,span){color:#fff!important}
+#appView .alam-home-brand{background:#24496f!important;border-bottom:0!important;color:#fff!important}
+#appView .alam-home-brand :is(strong,b,span){color:#fff!important;text-shadow:none!important}
+#home .alam-unified-ad-zone{background:var(--md-surface-variant)!important;border:1px solid var(--md-outline)!important;box-shadow:none!important}
+#home .alam-unified-ad-zone :is(.alam-ad-google-slot,#bashaNewsTicker,.alam-revenue-ad-bar){
+ background:var(--md-secondary-container)!important;border:1px solid var(--md-outline)!important;color:var(--md-on-secondary-container)!important;box-shadow:none!important
 }
-#home .alam-unified-ad-zone .alam-ad-google-slot,
-#home .alam-unified-ad-zone #bashaNewsTicker,
-#home .alam-revenue-ad-bar{
- background:#e7edf4!important;border:1px solid #dce4ed!important;
- color:#42566d!important;box-shadow:none!important;
+#home .alam-unified-ad-zone :is(.alam-ad-google-slot span,.ticker-label,.alam-revenue-ad-label){background:transparent!important;color:var(--md-primary)!important}
+#home .alam-unified-ad-zone :is(.ticker-item,.alam-revenue-ad-slot){color:var(--md-on-secondary-container)!important}
+#home .alam-unified-ad-zone :is(.home-wallet-in-ad,.alam-home-offers-card){background:var(--md-surface)!important;color:var(--md-on-surface)!important;border:1px solid var(--md-outline)!important;box-shadow:none!important}
+#home .alam-unified-ad-zone :is(.home-wallet-in-ad strong,.home-wallet-in-ad small,.home-wallet-number,.alam-home-offers-copy b,.alam-home-offers-copy small){color:var(--md-on-surface)!important}
+#home .alam-unified-ad-zone .home-wallet-in-ad button{background:var(--md-primary)!important;color:#fff!important}
+@media(prefers-color-scheme:dark){
+ :root{
+  color-scheme:dark;
+  --md-primary:#a8c8ed;--md-on-primary:#173451;--md-primary-container:#294967;--md-on-primary-container:#d7e8fa;
+  --md-secondary:#bbc9d8;--md-on-secondary:#263746;--md-secondary-container:#35495b;--md-on-secondary-container:#dce7f1;
+  --md-tertiary:#cfc1e8;--md-tertiary-container:#4b4260;
+  --md-bg:#111820;--md-on-bg:#e1e8ef;--md-surface:#1a232d;--md-on-surface:#e1e8ef;
+  --md-surface-variant:#293541;--md-on-surface-variant:#bdc9d5;--md-outline:#465563;
+  --md-success:#8bd5a9;--md-success-container:#1d4431;
+  --md-warning:#f2c879;--md-warning-container:#493719;
+  --md-error:#f2b8b5;--md-error-container:#5a2927;
+  --md-shadow:0 2px 8px rgba(0,0,0,.22);
+ }
+ html{color-scheme:dark}
+ #appView .top,#appView .alam-home-brand{background:#172b40!important}
+ #appView .balance{background:#294967!important}
 }
-#home .alam-unified-ad-zone .alam-ad-google-slot span,
-#home .alam-unified-ad-zone #bashaNewsTicker .ticker-label,
-#home .alam-revenue-ad-label{background:#dce7f2!important;color:#3d6288!important}
-#home .alam-unified-ad-zone .home-wallet-in-ad,
-#home .alam-unified-ad-zone .alam-home-offers-card{
- background:#fff!important;border:1px solid var(--ui-border)!important;
- color:var(--ui-text)!important;box-shadow:none!important;
-}
-#home .alam-unified-ad-zone .home-wallet-in-ad strong,
-#home .alam-unified-ad-zone .home-wallet-in-ad small,
-#home .alam-unified-ad-zone .home-wallet-in-ad .home-wallet-number,
-#home .alam-unified-ad-zone .alam-home-offers-copy b,
-#home .alam-unified-ad-zone .alam-home-offers-copy small,
-#home .alam-unified-ad-zone #bashaNewsTicker .ticker-item,
-#home .alam-revenue-ad-slot{color:var(--ui-text)!important}
-#home .alam-unified-ad-zone .home-wallet-in-ad button{
- background:var(--ui-primary)!important;color:#fff!important;
-}
-#home .alam-home-brand-name strong{ text-shadow:none!important}
 </style>
+
 
 </body>
