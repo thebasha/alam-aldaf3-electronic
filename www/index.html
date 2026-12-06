@@ -599,18 +599,26 @@ body{overflow-x:clip}
 .basha-wallet-primary small{font-size:11px;color:#c5dced;margin-top:4px;line-height:1.7}
 </style>
 <style id="alam-white-typography">
-/* Approved white typography across the application */
-#appView{color:#fff!important}
-#appView :is(h1,h2,h3,h4,h5,h6,p,label,small,strong,b,span,div,li,dt,dd,th,td,a){color:#fff}
-#appView .section-head h3,#appView .alam-home-brand-name strong,#appView .alam-home-brand-name b,#appView .alam-home-products-head h3{color:#fff!important}
-#appView .panel,#appView .order,#appView .profile,#appView .formbox,#appView .service,#appView .loginbox,#appView .page .card{background:linear-gradient(145deg,#092544,#061a32)!important;color:#fff!important;border-color:#285477!important}
-#appView .service small,#appView .muted,#appView .empty,#appView .footer,#appView .field label{color:#fff!important}
-#appView input,#appView select,#appView textarea{background:#102d4b!important;color:#fff!important;border-color:#55728f!important}
-#appView input::placeholder,#appView textarea::placeholder{color:#d4e0ed!important;opacity:1}
-#appView .nav button,#appView .nav button.active,#appView .secondary{color:#fff!important}
-#appView .alam-home-offers-card,#appView .alam-home-offers-card *{color:#fff!important}
-#appView .alam-home-hero{background:linear-gradient(145deg,#092544,#061a32)!important;border-color:#285477!important}
-#appView .alam-home-hero>span,#appView .alam-home-hero p,#appView .alam-home-hero h2{color:#fff!important}
+/* High-contrast accessible typography: preserve hierarchy and semantic colors. */
+#appView{color:#e7edf5!important}
+#appView :is(h1,h2,h3,h4,h5,h6,strong,b){color:#fff}
+#appView :is(p,li,dt,dd,th,td){color:#e5edf5}
+#appView :is(label,small,.muted,.empty,.footer,.field label){color:#c2d0df}
+#appView a{color:#7dd3fc}
+#appView input,#appView select,#appView textarea{
+ background:#102d4b;color:#f8fafc;border-color:#66839f;
+}
+#appView input::placeholder,#appView textarea::placeholder{color:#c2d0df;opacity:1}
+#appView .panel,#appView .order,#appView .profile,#appView .formbox,
+#appView .service,#appView .loginbox,#appView .page .card{
+ background:linear-gradient(145deg,#092544,#061a32);color:#e7edf5;border-color:#285477;
+}
+#appView .nav button,#appView .nav button.active{color:#e7edf5}
+#appView .secondary{color:#cbd5e1}
+#appView .alam-home-offers-card{color:#f8fafc}
+#appView .alam-home-hero{background:linear-gradient(145deg,#092544,#061a32);border-color:#285477}
+#appView .alam-home-hero>span,#appView .alam-home-hero p{color:#e5edf5}
+#appView .alam-home-hero h2{color:#fff}
 </style>
 
 
