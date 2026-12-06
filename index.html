@@ -589,7 +589,9 @@ body{overflow-x:clip}
 .fm-viewer-inner video,.fm-viewer-inner img{display:block;width:100%;max-height:72vh;object-fit:contain;background:#000;border-radius:12px}
 @media(min-width:700px){#fridayMarketPage .fm-feed{max-width:720px;margin:auto}.fm-card{padding:17px}}
 </style>
-</head>
+<style id="basha-single-menu-layout">
+.basha-main-menu{display:grid;gap:9px}.basha-menu-group{border:1px solid #1a6c9b;border-radius:13px;background:linear-gradient(145deg,#092746,#071b34);overflow:hidden}.basha-menu-group>summary{list-style:none;cursor:pointer;padding:13px 14px;font-size:14px;font-weight:800;color:#fff}.basha-menu-group>summary::-webkit-details-marker{display:none}.basha-menu-group>summary:after{content:"＋";float:left;color:#ffd15d}.basha-menu-group[open]>summary:after{content:"−"}.basha-menu-links{display:grid;gap:6px;padding:0 9px 9px}.basha-menu-links button,.basha-menu-admin{width:100%;text-align:right;padding:11px;border-radius:9px;background:#10385b;color:#eaf5ff;font-size:12px}.basha-menu-admin{border:1px solid #c89b3c;background:#173c5b;font-weight:800;padding:13px}.basha-branch-info{margin:0 10px 10px;padding:11px;border-radius:10px;background:#06172b;color:#eaf5ff;font-size:12px;line-height:1.8}.basha-branch-info p{margin:3px 0;color:#b9cee3}.basha-branch-info small{color:#ffd15d;direction:ltr;display:block;text-align:right}#adminDashboard .admin-menu{display:grid;grid-template-columns:1fr;gap:9px}#adminDashboard .admin-menu-group{border:1px solid #167fc0;background:linear-gradient(145deg,#071b37,#0a2c4e);border-radius:13px;overflow:hidden}#adminDashboard .admin-menu-group>summary{padding:13px;color:#fff;font-size:13px;font-weight:800;cursor:pointer}#adminDashboard .admin-menu-links{display:grid;gap:6px;padding:0 9px 9px}#adminDashboard .admin-menu-links button{width:100%;text-align:right;background:#10385b;color:#eaf5ff;border-radius:9px;padding:11px;font-size:12px}#adminDashboard .admin-menu-links button.active{background:#ffd15d;color:#10243b}
+</style></head>
 <body>
 <style id="sadaqa-shortcut-style">
 #sadaqaShortcut{position:fixed;top:14px;left:14px;z-index:10050;display:flex;align-items:center;gap:7px;padding:10px 13px;border:1px solid #f0cf78;border-radius:999px;background:linear-gradient(135deg,#075b47,#0b8b69);color:#fff;font:800 13px inherit;box-shadow:0 5px 18px #0005;cursor:pointer;direction:rtl}
@@ -930,7 +932,9 @@ body{overflow-x:clip}
   <div class="panel"><small class="muted">الطلبات المكتملة</small><h2 id="adminCompletedCount">—</h2></div>
   <div class="panel"><small class="muted">إجمالي الحسابات المسجلة</small><h2 id="adminUsersCount">—</h2></div>
  </div>
- <div class="admin-menu" aria-label="القائمة الرئيسية لأقسام المدير"><button id="adminWalletMenuBtn" type="button">💳 إدارة المحفظة</button>
+ <div class="admin-menu" aria-label="القائمة الرئيسية لأقسام المدير">
+  <details class="admin-menu-group"><summary>💳 المحفظة والعمليات المالية</summary><div class="admin-menu-links"><button id="adminWalletMenuBtn" type="button">إدارة المحفظة وعمليات الدفع والأرباح والعمولات</button></div></details>
+  <details class="admin-menu-group"><summary>📍 بيانات الفرع</summary><div class="admin-menu-links"><button type="button" data-admin-tab="adminBranchPanel">عنوان الفرع ومعلوماته والتعديل</button></div></details>
   <details class="admin-menu-group" open><summary>🛍️ النشر والمنتجات</summary><div class="admin-menu-links"><button type="button" data-admin-tab="adminListingsPanel">نشر ومتابعة المنتجات والإعلانات</button></div></details>
   <details class="admin-menu-group"><summary>🚕 التكسي والنقل</summary><div class="admin-menu-links"><button type="button" data-admin-tab="adminUsersPanel">أعضاء وسائقو التكسي</button><button type="button" data-admin-tab="adminRequestsPanel">طلبات النقل والطلبات الواردة</button><button type="button" data-admin-tab="adminSubscriptionsPanel">إعدادات اشتراك التكسي</button></div></details>
   <details class="admin-menu-group"><summary>👥 الأعضاء والحسابات</summary><div class="admin-menu-links"><button type="button" data-admin-tab="adminUsersPanel">قائمة الأعضاء والحسابات</button><button type="button" data-admin-tab="adminFeedbackPanel">رسائل الأعضاء والشكاوى</button></div></details>
@@ -939,6 +943,7 @@ body{overflow-x:clip}
   <details class="admin-menu-group"><summary>📢 الإعلانات</summary><div class="admin-menu-links"><button type="button" data-admin-tab="adminAdsControlPanel">إدارة الشريط الإعلاني</button><button type="button" data-admin-tab="adminListingsPanel">إعلانات ومنشورات المستخدمين</button></div></details>
   <details class="admin-menu-group"><summary>🛠️ التحكم الشامل</summary><div class="admin-menu-links"><button type="button" data-admin-tab="adminGlobalControlsPanel">إعدادات النشر والصلاحيات العامة</button><button type="button" data-admin-tab="adminSubscriptionsPanel">الأسعار والعروض والاشتراكات</button></div></details>
  </div>
+ <div id="adminBranchPanel" class="admin-panel-section hidden" data-admin-panel><section class="panel"><h3>📍 عنوان الفرع ومعلوماته</h3><p class="muted">تظهر هذه المعلومات في القائمة الرئيسية للمستخدمين. يمكنك تعديلها وحفظها من هنا.</p><div class="field"><label for="adminBranchTitle">اسم الفرع</label><input id="adminBranchTitle" maxlength="100" placeholder="مثال: الفرع الرئيسي"></div><div class="field"><label for="adminBranchAddress">عنوان الفرع</label><textarea id="adminBranchAddress" maxlength="300" rows="3" placeholder="اكتب العنوان بالتفصيل"></textarea></div><div class="field"><label for="adminBranchPhone">هاتف الفرع</label><input id="adminBranchPhone" type="tel" maxlength="30" placeholder="رقم التواصل"></div><button type="button" class="primary full" id="saveBranchInfoBtn">حفظ معلومات الفرع</button><p id="branchInfoState" class="muted" aria-live="polite"></p></section></div>
  <div id="adminGlobalControlsPanel" class="admin-panel-section hidden" data-admin-panel>
   <section class="panel">
    <h3>🛠️ غرفة التحكم الشامل</h3>
@@ -2309,7 +2314,7 @@ body:has(#appView:not(.hidden)) .basha-side-tools{display:flex}
   if(brand&&brandLogo)brandLogo.replaceWith(tools);else document.body.appendChild(tools);
   const backdrop=document.createElement("div");backdrop.id="bashaDrawerBackdrop";backdrop.className="basha-drawer-backdrop";
   const drawer=document.createElement("aside");drawer.id="bashaDrawer";drawer.className="basha-drawer";drawer.setAttribute("aria-label","القائمة الجانبية");
-  drawer.innerHTML='<div class="basha-drawer-head"><strong>القائمة الرئيسية</strong><button type="button" id="bashaDrawerClose" aria-label="إغلاق">✕</button></div><nav><button type="button" data-basha-go="profile">👤　الملف الشخصي</button><button type="button" data-basha-go="wallet">💳　محفظتي</button><button type="button" data-basha-action="admin">🛡️　المدير</button><button type="button" data-basha-go="publish">＋　نشر منتج</button><button type="button" id="bashaSellerOrdersMenu">🛒　سلة طلبات الزبائن</button><button type="button" id="bashaAccountInvoices">🧾　حسابي والفواتير</button></nav><div class="basha-drawer-tools" id="bashaDrawerTools"><button type="button" class="basha-drawer-mini" data-basha-action="support">🎧 دعم</button><button type="button" class="basha-drawer-mini" data-basha-action="feedback">✉️ شكاوى</button><button type="button" class="basha-drawer-mini" id="bashaInviteFriends">👥 دعوة</button><button type="button" class="basha-drawer-mini" data-basha-action="about">ℹ️ عنا</button></div><p style="font-size:13px;color:#c9d9e8;margin-top:20px">عالم الدفع الإلكتروني</p>';
+  drawer.innerHTML='<div class="basha-drawer-head"><strong>القائمة الرئيسية</strong><button type="button" id="bashaDrawerClose" aria-label="إغلاق">✕</button></div><nav class="basha-main-menu"><details class="basha-menu-group"><summary>👤 الحساب</summary><div class="basha-menu-links"><button type="button" data-basha-go="profile">الملف الشخصي ومعلومات الحساب والتعديل</button><button type="button" id="bashaAccountInvoices">حسابي والفواتير</button></div></details><details class="basha-menu-group"><summary>📍 عنوان الفرع</summary><div class="basha-branch-info" id="bashaBranchInfo"><strong id="bashaBranchTitle">الفرع الرئيسي</strong><p id="bashaBranchAddress">تظهر معلومات الفرع هنا</p><small id="bashaBranchPhone"></small></div></details><details class="basha-menu-group"><summary>💳 المحفظة</summary><div class="basha-menu-links"><button type="button" data-basha-go="wallet">محفظتي والرصيد والإيداع والسحب والتحويل</button></div></details><details class="basha-menu-group"><summary>🛍️ السوق والطلبات</summary><div class="basha-menu-links"><button type="button" data-basha-go="publish">نشر منتج</button><button type="button" id="bashaSellerOrdersMenu">سلة طلبات الزبائن</button></div></details><button type="button" class="basha-menu-admin" data-basha-action="admin">🛡️ لوحة المدير</button></nav><div class="basha-drawer-tools" id="bashaDrawerTools"><button type="button" class="basha-drawer-mini" data-basha-action="support">🎧 دعم</button><button type="button" class="basha-drawer-mini" data-basha-action="feedback">✉️ شكاوى</button><button type="button" class="basha-drawer-mini" id="bashaInviteFriends">👥 دعوة</button><button type="button" class="basha-drawer-mini" data-basha-action="about">ℹ️ عنا</button></div><p style="font-size:13px;color:#c9d9e8;margin-top:20px">عالم الدفع الإلكتروني</p>';
   document.body.append(backdrop,drawer);
   const quick=$id("feedbackShortcut")?.closest(".quick-tools");
   if(quick)quick.classList.add("hidden");
@@ -4985,7 +4990,42 @@ const mo=new MutationObserver(awInstall);if(document.body)mo.observe(document.bo
  if(auth&&auth.onAuthStateChanged)auth.onAuthStateChanged(user=>{if(stopA)stopA();if(stopB)stopB();stopA=stopB=null;if(!user)return;const apply=()=>{const form=$("fmPublishForm");if(!form)return;const paused=window.__alamGlobalPublishPaused===true||window.__alamFridayPublishPaused===true;form.classList.toggle("hidden",paused);const btn=$("fmPublishBtn");if(btn)btn.disabled=paused;};stopA=db.collection("appSettings").doc("platformControls").onSnapshot(s=>{window.__alamGlobalPublishPaused=s.exists&&s.data().publishingEnabled===false;apply();});stopB=db.collection("appSettings").doc("fridayMarket").onSnapshot(s=>{window.__alamFridayPublishPaused=s.exists&&s.data().publishEnabled===false;apply();});});
 })();
 </script>
-</body>
+<script id="basha-branch-info-controls">
+(function(){
+ const $=id=>document.getElementById(id);
+ async function load(){
+  if(!window.db)return;
+  try{
+   const snap=await db.collection("appSettings").doc("branchInfo").get();
+   const d=snap.exists?snap.data():{};
+   const title=d.title||"الفرع الرئيسي",address=d.address||"لم تتم إضافة عنوان الفرع بعد",phone=d.phone||"";
+   if($("bashaBranchTitle")) $("bashaBranchTitle").textContent=title;
+   if($("bashaBranchAddress")) $("bashaBranchAddress").textContent=address;
+   if($("bashaBranchPhone")) $("bashaBranchPhone").textContent=phone;
+   if($("adminBranchTitle")) $("adminBranchTitle").value=d.title||"";
+   if($("adminBranchAddress")) $("adminBranchAddress").value=d.address||"";
+   if($("adminBranchPhone")) $("adminBranchPhone").value=d.phone||"";
+  }catch(e){console.warn("Branch information",e);}
+ }
+ const save=$("saveBranchInfoBtn");
+ if(save) save.addEventListener("click",async()=>{
+  const state=$("branchInfoState");save.disabled=true;
+  try{
+   if(!auth||!auth.currentUser)throw Error("سجّل الدخول بحساب المدير.");
+   const token=await auth.currentUser.getIdTokenResult(true);
+   if(token.claims.admin!==true)throw Error("هذه الإعدادات للمدير فقط.");
+   const title=$("adminBranchTitle").value.trim(),address=$("adminBranchAddress").value.trim(),phone=$("adminBranchPhone").value.trim();
+   if(!title||!address)throw Error("أدخل اسم الفرع وعنوانه.");
+   await db.collection("appSettings").doc("branchInfo").set({title,address,phone,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:auth.currentUser.uid},{merge:true});
+   state.textContent="تم حفظ معلومات الفرع وتحديثها في القائمة الرئيسية.";
+   await load();
+  }catch(e){state.textContent=e.message||"تعذر حفظ المعلومات.";}
+  finally{save.disabled=false;}
+ });
+ load();
+ document.addEventListener("click",e=>{if(e.target.closest('[data-admin-tab="adminBranchPanel"]'))load();});
+})();
+</script></body>
 </html>
 <!-- synchronized build marker: admin controls + dhikr -->
 
