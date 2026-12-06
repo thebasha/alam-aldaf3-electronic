@@ -5193,18 +5193,107 @@ body:has(#appView:not(.hidden)) .top .welcome{display:none!important}
 }
 </style>
 
-</body>
-</html>
-<!-- synchronized build marker: admin controls + dhikr -->
 
-<script id="fib-settlement-account-manager">
+<style id="alam-approved-navigation-v4">
+#bashaDrawer{width:min(350px,90vw)!important;padding:16px 13px calc(22px + env(safe-area-inset-bottom))!important;background:linear-gradient(155deg,#071a31 0%,#102b49 58%,#0b1c32 100%)!important;border-left:1px solid #c79b3b!important;color:#f5f7fb!important}
+#bashaDrawer .basha-drawer-head{align-items:center;margin:0 2px 12px!important;padding:4px 4px 13px!important;border-bottom:1px solid #ffffff20!important}
+#bashaDrawer .basha-drawer-head strong{font-size:18px!important;color:#f5c75e!important}
+#bashaDrawer .basha-drawer-head button{width:38px;height:38px;background:#ffffff12!important;border:1px solid #ffffff24;color:#fff!important}
+#bashaDrawer .alam-drawer-profile{display:flex;align-items:center;gap:12px;padding:13px;margin:0 0 13px;border:1px solid #d7ae52;border-radius:15px;background:linear-gradient(110deg,#183653,#10243b);cursor:pointer}
+#bashaDrawer .alam-drawer-avatar{width:54px;height:54px;flex:0 0 54px;border-radius:50%;object-fit:cover;border:2px solid #e8bd5c;background:#203b57}
+#bashaDrawer .alam-drawer-user{min-width:0;display:grid;gap:5px}
+#bashaDrawer .alam-drawer-user strong{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bashaDrawer .alam-drawer-user small{font-size:12px;color:#c5d4e4}
+#bashaDrawer .alam-drawer-profile .alam-profile-arrow{margin-right:auto;color:#f0c45c;font-size:20px}
+#bashaDrawer nav{display:grid!important;gap:8px!important}
+#bashaDrawer .alam-menu-group{border:1px solid #ffffff1b!important;border-radius:12px!important;overflow:hidden;background:#142941!important}
+#bashaDrawer .alam-menu-toggle{width:100%;min-height:47px;display:flex;align-items:center;gap:11px;padding:10px 13px;background:transparent;color:#f1f5f9;text-align:right;font-size:14px;font-weight:700}
+#bashaDrawer .alam-menu-toggle>span:first-child{width:25px;text-align:center;font-size:18px}
+#bashaDrawer .alam-menu-toggle .alam-chevron{margin-right:auto;color:#e5bd62;transition:transform .18s}
+#bashaDrawer .alam-menu-group.open .alam-chevron{transform:rotate(180deg)}
+#bashaDrawer .alam-menu-items{display:none;padding:5px 8px 9px;background:#0b1b2e}
+#bashaDrawer .alam-menu-group.open .alam-menu-items{display:grid;gap:5px}
+#bashaDrawer .alam-menu-items button{width:100%;min-height:39px;padding:8px 12px;border-radius:9px;background:#1b3550;border:1px solid #ffffff12;color:#e6edf5;text-align:right;font-size:13px}
+#bashaDrawer .alam-menu-items button:active,#bashaDrawer .alam-menu-items button:hover{background:#d7ad51;color:#14243a}
+#bashaDrawer .alam-menu-direct{width:100%;min-height:47px;display:flex;align-items:center;gap:11px;padding:10px 13px;border-radius:12px;background:#142941;border:1px solid #ffffff1b;color:#f1f5f9;text-align:right;font-size:14px;font-weight:700}
+#bashaDrawer .alam-menu-direct span:first-child{width:25px;text-align:center;font-size:18px}
+#bashaDrawer .alam-drawer-footer{display:grid;gap:8px;margin-top:13px;padding-top:12px;border-top:1px solid #ffffff24}
+#bashaDrawer .alam-drawer-logout{width:100%;min-height:44px;border-radius:11px;background:#8e2934;color:white;font-weight:700}
+#bashaDrawer .basha-drawer-tools{display:none!important}
+#profile .alam-profile-account-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
+#profile .alam-profile-account-links button{min-height:76px;padding:11px;border-radius:13px;border:1px solid #bd9445;background:linear-gradient(145deg,#132c47,#0d2037);color:#f5f7fb;font-weight:700}
+#profile .alam-profile-account-links button span{display:block;font-size:22px;margin-bottom:5px;color:#efc45f}
+@media(max-width:420px){#bashaDrawer{width:min(330px,90vw)!important}}
+</style>
+<script id="alam-approved-navigation-v4-script">
 (function(){
  const $=id=>document.getElementById(id);
- async function call(name,data){if(!auth||!auth.currentUser)throw Error("سجّل الدخول أولاً.");const t=await auth.currentUser.getIdTokenResult(true);if(t.claims.admin!==true)throw Error("هذه الأدوات للمدير فقط.");return (await firebase.functions().httpsCallable(name)(data)).data;}
- async function refresh(){const el=$("settlementAccountsList");if(!el)return;el.textContent="جارٍ التحميل…";try{const r=await call("listSettlementAccounts",{});el.innerHTML=(r.accounts||[]).map(a=>'<div class="panel"><b>'+String(a.bankName||"")+'</b><p>'+String(a.accountHolder||"")+' · '+String(a.currency||"")+' · '+(a.enabled?"مفعّل":"متوقف")+'</p><p dir="ltr">'+String(a.accountNumber||"")+'</p><button class="secondary" data-settlement-disable="'+String(a.id)+'" '+(!a.enabled?"disabled":"")+'>إيقاف الحساب</button></div>').join("")||"لا توجد حسابات مرتبطة.";}catch(e){el.textContent=e.message||"تعذر التحميل.";}}
- const save=$("settlementSaveBtn");if(save)save.addEventListener("click",async()=>{const state=$("settlementState");save.disabled=true;try{const r=await call("upsertSettlementAccount",{accountId:$("settlementAccountId").value.trim(),bankName:$("settlementBankName").value.trim(),accountHolder:$("settlementAccountHolder").value.trim(),accountNumber:$("settlementAccountNumber").value.trim(),iban:$("settlementIban").value.trim(),currency:$("settlementCurrency").value,enabled:$("settlementEnabled").checked});state.textContent=r.success?"تم حفظ بيانات حساب التسوية.":"تعذر الحفظ.";await refresh();}catch(e){state.textContent=e.message||"تعذر الحفظ.";}finally{save.disabled=false;}});
- const ref=$("settlementRefreshBtn");if(ref)ref.addEventListener("click",refresh);
- document.addEventListener("click",async e=>{const b=e.target.closest("[data-settlement-disable]");if(!b)return;if(!confirm("إيقاف هذا الحساب؟"))return;b.disabled=true;try{await call("disableSettlementAccount",{accountId:b.dataset.settlementDisable});await refresh();$("settlementState").textContent="تم إيقاف الحساب.";}catch(err){$("settlementState").textContent=err.message||"تعذر الإيقاف.";}finally{b.disabled=false;}});
- const tab=document.querySelector('[data-admin-tab="adminWalletPanel"]');if(tab)tab.addEventListener("click",refresh);
+ const drawer=$("bashaDrawer"),app=$("appView");
+ if(!drawer||!app||drawer.dataset.alamApprovedV4==="1")return;
+ drawer.dataset.alamApprovedV4="1";
+ const nav=drawer.querySelector("nav");
+ if(!nav)return;
+ const backdrop=$("bashaDrawerBackdrop");
+ const close=()=>{drawer.classList.remove("open");backdrop?.classList.remove("open");};
+ function openPage(id,target){
+  close();
+  if(id==="admin"){if(typeof window.loadAdminDashboard==="function")Promise.resolve(window.loadAdminDashboard()).then(()=>window.showPage("adminDashboard")).catch(()=>alert("منطقة الإدارة متاحة لحساب المدير المعتمد فقط."));else $("openAdminBtn")?.click();return;}
+  if(id==="logout"){close();$("logoutBtn")?.click();return;}
+  window.showPage(id);
+  if(id==="profile"&&target){setTimeout(()=>$(target)?.scrollIntoView({behavior:"smooth",block:"start"}),180);}
+  if(id==="profile")setTimeout(()=>window.bashaLoadPurchases?.(),120);
+ }
+ const avatar=$("profileAvatar"),name=$("profileName"),role=$("profileAccountType");
+ const profile=document.createElement("button");profile.type="button";profile.className="alam-drawer-profile";
+ const photo=avatar?.getAttribute("src")||"";
+ profile.innerHTML='<img class="alam-drawer-avatar" alt="" src="'+(photo&&photo!=="null"?photo:"")+'"><span class="alam-drawer-user"><strong></strong><small></small></span><span class="alam-profile-arrow">‹</span>';
+ profile.querySelector("strong").textContent=name?.textContent?.trim()||"ملفي الشخصي";
+ profile.querySelector("small").textContent=role?.textContent?.trim()||"إدارة الملف والحساب";
+ profile.addEventListener("click",()=>openPage("profile"));
+ drawer.querySelector(".basha-drawer-head")?.insertAdjacentElement("afterend",profile);
+ const groups=[
+  {title:"الرئيسية",icon:"🏠",direct:"home"},
+  {title:"المحفظة والحسابات",icon:"💳",items:[["فتح المحفظة","wallet"],["عملياتي المالية","wallet"]]},
+  {title:"التسوق والأسواق",icon:"🛍️",items:[["المتجر والمنتجات","store"],["سوق الجمعة","fridayMarketPage"],["الإعلانات والعروض","customer-ads"],["منتجاتي وإعلاناتي","profile","myStoreProducts"]]},
+  {title:"الخدمات",icon:"⚙️",items:[["التطبيقات والألعاب","services"],["خدمات المكاتب","services"],["التكسي والنقل","transport"],["نشر إعلان أو منتج","publish"]]},
+  {title:"الاشتراكات",icon:"👑",items:[["باقتي واشتراكي","profile","traderSubscriptionCard"]]},
+  {title:"طلباتي وإشعاراتي",icon:"🔔",direct:"orders"},
+  {title:"حسابي وملفي الشخصي",icon:"👤",items:[["عرض الملف الشخصي","profile"],["بيانات الحساب وتعديلها","profile","profileForm"],["الأصدقاء","alamFriendsPage"]]},
+  {title:"الدعم والمساعدة",icon:"🎧",items:[["الاقتراحات والشكاوى","alamFeedbackPage"],["رسائلي والتنبيهات","alamMessagesPage"],["الدعم الفني","bashaSupportPage"],["حول التطبيق","bashaAboutPage"]]},
+  {title:"الإدارة",icon:"🛡️",direct:"admin",admin:true}
+ ];
+ nav.innerHTML="";
+ groups.forEach((g,index)=>{
+  if(g.admin&&!$("openAdminBtn"))return;
+  const wrap=document.createElement("section");wrap.className="alam-menu-group"+(index===0?" open":"");
+  const head=document.createElement("button");head.type="button";head.className="alam-menu-toggle";
+  head.innerHTML="<span>"+g.icon+"</span><span>"+g.title+"</span>"+(g.direct?"":"<span class='alam-chevron'>⌄</span>");
+  if(g.direct){head.className="alam-menu-direct";head.addEventListener("click",()=>openPage(g.direct));nav.appendChild(head);return;}
+  const items=document.createElement("div");items.className="alam-menu-items";
+  g.items.forEach(([label,page,target])=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.addEventListener("click",()=>openPage(page,target));items.appendChild(b);});
+  head.addEventListener("click",()=>{const was=wrap.classList.contains("open");nav.querySelectorAll(".alam-menu-group").forEach(x=>x.classList.remove("open"));if(!was)wrap.classList.add("open");});
+  wrap.append(head,items);nav.appendChild(wrap);
+ });
+ const footer=document.createElement("div");footer.className="alam-drawer-footer";
+ const logout=document.createElement("button");logout.type="button";logout.className="alam-drawer-logout";logout.textContent="↪ تسجيل الخروج";logout.addEventListener("click",()=>openPage("logout"));
+ footer.appendChild(logout);nav.insertAdjacentElement("afterend",footer);
+ // Keep the profile form and its existing Firebase-backed handlers intact; add clear shortcuts only.
+ const profilePage=$("profile");
+ if(profilePage&&!$("alamProfileAccountLinks")){
+  const shortcuts=document.createElement("div");shortcuts.id="alamProfileAccountLinks";shortcuts.className="alam-profile-account-links";
+  [["⚙️","إعدادات الحساب","profileForm"],["🔐","الخصوصية والأمان","profileForm"],["👑","الاشتراكات","traderSubscriptionCard"],["📦","منتجاتي وإعلاناتي","myStoreProducts"]].forEach(([icon,label,target])=>{
+   const b=document.createElement("button");b.type="button";b.innerHTML="<span>"+icon+"</span>"+label;b.addEventListener("click",()=>$(target)?.scrollIntoView({behavior:"smooth",block:"start"}));shortcuts.appendChild(b);
+  });
+  const heading=profilePage.querySelector(".profile");if(heading)heading.insertAdjacentElement("afterend",shortcuts);
+ }
+ // Refresh displayed account summary whenever the drawer opens.
+ $("bashaMenuToggle")?.addEventListener("click",()=>{
+  const currentName=$("profileName")?.textContent?.trim();const currentRole=$("profileAccountType")?.textContent?.trim();const img=$("profileAvatar")?.getAttribute("src")||"";
+  if(currentName)profile.querySelector("strong").textContent=currentName;
+  if(currentRole)profile.querySelector("small").textContent=currentRole;
+  if(img)profile.querySelector("img").src=img;
+ });
 })();
 </script>
+
+</body>
