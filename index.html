@@ -715,11 +715,10 @@ body{overflow-x:clip}
    <div class="alam-ad-google-slot"><span>إعلان Google التجريبي — جارٍ التحميل</span></div>
    <div class="alam-ad-banner-track"><span>📣 عروضك وإعلاناتك</span><i>منتجات وخدمات مميزة</i><span>تابع أحدث العروض والمنتجات المتحركة</span></div>
   </section>
-  <div class="alam-home-search store-search"><input id="homeListingSearch" type="search" placeholder="ابحث عن منتج أو خدمة..." autocomplete="off" aria-label="ابحث عن منتج أو خدمة"></div>
-  <div class="alam-home-section-title" dir="rtl"><h3>✨ خدمات التطبيق</h3><span>اختر الخدمة التي تحتاجها</span></div>
   <div class="alam-home-shortcuts alam-home-shortcuts-modern home-icon-shortcuts" dir="rtl" aria-label="أقسام التطبيق">
    <button type="button" data-home-shortcut="wallet" aria-label="المحفظة والبطاقات" aria-expanded="false" title="المحفظة والبطاقات"><span>💳</span></button>
    <button type="button" data-home-shortcut="market" aria-label="السوق والإعلانات" aria-expanded="false" title="السوق والإعلانات"><span>🛍️</span></button>
+   <button type="button" data-home-shortcut="apps" aria-label="التطبيقات والألعاب" aria-expanded="false" title="التطبيقات والألعاب"><span>📲</span></button>
    <button type="button" data-home-shortcut="services" aria-label="خدمات المكاتب" aria-expanded="false" title="خدمات المكاتب"><span>🏢</span></button>
    <button type="button" data-home-shortcut="transport" aria-label="التكسي والنقل" aria-expanded="false" title="التكسي والنقل"><span>🚕</span></button>
    <button type="button" data-home-shortcut="publish" aria-label="انشر إعلانك" aria-expanded="false" title="انشر إعلانك"><span>📢</span></button>
@@ -728,6 +727,7 @@ body{overflow-x:clip}
    <button type="button" data-home-shortcut="friday" aria-label="سوق الجمعة" aria-expanded="false" title="سوق الجمعة"><span>🏪</span></button>
   </div>
   <section id="homeShortcutDetails" class="home-shortcut-details" dir="rtl" aria-live="polite" hidden></section>
+  <div class="alam-home-search store-search"><input id="homeListingSearch" type="search" placeholder="ابحث عن منتج أو خدمة..." autocomplete="off" aria-label="ابحث عن منتج أو خدمة"></div>
   <div class="hidden" aria-hidden="true"><div id="homeServices"></div><div id="homePayments"></div><div id="recentList"></div></div>
   <section class="home-friday-preview" dir="rtl"><div class="rowitem"><div><h3>🟣 سوق الجمعة</h3><p>منشورات وأخبار المشتركين — تصفح المجتمع في مكان واحد.</p></div><button type="button" onclick="showPage('fridayMarketPage')">فتح السوق ←</button></div><div class="home-friday-cats"><span>🚗 سيارات</span><span>🏠 عقارات</span><span>📱 هواتف</span><span>🛋️ أثاث</span><span>👕 ملابس</span><span>🧰 خدمات</span><span>🛍️ متنوع</span></div></section>
  </section>
@@ -5112,6 +5112,7 @@ body:has(#appView:not(.hidden)) .top .welcome{display:none!important}
  const data={
   wallet:{title:"المحفظة والبطاقات",desc:"تابع رصيدك، وعمليات الإيداع والتحويل والسحب، والبطاقات ووسائل الدفع المرتبطة بحسابك.",page:"wallet",action:"فتح المحفظة"},
   market:{title:"السوق والإعلانات",desc:"تصفح منتجات وإعلانات المشتركين حسب الأصناف، وشاهد أحدث العروض والمنتجات المنشورة.",page:"customer-ads",action:"تصفح المتجر"},
+  apps:{title:"التطبيقات والألعاب",desc:"تصفح تطبيقات الهاتف والألعاب والاشتراكات الرقمية وبطاقات Google Play وApple والخدمات المتاحة.",page:"services",action:"فتح قسم التطبيقات"},
   services:{title:"خدمات المكاتب",desc:"اكتشف الخدمات المتاحة داخل التطبيق والأقسام التي تقدمها المكاتب والمشتركون.",page:"services",action:"عرض الخدمات"},
   transport:{title:"التكسي والنقل",desc:"انتقل إلى خدمات التكسي والنقل واطلب الخدمة من داخل التطبيق.",page:"transport",action:"فتح التكسي والنقل"},
   publish:{title:"انشر إعلانك",desc:"أضف منتجك أو خدمتك مع الصورة والسعر والتفاصيل ليظهر في القسم المناسب وملفك الشخصي.",page:"publish",action:"بدء النشر"},
