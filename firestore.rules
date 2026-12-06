@@ -545,10 +545,10 @@ service cloud.firestore {
     }
 
     match /listings/{listingId} {
-      allow create: if signedIn() && globalPublishingEnabled() && validListing()
-        && (isAdmin()
-          || getAfter(/databases/$(database)/documents/dailyAdLimits/$(request.auth.uid)).data.lastListingId == listingId
-          && getAfter(/databases/$(database)/documents/dailyAdLimits/$(request.auth.uid)).data.lastPostedAt == request.time);
+      allow create: if signedIn() && globalPublishingEnabled()
+        && (isAdmin() || (validListing()
+          && getAfter(/databases/$(database)/documents/dailyAdLimits/$(request.auth.uid)).data.lastListingId == listingId
+          && getAfter(/databases/$(database)/documents/dailyAdLimits/$(request.auth.uid)).data.lastPostedAt == request.time));
       allow read: if isAdmin()
         || (resource.data.status in ['approved', 'sold_out', 'sold'])
         || (signedIn() && resource.data.ownerUid == request.auth.uid);
