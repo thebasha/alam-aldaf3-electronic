@@ -694,7 +694,7 @@ body{overflow-x:clip}
 <main id="appView" class="content hidden">
  <section id="home" class="page active">
   <div class="alam-home-brand alam-home-brand-centered" dir="rtl">
-   <div class="alam-home-brand-name"><strong><span>عالم</span> الدفع</strong><b>الإلكتروني</b></div>
+   <div class="alam-home-brand-name"><strong><span>عالم</span> الدفع الإلكتروني</strong><b>Alam Electronic Payment</b></div>
    <div class="alam-home-brand-actions"><span class="alam-home-brand-mark" aria-label="شعار عالم الدفع الإلكتروني">🌐</span><button class="alam-home-notice" type="button" onclick="showPage('orders')" aria-label="الطلبات والإشعارات">🔔</button></div>
   </div>
   <div class="alam-home-shortcuts alam-home-shortcuts-modern home-icon-shortcuts home-icon-shortcuts-top" dir="rtl" aria-label="أقسام التطبيق">
@@ -5354,4 +5354,33 @@ body:has(#appView:not(.hidden)) .top .welcome{display:none!important}
 })();
 </script>
 
+<style id="alam-home-brand-centered-dhikr-v2">
+#sadaqaShortcut{display:none!important}
+#home .alam-home-brand{display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;align-items:center!important;justify-content:stretch!important;gap:8px!important;min-height:76px!important;padding:9px 10px!important}
+#home .alam-home-brand-name{grid-column:2!important;grid-row:1!important;justify-self:center!important;align-self:center!important;width:max-content!important;max-width:100%!important;margin:0!important;padding:0!important;text-align:center!important;white-space:nowrap!important;line-height:1.2!important}
+#home .alam-home-brand-name strong{display:block!important;color:#fff!important;font-size:clamp(17px,3.2vw,27px)!important;font-weight:900!important;letter-spacing:0!important;line-height:1.35!important;text-shadow:0 2px 8px #0008!important}
+#home .alam-home-brand-name b{display:block!important;margin-top:2px!important;color:#ffe19a!important;font-size:clamp(9px,1.5vw,12px)!important;font-weight:600!important;line-height:1.2!important}
+#home .alam-home-brand-actions{grid-column:1!important;grid-row:1!important;justify-self:start!important;align-self:center!important;position:static!important;transform:none!important;display:flex!important;flex-direction:row!important;align-items:center!important;gap:6px!important;margin:0!important}
+#home .alam-home-brand-mark{width:36px!important;height:36px!important;flex:0 0 36px!important;border-radius:11px!important;font-size:19px!important}
+#home .alam-home-notice{position:static!important;display:grid!important;place-items:center!important;width:34px!important;height:34px!important;padding:0!important;border-radius:10px!important;font-size:16px!important}
+#home .alam-home-live-dhikr{grid-column:3!important;grid-row:1!important;position:static!important;transform:none!important;justify-self:end!important;align-self:center!important;width:max-content!important;max-width:100%!important;min-width:0!important;min-height:34px!important;padding:5px 9px!important;gap:5px!important;border-radius:12px!important}
+#home .alam-home-live-dhikr .dhikr-mark{font-size:14px!important}
+#home .alam-home-live-dhikr .dhikr-text{font-size:clamp(10px,1.45vw,13px)!important;font-weight:800!important;line-height:1.5!important}
+@media(max-width:520px){
+#home .alam-home-brand{min-height:68px!important;padding:7px 7px!important;gap:4px!important}
+#home .alam-home-brand-name strong{font-size:clamp(15px,4.2vw,20px)!important}
+#home .alam-home-brand-name b{font-size:9px!important}
+#home .alam-home-brand-actions{gap:4px!important}
+#home .alam-home-brand-mark{width:30px!important;height:30px!important;flex-basis:30px!important;font-size:16px!important}
+#home .alam-home-notice{width:29px!important;height:29px!important;font-size:14px!important}
+#home .alam-home-live-dhikr{min-height:29px!important;padding:4px 6px!important;gap:3px!important}
+#home .alam-home-live-dhikr .dhikr-mark{font-size:11px!important}
+#home .alam-home-live-dhikr .dhikr-text{font-size:clamp(8px,2.3vw,10px)!important}
+}
+@media(max-width:360px){
+#home .alam-home-brand{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;gap:2px!important}
+#home .alam-home-brand-name strong{font-size:14px!important}
+#home .alam-home-live-dhikr .dhikr-text{font-size:8px!important}
+}
+</style>
 </body>
