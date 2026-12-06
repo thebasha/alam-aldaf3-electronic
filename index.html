@@ -717,15 +717,13 @@ body{overflow-x:clip}
    <button class="active" type="button" data-home-main-cat="all">الكل</button><button type="button" data-home-main-cat="accessories">الهواتف والإكسسوارات</button><button type="button" data-home-main-cat="spare_parts">قطع الغيار</button><button type="button" data-home-main-cat="cards">البطاقات والأرصدة</button><button type="button" data-home-main-cat="games">الألعاب</button><button type="button" data-home-main-cat="property">العقارات</button><button type="button" data-home-main-cat="vehicles">السيارات والدراجات</button><button type="button" data-home-main-cat="pets">الطيور والحيوانات</button><button type="button" data-home-main-cat="food">المواد الغذائية</button><button type="button" data-home-main-cat="construction">المواد الإنشائية</button><button type="button" data-home-main-cat="other">متنوع</button>
   </div>
   <div id="homeCustomerListingsPreview" class="list"><div class="panel empty">جارٍ تحميل منتجات المستخدمين…</div></div>
-  <section class="alam-home-offers" dir="rtl" aria-label="العروض المميزة">
-   <button type="button" class="alam-home-offers-card" onclick="showPage('customer-ads')">
-    <span class="alam-home-offers-icon">🔥</span><span class="alam-home-offers-copy"><b>العروض المميزة</b><small>اكتشف أحدث عروض المشتركين والمنتجات</small></span><span class="alam-home-offers-arrow">‹</span>
-   </button>
-  </section>
-  <section class="alam-ad-banner" dir="rtl" aria-label="مساحة إعلانات Google والعروض والمنتجات">
-   <div class="alam-ad-google-slot"><span>إعلان Google التجريبي — جارٍ التحميل</span></div>
+  <section class="alam-ad-banner alam-unified-ad-zone" dir="rtl" aria-label="الإعلانات والعروض والمحفظة الرقمية">
+   <div class="alam-ad-google-slot"><span>📢 مساحة الإعلانات والعروض</span></div>
+   <div class="alam-unified-ad-row">
     <section class="home-wallet-shortcut home-wallet-in-ad" aria-label="ملخص المحفظة"><div><small>💳 محفظتك الرقمية</small><strong><span id="homeWalletBalance">0</span> د.ع</strong><span class="home-wallet-number" id="homeWalletNumber">رصيدك داخل التطبيق</span></div><button type="button" onclick="showPage('wallet')">فتح المحفظة ←</button></section>
-   <div class="alam-ad-banner-track"><span>📣 عروضك وإعلاناتك</span><i>منتجات وخدمات مميزة</i><span>تابع أحدث العروض والمنتجات المتحركة</span></div>
+    <button type="button" class="alam-home-offers-card" onclick="showPage('customer-ads')"><span class="alam-home-offers-icon">🔥</span><span class="alam-home-offers-copy"><b>عروضك وإعلاناتك</b><small>شاهد عروض المشتركين والمنتجات</small></span><span class="alam-home-offers-arrow">‹</span></button>
+   </div>
+   <div class="alam-unified-ticker-mount" id="alamUnifiedTickerMount" aria-live="polite"></div>
   </section>
   <div class="alam-home-search store-search"><input id="homeListingSearch" type="search" placeholder="ابحث عن منتج أو خدمة..." autocomplete="off" aria-label="ابحث عن منتج أو خدمة"></div>
   <div class="hidden" aria-hidden="true"><div id="homeServices"></div><div id="homePayments"></div><div id="recentList"></div></div>
@@ -5383,4 +5381,41 @@ body:has(#appView:not(.hidden)) .top .welcome{display:none!important}
 #home .alam-home-live-dhikr .dhikr-text{font-size:8px!important}
 }
 </style>
+<style id="alam-unified-ad-zone-v1">
+#home .alam-unified-ad-zone{position:sticky!important;top:0!important;z-index:80!important;height:auto!important;min-height:0!important;width:calc(100% + 26px)!important;margin:0 -13px 7px!important;padding:7px 9px!important;gap:6px!important;overflow:hidden!important;border:1px solid #d8ad48!important;border-radius:0 0 13px 13px!important;background:linear-gradient(115deg,#071a32 0%,#123f60 52%,#071a32 100%)!important;box-shadow:0 5px 15px #07172b35!important}
+#home .alam-unified-ad-zone .alam-ad-google-slot{height:27px!important;min-height:27px!important;flex:0 0 27px!important;border:0!important;border-radius:7px!important;background:linear-gradient(90deg,#a66a12,#f3ce69 48%,#a66a12)!important;color:#172b40!important;font-size:12px!important}
+#home .alam-unified-ad-zone .alam-ad-google-slot span{padding:2px 10px!important;border:0!important;background:transparent!important;color:#172b40!important;font-size:12px!important;font-weight:1000!important}
+#home .alam-unified-ad-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px;align-items:stretch}
+#home .alam-unified-ad-zone .home-wallet-in-ad{min-width:0!important;min-height:52px!important;margin:0!important;padding:6px 8px!important;border:1px solid #d9b45c!important;border-radius:9px!important;background:linear-gradient(110deg,#0b3555,#125a76)!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:5px!important}
+#home .alam-unified-ad-zone .home-wallet-in-ad small{font-size:10px!important;color:#fff!important}
+#home .alam-unified-ad-zone .home-wallet-in-ad strong{display:block;font-size:16px!important;line-height:1.3!important;color:#ffe29a!important}
+#home .alam-unified-ad-zone .home-wallet-in-ad .home-wallet-number{font-size:9px!important;color:#d8e9f5!important}
+#home .alam-unified-ad-zone .home-wallet-in-ad button{padding:6px 8px!important;border-radius:7px!important;background:#f1c75b!important;color:#142b42!important;font-size:10px!important;font-weight:900!important;white-space:nowrap}
+#home .alam-unified-ad-zone .alam-home-offers-card{width:100%!important;min-width:0!important;min-height:52px!important;margin:0!important;padding:6px 8px!important;display:flex!important;align-items:center!important;gap:6px!important;border:1px solid #d9b45c!important;border-radius:9px!important;background:linear-gradient(110deg,#fff4d5,#f2d18a)!important;color:#172d43!important;text-align:right!important}
+#home .alam-unified-ad-zone .alam-home-offers-icon{font-size:19px!important}
+#home .alam-unified-ad-zone .alam-home-offers-copy b{display:block;font-size:11px!important;color:#172d43!important}
+#home .alam-unified-ad-zone .alam-home-offers-copy small{display:block;font-size:9px!important;line-height:1.4!important;color:#344b60!important}
+#home .alam-unified-ticker-mount:empty{display:none}
+#home .alam-unified-ad-zone #bashaNewsTicker{position:relative!important;top:auto!important;z-index:1!important;min-height:35px!important;margin:0!important;border:1px solid #d6b65f!important;border-radius:8px!important;background:linear-gradient(90deg,#092744,#174c70,#092744)!important;box-shadow:none!important}
+#home .alam-unified-ad-zone #bashaNewsTicker .ticker-label{min-width:75px!important;min-height:35px!important;padding:0 7px!important;background:linear-gradient(145deg,#9a5d0c,#e5b94f)!important;color:#182d42!important;font-size:10px!important}
+#home .alam-unified-ad-zone #bashaNewsTicker .ticker-window{background:transparent!important}
+#home .alam-unified-ad-zone #bashaNewsTicker .ticker-item{font-size:12px!important;font-weight:900!important;color:#fff!important}
+@media(max-width:390px){#home .alam-unified-ad-zone{padding:6px!important;gap:5px!important}#home .alam-unified-ad-row{gap:5px}#home .alam-unified-ad-zone .home-wallet-in-ad{padding:5px!important}#home .alam-unified-ad-zone .home-wallet-in-ad button{font-size:9px!important;padding:5px!important}#home .alam-unified-ad-zone .alam-home-offers-copy small{font-size:8px!important}}
+@media(prefers-reduced-motion:reduce){#home .alam-unified-ad-zone #bashaNewsTicker .ticker-track{animation:none!important}}
+</style>
+<script id="alam-unified-ad-zone-v1-script">
+(function(){
+ function moveTicker(){
+  var home=document.getElementById("home");
+  var mount=document.getElementById("alamUnifiedTickerMount");
+  var ticker=document.getElementById("bashaNewsTicker");
+  if(home&&mount&&ticker&&ticker.parentElement!==mount)mount.appendChild(ticker);
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",moveTicker);
+ else moveTicker();
+ var observer=new MutationObserver(moveTicker);
+ observer.observe(document.body,{childList:true,subtree:true});
+ setTimeout(function(){observer.disconnect();},15000);
+})();
+</script>
 </body>
