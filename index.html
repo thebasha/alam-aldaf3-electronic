@@ -2985,9 +2985,9 @@ button{font-size:14px;line-height:1.4}
    ticker.setAttribute("aria-label","شريط الترحيب والإعلانات");
    ticker.innerHTML='<div class="ticker-label"><span class="ticker-icon">●</span><span class="ticker-label-text">نشرة الأخبار</span></div><div class="ticker-window"><div class="ticker-track"><div class="ticker-group"><span class="ticker-item"></span></div></div></div>';
    app.insertBefore(ticker,app.firstChild);
-  } else if(ticker.parentElement!==app){
-   app.insertBefore(ticker,app.firstChild);
   }
+  // The home ad-zone owns ticker placement. Do not move an existing ticker back to #appView:
+  // the ad-zone MutationObserver would move it into its mount again, causing an observer loop.
   function showMessage(index){
    current=index%messages.length;
    const item=messages[current];
