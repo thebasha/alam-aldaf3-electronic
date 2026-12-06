@@ -606,13 +606,13 @@ body{overflow-x:clip}
 #sadaqaNotice.open{display:flex}
 #sadaqaNotice .sadaqa-panel{width:min(360px,100%);padding:22px;border:1px solid #e7b85b;border-radius:20px;background:#082744;color:#fff;text-align:center;box-shadow:0 16px 45px #0008}
 #sadaqaNotice h2{margin:0 0 10px;color:#ffe09a;font-size:20px}
-#sadaqaNotice p{margin:0 0 18px;line-height:1.9}
+#sadaqaNotice p{margin:0 0 14px;line-height:1.9}.dhikr-speed{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;margin:0 0 16px;font-size:12px}.dhikr-speed button{padding:8px 11px!important;border:1px solid #e7b85b!important;background:#123b5c!important;color:#fff!important;border-radius:9px!important}.dhikr-speed button[aria-pressed="true"]{background:#e7b85b!important;color:#10233a!important}
 #sadaqaNotice button{border:0;border-radius:10px;padding:10px 22px;background:#e7b85b;color:#10233a;font-weight:900;cursor:pointer}
 @media(max-width:480px){#sadaqaShortcut{top:10px;left:9px;padding:8px 10px;font-size:11px}#sadaqaShortcut .sadaqa-icon{font-size:17px}}
 </style>
 <button id="sadaqaShortcut" type="button" aria-haspopup="dialog" aria-controls="sadaqaNotice" aria-label="الأذكار والاستغفار"><span class="sadaqa-icon" aria-hidden="true">📿</span><span>الأذكار والاستغفار</span></button>
 <div id="sadaqaNotice" role="dialog" aria-modal="true" aria-labelledby="sadaqaNoticeTitle">
- <div class="sadaqa-panel"><h2 id="sadaqaNoticeTitle">📿 الأذكار والاستغفار</h2><p id="dailyDhikrText">سبحان الله وبحمده، سبحان الله العظيم</p><div style="font-size:26px;font-weight:900;margin:12px 0"><span id="dhikrCount">0</span><small style="font-size:13px"> استغفار</small></div><button id="dhikrCountBtn" type="button">أستغفر الله العظيم</button><button id="sadaqaNoticeClose" type="button" style="margin-right:8px">إغلاق</button></div>
+ <div class="sadaqa-panel"><h2 id="sadaqaNoticeTitle">📿 الأذكار والاستغفار</h2><p id="dailyDhikrText" aria-live="polite">سبحان الله وبحمده، سبحان الله العظيم</p><div class="dhikr-speed" role="group" aria-label="سرعة تغيير الذكر"><span>تغيير الذكر:</span><button type="button" data-dhikr-speed="1000" aria-pressed="false">كل ثانية</button><button type="button" data-dhikr-speed="30000" aria-pressed="true">كل 30 ثانية</button></div><div style="font-size:26px;font-weight:900;margin:12px 0"><span id="dhikrCount">0</span><small style="font-size:13px"> استغفار</small></div><button id="dhikrCountBtn" type="button">أستغفر الله العظيم</button><button id="sadaqaNoticeClose" type="button" style="margin-right:8px">إغلاق</button></div>
 </div>
 <div class="shell">
 <header class="top">
@@ -4977,7 +4977,7 @@ const mo=new MutationObserver(awInstall);if(document.body)mo.observe(document.bo
  const dhikr=["أستغفر الله العظيم وأتوب إليه","سبحان الله وبحمده، سبحان الله العظيم","لا إله إلا الله وحده لا شريك له","اللهم صلِّ وسلم على نبينا محمد","الحمد لله، وسبحان الله، والله أكبر"];
  let index=0,count=0;
  const phrase=$("dailyDhikrText"),number=$("dhikrCount"),increment=$("dhikrCountBtn"),open=$("sadaqaShortcut"),modal=$("sadaqaNotice"),close=$("sadaqaNoticeClose");
- if(phrase){phrase.textContent=dhikr[0];setInterval(()=>{index=(index+1)%dhikr.length;phrase.textContent=dhikr[index];},12000);}
+ let dhikrTimer=null;function setDhikrSpeed(ms){if(dhikrTimer)clearInterval(dhikrTimer);if(phrase)dhikrTimer=setInterval(()=>{index=(index+1)%dhikr.length;phrase.textContent=dhikr[index];},ms);document.querySelectorAll("[data-dhikr-speed]").forEach(button=>button.setAttribute("aria-pressed",String(Number(button.dataset.dhikrSpeed)===ms)));}if(phrase){phrase.textContent=dhikr[0];setDhikrSpeed(30000);}document.querySelectorAll("[data-dhikr-speed]").forEach(button=>button.addEventListener("click",()=>setDhikrSpeed(Number(button.dataset.dhikrSpeed))));
  if(increment)increment.addEventListener("click",()=>{count++;if(number)number.textContent=String(count);});
  if(open&&modal)open.addEventListener("click",()=>modal.classList.add("open"));
  if(close&&modal)close.addEventListener("click",()=>modal.classList.remove("open"));
