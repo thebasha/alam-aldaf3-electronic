@@ -5296,4 +5296,62 @@ body:has(#appView:not(.hidden)) .top .welcome{display:none!important}
 })();
 </script>
 
+
+<style id="alam-home-live-dhikr-v1">
+.alam-home-brand{position:relative!important}
+.alam-home-live-dhikr{position:absolute;right:10px;top:50%;transform:translateY(-50%);z-index:3;display:flex;align-items:center;gap:6px;max-width:min(34%,230px);min-height:32px;padding:5px 9px;border:1px solid #eac35c88;border-radius:18px;background:#061a35d9;color:#fff8dc;box-shadow:0 2px 9px #00132b55;direction:rtl;overflow:hidden}
+.alam-home-live-dhikr .dhikr-mark{flex:0 0 auto;font-size:14px}
+.alam-home-live-dhikr .dhikr-text{display:block;min-width:0;font-size:clamp(10px,1.5vw,13px);font-weight:800;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:1;transition:opacity .35s ease}
+.alam-home-live-dhikr .dhikr-text.changing{opacity:0}
+.alam-home-brand-name{max-width:100%;padding-inline:clamp(0px,25vw,245px)}
+@media(max-width:520px){
+ .alam-home-live-dhikr{right:7px;max-width:31%;min-height:29px;padding:4px 7px;gap:4px}
+ .alam-home-live-dhikr .dhikr-mark{font-size:12px}
+ .alam-home-live-dhikr .dhikr-text{font-size:9px}
+ .alam-home-brand-name{padding-inline:clamp(0px,29vw,135px)}
+ .alam-home-brand-name strong{font-size:clamp(19px,5vw,27px)!important}
+ .alam-home-brand-name b{font-size:14px!important}
+}
+@media(prefers-reduced-motion:reduce){.alam-home-live-dhikr .dhikr-text{transition:none}}
+</style>
+<script id="alam-home-live-dhikr-v1-script">
+(function(){
+ "use strict";
+ const phrases=[
+  "سبحان الله وبحمده",
+  "أستغفر الله العظيم وأتوب إليه",
+  "لا إله إلا الله",
+  "اللهم صلِّ وسلم على نبينا محمد",
+  "سبحان الله، والحمد لله، ولا إله إلا الله، والله أكبر",
+  "لا حول ولا قوة إلا بالله",
+  "حسبي الله ونعم الوكيل",
+  "اللهم اغفر لنا وارحمنا",
+  "رب اشرح لي صدري ويسر لي أمري",
+  "سبحان الله العظيم"
+ ];
+ function install(){
+  const brand=document.querySelector("#home .alam-home-brand");
+  if(!brand)return;
+  let box=document.getElementById("alamHomeLiveDhikr");
+  if(!box){
+   box=document.createElement("div");box.id="alamHomeLiveDhikr";box.className="alam-home-live-dhikr";box.setAttribute("aria-label","أذكار متغيرة");box.setAttribute("aria-live","polite");box.setAttribute("aria-atomic","true");
+   box.innerHTML='<span class="dhikr-mark" aria-hidden="true">📿</span><span class="dhikr-text"></span>';
+   brand.appendChild(box);
+  }
+  if(box.dataset.ready==="1")return;
+  box.dataset.ready="1";
+  const text=box.querySelector(".dhikr-text");let index=0;
+  text.textContent=phrases[index];
+  window.setInterval(()=>{
+   text.classList.add("changing");
+   window.setTimeout(()=>{
+    index=(index+1)%phrases.length;text.textContent=phrases[index];text.classList.remove("changing");
+   },350);
+  },7000);
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install,{once:true});else install();
+ const observer=new MutationObserver(install);observer.observe(document.documentElement,{childList:true,subtree:true});window.setTimeout(()=>observer.disconnect(),20000);
+})();
+</script>
+
 </body>
