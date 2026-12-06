@@ -1,5 +1,6 @@
 name: Deploy Web App to GitHub Pages
 
+# Re-trigger deployment for the approved home screen update.
 on:
   push:
     branches: [ main ]
