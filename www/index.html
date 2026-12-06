@@ -855,7 +855,7 @@ body{overflow-x:clip}
   </div>
   <div class="notice" style="margin-top:12px" data-i="paymentNotice">زين كاش وماستركارد وسوبر كي تظهر كطرق مطلوبة، لكن الربط المالي الحقيقي يحتاج حسابات تاجر وواجهات رسمية من مزودي الخدمة.</div>
  </section>
-<section id="adminWalletPanel" class="page"><h2>💳 إدارة المحفظة</h2><div class="panel"><h3>تغيير عمولة التحويل</h3><input id="adminWalletFee" type="number" min="0" max="100000"><button id="adminWalletSaveFee" class="primary full">حفظ العمولة</button><p id="adminWalletFeeState" class="muted"></p></div><div class="panel"><h3>إرسال تنبيه</h3><input id="adminWalletNoticeTitle" placeholder="عنوان التنبيه" maxlength="100"><textarea id="adminWalletNoticeMessage" placeholder="نص التنبيه" maxlength="1000"></textarea><select id="adminWalletNoticeAudience"><option value="all">جميع المستخدمين</option><option value="verified">الموثقون فقط</option></select><button id="adminWalletSendNotice" class="primary full">إرسال التنبيه</button><p id="adminWalletNoticeState" class="muted"></p></div><h3>طلبات التوثيق والإيداع والسحب</h3><button id="adminWalletRefresh" class="secondary">تحديث الطلبات</button><div id="adminWalletQueue" class="list"></div></section> <section id="orders" class="page" aria-hidden="true"><div class="section-head"><h3 data-i="myOrders">طلباتي السابقة</h3></div><div id="ordersList" class="list"></div></section>
+<section id="adminWalletPanel" class="page"><h2>💳 إدارة المحفظة</h2><div class="panel"><h3>تغيير عمولة التحويل</h3><input id="adminWalletFee" type="number" min="0" max="100000"><button id="adminWalletSaveFee" class="primary full">حفظ العمولة</button><p id="adminWalletFeeState" class="muted"></p></div><div class="panel"><h3>إرسال تنبيه</h3><input id="adminWalletNoticeTitle" placeholder="عنوان التنبيه" maxlength="100"><textarea id="adminWalletNoticeMessage" placeholder="نص التنبيه" maxlength="1000"></textarea><select id="adminWalletNoticeAudience"><option value="all">جميع المستخدمين</option><option value="verified">الموثقون فقط</option></select><button id="adminWalletSendNotice" class="primary full">إرسال التنبيه</button><p id="adminWalletNoticeState" class="muted"></p></div><div class="panel" id="settlementAccountsManager"><h3>🏦 الحسابات المصرفية الرئيسية (للمدير فقط)</h3><p class="muted">اربط أو أوقف حسابات التسوية. لا تدخل كلمات مرور المصرف أو بيانات البطاقة أو رموز OTP هنا.</p><input id="settlementAccountId" value="fib-main" placeholder="معرّف الحساب"><input id="settlementBankName" value="المصرف العراقي الأول FIB" placeholder="اسم المصرف"><input id="settlementAccountHolder" placeholder="اسم صاحب الحساب"><input id="settlementAccountNumber" placeholder="رقم الحساب"><input id="settlementIban" placeholder="IBAN اختياري"><select id="settlementCurrency"><option value="IQD">IQD</option><option value="USD">USD</option><option value="EUR">EUR</option><option value="GBP">GBP</option></select><label><input id="settlementEnabled" type="checkbox" checked> تفعيل الحساب</label><button id="settlementSaveBtn" class="primary full" type="button">حفظ وربط الحساب</button><button id="settlementRefreshBtn" class="secondary full" type="button">تحديث الحسابات</button><div id="settlementAccountsList" class="list"></div><p id="settlementState" class="muted"></p></div><h3>طلبات التوثيق والإيداع والسحب</h3><button id="adminWalletRefresh" class="secondary">تحديث الطلبات</button><div id="adminWalletQueue" class="list"></div></section> <section id="orders" class="page" aria-hidden="true"><div class="section-head"><h3 data-i="myOrders">طلباتي السابقة</h3></div><div id="ordersList" class="list"></div></section>
  <section id="profile" class="page">
   <div class="profile"><img id="profileAvatar" alt="الصورة الشخصية" src="" style="width:92px;height:92px;border-radius:50%;object-fit:cover;background:#dce5ed"><div><h3 id="profileName"></h3><p class="muted" id="profileAccountType">حساب مستهلك</p></div></div>
 <div class="panel" id="traderSubscriptionCard" style="margin-top:12px;margin-bottom:12px">
@@ -1754,11 +1754,11 @@ function newWalletRequestId(){return "w_"+Date.now()+"_"+Math.random().toString(
 async function loadWalletAccount(){
  if(!auth||!auth.currentUser||!walletFunctions)return;
  try{
-  const verificationStatus=await loadWalletVerification();
-  if(verificationStatus!=="approved"){$("walletNumberLabel").textContent="بانتظار التوثيق";$("walletHistory").textContent="أكمل توثيق الهوية ورقم الهاتف أولاً.";return;}
   const result=await walletFunctions.httpsCallable("ensureWallet")({});
   $("walletNumberLabel").textContent=result.data.walletNumber;
   $("balance2").textContent=Number(result.data.balanceIQD||0).toLocaleString("en-US");
+  const verificationStatus=await loadWalletVerification();
+  if(verificationStatus!=="approved"){$("walletHistory").textContent="محفظتك أُنشئت. أكمل توثيق الهاتف والهوية لتفعيل الإيداع والسحب والتحويل.";return;}
   await loadWalletHistory();
  }catch(error){console.error("Wallet initialization:",error);$("walletNumberLabel").textContent="غير متاح حالياً";$("walletHistory").innerHTML='<div class="panel empty">تعذر تحميل المحفظة. تحقق من نشر وظائف Firebase.</div>';}
 }
@@ -4945,3 +4945,15 @@ const mo=new MutationObserver(awInstall);if(document.body)mo.observe(document.bo
 </body>
 </html>
 <!-- synchronized build marker: admin controls + dhikr -->
+
+<script id="fib-settlement-account-manager">
+(function(){
+ const $=id=>document.getElementById(id);
+ async function call(name,data){if(!auth||!auth.currentUser)throw Error("سجّل الدخول أولاً.");const t=await auth.currentUser.getIdTokenResult(true);if(t.claims.admin!==true)throw Error("هذه الأدوات للمدير فقط.");return (await firebase.functions().httpsCallable(name)(data)).data;}
+ async function refresh(){const el=$("settlementAccountsList");if(!el)return;el.textContent="جارٍ التحميل…";try{const r=await call("listSettlementAccounts",{});el.innerHTML=(r.accounts||[]).map(a=>'<div class="panel"><b>'+String(a.bankName||"")+'</b><p>'+String(a.accountHolder||"")+' · '+String(a.currency||"")+' · '+(a.enabled?"مفعّل":"متوقف")+'</p><p dir="ltr">'+String(a.accountNumber||"")+'</p><button class="secondary" data-settlement-disable="'+String(a.id)+'" '+(!a.enabled?"disabled":"")+'>إيقاف الحساب</button></div>').join("")||"لا توجد حسابات مرتبطة.";}catch(e){el.textContent=e.message||"تعذر التحميل.";}}
+ const save=$("settlementSaveBtn");if(save)save.addEventListener("click",async()=>{const state=$("settlementState");save.disabled=true;try{const r=await call("upsertSettlementAccount",{accountId:$("settlementAccountId").value.trim(),bankName:$("settlementBankName").value.trim(),accountHolder:$("settlementAccountHolder").value.trim(),accountNumber:$("settlementAccountNumber").value.trim(),iban:$("settlementIban").value.trim(),currency:$("settlementCurrency").value,enabled:$("settlementEnabled").checked});state.textContent=r.success?"تم حفظ بيانات حساب التسوية.":"تعذر الحفظ.";await refresh();}catch(e){state.textContent=e.message||"تعذر الحفظ.";}finally{save.disabled=false;}});
+ const ref=$("settlementRefreshBtn");if(ref)ref.addEventListener("click",refresh);
+ document.addEventListener("click",async e=>{const b=e.target.closest("[data-settlement-disable]");if(!b)return;if(!confirm("إيقاف هذا الحساب؟"))return;b.disabled=true;try{await call("disableSettlementAccount",{accountId:b.dataset.settlementDisable});await refresh();$("settlementState").textContent="تم إيقاف الحساب.";}catch(err){$("settlementState").textContent=err.message||"تعذر الإيقاف.";}finally{b.disabled=false;}});
+ const tab=document.querySelector('[data-admin-tab="adminWalletPanel"]');if(tab)tab.addEventListener("click",refresh);
+})();
+</script>
