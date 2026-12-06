@@ -1754,11 +1754,11 @@ function newWalletRequestId(){return "w_"+Date.now()+"_"+Math.random().toString(
 async function loadWalletAccount(){
  if(!auth||!auth.currentUser||!walletFunctions)return;
  try{
-  const verificationStatus=await loadWalletVerification();
-  if(verificationStatus!=="approved"){$("walletNumberLabel").textContent="بانتظار التوثيق";$("walletHistory").textContent="أكمل توثيق الهوية ورقم الهاتف أولاً.";return;}
   const result=await walletFunctions.httpsCallable("ensureWallet")({});
   $("walletNumberLabel").textContent=result.data.walletNumber;
   $("balance2").textContent=Number(result.data.balanceIQD||0).toLocaleString("en-US");
+  const verificationStatus=await loadWalletVerification();
+  if(verificationStatus!=="approved"){$("walletHistory").textContent="محفظتك أُنشئت. أكمل توثيق الهاتف والهوية لتفعيل الإيداع والسحب والتحويل.";return;}
   await loadWalletHistory();
  }catch(error){console.error("Wallet initialization:",error);$("walletNumberLabel").textContent="غير متاح حالياً";$("walletHistory").innerHTML='<div class="panel empty">تعذر تحميل المحفظة. تحقق من نشر وظائف Firebase.</div>';}
 }
