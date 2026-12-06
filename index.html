@@ -5509,16 +5509,16 @@ body:has(#appView:not(.hidden)) .top .welcome{display:none!important}
 
 <style id="alam-home-live-dhikr-v1">
 .alam-home-brand{position:relative!important}
-.alam-home-live-dhikr{position:absolute;right:10px;top:50%;transform:translateY(-50%);z-index:3;display:flex;align-items:center;gap:6px;max-width:min(34%,230px);min-height:32px;padding:5px 9px;border:1px solid #eac35c88;border-radius:18px;background:#061a35d9;color:#fff8dc;box-shadow:0 2px 9px #00132b55;direction:rtl;overflow:hidden}
+.alam-home-live-dhikr{position:static!important;transform:none!important;z-index:3;display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;gap:4px;width:auto;max-width:100%;min-height:19px;margin:3px auto 2px;padding:2px 8px;border:1px solid #eac35c88;border-radius:12px;background:#fff0bd;color:#173653;box-shadow:none;direction:rtl;overflow:hidden}
 .alam-home-live-dhikr .dhikr-mark{flex:0 0 auto;font-size:14px}
-.alam-home-live-dhikr .dhikr-text{display:block;min-width:0;font-size:clamp(10px,1.5vw,13px);font-weight:800;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:1;transition:opacity .35s ease}
+.alam-home-live-dhikr .dhikr-text{display:block;min-width:0;font-size:clamp(9px,1.35vw,11px);font-weight:900;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:1;transition:opacity .2s ease}
 .alam-home-live-dhikr .dhikr-text.changing{opacity:0}
 .alam-home-brand-name{max-width:100%;padding-inline:clamp(0px,25vw,245px)}
 @media(max-width:520px){
- .alam-home-live-dhikr{right:7px;max-width:31%;min-height:29px;padding:4px 7px;gap:4px}
- .alam-home-live-dhikr .dhikr-mark{font-size:12px}
- .alam-home-live-dhikr .dhikr-text{font-size:9px}
- .alam-home-brand-name{padding-inline:clamp(0px,29vw,135px)}
+ .alam-home-live-dhikr{max-width:100%;min-height:18px;margin:2px auto;padding:2px 6px;gap:3px}
+ .alam-home-live-dhikr .dhikr-mark{font-size:10px}
+ .alam-home-live-dhikr .dhikr-text{font-size:8px}
+ .alam-home-brand-name{padding-inline:0!important}
  .alam-home-brand-name strong{font-size:clamp(19px,5vw,27px)!important}
  .alam-home-brand-name b{font-size:14px!important}
 }
@@ -5546,7 +5546,9 @@ body:has(#appView:not(.hidden)) .top .welcome{display:none!important}
   if(!box){
    box=document.createElement("div");box.id="alamHomeLiveDhikr";box.className="alam-home-live-dhikr";box.setAttribute("aria-label","أذكار متغيرة");box.setAttribute("aria-live","polite");box.setAttribute("aria-atomic","true");
    box.innerHTML='<span class="dhikr-mark" aria-hidden="true">📿</span><span class="dhikr-text"></span>';
-   brand.appendChild(box);
+   const brandName=brand.querySelector(".alam-home-brand-name");
+   const english=brandName?.querySelector("b");
+   if(brandName&&english)brandName.insertBefore(box,english);else brand.appendChild(box);
   }
   if(box.dataset.ready==="1")return;
   box.dataset.ready="1";
@@ -5557,7 +5559,7 @@ body:has(#appView:not(.hidden)) .top .welcome{display:none!important}
    window.setTimeout(()=>{
     index=(index+1)%phrases.length;text.textContent=phrases[index];text.classList.remove("changing");
    },350);
-  },7000);
+  },3000);
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install,{once:true});else install();
  const observer=new MutationObserver(install);observer.observe(document.documentElement,{childList:true,subtree:true});window.setTimeout(()=>observer.disconnect(),20000);
