@@ -38,7 +38,6 @@ exports.ensureWallet = onCall(async (request) => {
   const uid = requireUser(request);
   const walletRef = db.doc("wallets/" + uid);
   const result = await db.runTransaction(async (tx) => {
-    await requireVerifiedWallet(uid, tx);
     const existing = await tx.get(walletRef);
     if (existing.exists) return existing.data();
     const counterRef = db.doc("systemCounters/walletNumbers");
@@ -82,7 +81,7 @@ exports.transferWallet = onCall(async (request) => {
     if (receiverUid === uid) throw new HttpsError("invalid-argument", "لا يمكنك التحويل إلى محفظتك نفسها.");
     const receiverRef = db.doc("wallets/" + receiverUid);
     await requireVerifiedWallet(receiverUid, tx);
-    const [receiverSnap, feeSnap, settingsSnap] = await Promise.all([tx.get(receiverRef), tx.get(feeRef), tx.get(settingsRef)]);
+    const [receiverSnap, feeSnap, settingsSnap] = await Promise.all([tx.get(receiverRef), tx.get(feeRef), tx.get(db.doc("walletSettings/main"))]);
     if (!receiverSnap.exists || receiverSnap.data().status !== "active") throw new HttpsError("failed-precondition", "محفظة المستلم غير مفعلة.");
     const feeIQD = settingsSnap.exists && Number.isSafeInteger(settingsSnap.data().transferFeeIQD) ? settingsSnap.data().transferFeeIQD : DEFAULT_FEE_IQD;
     const total = amountIQD + feeIQD;
@@ -347,4 +346,25 @@ exports.getWalletAnnouncements = onCall(async (request) => {
   const snap = await db.collection("walletAnnouncements").where("active", "==", true).limit(30).get();
   return { announcements: snap.docs.map(d => ({ id: d.id, ...d.data() }))
     .filter(x => x.audience === "all" || (verified.exists && verified.data().status === "approved")) };
+});
+
+exports.upsertSettlementAccount = onCall(async (request) => {
+ const adminUid=requireAdmin(request);
+ const {accountId,bankName,accountHolder,accountNumber,iban,currency,enabled}=request.data||{};
+ if(typeof accountId!=="string"||!/^[a-z0-9_-]{3,40}$/.test(accountId)||typeof bankName!=="string"||bankName.trim().length<2||bankName.length>100||typeof accountHolder!=="string"||accountHolder.trim().length<2||accountHolder.length>100||typeof accountNumber!=="string"||accountNumber.trim().length<4||accountNumber.length>64||(iban!==undefined&&(typeof iban!=="string"||iban.length>64))||!["IQD","USD","EUR","GBP"].includes(currency)||typeof enabled!=="boolean") throw new HttpsError("invalid-argument","بيانات الحساب المصرفي غير صالحة.");
+ await db.doc("settlementAccounts/"+accountId).set({accountId,bankName:bankName.trim(),accountHolder:accountHolder.trim(),accountNumber:accountNumber.trim().replace(/\s+/g,""),iban:(iban||"").trim().replace(/\s+/g,""),currency,enabled,updatedBy:adminUid,updatedAt:FieldValue.serverTimestamp()},{merge:true});
+ await db.collection("walletAdminNotifications").add({type:"settlement_account_updated",status:"unread",message:(enabled?"تم ربط/تفعيل حساب تسوية: ":"تم إيقاف حساب تسوية: ")+bankName.trim(),createdAt:FieldValue.serverTimestamp()});
+ return {success:true,accountId,enabled};
+});
+exports.listSettlementAccounts = onCall(async (request) => {
+ requireAdmin(request); const snap=await db.collection("settlementAccounts").limit(100).get();
+ return {accounts:snap.docs.map(d=>({id:d.id,...d.data()}))};
+});
+exports.disableSettlementAccount = onCall(async (request) => {
+ const adminUid=requireAdmin(request),{accountId}=request.data||{};
+ if(typeof accountId!=="string"||!/^[a-z0-9_-]{3,40}$/.test(accountId)) throw new HttpsError("invalid-argument","معرّف الحساب غير صالح.");
+ const ref=db.doc("settlementAccounts/"+accountId),snap=await ref.get();
+ if(!snap.exists) throw new HttpsError("not-found","الحساب المصرفي غير موجود.");
+ await ref.set({enabled:false,updatedBy:adminUid,updatedAt:FieldValue.serverTimestamp()},{merge:true});
+ return {success:true,enabled:false};
 });
