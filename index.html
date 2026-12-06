@@ -403,6 +403,80 @@ body:has(#loginView:not(.hidden)) #loginView{max-width:580px!important;padding:c
 @media(max-width:480px){.entry-premium{padding:14px 13px 12px!important;border-radius:20px!important}.entry-premium .entry-mark{width:41px;height:41px;flex-basis:41px}.entry-premium .entry-mark svg{width:36px;height:36px}.entry-premium .entry-main{gap:9px;padding:13px 0 12px}.entry-premium .entry-logo-orb{width:49px;height:49px;flex-basis:49px;border-radius:15px;font-size:25px}.entry-premium .auth-brand h1{font-size:clamp(19px,5.2vw,25px)!important}.entry-premium .auth-brand strong{font-size:16px}.entry-premium .auth-brand p{font-size:11px;line-height:1.7}.entry-premium .entry-ad{padding:9px 10px}.entry-premium .auth-services span{font-size:10px;min-height:32px}.auth-card{padding:15px!important}}
 @media(max-width:350px){.entry-premium .entry-logo-orb{display:none}.entry-premium .entry-live{font-size:9px}.entry-premium .auth-services{gap:5px}}
 
+
+/* Approved screenshot palette — unified across every app screen */
+:root{
+ --navy:#0b2d50;--navy2:#123e70;--blue:#0d3d7a;--cyan:#83b8df;
+ --gold:#d9a92e;--bg:#f1f6fa;--ink:#172b43;--muted:#586d83;
+ --line:#c8d8e8;--white:#fff;--green:#087b60;--red:#d83232;
+ --shadow:0 8px 22px #102b4814;
+}
+body,body:has(#loginView:not(.hidden)),body:has(#appView:not(.hidden)){
+ background:#f1f6fa!important;background-image:none!important;color:#172b43!important;
+}
+body:has(#loginView:not(.hidden)) .shell,body:has(#appView:not(.hidden)) .shell{color:#172b43!important}
+.top,body:has(#appView:not(.hidden)) .top,.home-showcase,.store-head{
+ background:linear-gradient(120deg,#0b2d50,#123f75)!important;color:#fff!important;
+ border-color:#d9a92e!important;
+}
+.auth-hero{
+ background:linear-gradient(120deg,#0b2d50,#123f75)!important;
+ border:2px solid #d9a92e!important;box-shadow:0 8px 22px #102b4820!important;
+}
+.auth-card{
+ background:#fff!important;color:#172b43!important;border:1px solid #c8d8e8!important;
+ box-shadow:0 8px 22px #102b4814!important;
+}
+.auth-title h2,.auth-card .field label{color:#172b43!important;text-shadow:none!important}
+.auth-title p,.auth-message{color:#586d83!important}
+.auth-card .field input{
+ background:#f8fbfd!important;color:#172b43!important;border:1px solid #b9cde0!important;
+ box-shadow:none!important;
+}
+.auth-card .field input::placeholder{color:#71849a!important}
+.auth-brand h1,.showcase-copy h2{color:#fff!important}
+.auth-brand strong,.auth-crown,.showcase-kicker,.showcase-copy p,
+body:has(#appView:not(.hidden)) .section-head h3{color:#d9a92e!important}
+.auth-login,.primary,body:has(#appView:not(.hidden)) .balance .primary{
+ background:linear-gradient(180deg,#f2cf62,#d9a92e)!important;color:#172b43!important;
+ border:1px solid #bd901b!important;box-shadow:0 3px 0 #a47b16!important;
+}
+.auth-register{background:#0d3d7a!important;color:#fff!important;border:1px solid #83b8df!important}
+.secondary{background:#e6f0f8!important;color:#0b3a70!important;border:1px solid #b9cde0!important}
+.danger,.badge.no{background:#fdeaea!important;color:#b51f2a!important;border:1px solid #efb7b7!important}
+.service,.panel,.order,.profile,.formbox,.loginbox,.store-item{
+ background:#fff!important;color:#172b43!important;border:1px solid #c8d8e8!important;
+ box-shadow:0 5px 16px #102b4810!important;
+}
+body:has(#appView:not(.hidden)) .service,
+body:has(#appView:not(.hidden)) .panel,
+body:has(#appView:not(.hidden)) .order,
+body:has(#appView:not(.hidden)) .profile,
+body:has(#appView:not(.hidden)) .formbox{
+ background:#fff!important;color:#172b43!important;border:1px solid #c8d8e8!important;
+}
+body:has(#appView:not(.hidden)) .service strong,
+body:has(#appView:not(.hidden)) .service small{color:#172b43!important}
+.service-icon,.store-logo{background:#e8f1f8!important;color:#0d3d7a!important;border:1px solid #c8d8e8!important}
+.nav,body:has(#appView:not(.hidden)) .nav{
+ background:#fff!important;border-top:2px solid #c8d8e8!important;box-shadow:0 -5px 18px #102b4810!important;
+}
+.nav button,body:has(#appView:not(.hidden)) .nav button{color:#586d83!important}
+.nav button.active,body:has(#appView:not(.hidden)) .nav button.active{color:#0d3d7a!important;font-weight:900!important}
+.field input,.field select,.field textarea,.store-search input{
+ background:#fff!important;color:#172b43!important;border-color:#b9cde0!important;
+}
+.section-head h3,.store-subtitle h3{color:#0b2d50!important}
+.muted,.store-count,body:has(#appView:not(.hidden)) .muted{color:#586d83!important}
+.badge{background:#fff3d0!important;color:#77540a!important}
+.badge.ok{background:#e3f4ec!important;color:#08704e!important}
+.notice{background:#fff7e3!important;border-color:#ead49b!important;color:#654d19!important}
+.home-promo{background:linear-gradient(110deg,#0b2d50,#123f75)!important;border:1px solid #d9a92e!important;color:#fff!important}
+.home-promo span{color:#e7eef6!important}
+.store-tabs button{background:#fff!important;color:#0b2d50!important;border-color:#b9cde0!important}
+.store-tabs button.active{background:#0d3d7a!important;color:#fff!important;border-color:#0d3d7a!important}
+button:focus-visible{outline:2px solid #d9a92e!important;outline-offset:2px}
+
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
