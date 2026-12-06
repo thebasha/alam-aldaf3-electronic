@@ -5139,9 +5139,10 @@ body:has(#appView:not(.hidden)) .top .welcome{display:none!important}
 #home .alam-home-brand-actions{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:7px}
 #home .alam-home-brand-mark{width:35px;height:35px;flex:0 0 35px;border-radius:11px;font-size:20px;box-shadow:0 0 12px #ffc92855}
 #home .alam-home-notice{position:static;display:grid;place-items:center;width:35px;height:35px;padding:0;border-radius:11px;font-size:17px}
-#home .home-icon-shortcuts-top{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:7px!important;margin:0 0 8px!important;justify-items:center}
-#home .home-icon-shortcuts-top button{width:43px!important;height:43px!important;min-height:43px!important;padding:2px!important;border:0!important;background:transparent!important;box-shadow:none!important;border-radius:50%!important}
-#home .home-icon-shortcuts-top button>span{width:39px!important;height:39px!important;border-radius:50%!important;font-size:21px!important;border:1px solid #d8e6f3!important;background:linear-gradient(145deg,#fff,#e8f1fb)!important;box-shadow:0 2px 7px #082b5b18!important}
+#home .home-icon-shortcuts-top{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-start!important;gap:6px!important;overflow-x:auto!important;overflow-y:hidden!important;white-space:nowrap!important;scrollbar-width:none!important;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;padding:7px 9px!important;margin:0 0 9px!important;border:1px solid #1b75a7!important;border-radius:15px!important;background:linear-gradient(110deg,#061b35,#0b3b61 55%,#061b35)!important;box-shadow:0 5px 14px #0003!important}
+#home .home-icon-shortcuts-top::-webkit-scrollbar{display:none!important}
+#home .home-icon-shortcuts-top button{flex:0 0 36px!important;width:36px!important;height:36px!important;min-height:36px!important;padding:1px!important;border:0!important;background:transparent!important;box-shadow:none!important;border-radius:50%!important;scroll-snap-align:start}
+#home .home-icon-shortcuts-top button>span{display:grid!important;place-items:center!important;width:34px!important;height:34px!important;border-radius:50%!important;font-size:18px!important;border:1px solid #8db8d4!important;background:linear-gradient(145deg,#fff,#e8f1fb)!important;box-shadow:0 2px 7px #082b5b18!important}
 #home .home-icon-shortcuts-top button[aria-expanded="true"]>span{border:2px solid #e9b52c!important;box-shadow:0 0 0 2px #e9b52c35!important}
 #home #homeShortcutDetails{margin:0 0 10px!important;padding:10px 12px!important}
 #home .alam-ad-banner{display:flex;flex-direction:column;gap:9px}
@@ -5151,7 +5152,7 @@ body:has(#appView:not(.hidden)) .top .welcome{display:none!important}
 #home .home-wallet-in-ad .home-wallet-number{font-size:9px}
 #home .home-wallet-in-ad button{padding:8px 10px;font-size:10px}
 @media(max-width:390px){#home .alam-home-brand-actions{right:8px;gap:5px}#home .alam-home-brand-mark,#home .alam-home-notice{width:31px;height:31px;flex-basis:31px;font-size:17px}#home .home-icon-shortcuts-top{gap:5px!important}#home .home-icon-shortcuts-top button{width:39px!important;height:39px!important;min-height:39px!important}#home .home-icon-shortcuts-top button>span{width:36px!important;height:36px!important;font-size:19px!important}}
-@media(min-width:620px){#home .home-icon-shortcuts-top{grid-template-columns:repeat(9,minmax(0,1fr))!important}}
+@media(min-width:620px){#home .home-icon-shortcuts-top{justify-content:center!important;overflow-x:visible!important}}
 </style>
 </body>
 </html>
