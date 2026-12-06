@@ -739,7 +739,7 @@ body{overflow-x:clip}
  </section>
  <section id="publish" class="page">
   <div class="store-head" dir="rtl" lang="ar"><h2>📦 نشر منتج جديد</h2><p>أدخل بيانات المنتج باللغة العربية وأضف صورته. بعد نجاح النشر سيظهر مباشرة في الصفحة الرئيسية وفي قائمة منتجاتك داخل ملفك الشخصي.</p></div>
-  <div class="panel" style="margin-top:12px" dir="rtl" lang="ar"><form id="productListingForm" dir="rtl" lang="ar"><div class="notice" style="margin-bottom:12px">تعليمات النشر: اكتب اسم المنتج ووصفه باللغة العربية، وحدد السعر والكمية واختر صورة واضحة. عند نجاح الحفظ سيصبح المنتج متاحاً للعرض العام ويظهر أيضاً في ملفك الشخصي كتاجر.</div>
+  <div class="panel" style="margin-top:12px" dir="rtl" lang="ar"><form id="productListingForm" dir="rtl" lang="ar"><div class="notice" style="margin-bottom:12px">تعليمات النشر: اكتب اسم المنتج ووصفه باللغة العربية، وحدد السعر والكمية واختر صورة واضحة. عند نجاح الحفظ سيصبح المنتج متاحاً للعرض العام ويظهر أيضاً في ملفك الشخصي كتاجر. النشر المجاني متاح مرة واحدة كل 24 ساعة لكل حساب. عند تفعيل المدير لاشتراك ترويج الإعلان، يمكن إرسال طلب ترويج إضافي مقابل 1000 دينار لكل إعلان، ويظهر بعد تأكيد المدير للدفع.</div>
    <div class="field"><label>1) صورة المنتج *</label><small class="muted">اختر إحدى الطريقتين لإضافة صورة واضحة (JPG أو PNG أو WEBP).</small><div style="display:flex;gap:6px;align-items:center"><button id="chooseListingCamera" class="secondary" type="button" aria-label="التقاط صورة بالكاميرا" title="الكاميرا" style="padding:5px;min-height:30px;min-width:30px;width:30px;height:30px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:16px;line-height:1">📷</button><button id="chooseListingGallery" class="secondary" type="button" aria-label="اختيار صورة المنتج من الاستوديو" title="صورة المنتج" style="padding:5px;min-height:30px;min-width:30px;width:30px;height:30px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:16px;line-height:1">🖼️</button></div><input id="listingImage" type="file" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" aria-label="اختيار صورة من الاستوديو"><input id="listingCamera" type="file" accept="image/*" capture="environment" class="hidden" aria-label="التقاط صورة بالكاميرا"><div id="listingImagePreviewWrap" style="display:none!important;margin-top:10px;padding:8px;border:2px solid #16a34a;border-radius:14px;background:#f8fafc"><div style="font-size:13px;font-weight:700;color:#166534;margin-bottom:6px">معاينة صورة المنتج</div><img id="listingImagePreview" alt="معاينة صورة المنتج" style="display:block;width:100%;height:auto;max-height:280px;min-height:120px;object-fit:contain;border-radius:10px;background:#e2e8f0"></div></div>
    <div class="field"><label for="listingTitle">2) اسم المنتج *</label><input id="listingTitle" maxlength="90" required placeholder="مثال: هاتف سامسونغ أو بطاقة شحن"></div>
    <div class="field" id="listingQuantityField"><label for="listingQuantity">الكمية المتوفرة *</label><input id="listingQuantity" type="number" inputmode="numeric" min="1" max="999999" step="1" value="1" required placeholder="أدخل عدد القطع المتوفرة"></div>
@@ -965,6 +965,15 @@ body{overflow-x:clip}
    <div class="rowitem" style="flex-wrap:wrap"><button type="button" class="primary" id="enableAllSubscriptionsBtn">تفعيل جميع الاشتراكات</button><button type="button" class="danger" id="disableAllSubscriptionsBtn">إيقاف جميع الاشتراكات</button></div>
    <p id="globalControlsState" class="muted" aria-live="polite"></p>
   </section>
+  <section class="panel" id="adminAdSubscriptionPanel">
+   <h3>📢 اشتراكات ترويج الإعلانات</h3>
+   <p class="muted">حالياً يستطيع الجميع نشر إعلان مجاني واحد كل 24 ساعة. اترك الاشتراكات متوقفة ليبقى الاستخدام مجانياً، ويمكنك تفعيل ترويج الإعلانات لاحقاً. كل طلب ترويج لإعلان واحد بسعر تحدده هنا، ولا يظهر الإعلان المروّج إلا بعد تأكيد المدير للدفع.</p>
+   <div class="rowitem"><strong>حالة اشتراك ترويج الإعلانات</strong><span id="adSubscriptionState" class="badge">جارٍ التحميل</span></div>
+   <label class="field"><span>سعر ترويج الإعلان الواحد بالدينار</span><input id="adPromotionPrice" type="number" min="1" max="1000000" step="500" value="1000"></label>
+   <div class="rowitem" style="flex-wrap:wrap"><button type="button" class="primary" id="saveAdSubscriptionSettings">حفظ السعر</button><button type="button" class="secondary" id="toggleAdSubscription">تفعيل اشتراكات الإعلانات</button></div>
+   <p id="adSubscriptionSettingsState" class="muted" aria-live="polite"></p>
+  </section>
+  <section class="panel"><div class="section-head"><h3>طلبات ترويج الإعلانات</h3><button type="button" class="secondary" id="refreshAdPromotionRequests">تحديث الطلبات</button></div><p class="muted">اعتماد الطلب يعني أنك تحققت من استلام 1000 دينار. عند الاعتماد يُنشر الإعلان للجميع.</p><div id="adminAdPromotionRequests" class="list"><div class="panel empty">اضغط تحديث لعرض الطلبات.</div></div></section>
   <section class="panel"><h3>🧩 إدارة المنتجات والأسعار</h3><p class="muted">تعديل المنتجات الفردية من إدارة المنتجات، وتغيير أسعار الباقات والعروض من قسم الاشتراكات.</p><button type="button" class="primary" data-admin-tab="adminListingsPanel">إدارة المنتجات</button><button type="button" class="secondary" data-admin-tab="adminSubscriptionsPanel">إدارة الأسعار والعروض</button></section>
  </div>
  <div id="adminRequestsPanel" class="admin-panel-section" data-admin-panel>
@@ -1240,7 +1249,7 @@ function formatIQD(value){const amount=Number(value);return (Number.isFinite(amo
 async function retryPendingListings(){
   const button=$("retryPendingListings"),state=$("listingSaveState");
   if(!auth.currentUser){state.textContent="سجّل الدخول أولاً ثم أعد المحاولة.";return;}
-  if(!(await canTraderPublish()))return;
+  if(!(await canPublishListing()))return;
   button.disabled=true;state.textContent="جارٍ إعادة مزامنة الإعلانات المحفوظة…";
   const all=getLocalListings(),remaining=[];let synced=0,lastError=null;
   for(const item of all){
@@ -1576,7 +1585,7 @@ $("stopBarcodeScan")?.addEventListener("click",stopBarcodeScanner);
  $("listingCamera")?.addEventListener("change",function(){handleListingImageChange(this);});
 $("productListingForm").addEventListener("submit",async function(e){
  e.preventDefault();
- if(!(await canTraderPublish()))return;
+ const publishPermission=await canPublishListing();if(!publishPermission)return;
  const btn=$("publishListingBtn"),state=$("listingSaveState");
  if(!auth.currentUser){state.textContent="سجّل الدخول إلى حسابك أولاً ثم أعد نشر الإعلان.";return;}
  btn.disabled=true;state.textContent="جارٍ تجهيز الصورة وإرسال الإعلان…";
@@ -1588,7 +1597,19 @@ $("productListingForm").addEventListener("submit",async function(e){
   let cloudSaved=false,cloudError=null;
   try{
    const seller=await getSellerPublicInfo(auth.currentUser);
-   const listingRef=await db.collection("listings").add({ownerUid:auth.currentUser.uid,sellerName:seller.sellerName,sellerUsername:seller.sellerUsername,sellerRole:seller.sellerRole,priceKind:seller.sellerRole==="trader"?"wholesale":"retail",section:normalizeListingCategory(item.category),category:normalizeListingCategory(item.category),listingSubcategory:String(item.listingSubcategory||""),sparePartCategory:item.sparePartCategory||"",phoneModel:item.phoneModel||"",title:item.title,description:item.description,barcode:item.barcode||"",priceIQD:item.price,quantity:item.quantity,imageData:item.image,location:item.location||null,city:"",contact:"",imagePaths:[],status:item.quantity===0?"sold_out":"approved",createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+   const listingRef=db.collection("listings").doc();
+   const listingPayload={ownerUid:auth.currentUser.uid,sellerName:seller.sellerName,sellerUsername:seller.sellerUsername,sellerRole:seller.sellerRole,priceKind:seller.sellerRole==="trader"?"wholesale":"retail",section:normalizeListingCategory(item.category),category:normalizeListingCategory(item.category),listingSubcategory:String(item.listingSubcategory||""),sparePartCategory:item.sparePartCategory||"",phoneModel:item.phoneModel||"",title:item.title,description:item.description,barcode:item.barcode||"",priceIQD:item.price,quantity:item.quantity,imageData:item.image,location:item.location||null,city:"",contact:"",imagePaths:[],status:item.quantity===0?"sold_out":"approved",createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+   if(publishPermission==="promotion"){
+    const settings=await db.collection("appSettings").doc("adSubscriptions").get();
+    const requestRef=db.collection("adPromotionRequests").doc();
+    await requestRef.set({...listingPayload,listingId:listingRef.id,ownerUid:auth.currentUser.uid,priceIQD:Number(settings.data().priceIQD||1000),status:"pending_payment",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    throw new Error("تم إرسال طلب ترويج الإعلان إلى المدير. سيظهر للجميع بعد تأكيد استلام مبلغ "+Number(settings.data().priceIQD||1000).toLocaleString("ar-IQ")+" دينار.");
+   }
+   const batch=db.batch();
+   const limitRef=db.collection("dailyAdLimits").doc(auth.currentUser.uid);
+   batch.set(limitRef,{uid:auth.currentUser.uid,lastListingId:listingRef.id,lastPostedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+   batch.set(listingRef,listingPayload);
+   await batch.commit();
    item.id=listingRef.id;
    cloudSaved=true;
    window.__approvedListings=window.__approvedListings||[];
@@ -1827,15 +1848,25 @@ async function loadTraderSubscription(){
  if(x?.adminMessage)msg.textContent=x.adminMessage;return x;
  }catch(e){console.error(e);$("traderSubscriptionMessage").textContent="تعذر تحميل حالة الاشتراك. تحقق من قواعد Firestore.";return null;}
 }
-async function canTraderPublish(){
+async function canPublishListing(){
  if(!auth.currentUser){alert("سجّل الدخول أولاً.");return false;}
- try{const roleSnap=await db.collection("users").doc(auth.currentUser.uid).get(),roleData=roleSnap.exists?roleSnap.data():{},approvedRole=roleData.accountType;if(approvedRole!=="trader"&&approvedRole!=="office"){$("listingSaveState").textContent="النشر متاح لحساب التاجر أو المكتب فقط. يمكنك تغيير نوع الحساب عبر طلب إلى المدير.";return false;}const gateId=approvedRole==="office"?"officeSubscriptions":"traderSubscriptions",gateSnap=await db.collection("appSettings").doc(gateId).get();if(!gateSnap.exists||gateSnap.data().enabled!==true){await loadTraderSubscription();$("traderSubscriptionMessage").textContent=approvedRole==="office"?"اشتراكات المكاتب متوقفة حالياً من المدير.":"اشتراكات التجار متوقفة حالياً من المدير.";return false;}const snap=await db.collection("subscriptions").doc(auth.currentUser.uid).get(),x=snap.exists?snap.data():null;
-  const trial=x&&x.status==="trial"&&subDate(x.trialEndsAt)&&subDate(x.trialEndsAt).getTime()>Date.now();
-  const active=x&&x.status==="active"&&subDate(x.expiresAt)&&subDate(x.expiresAt).getTime()>Date.now();
-  if(trial||active)return true;
-  await loadTraderSubscription();$("traderSubscriptionMessage").textContent="يلزم بدء التجربة المجانية أو تجديد الاشتراك قبل نشر المنتجات.";$("traderSubscriptionCard").scrollIntoView({behavior:"smooth",block:"center"});return false;
- }catch(e){console.error(e);$("listingSaveState").textContent="تعذر التحقق من الاشتراك؛ لم يتم نشر المنتج.";return false;}
+ try{
+  const settings=await db.collection("appSettings").doc("adSubscriptions").get();
+  const enabled=settings.exists&&settings.data().enabled===true;
+  const profile=await db.collection("users").doc(auth.currentUser.uid).get();
+  const isAdmin=await checkAdminAccess().catch(()=>false);
+  if(isAdmin)return true;
+  if(!profile.exists||profile.data().accountStatus==="banned"){ $("listingSaveState").textContent="هذا الحساب غير مسموح له بالنشر حالياً.";return false;}
+  if(!enabled)return true;
+  const limit=await db.collection("dailyAdLimits").doc(auth.currentUser.uid).get();
+  const last=limit.exists&&limit.data().lastPostedAt&&typeof limit.data().lastPostedAt.toDate==="function"?limit.data().lastPostedAt.toDate().getTime():0;
+  if(Date.now()-last>=86400000)return true;
+  const price=Number(settings.data().priceIQD||1000);
+  $("listingSaveState").textContent="استخدمت إعلانك المجاني خلال آخر 24 ساعة. يمكنك إرسال طلب ترويج لهذا الإعلان مقابل "+price.toLocaleString("ar-IQ")+" دينار، وسيظهر بعد تأكيد المدير للدفع.";
+  return "promotion";
+ }catch(e){console.error(e);$("listingSaveState").textContent="تعذر التحقق من إعدادات النشر؛ حاول مجدداً.";return false;}
 }
+
 $("startTraderTrialBtn").addEventListener("click",async()=>{
  const user=auth.currentUser,btn=$("startTraderTrialBtn"),msg=$("traderSubscriptionMessage");if(!user)return;btn.disabled=true;msg.textContent="جارٍ بدء التجربة المجانية…";
  try{const gateId=({office:"officeSubscriptions",taxi:"taxiSubscriptions",doctor:"doctorSubscriptions",pharmacy:"pharmacySubscriptions",trader:"traderSubscriptions"})[ACTIVE_SUBSCRIPTION_ROLE],gate=await db.collection("appSettings").doc(gateId).get();if(!gate.exists||gate.data().enabled!==true)throw new Error("اشتراك هذا النوع من الحسابات متوقف مؤقتاً من المدير.");const ref=db.collection("subscriptions").doc(user.uid),existing=await ref.get();if(existing.exists)throw new Error("التجربة المجانية متاحة مرة واحدة فقط لكل حساب.");
