@@ -717,13 +717,17 @@ body{overflow-x:clip}
    <button class="active" type="button" data-home-main-cat="all">الكل</button><button type="button" data-home-main-cat="accessories">الهواتف والإكسسوارات</button><button type="button" data-home-main-cat="spare_parts">قطع الغيار</button><button type="button" data-home-main-cat="cards">البطاقات والأرصدة</button><button type="button" data-home-main-cat="games">الألعاب</button><button type="button" data-home-main-cat="property">العقارات</button><button type="button" data-home-main-cat="vehicles">السيارات والدراجات</button><button type="button" data-home-main-cat="pets">الطيور والحيوانات</button><button type="button" data-home-main-cat="food">المواد الغذائية</button><button type="button" data-home-main-cat="construction">المواد الإنشائية</button><button type="button" data-home-main-cat="other">متنوع</button>
   </div>
   <div id="homeCustomerListingsPreview" class="list"><div class="panel empty">جارٍ تحميل منتجات المستخدمين…</div></div>
-  <section class="alam-ad-banner alam-unified-ad-zone" dir="rtl" aria-label="الإعلانات والعروض والمحفظة الرقمية">
-   <div class="alam-ad-google-slot"><span>📢 مساحة الإعلانات والعروض</span></div>
+  <section class="alam-ad-banner alam-unified-ad-zone" dir="rtl" aria-label="أشرطة الإعلانات">
+   <div class="alam-ad-google-slot"><span>📢 شريط إعلانات التطبيق والعروض</span></div>
+   <div class="alam-unified-ticker-mount" id="alamUnifiedTickerMount" aria-live="polite"></div>
+   <div class="alam-revenue-ad-bar" aria-label="إعلانات الأرباح">
+    <span class="alam-revenue-ad-label">💰 إعلانات الأرباح</span>
+    <span class="alam-revenue-ad-slot">مساحة الإعلانات الربحية</span>
+   </div>
    <div class="alam-unified-ad-row">
     <section class="home-wallet-shortcut home-wallet-in-ad" aria-label="ملخص المحفظة"><div><small>💳 محفظتك الرقمية</small><strong><span id="homeWalletBalance">0</span> د.ع</strong><span class="home-wallet-number" id="homeWalletNumber">رصيدك داخل التطبيق</span></div><button type="button" onclick="showPage('wallet')">فتح المحفظة ←</button></section>
     <button type="button" class="alam-home-offers-card" onclick="showPage('customer-ads')"><span class="alam-home-offers-icon">🔥</span><span class="alam-home-offers-copy"><b>عروضك وإعلاناتك</b><small>شاهد عروض المشتركين والمنتجات</small></span><span class="alam-home-offers-arrow">‹</span></button>
    </div>
-   <div class="alam-unified-ticker-mount" id="alamUnifiedTickerMount" aria-live="polite"></div>
   </section>
   <div class="alam-home-search store-search"><input id="homeListingSearch" type="search" placeholder="ابحث عن منتج أو خدمة..." autocomplete="off" aria-label="ابحث عن منتج أو خدمة"></div>
   <div class="hidden" aria-hidden="true"><div id="homeServices"></div><div id="homePayments"></div><div id="recentList"></div></div>
@@ -5418,4 +5422,22 @@ body:has(#appView:not(.hidden)) .top .welcome{display:none!important}
  setTimeout(function(){observer.disconnect();},15000);
 })();
 </script>
+
+<style id="alam-two-ad-bars-and-hide-dhikr-v1">
+/* Keep the two advertising strips directly adjacent; revenue inventory is a reserved slot until an ad network is connected. */
+#sadaqaShortcut,
+#home .alam-home-live-dhikr,
+button[aria-label="الأذكار والاستغفار"]{display:none!important;visibility:hidden!important}
+#home .alam-unified-ad-zone{display:flex!important;flex-direction:column!important;gap:5px!important;padding:6px 8px!important}
+#home .alam-unified-ad-zone .alam-ad-google-slot{height:29px!important;min-height:29px!important;flex:0 0 29px!important;border-radius:8px!important}
+#home .alam-unified-ad-zone .alam-unified-ticker-mount:empty{display:none!important}
+#home .alam-unified-ad-zone .alam-unified-ticker-mount #bashaNewsTicker{margin:0!important;min-height:32px!important;border-radius:8px!important}
+#home .alam-unified-ad-zone .alam-unified-ticker-mount #bashaNewsTicker .ticker-label{min-height:32px!important;min-width:76px!important;font-size:10px!important}
+#home .alam-unified-ad-zone .alam-unified-ticker-mount #bashaNewsTicker .ticker-item{font-size:11px!important}
+#home .alam-revenue-ad-bar{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;min-height:35px!important;padding:4px 9px!important;border:1px solid #d7ad4d!important;border-radius:8px!important;background:linear-gradient(100deg,#102a46,#164b67 55%,#102a46)!important;color:#fff!important}
+#home .alam-revenue-ad-label{flex:0 0 auto!important;color:#ffdc82!important;font-size:11px!important;font-weight:900!important}
+#home .alam-revenue-ad-slot{display:flex!important;align-items:center!important;justify-content:center!important;flex:1!important;min-width:0!important;min-height:25px!important;padding:3px 8px!important;border:1px dashed #a9c9df!important;border-radius:6px!important;background:#061a35aa!important;color:#e6f2fc!important;font-size:10px!important;font-weight:700!important;text-align:center!important}
+#home .alam-unified-ad-row{margin-top:1px!important}
+@media(max-width:390px){#home .alam-revenue-ad-bar{min-height:32px!important;padding:3px 7px!important}#home .alam-revenue-ad-label{font-size:10px!important}#home .alam-revenue-ad-slot{font-size:9px!important}}
+</style>
 </body>
