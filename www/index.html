@@ -1249,7 +1249,7 @@ function formatIQD(value){const amount=Number(value);return (Number.isFinite(amo
 async function retryPendingListings(){
   const button=$("retryPendingListings"),state=$("listingSaveState");
   if(!auth.currentUser){state.textContent="سجّل الدخول أولاً ثم أعد المحاولة.";return;}
-  if(!(await canPublishListing()))return;
+  const permission=await canPublishListing();if(permission!==true)return;
   button.disabled=true;state.textContent="جارٍ إعادة مزامنة الإعلانات المحفوظة…";
   const all=getLocalListings(),remaining=[];let synced=0,lastError=null;
   for(const item of all){
@@ -1257,7 +1257,7 @@ async function retryPendingListings(){
    if(!pending||item.uid!==auth.currentUser.uid){remaining.push(item);continue;}
    try{
     const seller=await getSellerPublicInfo(auth.currentUser);
-    const ref=await db.collection("listings").add({ownerUid:auth.currentUser.uid,sellerName:seller.sellerName,sellerUsername:seller.sellerUsername,sellerRole:seller.sellerRole,priceKind:seller.sellerRole==="trader"?"wholesale":"retail",section:normalizeListingCategory(item.category),category:normalizeListingCategory(item.category),sparePartCategory:String(item.sparePartCategory||""),phoneModel:String(item.phoneModel||"").slice(0,90),title:String(item.title||"").slice(0,100),description:String(item.description||"").slice(0,1500),barcode:String(item.barcode||"").slice(0,32),priceIQD:Math.trunc(Number(item.price)),quantity:Math.min(999999,Math.max(1,Math.trunc(Number(item.quantity ?? 1)))),imageData:String(item.image||""),location:item.location||null,city:"",contact:"",imagePaths:[],status:Number(item.quantity||0)===0?"sold_out":"approved",createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+    const ref=db.collection("listings").doc();const payload={ownerUid:auth.currentUser.uid,sellerName:seller.sellerName,sellerUsername:seller.sellerUsername,sellerRole:seller.sellerRole,priceKind:seller.sellerRole==="trader"?"wholesale":"retail",section:normalizeListingCategory(item.category),category:normalizeListingCategory(item.category),sparePartCategory:String(item.sparePartCategory||""),phoneModel:String(item.phoneModel||"").slice(0,90),title:String(item.title||"").slice(0,100),description:String(item.description||"").slice(0,1500),barcode:String(item.barcode||"").slice(0,32),priceIQD:Math.trunc(Number(item.price)),quantity:Math.min(999999,Math.max(1,Math.trunc(Number(item.quantity ?? 1)))),imageData:String(item.image||""),location:item.location||null,city:"",contact:"",imagePaths:[],status:Number(item.quantity||0)===0?"sold_out":"approved",createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});const batch=db.batch();batch.set(db.collection("dailyAdLimits").doc(auth.currentUser.uid),{uid:auth.currentUser.uid,lastListingId:ref.id,lastPostedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});batch.set(ref,payload);await batch.commit();
     window.__approvedListings=window.__approvedListings||[];window.__approvedListings.unshift({id:ref.id,uid:auth.currentUser.uid,sellerName:seller.sellerName,sellerUsername:seller.sellerUsername,sellerRole:seller.sellerRole,priceKind:seller.sellerRole==="trader"?"wholesale":"retail",category:normalizeListingCategory(item.category),listingSubcategory:String(item.listingSubcategory||""),sparePartCategory:item.sparePartCategory||"",phoneModel:item.phoneModel||"",title:item.title,description:item.description,price:Number(item.price),quantity:Number(item.quantity ?? 0),image:item.image,location:item.location||null,status:"approved",createdAtMs:Date.now(),city:""});synced++;
    }catch(err){lastError=err;remaining.push(item);console.error("Retry pending listing:",err);}
   }
@@ -1598,11 +1598,11 @@ $("productListingForm").addEventListener("submit",async function(e){
   try{
    const seller=await getSellerPublicInfo(auth.currentUser);
    const listingRef=db.collection("listings").doc();
-   const listingPayload={ownerUid:auth.currentUser.uid,sellerName:seller.sellerName,sellerUsername:seller.sellerUsername,sellerRole:seller.sellerRole,priceKind:seller.sellerRole==="trader"?"wholesale":"retail",section:normalizeListingCategory(item.category),category:normalizeListingCategory(item.category),listingSubcategory:String(item.listingSubcategory||""),sparePartCategory:item.sparePartCategory||"",phoneModel:item.phoneModel||"",title:item.title,description:item.description,barcode:item.barcode||"",priceIQD:item.price,quantity:item.quantity,imageData:item.image,location:item.location||null,city:"",contact:"",imagePaths:[],status:item.quantity===0?"sold_out":"approved",createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+   const listingPayload={ownerUid:auth.currentUser.uid,sellerName:seller.sellerName,sellerUsername:seller.sellerUsername,sellerRole:seller.sellerRole,priceKind:seller.sellerRole==="trader"?"wholesale":"retail",section:normalizeListingCategory(item.category),category:normalizeListingCategory(item.category),listingSubcategory:String(item.listingSubcategory||""),sparePartCategory:item.sparePartCategory||"",phoneModel:item.phoneModel||"",title:item.title,description:item.description,barcode:item.barcode||"",priceIQD:item.price,quantity:item.quantity,imageData:item.image,location:item.location||null,city:"",contact:"",imagePaths:[],status:item.quantity===0?"sold_out":"approved",createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
    if(publishPermission==="promotion"){
     const settings=await db.collection("appSettings").doc("adSubscriptions").get();
     const requestRef=db.collection("adPromotionRequests").doc();
-    await requestRef.set({...listingPayload,listingId:listingRef.id,ownerUid:auth.currentUser.uid,priceIQD:Number(settings.data().priceIQD||1000),status:"pending_payment",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    await requestRef.set({...listingPayload,listingId:listingRef.id,ownerUid:auth.currentUser.uid,promotionFeeIQD:Number(settings.data().priceIQD||1000),promotionStatus:"pending_payment",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
     throw new Error("تم إرسال طلب ترويج الإعلان إلى المدير. سيظهر للجميع بعد تأكيد استلام مبلغ "+Number(settings.data().priceIQD||1000).toLocaleString("ar-IQ")+" دينار.");
    }
    const batch=db.batch();
@@ -1851,18 +1851,18 @@ async function loadTraderSubscription(){
 async function canPublishListing(){
  if(!auth.currentUser){alert("سجّل الدخول أولاً.");return false;}
  try{
-  const settings=await db.collection("appSettings").doc("adSubscriptions").get();
-  const enabled=settings.exists&&settings.data().enabled===true;
   const profile=await db.collection("users").doc(auth.currentUser.uid).get();
   const isAdmin=await checkAdminAccess().catch(()=>false);
   if(isAdmin)return true;
-  if(!profile.exists||profile.data().accountStatus==="banned"){ $("listingSaveState").textContent="هذا الحساب غير مسموح له بالنشر حالياً.";return false;}
-  if(!enabled)return true;
+  if(!profile.exists||profile.data().accountStatus==="banned"){$("listingSaveState").textContent="هذا الحساب غير مسموح له بالنشر حالياً.";return false;}
   const limit=await db.collection("dailyAdLimits").doc(auth.currentUser.uid).get();
   const last=limit.exists&&limit.data().lastPostedAt&&typeof limit.data().lastPostedAt.toDate==="function"?limit.data().lastPostedAt.toDate().getTime():0;
   if(Date.now()-last>=86400000)return true;
+  const settings=await db.collection("appSettings").doc("adSubscriptions").get();
+  const enabled=settings.exists&&settings.data().enabled===true;
+  if(!enabled){$("listingSaveState").textContent="لقد نشرت إعلانك المجاني خلال آخر 24 ساعة. يمكنك نشر إعلان جديد بعد اكتمال 24 ساعة.";return false;}
   const price=Number(settings.data().priceIQD||1000);
-  $("listingSaveState").textContent="استخدمت إعلانك المجاني خلال آخر 24 ساعة. يمكنك إرسال طلب ترويج لهذا الإعلان مقابل "+price.toLocaleString("ar-IQ")+" دينار، وسيظهر بعد تأكيد المدير للدفع.";
+  $("listingSaveState").textContent="انتهى حدك المجاني لهذا اليوم. يمكنك طلب ترويج هذا الإعلان مقابل "+price.toLocaleString("ar-IQ")+" دينار. سيظهر للجميع بعد تأكيد المدير للدفع.";
   return "promotion";
  }catch(e){console.error(e);$("listingSaveState").textContent="تعذر التحقق من إعدادات النشر؛ حاول مجدداً.";return false;}
 }
@@ -5064,7 +5064,56 @@ const mo=new MutationObserver(awInstall);if(document.body)mo.observe(document.bo
  load();
  document.addEventListener("click",e=>{if(e.target.closest('[data-admin-tab="adminBranchPanel"]'))load();});
 })();
-</script></body>
+</script><script id="alam-ad-subscription-manager">
+(function(){
+ "use strict";
+ const $=id=>document.getElementById(id);
+ const money=n=>Number(n||0).toLocaleString("ar-IQ")+" د.ع";
+ async function admin(){if(!(await checkAdminAccess()))throw Error("هذه الصلاحية للمدير فقط.");}
+ async function loadSettings(){
+  await admin();const snap=await db.collection("appSettings").doc("adSubscriptions").get(),x=snap.exists?snap.data():{enabled:false,priceIQD:1000};
+  $("adPromotionPrice").value=Number(x.priceIQD||1000);
+  $("adSubscriptionState").textContent=x.enabled===true?"اشتراكات الترويج مفعّلة":"النشر مجاني حالياً";
+  $("adSubscriptionState").className="badge "+(x.enabled===true?"ok":"no");
+  $("toggleAdSubscription").textContent=x.enabled===true?"إيقاف اشتراكات الإعلانات":"تفعيل اشتراكات الإعلانات";
+  $("adSubscriptionSettingsState").textContent="سعر الترويج الحالي: "+money(x.priceIQD||1000);
+ }
+ async function saveSettings(enabled){
+  await admin();const price=Number($("adPromotionPrice").value);
+  if(!Number.isSafeInteger(price)||price<1||price>1000000)throw Error("أدخل سعراً صحيحاً بين 1 و1,000,000 دينار.");
+  await db.collection("appSettings").doc("adSubscriptions").set({enabled,priceIQD:price,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:auth.currentUser.uid},{merge:true});
+  await loadSettings();$("adSubscriptionSettingsState").textContent=enabled?"تم تفعيل الترويج بسعر "+money(price)+" لكل إعلان.":"تم إيقاف الترويج؛ بقي النشر المجاني متاحاً.";
+ }
+ async function loadRequests(){
+  await admin();const root=$("adminAdPromotionRequests");root.innerHTML='<div class="panel empty">جارٍ التحميل…</div>';
+  const snap=await db.collection("adPromotionRequests").where("promotionStatus","==","pending_payment").limit(100).get();
+  if(snap.empty){root.innerHTML='<div class="panel empty">لا توجد طلبات ترويج معلّقة.</div>';return;}
+  root.innerHTML=snap.docs.map(d=>{const x=d.data();return '<div class="order"><strong>'+escapeHtml(String(x.title||"إعلان"))+'</strong><p class="muted">صاحب الإعلان: '+escapeHtml(String(x.sellerName||"مستخدم"))+' · المبلغ: '+money(x.promotionFeeIQD)+'</p><p>'+escapeHtml(String(x.description||"").slice(0,220))+'</p><div class="rowitem"><button type="button" class="primary" data-ad-approve="'+d.id+'">تأكيد الدفع والنشر للجميع</button><button type="button" class="danger" data-ad-reject="'+d.id+'">رفض الطلب</button></div></div>';}).join("");
+ }
+ async function approve(id){
+  await admin();const ref=db.collection("adPromotionRequests").doc(id),snap=await ref.get();if(!snap.exists)throw Error("الطلب غير موجود.");
+  const x=snap.data();if(x.promotionStatus!=="pending_payment")throw Error("تمت معالجة الطلب مسبقاً.");
+  const listingId=String(x.listingId||"");if(!listingId)throw Error("رقم الإعلان غير موجود.");
+  const {promotionStatus,promotionFeeIQD,listingId:unused,...listing}=x;
+  const batch=db.batch();batch.set(db.collection("listings").doc(listingId),{...listing,status:Number(x.quantity||0)===0?"sold_out":"approved",createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  batch.update(ref,{promotionStatus:"approved",approvedListingId:listingId,reviewedBy:auth.currentUser.uid,reviewedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  await batch.commit();await loadRequests();
+ }
+ async function reject(id){await admin();await db.collection("adPromotionRequests").doc(id).update({promotionStatus:"rejected",reviewedBy:auth.currentUser.uid,reviewedAt:firebase.firestore.FieldValue.serverTimestamp()});await loadRequests();}
+ function install(){
+  const panel=$("adminAdSubscriptionPanel");if(!panel||panel.dataset.bound)return;panel.dataset.bound="1";
+  $("saveAdSubscriptionSettings").addEventListener("click",async()=>{const b=$("saveAdSubscriptionSettings");b.disabled=true;try{const s=await db.collection("appSettings").doc("adSubscriptions").get();await saveSettings(s.exists&&s.data().enabled===true);}catch(e){$("adSubscriptionSettingsState").textContent=e.message;}finally{b.disabled=false;}});
+  $("toggleAdSubscription").addEventListener("click",async()=>{const b=$("toggleAdSubscription");b.disabled=true;try{const s=await db.collection("appSettings").doc("adSubscriptions").get();await saveSettings(!(s.exists&&s.data().enabled===true));}catch(e){$("adSubscriptionSettingsState").textContent=e.message;}finally{b.disabled=false;}});
+  $("refreshAdPromotionRequests").addEventListener("click",()=>loadRequests().catch(e=>$("adminAdPromotionRequests").textContent=e.message));
+  $("adminAdPromotionRequests").addEventListener("click",e=>{const a=e.target.closest("[data-ad-approve]"),r=e.target.closest("[data-ad-reject]");if(a){a.disabled=true;approve(a.dataset.adApprove).catch(err=>{a.disabled=false;alert(err.message);});}if(r){r.disabled=true;reject(r.dataset.adReject).catch(err=>{r.disabled=false;alert(err.message);});}});
+  const tab=document.querySelector('[data-admin-tab="adminGlobalControlsPanel"]');if(tab)tab.addEventListener("click",()=>{loadSettings().catch(e=>$("adSubscriptionSettingsState").textContent=e.message);loadRequests().catch(e=>$("adminAdPromotionRequests").textContent=e.message);});
+  loadSettings().catch(()=>{});
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install,{once:true});else install();
+ const observer=new MutationObserver(install);observer.observe(document.body,{childList:true,subtree:true});setTimeout(()=>observer.disconnect(),30000);
+})();
+</script>
+</body>
 </html>
 <!-- synchronized build marker: admin controls + dhikr -->
 
