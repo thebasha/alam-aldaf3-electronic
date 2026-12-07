@@ -1966,6 +1966,7 @@ async function saveProfile(e){
 }
 async function ensureUserProfile(user){
  try{
+  if(user.email&&typeof user.reload==="function")await user.reload();
   const ref=db.collection("users").doc(user.uid);
   const snap=await ref.get();
   if(!snap.exists){
