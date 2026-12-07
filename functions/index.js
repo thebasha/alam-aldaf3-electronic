@@ -2,6 +2,7 @@ const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { initializeApp } = require("firebase-admin/app");
 const { getFirestore, FieldValue } = require("firebase-admin/firestore");
 const { getStorage } = require("firebase-admin/storage");
+const { getMessaging } = require("firebase-admin/messaging");
 const crypto = require("node:crypto");
 
 initializeApp();
@@ -440,3 +441,105 @@ exports.disableSettlementAccount = onCall(async (request) => {
  await ref.set({enabled:false,updatedBy:adminUid,updatedAt:FieldValue.serverTimestamp()},{merge:true});
  return {success:true,enabled:false};
 });
+
+
+// Device-token registration and manager-controlled push notifications.
+exports.registerPushToken = onCall(async (request) => {
+  const uid = requireUser(request);
+  const { token, platform } = request.data || {};
+  if (typeof token !== "string" || token.length < 40 || token.length > 4096 ||
+      !["web", "android", "ios"].includes(platform)) {
+    throw new HttpsError("invalid-argument", "رمز الإشعارات أو نوع الجهاز غير صالح.");
+  }
+  const tokenId = crypto.createHash("sha256").update(token).digest("hex");
+  await db.doc("pushTokens/" + tokenId).set({
+    uid, token, platform, enabled: true, updatedAt: FieldValue.serverTimestamp()
+  }, { merge: true });
+  return { success: true };
+});
+
+exports.setPushPreference = onCall(async (request) => {
+  const uid = requireUser(request);
+  const { enabled } = request.data || {};
+  if (typeof enabled !== "boolean") throw new HttpsError("invalid-argument", "إعداد الإشعارات غير صالح.");
+  await db.doc("notificationPreferences/" + uid).set({
+    uid, pushEnabled: enabled, updatedAt: FieldValue.serverTimestamp()
+  }, { merge: true });
+  if (!enabled) {
+    const tokens = await db.collection("pushTokens").where("uid", "==", uid).get();
+    const batch = db.batch();
+    tokens.docs.forEach(doc => batch.set(doc.ref, { enabled: false, updatedAt: FieldValue.serverTimestamp() }, { merge: true }));
+    await batch.commit();
+  }
+  return { success: true, enabled };
+});
+
+exports.publishAppContent = onCall(async (request) => {
+  const adminUid = requireAdmin(request);
+  const { type, title, body, target, sendNotification } = request.data || {};
+  if (!["announcement", "news", "offer"].includes(type) ||
+      typeof title !== "string" || title.trim().length < 3 || title.length > 100 ||
+      typeof body !== "string" || body.trim().length < 3 || body.length > 2000 ||
+      !["all", "customers", "traders", "offices", "doctors"].includes(target) ||
+      typeof sendNotification !== "boolean") {
+    throw new HttpsError("invalid-argument", "تحقق من نوع المنشور والعنوان والمحتوى والجمهور.");
+  }
+  const ref = await db.collection("appContent").add({
+    type, title: title.trim(), body: body.trim(), target, active: true,
+    createdBy: adminUid, createdAt: FieldValue.serverTimestamp()
+  });
+  let push = { sent: 0, failed: 0 };
+  if (sendNotification) push = await dispatchAppPush({ title: title.trim(), body: body.trim(), target, contentId: ref.id, adminUid });
+  return { success: true, contentId: ref.id, push };
+});
+
+exports.sendAppPushNotification = onCall(async (request) => {
+  const adminUid = requireAdmin(request);
+  const { title, body, audience, targetUid } = request.data || {};
+  if (typeof title !== "string" || title.trim().length < 3 || title.length > 100 ||
+      typeof body !== "string" || body.trim().length < 3 || body.length > 1000 ||
+      !["all", "user"].includes(audience) ||
+      (audience === "user" && (typeof targetUid !== "string" || targetUid.length < 1 || targetUid.length > 128))) {
+    throw new HttpsError("invalid-argument", "بيانات الإشعار غير صالحة.");
+  }
+  return await dispatchAppPush({ title: title.trim(), body: body.trim(), audience, targetUid, adminUid });
+});
+
+async function dispatchAppPush({ title, body, target, audience, targetUid, contentId, adminUid }) {
+  let query = db.collection("pushTokens").where("enabled", "==", true);
+  const uid = targetUid || (audience === "user" ? targetUid : null);
+  if (uid) query = query.where("uid", "==", uid);
+  const snap = await query.limit(2000).get();
+  const eligible = [];
+  for (const doc of snap.docs) {
+    const tokenData = doc.data();
+    if (uid) { eligible.push(doc); continue; }
+    const pref = await db.doc("notificationPreferences/" + tokenData.uid).get();
+    if (!pref.exists || pref.data().pushEnabled !== false) eligible.push(doc);
+  }
+  let sent = 0, failed = 0;
+  for (let i = 0; i < eligible.length; i += 500) {
+    const group = eligible.slice(i, i + 500);
+    if (!group.length) continue;
+    const response = await getMessaging().sendEachForMulticast({
+      tokens: group.map(d => d.data().token),
+      notification: { title, body },
+      data: { contentId: contentId || "", click_action: "FLUTTER_NOTIFICATION_CLICK" },
+      android: { priority: "high", notification: { channelId: "default" } }
+    });
+    sent += response.successCount; failed += response.failureCount;
+    const batch = db.batch();
+    response.responses.forEach((result, index) => {
+      if (!result.success && ["messaging/registration-token-not-registered", "messaging/invalid-registration-token"].includes(result.error && result.error.code)) {
+        batch.set(group[index].ref, { enabled: false, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+      }
+    });
+    await batch.commit();
+  }
+  await db.collection("notificationSendLogs").add({
+    title, body, target: target || audience || "all", targetUid: targetUid || null,
+    contentId: contentId || null, sent, failed, createdBy: adminUid,
+    createdAt: FieldValue.serverTimestamp()
+  });
+  return { success: true, sent, failed, registeredDevices: eligible.length };
+}
