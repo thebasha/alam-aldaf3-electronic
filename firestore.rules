@@ -1027,6 +1027,24 @@ service cloud.firestore {
           && request.resource.data.status in ['processing','ready','delivered','rejected'] && request.resource.data.reply is string && request.resource.data.reply.size() <= 1200);
       allow delete: if isAdmin();
     }
+    match /appContent/{contentId} {
+      allow read: if signedIn() && resource.data.active == true
+        && (resource.data.target == 'all'
+          || (resource.data.target == 'customers' && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.requestedRole == 'consumer')
+          || (resource.data.target == 'traders' && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.requestedRole in ['trader','trader_pending'])
+          || (resource.data.target == 'offices' && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.requestedRole in ['office','office_pending'])
+          || (resource.data.target == 'doctors' && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.requestedRole in ['doctor','doctor_pending']));
+      allow write: if false;
+    }
+    match /pushTokens/{tokenId} {
+      allow read, write: if false;
+    }
+    match /notificationPreferences/{uid} {
+      allow read, write: if false;
+    }
+    match /notificationSendLogs/{logId} {
+      allow read, write: if isAdmin();
+    }
     match /{document=**} {
       allow read, write: if false;
     }
