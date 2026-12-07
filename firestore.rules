@@ -159,7 +159,7 @@ service cloud.firestore {
       allow read: if owns(uid) || isAdmin();
       allow update: if (owns(uid)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          'displayName', 'phone', 'governorate', 'nickname', 'username', 'about', 'hideEmail',
+          'displayName', 'phone', 'governorate', 'nickname', 'username', 'about', 'hideEmail', 'emailVerified',
           'hidePhone', 'photoData', 'locationSharingEnabled', 'locationPrecision', 'driverOnline', 'driverLocation', 'driverLocationUpdatedAt', 'updatedAt'
         ])
         && (!('driverOnline' in request.resource.data) || ((resource.data.requestedRole == 'taxi' || resource.data.accountType == 'taxi') && request.resource.data.driverOnline is bool))
@@ -177,6 +177,7 @@ service cloud.firestore {
         && (!('photoData' in request.resource.data) || (request.resource.data.photoData is string && request.resource.data.photoData.size() <= 220000))
         && (!('locationSharingEnabled' in request.resource.data) || request.resource.data.locationSharingEnabled is bool)
         && (!('locationPrecision' in request.resource.data) || request.resource.data.locationPrecision in ['exact', 'approx'])
+        && (!('emailVerified' in request.resource.data.diff(resource.data).affectedKeys()) || (request.resource.data.emailVerified == true && request.auth.token.get('email_verified', false) == true))
         )
         || isAdmin();
       allow delete: if isAdmin();
@@ -211,8 +212,8 @@ service cloud.firestore {
         && subscriptionGateEnabled(request.resource.data.role)
         && exists(/databases/$(database)/documents/users/$(uid))
         && get(/databases/$(database)/documents/users/$(uid)).data.requestedRole == request.resource.data.role
-        && get(/databases/$(database)/documents/users/$(uid)).data.phoneVerified == true
-        && request.auth.token.phone_number is string
+        && ((get(/databases/$(database)/documents/users/$(uid)).data.phoneVerified == true && request.auth.token.phone_number is string)
+          || (get(/databases/$(database)/documents/users/$(uid)).data.emailVerified == true && request.auth.token.get('email_verified', false) == true))
         && request.resource.data.traderName is string
         && request.resource.data.traderName.size() <= 80
         && request.resource.data.email is string
