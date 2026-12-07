@@ -2737,47 +2737,53 @@ body:has(#appView:not(.hidden)) .basha-side-tools{display:flex}
 <script id="compact-navigation-script">
 (function(){
  const groups=[
-  {title:"الملف الشخصي",icon:"👤",items:[["بياناتي","profile"],["تعديل الملف الشخصي","profileForm"],["الأصدقاء","alamFriendsPanel"]]},
+  {title:"الإدارة",icon:"🛡️",items:[["لوحة المدير","action:admin"],["تعديل ترتيب الأقسام","services"],["إدارة الإعلانات","alam-ad-manager"],["إدارة الاشتراكات","adminSubscriptionPricingPanel"]],admin:true},
   {title:"التجارة والبيع",icon:"🛍️",items:[["نشر منتج","publish"],["المتجر","store"],["قطع الغيار","spareParts"]]},
   {title:"الطلبات والمشتريات",icon:"📦",items:[["الطلبات","orders"],["سلة المشتريات","cart"],["مشترياتي والفواتير","bashaPurchaseHistory"]]},
   {title:"الخدمات والتنقل",icon:"🚕",items:[["الخدمات","services"],["النقل والتوصيل","transport"]]},
   {title:"الحسابات والاشتراكات",icon:"💳",items:[["المحفظة","wallet"],["الاشتراك","traderSubscriptionCard"],["الفواتير","bashaPurchaseHistory"]]},
-  {title:"الدعم والتواصل",icon:"🎧",items:[["الدعم","action:support"],["الشكاوى والمقترحات","action:feedback"],["دعوة الأصدقاء","action:invite"],["حول التطبيق","action:about"]]},
-  {title:"الإدارة",icon:"🛡️",items:[["لوحة المدير","action:admin"],["إدارة الإعلانات","alam-ad-manager"],["إدارة الاشتراكات","adminSubscriptionPricingPanel"]],admin:true}
+  {title:"الدعم والتواصل",icon:"🎧",items:[["الدعم","action:support"],["الشكاوى والمقترحات","action:feedback"],["دعوة الأصدقاء","action:invite"],["حول التطبيق","action:about"]]}
  ];
- function buildAccordionMenu(host,profileMode){
-  if(!host||host.dataset.compactBuilt==="1")return;
-  host.dataset.compactBuilt="1";
-  host.innerHTML="";
-  groups.forEach((g,index)=>{
-   const wrap=document.createElement("section");wrap.className="basha-accordion"+(index===0?" open":"");
-   const toggle=document.createElement("button");toggle.type="button";toggle.className="basha-accordion-toggle";toggle.setAttribute("aria-expanded",index===0?"true":"false");
-   toggle.innerHTML="<span>"+g.icon+"</span><span>"+g.title+"</span><span class='basha-chevron'>⌄</span>";
+ const orderKey="alam_fb_menu_group_order_v1";
+ const itemKey=id=>"alam_fb_menu_items_"+id+"_v1";
+ const readOrder=()=>{try{const saved=JSON.parse(localStorage.getItem(orderKey)||"[]");return [...saved.filter(x=>groups.some(g=>g.title===x)),...groups.map(g=>g.title).filter(x=>!saved.includes(x))];}catch(_){return groups.map(g=>g.title);}};
+ const persistOrder=host=>{const ids=[...host.querySelectorAll(".basha-accordion")].map(x=>x.dataset.group);localStorage.setItem(orderKey,JSON.stringify(ids));};
+ function sortItems(group,panel){
+  let saved=[];try{saved=JSON.parse(localStorage.getItem(itemKey(group.title))||"[]");}catch(_){}
+  const buttons=[...panel.children];buttons.sort((a,b)=>{const ai=saved.indexOf(a.dataset.menuTarget),bi=saved.indexOf(b.dataset.menuTarget);return (ai<0?999:ai)-(bi<0?999:bi);});buttons.forEach(b=>panel.appendChild(b));
+ }
+ function buildAccordionMenu(host){
+  if(!host)return;
+  host.dataset.compactBuilt="1";host.innerHTML="";
+  const profile=document.createElement("button");profile.type="button";profile.className="basha-wallet-primary";profile.dataset.menuProfile="1";profile.innerHTML="<span>👤</span><strong>ملفي الشخصي</strong><small>بيانات الحساب · معلوماتي · مشترياتي</small>";
+  profile.addEventListener("click",()=>{if(typeof window.showPage==="function")window.showPage("profile");host.closest("#bashaDrawer")?.classList.remove("open");document.getElementById("bashaDrawerBackdrop")?.classList.remove("open");});
+  host.appendChild(profile);
+  const sorted=readOrder();
+  sorted.forEach((name,index)=>{
+   const g=groups.find(x=>x.title===name);if(!g)return;
+   const wrap=document.createElement("section");wrap.className="basha-accordion";wrap.dataset.group=g.title;wrap.draggable=true;
+   const toggle=document.createElement("button");toggle.type="button";toggle.className="basha-accordion-toggle";toggle.setAttribute("aria-expanded","false");
+   toggle.innerHTML="<span>"+g.icon+"</span><span>"+g.title+"</span><span class='basha-chevron'>⌄</span><span class='menu-drag-hint' aria-hidden='true'>⠿</span>";
    const panel=document.createElement("div");panel.className="basha-accordion-panel";
    g.items.forEach(([label,target])=>{
-    const b=document.createElement("button");b.type="button";b.textContent=label;
-    b.addEventListener("click",()=>{
+    const b=document.createElement("button");b.type="button";b.textContent=label;b.dataset.menuTarget=target;b.draggable=true;
+    b.addEventListener("click",async()=>{
      if(target.startsWith("action:")){
       const action=target.slice(7);
       if(action==="invite"){document.getElementById("bashaInviteFriends")?.click();return;}
-      const existing=document.querySelector('[data-basha-action="'+action+'"]');
-      if(existing){existing.click();return;}
-      if(action==="admin"){document.getElementById("adminDashboard")?.scrollIntoView({behavior:"smooth"});return;}
-      return;
+      if(action==="admin"){if(typeof window.loadAdminDashboard==="function")await window.loadAdminDashboard();else document.getElementById("openAdminBtn")?.click();}
+      else document.querySelector('[data-basha-action="'+action+'"]')?.click();
+     }else{
+      const el=document.getElementById(target);
+      if(target==="services"&&typeof window.showPage==="function")window.showPage("services");
+      else if(el&&typeof window.showPage==="function"&&el.classList.contains("page"))window.showPage(target);
+      else if(el){if(typeof window.showPage==="function")window.showPage("profile");setTimeout(()=>document.getElementById(target)?.scrollIntoView({behavior:"smooth",block:"start"}),120);}
      }
-     const el=document.getElementById(target);
-     if(profileMode&&el){
-      if(["profile","publish","store","spareParts","cart","orders","services","transport","wallet"].includes(target)){
-       if(typeof window.showPage==="function")window.showPage(target);
-      }else el.scrollIntoView({behavior:"smooth",block:"start"});
-     }else if(el){
-      if(typeof window.showPage==="function"&&el.classList.contains("page"))window.showPage(target);
-      else {const profile=document.getElementById("profile");if(profile&&typeof window.showPage==="function")window.showPage("profile");setTimeout(()=>document.getElementById(target)?.scrollIntoView({behavior:"smooth",block:"start"}),100);}
-     }
-     if(!profileMode){document.getElementById("bashaDrawer")?.classList.remove("open");document.getElementById("bashaDrawerBackdrop")?.classList.remove("open");}
+     host.closest("#bashaDrawer")?.classList.remove("open");document.getElementById("bashaDrawerBackdrop")?.classList.remove("open");
     });
     panel.appendChild(b);
    });
+   sortItems(g,panel);
    toggle.addEventListener("click",()=>{
     const opening=!wrap.classList.contains("open");
     host.querySelectorAll(".basha-accordion").forEach(x=>{x.classList.remove("open");x.querySelector(".basha-accordion-toggle")?.setAttribute("aria-expanded","false");});
@@ -2785,19 +2791,35 @@ body:has(#appView:not(.hidden)) .basha-side-tools{display:flex}
    });
    wrap.append(toggle,panel);host.appendChild(wrap);
   });
+  let draggedGroup=null,draggedItem=null;
+  host.addEventListener("dragstart",e=>{
+   const item=e.target.closest(".basha-accordion-panel button[draggable='true']");
+   const group=e.target.closest(".basha-accordion[draggable='true']");
+   if(item){draggedItem=item;draggedGroup=item.closest(".basha-accordion");e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain","item");}
+   else if(group){draggedGroup=group;draggedItem=null;e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain","group");}
+  });
+  host.addEventListener("dragover",e=>{if(draggedGroup||draggedItem)e.preventDefault();});
+  host.addEventListener("drop",e=>{
+   const targetItem=e.target.closest(".basha-accordion-panel button[draggable='true']");
+   const targetGroup=e.target.closest(".basha-accordion[draggable='true']");
+   if(draggedItem&&targetItem&&draggedGroup===targetItem.closest(".basha-accordion")){
+    e.preventDefault();const panel=targetItem.parentElement;const r=targetItem.getBoundingClientRect();panel.insertBefore(draggedItem,e.clientY<r.top+r.height/2?targetItem:targetItem.nextSibling);
+    localStorage.setItem(itemKey(draggedGroup.dataset.group),JSON.stringify([...panel.children].map(x=>x.dataset.menuTarget)));
+   }else if(draggedGroup&&targetGroup&&draggedGroup!==targetGroup&&!draggedItem){
+    e.preventDefault();const r=targetGroup.getBoundingClientRect();host.insertBefore(draggedGroup,e.clientY<r.top+r.height/2?targetGroup:targetGroup.nextSibling);persistOrder(host);
+   }
+   draggedGroup=null;draggedItem=null;
+  });
+  host.addEventListener("dragend",()=>{draggedGroup=null;draggedItem=null;});
  }
  function init(){
-  const drawer=document.getElementById("bashaDrawer");
-  const nav=drawer?.querySelector("nav");
-  if(nav)buildAccordionMenu(nav,false);
+  const drawer=document.getElementById("bashaDrawer"),nav=drawer?.querySelector("nav");
+  if(nav)buildAccordionMenu(nav);
   const profile=document.getElementById("profile");
-  if(profile&&!document.getElementById("bashaProfileNavigation")){
-   const menu=document.createElement("div");menu.id="bashaProfileNavigation";menu.setAttribute("aria-label","أقسام الملف الشخصي");
-   const heading=document.createElement("div");heading.textContent="أقسام الحساب";heading.style.cssText="font-weight:800;font-size:13px;padding:3px 5px 7px;color:#17334b";
-   menu.appendChild(heading);profile.insertBefore(menu,profile.firstChild);buildAccordionMenu(menu,true);
-  }
+  document.getElementById("bashaProfileNavigation")?.remove();
+  if(profile){profile.querySelectorAll('[data-profile-menu-duplicate],.basha-profile-quick-menu').forEach(x=>x.remove());}
  }
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(init,0),{once:true});else setTimeout(init,0);
 })();
 </script>
 
