@@ -943,7 +943,7 @@ service cloud.firestore {
       allow create: if owns(uid) && request.resource.data.keys().hasOnly(['uid','role','name','specialty','clinicName','phone','governorate','city','address','about','hours','location','published','createdAt','updatedAt'])
         && request.resource.data.uid == uid && request.resource.data.role in ['doctor','pharmacy']
         && get(/databases/$(database)/documents/users/$(uid)).data.requestedRole == request.resource.data.role
-        && hasValidTraderSubscription(uid)
+        && (request.resource.data.published == false || hasValidTraderSubscription(uid))
         && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100
         && request.resource.data.phone is string && request.resource.data.phone.size() >= 7 && request.resource.data.phone.size() <= 40
         && request.resource.data.city is string && request.resource.data.city.size() > 0 && request.resource.data.city.size() <= 80
@@ -957,7 +957,7 @@ service cloud.firestore {
       allow update: if owns(uid) && resource.data.uid == uid && request.resource.data.uid == uid
         && request.resource.data.role == resource.data.role
         && get(/databases/$(database)/documents/users/$(uid)).data.requestedRole == resource.data.role
-        && hasValidTraderSubscription(uid)
+        && (request.resource.data.published == false || hasValidTraderSubscription(uid))
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','specialty','clinicName','phone','governorate','city','address','about','hours','location','published','updatedAt'])
         && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100
         && request.resource.data.phone is string && request.resource.data.phone.size() >= 7 && request.resource.data.phone.size() <= 40
