@@ -2594,6 +2594,12 @@ body:has(#appView:not(.hidden)) .basha-side-tools{display:flex}
   const drawer=document.createElement("aside");drawer.id="bashaDrawer";drawer.className="basha-drawer";drawer.setAttribute("aria-label","القائمة الجانبية");
   drawer.innerHTML='<div class="basha-drawer-head"><strong>القائمة الرئيسية</strong><button type="button" id="bashaDrawerClose" aria-label="إغلاق">✕</button></div><nav class="basha-main-menu basha-user-wallet-menu"><button type="button" class="basha-wallet-primary" data-basha-go="wallet"><span>💳</span><strong>محفظتي</strong><small>الرصيد · شحن المحفظة · السحب · التحويل · سجل العمليات</small></button></nav><div class="basha-drawer-tools" id="bashaDrawerTools"><button type="button" class="basha-drawer-mini" data-basha-action="support">🎧 دعم</button><button type="button" class="basha-drawer-mini" data-basha-action="feedback">✉️ شكاوى</button><button type="button" class="basha-drawer-mini" id="bashaInviteFriends">👥 دعوة</button><button type="button" class="basha-drawer-mini" data-basha-action="about">ℹ️ عنا</button></div><p style="font-size:13px;color:#c9d9e8;margin-top:20px">عالم الدفع الإلكتروني</p>';
   document.body.append(backdrop,drawer);
+  const logoutItem=document.createElement("button");
+  logoutItem.type="button";logoutItem.id="bashaDrawerLogout";logoutItem.className="basha-drawer-logout";
+  logoutItem.textContent="↪ تسجيل الخروج من الحساب";
+  logoutItem.addEventListener("click",async()=>{close();if(typeof logout==="function")await logout();});
+  drawer.appendChild(logoutItem);
+
   const quick=$id("feedbackShortcut")?.closest(".quick-tools");
   if(quick)quick.classList.add("hidden");
   const invite=$id("bashaInviteFriends");
@@ -3844,7 +3850,8 @@ button{font-size:14px;line-height:1.4}
  function badge(kind){return document.querySelector('[data-alam-notify="'+kind+'"]');}
  function prefs(){try{return JSON.parse(localStorage.getItem("alam-notify-style:"+currentUid)||"{}")}catch(e){return {}}}
  function render(kind){const b=badge(kind);if(!b)return;const n=Object.keys(bucketCounts).filter(k=>k.indexOf(kind+":")===0).reduce((sum,k)=>sum+(bucketCounts[k]||0),0)+(counts[kind]||0);const p=prefs(),style=p.style||"bell",color=p.color||"red";const colors={red:"#dc2626",blue:"#1677c8",gold:"#c58b12"};b.style.background=colors[color]||colors.red;b.style.display=n?"inline-flex":"none";b.style.width=style==="dot"?"12px":"auto";b.style.minWidth=style==="dot"?"12px":"21px";b.style.height=style==="dot"?"12px":"21px";b.style.padding=style==="dot"?"0":"0 6px";b.style.borderRadius=style==="dot"?"50%":"20px";b.textContent=style==="dot"?"":style==="star"?"★ "+(n>99?"99+":n):"🔔 "+(n>99?"99+":n);b.setAttribute("aria-label",n+" عناصر جديدة");}
- function setupStyleSettings(){const page=document.getElementById("bashaSettingsPage");if(!page||page.querySelector("#alamNotifyStyle"))return;const wrap=document.createElement("div");wrap.id="alamNotifyStyle";wrap.className="panel";wrap.style.marginTop="12px";wrap.innerHTML='<h3>🔔 تخصيص التنبيهات</h3><p class="muted">اختر شكل التنبيه ولونه. الإعداد خاص بحسابك على هذا الجهاز.</p><label class="field">شكل التنبيه<select id="alamNotifyStyleSelect" class="input"><option value="bell">جرس مع رقم</option><option value="dot">نقطة فقط</option><option value="star">نجمة مع رقم</option></select></label><label class="field">لون التنبيه<select id="alamNotifyColorSelect" class="input"><option value="red">أحمر</option><option value="blue">أزرق</option><option value="gold">ذهبي</option></select></label><p class="muted" id="alamNotifySaved">يتم حفظ اختيارك تلقائياً.</p>';page.appendChild(wrap);const a=wrap.querySelector("#alamNotifyStyleSelect"),b=wrap.querySelector("#alamNotifyColorSelect");const p=prefs();a.value=p.style||"bell";b.value=p.color||"red";function save(){if(!currentUid)return;localStorage.setItem("alam-notify-style:"+currentUid,JSON.stringify({style:a.value,color:b.value}));targets.forEach(t=>render(t.kind));wrap.querySelector("#alamNotifySaved").textContent="تم حفظ شكل التنبيهات على هذا الجهاز."}a.addEventListener("change",save);b.addEventListener("change",save);}
+ function setupStyleSettings(){const page=document.getElementById("bashaSettingsPage");if(!page||page.querySelector("#alamNotifyStyle"))return;const wrap=document.createElement("div");wrap.id="alamNotifyStyle";wrap.className="panel";wrap.style.marginTop="12px";wrap.innerHTML='<h3>🔔 تخصيص التنبيهات</h3><p class="muted">تحكم بظهور التنبيهات المنبثقة وشكلها ولونها. تُحفظ تفضيلاتك على هذا الجهاز.</p><label class="field"><span><input id="alamNotifyPopupToggle" type="checkbox" style="width:auto;vertical-align:middle"> إظهار الإشعارات المنبثقة داخل التطبيق</span></label><label class="field">شكل التنبيه<select id="alamNotifyStyleSelect" class="input"><option value="bell">جرس مع رقم</option><option value="dot">نقطة فقط</option><option value="star">نجمة مع رقم</option></select></label><label class="field">لون التنبيه<select id="alamNotifyColorSelect" class="input"><option value="red">أحمر</option><option value="blue">أزرق</option><option value="gold">ذهبي</option></select></label><p class="muted" id="alamNotifySaved">يتم حفظ اختيارك تلقائياً.</p>';page.appendChild(wrap);const a=wrap.querySelector("#alamNotifyStyleSelect"),b=wrap.querySelector("#alamNotifyColorSelect"),popup=wrap.querySelector("#alamNotifyPopupToggle");const p=prefs();a.value=p.style||"bell";b.value=p.color||"red";popup.checked=p.popup!==false;function save(){if(!currentUid)return;localStorage.setItem("alam-notify-style:"+currentUid,JSON.stringify({style:a.value,color:b.value,popup:popup.checked}));targets.forEach(t=>render(t.kind));wrap.querySelector("#alamNotifySaved").textContent="تم حفظ إعدادات التنبيهات على هذا الجهاز."}a.addEventListener("change",save);b.addEventListener("change",save);popup.addEventListener("change",save);}
+ function showPopup(t,n){const p=prefs();if(p.popup===false||!n)return;let box=document.getElementById("alamNotificationPopup");if(!box){box=document.createElement("button");box.type="button";box.id="alamNotificationPopup";box.style.cssText="position:fixed;z-index:10050;top:18px;left:16px;right:16px;width:calc(100% - 32px);max-width:420px;margin:auto;padding:14px 16px;border-radius:15px;background:#0b2b50;color:#fff;border:1px solid #e7b85b;box-shadow:0 12px 32px #0007;text-align:right;font-weight:700";document.body.appendChild(box);}box.textContent="🔔 "+t.title+" · لديك "+n+" تنبيه جديد";box.onclick=()=>{if(typeof window.showPage==="function")window.showPage(t.section);box.remove();};box.style.display="block";clearTimeout(box._hideTimer);box._hideTimer=setTimeout(()=>box.remove(),6500);}
  function setCount(kind,n){counts[kind]=Math.max(0,n);Object.keys(bucketCounts).filter(k=>k.indexOf(kind+":")===0).forEach(k=>delete bucketCounts[k]);render(kind);}
  function installBadge(t){
   const h=document.querySelector(t.selector);if(!h||h.querySelector('[data-alam-notify]'))return;
@@ -3860,7 +3867,7 @@ button{font-size:14px;line-height:1.4}
   const off=q.onSnapshot(s=>{
    if(first){first=false;if(!localStorage.getItem(key(uid,kind)))saveSeen(uid,kind);}
    const n=s.docs.filter(d=>{const x=d.data()||{},ts=x.createdAt&&x.createdAt.toMillis?x.createdAt.toMillis():x.createdAtMs||0;return ts>start&&(!accept||accept(x));}).length;
-   bucketCounts[bucketKey]=n;render(kind);
+   const previous=bucketCounts[bucketKey]||0;bucketCounts[bucketKey]=n;render(kind);if(!first&&n>previous){const target=targets.find(t=>t.kind===kind);if(target)showPopup(target,n-previous);}
   },e=>console.warn("Section notifications unavailable ("+kind+"):",e.code||e.message));
   unsubs.push(off);
  }
@@ -3900,6 +3907,12 @@ button{font-size:14px;line-height:1.4}
 </script>
 
 
+<style id="alam-account-exit-notification-style">
+#bashaDrawerLogout{display:block!important;width:100%;min-height:48px;margin-top:18px;padding:12px 14px;border:1px solid #e45b63;border-radius:12px;background:#a92330;color:#fff;font-size:14px;font-weight:800;text-align:center}
+#bashaDrawerLogout:active{background:#7f1722}
+#alamNotificationPopup{animation:alamNotifyIn .22s ease-out}
+@keyframes alamNotifyIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+</style>
 <style id="alam-chatgpt-sidebar-v3">
 #bashaDrawer{width:min(330px,88vw)!important;padding:14px 12px!important;background:#101b2b!important;border-left:1px solid #29384d!important;color:#e8eef7!important}
 #bashaDrawer .basha-drawer-head{padding:8px 6px 14px!important;border-bottom:1px solid #29384d!important}
