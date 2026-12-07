@@ -5923,4 +5923,65 @@ document.addEventListener("input",function(e){if(e.target&&e.target.id==="commun
 }
 </style>
 
+
+<style id="alam-compact-medical-community-home-v1">
+/* Compact medical shortcuts and community sections on the home screen */
+#home #medicalHomeShortcuts{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:6px!important;
+  margin:8px 0!important;
+}
+#home #medicalHomeShortcuts .service{
+  min-width:0!important;
+  min-height:76px!important;
+  height:76px!important;
+  padding:6px 3px!important;
+  border-radius:11px!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:3px!important;
+  text-align:center!important;
+}
+#home #medicalHomeShortcuts .service-icon{
+  width:27px!important;height:27px!important;min-width:27px!important;
+  margin:0 auto!important;border-radius:8px!important;font-size:15px!important;
+}
+#home #medicalHomeShortcuts .service strong{
+  display:block!important;font-size:9px!important;line-height:1.2!important;
+  margin:0!important;white-space:normal!important;
+}
+#home #medicalHomeShortcuts .service small{display:none!important}
+#home .community-hub{margin-top:9px!important}
+#home .community-hub .section-head{margin:10px 2px 7px!important}
+#home .community-hub .section-head h3{font-size:13px!important}
+#home .community-hub .community-grid{
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:6px!important;
+}
+#home .community-hub .community-grid button{
+  min-width:0!important;min-height:76px!important;height:76px!important;
+  padding:6px 3px!important;border-radius:11px!important;
+  display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;gap:3px!important;
+  text-align:center!important;
+}
+#home .community-hub .community-grid button>span{
+  font-size:17px!important;line-height:22px!important;
+}
+#home .community-hub .community-grid button>b{
+  font-size:9px!important;line-height:1.2!important;
+}
+#home .community-hub .community-grid button>small{display:none!important}
+@media(max-width:360px){
+ #home #medicalHomeShortcuts,#home .community-hub .community-grid{gap:4px!important}
+ #home #medicalHomeShortcuts .service,#home .community-hub .community-grid button{
+  height:70px!important;min-height:70px!important;padding:4px 2px!important
+ }
+ #home #medicalHomeShortcuts .service strong,#home .community-hub .community-grid button>b{font-size:8px!important}
+}
+</style>
+
 </body>
