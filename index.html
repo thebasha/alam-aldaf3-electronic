@@ -2336,14 +2336,14 @@ document.addEventListener("click",async e=>{
 });
 let signupPhoneConfirmation=null,loginPhoneConfirmation=null,signupRecaptcha=null,loginRecaptcha=null;
 function normalizeSignupEmail(value){
- return String(value||"").replace(/[\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069\\u00a0]/g,"").trim().toLowerCase();
+ return String(value||"").replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069\u00a0]/g,"").trim().toLowerCase();
 }
 function normalizeIraqiPhone(value){
- let p=String(value||"").replace(/[٠-٩۰-۹]/g,d=>String("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹".indexOf(d)%10)).replace(/[\\s().-]/g,"");
+ let p=String(value||"").replace(/[٠-٩۰-۹]/g,d=>String("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹".indexOf(d)%10)).replace(/[\s().-]/g,"");
  if(/^07[0-9]{9}$/.test(p))p="+964"+p.slice(1);
  else if(/^7[0-9]{9}$/.test(p))p="+964"+p;
  else if(/^9647[0-9]{9}$/.test(p))p="+"+p;
- return /^\\+[1-9][0-9]{7,14}$/.test(p)?p:"";
+ return /^\+[1-9][0-9]{7,14}$/.test(p)?p:"";
 }
 function refreshSignupVerificationUI(){
  const method=$("signupVerifyMethod").value,phoneMode=method==="phone";
@@ -2370,7 +2370,7 @@ async function registerAccount(event){
  const taxiVehicle=role==="taxi"?$("signupTaxiVehicle").value:"",taxiPlate=role==="taxi"?$("signupTaxiPlate").value.trim():"",taxiGovernorate=role==="taxi"?$("signupTaxiGovernorate").value:"",taxiCity=role==="taxi"?$("signupTaxiCity").value.trim():"";
  const message=$("authMessage"),button=$("signupSubmitBtn");
  if(!name){message.textContent="أدخل الاسم الكامل.";return;}
- if(method==="email"&&(!/^[^\\s@]+@[^\\s@.]+(?:\\.[^\\s@.]+)+$/.test(email)||password.length<6)){message.textContent="أدخل بريداً إلكترونياً صحيحاً مثل name@gmail.com وكلمة مرور لا تقل عن 6 أحرف.";return;}
+ if(method==="email"&&(!/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(email)||password.length<6)){message.textContent="أدخل بريداً إلكترونياً صحيحاً مثل name@gmail.com وكلمة مرور لا تقل عن 6 أحرف.";return;}
  if(method==="phone"&&!phone){message.textContent="أدخل رقم هاتف عراقي صحيحاً، مثال 07800000000 أو 07700000000.";return;}
   if(professionalRole&&(!shopName||!traderPhone||!governorate||!city||!businessActivity)){message.textContent="أكمل اسم النشاط ورقم الهاتف والمحافظة والمدينة ونوع النشاط.";return;}
  if(role==="taxi"&&(!taxiPhone||!taxiVehicle||!taxiPlate||!taxiGovernorate||!taxiCity)){message.textContent="أكمل رقم الهاتف ونوع المركبة ورقم اللوحة والمحافظة ومنطقة العمل.";return;}
