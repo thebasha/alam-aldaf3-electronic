@@ -1004,13 +1004,14 @@ service cloud.firestore {
     }
     match /pharmacyMessages/{id} {
       allow read: if isAdmin() || (signedIn() && (resource.data.patientUid == request.auth.uid || resource.data.pharmacyUid == request.auth.uid));
-      allow create: if signedIn() && request.resource.data.keys().hasOnly(['patientUid','patientName','pharmacyUid','pharmacyName','text','attachmentPath','attachmentName','deliveryRequested','deliveryAddress','deliveryLocation','status','reply','createdAt','updatedAt'])
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['patientUid','patientName','patientPhone','pharmacyUid','pharmacyName','text','attachmentPath','attachmentName','deliveryRequested','deliveryAddress','deliveryLocation','status','reply','createdAt','updatedAt'])
         && request.resource.data.patientUid == request.auth.uid
         && exists(/databases/$(database)/documents/providerProfiles/$(request.resource.data.pharmacyUid))
         && get(/databases/$(database)/documents/providerProfiles/$(request.resource.data.pharmacyUid)).data.role == 'pharmacy'
         && get(/databases/$(database)/documents/providerProfiles/$(request.resource.data.pharmacyUid)).data.published == true
         && hasValidTraderSubscription(request.resource.data.pharmacyUid)
         && request.resource.data.patientName is string && request.resource.data.patientName.size() <= 80
+        && request.resource.data.patientPhone is string && request.resource.data.patientPhone.size() <= 40
         && request.resource.data.pharmacyName is string && request.resource.data.pharmacyName.size() <= 100
         && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 1200
         && request.resource.data.attachmentPath is string && request.resource.data.attachmentName is string && request.resource.data.attachmentName.size() <= 200
@@ -1020,7 +1021,8 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time;
       allow update: if isAdmin()
         || (signedIn() && resource.data.patientUid == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['attachmentUrl','updatedAt']))
-        || (signedIn() && resource.data.pharmacyUid == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reply','updatedAt'])
+        || (signedIn() && resource.data.pharmacyUid == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reply','updatedAt','taxiRequestId'])
+          && (!('taxiRequestId' in request.resource.data) || (request.resource.data.taxiRequestId is string && request.resource.data.taxiRequestId.size() <= 100))
           && request.resource.data.status in ['processing','ready','delivered','rejected'] && request.resource.data.reply is string && request.resource.data.reply.size() <= 1200);
       allow delete: if isAdmin();
     }
