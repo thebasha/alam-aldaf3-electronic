@@ -49,6 +49,15 @@ service firebase.storage {
       allow delete: if isAdmin();
     }
 
+
+    match /pharmacy-prescriptions/{messageId}/{fileName} {
+      function messageDoc() { return firestore.get(/databases/(default)/documents/pharmacyMessages/$(messageId)); }
+      allow read: if isAdmin() || (signedIn() && (messageDoc().data.patientUid == request.auth.uid || messageDoc().data.pharmacyUid == request.auth.uid));
+      allow create, update: if signedIn() && messageDoc().data.patientUid == request.auth.uid
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('(image/(jpeg|png|webp)|application/pdf)');
+      allow delete: if isAdmin() || (signedIn() && messageDoc().data.patientUid == request.auth.uid);
+    }
     match /{allPaths=**} {
       allow read, write: if false;
     }
