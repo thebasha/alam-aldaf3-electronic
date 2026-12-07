@@ -837,6 +837,24 @@ body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-separator
 #alamSectionBackButton{pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:7px 15px;border:1px solid #c49a3a;border-radius:11px;background:#123b5b;color:#fff;font-size:13px;font-weight:900;box-shadow:0 3px 10px rgba(12,42,68,.16);cursor:pointer}
 #alamSectionBackButton:active{transform:scale(.97)}
 </style>
+<style id="alam-subscription-admin-readability">
+#adminSubscriptionsList .subscription-admin-card{background:#fff!important;border:1px solid #cbd8e5!important;color:#14283d!important;padding:16px!important;margin-bottom:12px}
+#adminSubscriptionsList .subscription-pending{border:2px solid #d99a24!important;background:#fffaf0!important}
+#adminSubscriptionsList .subscription-owner-name{display:block;background:#e8f3fb;color:#102d49;font-size:19px;font-weight:900;line-height:1.5;padding:12px 14px;border-radius:11px;margin-bottom:10px;overflow-wrap:anywhere}
+#adminSubscriptionsList .subscription-status-line{padding:0 2px 10px;border-bottom:1px solid #dbe4ed;color:#173b59}
+#adminSubscriptionsList .subscription-status-line strong{font-size:14px;color:#075985}
+#adminSubscriptionsList .badge{font-size:12px;font-weight:800;padding:7px 11px;background:#e7edf4;color:#243b53}
+#adminSubscriptionsList .badge.ok{background:#d9f3e5;color:#11623e}
+#adminSubscriptionsList .badge.sub-wait{background:#ffedc2;color:#754600}
+#adminSubscriptionsList .subscription-details{background:#f3f7fb;border:1px solid #dce6ef;border-radius:11px;padding:10px 12px;margin:10px 0;color:#24384d}
+#adminSubscriptionsList .subscription-details p{margin:7px 0;font-size:13px;line-height:1.65;color:#24384d;overflow-wrap:anywhere}
+#adminSubscriptionsList .subscription-details b{color:#102d49}
+#adminSubscriptionsList .sub-proof-box{background:#edf7ff;border:1px solid #a9cbe3;border-radius:12px;padding:12px;margin:10px 0;text-align:center;color:#123c5a}
+#adminSubscriptionsList .sub-proof-box strong{display:block;font-size:14px}
+#adminSubscriptionsList .sub-proof-box a{color:#075985;font-weight:800}
+#adminSubscriptionsList .subscription-actions{gap:8px;margin-top:12px}
+#adminSubscriptionsList .subscription-actions button{flex:1 1 145px}
+</style>
 </head>
 <body>
 <style id="sadaqa-shortcut-style">
@@ -2152,10 +2170,19 @@ async function loadAdminSubscriptions(){
  if(doctorToggle){doctorToggle.textContent=doctorEnabled?"إيقاف اشتراكات الأطباء":"تفعيل اشتراكات الأطباء";doctorToggle.className=doctorEnabled?"danger":"primary";}if(doctorState){doctorState.textContent=doctorEnabled?"مفعّلة":"متوقفة";doctorState.className=doctorEnabled?"badge ok":"badge no";}
  if(pharmacyToggle){pharmacyToggle.textContent=pharmacyEnabled?"إيقاف اشتراكات الصيدليات":"تفعيل اشتراكات الصيدليات";pharmacyToggle.className=pharmacyEnabled?"danger":"primary";}if(pharmacyState){pharmacyState.textContent=pharmacyEnabled?"مفعّلة":"متوقفة";pharmacyState.className=pharmacyEnabled?"badge ok":"badge no";}
  root.innerHTML='<div class="panel empty">جارٍ تحميل غرفة الاشتراكات…</div>';
- try{const snap=await db.collection("subscriptions").orderBy("createdAt","desc").limit(300).get(),rows=snap.docs.map(d=>({id:d.id,...d.data()}));
- root.innerHTML=rows.length?rows.map(x=>{const label=x.status==="active"?"فعال":x.status==="trial"?"تجربة مجانية":x.status==="pending_payment"?"إثبات الدفع قيد المراجعة":x.status==="payment_rejected"?"إثبات مرفوض":"منتهي",end=x.status==="trial"?x.trialEndsAt:x.expiresAt;
- const proof=x.paymentProofUrl?'<p><a href="'+escapeHtml(x.paymentProofUrl)+'" target="_blank" rel="noopener noreferrer">🧾 فتح صورة إثبات الدفع</a></p><a href="'+escapeHtml(x.paymentProofUrl)+'" target="_blank" rel="noopener noreferrer"><img src="'+escapeHtml(x.paymentProofUrl)+'" alt="إثبات الدفع" style="display:block;max-width:100%;max-height:260px;object-fit:contain;border-radius:12px;border:1px solid #789;margin:8px 0"></a>':'<p class="muted">لم ترفق صورة إثبات دفع.</p>';
- return '<div class="order"><div class="rowitem"><strong>'+escapeHtml((x.role==="office"?"🖨️ مكتب استنساخ · ":x.role==="doctor"?"🩺 دكتور · ":x.role==="pharmacy"?"💊 صيدلية · ":x.role==="taxi"?"🚕 تكسي · ":"🏪 تاجر · ")+(x.traderName||x.email||x.uid))+'</strong><span class="badge '+(x.status==="active"?"ok":"")+'">'+label+'</span></div><p class="muted">البريد: '+escapeHtml(x.email||"—")+' · الهاتف: '+escapeHtml(x.phone||"—")+'</p><p class="muted">الباقة: '+escapeHtml(x.planName||"—")+' · المدة: '+escapeHtml(String(x.planDays||"—"))+' يوماً · المبلغ: '+formatIQD(x.planPriceIQD||10000)+' د.ع</p><p class="muted">تاريخ الطلب: '+escapeHtml(subDateTimeText(x.paymentRequestedAt||x.createdAt))+' · تاريخ التفعيل: '+escapeHtml(subDateTimeText(x.activatedAt))+' · الانتهاء: '+escapeHtml(subDateTimeText(end))+'</p><p class="muted">رقم العملية: '+escapeHtml(x.paymentReference||"—")+' · UID: '+escapeHtml(x.uid||x.id)+'</p>'+proof+'<div class="rowitem" style="flex-wrap:wrap"><button class="primary" type="button" data-sub-action="activate" data-uid="'+escapeHtml(x.id)+'">موافقة وتفعيل '+Math.max(1,Math.min(365,x.planDays||30))+' يوماً</button><button class="danger" type="button" data-sub-action="reject" data-uid="'+escapeHtml(x.id)+'">رفض إثبات الدفع</button><button class="secondary" type="button" data-sub-action="trial" data-uid="'+escapeHtml(x.id)+'">منح تجربة 30 يوماً</button><button class="danger" type="button" data-sub-action="expire" data-uid="'+escapeHtml(x.id)+'">إيقاف الاشتراك</button></div></div>';}).join(""):'<div class="panel empty">لا توجد اشتراكات بعد.</div>';
+ try{
+ const snap=await db.collection("subscriptions").orderBy("createdAt","desc").limit(300).get();
+ const rows=snap.docs.map(d=>({id:d.id,...d.data()}));
+ const pendingFirst=(a,b)=>{const ap=a.status==="pending_payment"?1:0,bp=b.status==="pending_payment"?1:0;if(ap!==bp)return bp-ap;const ad=subDate(a.paymentRequestedAt||a.createdAt)?.getTime()||0,bd=subDate(b.paymentRequestedAt||b.createdAt)?.getTime()||0;return bd-ad;};
+ rows.sort(pendingFirst);
+ root.innerHTML=rows.length?rows.map(x=>{
+ const label=x.status==="active"?"فعال":x.status==="trial"?"تجربة مجانية":x.status==="pending_payment"?"بانتظار مراجعة الدفع":x.status==="payment_rejected"?"إثبات مرفوض":"منتهي";
+ const roleName=x.role==="office"?"مكتب استنساخ":x.role==="doctor"?"طبيب":x.role==="pharmacy"?"صيدلية":x.role==="taxi"?"تكسي":"تاجر";
+ const end=x.status==="trial"?x.trialEndsAt:x.expiresAt;
+ const ownerName=x.traderName||x.displayName||x.email||x.uid||"مشترك بدون اسم";
+ const proof=x.paymentProofUrl?'<div class="sub-proof-box"><strong>📷 صورة إثبات الدفع الخاصة بـ '+escapeHtml(ownerName)+'</strong><a href="'+escapeHtml(x.paymentProofUrl)+'" target="_blank" rel="noopener noreferrer"><img src="'+escapeHtml(x.paymentProofUrl)+'" alt="إثبات دفع '+escapeHtml(ownerName)+'" style="display:block;width:100%;max-width:360px;max-height:300px;object-fit:contain;border-radius:12px;border:2px solid #8bb7d7;margin:10px auto"></a><a href="'+escapeHtml(x.paymentProofUrl)+'" target="_blank" rel="noopener noreferrer">فتح صورة الإيصال بالحجم الكامل</a></div>':'<p class="sub-meta">لم يرفق صاحب الطلب صورة إثبات دفع.</p>';
+ return '<article class="order subscription-admin-card '+(x.status==="pending_payment"?"subscription-pending":"")+'"><div class="subscription-owner-name">👤 '+escapeHtml(ownerName)+'</div><div class="rowitem subscription-status-line"><strong>'+escapeHtml(roleName)+'</strong><span class="badge '+(x.status==="active"?"ok":x.status==="pending_payment"?"sub-wait":"")+'">'+label+'</span></div><div class="subscription-details"><p><b>نوع الاشتراك:</b> '+escapeHtml(x.planName||"—")+'</p><p><b>مدة الباقة:</b> '+escapeHtml(String(x.planDays||"—"))+' يوماً</p><p><b>مبلغ الاشتراك:</b> '+formatIQD(x.planPriceIQD||10000)+' د.ع</p><p><b>البريد:</b> '+escapeHtml(x.email||"—")+'</p><p><b>الهاتف:</b> '+escapeHtml(x.phone||"—")+'</p><p><b>تاريخ إرسال الطلب:</b> '+escapeHtml(subDateTimeText(x.paymentRequestedAt||x.createdAt))+'</p><p><b>تاريخ التفعيل:</b> '+escapeHtml(subDateTimeText(x.activatedAt))+'</p><p><b>تاريخ الانتهاء:</b> '+escapeHtml(subDateTimeText(end))+'</p><p><b>رقم العملية / ملاحظة الدفع:</b> '+escapeHtml(x.paymentReference||"—")+'</p><p><b>معرّف الحساب:</b> '+escapeHtml(x.uid||x.id)+'</p></div>'+proof+'<div class="rowitem subscription-actions" style="flex-wrap:wrap"><button class="primary" type="button" data-sub-action="activate" data-uid="'+escapeHtml(x.id)+'">موافقة وتفعيل '+Math.max(1,Math.min(365,x.planDays||30))+' يوماً</button><button class="danger" type="button" data-sub-action="reject" data-uid="'+escapeHtml(x.id)+'">رفض إثبات الدفع</button><button class="secondary" type="button" data-sub-action="trial" data-uid="'+escapeHtml(x.id)+'">منح تجربة 30 يوماً</button><button class="danger" type="button" data-sub-action="expire" data-uid="'+escapeHtml(x.id)+'">إيقاف الاشتراك</button></div></article>';
+ }).join(""):'<div class="panel empty">لا توجد اشتراكات بعد.</div>';
  }catch(e){console.error(e);root.innerHTML='<div class="panel empty">تعذر تحميل غرفة الاشتراكات. تأكد من نشر قواعد Firestore.</div>';}
 }
 $("refreshSubscriptionsBtn").addEventListener("click",loadAdminSubscriptions);
