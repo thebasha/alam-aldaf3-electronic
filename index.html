@@ -6068,11 +6068,17 @@ document.addEventListener("input",function(e){if(e.target&&e.target.id==="commun
   const brand=home.querySelector(".alam-home-brand");
   if(!root||!hub)return;
   const logo=brand&&brand.querySelector(".alam-home-brand-mark");
+  const med=home.querySelector("#medicalHomeShortcuts");
+  const sections=document.createElement("section");sections.id="alamHomeMainSections";sections.setAttribute("aria-label","الأقسام الطبية والمجتمعية الرئيسية");
+  if(oldWrap){oldWrap.insertAdjacentElement("beforebegin",sections);}
+  else{home.insertBefore(sections,root);}
+  if(med)sections.appendChild(med);
+  sections.appendChild(hub);
   const bar=document.createElement("section");bar.id="alamHomeNavAdBar";bar.setAttribute("aria-label","شريط الأقسام والإعلانات");
   const head=document.createElement("div");head.className="alam-nav-ad-head";
   const mark=document.createElement("span");mark.className="alam-nav-ad-logo";mark.textContent="🌐";mark.setAttribute("aria-label","شعار عالم الدفع الإلكتروني");
   head.appendChild(mark);bar.appendChild(head);
-  hub.insertAdjacentElement("afterend",bar);
+  sections.insertAdjacentElement("afterend",bar);
   bar.appendChild(root);
   if(ad)bar.appendChild(ad);
   if(oldWrap){oldWrap.remove();}
