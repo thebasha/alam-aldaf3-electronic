@@ -513,7 +513,16 @@ async function dispatchAppPush({ title, body, target, audience, targetUid, conte
   const eligible = [];
   for (const doc of snap.docs) {
     const tokenData = doc.data();
-    if (uid) { eligible.push(doc); continue; }
+    if (uid && tokenData.uid !== uid) continue;
+    if (!uid && target && target !== "all") {
+      const profile = await db.doc("users/" + tokenData.uid).get();
+      const role = profile.exists ? (profile.data().requestedRole || profile.data().accountType || "consumer") : "consumer";
+      const matches = target === "customers" ? ["consumer"].includes(role)
+        : target === "traders" ? ["trader", "trader_pending"].includes(role)
+        : target === "offices" ? ["office", "office_pending"].includes(role)
+        : target === "doctors" ? ["doctor", "doctor_pending"].includes(role) : false;
+      if (!matches) continue;
+    }
     const pref = await db.doc("notificationPreferences/" + tokenData.uid).get();
     if (!pref.exists || pref.data().pushEnabled !== false) eligible.push(doc);
   }
