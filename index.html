@@ -6032,4 +6032,57 @@ document.addEventListener("input",function(e){if(e.target&&e.target.id==="commun
 })();
 </script>
 
+<style id="alam-home-section-adbar-v3">
+/* شريط الأقسام والإعلانات: شريط أفقي متجاوب أسفل الأقسام الثمانية */
+#alamHomeMainMenu{display:contents!important}
+#alamHomeNavAdBar{direction:rtl;display:flex;flex-direction:column;gap:6px;width:100%;max-width:100%;min-width:0;margin:7px 0 12px;padding:6px;border:1px solid #b8d4e8;border-radius:13px;background:linear-gradient(135deg,#f7fbff,#e8f3fb);box-shadow:0 3px 10px #153b5b12;overflow:hidden}
+#alamHomeNavAdBar .alam-nav-ad-head{display:flex;align-items:center;gap:7px;min-width:0}
+#alamHomeNavAdBar .alam-nav-ad-logo{width:27px;height:27px;flex:0 0 27px;display:grid;place-items:center;border-radius:8px;background:linear-gradient(145deg,#fff0a1,#e9aa24);font-size:16px}
+#alamHomeNavAdBar .home-icon-shortcuts-top{display:flex!important;flex-flow:row nowrap!important;align-items:center;gap:5px!important;width:100%;max-width:100%;min-width:0;margin:0!important;padding:0 0 3px!important;overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-x:contain;scrollbar-width:none;white-space:nowrap!important}
+#alamHomeNavAdBar .home-icon-shortcuts-top::-webkit-scrollbar{display:none}
+#alamHomeNavAdBar .home-icon-shortcuts-top button{flex:0 0 58px!important;width:58px!important;min-width:58px!important;height:48px!important;min-height:48px!important;padding:3px 2px!important;display:flex!important;align-items:center!important;justify-content:center!important;border:1px solid #b5d1e5!important;border-radius:9px!important;background:linear-gradient(145deg,#fff,#eaf4fb)!important;color:#123b5b!important;box-shadow:none!important;gap:1px!important}
+#alamHomeNavAdBar .home-icon-shortcuts-top button>span{width:23px!important;height:23px!important;display:grid!important;place-items:center;font-size:16px!important}
+#alamHomeNavAdBar .home-icon-shortcuts-top button::after{content:attr(aria-label);display:block;max-width:54px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:8px;font-weight:800;line-height:1.1;color:#123b5b}
+#alamHomeNavAdBar .alam-ad-banner{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;overflow:hidden!important}
+#alamHomeNavAdBar .alam-ad-google-slot,#alamHomeNavAdBar .alam-revenue-ad-bar,#alamHomeNavAdBar .alam-unified-ad-row{display:none!important}
+#alamHomeNavAdBar #alamUnifiedTickerMount{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important}
+#alamHomeNavAdBar #bashaNewsTicker{width:100%!important;max-width:100%!important;margin:0!important;padding:5px 8px!important;border-radius:8px!important;min-height:30px!important;box-shadow:none!important}
+#alamHomeNavAdBar #bashaNewsTicker .ticker-label{font-size:10px!important;gap:4px!important}
+#alamHomeNavAdBar #bashaNewsTicker .ticker-item{font-size:11px!important}
+#home .alam-home-brand{display:none!important}
+@media(max-width:390px){
+ #alamHomeNavAdBar{padding:5px;gap:5px}
+ #alamHomeNavAdBar .home-icon-shortcuts-top button{flex-basis:54px!important;width:54px!important;min-width:54px!important}
+ #alamHomeNavAdBar .home-icon-shortcuts-top button::after{font-size:7px}
+}
+</style>
+<script id="alam-home-section-adbar-script-v3">
+(function(){
+ function arrange(){
+  const home=document.getElementById("home");
+  if(!home||document.getElementById("alamHomeNavAdBar"))return;
+  const oldWrap=document.getElementById("alamHomeMainMenu");
+  const root=home.querySelector(".home-icon-shortcuts-top");
+  const hub=home.querySelector(".community-hub");
+  const ad=home.querySelector(".alam-ad-banner");
+  const brand=home.querySelector(".alam-home-brand");
+  if(!root||!hub)return;
+  const logo=brand&&brand.querySelector(".alam-home-brand-mark");
+  const bar=document.createElement("section");bar.id="alamHomeNavAdBar";bar.setAttribute("aria-label","شريط الأقسام والإعلانات");
+  const head=document.createElement("div");head.className="alam-nav-ad-head";
+  const mark=document.createElement("span");mark.className="alam-nav-ad-logo";mark.textContent="🌐";mark.setAttribute("aria-label","شعار عالم الدفع الإلكتروني");
+  head.appendChild(mark);bar.appendChild(head);
+  hub.insertAdjacentElement("afterend",bar);
+  bar.appendChild(root);
+  if(ad)bar.appendChild(ad);
+  if(oldWrap){oldWrap.remove();}
+  const details=document.getElementById("homeShortcutDetails");if(details)details.remove();
+  if(brand)brand.remove();
+  if(logo)logo.remove();
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",arrange,{once:true});else arrange();
+ setTimeout(arrange,300);
+})();
+</script>
+
 </body>
