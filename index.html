@@ -890,11 +890,11 @@ body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-separator
    <div id="loginOtpArea" class="hidden"><div class="field"><label for="loginPhoneCode">رمز التحقق</label><input id="loginPhoneCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="أدخل الرمز المكوّن من 6 أرقام"></div><button class="primary full" id="confirmLoginCodeBtn" type="button">تأكيد الرمز والدخول</button></div>
    <button class="smalllink auth-link" id="backToEmailLoginBtn" type="button">العودة للدخول بالبريد الإلكتروني</button>
   </div>
-  <form id="signUpPanel" class="hidden">
+  <form id="signUpPanel" class="hidden" novalidate>
    <div class="auth-title"><h2>إنشاء حساب جديد</h2><p>أنشئ حسابك وابدأ باستخدام خدماتنا</p></div>
    <div class="field"><label for="signupName">الاسم الكامل</label><input id="signupName" maxlength="80" autocomplete="name" required placeholder="اكتب اسمك"></div>
    <div class="field"><label for="signupVerifyMethod">طريقة تأكيد الحساب</label><select id="signupVerifyMethod" required><option value="email">📧 البريد الإلكتروني — رمز/رابط تحقق</option><option value="phone">📱 رقم الهاتف — رمز SMS</option></select></div>
-   <div class="field" id="signupEmailField"><label for="signupEmail">البريد الإلكتروني</label><input id="signupEmail" type="email" maxlength="120" autocomplete="email" placeholder="example@email.com"></div>
+   <div class="field" id="signupEmailField"><label for="signupEmail">البريد الإلكتروني</label><input id="signupEmail" type="email" dir="ltr" inputmode="email" autocapitalize="none" spellcheck="false" maxlength="120" autocomplete="email" placeholder="example@email.com"></div>
    <div class="field" id="signupPasswordField"><label for="signupPassword">كلمة المرور</label><input id="signupPassword" type="password" minlength="6" maxlength="128" autocomplete="new-password" placeholder="6 أحرف على الأقل"></div>
    <div class="field" id="signupPhoneField"><label for="signupPhone">رقم الهاتف للتأكيد (أدخل الرقم المحلي فقط)</label><input id="signupPhone" type="tel" maxlength="25" autocomplete="tel" placeholder="+9647xxxxxxxxx"></div>
    <div class="field"><label for="signupRole">نوع الحساب</label><select id="signupRole" required><option value="consumer">🛒 مستهلك / زبون — تسوق وشراء</option><option value="trader">🏪 تاجر — عرض المنتجات واستقبال الطلبات</option><option value="office">🖨️ مكتب استنساخ — استقبال المستمسكات والطباعة</option><option value="doctor">🩺 دكتور — الحجوزات ومواعيد المرضى</option><option value="pharmacy">💊 صيدلية — عرض المنتجات واستقبال الطلبات</option><option value="taxi">🚕 صاحب تكسي — استقبال طلبات التوصيل</option></select></div>
@@ -2335,8 +2335,11 @@ document.addEventListener("click",async e=>{
  if(ld){if(!confirm("هل أنت متأكد من حذف هذا المنتج نهائياً؟ لا يمكن التراجع عن الحذف."))return;try{await db.collection("listings").doc(ld.dataset.listingDelete).delete();await loadAdminDashboard();await loadApprovedListings();alert("تم حذف المنتج.");}catch(err){console.error(err);alert("تعذر حذف المنتج. تحقق من صلاحية المدير وقواعد Firestore.");}}
 });
 let signupPhoneConfirmation=null,loginPhoneConfirmation=null,signupRecaptcha=null,loginRecaptcha=null;
+function normalizeSignupEmail(value){
+ return String(value||"").replace(/[\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069\\u00a0]/g,"").trim().toLowerCase();
+}
 function normalizeIraqiPhone(value){
- let p=String(value||"").replace(/[\\s().-]/g,"");
+ let p=String(value||"").replace(/[٠-٩۰-۹]/g,d=>String("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹".indexOf(d)%10)).replace(/[\\s().-]/g,"");
  if(/^07[0-9]{9}$/.test(p))p="+964"+p.slice(1);
  else if(/^7[0-9]{9}$/.test(p))p="+964"+p;
  else if(/^9647[0-9]{9}$/.test(p))p="+"+p;
@@ -2360,14 +2363,14 @@ function makePhoneRecaptcha(containerId,existing){
 let accountRegistrationInProgress = false;
 async function registerAccount(event){
  event.preventDefault();
- const name=$("signupName").value.trim(),email=$("signupEmail").value.trim(),password=$("signupPassword").value;
+ const name=$("signupName").value.trim(),email=normalizeSignupEmail($("signupEmail").value),password=$("signupPassword").value;
  const role=$("signupRole").value,method=$("signupVerifyMethod").value,shopName=$("signupShopName").value.trim();
  const traderPhone=$("signupTraderPhone").value.trim(),taxiPhone=role==="taxi"?$("signupTaxiPhone").value.trim():"",professionalRole=["trader","office","doctor","pharmacy"].includes(role),phone=normalizeIraqiPhone(professionalRole?traderPhone:role==="taxi"?taxiPhone:$("signupPhone").value);
  const governorate=$("signupTraderGovernorate").value,city=$("signupTraderCity").value.trim(),businessActivity=$("signupBusinessActivity").value;
  const taxiVehicle=role==="taxi"?$("signupTaxiVehicle").value:"",taxiPlate=role==="taxi"?$("signupTaxiPlate").value.trim():"",taxiGovernorate=role==="taxi"?$("signupTaxiGovernorate").value:"",taxiCity=role==="taxi"?$("signupTaxiCity").value.trim():"";
  const message=$("authMessage"),button=$("signupSubmitBtn");
  if(!name){message.textContent="أدخل الاسم الكامل.";return;}
- if(method==="email"&&(!email||password.length<6)){message.textContent="أدخل بريداً إلكترونياً صحيحاً وكلمة مرور لا تقل عن 6 أحرف.";return;}
+ if(method==="email"&&(!/^[^\\s@]+@[^\\s@.]+(?:\\.[^\\s@.]+)+$/.test(email)||password.length<6)){message.textContent="أدخل بريداً إلكترونياً صحيحاً مثل name@gmail.com وكلمة مرور لا تقل عن 6 أحرف.";return;}
  if(method==="phone"&&!phone){message.textContent="أدخل رقم هاتف عراقي صحيحاً، مثال 07800000000 أو 07700000000.";return;}
   if(professionalRole&&(!shopName||!traderPhone||!governorate||!city||!businessActivity)){message.textContent="أكمل اسم النشاط ورقم الهاتف والمحافظة والمدينة ونوع النشاط.";return;}
  if(role==="taxi"&&(!taxiPhone||!taxiVehicle||!taxiPlate||!taxiGovernorate||!taxiCity)){message.textContent="أكمل رقم الهاتف ونوع المركبة ورقم اللوحة والمحافظة ومنطقة العمل.";return;}
@@ -2379,6 +2382,7 @@ async function registerAccount(event){
    message.textContent="جارٍ إرسال رمز التحقق برسالة SMS…";
    auth.languageCode="ar";
    signupRecaptcha=makePhoneRecaptcha("signupRecaptcha",signupRecaptcha);
+   await signupRecaptcha.render();
    signupPhoneConfirmation=await auth.signInWithPhoneNumber(phone,signupRecaptcha);
    $("signupOtpArea").classList.remove("hidden");
    button.textContent="تأكيد الرمز وإنشاء الحساب";
