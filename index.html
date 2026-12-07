@@ -3865,9 +3865,9 @@ button{font-size:14px;line-height:1.4}
   const start=seenAt(uid,kind);
   let first=true;
   const off=q.onSnapshot(s=>{
-   if(first){first=false;if(!localStorage.getItem(key(uid,kind)))saveSeen(uid,kind);}
+   const wasInitial=first;if(first){first=false;if(!localStorage.getItem(key(uid,kind)))saveSeen(uid,kind);}
    const n=s.docs.filter(d=>{const x=d.data()||{},ts=x.createdAt&&x.createdAt.toMillis?x.createdAt.toMillis():x.createdAtMs||0;return ts>start&&(!accept||accept(x));}).length;
-   const previous=bucketCounts[bucketKey]||0;bucketCounts[bucketKey]=n;render(kind);if(!first&&n>previous){const target=targets.find(t=>t.kind===kind);if(target)showPopup(target,n-previous);}
+   const previous=bucketCounts[bucketKey]||0;bucketCounts[bucketKey]=n;render(kind);if(!wasInitial&&n>previous){const target=targets.find(t=>t.kind===kind);if(target)showPopup(target,n-previous);}
   },e=>console.warn("Section notifications unavailable ("+kind+"):",e.code||e.message));
   unsubs.push(off);
  }
