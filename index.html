@@ -946,7 +946,7 @@ body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-separator
    <button type="button" data-home-shortcut="transport" aria-label="التكسي والنقل" aria-expanded="false" title="التكسي والنقل"><span>🚕</span></button>
    <button type="button" data-home-shortcut="publish" aria-label="انشر إعلانك" aria-expanded="false" title="انشر إعلانك"><span>📢</span></button>
    <button type="button" data-home-shortcut="orders" aria-label="طلباتي" aria-expanded="false" title="طلباتي"><span>🧾</span></button>
-   <button type="button" data-home-shortcut="profile" aria-label="حسابي" aria-expanded="false" title="حسابي"><span>👤</span></button>
+   
    <button type="button" data-home-shortcut="friday" aria-label="سوق الجمعة" aria-expanded="false" title="سوق الجمعة"><span>🏪</span></button>
   </div>
   <section id="homeShortcutDetails" class="home-shortcut-details" dir="rtl" aria-live="polite" hidden></section>
@@ -1357,11 +1357,12 @@ body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-separator
  <button class="primary full" id="sendWalletRequest" data-i="sendRequest">إرسال الطلب</button></div>
 </div>
 <nav id="nav" class="nav hidden" aria-label="التنقل الرئيسي"><div class="navinner">
+ <button id="alamBottomBackButton" type="button" aria-label="رجوع"><span aria-hidden="true">↩</span><b>رجوع</b></button>
  <button class="active" data-go="home" type="button"><span aria-hidden="true">⌂</span><b>الرئيسية</b></button>
  <button data-go="services" type="button"><span aria-hidden="true">▦</span><b>الأقسام</b></button>
  <button data-go="cart" type="button"><span aria-hidden="true">🛒</span><b>طلباتي <small id="navCartCount">0</small></b></button>
  <button data-go="fridayMarketPage" type="button"><span aria-hidden="true">📰</span><b>المنشورات</b></button>
- <button id="alamBottomBackButton" type="button" aria-label="رجوع"><span aria-hidden="true">↩</span><b>رجوع</b></button>
+ 
 </div></nav>
 
 <div class="quick-tools" aria-label="أدوات مساعدة">
@@ -2608,7 +2609,7 @@ body:has(#appView:not(.hidden)) .basha-side-tools{display:flex}
   if(brand&&brandLogo)brandLogo.replaceWith(tools);else document.body.appendChild(tools);
   const backdrop=document.createElement("div");backdrop.id="bashaDrawerBackdrop";backdrop.className="basha-drawer-backdrop";
   const drawer=document.createElement("aside");drawer.id="bashaDrawer";drawer.className="basha-drawer";drawer.setAttribute("aria-label","القائمة الجانبية");
-  drawer.innerHTML='<div class="basha-drawer-head"><strong>القائمة الرئيسية</strong><button type="button" id="bashaDrawerClose" aria-label="إغلاق">✕</button></div><nav class="basha-main-menu basha-user-wallet-menu"><button type="button" class="basha-wallet-primary" data-basha-go="wallet"><span>💳</span><strong>محفظتي</strong><small>الرصيد · شحن المحفظة · السحب · التحويل · سجل العمليات</small></button></nav><div class="basha-drawer-tools" id="bashaDrawerTools"><button type="button" class="basha-drawer-mini" data-basha-action="support">🎧 دعم</button><button type="button" class="basha-drawer-mini" data-basha-action="feedback">✉️ شكاوى</button><button type="button" class="basha-drawer-mini" id="bashaInviteFriends">👥 دعوة</button><button type="button" class="basha-drawer-mini" data-basha-action="about">ℹ️ عنا</button></div><p style="font-size:13px;color:#c9d9e8;margin-top:20px">عالم الدفع الإلكتروني</p>';
+  drawer.innerHTML='<div class="basha-drawer-head"><strong>القائمة الرئيسية</strong><button type="button" id="bashaDrawerClose" aria-label="إغلاق">✕</button></div><nav class="basha-main-menu basha-user-wallet-menu"><button type="button" class="basha-wallet-primary" data-basha-go="profile"><span>👤</span><strong>ملفي الشخصي</strong><small>بيانات الحساب · معلوماتي · مشترياتي</small></button><button type="button" class="basha-wallet-primary" data-basha-go="wallet"><span>💳</span><strong>محفظتي</strong><small>الرصيد · شحن المحفظة · السحب · التحويل · سجل العمليات</small></button></nav><div class="basha-drawer-tools" id="bashaDrawerTools"><button type="button" class="basha-drawer-mini" data-basha-action="support">🎧 دعم</button><button type="button" class="basha-drawer-mini" data-basha-action="feedback">✉️ شكاوى</button><button type="button" class="basha-drawer-mini" id="bashaInviteFriends">👥 دعوة</button><button type="button" class="basha-drawer-mini" data-basha-action="about">ℹ️ عنا</button></div><p style="font-size:13px;color:#c9d9e8;margin-top:20px">عالم الدفع الإلكتروني</p>';
   document.body.append(backdrop,drawer);
   const logoutItem=document.createElement("button");
   logoutItem.type="button";logoutItem.id="bashaDrawerLogout";logoutItem.className="basha-drawer-logout";
@@ -6101,7 +6102,7 @@ document.addEventListener("input",function(e){if(e.target&&e.target.id==="commun
 #nav #alamBottomBackButton{color:#ffd15d}
 #nav #alamBottomBackButton:active{transform:scale(.95)}
 #alamSectionBackWrap{display:none!important}
-#alamHomeNavAdBar .home-icon-shortcuts-top button::after{font-size:8px!important}
+#alamHomeNavAdBar .home-icon-shortcuts-top button::after{content:none!important;display:none!important}
 @media(max-width:370px){#nav .navinner button b{font-size:9px}}
 </style>
 <script id="alam-bottom-nav-posts-back-script-v1">
@@ -6127,4 +6128,15 @@ document.addEventListener("input",function(e){if(e.target&&e.target.id==="commun
  if(posts){posts.setAttribute("aria-label","المنشورات المشتركة");posts.setAttribute("title","المنشورات");}
 })();
 </script>
+
+<style id="alam-nav-cleanup-v2">
+/* ترتيب RTL: الرجوع في أقصى اليمين ثم الرئيسية */
+#nav .navinner{direction:rtl}
+#nav #alamBottomBackButton{grid-column:1}
+#nav .navinner button{overflow:hidden}
+#alamHomeNavAdBar .home-icon-shortcuts-top button::after{content:none!important;display:none!important}
+#alamHomeNavAdBar .home-icon-shortcuts-top button{min-height:42px!important}
+#bashaDrawer .basha-user-wallet-menu{display:grid;gap:8px}
+#bashaDrawer .basha-user-wallet-menu [data-basha-go="profile"]{border-color:#e0b84f}
+</style>
 </body>
