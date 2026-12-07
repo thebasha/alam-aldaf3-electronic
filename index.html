@@ -805,7 +805,33 @@ body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-separator
 #appView .home-category-panel .muted{color:#365873!important}
 #appView .home-listing-tabs{direction:rtl}
 </style>
-<style id="community-hub-style">.community-hub{margin:14px 0 18px}.community-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.community-grid button{display:flex;flex-direction:column;align-items:flex-start;text-align:right;gap:6px;padding:14px 12px;border:1px solid #cbd9e8;border-radius:15px;background:linear-gradient(145deg,#fff,#eef7ff);color:#102b49;min-height:112px;box-shadow:0 4px 12px #16395b12}.community-grid button>span{font-size:25px}.community-grid button b{font-size:14px;color:#0b3155}.community-grid button small{font-size:11px;line-height:1.6;color:#4b6075}@media(min-width:650px){.community-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}</style></head>
+<style id="community-hub-style">.community-hub{margin:14px 0 18px}.community-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.community-grid button{display:flex;flex-direction:column;align-items:flex-start;text-align:right;gap:6px;padding:14px 12px;border:1px solid #cbd9e8;border-radius:15px;background:linear-gradient(145deg,#fff,#eef7ff);color:#102b49;min-height:112px;box-shadow:0 4px 12px #16395b12}.community-grid button>span{font-size:25px}.community-grid button b{font-size:14px;color:#0b3155}.community-grid button small{font-size:11px;line-height:1.6;color:#4b6075}@media(min-width:650px){.community-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}</style><style id="alam-home-ad-scroll-flow-fix">
+/* Ads + wallet belong to the home document flow: never pin them while scrolling. */
+#home .alam-unified-ad-zone,
+#home .alam-ad-banner,
+#home .alam-unified-ad-zone #bashaNewsTicker {
+  position: static !important;
+  top: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  left: auto !important;
+  inset: auto !important;
+  z-index: auto !important;
+}
+#home .alam-unified-ad-zone {
+  display: flex !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 0 12px !important;
+}
+#home .alam-unified-ad-zone[hidden],
+#home .alam-unified-ad-zone.hidden,
+.page:not(#home) .alam-unified-ad-zone,
+.page:not(#home) .alam-ad-banner {
+  display: none !important;
+}
+</style>
+</head>
 <body>
 <style id="sadaqa-shortcut-style">
 #sadaqaShortcut{position:fixed;top:14px;left:14px;z-index:10050;display:flex;align-items:center;gap:7px;padding:10px 13px;border:1px solid #f0cf78;border-radius:999px;background:linear-gradient(135deg,#075b47,#0b8b69);color:#fff;font:800 13px inherit;box-shadow:0 5px 18px #0005;cursor:pointer;direction:rtl}
