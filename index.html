@@ -5888,4 +5888,39 @@ if(auth&&auth.onAuthStateChanged)auth.onAuthStateChanged(u=>{if(u)setTimeout(()=
 })();
 function openCommunityListings(role){window.__communityRole=role;const t=$("communityListingsTitle"),d=$("communityListingsIntro"),q=$("communityListingsSearch");if(t)t.textContent=role==="trader"?"🏪 قسم التجار":"🏢 قسم المكاتب";if(d)d.textContent=role==="trader"?"متاجر التجار ومنتجاتهم وأسعارهم المنشورة":"المكاتب والخدمات والمنتجات التي تعرضها المكاتب";if(q)q.value="";showPage("communityListingsPage");renderCommunityListings();}
 function renderCommunityListings(){const root=$("communityListingsResults");if(!root)return;const role=window.__communityRole||"trader",q=(($("communityListingsSearch")||{}).value||"").trim().toLocaleLowerCase("ar");const rows=(window.__approvedListings||[]).filter(x=>x.sellerRole===role&&x.image).filter(x=>!q||[x.title,x.description,x.category,x.city,x.sellerName].join(" ").toLocaleLowerCase("ar").includes(q)).sort((a,b)=>(b.createdAtMs||0)-(a.createdAtMs||0));if(!rows.length){root.innerHTML='<div class="panel empty">لا توجد منتجات معتمدة في هذا القسم حالياً.</div>';return;}root.innerHTML='<div class="store-grid">'+rows.map(x=>'<article class="panel"><img src="'+escapeHtml(x.image)+'" alt="" style="width:100%;max-height:190px;object-fit:contain;border-radius:10px"><h4>'+escapeHtml(x.title||"منتج")+'</h4><p class="muted">'+escapeHtml(x.description||"")+'</p><b>'+Number(x.price||0).toLocaleString("en-US")+' د.ع</b>'+sellerLabelHtml(x)+'</article>').join("")+'</div>';}
-document.addEventListener("input",function(e){if(e.target&&e.target.id==="communityListingsSearch")renderCommunityListings();});</script></body>
+document.addEventListener("input",function(e){if(e.target&&e.target.id==="communityListingsSearch")renderCommunityListings();});</script>
+<style id="alam-home-shortcuts-compact-v2">
+/* تصغير أقسام الاختصارات في أعلى الشاشة الرئيسية */
+#home .home-icon-shortcuts-top{
+  gap:4px!important;
+  padding:6px 7px!important;
+  margin-bottom:7px!important;
+}
+#home .home-icon-shortcuts-top button{
+  flex:0 0 48px!important;
+  width:48px!important;
+  height:46px!important;
+  min-height:46px!important;
+  gap:1px!important;
+  border-radius:10px!important;
+}
+#home .home-icon-shortcuts-top button>span{
+  width:27px!important;
+  height:27px!important;
+  font-size:15px!important;
+  border-radius:8px!important;
+}
+#home .home-icon-shortcuts-top button::after{
+  max-width:48px!important;
+  font-size:8px!important;
+  line-height:1.1!important;
+}
+@media(max-width:390px){
+  #home .home-icon-shortcuts-top{gap:3px!important;padding:5px 6px!important}
+  #home .home-icon-shortcuts-top button{flex-basis:44px!important;width:44px!important;height:43px!important;min-height:43px!important}
+  #home .home-icon-shortcuts-top button>span{width:25px!important;height:25px!important;font-size:14px!important}
+  #home .home-icon-shortcuts-top button::after{max-width:44px!important;font-size:7px!important}
+}
+</style>
+
+</body>
