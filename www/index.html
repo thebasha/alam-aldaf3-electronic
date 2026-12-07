@@ -1976,6 +1976,7 @@ async function ensureUserProfile(user){
   }else if(!snap.data().accountType||!Array.isArray(snap.data().capabilities)){
    await ref.set({...(!snap.data().accountType?{accountType:"consumer"}:{}),...(!Array.isArray(snap.data().capabilities)?{capabilities:["request","purchase","delivery"]}:{})},{merge:true});
   }
+  if(snap.exists&&user.emailVerified&&snap.data().emailVerified!==true){await ref.set({emailVerified:true,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});}
  }catch(e){console.warn("User profile sync:",e);}
 }
 
