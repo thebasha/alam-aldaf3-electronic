@@ -1360,7 +1360,8 @@ body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-separator
  <button class="active" data-go="home" type="button"><span aria-hidden="true">⌂</span><b>الرئيسية</b></button>
  <button data-go="services" type="button"><span aria-hidden="true">▦</span><b>الأقسام</b></button>
  <button data-go="cart" type="button"><span aria-hidden="true">🛒</span><b>طلباتي <small id="navCartCount">0</small></b></button>
- <button data-go="fridayMarketPage" type="button"><span aria-hidden="true">🟣</span><b>سوق الجمعة</b></button>
+ <button data-go="fridayMarketPage" type="button"><span aria-hidden="true">📰</span><b>المنشورات</b></button>
+ <button id="alamBottomBackButton" type="button" aria-label="رجوع"><span aria-hidden="true">↩</span><b>رجوع</b></button>
 </div></nav>
 
 <div class="quick-tools" aria-label="أدوات مساعدة">
@@ -6091,4 +6092,39 @@ document.addEventListener("input",function(e){if(e.target&&e.target.id==="commun
 })();
 </script>
 
+
+<style id="alam-bottom-nav-posts-back-v1">
+/* شريط سفلي موحد: الأقسام والمنشورات والرجوع */
+#nav .navinner{max-width:620px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+#nav .navinner button{min-width:0;padding:5px 2px;white-space:nowrap}
+#nav .navinner button b{font-size:10px}
+#nav #alamBottomBackButton{color:#ffd15d}
+#nav #alamBottomBackButton:active{transform:scale(.95)}
+#alamSectionBackWrap{display:none!important}
+#alamHomeNavAdBar .home-icon-shortcuts-top button::after{font-size:8px!important}
+@media(max-width:370px){#nav .navinner button b{font-size:9px}}
+</style>
+<script id="alam-bottom-nav-posts-back-script-v1">
+(function(){
+ const nav=document.getElementById("nav");
+ const back=document.getElementById("alamBottomBackButton");
+ if(back&&!back.dataset.bound){
+  back.dataset.bound="1";
+  back.addEventListener("click",function(){
+   if(typeof window.goBackPage==="function")window.goBackPage();
+   else if(typeof window.showPage==="function")window.showPage("home");
+  });
+ }
+ // اختصار العناوين الظاهرة في شريط التنقل الأفقي ومنع التلميحات الطويلة.
+ const labels={wallet:"محفظة",market:"السوق",apps:"ألعاب",services:"مكاتب",transport:"تكسي",publish:"نشر",orders:"طلبات",profile:"حسابي",friday:"منشورات"};
+ document.querySelectorAll("#alamHomeNavAdBar [data-home-shortcut]").forEach(function(b){
+  const key=b.getAttribute("data-home-shortcut"),label=labels[key];
+  if(label){b.setAttribute("aria-label",label);b.setAttribute("title",label);}
+  b.removeAttribute("aria-expanded");
+ });
+ // زر المنشورات يفتح صفحة واحدة مخصصة لجميع منشورات وقصص المشتركين.
+ const posts=nav&&nav.querySelector('[data-go="fridayMarketPage"]');
+ if(posts){posts.setAttribute("aria-label","المنشورات المشتركة");posts.setAttribute("title","المنشورات");}
+})();
+</script>
 </body>
