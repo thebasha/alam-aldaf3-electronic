@@ -852,7 +852,7 @@ body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-separator
   </div>
   <div id="phoneLoginPanel" class="hidden">
    <div class="auth-title"><h2>الدخول برقم الهاتف</h2><p>أرسل رمز تحقق إلى رقمك المسجل</p></div>
-   <div class="field"><label for="loginPhone">رقم الهاتف مع رمز الدولة</label><input id="loginPhone" type="tel" autocomplete="tel" placeholder="+9647xxxxxxxxx"></div>
+   <div class="field"><label for="loginPhone">رقم الهاتف (أدخل الرقم المحلي فقط)</label><input id="loginPhone" type="tel" autocomplete="tel" placeholder="07800000000"></div>
    <div id="loginRecaptcha"></div>
    <button class="primary full" id="sendLoginCodeBtn" type="button">إرسال رمز التحقق</button>
    <div id="loginOtpArea" class="hidden"><div class="field"><label for="loginPhoneCode">رمز التحقق</label><input id="loginPhoneCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="أدخل الرمز المكوّن من 6 أرقام"></div><button class="primary full" id="confirmLoginCodeBtn" type="button">تأكيد الرمز والدخول</button></div>
@@ -864,7 +864,7 @@ body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-separator
    <div class="field"><label for="signupVerifyMethod">طريقة تأكيد الحساب</label><select id="signupVerifyMethod" required><option value="email">📧 البريد الإلكتروني — رمز/رابط تحقق</option><option value="phone">📱 رقم الهاتف — رمز SMS</option></select></div>
    <div class="field" id="signupEmailField"><label for="signupEmail">البريد الإلكتروني</label><input id="signupEmail" type="email" maxlength="120" autocomplete="email" placeholder="example@email.com"></div>
    <div class="field" id="signupPasswordField"><label for="signupPassword">كلمة المرور</label><input id="signupPassword" type="password" minlength="6" maxlength="128" autocomplete="new-password" placeholder="6 أحرف على الأقل"></div>
-   <div class="field" id="signupPhoneField"><label for="signupPhone">رقم الهاتف للتأكيد (مع رمز الدولة)</label><input id="signupPhone" type="tel" maxlength="25" autocomplete="tel" placeholder="+9647xxxxxxxxx"></div>
+   <div class="field" id="signupPhoneField"><label for="signupPhone">رقم الهاتف للتأكيد (أدخل الرقم المحلي فقط)</label><input id="signupPhone" type="tel" maxlength="25" autocomplete="tel" placeholder="+9647xxxxxxxxx"></div>
    <div class="field"><label for="signupRole">نوع الحساب</label><select id="signupRole" required><option value="consumer">🛒 مستهلك / زبون — تسوق وشراء</option><option value="trader">🏪 تاجر — عرض المنتجات واستقبال الطلبات</option><option value="office">🖨️ مكتب استنساخ — استقبال المستمسكات والطباعة</option><option value="doctor">🩺 دكتور — الحجوزات ومواعيد المرضى</option><option value="pharmacy">💊 صيدلية — عرض المنتجات واستقبال الطلبات</option><option value="taxi">🚕 صاحب تكسي — استقبال طلبات التوصيل</option></select></div>
    <div id="signupTraderFields" class="panel hidden" style="margin:10px 0;padding:13px;background:#082747;border:1px solid #d9ae45">
     <strong style="color:#ffd36b">بيانات المتجر أو النشاط التجاري</strong>
@@ -2306,9 +2306,8 @@ async function registerAccount(event){
  const message=$("authMessage"),button=$("signupSubmitBtn");
  if(!name){message.textContent="أدخل الاسم الكامل.";return;}
  if(method==="email"&&(!email||password.length<6)){message.textContent="أدخل بريداً إلكترونياً صحيحاً وكلمة مرور لا تقل عن 6 أحرف.";return;}
- if(method==="phone"&&!phone){message.textContent="أدخل رقم هاتف صحيحاً مع رمز الدولة، مثال +9647xxxxxxxxx.";return;}
- if(["trader","office","doctor","pharmacy","taxi"].includes(role)&&method!=="phone"){message.textContent="لإنشاء حساب مشترك أو مهني، يجب اختيار التحقق برقم الهاتف وإدخال رمز SMS المكوّن من 6 أرقام أولاً.";return;}
- if(professionalRole&&(!shopName||!traderPhone||!governorate||!city||!businessActivity)){message.textContent="أكمل اسم النشاط ورقم الهاتف والمحافظة والمدينة ونوع النشاط.";return;}
+ if(method==="phone"&&!phone){message.textContent="أدخل رقم هاتف عراقي صحيحاً، مثال 07800000000 أو 07700000000.";return;}
+  if(professionalRole&&(!shopName||!traderPhone||!governorate||!city||!businessActivity)){message.textContent="أكمل اسم النشاط ورقم الهاتف والمحافظة والمدينة ونوع النشاط.";return;}
  if(role==="taxi"&&(!taxiPhone||!taxiVehicle||!taxiPlate||!taxiGovernorate||!taxiCity)){message.textContent="أكمل رقم الهاتف ونوع المركبة ورقم اللوحة والمحافظة ومنطقة العمل.";return;}
  accountRegistrationInProgress = true;
  button.disabled=true;
@@ -2351,7 +2350,7 @@ async function registerAccount(event){
   }
  }catch(error){
   console.error("Account creation/verification:",error);
-  const errors={"auth/email-already-in-use":"هذا البريد مسجل مسبقاً.","auth/weak-password":"كلمة المرور ضعيفة. استخدم 6 أحرف على الأقل.","auth/invalid-phone-number":"رقم الهاتف غير صحيح. استخدم الصيغة الدولية مثل +9647xxxxxxxxx.","auth/invalid-verification-code":"رمز التحقق غير صحيح. أعد إدخاله.","auth/code-expired":"انتهت صلاحية الرمز. أرسل رمزاً جديداً.","auth/session-expired":"انتهت جلسة التحقق. أرسل رمزاً جديداً.","auth/too-many-requests":"طلبات كثيرة. انتظر قليلاً ثم حاول مجدداً.","auth/operation-not-allowed":"تسجيل الهاتف غير مفعّل في Firebase Authentication.","auth/captcha-check-failed":"فشل التحقق الأمني reCAPTCHA. أعد المحاولة.","auth/invalid-app-credential":"تعذر اعتماد التطبيق لدى Firebase. تحقق من النطاق المصرّح به وإعداد reCAPTCHA وقيود مفتاح API.","auth/missing-app-credential":"بيانات التحقق الأمني غير مكتملة. أعد تحميل الصفحة وحاول مجدداً.","auth/unauthorized-domain":"نطاق الموقع غير مضاف إلى Firebase Authentication > Authorized domains.","auth/app-not-authorized":"هذا التطبيق غير مخوّل لاستخدام تسجيل الهاتف في Firebase.","auth/quota-exceeded":"تم تجاوز حصة رسائل SMS المتاحة في Firebase.","auth/billing-not-enabled":"خدمة إرسال SMS تتطلب تفعيل الفوترة أو خطة مدعومة في مشروع Firebase.","auth/network-request-failed":"تعذر الاتصال بخدمة Firebase. تحقق من الإنترنت وحاول مجدداً."};
+  const errors={"auth/email-already-in-use":"هذا البريد مسجل مسبقاً.","auth/weak-password":"كلمة المرور ضعيفة. استخدم 6 أحرف على الأقل.","auth/invalid-phone-number":"رقم الهاتف غير صحيح. أدخل الرقم العراقي المحلي مثل 07800000000.","auth/invalid-verification-code":"رمز التحقق غير صحيح. أعد إدخاله.","auth/code-expired":"انتهت صلاحية الرمز. أرسل رمزاً جديداً.","auth/session-expired":"انتهت جلسة التحقق. أرسل رمزاً جديداً.","auth/too-many-requests":"طلبات كثيرة. انتظر قليلاً ثم حاول مجدداً.","auth/operation-not-allowed":"تسجيل الهاتف غير مفعّل في Firebase Authentication.","auth/captcha-check-failed":"فشل التحقق الأمني reCAPTCHA. أعد المحاولة.","auth/invalid-app-credential":"تعذر اعتماد التطبيق لدى Firebase. تحقق من النطاق المصرّح به وإعداد reCAPTCHA وقيود مفتاح API.","auth/missing-app-credential":"بيانات التحقق الأمني غير مكتملة. أعد تحميل الصفحة وحاول مجدداً.","auth/unauthorized-domain":"نطاق الموقع غير مضاف إلى Firebase Authentication > Authorized domains.","auth/app-not-authorized":"هذا التطبيق غير مخوّل لاستخدام تسجيل الهاتف في Firebase.","auth/quota-exceeded":"تم تجاوز حصة رسائل SMS المتاحة في Firebase.","auth/billing-not-enabled":"خدمة إرسال SMS تتطلب تفعيل الفوترة أو خطة مدعومة في مشروع Firebase.","auth/network-request-failed":"تعذر الاتصال بخدمة Firebase. تحقق من الإنترنت وحاول مجدداً."};
   message.textContent=errors[error.code]||("تعذر إكمال التسجيل: "+(error.code?error.code+" — ":"")+(error.message||"تحقق من إعدادات Firebase Authentication."));
   if(error.code==="auth/invalid-verification-code")$("signupPhoneCode").focus();
   if(method==="phone"&&!signupPhoneConfirmation){if(signupRecaptcha){try{signupRecaptcha.clear();}catch(_){}signupRecaptcha=null;}$("signupOtpArea").classList.add("hidden");$("signupPhoneCode").value="";}
