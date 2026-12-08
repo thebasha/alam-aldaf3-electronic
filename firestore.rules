@@ -1098,6 +1098,7 @@ service cloud.firestore {
           || resource.data.officeUid == request.auth.uid));
       allow update: if isAdmin()
         || (signedIn() && resource.data.customerUid == request.auth.uid
+          && resource.data.status in ['new','upload_error']
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
             'files','filesUploadedAt','status','uploadErrorAt'
           ])
