@@ -483,11 +483,7 @@ body:has(#appView:not(.hidden)) .service small{color:#172b43!important}
 button:focus-visible{outline:2px solid #d9a92e!important;outline-offset:2px}
 
 </style>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
+<script src="./firebase.bundle.js?v=20261208-1"></script>
 <script defer src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 
@@ -2118,7 +2114,7 @@ function resetInactivityTimer(){
 async function loadProfileEditor(){
  const user=auth.currentUser;if(!user)return;
  $("profileSaveState").textContent="جارٍ تحميل بيانات الملف الشخصي…";
- try{const snap=await db.collection("users").doc(user.uid).get();const p=snap.exists?snap.data():{};if(!p.accountType||!Array.isArray(p.capabilities)){await db.collection("users").doc(user.uid).set({...(!p.accountType?{accountType:"consumer"}:{}),...(!Array.isArray(p.capabilities)?{capabilities:["request","purchase","delivery"]}:{})},{merge:true});}
+ try{const userRef=db.collection("users").doc(user.uid);let snap=await userRef.get();if(!snap.exists){await ensureUserProfile(user);snap=await userRef.get();}const p=snap.exists?snap.data():{};if(snap.exists&&(!p.accountType||!Array.isArray(p.capabilities))){await userRef.set({...(!p.accountType?{accountType:"consumer"}:{}),...(!Array.isArray(p.capabilities)?{capabilities:["request","purchase","delivery"]}:{})},{merge:true});}
   $("profileNickname").value=p.nickname||p.displayName||user.displayName||"";
   $("profileUsername").value=p.username||"";
   $("profilePhone").value=p.phone||"";$("profileEmail").value=user.email||p.email||"";$("profileAbout").value=p.about||"";$("profileGovernorate").value=p.governorate||"";
@@ -2697,7 +2693,7 @@ $("adminWalletRefresh").addEventListener("click",loadWalletAdminPanel);
 
 applyLang();
 if(auth && typeof auth.onAuthStateChanged === "function"){
- auth.onAuthStateChanged(user=>{if(user){if(accountRegistrationInProgress)return;sessionStorage.setItem("alam_demo_user",user.uid);ensureUserProfile(user).catch(error=>{console.error("User profile initialization:",error);setLoginStatus("تم تسجيل الدخول لكن تعذر إنشاء ملف المستخدم في قاعدة البيانات. تحقق من صلاحيات users ثم أعد المحاولة.","error");}).finally(()=>{showApp().catch(error=>{console.error("Open app after sign-in:",error);setLoginStatus("تم تسجيل الدخول، لكن تعذر تجهيز بعض بيانات التطبيق. أعد تحميل الصفحة.","error");});});}else{sessionStorage.removeItem("alam_demo_user");$("year").textContent=new Date().getFullYear();$("langBtn").textContent=lang==="ar"?"English":"العربية";}});
+ auth.onAuthStateChanged(user=>{if(user){if(accountRegistrationInProgress)return;sessionStorage.setItem("alam_demo_user",user.uid);showApp().catch(error=>{console.error("Open app after sign-in:",error);setLoginStatus("تعذر فتح التطبيق. تحقق من الاتصال ثم أعد المحاولة.","error");});ensureUserProfile(user).catch(error=>{console.error("User profile initialization:",error);});}else{sessionStorage.removeItem("alam_demo_user");$("year").textContent=new Date().getFullYear();$("langBtn").textContent=lang==="ar"?"English":"العربية";}});
 }else{
  const authStatus=$("authMessage");
  if(authStatus)authStatus.textContent="خدمة تسجيل الدخول غير متاحة حالياً. تحقق من الاتصال بالإنترنت ثم أعد تحميل الصفحة.";

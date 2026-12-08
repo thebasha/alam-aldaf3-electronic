@@ -40,7 +40,9 @@ jobs:
           distribution: temurin
           java-version: '21'
       - name: Install dependencies
-        run: npm install
+        run: npm install --no-audit --no-fund
+      - name: Build local Firebase runtime
+        run: npm run build:web && cp firebase.bundle.js www/firebase.bundle.js
       - name: Generate Android project
         run: npx cap add android
       - name: Add Android camera permission
