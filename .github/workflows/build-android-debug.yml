@@ -9,6 +9,7 @@ on:
       - 'www/**'
       - 'android/**'
       - 'package.json'
+      - 'firebase-runtime.js'
       - 'package-lock.json'
       - 'capacitor.config.json'
       - '.github/workflows/build-android-debug.yml'
