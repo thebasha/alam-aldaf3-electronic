@@ -8137,11 +8137,6 @@ html,body,#appView{
  }
  function install(){
   ensureSort();
-  const preview=$("homeCustomerListingsPreview");
-  if(preview&&!preview.dataset.alamAlibabaObserver){
-   preview.dataset.alamAlibabaObserver="1";
-   new MutationObserver(()=>setTimeout(decorateAndSort,0)).observe(preview,{childList:true,subtree:true});
-  }
   decorateAndSort();
  }
  const originalRender=window.renderHomeCustomerListings;
