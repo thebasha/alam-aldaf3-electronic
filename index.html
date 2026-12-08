@@ -7520,4 +7520,31 @@ html,body,#appView{
  setTimeout(placeMainSections,900);
 })();
 </script>
+
+<style id="alam-home-zero-gap-sections-ad-v3">
+/* Remove every vertical gap between the four main sections and the pinned ad bar. */
+#home #alamHomeMainSections{
+  margin:0!important;
+  padding:0!important;
+  gap:0!important;
+  transform:translateY(0)!important;
+}
+#home #alamHomeMainSections .community-hub{
+  margin:0!important;
+  padding:0!important;
+}
+#home #alamHomeNavAdBar{
+  margin:0!important;
+  padding:0!important;
+  gap:0!important;
+}
+#home #alamHomeNavAdBar .alam-unified-ad-zone{
+  margin:0!important;
+  top:0!important;
+}
+#home #alamHomeMainSections + #alamHomeNavAdBar{
+  margin-top:0!important;
+}
+</style>
+
 </body>
