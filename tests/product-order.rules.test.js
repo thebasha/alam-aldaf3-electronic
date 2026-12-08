@@ -104,6 +104,13 @@ test("لا يمكن إنشاء طلب دون خصم الكمية من المخز
   await assertFails(setDoc(doc(db, "productOrders/order-without-stock"), validOrder()));
 });
 
+test("المستخدم العادي بلا مطالبة admin لا يستطيع تغيير إعدادات المنصة", async () => {
+  const db = env.authenticatedContext("buyer-uid-001").firestore();
+  await assertFails(setDoc(doc(db, "appSettings/platformControls"), {
+    publishingEnabled: false
+  }));
+});
+
 test("لا يمكن تزوير سعر المنتج أو إجمالي سطر الطلب", async () => {
   const db = env.authenticatedContext("buyer-uid-001").firestore();
   const forged = validOrder({
