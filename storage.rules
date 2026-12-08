@@ -39,6 +39,23 @@ service firebase.storage {
       allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
     }
 
+    // Media attached to Friday Market comments, including voice notes.
+    match /market-comments/{uid}/{fileName} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.size < 50 * 1024 * 1024
+        && request.resource.contentType.matches('(image/(jpeg|png|webp)|video/(mp4|webm|quicktime)|audio/(webm|mp4|mpeg|ogg|wav|aac|3gpp))');
+      allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
+    }
+    // Public group chat images, videos, and voice notes.
+    match /market-group-media/{groupId}/{uid}/{fileName} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.size < 50 * 1024 * 1024
+        && request.resource.contentType.matches('(image/(jpeg|png|webp)|video/(mp4|webm|quicktime)|audio/[a-zA-Z0-9.+-]+)');
+      allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
+    }
+
     // Highly restricted wallet identity proof: only its owner and admins may access.
     match /wallet-kyc/{uid}/{fileName} {
       allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);

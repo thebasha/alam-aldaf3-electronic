@@ -1324,6 +1324,81 @@ body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-separator
 <section id="fridayMarketPage" class="page">
  <div class="fm-head"><div><h2>🟣 سوق الجمعة</h2><div class="fm-hint">مساحة مشتركة لمنشورات وقصص جميع المشتركين</div></div><div class="fm-actions"><button type="button" class="fm-btn" id="fmRefresh">↻ تحديث</button><button type="button" class="fm-btn hidden" id="fmAdminToggle">إيقاف السوق</button></div></div>
  <div id="fmStatus" aria-live="polite"></div>
+
+<style id="friday-group-chat-style-v1">
+#fridayMarketPage .fm-groups{display:grid;grid-template-columns:minmax(145px,210px) minmax(0,1fr);gap:10px;margin:12px 0;padding:12px;border:1px solid #d7e2ed;border-radius:17px;background:#fff;color:#172033}
+#fridayMarketPage .fm-groups-head{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px}
+#fridayMarketPage .fm-groups-head h3{margin:0;color:#17345b}
+#fridayMarketPage .fm-group-create{grid-column:1/-1;display:flex;gap:7px}
+#fridayMarketPage .fm-group-create input{flex:1;min-width:0;border:1px solid #cbd8e5;border-radius:10px;padding:9px;color:#172033;background:#fff}
+#fridayMarketPage .fm-group-list{display:grid;align-content:start;gap:6px;max-height:390px;overflow:auto}
+#fridayMarketPage .fm-group-list button{padding:10px;text-align:right;border:1px solid #d8e3ee;border-radius:11px;background:#f3f7fb;color:#172033}
+#fridayMarketPage .fm-group-list button.active{background:#e3effb;border-color:#1683b6;font-weight:800}
+#fridayMarketPage .fm-chat{min-width:0;border:1px solid #d8e3ee;border-radius:13px;overflow:hidden;background:#f6f9fc;display:flex;flex-direction:column;min-height:370px}
+#fridayMarketPage .fm-chat-head{padding:10px 12px;background:#eaf2f9;border-bottom:1px solid #d8e3ee;color:#17345b;font-weight:800}
+#fridayMarketPage .fm-chat-messages{height:330px;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:9px}
+#fridayMarketPage .fm-chat-message{max-width:92%;align-self:flex-start;background:#fff;border:1px solid #dce5ed;border-radius:13px;padding:9px 11px;color:#172033;box-shadow:0 1px 3px #102b4910}
+#fridayMarketPage .fm-chat-message.mine{align-self:flex-end;background:#e8f5ec;border-color:#c8e4d0}
+#fridayMarketPage .fm-chat-message-head{display:flex;gap:8px;align-items:center;font-size:12px;color:#17634b;font-weight:800;margin-bottom:5px}
+#fridayMarketPage .fm-chat-message p{margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+#fridayMarketPage .fm-chat-message img,#fridayMarketPage .fm-chat-message video{display:block;max-width:min(100%,330px);max-height:260px;object-fit:contain;border-radius:10px;margin-top:6px;background:#eaf1f8}
+#fridayMarketPage .fm-chat-message audio{display:block;width:min(100%,300px);margin-top:7px}
+#fridayMarketPage .fm-chat-reply-preview{border-right:3px solid #1683b6;background:#edf4fa;padding:6px 8px;margin:4px 0;border-radius:7px;font-size:11px;color:#42566b}
+#fridayMarketPage .fm-chat-actions{display:flex;gap:12px;margin-top:6px}
+#fridayMarketPage .fm-chat-actions button{background:transparent;color:#31516f;padding:3px 0;font-size:12px}
+#fridayMarketPage .fm-chat-actions button.liked{color:#d62958}
+#fridayMarketPage .fm-chat-composer{padding:9px;border-top:1px solid #d8e3ee;background:#fff;display:grid;gap:7px}
+#fridayMarketPage .fm-chat-composer textarea{width:100%;min-height:42px;max-height:100px;resize:vertical;border:1px solid #d2deea;border-radius:11px;padding:9px;color:#172033;background:#fff}
+#fridayMarketPage .fm-chat-composer-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#fridayMarketPage .fm-chat-composer-tools button{border:0;border-radius:9px;padding:8px 11px;background:#eaf2f8;color:#17345b;font-weight:700}
+#fridayMarketPage .fm-chat-composer-tools button.send{background:#087eaa;color:#fff;margin-right:auto}
+#fridayMarketPage .fm-chat-replying{display:flex;justify-content:space-between;gap:8px;background:#edf4fa;padding:7px 9px;border-radius:9px;color:#34516b;font-size:12px}
+#fridayMarketPage .fm-chat-status{font-size:11px;color:#60748a;min-height:15px}
+@media(max-width:640px){#fridayMarketPage .fm-groups{grid-template-columns:1fr}#fridayMarketPage .fm-group-list{display:flex;overflow-x:auto;max-height:none;padding-bottom:3px}#fridayMarketPage .fm-group-list button{white-space:nowrap;min-width:max-content}#fridayMarketPage .fm-chat-messages{height:52vh;min-height:280px}}
+</style>
+<section class="fm-groups" id="friday-group-chat-v1" dir="rtl">
+ <div class="fm-groups-head"><h3>💬 مجموعات دردشة سوق الجمعة</h3><span class="fm-chat-status" id="fmGroupLiveState">محادثة مباشرة</span></div>
+ <form class="fm-group-create" id="fmGroupCreateForm"><input id="fmGroupName" maxlength="50" placeholder="اسم مجموعة جديدة..." required><button class="fm-btn" type="submit">＋ إنشاء مجموعة</button></form>
+ <div class="fm-group-list" id="fmGroupList"><button type="button" class="active" data-fm-group="general">🌐 المجموعة العامة</button></div>
+ <div class="fm-chat">
+  <div class="fm-chat-head" id="fmChatTitle">🌐 المجموعة العامة</div>
+  <div class="fm-chat-messages" id="fmChatMessages" aria-live="polite"><div class="fm-empty">جارٍ الاتصال بالمجموعة...</div></div>
+  <form class="fm-chat-composer" id="fmChatForm">
+   <div class="fm-chat-replying" id="fmChatReplying" hidden><span id="fmChatReplyText"></span><button type="button" id="fmChatCancelReply">إلغاء الرد ✕</button></div>
+   <textarea id="fmChatText" maxlength="1000" placeholder="اكتب رسالة للمجموعة..."></textarea>
+   <input id="fmChatFile" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime,audio/*" hidden>
+   <div class="fm-chat-composer-tools"><button type="button" id="fmChatAttach">📎 صورة / فيديو</button><button type="button" id="fmChatRecord">🎙 بصمة صوتية</button><span class="fm-chat-status" id="fmChatUploadState"></span><button class="send" type="submit" id="fmChatSend">إرسال ➤</button></div>
+  </form>
+ </div>
+</section>
+<script id="friday-group-chat-runtime-v1">
+(function(){
+ "use strict";
+ const $=id=>document.getElementById(id), esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const safeUrl=v=>typeof v==="string"&&v.startsWith("https://firebasestorage.googleapis.com/")?v:"";
+ const ts=v=>v&&v.toMillis?v.toMillis():0;
+ let groupId="general",groupName="🌐 المجموعة العامة",groupsOff=null,msgOff=null,reactOffs=new Map(),messages=[],reactions={},replyTarget=null,voiceRecorder=null,voiceFile=null;
+ const general={id:"general",name:"🌐 المجموعة العامة"};
+ function chatStatus(t){const el=$("fmChatUploadState");if(el)el.textContent=t||"";}
+ function stopReactions(){reactOffs.forEach(fn=>fn());reactOffs.clear();reactions={};}
+ function renderGroups(rows){const root=$("fmGroupList");if(!root)return;const all=[general,...rows.filter(x=>x.id!=="general")];root.innerHTML=all.map(g=>'<button type="button" class="'+(g.id===groupId?"active":"")+'" data-fm-group="'+esc(g.id)+'">'+(g.id==="general"?"🌐 ":"👥 ")+esc(g.name.replace(/^🌐\s*/,""))+'</button>').join("");}
+ function watchReactions(){const ids=new Set(messages.map(m=>m.id));for(const [id,off] of reactOffs){if(!ids.has(id)){off();reactOffs.delete(id);delete reactions[id];}}messages.forEach(m=>{if(reactOffs.has(m.id))return;const off=db.collection("marketGroups").doc(groupId).collection("messages").doc(m.id).collection("reactions").onSnapshot(s=>{reactions[m.id]=s.docs.map(d=>({id:d.id,...d.data()}));renderMessages();},e=>console.warn("group reactions",e));reactOffs.set(m.id,off);});}
+ function mediaMarkup(m){const u=safeUrl(m.mediaUrl),t=String(m.mediaType||"");if(!u)return "";if(t.startsWith("image/"))return '<img src="'+esc(u)+'" alt="صورة مرفقة" loading="lazy">';if(t.startsWith("video/"))return '<video src="'+esc(u)+'" controls playsinline preload="metadata"></video>';if(t.startsWith("audio/"))return '<audio src="'+esc(u)+'" controls preload="metadata"></audio>';return "";}
+ function renderMessages(){const root=$("fmChatMessages");if(!root)return;const uid=auth&&auth.currentUser&&auth.currentUser.uid;root.innerHTML=messages.length?messages.map(m=>{const mine=uid===m.uid,rs=reactions[m.id]||[],liked=rs.some(x=>x.id===uid),reply=m.replyPreview?'<div class="fm-chat-reply-preview">رد على: '+esc(m.replyPreview)+'</div>':"",time=ts(m.createdAt)?new Date(ts(m.createdAt)).toLocaleTimeString("ar-IQ",{hour:"2-digit",minute:"2-digit"}):"الآن";return '<article class="fm-chat-message '+(mine?"mine":"")+'" data-fm-chat-message="'+esc(m.id)+'"><div class="fm-chat-message-head"><span>'+esc(m.userName||"مستخدم")+'</span><time>'+time+'</time></div>'+reply+(m.text?'<p>'+esc(m.text)+'</p>':"")+mediaMarkup(m)+'<div class="fm-chat-actions"><button type="button" data-fm-chat-like="'+esc(m.id)+'" class="'+(liked?"liked":"")+'">'+(liked?"♥ أعجبك":"♡ إعجاب")+' · '+rs.length+'</button><button type="button" data-fm-chat-reply="'+esc(m.id)+'">↩ رد</button></div></article>';}).join(""):'<div class="fm-empty">لا توجد رسائل بعد. ابدأ الحديث في المجموعة.</div>';root.scrollTop=root.scrollHeight;}
+ function setReply(m){replyTarget=m?{id:m.id,preview:String(m.text||(m.mediaType&&m.mediaType.startsWith("image/")?"صورة":m.mediaType&&m.mediaType.startsWith("video/")?"فيديو":m.mediaType?"بصمة صوتية":"رسالة")).slice(0,100)}:null;const box=$("fmChatReplying");if(box){box.hidden=!replyTarget;$("fmChatReplyText").textContent=replyTarget?"الرد على: "+replyTarget.preview:"";}}
+ function switchGroup(id,name){groupId=id;groupName=name;messages=[];stopReactions();if(msgOff)msgOff();$("fmChatTitle").textContent=name;renderMessages();msgOff=db.collection("marketGroups").doc(id).collection("messages").orderBy("createdAt","asc").limit(100).onSnapshot(s=>{messages=s.docs.map(d=>({id:d.id,...d.data()}));watchReactions();renderMessages();},e=>{console.error("group messages",e);$("fmChatMessages").innerHTML='<div class="fm-empty">تعذر تحميل رسائل المجموعة. تحقق من قواعد Firebase.</div>';});setReply(null);renderGroups(window.__fmGroupRows||[]);}
+ async function createGroup(e){e.preventDefault();const u=auth&&auth.currentUser,name=$("fmGroupName").value.trim();if(!u){chatStatus("سجّل الدخول أولاً.");return;}if(name.length<2)return;const b=e.submitter;b.disabled=true;try{const ref=await db.collection("marketGroups").add({name:name,ownerUid:u.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});$("fmGroupName").value="";chatStatus("تم إنشاء المجموعة.");switchGroup(ref.id,name);}catch(err){console.error(err);chatStatus("تعذر إنشاء المجموعة. تحقق من قواعد Firestore.");}finally{b.disabled=false;}}
+ async function sendMessage(e){e.preventDefault();const u=auth&&auth.currentUser;if(!u){chatStatus("سجّل الدخول أولاً.");return;}const text=$("fmChatText").value.trim(),file=voiceFile||$("fmChatFile").files[0];if(!text&&!file)return;if(text.length>1000||/(https?:\/\/|www\.)/i.test(text)){chatStatus("تأكد من النص؛ الروابط الخارجية غير مسموحة.");return;}if(file&&(!/^(image\/(jpeg|png|webp)|video\/(mp4|webm|quicktime)|audio\/[a-z0-9.+-]+)$/i.test(file.type)||file.size>50*1024*1024)){chatStatus("الملف غير مدعوم أو أكبر من 50 ميغابايت.");return;}const b=$("fmChatSend");b.disabled=true;let path="";try{const p=await db.collection("users").doc(u.uid).get(),d=p.exists?p.data():{},name=String(d.nickname||d.shopName||d.displayName||u.displayName||"مستخدم").slice(0,80);let url="",type="";if(file){const clean=(file.name||"attachment").replace(/[^a-zA-Z0-9._-]/g,"_").slice(-80);path="market-group-media/"+groupId+"/"+u.uid+"/"+Date.now()+"-"+clean;const task=firebase.storage().ref().child(path).put(file,{contentType:file.type});task.on("state_changed",snap=>chatStatus("جارٍ الرفع "+Math.round(snap.bytesTransferred/snap.totalBytes*100)+"%"));await task;url=await firebase.storage().ref().child(path).getDownloadURL();type=file.type;}const preview=replyTarget?replyTarget.preview:"";await db.collection("marketGroups").doc(groupId).collection("messages").add({uid:u.uid,userName:name,text:text,mediaPath:path,mediaUrl:url,mediaType:type,replyTo:replyTarget?replyTarget.id:"",replyPreview:preview,createdAt:firebase.firestore.FieldValue.serverTimestamp()});$("fmChatText").value="";$("fmChatFile").value="";voiceFile=null;setReply(null);chatStatus("");}catch(err){console.error("send group message",err);if(path)try{await firebase.storage().ref().child(path).delete();}catch(_){}chatStatus("تعذر الإرسال. افحص اتصال الإنترنت وصلاحيات Firebase.");}finally{b.disabled=false;}}
+ async function toggleReaction(id){const u=auth&&auth.currentUser;if(!u)return;const r=db.collection("marketGroups").doc(groupId).collection("messages").doc(id).collection("reactions").doc(u.uid);try{const s=await r.get();if(s.exists)await r.delete();else await r.set({uid:u.uid,reaction:"❤️",createdAt:firebase.firestore.FieldValue.serverTimestamp()});}catch(e){console.error(e);chatStatus("تعذر تسجيل الإعجاب.");}}
+ function startVoice(){if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==="undefined"){chatStatus("التسجيل الصوتي غير مدعوم في هذا المتصفح.");return;}if(voiceRecorder&&voiceRecorder.state==="recording"){voiceRecorder.stop();return;}navigator.mediaDevices.getUserMedia({audio:true}).then(stream=>{voiceStream=stream;const mime=["audio/webm;codecs=opus","audio/webm","audio/mp4"].find(t=>MediaRecorder.isTypeSupported(t))||"";voiceRecorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);const chunks=[];voiceRecorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};voiceRecorder.onstop=()=>{stream.getTracks().forEach(t=>t.stop());voiceStream=null;const blob=new Blob(chunks,{type:voiceRecorder.mimeType||"audio/webm"});voiceFile=new File([blob],"voice-message."+(blob.type.includes("mp4")?"m4a":"webm"),{type:blob.type});$("fmChatFile").value="";chatStatus("تم تجهيز البصمة الصوتية. اضغط إرسال.");$("fmChatRecord").textContent="🎙 تسجيل من جديد";};voiceRecorder.start();$("fmChatRecord").textContent="■ إيقاف التسجيل";chatStatus("جارٍ التسجيل الصوتي...");}).catch(e=>{console.error(e);chatStatus("اسمح باستخدام الميكروفون لتسجيل الصوت.");});}
+ function start(){if(!auth||!db||!auth.currentUser)return;if(groupsOff)groupsOff();groupsOff=db.collection("marketGroups").orderBy("createdAt","asc").limit(80).onSnapshot(s=>{window.__fmGroupRows=s.docs.map(d=>({id:d.id,...d.data()}));renderGroups(window.__fmGroupRows);},e=>console.warn("group list",e));if(!msgOff)switchGroup(groupId,groupName);}
+ function install(){const root=$("friday-group-chat-v1");if(!root||root.dataset.ready)return;root.dataset.ready="1";$("fmGroupCreateForm").addEventListener("submit",createGroup);$("fmChatForm").addEventListener("submit",sendMessage);$("fmChatAttach").addEventListener("click",()=>$("fmChatFile").click());$("fmChatFile").addEventListener("change",()=>{voiceFile=null;const f=$("fmChatFile").files[0];chatStatus(f?"مرفق جاهز: "+f.name:"");});$("fmChatRecord").addEventListener("click",startVoice);$("fmChatCancelReply").addEventListener("click",()=>setReply(null));root.addEventListener("click",e=>{const g=e.target.closest("[data-fm-group]");if(g){const id=g.dataset.fmGroup,name=id==="general"?general.name:(window.__fmGroupRows||[]).find(x=>x.id===id)?.name||"المجموعة";if(id!==groupId)switchGroup(id,name);return;}const like=e.target.closest("[data-fm-chat-like]");if(like){toggleReaction(like.dataset.fmChatLike);return;}const reply=e.target.closest("[data-fm-chat-reply]");if(reply){const m=messages.find(x=>x.id===reply.dataset.fmChatReply);if(m)setReply(m);}});if(auth&&auth.currentUser)start();}
+ const prev=window.showPage;if(typeof prev==="function")window.showPage=function(id){prev(id);if(id==="fridayMarketPage")start();};
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install,{once:true});else install();
+ auth&&auth.onAuthStateChanged&&auth.onAuthStateChanged(u=>{if(u)start();else{if(groupsOff)groupsOff();if(msgOff)msgOff();stopReactions();}});
+})();
+</script>
+
  <div class="fm-feed">
   <div class="fm-card"><strong>القصص</strong><div class="fm-stories" id="fmStories"><div class="fm-empty">جارٍ تحميل القصص…</div></div></div>
   <form class="fm-card fm-form" id="fmPublishForm">

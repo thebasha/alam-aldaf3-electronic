@@ -912,21 +912,1359 @@ service cloud.firestore {
       match /comments/{commentId} {
         allow read: if signedIn() && fridayMarketEnabled();
         allow create: if signedIn() && fridayMarketEnabled()
-          && request.resource.data.keys().hasOnly(['uid', 'userName', 'text', 'createdAt'])
+          && request.resource.data.keys().hasOnly(['uid', 'userName', 'text', 'createdAt', 'mediaPath', 'mediaUrl', 'mediaType', 'replyTo', 'replyPreview'])
           && request.resource.data.uid == request.auth.uid
           && request.resource.data.userName is string
           && request.resource.data.userName.size() > 0
           && request.resource.data.userName.size() <= 80
           && request.resource.data.text is string
-          && request.resource.data.text.size() > 0
           && request.resource.data.text.size() <= 500
-          && !request.resource.data.text.matches('(?i).*(https?://|www\\.|[a-z0-9-]+\\.(com|net|org|io|co|me|ly|app|site|info|biz|ir|iq)(/|\\b)).*')
+          && (request.resource.data.text.size() > 0 || request.resource.data.mediaUrl.matches('^https://firebasestorage\\.googleapis\\.com/.*$'))
+          && request.resource.data.mediaPath is string
+          && request.resource.data.mediaUrl is string
+          && request.resource.data.mediaType is string
+          && (request.resource.data.mediaPath == '' && request.resource.data.mediaUrl == '' && request.resource.data.mediaType == ''
+            || (request.resource.data.mediaPath.matches('^market-comments/' + request.auth.uid + '/[A-Za-z0-9._-]{1,120}$')
+              && request.resource.data.mediaUrl.matches('^https://firebasestorage\\.googleapis\\.com/.*$')
+              && request.resource.data.mediaType.matches('^(image/(jpeg|png|webp)|video/(mp4|webm|quicktime)|audio/(webm|mp4|mpeg|ogg|wav|aac|3gpp))$')))
+          && request.resource.data.replyTo is string
+          && request.resource.data.replyTo.size() <= 128
+          && request.resource.data.replyPreview is string
+          && request.resource.data.replyPreview.size() <= 100
           && request.resource.data.createdAt == request.time;
         allow update: if false;
         allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
       }
     }
 
+
+
+    // Public Friday Market group chats. All signed-in users can read and participate.
+    match /marketGroups/{groupId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['name', 'ownerUid', 'createdAt'])
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.name.size() <= 50
+        && request.resource.data.createdAt == request.time;
+      allow update: if isAdmin() || (signedIn() && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name']));
+      allow delete: if isAdmin() || (signedIn() && resource.data.ownerUid == request.auth.uid);
+      match /messages/{messageId} {
+        allow read: if signedIn();
+        allow create: if signedIn()
+          && request.resource.data.keys().hasOnly(['uid', 'userName', 'text', 'mediaPath', 'mediaUrl', 'mediaType', 'replyTo', 'replyPreview', 'createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.userName is string
+          && request.resource.data.userName.size() > 0
+          && request.resource.data.userName.size() <= 80
+          && request.resource.data.text is string
+          && request.resource.data.text.size() <= 1000
+          && request.resource.data.mediaPath is string
+          && request.resource.data.mediaUrl is string
+          && request.resource.data.mediaType is string
+          && (request.resource.data.text.size() > 0 || request.resource.data.mediaUrl.matches('^https://firebasestorage\\.googleapis\\.com/.* Clients may read only their own records.
+    match /wallets/{uid} {
+      allow read: if owns(uid) || isAdmin();
+      allow write: if false;
+    }
+    match /walletNumberIndex/{walletNumber} {
+      allow read, write: if false;
+    }
+    match /walletTransactions/{transactionId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletTransfers/{transferId} {
+      allow read: if isAdmin() || (signedIn() && (resource.data.senderUid == request.auth.uid || resource.data.receiverUid == request.auth.uid));
+      allow write: if false;
+    }
+    match /walletDepositRequests/{requestId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletWithdrawalRequests/{requestId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletPayments/{paymentId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletPlatformRevenue/{documentId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /systemCounters/{counterId} {
+      allow read, write: if false;
+    }
+
+
+    // Wallet verification evidence and manager-only controls.
+    match /walletVerifications/{uid} {
+      allow read, write: if isAdmin();
+    }
+    match /walletSettings/{documentId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+    match /walletAdminNotifications/{notificationId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /walletAnnouncements/{announcementId} {
+      allow read: if signedIn() && resource.data.active == true
+        && (resource.data.audience == 'all'
+          || (exists(/databases/$(database)/documents/walletVerifications/$(request.auth.uid))
+            && get(/databases/$(database)/documents/walletVerifications/$(request.auth.uid)).data.status == 'approved'));
+      allow write: if false;
+    }
+
+
+    match /providerProfiles/{uid} {
+      allow read: if signedIn() && (resource.data.published == true || request.auth.uid == uid || isAdmin());
+      allow create: if owns(uid) && request.resource.data.keys().hasOnly(['uid','role','name','specialty','clinicName','phone','governorate','city','address','about','hours','location','published','createdAt','updatedAt'])
+        && request.resource.data.uid == uid && request.resource.data.role in ['doctor','pharmacy']
+        && get(/databases/$(database)/documents/users/$(uid)).data.requestedRole == request.resource.data.role
+        && (request.resource.data.published == false || hasValidTraderSubscription(uid))
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100
+        && request.resource.data.phone is string && request.resource.data.phone.size() >= 7 && request.resource.data.phone.size() <= 40
+        && request.resource.data.city is string && request.resource.data.city.size() > 0 && request.resource.data.city.size() <= 80
+        && request.resource.data.specialty is string && request.resource.data.specialty.size() <= 100
+        && request.resource.data.address is string && request.resource.data.address.size() <= 300
+        && request.resource.data.about is string && request.resource.data.about.size() <= 700
+        && request.resource.data.hours is string && request.resource.data.hours.size() <= 120
+        && request.resource.data.published is bool
+        && (request.resource.data.location == null || (request.resource.data.location is map && request.resource.data.location.lat is number && request.resource.data.location.lng is number))
+        && request.resource.data.createdAt == request.time;
+      allow update: if owns(uid) && resource.data.uid == uid && request.resource.data.uid == uid
+        && request.resource.data.role == resource.data.role
+        && get(/databases/$(database)/documents/users/$(uid)).data.requestedRole == resource.data.role
+        && (request.resource.data.published == false || hasValidTraderSubscription(uid))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','specialty','clinicName','phone','governorate','city','address','about','hours','location','published','updatedAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100
+        && request.resource.data.phone is string && request.resource.data.phone.size() >= 7 && request.resource.data.phone.size() <= 40
+        && request.resource.data.city is string && request.resource.data.city.size() > 0 && request.resource.data.city.size() <= 80
+        && request.resource.data.specialty is string && request.resource.data.specialty.size() <= 100
+        && request.resource.data.address is string && request.resource.data.address.size() <= 300
+        && request.resource.data.about is string && request.resource.data.about.size() <= 700
+        && request.resource.data.hours is string && request.resource.data.hours.size() <= 120
+        && request.resource.data.published is bool && request.resource.data.updatedAt == request.time;
+      allow delete: if isAdmin() || owns(uid);
+    }
+    match /doctorAppointments/{id} {
+      allow read: if isAdmin() || (signedIn() && (resource.data.patientUid == request.auth.uid || resource.data.doctorUid == request.auth.uid));
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['patientUid','patientName','patientPhone','doctorUid','doctorName','date','time','companions','notes','queueNumber','peopleAhead','status','createdAt'])
+        && request.resource.data.patientUid == request.auth.uid
+        && exists(/databases/$(database)/documents/providerProfiles/$(request.resource.data.doctorUid))
+        && get(/databases/$(database)/documents/providerProfiles/$(request.resource.data.doctorUid)).data.role == 'doctor'
+        && get(/databases/$(database)/documents/providerProfiles/$(request.resource.data.doctorUid)).data.published == true
+        && hasValidTraderSubscription(request.resource.data.doctorUid)
+        && request.resource.data.patientName is string && request.resource.data.patientName.size() > 0 && request.resource.data.patientName.size() <= 80
+        && request.resource.data.patientPhone is string && request.resource.data.patientPhone.size() >= 7 && request.resource.data.patientPhone.size() <= 40
+        && request.resource.data.doctorName is string && request.resource.data.doctorName.size() <= 100
+        && request.resource.data.date is string && request.resource.data.date.matches('^20[2-9][0-9]-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.time is string && request.resource.data.time.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$')
+        && request.resource.data.companions is int && request.resource.data.companions >= 0 && request.resource.data.companions <= 8
+        && request.resource.data.notes is string && request.resource.data.notes.size() <= 500
+        && request.resource.data.queueNumber is int && request.resource.data.queueNumber > 0
+        && request.resource.data.peopleAhead is int && request.resource.data.peopleAhead >= 0
+        && request.resource.data.status == 'pending' && request.resource.data.createdAt == request.time;
+      allow update: if isAdmin() || (signedIn() && resource.data.doctorUid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','doctorReply','updatedAt'])
+        && request.resource.data.status in ['confirmed','rejected','completed','cancelled']);
+      allow delete: if isAdmin();
+    }
+    match /doctorQueues/{id} {
+      allow read: if signedIn();
+      function validLinkedAppointment() {
+        return request.resource.data.lastAppointmentId is string
+          && request.resource.data.lastAppointmentId.size() >= 20
+          && existsAfter(/databases/$(database)/documents/doctorAppointments/$(request.resource.data.lastAppointmentId))
+          && getAfter(/databases/$(database)/documents/doctorAppointments/$(request.resource.data.lastAppointmentId)).data.patientUid == request.auth.uid
+          && getAfter(/databases/$(database)/documents/doctorAppointments/$(request.resource.data.lastAppointmentId)).data.doctorUid == request.resource.data.doctorUid
+          && getAfter(/databases/$(database)/documents/doctorAppointments/$(request.resource.data.lastAppointmentId)).data.date == request.resource.data.date
+          && getAfter(/databases/$(database)/documents/doctorAppointments/$(request.resource.data.lastAppointmentId)).data.queueNumber == request.resource.data.count
+          && getAfter(/databases/$(database)/documents/doctorAppointments/$(request.resource.data.lastAppointmentId)).data.peopleAhead == request.resource.data.count - 1;
+      }
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['doctorUid','date','count','updatedAt','lastAppointmentId'])
+        && request.resource.data.doctorUid is string
+        && exists(/databases/$(database)/documents/providerProfiles/$(request.resource.data.doctorUid))
+        && get(/databases/$(database)/documents/providerProfiles/$(request.resource.data.doctorUid)).data.role == 'doctor'
+        && get(/databases/$(database)/documents/providerProfiles/$(request.resource.data.doctorUid)).data.published == true
+        && hasValidTraderSubscription(request.resource.data.doctorUid)
+        && request.resource.data.date is string
+        && request.resource.data.count == 1
+        && request.resource.data.updatedAt == request.time
+        && validLinkedAppointment();
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['count','updatedAt','lastAppointmentId'])
+        && request.resource.data.doctorUid == resource.data.doctorUid
+        && request.resource.data.date == resource.data.date
+        && request.resource.data.count == resource.data.count + 1
+        && request.resource.data.updatedAt == request.time
+        && exists(/databases/$(database)/documents/providerProfiles/$(resource.data.doctorUid))
+        && get(/databases/$(database)/documents/providerProfiles/$(resource.data.doctorUid)).data.role == 'doctor'
+        && get(/databases/$(database)/documents/providerProfiles/$(resource.data.doctorUid)).data.published == true
+        && hasValidTraderSubscription(resource.data.doctorUid)
+        && validLinkedAppointment();
+      allow delete: if isAdmin();
+    }
+    match /pharmacyMessages/{id} {
+      allow read: if isAdmin() || (signedIn() && (resource.data.patientUid == request.auth.uid || resource.data.pharmacyUid == request.auth.uid));
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['patientUid','patientName','patientPhone','pharmacyUid','pharmacyName','text','attachmentPath','attachmentName','deliveryRequested','deliveryAddress','deliveryLocation','status','reply','createdAt','updatedAt'])
+        && request.resource.data.patientUid == request.auth.uid
+        && exists(/databases/$(database)/documents/providerProfiles/$(request.resource.data.pharmacyUid))
+        && get(/databases/$(database)/documents/providerProfiles/$(request.resource.data.pharmacyUid)).data.role == 'pharmacy'
+        && get(/databases/$(database)/documents/providerProfiles/$(request.resource.data.pharmacyUid)).data.published == true
+        && hasValidTraderSubscription(request.resource.data.pharmacyUid)
+        && request.resource.data.patientName is string && request.resource.data.patientName.size() <= 80
+        && request.resource.data.patientPhone is string && request.resource.data.patientPhone.size() <= 40
+        && request.resource.data.pharmacyName is string && request.resource.data.pharmacyName.size() <= 100
+        && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 1200
+        && request.resource.data.attachmentPath is string && request.resource.data.attachmentName is string && request.resource.data.attachmentName.size() <= 200
+        && request.resource.data.deliveryRequested is bool && request.resource.data.deliveryAddress is string && request.resource.data.deliveryAddress.size() <= 300
+        && (request.resource.data.deliveryLocation == null || request.resource.data.deliveryLocation is map)
+        && request.resource.data.status == 'new' && request.resource.data.reply == ''
+        && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time;
+      allow update: if isAdmin()
+        || (signedIn() && resource.data.patientUid == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['attachmentUrl','updatedAt']))
+        || (signedIn() && resource.data.pharmacyUid == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reply','updatedAt','taxiRequestId'])
+          && (!('taxiRequestId' in request.resource.data) || (request.resource.data.taxiRequestId is string && request.resource.data.taxiRequestId.size() <= 100))
+          && request.resource.data.status in ['processing','ready','delivered','rejected'] && request.resource.data.reply is string && request.resource.data.reply.size() <= 1200);
+      allow delete: if isAdmin();
+    }
+    match /appContent/{contentId} {
+      allow read: if signedIn() && resource.data.active == true
+        && (resource.data.target == 'all'
+          || (resource.data.target == 'customers' && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.requestedRole == 'consumer')
+          || (resource.data.target == 'traders' && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.requestedRole in ['trader','trader_pending'])
+          || (resource.data.target == 'offices' && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.requestedRole in ['office','office_pending'])
+          || (resource.data.target == 'doctors' && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.requestedRole in ['doctor','doctor_pending']));
+      allow write: if false;
+    }
+    match /pushTokens/{tokenId} {
+      allow read, write: if false;
+    }
+    match /notificationPreferences/{uid} {
+      allow read, write: if false;
+    }
+    match /notificationSendLogs/{logId} {
+      allow read, write: if isAdmin();
+    }
+    // Legacy health directory used by the in-app doctor/pharmacy booking screen.
+    match /healthcareProviders/{providerId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['ownerUid','type','name','specialty','area','address','phone','description','verificationStatus','createdAt','updatedAt'])
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.type in ['doctor','pharmacy']
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100
+        && request.resource.data.specialty is string && request.resource.data.specialty.size() <= 100
+        && request.resource.data.area is string && request.resource.data.area.size() > 0 && request.resource.data.area.size() <= 100
+        && request.resource.data.address is string && request.resource.data.address.size() <= 180
+        && request.resource.data.phone is string && request.resource.data.phone.size() <= 30
+        && request.resource.data.description is string && request.resource.data.description.size() <= 500
+        && request.resource.data.verificationStatus == 'pending'
+        && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time;
+      allow read: if isAdmin() || (signedIn() && (resource.data.ownerUid == request.auth.uid || resource.data.verificationStatus == 'verified'));
+      allow update: if (isAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['verificationStatus','verifiedAt','updatedAt'])
+          && request.resource.data.verificationStatus in ['verified','rejected'])
+        || (signedIn() && resource.data.ownerUid == request.auth.uid
+          && resource.data.verificationStatus in ['pending','rejected']
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','specialty','area','address','phone','description','updatedAt'])
+          && request.resource.data.ownerUid == resource.data.ownerUid
+          && request.resource.data.verificationStatus == resource.data.verificationStatus
+          && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100
+          && request.resource.data.specialty is string && request.resource.data.specialty.size() <= 100
+          && request.resource.data.area is string && request.resource.data.area.size() > 0 && request.resource.data.area.size() <= 100
+          && request.resource.data.address is string && request.resource.data.address.size() <= 180
+          && request.resource.data.phone is string && request.resource.data.phone.size() <= 30
+          && request.resource.data.description is string && request.resource.data.description.size() <= 500);
+      allow delete: if isAdmin() || (signedIn() && resource.data.ownerUid == request.auth.uid && resource.data.verificationStatus == 'pending');
+    }
+
+    match /healthAppointments/{appointmentId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['customerUid','customerName','providerId','providerOwnerUid','providerName','providerType','date','time','visitType','note','status','queueNumber','waitMinutes','createdAt','updatedAt'])
+        && request.resource.data.customerUid == request.auth.uid
+        && request.resource.data.customerName is string && request.resource.data.customerName.size() <= 100
+        && request.resource.data.providerId is string
+        && exists(/databases/$(database)/documents/healthcareProviders/$(request.resource.data.providerId))
+        && get(/databases/$(database)/documents/healthcareProviders/$(request.resource.data.providerId)).data.verificationStatus == 'verified'
+        && request.resource.data.providerOwnerUid == get(/databases/$(database)/documents/healthcareProviders/$(request.resource.data.providerId)).data.ownerUid
+        && request.resource.data.providerName == get(/databases/$(database)/documents/healthcareProviders/$(request.resource.data.providerId)).data.name
+        && request.resource.data.providerType == get(/databases/$(database)/documents/healthcareProviders/$(request.resource.data.providerId)).data.type
+        && request.resource.data.date is string && request.resource.data.date.matches('^20[2-9][0-9]-[0-9]{2}-[0-9]{2}')
+        && request.resource.data.time is string && request.resource.data.time.matches('^([01][0-9]|2[0-3]):[0-5][0-9]')
+        && request.resource.data.visitType is string && request.resource.data.visitType.size() <= 80
+        && request.resource.data.note is string && request.resource.data.note.size() <= 300
+        && request.resource.data.status == 'requested'
+        && request.resource.data.queueNumber == null && request.resource.data.waitMinutes == null
+        && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time;
+      allow read: if isAdmin() || (signedIn() && (resource.data.customerUid == request.auth.uid || resource.data.providerOwnerUid == request.auth.uid));
+      allow update: if isAdmin()
+        || (signedIn() && resource.data.providerOwnerUid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','queueNumber','waitMinutes','updatedAt'])
+          && request.resource.data.status in ['requested','confirmed','rejected','completed','cancelled']
+          && (request.resource.data.queueNumber == null || (request.resource.data.queueNumber is int && request.resource.data.queueNumber >= 1 && request.resource.data.queueNumber <= 999))
+          && (request.resource.data.waitMinutes == null || (request.resource.data.waitMinutes is int && request.resource.data.waitMinutes >= 0 && request.resource.data.waitMinutes <= 1440))
+          && request.resource.data.updatedAt == request.time);
+      allow delete: if isAdmin();
+    }
+    // Private office requests and their participant-only message threads.
+    match /officeRequests/{requestId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+          'customerUid','customerName','officeUid','officeName','type','notes',
+          'status','createdAt','updatedAt','documentCount'
+        ])
+        && request.resource.data.customerUid == request.auth.uid
+        && request.resource.data.customerName is string
+        && request.resource.data.customerName.size() <= 100
+        && request.resource.data.officeUid is string
+        && request.resource.data.officeUid.size() > 0
+        && request.resource.data.officeName is string
+        && request.resource.data.officeName.size() <= 120
+        && request.resource.data.type is string
+        && request.resource.data.type.size() <= 80
+        && request.resource.data.notes is string
+        && request.resource.data.notes.size() <= 1200
+        && request.resource.data.status == 'new'
+        && request.resource.data.documentCount is int
+        && request.resource.data.documentCount >= 1
+        && request.resource.data.documentCount <= 20
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow read: if isAdmin() || (signedIn()
+        && (resource.data.customerUid == request.auth.uid
+          || resource.data.officeUid == request.auth.uid));
+      allow update: if isAdmin()
+        || (signedIn() && resource.data.customerUid == request.auth.uid
+          && resource.data.status in ['new','upload_error']
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'files','filesUploadedAt','status','uploadErrorAt'
+          ])
+          && request.resource.data.status in ['new','upload_error']
+          && (!('files' in request.resource.data) || request.resource.data.files is list)
+          && (!('filesUploadedAt' in request.resource.data) || request.resource.data.filesUploadedAt == request.time)
+          && (!('uploadErrorAt' in request.resource.data) || request.resource.data.uploadErrorAt == request.time))
+        || (signedIn() && resource.data.officeUid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt'])
+          && request.resource.data.status in ['review','need_docs','processing','ready','completed','cancelled']
+          && request.resource.data.updatedAt == request.time);
+      allow delete: if isAdmin();
+      match /messages/{messageId} {
+        function parentRequest() {
+          return get(/databases/$(database)/documents/officeRequests/$(requestId)).data;
+        }
+        allow read: if isAdmin() || (signedIn()
+          && (parentRequest().customerUid == request.auth.uid
+            || parentRequest().officeUid == request.auth.uid));
+        allow create: if signedIn()
+          && (request.resource.data.senderUid == request.auth.uid)
+          && (parentRequest().customerUid == request.auth.uid
+            || parentRequest().officeUid == request.auth.uid)
+          && request.resource.data.keys().hasOnly(['senderUid','text','createdAt','system'])
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 1500
+          && request.resource.data.createdAt == request.time
+          && (!('system' in request.resource.data) || (request.resource.data.system == true
+            && parentRequest().customerUid == request.auth.uid));
+        allow update, delete: if false;
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+))
+          && (request.resource.data.mediaPath == '' && request.resource.data.mediaUrl == '' && request.resource.data.mediaType == ''
+            || (request.resource.data.mediaPath.matches('^market-group-media/' + groupId + '/' + request.auth.uid + '/[A-Za-z0-9._-]{1,120} Clients may read only their own records.
+    match /wallets/{uid} {
+      allow read: if owns(uid) || isAdmin();
+      allow write: if false;
+    }
+    match /walletNumberIndex/{walletNumber} {
+      allow read, write: if false;
+    }
+    match /walletTransactions/{transactionId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletTransfers/{transferId} {
+      allow read: if isAdmin() || (signedIn() && (resource.data.senderUid == request.auth.uid || resource.data.receiverUid == request.auth.uid));
+      allow write: if false;
+    }
+    match /walletDepositRequests/{requestId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletWithdrawalRequests/{requestId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletPayments/{paymentId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletPlatformRevenue/{documentId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /systemCounters/{counterId} {
+      allow read, write: if false;
+    }
+
+
+    // Wallet verification evidence and manager-only controls.
+    match /walletVerifications/{uid} {
+      allow read, write: if isAdmin();
+    }
+    match /walletSettings/{documentId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+    match /walletAdminNotifications/{notificationId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /walletAnnouncements/{announcementId} {
+      allow read: if signedIn() && resource.data.active == true
+        && (resource.data.audience == 'all'
+          || (exists(/databases/$(database)/documents/walletVerifications/$(request.auth.uid))
+            && get(/databases/$(database)/documents/walletVerifications/$(request.auth.uid)).data.status == 'approved'));
+      allow write: if false;
+    }
+
+
+    match /providerProfiles/{uid} {
+      allow read: if signedIn() && (resource.data.published == true || request.auth.uid == uid || isAdmin());
+      allow create: if owns(uid) && request.resource.data.keys().hasOnly(['uid','role','name','specialty','clinicName','phone','governorate','city','address','about','hours','location','published','createdAt','updatedAt'])
+        && request.resource.data.uid == uid && request.resource.data.role in ['doctor','pharmacy']
+        && get(/databases/$(database)/documents/users/$(uid)).data.requestedRole == request.resource.data.role
+        && (request.resource.data.published == false || hasValidTraderSubscription(uid))
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100
+        && request.resource.data.phone is string && request.resource.data.phone.size() >= 7 && request.resource.data.phone.size() <= 40
+        && request.resource.data.city is string && request.resource.data.city.size() > 0 && request.resource.data.city.size() <= 80
+        && request.resource.data.specialty is string && request.resource.data.specialty.size() <= 100
+        && request.resource.data.address is string && request.resource.data.address.size() <= 300
+        && request.resource.data.about is string && request.resource.data.about.size() <= 700
+        && request.resource.data.hours is string && request.resource.data.hours.size() <= 120
+        && request.resource.data.published is bool
+        && (request.resource.data.location == null || (request.resource.data.location is map && request.resource.data.location.lat is number && request.resource.data.location.lng is number))
+        && request.resource.data.createdAt == request.time;
+      allow update: if owns(uid) && resource.data.uid == uid && request.resource.data.uid == uid
+        && request.resource.data.role == resource.data.role
+        && get(/databases/$(database)/documents/users/$(uid)).data.requestedRole == resource.data.role
+        && (request.resource.data.published == false || hasValidTraderSubscription(uid))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','specialty','clinicName','phone','governorate','city','address','about','hours','location','published','updatedAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100
+        && request.resource.data.phone is string && request.resource.data.phone.size() >= 7 && request.resource.data.phone.size() <= 40
+        && request.resource.data.city is string && request.resource.data.city.size() > 0 && request.resource.data.city.size() <= 80
+        && request.resource.data.specialty is string && request.resource.data.specialty.size() <= 100
+        && request.resource.data.address is string && request.resource.data.address.size() <= 300
+        && request.resource.data.about is string && request.resource.data.about.size() <= 700
+        && request.resource.data.hours is string && request.resource.data.hours.size() <= 120
+        && request.resource.data.published is bool && request.resource.data.updatedAt == request.time;
+      allow delete: if isAdmin() || owns(uid);
+    }
+    match /doctorAppointments/{id} {
+      allow read: if isAdmin() || (signedIn() && (resource.data.patientUid == request.auth.uid || resource.data.doctorUid == request.auth.uid));
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['patientUid','patientName','patientPhone','doctorUid','doctorName','date','time','companions','notes','queueNumber','peopleAhead','status','createdAt'])
+        && request.resource.data.patientUid == request.auth.uid
+        && exists(/databases/$(database)/documents/providerProfiles/$(request.resource.data.doctorUid))
+        && get(/databases/$(database)/documents/providerProfiles/$(request.resource.data.doctorUid)).data.role == 'doctor'
+        && get(/databases/$(database)/documents/providerProfiles/$(request.resource.data.doctorUid)).data.published == true
+        && hasValidTraderSubscription(request.resource.data.doctorUid)
+        && request.resource.data.patientName is string && request.resource.data.patientName.size() > 0 && request.resource.data.patientName.size() <= 80
+        && request.resource.data.patientPhone is string && request.resource.data.patientPhone.size() >= 7 && request.resource.data.patientPhone.size() <= 40
+        && request.resource.data.doctorName is string && request.resource.data.doctorName.size() <= 100
+        && request.resource.data.date is string && request.resource.data.date.matches('^20[2-9][0-9]-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.time is string && request.resource.data.time.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$')
+        && request.resource.data.companions is int && request.resource.data.companions >= 0 && request.resource.data.companions <= 8
+        && request.resource.data.notes is string && request.resource.data.notes.size() <= 500
+        && request.resource.data.queueNumber is int && request.resource.data.queueNumber > 0
+        && request.resource.data.peopleAhead is int && request.resource.data.peopleAhead >= 0
+        && request.resource.data.status == 'pending' && request.resource.data.createdAt == request.time;
+      allow update: if isAdmin() || (signedIn() && resource.data.doctorUid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','doctorReply','updatedAt'])
+        && request.resource.data.status in ['confirmed','rejected','completed','cancelled']);
+      allow delete: if isAdmin();
+    }
+    match /doctorQueues/{id} {
+      allow read: if signedIn();
+      function validLinkedAppointment() {
+        return request.resource.data.lastAppointmentId is string
+          && request.resource.data.lastAppointmentId.size() >= 20
+          && existsAfter(/databases/$(database)/documents/doctorAppointments/$(request.resource.data.lastAppointmentId))
+          && getAfter(/databases/$(database)/documents/doctorAppointments/$(request.resource.data.lastAppointmentId)).data.patientUid == request.auth.uid
+          && getAfter(/databases/$(database)/documents/doctorAppointments/$(request.resource.data.lastAppointmentId)).data.doctorUid == request.resource.data.doctorUid
+          && getAfter(/databases/$(database)/documents/doctorAppointments/$(request.resource.data.lastAppointmentId)).data.date == request.resource.data.date
+          && getAfter(/databases/$(database)/documents/doctorAppointments/$(request.resource.data.lastAppointmentId)).data.queueNumber == request.resource.data.count
+          && getAfter(/databases/$(database)/documents/doctorAppointments/$(request.resource.data.lastAppointmentId)).data.peopleAhead == request.resource.data.count - 1;
+      }
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['doctorUid','date','count','updatedAt','lastAppointmentId'])
+        && request.resource.data.doctorUid is string
+        && exists(/databases/$(database)/documents/providerProfiles/$(request.resource.data.doctorUid))
+        && get(/databases/$(database)/documents/providerProfiles/$(request.resource.data.doctorUid)).data.role == 'doctor'
+        && get(/databases/$(database)/documents/providerProfiles/$(request.resource.data.doctorUid)).data.published == true
+        && hasValidTraderSubscription(request.resource.data.doctorUid)
+        && request.resource.data.date is string
+        && request.resource.data.count == 1
+        && request.resource.data.updatedAt == request.time
+        && validLinkedAppointment();
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['count','updatedAt','lastAppointmentId'])
+        && request.resource.data.doctorUid == resource.data.doctorUid
+        && request.resource.data.date == resource.data.date
+        && request.resource.data.count == resource.data.count + 1
+        && request.resource.data.updatedAt == request.time
+        && exists(/databases/$(database)/documents/providerProfiles/$(resource.data.doctorUid))
+        && get(/databases/$(database)/documents/providerProfiles/$(resource.data.doctorUid)).data.role == 'doctor'
+        && get(/databases/$(database)/documents/providerProfiles/$(resource.data.doctorUid)).data.published == true
+        && hasValidTraderSubscription(resource.data.doctorUid)
+        && validLinkedAppointment();
+      allow delete: if isAdmin();
+    }
+    match /pharmacyMessages/{id} {
+      allow read: if isAdmin() || (signedIn() && (resource.data.patientUid == request.auth.uid || resource.data.pharmacyUid == request.auth.uid));
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['patientUid','patientName','patientPhone','pharmacyUid','pharmacyName','text','attachmentPath','attachmentName','deliveryRequested','deliveryAddress','deliveryLocation','status','reply','createdAt','updatedAt'])
+        && request.resource.data.patientUid == request.auth.uid
+        && exists(/databases/$(database)/documents/providerProfiles/$(request.resource.data.pharmacyUid))
+        && get(/databases/$(database)/documents/providerProfiles/$(request.resource.data.pharmacyUid)).data.role == 'pharmacy'
+        && get(/databases/$(database)/documents/providerProfiles/$(request.resource.data.pharmacyUid)).data.published == true
+        && hasValidTraderSubscription(request.resource.data.pharmacyUid)
+        && request.resource.data.patientName is string && request.resource.data.patientName.size() <= 80
+        && request.resource.data.patientPhone is string && request.resource.data.patientPhone.size() <= 40
+        && request.resource.data.pharmacyName is string && request.resource.data.pharmacyName.size() <= 100
+        && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 1200
+        && request.resource.data.attachmentPath is string && request.resource.data.attachmentName is string && request.resource.data.attachmentName.size() <= 200
+        && request.resource.data.deliveryRequested is bool && request.resource.data.deliveryAddress is string && request.resource.data.deliveryAddress.size() <= 300
+        && (request.resource.data.deliveryLocation == null || request.resource.data.deliveryLocation is map)
+        && request.resource.data.status == 'new' && request.resource.data.reply == ''
+        && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time;
+      allow update: if isAdmin()
+        || (signedIn() && resource.data.patientUid == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['attachmentUrl','updatedAt']))
+        || (signedIn() && resource.data.pharmacyUid == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reply','updatedAt','taxiRequestId'])
+          && (!('taxiRequestId' in request.resource.data) || (request.resource.data.taxiRequestId is string && request.resource.data.taxiRequestId.size() <= 100))
+          && request.resource.data.status in ['processing','ready','delivered','rejected'] && request.resource.data.reply is string && request.resource.data.reply.size() <= 1200);
+      allow delete: if isAdmin();
+    }
+    match /appContent/{contentId} {
+      allow read: if signedIn() && resource.data.active == true
+        && (resource.data.target == 'all'
+          || (resource.data.target == 'customers' && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.requestedRole == 'consumer')
+          || (resource.data.target == 'traders' && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.requestedRole in ['trader','trader_pending'])
+          || (resource.data.target == 'offices' && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.requestedRole in ['office','office_pending'])
+          || (resource.data.target == 'doctors' && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.requestedRole in ['doctor','doctor_pending']));
+      allow write: if false;
+    }
+    match /pushTokens/{tokenId} {
+      allow read, write: if false;
+    }
+    match /notificationPreferences/{uid} {
+      allow read, write: if false;
+    }
+    match /notificationSendLogs/{logId} {
+      allow read, write: if isAdmin();
+    }
+    // Legacy health directory used by the in-app doctor/pharmacy booking screen.
+    match /healthcareProviders/{providerId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['ownerUid','type','name','specialty','area','address','phone','description','verificationStatus','createdAt','updatedAt'])
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.type in ['doctor','pharmacy']
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100
+        && request.resource.data.specialty is string && request.resource.data.specialty.size() <= 100
+        && request.resource.data.area is string && request.resource.data.area.size() > 0 && request.resource.data.area.size() <= 100
+        && request.resource.data.address is string && request.resource.data.address.size() <= 180
+        && request.resource.data.phone is string && request.resource.data.phone.size() <= 30
+        && request.resource.data.description is string && request.resource.data.description.size() <= 500
+        && request.resource.data.verificationStatus == 'pending'
+        && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time;
+      allow read: if isAdmin() || (signedIn() && (resource.data.ownerUid == request.auth.uid || resource.data.verificationStatus == 'verified'));
+      allow update: if (isAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['verificationStatus','verifiedAt','updatedAt'])
+          && request.resource.data.verificationStatus in ['verified','rejected'])
+        || (signedIn() && resource.data.ownerUid == request.auth.uid
+          && resource.data.verificationStatus in ['pending','rejected']
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','specialty','area','address','phone','description','updatedAt'])
+          && request.resource.data.ownerUid == resource.data.ownerUid
+          && request.resource.data.verificationStatus == resource.data.verificationStatus
+          && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100
+          && request.resource.data.specialty is string && request.resource.data.specialty.size() <= 100
+          && request.resource.data.area is string && request.resource.data.area.size() > 0 && request.resource.data.area.size() <= 100
+          && request.resource.data.address is string && request.resource.data.address.size() <= 180
+          && request.resource.data.phone is string && request.resource.data.phone.size() <= 30
+          && request.resource.data.description is string && request.resource.data.description.size() <= 500);
+      allow delete: if isAdmin() || (signedIn() && resource.data.ownerUid == request.auth.uid && resource.data.verificationStatus == 'pending');
+    }
+
+    match /healthAppointments/{appointmentId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['customerUid','customerName','providerId','providerOwnerUid','providerName','providerType','date','time','visitType','note','status','queueNumber','waitMinutes','createdAt','updatedAt'])
+        && request.resource.data.customerUid == request.auth.uid
+        && request.resource.data.customerName is string && request.resource.data.customerName.size() <= 100
+        && request.resource.data.providerId is string
+        && exists(/databases/$(database)/documents/healthcareProviders/$(request.resource.data.providerId))
+        && get(/databases/$(database)/documents/healthcareProviders/$(request.resource.data.providerId)).data.verificationStatus == 'verified'
+        && request.resource.data.providerOwnerUid == get(/databases/$(database)/documents/healthcareProviders/$(request.resource.data.providerId)).data.ownerUid
+        && request.resource.data.providerName == get(/databases/$(database)/documents/healthcareProviders/$(request.resource.data.providerId)).data.name
+        && request.resource.data.providerType == get(/databases/$(database)/documents/healthcareProviders/$(request.resource.data.providerId)).data.type
+        && request.resource.data.date is string && request.resource.data.date.matches('^20[2-9][0-9]-[0-9]{2}-[0-9]{2}')
+        && request.resource.data.time is string && request.resource.data.time.matches('^([01][0-9]|2[0-3]):[0-5][0-9]')
+        && request.resource.data.visitType is string && request.resource.data.visitType.size() <= 80
+        && request.resource.data.note is string && request.resource.data.note.size() <= 300
+        && request.resource.data.status == 'requested'
+        && request.resource.data.queueNumber == null && request.resource.data.waitMinutes == null
+        && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time;
+      allow read: if isAdmin() || (signedIn() && (resource.data.customerUid == request.auth.uid || resource.data.providerOwnerUid == request.auth.uid));
+      allow update: if isAdmin()
+        || (signedIn() && resource.data.providerOwnerUid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','queueNumber','waitMinutes','updatedAt'])
+          && request.resource.data.status in ['requested','confirmed','rejected','completed','cancelled']
+          && (request.resource.data.queueNumber == null || (request.resource.data.queueNumber is int && request.resource.data.queueNumber >= 1 && request.resource.data.queueNumber <= 999))
+          && (request.resource.data.waitMinutes == null || (request.resource.data.waitMinutes is int && request.resource.data.waitMinutes >= 0 && request.resource.data.waitMinutes <= 1440))
+          && request.resource.data.updatedAt == request.time);
+      allow delete: if isAdmin();
+    }
+    // Private office requests and their participant-only message threads.
+    match /officeRequests/{requestId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+          'customerUid','customerName','officeUid','officeName','type','notes',
+          'status','createdAt','updatedAt','documentCount'
+        ])
+        && request.resource.data.customerUid == request.auth.uid
+        && request.resource.data.customerName is string
+        && request.resource.data.customerName.size() <= 100
+        && request.resource.data.officeUid is string
+        && request.resource.data.officeUid.size() > 0
+        && request.resource.data.officeName is string
+        && request.resource.data.officeName.size() <= 120
+        && request.resource.data.type is string
+        && request.resource.data.type.size() <= 80
+        && request.resource.data.notes is string
+        && request.resource.data.notes.size() <= 1200
+        && request.resource.data.status == 'new'
+        && request.resource.data.documentCount is int
+        && request.resource.data.documentCount >= 1
+        && request.resource.data.documentCount <= 20
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow read: if isAdmin() || (signedIn()
+        && (resource.data.customerUid == request.auth.uid
+          || resource.data.officeUid == request.auth.uid));
+      allow update: if isAdmin()
+        || (signedIn() && resource.data.customerUid == request.auth.uid
+          && resource.data.status in ['new','upload_error']
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'files','filesUploadedAt','status','uploadErrorAt'
+          ])
+          && request.resource.data.status in ['new','upload_error']
+          && (!('files' in request.resource.data) || request.resource.data.files is list)
+          && (!('filesUploadedAt' in request.resource.data) || request.resource.data.filesUploadedAt == request.time)
+          && (!('uploadErrorAt' in request.resource.data) || request.resource.data.uploadErrorAt == request.time))
+        || (signedIn() && resource.data.officeUid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt'])
+          && request.resource.data.status in ['review','need_docs','processing','ready','completed','cancelled']
+          && request.resource.data.updatedAt == request.time);
+      allow delete: if isAdmin();
+      match /messages/{messageId} {
+        function parentRequest() {
+          return get(/databases/$(database)/documents/officeRequests/$(requestId)).data;
+        }
+        allow read: if isAdmin() || (signedIn()
+          && (parentRequest().customerUid == request.auth.uid
+            || parentRequest().officeUid == request.auth.uid));
+        allow create: if signedIn()
+          && (request.resource.data.senderUid == request.auth.uid)
+          && (parentRequest().customerUid == request.auth.uid
+            || parentRequest().officeUid == request.auth.uid)
+          && request.resource.data.keys().hasOnly(['senderUid','text','createdAt','system'])
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 1500
+          && request.resource.data.createdAt == request.time
+          && (!('system' in request.resource.data) || (request.resource.data.system == true
+            && parentRequest().customerUid == request.auth.uid));
+        allow update, delete: if false;
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+)
+              && request.resource.data.mediaUrl.matches('^https://firebasestorage\\.googleapis\\.com/.* Clients may read only their own records.
+    match /wallets/{uid} {
+      allow read: if owns(uid) || isAdmin();
+      allow write: if false;
+    }
+    match /walletNumberIndex/{walletNumber} {
+      allow read, write: if false;
+    }
+    match /walletTransactions/{transactionId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletTransfers/{transferId} {
+      allow read: if isAdmin() || (signedIn() && (resource.data.senderUid == request.auth.uid || resource.data.receiverUid == request.auth.uid));
+      allow write: if false;
+    }
+    match /walletDepositRequests/{requestId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletWithdrawalRequests/{requestId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletPayments/{paymentId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletPlatformRevenue/{documentId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /systemCounters/{counterId} {
+      allow read, write: if false;
+    }
+
+
+    // Wallet verification evidence and manager-only controls.
+    match /walletVerifications/{uid} {
+      allow read, write: if isAdmin();
+    }
+    match /walletSettings/{documentId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+    match /walletAdminNotifications/{notificationId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /walletAnnouncements/{announcementId} {
+      allow read: if signedIn() && resource.data.active == true
+        && (resource.data.audience == 'all'
+          || (exists(/databases/$(database)/documents/walletVerifications/$(request.auth.uid))
+            && get(/databases/$(database)/documents/walletVerifications/$(request.auth.uid)).data.status == 'approved'));
+      allow write: if false;
+    }
+
+
+    match /providerProfiles/{uid} {
+      allow read: if signedIn() && (resource.data.published == true || request.auth.uid == uid || isAdmin());
+      allow create: if owns(uid) && request.resource.data.keys().hasOnly(['uid','role','name','specialty','clinicName','phone','governorate','city','address','about','hours','location','published','createdAt','updatedAt'])
+        && request.resource.data.uid == uid && request.resource.data.role in ['doctor','pharmacy']
+        && get(/databases/$(database)/documents/users/$(uid)).data.requestedRole == request.resource.data.role
+        && (request.resource.data.published == false || hasValidTraderSubscription(uid))
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100
+        && request.resource.data.phone is string && request.resource.data.phone.size() >= 7 && request.resource.data.phone.size() <= 40
+        && request.resource.data.city is string && request.resource.data.city.size() > 0 && request.resource.data.city.size() <= 80
+        && request.resource.data.specialty is string && request.resource.data.specialty.size() <= 100
+        && request.resource.data.address is string && request.resource.data.address.size() <= 300
+        && request.resource.data.about is string && request.resource.data.about.size() <= 700
+        && request.resource.data.hours is string && request.resource.data.hours.size() <= 120
+        && request.resource.data.published is bool
+        && (request.resource.data.location == null || (request.resource.data.location is map && request.resource.data.location.lat is number && request.resource.data.location.lng is number))
+        && request.resource.data.createdAt == request.time;
+      allow update: if owns(uid) && resource.data.uid == uid && request.resource.data.uid == uid
+        && request.resource.data.role == resource.data.role
+        && get(/databases/$(database)/documents/users/$(uid)).data.requestedRole == resource.data.role
+        && (request.resource.data.published == false || hasValidTraderSubscription(uid))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','specialty','clinicName','phone','governorate','city','address','about','hours','location','published','updatedAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100
+        && request.resource.data.phone is string && request.resource.data.phone.size() >= 7 && request.resource.data.phone.size() <= 40
+        && request.resource.data.city is string && request.resource.data.city.size() > 0 && request.resource.data.city.size() <= 80
+        && request.resource.data.specialty is string && request.resource.data.specialty.size() <= 100
+        && request.resource.data.address is string && request.resource.data.address.size() <= 300
+        && request.resource.data.about is string && request.resource.data.about.size() <= 700
+        && request.resource.data.hours is string && request.resource.data.hours.size() <= 120
+        && request.resource.data.published is bool && request.resource.data.updatedAt == request.time;
+      allow delete: if isAdmin() || owns(uid);
+    }
+    match /doctorAppointments/{id} {
+      allow read: if isAdmin() || (signedIn() && (resource.data.patientUid == request.auth.uid || resource.data.doctorUid == request.auth.uid));
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['patientUid','patientName','patientPhone','doctorUid','doctorName','date','time','companions','notes','queueNumber','peopleAhead','status','createdAt'])
+        && request.resource.data.patientUid == request.auth.uid
+        && exists(/databases/$(database)/documents/providerProfiles/$(request.resource.data.doctorUid))
+        && get(/databases/$(database)/documents/providerProfiles/$(request.resource.data.doctorUid)).data.role == 'doctor'
+        && get(/databases/$(database)/documents/providerProfiles/$(request.resource.data.doctorUid)).data.published == true
+        && hasValidTraderSubscription(request.resource.data.doctorUid)
+        && request.resource.data.patientName is string && request.resource.data.patientName.size() > 0 && request.resource.data.patientName.size() <= 80
+        && request.resource.data.patientPhone is string && request.resource.data.patientPhone.size() >= 7 && request.resource.data.patientPhone.size() <= 40
+        && request.resource.data.doctorName is string && request.resource.data.doctorName.size() <= 100
+        && request.resource.data.date is string && request.resource.data.date.matches('^20[2-9][0-9]-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.time is string && request.resource.data.time.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$')
+        && request.resource.data.companions is int && request.resource.data.companions >= 0 && request.resource.data.companions <= 8
+        && request.resource.data.notes is string && request.resource.data.notes.size() <= 500
+        && request.resource.data.queueNumber is int && request.resource.data.queueNumber > 0
+        && request.resource.data.peopleAhead is int && request.resource.data.peopleAhead >= 0
+        && request.resource.data.status == 'pending' && request.resource.data.createdAt == request.time;
+      allow update: if isAdmin() || (signedIn() && resource.data.doctorUid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','doctorReply','updatedAt'])
+        && request.resource.data.status in ['confirmed','rejected','completed','cancelled']);
+      allow delete: if isAdmin();
+    }
+    match /doctorQueues/{id} {
+      allow read: if signedIn();
+      function validLinkedAppointment() {
+        return request.resource.data.lastAppointmentId is string
+          && request.resource.data.lastAppointmentId.size() >= 20
+          && existsAfter(/databases/$(database)/documents/doctorAppointments/$(request.resource.data.lastAppointmentId))
+          && getAfter(/databases/$(database)/documents/doctorAppointments/$(request.resource.data.lastAppointmentId)).data.patientUid == request.auth.uid
+          && getAfter(/databases/$(database)/documents/doctorAppointments/$(request.resource.data.lastAppointmentId)).data.doctorUid == request.resource.data.doctorUid
+          && getAfter(/databases/$(database)/documents/doctorAppointments/$(request.resource.data.lastAppointmentId)).data.date == request.resource.data.date
+          && getAfter(/databases/$(database)/documents/doctorAppointments/$(request.resource.data.lastAppointmentId)).data.queueNumber == request.resource.data.count
+          && getAfter(/databases/$(database)/documents/doctorAppointments/$(request.resource.data.lastAppointmentId)).data.peopleAhead == request.resource.data.count - 1;
+      }
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['doctorUid','date','count','updatedAt','lastAppointmentId'])
+        && request.resource.data.doctorUid is string
+        && exists(/databases/$(database)/documents/providerProfiles/$(request.resource.data.doctorUid))
+        && get(/databases/$(database)/documents/providerProfiles/$(request.resource.data.doctorUid)).data.role == 'doctor'
+        && get(/databases/$(database)/documents/providerProfiles/$(request.resource.data.doctorUid)).data.published == true
+        && hasValidTraderSubscription(request.resource.data.doctorUid)
+        && request.resource.data.date is string
+        && request.resource.data.count == 1
+        && request.resource.data.updatedAt == request.time
+        && validLinkedAppointment();
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['count','updatedAt','lastAppointmentId'])
+        && request.resource.data.doctorUid == resource.data.doctorUid
+        && request.resource.data.date == resource.data.date
+        && request.resource.data.count == resource.data.count + 1
+        && request.resource.data.updatedAt == request.time
+        && exists(/databases/$(database)/documents/providerProfiles/$(resource.data.doctorUid))
+        && get(/databases/$(database)/documents/providerProfiles/$(resource.data.doctorUid)).data.role == 'doctor'
+        && get(/databases/$(database)/documents/providerProfiles/$(resource.data.doctorUid)).data.published == true
+        && hasValidTraderSubscription(resource.data.doctorUid)
+        && validLinkedAppointment();
+      allow delete: if isAdmin();
+    }
+    match /pharmacyMessages/{id} {
+      allow read: if isAdmin() || (signedIn() && (resource.data.patientUid == request.auth.uid || resource.data.pharmacyUid == request.auth.uid));
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['patientUid','patientName','patientPhone','pharmacyUid','pharmacyName','text','attachmentPath','attachmentName','deliveryRequested','deliveryAddress','deliveryLocation','status','reply','createdAt','updatedAt'])
+        && request.resource.data.patientUid == request.auth.uid
+        && exists(/databases/$(database)/documents/providerProfiles/$(request.resource.data.pharmacyUid))
+        && get(/databases/$(database)/documents/providerProfiles/$(request.resource.data.pharmacyUid)).data.role == 'pharmacy'
+        && get(/databases/$(database)/documents/providerProfiles/$(request.resource.data.pharmacyUid)).data.published == true
+        && hasValidTraderSubscription(request.resource.data.pharmacyUid)
+        && request.resource.data.patientName is string && request.resource.data.patientName.size() <= 80
+        && request.resource.data.patientPhone is string && request.resource.data.patientPhone.size() <= 40
+        && request.resource.data.pharmacyName is string && request.resource.data.pharmacyName.size() <= 100
+        && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 1200
+        && request.resource.data.attachmentPath is string && request.resource.data.attachmentName is string && request.resource.data.attachmentName.size() <= 200
+        && request.resource.data.deliveryRequested is bool && request.resource.data.deliveryAddress is string && request.resource.data.deliveryAddress.size() <= 300
+        && (request.resource.data.deliveryLocation == null || request.resource.data.deliveryLocation is map)
+        && request.resource.data.status == 'new' && request.resource.data.reply == ''
+        && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time;
+      allow update: if isAdmin()
+        || (signedIn() && resource.data.patientUid == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['attachmentUrl','updatedAt']))
+        || (signedIn() && resource.data.pharmacyUid == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reply','updatedAt','taxiRequestId'])
+          && (!('taxiRequestId' in request.resource.data) || (request.resource.data.taxiRequestId is string && request.resource.data.taxiRequestId.size() <= 100))
+          && request.resource.data.status in ['processing','ready','delivered','rejected'] && request.resource.data.reply is string && request.resource.data.reply.size() <= 1200);
+      allow delete: if isAdmin();
+    }
+    match /appContent/{contentId} {
+      allow read: if signedIn() && resource.data.active == true
+        && (resource.data.target == 'all'
+          || (resource.data.target == 'customers' && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.requestedRole == 'consumer')
+          || (resource.data.target == 'traders' && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.requestedRole in ['trader','trader_pending'])
+          || (resource.data.target == 'offices' && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.requestedRole in ['office','office_pending'])
+          || (resource.data.target == 'doctors' && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.requestedRole in ['doctor','doctor_pending']));
+      allow write: if false;
+    }
+    match /pushTokens/{tokenId} {
+      allow read, write: if false;
+    }
+    match /notificationPreferences/{uid} {
+      allow read, write: if false;
+    }
+    match /notificationSendLogs/{logId} {
+      allow read, write: if isAdmin();
+    }
+    // Legacy health directory used by the in-app doctor/pharmacy booking screen.
+    match /healthcareProviders/{providerId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['ownerUid','type','name','specialty','area','address','phone','description','verificationStatus','createdAt','updatedAt'])
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.type in ['doctor','pharmacy']
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100
+        && request.resource.data.specialty is string && request.resource.data.specialty.size() <= 100
+        && request.resource.data.area is string && request.resource.data.area.size() > 0 && request.resource.data.area.size() <= 100
+        && request.resource.data.address is string && request.resource.data.address.size() <= 180
+        && request.resource.data.phone is string && request.resource.data.phone.size() <= 30
+        && request.resource.data.description is string && request.resource.data.description.size() <= 500
+        && request.resource.data.verificationStatus == 'pending'
+        && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time;
+      allow read: if isAdmin() || (signedIn() && (resource.data.ownerUid == request.auth.uid || resource.data.verificationStatus == 'verified'));
+      allow update: if (isAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['verificationStatus','verifiedAt','updatedAt'])
+          && request.resource.data.verificationStatus in ['verified','rejected'])
+        || (signedIn() && resource.data.ownerUid == request.auth.uid
+          && resource.data.verificationStatus in ['pending','rejected']
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','specialty','area','address','phone','description','updatedAt'])
+          && request.resource.data.ownerUid == resource.data.ownerUid
+          && request.resource.data.verificationStatus == resource.data.verificationStatus
+          && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100
+          && request.resource.data.specialty is string && request.resource.data.specialty.size() <= 100
+          && request.resource.data.area is string && request.resource.data.area.size() > 0 && request.resource.data.area.size() <= 100
+          && request.resource.data.address is string && request.resource.data.address.size() <= 180
+          && request.resource.data.phone is string && request.resource.data.phone.size() <= 30
+          && request.resource.data.description is string && request.resource.data.description.size() <= 500);
+      allow delete: if isAdmin() || (signedIn() && resource.data.ownerUid == request.auth.uid && resource.data.verificationStatus == 'pending');
+    }
+
+    match /healthAppointments/{appointmentId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['customerUid','customerName','providerId','providerOwnerUid','providerName','providerType','date','time','visitType','note','status','queueNumber','waitMinutes','createdAt','updatedAt'])
+        && request.resource.data.customerUid == request.auth.uid
+        && request.resource.data.customerName is string && request.resource.data.customerName.size() <= 100
+        && request.resource.data.providerId is string
+        && exists(/databases/$(database)/documents/healthcareProviders/$(request.resource.data.providerId))
+        && get(/databases/$(database)/documents/healthcareProviders/$(request.resource.data.providerId)).data.verificationStatus == 'verified'
+        && request.resource.data.providerOwnerUid == get(/databases/$(database)/documents/healthcareProviders/$(request.resource.data.providerId)).data.ownerUid
+        && request.resource.data.providerName == get(/databases/$(database)/documents/healthcareProviders/$(request.resource.data.providerId)).data.name
+        && request.resource.data.providerType == get(/databases/$(database)/documents/healthcareProviders/$(request.resource.data.providerId)).data.type
+        && request.resource.data.date is string && request.resource.data.date.matches('^20[2-9][0-9]-[0-9]{2}-[0-9]{2}')
+        && request.resource.data.time is string && request.resource.data.time.matches('^([01][0-9]|2[0-3]):[0-5][0-9]')
+        && request.resource.data.visitType is string && request.resource.data.visitType.size() <= 80
+        && request.resource.data.note is string && request.resource.data.note.size() <= 300
+        && request.resource.data.status == 'requested'
+        && request.resource.data.queueNumber == null && request.resource.data.waitMinutes == null
+        && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time;
+      allow read: if isAdmin() || (signedIn() && (resource.data.customerUid == request.auth.uid || resource.data.providerOwnerUid == request.auth.uid));
+      allow update: if isAdmin()
+        || (signedIn() && resource.data.providerOwnerUid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','queueNumber','waitMinutes','updatedAt'])
+          && request.resource.data.status in ['requested','confirmed','rejected','completed','cancelled']
+          && (request.resource.data.queueNumber == null || (request.resource.data.queueNumber is int && request.resource.data.queueNumber >= 1 && request.resource.data.queueNumber <= 999))
+          && (request.resource.data.waitMinutes == null || (request.resource.data.waitMinutes is int && request.resource.data.waitMinutes >= 0 && request.resource.data.waitMinutes <= 1440))
+          && request.resource.data.updatedAt == request.time);
+      allow delete: if isAdmin();
+    }
+    // Private office requests and their participant-only message threads.
+    match /officeRequests/{requestId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+          'customerUid','customerName','officeUid','officeName','type','notes',
+          'status','createdAt','updatedAt','documentCount'
+        ])
+        && request.resource.data.customerUid == request.auth.uid
+        && request.resource.data.customerName is string
+        && request.resource.data.customerName.size() <= 100
+        && request.resource.data.officeUid is string
+        && request.resource.data.officeUid.size() > 0
+        && request.resource.data.officeName is string
+        && request.resource.data.officeName.size() <= 120
+        && request.resource.data.type is string
+        && request.resource.data.type.size() <= 80
+        && request.resource.data.notes is string
+        && request.resource.data.notes.size() <= 1200
+        && request.resource.data.status == 'new'
+        && request.resource.data.documentCount is int
+        && request.resource.data.documentCount >= 1
+        && request.resource.data.documentCount <= 20
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow read: if isAdmin() || (signedIn()
+        && (resource.data.customerUid == request.auth.uid
+          || resource.data.officeUid == request.auth.uid));
+      allow update: if isAdmin()
+        || (signedIn() && resource.data.customerUid == request.auth.uid
+          && resource.data.status in ['new','upload_error']
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'files','filesUploadedAt','status','uploadErrorAt'
+          ])
+          && request.resource.data.status in ['new','upload_error']
+          && (!('files' in request.resource.data) || request.resource.data.files is list)
+          && (!('filesUploadedAt' in request.resource.data) || request.resource.data.filesUploadedAt == request.time)
+          && (!('uploadErrorAt' in request.resource.data) || request.resource.data.uploadErrorAt == request.time))
+        || (signedIn() && resource.data.officeUid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt'])
+          && request.resource.data.status in ['review','need_docs','processing','ready','completed','cancelled']
+          && request.resource.data.updatedAt == request.time);
+      allow delete: if isAdmin();
+      match /messages/{messageId} {
+        function parentRequest() {
+          return get(/databases/$(database)/documents/officeRequests/$(requestId)).data;
+        }
+        allow read: if isAdmin() || (signedIn()
+          && (parentRequest().customerUid == request.auth.uid
+            || parentRequest().officeUid == request.auth.uid));
+        allow create: if signedIn()
+          && (request.resource.data.senderUid == request.auth.uid)
+          && (parentRequest().customerUid == request.auth.uid
+            || parentRequest().officeUid == request.auth.uid)
+          && request.resource.data.keys().hasOnly(['senderUid','text','createdAt','system'])
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 1500
+          && request.resource.data.createdAt == request.time
+          && (!('system' in request.resource.data) || (request.resource.data.system == true
+            && parentRequest().customerUid == request.auth.uid));
+        allow update, delete: if false;
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+)
+              && request.resource.data.mediaType.matches('^(image/(jpeg|png|webp)|video/(mp4|webm|quicktime)|audio/[a-zA-Z0-9.+-]+) Clients may read only their own records.
+    match /wallets/{uid} {
+      allow read: if owns(uid) || isAdmin();
+      allow write: if false;
+    }
+    match /walletNumberIndex/{walletNumber} {
+      allow read, write: if false;
+    }
+    match /walletTransactions/{transactionId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletTransfers/{transferId} {
+      allow read: if isAdmin() || (signedIn() && (resource.data.senderUid == request.auth.uid || resource.data.receiverUid == request.auth.uid));
+      allow write: if false;
+    }
+    match /walletDepositRequests/{requestId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletWithdrawalRequests/{requestId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletPayments/{paymentId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /walletPlatformRevenue/{documentId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /systemCounters/{counterId} {
+      allow read, write: if false;
+    }
+
+
+    // Wallet verification evidence and manager-only controls.
+    match /walletVerifications/{uid} {
+      allow read, write: if isAdmin();
+    }
+    match /walletSettings/{documentId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+    match /walletAdminNotifications/{notificationId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /walletAnnouncements/{announcementId} {
+      allow read: if signedIn() && resource.data.active == true
+        && (resource.data.audience == 'all'
+          || (exists(/databases/$(database)/documents/walletVerifications/$(request.auth.uid))
+            && get(/databases/$(database)/documents/walletVerifications/$(request.auth.uid)).data.status == 'approved'));
+      allow write: if false;
+    }
+
+
+    match /providerProfiles/{uid} {
+      allow read: if signedIn() && (resource.data.published == true || request.auth.uid == uid || isAdmin());
+      allow create: if owns(uid) && request.resource.data.keys().hasOnly(['uid','role','name','specialty','clinicName','phone','governorate','city','address','about','hours','location','published','createdAt','updatedAt'])
+        && request.resource.data.uid == uid && request.resource.data.role in ['doctor','pharmacy']
+        && get(/databases/$(database)/documents/users/$(uid)).data.requestedRole == request.resource.data.role
+        && (request.resource.data.published == false || hasValidTraderSubscription(uid))
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100
+        && request.resource.data.phone is string && request.resource.data.phone.size() >= 7 && request.resource.data.phone.size() <= 40
+        && request.resource.data.city is string && request.resource.data.city.size() > 0 && request.resource.data.city.size() <= 80
+        && request.resource.data.specialty is string && request.resource.data.specialty.size() <= 100
+        && request.resource.data.address is string && request.resource.data.address.size() <= 300
+        && request.resource.data.about is string && request.resource.data.about.size() <= 700
+        && request.resource.data.hours is string && request.resource.data.hours.size() <= 120
+        && request.resource.data.published is bool
+        && (request.resource.data.location == null || (request.resource.data.location is map && request.resource.data.location.lat is number && request.resource.data.location.lng is number))
+        && request.resource.data.createdAt == request.time;
+      allow update: if owns(uid) && resource.data.uid == uid && request.resource.data.uid == uid
+        && request.resource.data.role == resource.data.role
+        && get(/databases/$(database)/documents/users/$(uid)).data.requestedRole == resource.data.role
+        && (request.resource.data.published == false || hasValidTraderSubscription(uid))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','specialty','clinicName','phone','governorate','city','address','about','hours','location','published','updatedAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100
+        && request.resource.data.phone is string && request.resource.data.phone.size() >= 7 && request.resource.data.phone.size() <= 40
+        && request.resource.data.city is string && request.resource.data.city.size() > 0 && request.resource.data.city.size() <= 80
+        && request.resource.data.specialty is string && request.resource.data.specialty.size() <= 100
+        && request.resource.data.address is string && request.resource.data.address.size() <= 300
+        && request.resource.data.about is string && request.resource.data.about.size() <= 700
+        && request.resource.data.hours is string && request.resource.data.hours.size() <= 120
+        && request.resource.data.published is bool && request.resource.data.updatedAt == request.time;
+      allow delete: if isAdmin() || owns(uid);
+    }
+    match /doctorAppointments/{id} {
+      allow read: if isAdmin() || (signedIn() && (resource.data.patientUid == request.auth.uid || resource.data.doctorUid == request.auth.uid));
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['patientUid','patientName','patientPhone','doctorUid','doctorName','date','time','companions','notes','queueNumber','peopleAhead','status','createdAt'])
+        && request.resource.data.patientUid == request.auth.uid
+        && exists(/databases/$(database)/documents/providerProfiles/$(request.resource.data.doctorUid))
+        && get(/databases/$(database)/documents/providerProfiles/$(request.resource.data.doctorUid)).data.role == 'doctor'
+        && get(/databases/$(database)/documents/providerProfiles/$(request.resource.data.doctorUid)).data.published == true
+        && hasValidTraderSubscription(request.resource.data.doctorUid)
+        && request.resource.data.patientName is string && request.resource.data.patientName.size() > 0 && request.resource.data.patientName.size() <= 80
+        && request.resource.data.patientPhone is string && request.resource.data.patientPhone.size() >= 7 && request.resource.data.patientPhone.size() <= 40
+        && request.resource.data.doctorName is string && request.resource.data.doctorName.size() <= 100
+        && request.resource.data.date is string && request.resource.data.date.matches('^20[2-9][0-9]-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.time is string && request.resource.data.time.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$')
+        && request.resource.data.companions is int && request.resource.data.companions >= 0 && request.resource.data.companions <= 8
+        && request.resource.data.notes is string && request.resource.data.notes.size() <= 500
+        && request.resource.data.queueNumber is int && request.resource.data.queueNumber > 0
+        && request.resource.data.peopleAhead is int && request.resource.data.peopleAhead >= 0
+        && request.resource.data.status == 'pending' && request.resource.data.createdAt == request.time;
+      allow update: if isAdmin() || (signedIn() && resource.data.doctorUid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','doctorReply','updatedAt'])
+        && request.resource.data.status in ['confirmed','rejected','completed','cancelled']);
+      allow delete: if isAdmin();
+    }
+    match /doctorQueues/{id} {
+      allow read: if signedIn();
+      function validLinkedAppointment() {
+        return request.resource.data.lastAppointmentId is string
+          && request.resource.data.lastAppointmentId.size() >= 20
+          && existsAfter(/databases/$(database)/documents/doctorAppointments/$(request.resource.data.lastAppointmentId))
+          && getAfter(/databases/$(database)/documents/doctorAppointments/$(request.resource.data.lastAppointmentId)).data.patientUid == request.auth.uid
+          && getAfter(/databases/$(database)/documents/doctorAppointments/$(request.resource.data.lastAppointmentId)).data.doctorUid == request.resource.data.doctorUid
+          && getAfter(/databases/$(database)/documents/doctorAppointments/$(request.resource.data.lastAppointmentId)).data.date == request.resource.data.date
+          && getAfter(/databases/$(database)/documents/doctorAppointments/$(request.resource.data.lastAppointmentId)).data.queueNumber == request.resource.data.count
+          && getAfter(/databases/$(database)/documents/doctorAppointments/$(request.resource.data.lastAppointmentId)).data.peopleAhead == request.resource.data.count - 1;
+      }
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['doctorUid','date','count','updatedAt','lastAppointmentId'])
+        && request.resource.data.doctorUid is string
+        && exists(/databases/$(database)/documents/providerProfiles/$(request.resource.data.doctorUid))
+        && get(/databases/$(database)/documents/providerProfiles/$(request.resource.data.doctorUid)).data.role == 'doctor'
+        && get(/databases/$(database)/documents/providerProfiles/$(request.resource.data.doctorUid)).data.published == true
+        && hasValidTraderSubscription(request.resource.data.doctorUid)
+        && request.resource.data.date is string
+        && request.resource.data.count == 1
+        && request.resource.data.updatedAt == request.time
+        && validLinkedAppointment();
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['count','updatedAt','lastAppointmentId'])
+        && request.resource.data.doctorUid == resource.data.doctorUid
+        && request.resource.data.date == resource.data.date
+        && request.resource.data.count == resource.data.count + 1
+        && request.resource.data.updatedAt == request.time
+        && exists(/databases/$(database)/documents/providerProfiles/$(resource.data.doctorUid))
+        && get(/databases/$(database)/documents/providerProfiles/$(resource.data.doctorUid)).data.role == 'doctor'
+        && get(/databases/$(database)/documents/providerProfiles/$(resource.data.doctorUid)).data.published == true
+        && hasValidTraderSubscription(resource.data.doctorUid)
+        && validLinkedAppointment();
+      allow delete: if isAdmin();
+    }
+    match /pharmacyMessages/{id} {
+      allow read: if isAdmin() || (signedIn() && (resource.data.patientUid == request.auth.uid || resource.data.pharmacyUid == request.auth.uid));
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['patientUid','patientName','patientPhone','pharmacyUid','pharmacyName','text','attachmentPath','attachmentName','deliveryRequested','deliveryAddress','deliveryLocation','status','reply','createdAt','updatedAt'])
+        && request.resource.data.patientUid == request.auth.uid
+        && exists(/databases/$(database)/documents/providerProfiles/$(request.resource.data.pharmacyUid))
+        && get(/databases/$(database)/documents/providerProfiles/$(request.resource.data.pharmacyUid)).data.role == 'pharmacy'
+        && get(/databases/$(database)/documents/providerProfiles/$(request.resource.data.pharmacyUid)).data.published == true
+        && hasValidTraderSubscription(request.resource.data.pharmacyUid)
+        && request.resource.data.patientName is string && request.resource.data.patientName.size() <= 80
+        && request.resource.data.patientPhone is string && request.resource.data.patientPhone.size() <= 40
+        && request.resource.data.pharmacyName is string && request.resource.data.pharmacyName.size() <= 100
+        && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 1200
+        && request.resource.data.attachmentPath is string && request.resource.data.attachmentName is string && request.resource.data.attachmentName.size() <= 200
+        && request.resource.data.deliveryRequested is bool && request.resource.data.deliveryAddress is string && request.resource.data.deliveryAddress.size() <= 300
+        && (request.resource.data.deliveryLocation == null || request.resource.data.deliveryLocation is map)
+        && request.resource.data.status == 'new' && request.resource.data.reply == ''
+        && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time;
+      allow update: if isAdmin()
+        || (signedIn() && resource.data.patientUid == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['attachmentUrl','updatedAt']))
+        || (signedIn() && resource.data.pharmacyUid == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reply','updatedAt','taxiRequestId'])
+          && (!('taxiRequestId' in request.resource.data) || (request.resource.data.taxiRequestId is string && request.resource.data.taxiRequestId.size() <= 100))
+          && request.resource.data.status in ['processing','ready','delivered','rejected'] && request.resource.data.reply is string && request.resource.data.reply.size() <= 1200);
+      allow delete: if isAdmin();
+    }
+    match /appContent/{contentId} {
+      allow read: if signedIn() && resource.data.active == true
+        && (resource.data.target == 'all'
+          || (resource.data.target == 'customers' && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.requestedRole == 'consumer')
+          || (resource.data.target == 'traders' && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.requestedRole in ['trader','trader_pending'])
+          || (resource.data.target == 'offices' && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.requestedRole in ['office','office_pending'])
+          || (resource.data.target == 'doctors' && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.requestedRole in ['doctor','doctor_pending']));
+      allow write: if false;
+    }
+    match /pushTokens/{tokenId} {
+      allow read, write: if false;
+    }
+    match /notificationPreferences/{uid} {
+      allow read, write: if false;
+    }
+    match /notificationSendLogs/{logId} {
+      allow read, write: if isAdmin();
+    }
+    // Legacy health directory used by the in-app doctor/pharmacy booking screen.
+    match /healthcareProviders/{providerId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['ownerUid','type','name','specialty','area','address','phone','description','verificationStatus','createdAt','updatedAt'])
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.type in ['doctor','pharmacy']
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100
+        && request.resource.data.specialty is string && request.resource.data.specialty.size() <= 100
+        && request.resource.data.area is string && request.resource.data.area.size() > 0 && request.resource.data.area.size() <= 100
+        && request.resource.data.address is string && request.resource.data.address.size() <= 180
+        && request.resource.data.phone is string && request.resource.data.phone.size() <= 30
+        && request.resource.data.description is string && request.resource.data.description.size() <= 500
+        && request.resource.data.verificationStatus == 'pending'
+        && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time;
+      allow read: if isAdmin() || (signedIn() && (resource.data.ownerUid == request.auth.uid || resource.data.verificationStatus == 'verified'));
+      allow update: if (isAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['verificationStatus','verifiedAt','updatedAt'])
+          && request.resource.data.verificationStatus in ['verified','rejected'])
+        || (signedIn() && resource.data.ownerUid == request.auth.uid
+          && resource.data.verificationStatus in ['pending','rejected']
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','specialty','area','address','phone','description','updatedAt'])
+          && request.resource.data.ownerUid == resource.data.ownerUid
+          && request.resource.data.verificationStatus == resource.data.verificationStatus
+          && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100
+          && request.resource.data.specialty is string && request.resource.data.specialty.size() <= 100
+          && request.resource.data.area is string && request.resource.data.area.size() > 0 && request.resource.data.area.size() <= 100
+          && request.resource.data.address is string && request.resource.data.address.size() <= 180
+          && request.resource.data.phone is string && request.resource.data.phone.size() <= 30
+          && request.resource.data.description is string && request.resource.data.description.size() <= 500);
+      allow delete: if isAdmin() || (signedIn() && resource.data.ownerUid == request.auth.uid && resource.data.verificationStatus == 'pending');
+    }
+
+    match /healthAppointments/{appointmentId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['customerUid','customerName','providerId','providerOwnerUid','providerName','providerType','date','time','visitType','note','status','queueNumber','waitMinutes','createdAt','updatedAt'])
+        && request.resource.data.customerUid == request.auth.uid
+        && request.resource.data.customerName is string && request.resource.data.customerName.size() <= 100
+        && request.resource.data.providerId is string
+        && exists(/databases/$(database)/documents/healthcareProviders/$(request.resource.data.providerId))
+        && get(/databases/$(database)/documents/healthcareProviders/$(request.resource.data.providerId)).data.verificationStatus == 'verified'
+        && request.resource.data.providerOwnerUid == get(/databases/$(database)/documents/healthcareProviders/$(request.resource.data.providerId)).data.ownerUid
+        && request.resource.data.providerName == get(/databases/$(database)/documents/healthcareProviders/$(request.resource.data.providerId)).data.name
+        && request.resource.data.providerType == get(/databases/$(database)/documents/healthcareProviders/$(request.resource.data.providerId)).data.type
+        && request.resource.data.date is string && request.resource.data.date.matches('^20[2-9][0-9]-[0-9]{2}-[0-9]{2}')
+        && request.resource.data.time is string && request.resource.data.time.matches('^([01][0-9]|2[0-3]):[0-5][0-9]')
+        && request.resource.data.visitType is string && request.resource.data.visitType.size() <= 80
+        && request.resource.data.note is string && request.resource.data.note.size() <= 300
+        && request.resource.data.status == 'requested'
+        && request.resource.data.queueNumber == null && request.resource.data.waitMinutes == null
+        && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time;
+      allow read: if isAdmin() || (signedIn() && (resource.data.customerUid == request.auth.uid || resource.data.providerOwnerUid == request.auth.uid));
+      allow update: if isAdmin()
+        || (signedIn() && resource.data.providerOwnerUid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','queueNumber','waitMinutes','updatedAt'])
+          && request.resource.data.status in ['requested','confirmed','rejected','completed','cancelled']
+          && (request.resource.data.queueNumber == null || (request.resource.data.queueNumber is int && request.resource.data.queueNumber >= 1 && request.resource.data.queueNumber <= 999))
+          && (request.resource.data.waitMinutes == null || (request.resource.data.waitMinutes is int && request.resource.data.waitMinutes >= 0 && request.resource.data.waitMinutes <= 1440))
+          && request.resource.data.updatedAt == request.time);
+      allow delete: if isAdmin();
+    }
+    // Private office requests and their participant-only message threads.
+    match /officeRequests/{requestId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+          'customerUid','customerName','officeUid','officeName','type','notes',
+          'status','createdAt','updatedAt','documentCount'
+        ])
+        && request.resource.data.customerUid == request.auth.uid
+        && request.resource.data.customerName is string
+        && request.resource.data.customerName.size() <= 100
+        && request.resource.data.officeUid is string
+        && request.resource.data.officeUid.size() > 0
+        && request.resource.data.officeName is string
+        && request.resource.data.officeName.size() <= 120
+        && request.resource.data.type is string
+        && request.resource.data.type.size() <= 80
+        && request.resource.data.notes is string
+        && request.resource.data.notes.size() <= 1200
+        && request.resource.data.status == 'new'
+        && request.resource.data.documentCount is int
+        && request.resource.data.documentCount >= 1
+        && request.resource.data.documentCount <= 20
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow read: if isAdmin() || (signedIn()
+        && (resource.data.customerUid == request.auth.uid
+          || resource.data.officeUid == request.auth.uid));
+      allow update: if isAdmin()
+        || (signedIn() && resource.data.customerUid == request.auth.uid
+          && resource.data.status in ['new','upload_error']
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'files','filesUploadedAt','status','uploadErrorAt'
+          ])
+          && request.resource.data.status in ['new','upload_error']
+          && (!('files' in request.resource.data) || request.resource.data.files is list)
+          && (!('filesUploadedAt' in request.resource.data) || request.resource.data.filesUploadedAt == request.time)
+          && (!('uploadErrorAt' in request.resource.data) || request.resource.data.uploadErrorAt == request.time))
+        || (signedIn() && resource.data.officeUid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt'])
+          && request.resource.data.status in ['review','need_docs','processing','ready','completed','cancelled']
+          && request.resource.data.updatedAt == request.time);
+      allow delete: if isAdmin();
+      match /messages/{messageId} {
+        function parentRequest() {
+          return get(/databases/$(database)/documents/officeRequests/$(requestId)).data;
+        }
+        allow read: if isAdmin() || (signedIn()
+          && (parentRequest().customerUid == request.auth.uid
+            || parentRequest().officeUid == request.auth.uid));
+        allow create: if signedIn()
+          && (request.resource.data.senderUid == request.auth.uid)
+          && (parentRequest().customerUid == request.auth.uid
+            || parentRequest().officeUid == request.auth.uid)
+          && request.resource.data.keys().hasOnly(['senderUid','text','createdAt','system'])
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 1500
+          && request.resource.data.createdAt == request.time
+          && (!('system' in request.resource.data) || (request.resource.data.system == true
+            && parentRequest().customerUid == request.auth.uid));
+        allow update, delete: if false;
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+)))
+          && request.resource.data.replyTo is string
+          && request.resource.data.replyTo.size() <= 128
+          && request.resource.data.replyPreview is string
+          && request.resource.data.replyPreview.size() <= 100
+          && request.resource.data.createdAt == request.time;
+        allow update: if false;
+        allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+        match /reactions/{uid} {
+          allow read: if signedIn();
+          allow create: if owns(uid)
+            && request.resource.data.keys().hasOnly(['uid', 'reaction', 'createdAt'])
+            && request.resource.data.uid == request.auth.uid
+            && request.resource.data.reaction == '❤️'
+            && request.resource.data.createdAt == request.time;
+          allow update: if false;
+          allow delete: if owns(uid) || isAdmin();
+        }
+      }
+    }
 
     // Wallet financial records are server-managed only. Clients may read only their own records.
     match /wallets/{uid} {
