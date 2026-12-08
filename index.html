@@ -7628,4 +7628,95 @@ html,body,#appView{
 }
 </style>
 
+<style id="alam-home-layout-v3">
+/* Final home layout: five community sections -> app ad -> category navigation */
+#appView #home.active{padding-top:0!important}
+#appView #alamHomeCleanPanel{
+  display:flex!important;flex-direction:column!important;gap:0!important;
+  width:calc(100% + 32px)!important;max-width:none!important;
+  margin:-14px -16px 8px!important;padding:0!important;
+  border:0!important;border-radius:0!important;overflow:hidden!important;
+  box-shadow:none!important;
+}
+#appView #alamHomeCleanSections{order:0!important;width:100%!important;margin:0!important;padding:0!important}
+#appView #alamHomeCleanAd{order:1!important;width:100%!important;margin:0!important;padding:0!important}
+#appView #alamHomeCleanNav{order:2!important;width:100%!important;margin:0!important;padding:0!important}
+#appView #alamHomeCleanSections .community-hub,
+#appView #alamHomeCleanSections .community-grid{width:100%!important;margin:0!important;padding:0!important;gap:0!important}
+#appView #alamHomeCleanSections .community-grid{
+  display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
+}
+#appView #alamHomeCleanSections .community-grid>button{
+  width:100%!important;min-width:0!important;height:66px!important;min-height:66px!important;
+  margin:0!important;padding:5px 1px!important;border:0!important;border-inline-start:1px solid #d4e3ef!important;
+  border-radius:0!important;box-shadow:none!important;
+}
+#appView #alamHomeCleanSections .community-grid>button:first-child{border-inline-start:0!important}
+#appView #alamHomeCleanAd .alam-ad-banner{
+  display:block!important;width:100%!important;max-width:100%!important;
+  margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+}
+#appView #alamHomeCleanNav #homeMainTabs{
+  display:flex!important;flex-flow:row nowrap!important;gap:0!important;
+  width:100%!important;max-width:100%!important;min-height:46px!important;
+  margin:0!important;padding:0!important;border-radius:0!important;
+}
+#appView #alamHomeCleanNav #homeMainTabs button{margin:0!important;border-radius:0!important}
+#appView #alamHomeAllPosts{
+  display:block!important;width:100%!important;margin:0!important;padding:0 10px 18px!important;
+}
+#appView #alamHomeAllPosts #fmPosts{display:grid!important;gap:10px!important;max-height:none!important;overflow:visible!important}
+#appView #alamHomeAllPosts #fmPosts .fm-card{margin:0!important}
+@media(min-width:700px){
+  #appView #alamHomeCleanPanel{width:calc(100% + 56px)!important;margin:-22px -28px 10px!important}
+}
+@media(max-width:360px){
+  #appView #alamHomeCleanSections .community-grid>button{height:60px!important;min-height:60px!important}
+}
+</style>
+<script id="alam-home-layout-v3-script">
+(function(){
+ "use strict";
+ function arrangeHome(){
+  var home=document.getElementById("home");
+  if(!home)return;
+  var hub=home.querySelector(".community-hub")||document.querySelector("#alamHomeCleanSections .community-hub");
+  var nav=document.getElementById("homeMainTabs");
+  var ad=home.querySelector(".alam-ad-banner")||document.querySelector("#alamHomeCleanAd .alam-ad-banner");
+  if(!hub||!nav||!ad)return;
+  var panel=document.getElementById("alamHomeCleanPanel");
+  if(!panel){
+   panel=document.createElement("section");panel.id="alamHomeCleanPanel";
+   panel.setAttribute("aria-label","الأقسام الرئيسية وإعلان البرنامج والتنقل");
+  }
+  var sections=document.getElementById("alamHomeCleanSections");
+  if(!sections){sections=document.createElement("div");sections.id="alamHomeCleanSections";}
+  var adWrap=document.getElementById("alamHomeCleanAd");
+  if(!adWrap){adWrap=document.createElement("div");adWrap.id="alamHomeCleanAd";}
+  var navWrap=document.getElementById("alamHomeCleanNav");
+  if(!navWrap){navWrap=document.createElement("div");navWrap.id="alamHomeCleanNav";}
+  sections.appendChild(hub);
+  adWrap.appendChild(ad);
+  navWrap.appendChild(nav);
+  panel.append(sections,adWrap,navWrap);
+  if(panel.parentElement!==home)home.insertBefore(panel,home.firstChild);
+  var posts=document.getElementById("fmPosts");
+  if(posts){
+   var feed=document.getElementById("alamHomeAllPosts");
+   if(!feed){
+    feed=document.createElement("section");feed.id="alamHomeAllPosts";
+    feed.innerHTML='<div class="section-head"><h3>منشورات الجميع</h3><span class="muted">منشورات جميع المستخدمين مباشرة</span></div>';
+   }
+   if(posts.parentElement!==feed)feed.appendChild(posts);
+   if(feed.parentElement!==home)panel.insertAdjacentElement("afterend",feed);
+  }
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",arrangeHome,{once:true});
+ else arrangeHome();
+ window.addEventListener("load",arrangeHome);
+ setTimeout(arrangeHome,250);
+ setTimeout(arrangeHome,900);
+})();
+</script>
+
 </body>
