@@ -7846,3 +7846,73 @@ html,body,#appView{
  setTimeout(hideDuplicateBars,900);
 })();
 </script>
+
+
+<style id="alam-home-wallet-menu-and-offers-icon-v1">
+/* إخفاء شريط التصنيفات أسفل عنوان منشورات الجميع */
+#appView #home #alamHomeAllPosts .store-tabs,
+#appView #home #alamHomeAllPosts [data-home-cat],
+#appView #home #alamHomeAllPosts [data-home-main-cat],
+#appView #home #alamHomeAllPosts .fm-category-tabs,
+#appView #home #alamHomeAllPosts .fm-filter-bar{display:none!important}
+/* تحويل عروضك وإعلاناتك إلى أيقونة صغيرة بمحاذاة شريط الإعلان */
+#appView #home .alam-home-offers-card,
+#appView #home .home-wallet-in-ad,
+#appView #home .alam-unified-ad-row{display:none!important}
+#appView #home #alamTickerOffersDock{
+ display:flex!important;flex-direction:row!important;direction:rtl!important;align-items:center!important;
+ gap:6px!important;width:100%!important;min-width:0!important;margin:0!important;padding:0 5px!important;
+}
+#appView #home #alamTickerOffersDock #alamUnifiedTickerMount{flex:1 1 auto!important;min-width:0!important}
+#appView #home .alam-offers-ad-icon{
+ flex:0 0 38px!important;width:38px!important;height:32px!important;padding:0!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ border:1px solid #e0b84f!important;border-radius:9px!important;
+ background:linear-gradient(145deg,#fff5d7,#f5ce70)!important;color:#153452!important;
+ font-size:19px!important;box-shadow:0 2px 6px #082b5b20!important;
+}
+#appView #home .alam-offers-ad-icon:active{transform:scale(.96)}
+@media(max-width:390px){#appView #home .alam-offers-ad-icon{flex-basis:34px!important;width:34px!important;height:30px!important;font-size:17px!important}}
+</style>
+<script id="alam-home-wallet-menu-and-offers-icon-v1-script">
+(function(){
+ "use strict";
+ function addOffersIcon(){
+  const home=document.getElementById("home");
+  if(!home)return;
+  const mount=home.querySelector("#alamUnifiedTickerMount");
+  if(mount&&!document.getElementById("alamTickerOffersDock")){
+   const dock=document.createElement("div");dock.id="alamTickerOffersDock";
+   mount.parentNode.insertBefore(dock,mount);dock.appendChild(mount);
+   const btn=document.createElement("button");btn.type="button";btn.className="alam-offers-ad-icon";
+   btn.setAttribute("aria-label","عروضك وإعلاناتك");btn.title="عروضك وإعلاناتك";btn.textContent="📢";
+   btn.addEventListener("click",function(){if(typeof window.showPage==="function")window.showPage("customer-ads");});
+   dock.insertBefore(btn,mount);
+  }
+ }
+ function arrangeMenu(){
+  const nav=document.querySelector("#bashaDrawer nav");
+  if(!nav)return;
+  const groups=[...nav.querySelectorAll(".alam-menu-group")];
+  const profile=groups.find(g=>g.querySelector(".alam-menu-toggle")?.textContent.includes("حسابي وملفي الشخصي"));
+  if(!profile)return;
+  const items=profile.querySelector(".alam-menu-items");
+  if(!items)return;
+  if(!items.querySelector('[data-alam-wallet-menu="1"]')){
+   const b=document.createElement("button");b.type="button";b.dataset.alamWalletMenu="1";
+   b.textContent="المحفظة الرقمية وحسابات الدفع";
+   b.addEventListener("click",function(){if(typeof window.showPage==="function")window.showPage("wallet");});
+   const profileButton=[...items.querySelectorAll("button")].find(x=>x.textContent.includes("عرض الملف الشخصي"));
+   if(profileButton)profileButton.insertAdjacentElement("afterend",b);else items.appendChild(b);
+  }
+  const oldWallet=groups.find(g=>g.querySelector(".alam-menu-toggle")?.textContent.includes("المحفظة والحسابات"));
+  if(oldWallet)oldWallet.remove();
+ }
+ function run(){addOffersIcon();arrangeMenu();}
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run,{once:true});else run();
+ window.addEventListener("load",run);
+ const drawer=document.getElementById("bashaDrawer");
+ if(drawer&&window.MutationObserver)new MutationObserver(arrangeMenu).observe(drawer,{childList:true,subtree:true});
+ setTimeout(run,300);setTimeout(run,1000);setTimeout(run,1800);
+})();
+</script>
