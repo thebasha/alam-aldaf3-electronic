@@ -1692,8 +1692,38 @@ $("listingLocationPrecision").addEventListener("change",()=>{pendingListingLocat
 $("locationSharingEnabled").addEventListener("change",e=>{
  if(!e.target.checked){$("listingShareLocation").checked=false;pendingListingLocation=null;$("listingLocationState").textContent="مشاركة الموقع متوقفة من إعدادات حسابك.";}
 });
-let approvedListingsUnsubscribe=null;
-function loadApprovedListings(){try{if(approvedListingsUnsubscribe)approvedListingsUnsubscribe();const user=auth&&auth.currentUser;if(!user){window.__approvedListings=[];renderStore();renderHomeCustomerListings();return;}db.collection("users").doc(user.uid).get().then(profile=>{const p=profile.exists?profile.data():{},role=p.accountType||p.requestedRole||"",visibleRole=role==="office"?"trader":role==="consumer"?"office":null,rows=new Map();let pending=visibleRole?2:1;const finish=()=>{pending--;if(pending>0)return;window.__approvedListings=[...rows.values()].filter(x=>x.image).sort((a,b)=>b.createdAtMs-a.createdAtMs);renderStore();renderHomeCustomerListings();renderCustomerCart();if(typeof renderCommunityListings==="function")renderCommunityListings();document.dispatchEvent(new CustomEvent("alam:listings-live-updated"));const stamp=$("listingsLastUpdated");if(stamp)stamp.textContent="آخر تحديث مباشر: "+new Date().toLocaleTimeString("ar-IQ");};const take=snap=>snap.docs.forEach(d=>{const x=d.data(),ts=x.createdAt&&typeof x.createdAt.toMillis==="function"?x.createdAt.toMillis():0;rows.set(d.id,{id:d.id,uid:x.ownerUid||"",sellerName:String(x.sellerName||"صاحب متجر"),sellerUsername:String(x.sellerUsername||""),sellerRole:x.sellerRole==="office"?"office":x.sellerRole==="trader"?"trader":"legacy",priceKind:x.priceKind||"",category:normalizeListingCategory(x.section||x.category||"other"),listingSubcategory:x.listingSubcategory||"",sparePartCategory:x.sparePartCategory||"",phoneModel:x.phoneModel||"",title:x.title||"",description:x.description||"",price:Number(x.priceIQD||0),quantity:Number(x.quantity??0),image:x.imageData||"",location:x.location||null,status:x.status,createdAtMs:ts,city:x.city||""});});const status=["approved","sold_out","sold"];if(visibleRole)db.collection("listings").where("sellerRole","==",visibleRole).where("status","in",status).limit(150).onSnapshot(s=>{take(s);finish();},e=>{console.error("Role listings:",e);finish();});db.collection("listings").where("ownerUid","==",user.uid).where("status","in",status).limit(150).onSnapshot(s=>{take(s);finish();},e=>{console.error("Own listings:",e);finish();});}).catch(e=>console.error("Listing profile:",e));}catch(e){console.error("Public listings unavailable:",e);}}
+let approvedListingsUnsubscribe=[];
+function loadApprovedListings(){
+ try{
+  (approvedListingsUnsubscribe||[]).forEach(off=>{try{off();}catch(_){}});
+  approvedListingsUnsubscribe=[];
+  const user=auth&&auth.currentUser;
+  if(!user){window.__approvedListings=[];renderStore();renderHomeCustomerListings();return;}
+  db.collection("users").doc(user.uid).get().then(profile=>{
+   const p=profile.exists?profile.data():{},role=p.accountType||p.requestedRole||"",showOffices=role==="consumer",rows=new Map();
+   let pending=showOffices?3:2;
+   const finish=()=>{
+    pending--;if(pending>0)return;
+    window.__approvedListings=[...rows.values()].filter(x=>x.image).sort((a,b)=>b.createdAtMs-a.createdAtMs);
+    renderStore();renderHomeCustomerListings();renderCustomerCart();
+    if(typeof renderCommunityListings==="function")renderCommunityListings();
+    document.dispatchEvent(new CustomEvent("alam:listings-live-updated"));
+    const stamp=$("listingsLastUpdated");if(stamp)stamp.textContent="آخر تحديث مباشر: "+new Date().toLocaleTimeString("ar-IQ");
+   };
+   const take=snap=>snap.docs.forEach(d=>{
+    const x=d.data(),ts=x.createdAt&&typeof x.createdAt.toMillis==="function"?x.createdAt.toMillis():0;
+    rows.set(d.id,{id:d.id,uid:x.ownerUid||"",sellerName:String(x.sellerName||"صاحب متجر"),sellerUsername:String(x.sellerUsername||""),sellerRole:x.sellerRole==="office"?"office":x.sellerRole==="trader"?"trader":"legacy",priceKind:x.priceKind||"",category:normalizeListingCategory(x.section||x.category||"other"),listingSubcategory:x.listingSubcategory||"",sparePartCategory:x.sparePartCategory||"",phoneModel:x.phoneModel||"",title:x.title||"",description:x.description||"",price:Number(x.priceIQD||0),quantity:Number(x.quantity??0),image:x.imageData||"",location:x.location||null,status:x.status,createdAtMs:ts,city:x.city||""});
+   });
+   const statuses=["approved","sold_out","sold"];
+   const watch=(label,query)=>approvedListingsUnsubscribe.push(query.onSnapshot(s=>{take(s);finish();},e=>{console.error(label,e);finish();}));
+   // Trader publications are available in the main page for all signed-in accounts.
+   watch("Trader listings",db.collection("listings").where("sellerRole","==","trader").where("status","in",statuses).limit(200));
+   // Preserve the existing visibility rule for office publications.
+   if(showOffices)watch("Office listings",db.collection("listings").where("sellerRole","==","office").where("status","in",statuses).limit(150));
+   watch("Own listings",db.collection("listings").where("ownerUid","==",user.uid).where("status","in",statuses).limit(150));
+  }).catch(e=>console.error("Listing profile:",e));
+ }catch(e){console.error("Public listings unavailable:",e);}
+}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&auth.currentUser)loadApprovedListings();});
  $("retryPendingListings").addEventListener("click",retryPendingListings);
  refreshPendingListingsButton();
@@ -7914,5 +7944,54 @@ html,body,#appView{
  const drawer=document.getElementById("bashaDrawer");
  if(drawer&&window.MutationObserver)new MutationObserver(arrangeMenu).observe(drawer,{childList:true,subtree:true});
  setTimeout(run,300);setTimeout(run,1000);setTimeout(run,1800);
+})();
+</script>
+
+<style id="alam-home-feed-cleanup-and-trader-posts-v2">
+/* Remove the leftover shortcut/ad strip; keep the announcement ticker in its clean ad panel */
+#appView #home #alamHomeNavAdBar,
+#appView #home .home-icon-shortcuts-top{display:none!important}
+#appView #home #alamHomeAllPosts>.section-head{display:none!important}
+#appView #home #alamHomeAllPosts #fmPosts>.fm-empty{display:none!important}
+#appView #home #alamHomeAllPosts #fmPosts>.fm-alert{display:none!important}
+</style>
+<script id="alam-trader-social-posts-profile-v1">
+(function(){
+ "use strict";
+ const $=id=>document.getElementById(id);
+ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ let off=null;
+ function install(){
+  const profile=$("profile");if(!profile||$("alamTraderSocialPosts"))return;
+  const box=document.createElement("section");box.id="alamTraderSocialPosts";box.className="panel";box.style.margin="12px 0";
+  box.innerHTML='<div class="section-head"><h3>📝 منشوراتي في سوق الجمعة</h3></div><div id="alamTraderSocialPostsList" class="list"><div class="empty">لا توجد منشورات بعد.</div></div>';
+  const products=$("bashaTraderPublishedProducts");
+  if(products)products.insertAdjacentElement("afterend",box);else profile.appendChild(box);
+ }
+ function render(snap){
+  const root=$("alamTraderSocialPostsList");if(!root)return;
+  const rows=snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.status==="active"&&x.kind==="post").sort((a,b)=>{
+   const ts=x=>x.createdAt&&typeof x.createdAt.toMillis==="function"?x.createdAt.toMillis():0;
+   return ts(b)-ts(a);
+  });
+  root.innerHTML=rows.length?rows.map(x=>{
+   const media=typeof x.mediaUrl==="string"&&x.mediaUrl.startsWith("https://firebasestorage.googleapis.com/")?(String(x.mediaType||"").startsWith("video/")?'<video controls playsinline preload="metadata" style="width:100%;max-height:260px;border-radius:10px" src="'+esc(x.mediaUrl)+'"></video>':'<img loading="lazy" alt="" style="width:100%;max-height:260px;object-fit:cover;border-radius:10px" src="'+esc(x.mediaUrl)+'">'):"";
+   return '<article class="order"><strong>'+esc(x.ownerName||"منشور")+'</strong>'+(x.caption?'<p>'+esc(x.caption)+'</p>':"")+media+'</article>';
+  }).join(""):'<div class="empty">لم تنشر أي منشور في سوق الجمعة بعد.</div>';
+ }
+ function load(){
+  const user=window.auth&&window.auth.currentUser;if(!user)return;
+  install();if(off){off();off=null;}
+  off=window.db.collection("feedPosts").where("ownerUid","==",user.uid).limit(100).onSnapshot(render,e=>{
+   console.warn("Trader profile posts:",e);const root=$("alamTraderSocialPostsList");if(root)root.innerHTML='<div class="notice">تعذر تحميل منشوراتك حالياً.</div>';
+  });
+ }
+ function start(){
+  install();
+  document.addEventListener("click",e=>{if(e.target.closest('#nav button[data-go="profile"],[data-basha-go="profile"]'))setTimeout(load,200);});
+  if(window.auth&&window.auth.onAuthStateChanged)window.auth.onAuthStateChanged(u=>{if(u)load();else if(off){off();off=null;}});
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
+ const mo=new MutationObserver(install);mo.observe(document.body,{childList:true,subtree:true});setTimeout(()=>mo.disconnect(),20000);
 })();
 </script>
