@@ -1575,7 +1575,7 @@ $("locationSharingEnabled").addEventListener("change",e=>{
  if(!e.target.checked){$("listingShareLocation").checked=false;pendingListingLocation=null;$("listingLocationState").textContent="مشاركة الموقع متوقفة من إعدادات حسابك.";}
 });
 let approvedListingsUnsubscribe=null;
-function loadApprovedListings(){try{if(approvedListingsUnsubscribe)approvedListingsUnsubscribe();const query=db.collection("listings").where("status","in",["approved","sold_out","sold"]).limit(150);approvedListingsUnsubscribe=query.onSnapshot(snap=>{window.__approvedListings=snap.docs.map(d=>{const x=d.data();const ts=x.createdAt&&typeof x.createdAt.toMillis==="function"?x.createdAt.toMillis():0;return {id:d.id,uid:x.ownerUid||"",sellerName:String(x.sellerName||"تاجر غير محدد"),sellerUsername:String(x.sellerUsername||""),sellerRole:(x.sellerRole==="office"?"office":x.sellerRole==="trader"?"trader":"legacy"),priceKind:x.priceKind==="retail"?"retail":x.priceKind==="wholesale"?"wholesale":"",category:normalizeListingCategory(x.section||x.category||"other"),listingSubcategory:String(x.listingSubcategory||""),sparePartCategory:x.sparePartCategory||"",phoneModel:x.phoneModel||"",title:x.title||"",description:x.description||"",price:Number(x.priceIQD||0),quantity:Number(x.quantity ?? 0),image:x.imageData||"",location:x.location||null,status:x.status,createdAtMs:ts,city:x.city||""};}).filter(x=>x.image).sort((a,b)=>b.createdAtMs-a.createdAtMs);renderStore();renderHomeCustomerListings();renderCustomerCart();const stamp=$("listingsLastUpdated");if(stamp)stamp.textContent="آخر تحديث مباشر: "+new Date().toLocaleTimeString("ar-IQ");},e=>{console.error("Live listings unavailable:",e);const stamp=$("listingsLastUpdated");if(stamp)stamp.textContent="تعذر تحميل المنتجات من الخادم: "+(e.code||e.message||"تحقق من صلاحيات Firestore");});}catch(e){console.error("Public listings unavailable:",e);}}
+function loadApprovedListings(){try{if(approvedListingsUnsubscribe)approvedListingsUnsubscribe();const query=db.collection("listings").where("status","in",["approved","sold_out","sold"]).limit(150);approvedListingsUnsubscribe=query.onSnapshot(snap=>{window.__approvedListings=snap.docs.map(d=>{const x=d.data();const ts=x.createdAt&&typeof x.createdAt.toMillis==="function"?x.createdAt.toMillis():0;return {id:d.id,uid:x.ownerUid||"",sellerName:String(x.sellerName||"تاجر غير محدد"),sellerUsername:String(x.sellerUsername||""),sellerRole:(x.sellerRole==="office"?"office":x.sellerRole==="trader"?"trader":"legacy"),priceKind:x.priceKind==="retail"?"retail":x.priceKind==="wholesale"?"wholesale":"",category:normalizeListingCategory(x.section||x.category||"other"),listingSubcategory:String(x.listingSubcategory||""),sparePartCategory:x.sparePartCategory||"",phoneModel:x.phoneModel||"",title:x.title||"",description:x.description||"",price:Number(x.priceIQD||0),quantity:Number(x.quantity ?? 0),image:x.imageData||"",location:x.location||null,status:x.status,createdAtMs:ts,city:x.city||""};}).filter(x=>x.image).sort((a,b)=>b.createdAtMs-a.createdAtMs);renderStore();renderHomeCustomerListings();renderCustomerCart();document.dispatchEvent(new CustomEvent("alam:listings-live-updated"));const stamp=$("listingsLastUpdated");if(stamp)stamp.textContent="آخر تحديث مباشر: "+new Date().toLocaleTimeString("ar-IQ");},e=>{console.error("Live listings unavailable:",e);const stamp=$("listingsLastUpdated");if(stamp)stamp.textContent="تعذر تحميل المنتجات من الخادم: "+(e.code||e.message||"تحقق من صلاحيات Firestore");});}catch(e){console.error("Public listings unavailable:",e);}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&auth.currentUser)loadApprovedListings();});
  $("retryPendingListings").addEventListener("click",retryPendingListings);
  refreshPendingListingsButton();
@@ -3061,12 +3061,17 @@ body:has(#loginView:not(.hidden)) .auth-message{margin:10px 0 0;padding-top:10px
 <script id="basha-app-updates-v1">
 (function(){
  const $=id=>document.getElementById(id);
- let stopUpdates=null,seen=new Set(),initial=true,currentRows=[],activeUid="",unreadIds=new Set();
+ let stopUpdates=null,seen=new Set(),initial=true,currentRows=[],activeUid="",unreadIds=new Set(),adminRows=[],followedRows=[],followedPostSeen=new Set(),followStateReady=false;
  const readKey=uid=>"basha_updates_read_v2_"+uid;
  function loadRead(uid){try{unreadIds=new Set(JSON.parse(localStorage.getItem(readKey(uid))||"[]"));}catch(e){unreadIds=new Set();}}
  function saveRead(){try{localStorage.setItem(readKey(activeUid),JSON.stringify([...unreadIds]));}catch(e){}}
  function paintBadges(){const count=currentRows.filter(x=>!unreadIds.has(x.id)).length;["bashaUpdatesBadge","alamBellBadge"].forEach(id=>{const b=$(id);if(b){b.textContent=count>99?"99+":String(count);b.hidden=count===0;b.style.display=count===0?"none":"grid";}});}
  function markRead(){currentRows.forEach(x=>unreadIds.add(x.id));saveRead();paintBadges();}
+ function rowTime(x){try{return x.createdAt&&x.createdAt.toMillis?x.createdAt.toMillis():Number(x.createdAtMs||0);}catch(e){return Number(x.createdAtMs||0);}}
+ function renderNotifications(){currentRows=[...adminRows,...followedRows].sort((a,b)=>rowTime(b)-rowTime(a));const list=$("bashaUpdatesList");if(list)list.innerHTML=currentRows.length?currentRows.map(x=>'<article class="panel"><div class="rowitem"><strong>'+esc(x.title||"تحديث جديد")+'</strong><span class="badge">'+(x.kind==="merchant_post"?"منشور من تاجر":x.type==="program"?"تحديث برنامج":x.type==="post"?"منشور":"رسالة")+'</span></div><p>'+esc(x.message||"")+'</p><small class="muted">'+dateText(x.createdAt||x.createdAtMs)+'</small></article>').join(""):'<div class="panel empty">لا توجد تنبيهات جديدة حالياً.</div>';paintBadges();}
+ function syncFollowedListings(){if(!activeUid)return;const ids=Array.isArray(window.__alamFollowedUids)?window.__alamFollowedUids:[];const products=(window.__approvedListings||[]).filter(x=>ids.includes(x.uid)&&["approved","sold_out","sold"].includes(x.status));const key="basha_followed_posts_seen_v1_"+activeUid;let stored=null;try{stored=localStorage.getItem(key);}catch(e){}if(!followStateReady||stored===null){products.forEach(x=>followedPostSeen.add(x.id));followStateReady=true;}const fresh=products.filter(x=>!followedPostSeen.has(x.id));fresh.forEach(x=>followedPostSeen.add(x.id));try{localStorage.setItem(key,JSON.stringify([...followedPostSeen].slice(-1200)));}catch(e){}followedRows=products.filter(x=>!followedPostSeen.has(x.id)||fresh.some(n=>n.id===x.id)).map(x=>({id:"sellerpost:"+x.id,kind:"merchant_post",title:"منشور جديد من "+(x.sellerName||"تاجر تتابعه"),message:(x.title||"منتج جديد")+(x.description?" — "+x.description.slice(0,180):""),createdAtMs:x.createdAtMs||Date.now(),sellerUid:x.uid,listingId:x.id}));if(fresh.length&&document.visibilityState==="visible"&&$("bashaUpdatesPage")&&!$("bashaUpdatesPage").classList.contains("active"))toast("نشر "+(fresh[0].sellerName||"أحد التجار الذين تتابعهم")+" منشوراً جديداً");renderNotifications();}
+ document.addEventListener("alam:follow-state-changed",syncFollowedListings);
+ document.addEventListener("alam:listings-live-updated",syncFollowedListings);
  document.addEventListener("basha:updates-opened",markRead);
  function addUpdatePage(){
   if($("bashaUpdatesPage"))return;
@@ -3086,15 +3091,14 @@ body:has(#loginView:not(.hidden)) .auth-message{margin:10px 0 0;padding-top:10px
   if(stopUpdates)stopUpdates();
   activeUid=user.uid;loadRead(activeUid);
   stopUpdates=db.collection("appUpdates").orderBy("createdAt","desc").limit(40).onSnapshot(snap=>{
-   const rows=snap.docs.map(d=>({id:d.id,...d.data()}));currentRows=rows;
-   const list=$("bashaUpdatesList");if(list)list.innerHTML=rows.length?rows.map(x=>'<article class="panel"><div class="rowitem"><strong>'+esc(x.title||"تحديث جديد")+'</strong><span class="badge">'+(x.type==="program"?"تحديث برنامج":x.type==="post"?"منشور":"رسالة")+'</span></div><p>'+esc(x.message||"")+'</p><small class="muted">'+dateText(x.createdAt)+'</small></article>').join(""):'<div class="panel empty">لا توجد تنبيهات جديدة حالياً.</div>';
+   const rows=snap.docs.map(d=>({id:d.id,...d.data()}));adminRows=rows;renderNotifications();
    const fresh=rows.filter(x=>!seen.has(x.id));if(!initial&&fresh.length&&document.visibilityState==="visible"&&typeof window.showPage==="function"&&$("bashaUpdatesPage")&&!$("bashaUpdatesPage").classList.contains("active"))toast("لديك تحديث جديد: "+(fresh[0].title||"تنبيه"));rows.forEach(x=>seen.add(x.id));paintBadges();initial=false;
   },e=>{console.warn("App updates listener:",e);const list=$("bashaUpdatesList");if(list)list.innerHTML='<div class="panel empty">تعذر تحميل التنبيهات. تحقق من صلاحيات الاتصال.</div>';});
  }
  function esc(v){return String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
- function dateText(v){try{return v&&v.toDate?v.toDate().toLocaleString("ar-IQ"):"الآن";}catch{return "الآن";}}
+ function dateText(v){try{if(v&&v.toDate)return v.toDate().toLocaleString("ar-IQ");if(typeof v==="number"&&v>0)return new Date(v).toLocaleString("ar-IQ");return "الآن";}catch{return "الآن";}}
  function toast(message){let n=$("bashaUpdateToast");if(!n){n=document.createElement("div");n.id="bashaUpdateToast";n.style.cssText="position:fixed;z-index:100000;top:12px;left:12px;right:68px;background:#092d50;color:#fff;padding:12px 15px;border:1px solid #e7b85b;border-radius:13px;box-shadow:0 6px 22px #0007;font-size:14px";document.body.appendChild(n);}n.textContent="🔔 "+message;n.hidden=false;setTimeout(()=>{n.hidden=true;},6500);}
- function init(){addUpdatePage();if(typeof auth!=='undefined')auth.onAuthStateChanged(u=>{if(u&&typeof db!=="undefined"&&db){activeUid=u.uid;loadRead(activeUid);watchUpdates(u);}else{currentRows=[];unreadIds=new Set();paintBadges();if(stopUpdates){stopUpdates();stopUpdates=null;}}});}
+ function init(){addUpdatePage();if(typeof auth!=='undefined')auth.onAuthStateChanged(u=>{if(u&&typeof db!=="undefined"&&db){activeUid=u.uid;loadRead(activeUid);adminRows=[];followedRows=[];followedPostSeen=new Set();followStateReady=false;watchUpdates(u);syncFollowedListings();}else{currentRows=[];adminRows=[];followedRows=[];unreadIds=new Set();followedPostSeen=new Set();followStateReady=false;paintBadges();if(stopUpdates){stopUpdates();stopUpdates=null;}}});}
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(init,100),{once:true});else setTimeout(init,100);
 })();
 </script>
@@ -4459,8 +4463,8 @@ const style=document.createElement("style");style.textContent=".alam-subcategory
  async function load(){
   const user=auth.currentUser;if(!user){$("alamMembersStatus").textContent="سجّل الدخول لمشاهدة الأعضاء ومتابعتهم.";return;}
   $("alamMembersStatus").textContent="جارٍ تحميل المتابعات…";
-  try{const snap=await db.collection("userFollows").where("followerUid","==",user.uid).limit(300).get();following=new Set(snap.docs.map(d=>String(d.data().followingUid||"")));profiles=sellerGroups();render();}
-  catch(e){console.warn("Member follows:",e);profiles=sellerGroups();render();$("alamMembersStatus").textContent="تعذر تحميل قائمة المتابعات. تحقق من نشر قواعد Firestore الجديدة.";}
+  try{const snap=await db.collection("userFollows").where("followerUid","==",user.uid).limit(300).get();following=new Set(snap.docs.map(d=>String(d.data().followingUid||"")));window.__alamFollowedUids=[...following];document.dispatchEvent(new CustomEvent("alam:follow-state-changed"));profiles=sellerGroups();render();}
+  catch(e){console.warn("Member follows:",e);window.__alamFollowedUids=[];document.dispatchEvent(new CustomEvent("alam:follow-state-changed"));profiles=sellerGroups();render();$("alamMembersStatus").textContent="تعذر تحميل قائمة المتابعات. تحقق من نشر قواعد Firestore الجديدة.";}
  }
  function render(){
   if(!page)return;
@@ -4479,7 +4483,7 @@ const style=document.createElement("style");style.textContent=".alam-subcategory
   if(follow){
    const target=follow.dataset.memberFollow;if(!target||target===user.uid)return;follow.disabled=true;
    const id=user.uid+"_"+target,ref=db.collection("userFollows").doc(id);
-   try{if(following.has(target)){await ref.delete();following.delete(target);}else{await ref.set({followerUid:user.uid,followingUid:target,createdAt:firebase.firestore.FieldValue.serverTimestamp()});following.add(target);}render();}
+   try{if(following.has(target)){await ref.delete();following.delete(target);}else{await ref.set({followerUid:user.uid,followingUid:target,createdAt:firebase.firestore.FieldValue.serverTimestamp()});following.add(target);}window.__alamFollowedUids=[...following];document.dispatchEvent(new CustomEvent("alam:follow-state-changed"));render();}
    catch(err){console.error("Follow member:",err);alert("تعذرت العملية. تأكد من نشر قواعد Firestore الخاصة بالمتابعة.");follow.disabled=false;}
    return;
   }
