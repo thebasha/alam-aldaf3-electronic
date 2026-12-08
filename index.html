@@ -7626,4 +7626,26 @@ html,body,#appView{
 }
 </style>
 </style>
+
+<style id="alam-home-five-sections-lower-and-nav-restore-v1">
+/* خفض صف الأقسام الخمسة قليلاً عن أعلى الشاشة */
+#home #alamHomeMainSections{padding-top:12px!important}
+#home #alamHomeMainSections .community-hub{margin-top:0!important}
+/* إعادة شريط التنقل بين الأقسام إلى صف أفقي قابل للتمرير */
+#home #alamHomeNavAdBar .home-icon-shortcuts-top{
+ display:flex!important;flex-flow:row nowrap!important;align-items:stretch!important;justify-content:flex-start!important;
+ gap:0!important;width:100%!important;min-height:58px!important;overflow-x:auto!important;overflow-y:hidden!important;
+ white-space:nowrap!important;grid-template-columns:none!important;grid-template-rows:none!important;
+ border:1px solid #b8d4e8!important;border-radius:12px!important;background:linear-gradient(145deg,#f7fbff,#e8f3fb)!important;
+ scrollbar-width:none!important
+}
+#home #alamHomeNavAdBar .home-icon-shortcuts-top::-webkit-scrollbar{display:none!important}
+#home #alamHomeNavAdBar .home-icon-shortcuts-top button{
+ display:flex!important;flex:0 0 64px!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ width:64px!important;min-width:64px!important;height:58px!important;min-height:58px!important;margin:0!important;padding:4px 2px!important;
+ border:0!important;border-inline-start:1px solid #d4e3ef!important;border-bottom:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important
+}
+#home #alamHomeNavAdBar .home-icon-shortcuts-top button::after{display:block!important;max-width:100%!important;font-size:9px!important;line-height:1.2!important;white-space:nowrap!important}
+</style>
+
 </body>
