@@ -372,9 +372,8 @@ service cloud.firestore {
     }
 
     function validProductOrder(productOrderId) {
-      let listingPath = /databases/$(database)/documents/listings/$(request.resource.data.listingId);
-      let listing = get(listingPath).data;
-      let updatedListing = getAfter(listingPath).data;
+      let listing = get(/databases/$(database)/documents/listings/$(request.resource.data.listingId)).data;
+      let updatedListing = getAfter(/databases/$(database)/documents/listings/$(request.resource.data.listingId)).data;
       let delivery = request.resource.data.deliveryLocation;
       return request.resource.data.keys().hasOnly([
         'buyerUid', 'buyerName', 'sellerUid', 'listingId', 'productTitle', 'unitPriceIQD', 'quantity',
