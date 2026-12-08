@@ -6323,4 +6323,83 @@ body:has(#appView:not(.hidden)),body:has(#loginView:not(.hidden)){background:#18
 }
 </style>
 
+
+<!-- ALAM UNIFIED NOTIFICATION SOUND CONTROLS -->
+<script id="alam-unified-notification-controls">
+(function(){
+ "use strict";
+ const STORE="alam-notification-sound-v1:";
+ let uid="",audio=null,lastEventAt=0;
+ const defaults={enabled:true,volume:0.45,tone:"soft",messages:true,alerts:true,posts:true,updates:true,errors:true};
+ const read=()=>{try{return {...defaults,...JSON.parse(localStorage.getItem(STORE+uid)||"{}")}}catch(_){return {...defaults}}};
+ const save=p=>{try{localStorage.setItem(STORE+uid,JSON.stringify(p))}catch(_){}};
+ function play(kind){
+  const p=read();if(!p.enabled||p[kind]===false||!p.volume)return;
+  const now=Date.now();if(now-lastEventAt<850)return;lastEventAt=now;
+  try{
+   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+   audio=audio||new AC();if(audio.state==="suspended")audio.resume();
+   const patterns={soft:[660,880],bright:[784,988,1175],classic:[523,659,784],alert:[880,660]};
+   const notes=patterns[p.tone]||patterns.soft;
+   notes.forEach((hz,i)=>{
+    const start=audio.currentTime+i*0.12,osc=audio.createOscillator(),gain=audio.createGain();
+    osc.type="sine";osc.frequency.setValueAtTime(hz,start);
+    gain.gain.setValueAtTime(0.0001,start);gain.gain.exponentialRampToValueAtTime(Math.max(.0002,p.volume*.11),start+.018);gain.gain.exponentialRampToValueAtTime(.0001,start+.16);
+    osc.connect(gain);gain.connect(audio.destination);osc.start(start);osc.stop(start+.18);
+   });
+  }catch(e){console.debug("Notification sound unavailable",e);}
+ }
+ function addSettings(){
+  const page=document.getElementById("bashaSettingsPage");if(!page||page.querySelector("#alamSoundSettings"))return;
+  const p=read(),card=document.createElement("section");card.id="alamSoundSettings";card.className="panel";card.style.marginTop="12px";
+  card.innerHTML='<h3>🔔 الشعارات والتنبيهات والنغمة</h3><p class="muted">تحكم بصوت الإشعارات داخل التطبيق. تعمل النغمة عند ظهور التنبيه والتطبيق مفتوح، وقد يتطلب تشغيل الصوت أول مرة تفاعلاً منك.</p>'+
+  '<label class="field"><span><input id="alamSoundEnabled" type="checkbox" style="width:auto;vertical-align:middle"> تفعيل نغمة التنبيهات</span></label>'+
+  '<label class="field">نوع النغمة<select id="alamSoundTone" class="input"><option value="soft">هادئة</option><option value="bright">مميزة</option><option value="classic">كلاسيكية</option><option value="alert">تنبيه سريع</option></select></label>'+
+  '<label class="field">مستوى الصوت <strong id="alamSoundVolumeValue"></strong><input id="alamSoundVolume" type="range" min="0" max="100" step="5" style="width:100%"></label>'+
+  '<div class="field"><strong>أنواع التنبيهات</strong>'+
+  '<label><input id="alamSoundMessages" type="checkbox"> الرسائل</label><label><input id="alamSoundAlerts" type="checkbox"> الإخطارات العامة</label><label><input id="alamSoundPosts" type="checkbox"> الشعارات والمنشورات</label><label><input id="alamSoundUpdates" type="checkbox"> تحديثات التطبيق</label><label><input id="alamSoundErrors" type="checkbox"> الأخطاء وحالة الطلبات</label></div>'+
+  '<div class="rowitem" style="gap:8px;flex-wrap:wrap"><button type="button" class="primary" id="alamSoundTest">▶ تجربة النغمة</button><button type="button" class="secondary" id="alamSoundSave">حفظ الإعدادات</button></div><p id="alamSoundSaved" class="muted" aria-live="polite">الإعدادات محفوظة على هذا الجهاز لهذا الحساب.</p>';
+  page.appendChild(card);
+  const ids=["Enabled","Tone","Volume","Messages","Alerts","Posts","Updates","Errors"];
+  const el=s=>card.querySelector("#alamSound"+s);
+  function fill(){const x=read();el("Enabled").checked=x.enabled;el("Tone").value=x.tone;el("Volume").value=Math.round(x.volume*100);el("VolumeValue").textContent=el("Volume").value+"%";["Messages","Alerts","Posts","Updates","Errors"].forEach(k=>el(k).checked=x[k.toLowerCase()]!==false);}
+  function collect(){return {enabled:el("Enabled").checked,tone:el("Tone").value,volume:Number(el("Volume").value)/100,messages:el("Messages").checked,alerts:el("Alerts").checked,posts:el("Posts").checked,updates:el("Updates").checked,errors:el("Errors").checked};}
+  fill();el("Volume").addEventListener("input",()=>el("VolumeValue").textContent=el("Volume").value+"%");
+  el("Save").addEventListener("click",()=>{save(collect());el("Saved").textContent="تم حفظ إعدادات النغمة بنجاح.";});
+  el("Test").addEventListener("click",()=>{save(collect());lastEventAt=0;play("alerts");el("Saved").textContent="تم تشغيل تجربة النغمة."});
+ }
+ function addShortcut(){
+  if(document.getElementById("alamNotificationShortcut"))return;
+  const b=document.createElement("button");b.id="alamNotificationShortcut";b.type="button";b.textContent="🔔";b.title="الشعارات والتنبيهات";b.setAttribute("aria-label","فتح التنبيهات");
+  b.style.cssText="position:fixed;z-index:10040;top:86px;left:12px;width:44px;height:44px;border-radius:50%;background:#e7b85b;color:#0b1d35;border:2px solid #fff;box-shadow:0 4px 14px #0003;font-size:21px;font-weight:800";
+  b.addEventListener("click",()=>{const updates=document.getElementById("bashaUpdatesPage");if(updates&&typeof window.showPage==="function")window.showPage("bashaUpdatesPage");else{const settings=document.getElementById("bashaSettingsPage");if(settings&&typeof window.showPage==="function")window.showPage("settings");}});
+  document.body.appendChild(b);
+ }
+ function classify(node){
+  const text=((node&&node.textContent)||"").toLowerCase();
+  if(/رسالة|مراسلة|دردشة|message|chat/.test(text))return "messages";
+  if(/تحديث|update|إصدار جديد/.test(text))return "updates";
+  if(/منشور|شعار|إعلان|نشر|post|publication/.test(text))return "posts";
+  if(/خطأ|فشل|تعذر|مرفوض|error|failed/.test(text))return "errors";
+  return "alerts";
+ }
+ function observe(){
+  const scan=node=>{
+   if(!node||node.nodeType!==1)return;
+   const id=node.id||"",role=node.getAttribute&&node.getAttribute("role"),cls=String(node.className||"");
+   const isNotice=["alamNotificationPopup","bashaUpdateToast"].includes(id)||role==="alert"||/toast|notification-popup|snackbar/i.test(cls);
+   if(isNotice&&!node.dataset.alamSoundPlayed){node.dataset.alamSoundPlayed="1";play(classify(node));}
+  };
+  const mo=new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{scan(n);if(n.querySelectorAll)n.querySelectorAll("#alamNotificationPopup,#bashaUpdateToast,[role='alert'],.toast,.snackbar").forEach(scan);})));
+  mo.observe(document.body,{childList:true,subtree:true});
+ }
+ function start(){
+  addSettings();addShortcut();observe();
+  if(typeof window.auth!=="undefined"&&auth){uid=auth.currentUser?auth.currentUser.uid:"";auth.onAuthStateChanged(u=>{uid=u?u.uid:"";addSettings();});}
+  document.addEventListener("click",e=>{if(e.target.closest("#alamNotificationShortcut"))return;});
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(start,150),{once:true});else setTimeout(start,150);
+})();
+</script>
+
 </body>
