@@ -3061,13 +3061,19 @@ body:has(#loginView:not(.hidden)) .auth-message{margin:10px 0 0;padding-top:10px
 <script id="basha-app-updates-v1">
 (function(){
  const $=id=>document.getElementById(id);
- let stopUpdates=null,seen=new Set(),initial=true;
+ let stopUpdates=null,seen=new Set(),initial=true,currentRows=[],activeUid="",unreadIds=new Set();
+ const readKey=uid=>"basha_updates_read_v2_"+uid;
+ function loadRead(uid){try{unreadIds=new Set(JSON.parse(localStorage.getItem(readKey(uid))||"[]"));}catch(e){unreadIds=new Set();}}
+ function saveRead(){try{localStorage.setItem(readKey(activeUid),JSON.stringify([...unreadIds]));}catch(e){}}
+ function paintBadges(){const count=currentRows.filter(x=>!unreadIds.has(x.id)).length;["bashaUpdatesBadge","alamBellBadge"].forEach(id=>{const b=$(id);if(b){b.textContent=count>99?"99+":String(count);b.hidden=count===0;b.style.display=count===0?"none":"grid";}});}
+ function markRead(){currentRows.forEach(x=>unreadIds.add(x.id));saveRead();paintBadges();}
+ document.addEventListener("basha:updates-opened",markRead);
  function addUpdatePage(){
   if($("bashaUpdatesPage"))return;
   const p=document.createElement("section");p.id="bashaUpdatesPage";p.className="page";
   p.innerHTML='<div class="rowitem"><h2>🔔 التنبيهات والتحديثات</h2><button type="button" class="smalllink" id="bashaUpdatesBack">رجوع</button></div><p class="muted">تظهر هنا رسائل الإدارة والمنشورات وتحديثات البرنامج الجديدة.</p><div id="bashaUpdatesList" class="list"><div class="panel empty">جارٍ تحميل التنبيهات…</div></div>';
   $("appView").appendChild(p);$("bashaUpdatesBack").addEventListener("click",()=>window.showPage("home"));
-  const drawer=$("bashaDrawer");if(drawer&&!drawer.querySelector('[data-basha-action="updates"]')){const b=document.createElement("button");b.type="button";b.dataset.bashaAction="updates";b.textContent="🔔　التنبيهات والتحديثات";drawer.querySelector("nav").insertBefore(b,drawer.querySelector(".basha-drawer-tools"));b.addEventListener("click",()=>{window.showPage("bashaUpdatesPage");if($("bashaUpdatesBadge"))$("bashaUpdatesBadge").hidden=true;drawer.classList.remove("open");$("bashaDrawerBackdrop").classList.remove("open");});}
+  const drawer=$("bashaDrawer");if(drawer&&!drawer.querySelector('[data-basha-action="updates"]')){const b=document.createElement("button");b.type="button";b.dataset.bashaAction="updates";b.textContent="🔔　التنبيهات والتحديثات";drawer.querySelector("nav").insertBefore(b,drawer.querySelector(".basha-drawer-tools"));b.addEventListener("click",()=>{window.showPage("bashaUpdatesPage");markRead();drawer.classList.remove("open");$("bashaDrawerBackdrop").classList.remove("open");});}
   const toggle=$("bashaMenuToggle");if(toggle&&!$("bashaUpdatesBadge")){const badge=document.createElement("b");badge.id="bashaUpdatesBadge";badge.textContent="";badge.hidden=true;badge.style.cssText="position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:1px 5px;border-radius:20px;background:#e33;color:#fff;font-size:11px;display:grid;place-items:center;border:2px solid #fff";toggle.style.position="relative";toggle.appendChild(badge);}
   if($("adminDashboard")&&!$("bashaPublishUpdatePanel")){
    const panel=document.createElement("div");panel.id="bashaPublishUpdatePanel";panel.className="panel";panel.style.marginTop="14px";
@@ -3078,17 +3084,17 @@ body:has(#loginView:not(.hidden)) .auth-message{margin:10px 0 0;padding-top:10px
  }
  function watchUpdates(user){
   if(stopUpdates)stopUpdates();
+  activeUid=user.uid;loadRead(activeUid);
   stopUpdates=db.collection("appUpdates").orderBy("createdAt","desc").limit(40).onSnapshot(snap=>{
-   const rows=snap.docs.map(d=>({id:d.id,...d.data()}));
+   const rows=snap.docs.map(d=>({id:d.id,...d.data()}));currentRows=rows;
    const list=$("bashaUpdatesList");if(list)list.innerHTML=rows.length?rows.map(x=>'<article class="panel"><div class="rowitem"><strong>'+esc(x.title||"تحديث جديد")+'</strong><span class="badge">'+(x.type==="program"?"تحديث برنامج":x.type==="post"?"منشور":"رسالة")+'</span></div><p>'+esc(x.message||"")+'</p><small class="muted">'+dateText(x.createdAt)+'</small></article>').join(""):'<div class="panel empty">لا توجد تنبيهات جديدة حالياً.</div>';
-   const fresh=rows.filter(x=>!seen.has(x.id));if(!initial&&fresh.length){const badge=$("bashaUpdatesBadge");if(badge){badge.hidden=false;badge.textContent=String(Math.min(99,Number(badge.textContent||0)+fresh.length));}if(document.visibilityState==="visible"&&typeof window.showPage==="function"&&$("bashaUpdatesPage")&&!$("bashaUpdatesPage").classList.contains("active"))toast("لديك تحديث جديد: "+(fresh[0].title||"تنبيه"));}
-   rows.forEach(x=>seen.add(x.id));initial=false;
+   const fresh=rows.filter(x=>!seen.has(x.id));if(!initial&&fresh.length&&document.visibilityState==="visible"&&typeof window.showPage==="function"&&$("bashaUpdatesPage")&&!$("bashaUpdatesPage").classList.contains("active"))toast("لديك تحديث جديد: "+(fresh[0].title||"تنبيه"));rows.forEach(x=>seen.add(x.id));paintBadges();initial=false;
   },e=>{console.warn("App updates listener:",e);const list=$("bashaUpdatesList");if(list)list.innerHTML='<div class="panel empty">تعذر تحميل التنبيهات. تحقق من صلاحيات الاتصال.</div>';});
  }
  function esc(v){return String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
  function dateText(v){try{return v&&v.toDate?v.toDate().toLocaleString("ar-IQ"):"الآن";}catch{return "الآن";}}
  function toast(message){let n=$("bashaUpdateToast");if(!n){n=document.createElement("div");n.id="bashaUpdateToast";n.style.cssText="position:fixed;z-index:100000;top:12px;left:12px;right:68px;background:#092d50;color:#fff;padding:12px 15px;border:1px solid #e7b85b;border-radius:13px;box-shadow:0 6px 22px #0007;font-size:14px";document.body.appendChild(n);}n.textContent="🔔 "+message;n.hidden=false;setTimeout(()=>{n.hidden=true;},6500);}
- function init(){addUpdatePage();if(typeof auth!=='undefined'&&auth.currentUser&&window.db)watchUpdates(auth.currentUser);if(typeof auth!=='undefined')auth.onAuthStateChanged(u=>{if(u&&window.db)watchUpdates(u);else if(stopUpdates){stopUpdates();stopUpdates=null;}});}
+ function init(){addUpdatePage();if(typeof auth!=='undefined')auth.onAuthStateChanged(u=>{if(u&&typeof db!=="undefined"&&db){activeUid=u.uid;loadRead(activeUid);watchUpdates(u);}else{currentRows=[];unreadIds=new Set();paintBadges();if(stopUpdates){stopUpdates();stopUpdates=null;}}});}
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(init,100),{once:true});else setTimeout(init,100);
 })();
 </script>
@@ -6370,9 +6376,9 @@ body:has(#appView:not(.hidden)),body:has(#loginView:not(.hidden)){background:#18
  }
  function addShortcut(){
   if(document.getElementById("alamNotificationShortcut"))return;
-  const b=document.createElement("button");b.id="alamNotificationShortcut";b.type="button";b.textContent="🔔";b.title="الشعارات والتنبيهات";b.setAttribute("aria-label","فتح التنبيهات");
+  const b=document.createElement("button");b.id="alamNotificationShortcut";b.type="button";b.textContent="🔔";b.title="الإشعارات والتنبيهات";b.setAttribute("aria-label","فتح التنبيهات");b.style.position="relative";const count=document.createElement("span");count.id="alamBellBadge";count.hidden=true;count.style.cssText="position:absolute;top:-6px;right:-7px;min-width:20px;height:20px;padding:1px 5px;border-radius:20px;background:#e53935;color:#fff;font:700 11px Arial;display:grid;place-items:center;border:2px solid #fff";b.appendChild(count);
   b.style.cssText="position:fixed;z-index:10040;top:86px;left:12px;width:44px;height:44px;border-radius:50%;background:#e7b85b;color:#0b1d35;border:2px solid #fff;box-shadow:0 4px 14px #0003;font-size:21px;font-weight:800";
-  b.addEventListener("click",()=>{const updates=document.getElementById("bashaUpdatesPage");if(updates&&typeof window.showPage==="function")window.showPage("bashaUpdatesPage");else{const settings=document.getElementById("bashaSettingsPage");if(settings&&typeof window.showPage==="function")window.showPage("settings");}});
+  b.addEventListener("click",()=>{const updates=document.getElementById("bashaUpdatesPage");if(updates&&typeof window.showPage==="function"){window.showPage("bashaUpdatesPage");document.dispatchEvent(new CustomEvent("basha:updates-opened"));}else{const settings=document.getElementById("bashaSettingsPage");if(settings&&typeof window.showPage==="function")window.showPage("settings");}});
   document.body.appendChild(b);
  }
  function classify(node){
