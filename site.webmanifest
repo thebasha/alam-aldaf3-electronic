@@ -1,0 +1,20 @@
+{
+  "name": "كلشي - KULSHI",
+  "short_name": "كلشي",
+  "description": "كلشي يمك",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#5142b8",
+  "icons": [
+    {
+      "src": "assets/kulshi-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
