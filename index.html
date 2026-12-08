@@ -6884,4 +6884,168 @@ html[data-theme="dark"] #appView #alamWorkTransportPage :is(.aw-card,.aw-grid,.a
 }
 </style>
 
+<style id="alam-login-palette-global-v1">
+/* Extend the approved sign-in screen navy/blue/gold background identity to every app page and menu */
+:root{
+ --app-bg:#041329;--app-card:#071B36;--app-card-raised:#0A2B50;
+ --app-text:#F4F8FF;--app-muted:#C9D9E8;--app-primary:#168DFF;--app-primary-text:#FFFFFF;
+ --app-secondary:#0F766E;--app-offer:#FFBD25;--app-success:#4ADE80;--app-error:#F87171;
+ --app-warning:#FBBF24;--app-border:#315477;--app-old-price:#A9BBD0;
+ --app-store:#168DFF;--app-shopping:#FFBD25;--app-booking:#A78BFA;--app-subscription:#2DD4BF;
+ --app-store-soft:rgb(22 141 255 / 16%);--app-shopping-soft:rgb(255 189 37 / 15%);
+ --app-booking-soft:rgb(167 139 250 / 16%);--app-subscription-soft:rgb(45 212 191 / 16%);
+}
+html,body{background:#041329!important;color:#F4F8FF!important}
+body:has(#appView:not(.hidden)){
+ background-color:#041329!important;
+ background-image:radial-gradient(ellipse at 50% 0%,#07528b 0,transparent 48%),linear-gradient(180deg,#061a36,#020b1b)!important;
+ color:#F4F8FF!important;
+}
+#appView{
+ --bg:#041329;--surface:#071B36;--surface-2:#0A2B50;--text:#F4F8FF;--text-muted:#C9D9E8;
+ --primary:#168DFF;--primary-contrast:#FFFFFF;--secondary:#0F766E;--offer:#FFBD25;
+ --success:#4ADE80;--error:#F87171;--warning:#FBBF24;--border:#315477;
+ background:transparent!important;color:#F4F8FF!important;
+}
+#appView .shell,#appView .content,#appView .page,#appView .page.active,
+#appView .page-content,#appView .main-content,#appView #home,#appView #adminDashboard,
+#appView #profile,#appView #orders,#appView #wallet,#appView #store,#appView #cart,
+#appView #publish,#appView #fridayMarketPage,#appView #alamOfficePage,
+#appView #alamHealthPage,#appView #alamWorkTransportPage,#appView #doctorDirectoryPage,
+#appView #pharmacyDirectoryPage,#appView #providerProfilePage,#appView #medicalRequestsPage{
+ background:transparent!important;color:#F4F8FF!important;
+}
+#appView :is(.panel,.order,.profile,.formbox,.service,.loginbox,.card,.section,.box,
+.product-card,.listing-card,.post-card,.comment-card,.invoice-card,.subscription-card,.stat-card,
+.table-wrap,.empty-state,.health-panel,.health-card,.health-field,.aw-card,.aw-listing,.aw-action,
+.office-panel,.office-doc-row,.medical-provider-card,.medical-private-message,.fm-card,.fm-head,
+.fm-empty,.fm-form,.fm-stories,.fm-story,.fm-post,.fm-comment,.guide-card,.member-card,.member-product,
+.subscription-admin-card,.sub-proof-box,.home-category-panel,.community-grid button,
+.admin-panel-section,.admin-menu-group,.admin-menu-links button,.basha-main-menu,
+.basha-user-wallet-menu,.basha-purchase-row,.alam-info-page,.alam-drawer-tools,.alam-drawer-mini,
+#adminRequestsPanel,#adminListingsPanel,#adminUsersPanel,#adminFeedbackPanel,#adminVerificationPanel,
+#adminAdsControlPanel,#adminSubscriptionsPanel,#adminWalletPanel,#adminBranchPanel,
+#adminGlobalControlsPanel,#adminProductOrdersList,#adminOrdersList,#adminListingsList,
+#adminUsersList,#adminFeedbackList,#adminSubscriptionsList,#adminWalletQueue,
+#doctorDirectoryList .medical-provider-card,#pharmacyDirectoryList .medical-provider-card,
+#providerPharmacyInbox,#myDoctorAppointments,#myPharmacyMessages,#myStoreProductsList,
+#ordersList,#walletHistory,#walletMethods,#customerCartItems,#storeGrid .store-item,
+#adminEditListingModal .modal-content,#medicalActionModal .modal-content,
+.modal,.modal-content,.sheet,.drawer,.admin-card,.admin-panel){
+ background:linear-gradient(155deg,#06152E,#0A2B50 70%,#06172F)!important;
+ color:#F4F8FF!important;border:1px solid #315477!important;
+ box-shadow:inset 0 0 18px rgb(8 124 195 / 12%),0 8px 24px rgb(0 0 0 / 24%)!important;
+}
+#appView :is(h1,h2,h3,h4,h5,h6,p,label,li,dt,dd,th,td,strong,b,
+.section-head,.section-head h3,.section-title,.admin-panel-section h3,
+.admin-menu-group>summary,.office-field,.health-muted,.aw-muted,.office-muted){
+ color:#F4F8FF!important;text-shadow:none!important;
+}
+#appView :is(small,.muted,.hint,.subtext,.description,.meta,.date,.time,
+.fm-hint,.medical-provider-meta,.health-muted,.aw-muted,.office-muted){
+ color:#C9D9E8!important;
+}
+#appView a:not(.primary):not(.btn-primary){color:#70BFFF!important}
+#appView input:not([type="checkbox"]):not([type="radio"]),
+#appView select,#appView textarea,#appView .field input,#appView .field select,#appView .field textarea{
+ background:#04142D!important;color:#FFFFFF!important;border:1px solid #8BB6DF!important;
+ box-shadow:inset 0 2px 9px rgb(0 0 0 / 30%)!important;
+}
+#appView input::placeholder,#appView textarea::placeholder{color:#B9CDE2!important;opacity:1}
+#appView button:not(.primary):not(.auth-login):not(.auth-register):not(.btn-primary):not(.danger):not(.success):not(.warning):not(.alam-drawer-logout),
+#appView [role="button"]:not(.primary){
+ background:#0A2B50!important;color:#F4F8FF!important;border-color:#315477!important;
+}
+#appView :is(.primary,.btn-primary,.submit,.main-action,[type="submit"]){
+ background:linear-gradient(180deg,#168DFF,#0750B9)!important;color:#FFFFFF!important;
+ border:1px solid #37C7FF!important;border-radius:12px!important;min-height:52px!important;
+ font-size:16px!important;font-weight:700!important;
+}
+#appView :is(.secondary,.btn-secondary,.basha-wallet-primary){
+ background:#0F766E!important;color:#FFFFFF!important;border-color:#2DD4BF!important;
+}
+#appView :is(.danger,.error,.btn-danger,.status-error){
+ background:#4A1722!important;color:#FFB4B8!important;border-color:#B91C1C!important;
+}
+#appView :is(.success,.status-success,.badge.ok){
+ background:#123A2B!important;color:#86EFAC!important;border-color:#15803D!important;
+}
+#appView :is(.warning,.pending,.status-pending,.fm-alert){
+ background:#422B0B!important;color:#FDE68A!important;border-color:#B45309!important;
+}
+#appView :is(.top,.header,.page-header,.section-head,.card-head,.store-head){
+ background:linear-gradient(130deg,#031127,#082E55 68%,#07577B)!important;
+ color:#FFFFFF!important;border-color:#168BD477!important;
+}
+#appView .balance,#appView .home-promo,#appView .alam-home-hero,
+#appView .alam-home-offers-card,#appView .alam-publish-cta{
+ background:linear-gradient(140deg,#020B1E,#092E59 60%,#03152E)!important;
+ color:#FFFFFF!important;border:1px solid #168DE4!important;
+}
+#appView :is(.balance,.home-promo,.alam-home-hero,.alam-home-offers-card,.alam-publish-cta) *{color:#FFFFFF!important}
+#appView .nav,#appView #nav,#appView #nav .navinner,#appView .bottom-nav{
+ background:#061A36!important;color:#F4F8FF!important;border-color:#315477!important;
+}
+#appView .nav button,#appView #nav button,#appView #nav button b,#appView #nav button span{
+ color:#C9D9E8!important;
+}
+#appView .nav button.active,#appView #nav button.active,#appView #nav button[aria-current="page"]{
+ color:#FFCF45!important;
+}
+#appView #bashaDrawer{
+ background:linear-gradient(155deg,#06152E,#0A2B50 70%,#06172F)!important;
+ color:#FFFFFF!important;border:1px solid #E9B83F!important;
+ box-shadow:0 12px 36px rgb(0 0 0 / 45%)!important;
+}
+#appView #bashaDrawer :is(h1,h2,h3,h4,strong,b,span,small,p,label){
+ color:#F4F8FF!important;
+}
+#appView #bashaDrawer .basha-drawer-head strong,
+#appView #bashaDrawer .alam-menu-toggle .alam-chevron{color:#FFCF45!important}
+#appView #bashaDrawer .alam-menu-group,
+#appView #bashaDrawer .alam-menu-direct{
+ background:linear-gradient(145deg,#082448,#0B345D)!important;
+ border:1px solid #315477!important;border-radius:13px!important;
+}
+#appView #bashaDrawer .alam-menu-toggle,
+#appView #bashaDrawer .alam-menu-direct,
+#appView #bashaDrawer .alam-menu-toggle :is(span,i),
+#appView #bashaDrawer .alam-menu-direct :is(span,i){
+ background:transparent!important;color:#FFFFFF!important;
+}
+#appView #bashaDrawer .alam-menu-items{
+ background:#04142D!important;border:1px solid #315477!important;
+}
+#appView #bashaDrawer .alam-menu-items button{
+ background:#0A2B50!important;color:#F4F8FF!important;border:1px solid #315477!important;
+}
+#appView #bashaDrawer .alam-menu-items button:hover,
+#appView #bashaDrawer .alam-menu-items button:focus{
+ background:#0750B9!important;color:#FFFFFF!important;
+}
+#appView #bashaDrawer .alam-drawer-user small{color:#C9D9E8!important}
+#appView #bashaDrawer .alam-drawer-logout{background:#B4232D!important;color:#FFFFFF!important}
+#appView .home-category-panel,#appView .store-item,#appView .fm-viewer-inner,
+#appView .sub-proof-box,#appView .admin-menu-links button,
+#appView .subscription-details,#appView .subscription-details :is(p,b,strong,span,small){
+ background-color:#0A2B50!important;color:#F4F8FF!important;border-color:#315477!important;
+}
+#appView .fm-viewer{background:rgb(0 8 22 / 88%)!important}
+#appView .old-price,#appView .price-old,#appView del{color:#A9BBD0!important}
+#appView .new-price,#appView .discount-price{color:#FFBD25!important;font-weight:800!important}
+#appView .section-icon-store{color:#70BFFF!important;background:var(--app-store-soft)!important}
+#appView .section-icon-shopping{color:#FFCF45!important;background:var(--app-shopping-soft)!important}
+#appView .section-icon-booking{color:#C4B5FD!important;background:var(--app-booking-soft)!important}
+#appView .section-icon-subscription{color:#5EEAD4!important;background:var(--app-subscription-soft)!important}
+#appView table,#appView th,#appView td,#appView hr,#appView .divider{border-color:#315477!important}
+#appView :is(button,a,[role="button"],input,select){touch-action:manipulation}
+#appView :is(button,a,[role="button"]){min-height:44px}
+#appView .section-head h3,#appView .section-title{font-size:18px!important;font-weight:600!important}
+#appView :is(.modal,.modal-content,.sheet,.drawer,.admin-card,.admin-panel){
+ background:linear-gradient(155deg,#06152E,#0A2B50)!important;color:#F4F8FF!important;border-color:#E9B83F!important;
+}
+#appView :is(.modal,.modal-content,.sheet,.drawer,.admin-card,.admin-panel) *{color:inherit}
+@media(max-width:600px){#appView :is(button,.btn,.primary,.btn-primary){min-height:48px}}
+</style>
+
 </body>
