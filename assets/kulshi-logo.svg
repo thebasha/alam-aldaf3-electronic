@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 760" role="img" aria-labelledby="t d">
+<title id="t">KULSHI - كلشي</title><desc id="d">شعار كلشي بحرف K داخل دائرة متدرجة من البنفسجي إلى الأزرق</desc>
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6734c5"/><stop offset="1" stop-color="#245fe0"/></linearGradient></defs>
+<circle cx="300" cy="270" r="220" fill="none" stroke="url(#g)" stroke-width="40"/>
+<path d="M210 130V410" stroke="#5b2fc2" stroke-width="58" stroke-linecap="round" fill="none"/>
+<path d="M420 140L270 270L430 410" stroke="url(#g)" stroke-width="58" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="300" y="575" text-anchor="middle" fill="#20285f" font-family="Arial,sans-serif" font-size="94" letter-spacing="12">KULSHI</text>
+<text x="300" y="665" text-anchor="middle" fill="#20285f" font-family="Tahoma,Arial,sans-serif" font-size="78" font-weight="700">كلشي</text>
+<text x="300" y="725" text-anchor="middle" fill="#71839b" font-family="Tahoma,Arial,sans-serif" font-size="40">كلشي يمك</text>
+</svg>
