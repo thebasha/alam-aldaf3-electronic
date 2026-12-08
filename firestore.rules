@@ -1019,12 +1019,38 @@ service cloud.firestore {
     }
     match /doctorQueues/{id} {
       allow read: if signedIn();
-      allow create, update: if signedIn()
+      function validLinkedAppointment() {
+        return request.resource.data.lastAppointmentId is string
+          && request.resource.data.lastAppointmentId.size() >= 20
+          && existsAfter(/databases/$(database)/documents/doctorAppointments/$(request.resource.data.lastAppointmentId))
+          && getAfter(/databases/$(database)/documents/doctorAppointments/$(request.resource.data.lastAppointmentId)).data.patientUid == request.auth.uid
+          && getAfter(/databases/$(database)/documents/doctorAppointments/$(request.resource.data.lastAppointmentId)).data.doctorUid == request.resource.data.doctorUid
+          && getAfter(/databases/$(database)/documents/doctorAppointments/$(request.resource.data.lastAppointmentId)).data.date == request.resource.data.date
+          && getAfter(/databases/$(database)/documents/doctorAppointments/$(request.resource.data.lastAppointmentId)).data.queueNumber == request.resource.data.count
+          && getAfter(/databases/$(database)/documents/doctorAppointments/$(request.resource.data.lastAppointmentId)).data.peopleAhead == request.resource.data.count - 1;
+      }
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['doctorUid','date','count','updatedAt','lastAppointmentId'])
+        && request.resource.data.doctorUid is string
         && exists(/databases/$(database)/documents/providerProfiles/$(request.resource.data.doctorUid))
         && get(/databases/$(database)/documents/providerProfiles/$(request.resource.data.doctorUid)).data.role == 'doctor'
+        && get(/databases/$(database)/documents/providerProfiles/$(request.resource.data.doctorUid)).data.published == true
         && hasValidTraderSubscription(request.resource.data.doctorUid)
-        && request.resource.data.date is string && request.resource.data.count is int && request.resource.data.count > 0
-        && request.resource.data.updatedAt == request.time;
+        && request.resource.data.date is string
+        && request.resource.data.count == 1
+        && request.resource.data.updatedAt == request.time
+        && validLinkedAppointment();
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['count','updatedAt','lastAppointmentId'])
+        && request.resource.data.doctorUid == resource.data.doctorUid
+        && request.resource.data.date == resource.data.date
+        && request.resource.data.count == resource.data.count + 1
+        && request.resource.data.updatedAt == request.time
+        && exists(/databases/$(database)/documents/providerProfiles/$(resource.data.doctorUid))
+        && get(/databases/$(database)/documents/providerProfiles/$(resource.data.doctorUid)).data.role == 'doctor'
+        && get(/databases/$(database)/documents/providerProfiles/$(resource.data.doctorUid)).data.published == true
+        && hasValidTraderSubscription(resource.data.doctorUid)
+        && validLinkedAppointment();
       allow delete: if isAdmin();
     }
     match /pharmacyMessages/{id} {
