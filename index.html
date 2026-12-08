@@ -7483,4 +7483,41 @@ html,body,#appView{
 #home>.community-hub .community-grid button{min-width:0!important;min-height:74px!important;height:74px!important;padding:5px 2px!important;border-radius:11px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important}
 #home>.community-hub .community-grid button>span{font-size:19px!important;line-height:22px!important}#home>.community-hub .community-grid button>b{font-size:10px!important}
 #home>.community-hub .community-grid button>small{display:none!important}#home>*:not(.alam-home-brand):not(.community-hub){display:none!important}
-</style></body>
+</style>
+<style id="alam-home-main-sections-top-fix-v2">
+/* Keep the four approved main sections at the top, before the sticky ad area. */
+#home #alamHomeMainSections{display:block!important;position:relative!important;margin:0 0 8px!important;padding:0!important}
+#home #alamHomeMainSections .community-hub{display:block!important;margin:0!important}
+#home #alamHomeMainSections .community-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:7px!important}
+#home #alamHomeMainSections .community-grid button{min-width:0!important;min-height:74px!important;height:74px!important;padding:5px 2px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important}
+#home #alamHomeMainSections .community-grid button>span{font-size:19px!important;line-height:22px!important}
+#home #alamHomeMainSections .community-grid button>b{font-size:10px!important}
+#home #alamHomeNavAdBar{display:flex!important;position:relative!important;margin-top:0!important}
+#home>.alam-home-brand{display:none!important}
+#home>*:not(#alamHomeMainSections):not(#alamHomeNavAdBar):not(.alam-home-brand){display:none!important}
+@media(max-width:360px){#home #alamHomeMainSections .community-grid{gap:5px!important}#home #alamHomeMainSections .community-grid button{height:68px!important;min-height:68px!important}}
+</style>
+<script id="alam-home-main-sections-top-fix-v2-script">
+(function(){
+ function placeMainSections(){
+  const home=document.getElementById("home");
+  if(!home)return;
+  const sections=document.getElementById("alamHomeMainSections");
+  const hub=home.querySelector(".community-hub");
+  const bar=document.getElementById("alamHomeNavAdBar");
+  if(!sections||!hub||!bar)return;
+  if(hub.parentElement!==sections)sections.appendChild(hub);
+  const medical=sections.querySelector("#medicalHomeShortcuts");
+  if(medical&&medical.parentElement===sections)sections.appendChild(medical);
+  if(home.firstElementChild!==sections)home.insertBefore(sections,home.firstElementChild);
+  if(sections.nextElementSibling!==bar)sections.insertAdjacentElement("afterend",bar);
+  const brand=home.querySelector(":scope > .alam-home-brand");
+  if(brand)brand.remove();
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",placeMainSections,{once:true});
+ else placeMainSections();
+ setTimeout(placeMainSections,250);
+ setTimeout(placeMainSections,900);
+})();
+</script>
+</body>
