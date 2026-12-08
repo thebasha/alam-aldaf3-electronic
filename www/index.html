@@ -5763,4 +5763,28 @@ if(auth&&auth.onAuthStateChanged)auth.onAuthStateChanged(u=>{if(u)setTimeout(()=
 })();
 function openCommunityListings(role){window.__communityRole=role;const t=$("communityListingsTitle"),d=$("communityListingsIntro"),q=$("communityListingsSearch");if(t)t.textContent=role==="trader"?"🏪 قسم التجار":"🏢 قسم المكاتب";if(d)d.textContent=role==="trader"?"متاجر التجار ومنتجاتهم وأسعارهم المنشورة":"المكاتب والخدمات والمنتجات التي تعرضها المكاتب";if(q)q.value="";showPage("communityListingsPage");renderCommunityListings();}
 function renderCommunityListings(){const root=$("communityListingsResults");if(!root)return;const role=window.__communityRole||"trader",q=(($("communityListingsSearch")||{}).value||"").trim().toLocaleLowerCase("ar");const rows=(window.__approvedListings||[]).filter(x=>x.sellerRole===role&&x.image).filter(x=>!q||[x.title,x.description,x.category,x.city,x.sellerName].join(" ").toLocaleLowerCase("ar").includes(q)).sort((a,b)=>(b.createdAtMs||0)-(a.createdAtMs||0));if(!rows.length){root.innerHTML='<div class="panel empty">لا توجد منتجات معتمدة في هذا القسم حالياً.</div>';return;}root.innerHTML='<div class="store-grid">'+rows.map(x=>'<article class="panel"><img src="'+escapeHtml(x.image)+'" alt="" style="width:100%;max-height:190px;object-fit:contain;border-radius:10px"><h4>'+escapeHtml(x.title||"منتج")+'</h4><p class="muted">'+escapeHtml(x.description||"")+'</p><b>'+Number(x.price||0).toLocaleString("en-US")+' د.ع</b>'+sellerLabelHtml(x)+'</article>').join("")+'</div>';}
-document.addEventListener("input",function(e){if(e.target&&e.target.id==="communityListingsSearch")renderCommunityListings();});</script></body>
+document.addEventListener("input",function(e){if(e.target&&e.target.id==="communityListingsSearch")renderCommunityListings();});</script>
+<style id="alam-home-community-compact-v2">
+/* Compact the four community/service cards on the home screen without removing any section. */
+#home .community-hub{margin:9px 0 12px!important}
+#home .community-hub>.section-head{margin:10px 2px 7px!important}
+#home .community-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+#home .community-grid button{
+ min-width:0!important;min-height:88px!important;height:88px!important;
+ padding:7px 8px!important;gap:3px!important;border-radius:12px!important;
+ justify-content:center!important;box-shadow:0 3px 9px #16395b10!important
+}
+#home .community-grid button>span{font-size:20px!important;line-height:1.1!important}
+#home .community-grid button b{font-size:11px!important;line-height:1.25!important}
+#home .community-grid button small{
+ font-size:9px!important;line-height:1.3!important;
+ display:-webkit-box!important;-webkit-line-clamp:2!important;
+ -webkit-box-orient:vertical!important;overflow:hidden!important
+}
+@media(min-width:650px){
+ #home .community-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ #home .community-grid button{height:94px!important;min-height:94px!important}
+}
+</style>
+
+</body>
