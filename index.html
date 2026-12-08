@@ -6191,4 +6191,28 @@ document.addEventListener("input",function(e){if(e.target&&e.target.id==="commun
 #bashaDrawer .basha-user-wallet-menu{display:grid;gap:8px}
 #bashaDrawer .basha-user-wallet-menu [data-basha-go="profile"]{border-color:#e0b84f}
 </style>
+
+<style id="alam-home-community-compact-v2">
+/* Compact the four community/service cards on the home screen without removing any section. */
+#home .community-hub{margin:9px 0 12px!important}
+#home .community-hub>.section-head{margin:10px 2px 7px!important}
+#home .community-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+#home .community-grid button{
+ min-width:0!important;min-height:88px!important;height:88px!important;
+ padding:7px 8px!important;gap:3px!important;border-radius:12px!important;
+ justify-content:center!important;box-shadow:0 3px 9px #16395b10!important
+}
+#home .community-grid button>span{font-size:20px!important;line-height:1.1!important}
+#home .community-grid button b{font-size:11px!important;line-height:1.25!important}
+#home .community-grid button small{
+ font-size:9px!important;line-height:1.3!important;
+ display:-webkit-box!important;-webkit-line-clamp:2!important;
+ -webkit-box-orient:vertical!important;overflow:hidden!important
+}
+@media(min-width:650px){
+ #home .community-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ #home .community-grid button{height:94px!important;min-height:94px!important}
+}
+</style>
+
 </body>
