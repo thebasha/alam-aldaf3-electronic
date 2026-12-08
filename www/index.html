@@ -6621,4 +6621,200 @@ html[data-theme="dark"] #loginView .auth-card :is(h1,h2,h3,p,label,span),body[da
 })();
 </script>
 
+<style id="alam-fintech-appwide-v3">
+/* Global design tokens and component coverage — all authenticated app sections */
+:root{
+ --app-bg:#FFFFFF;--app-card:#F4F6FA;--app-card-raised:#FFFFFF;
+ --app-text:#0F172A;--app-muted:#475569;--app-primary:#1E40AF;--app-primary-text:#FFFFFF;
+ --app-secondary:#0F766E;--app-offer:#C2410C;--app-success:#15803D;--app-error:#B91C1C;
+ --app-warning:#B45309;--app-border:#E2E8F0;--app-old-price:#64748B;
+ --app-store:#1E40AF;--app-shopping:#C2410C;--app-booking:#7C3AED;--app-subscription:#0F766E;
+ --app-store-soft:rgb(30 64 175 / 12%);--app-shopping-soft:rgb(194 65 12 / 12%);
+ --app-booking-soft:rgb(124 58 237 / 12%);--app-subscription-soft:rgb(15 118 110 / 12%);
+}
+html,body{background:var(--app-bg)!important;color:var(--app-text)!important}
+body,button,input,select,textarea{font-family:"IBM Plex Sans Arabic","Tajawal",Tahoma,Arial,sans-serif!important}
+#appView{
+ --bg:var(--app-bg);--surface:var(--app-card);--surface-2:var(--app-card-raised);
+ --text:var(--app-text);--text-muted:var(--app-muted);--primary:var(--app-primary);
+ --primary-contrast:var(--app-primary-text);--secondary:var(--app-secondary);--offer:var(--app-offer);
+ --success:var(--app-success);--error:var(--app-error);--warning:var(--app-warning);--border:var(--app-border);
+ background:var(--app-bg)!important;color:var(--app-text)!important;
+}
+#appView .page,#appView .page.active,#appView .page[style*="display"],
+#appView #home,#appView #adminDashboard,#appView #profile,#appView #orders,
+#appView #wallet,#appView #store,#appView #cart,#appView #publish,
+#appView #fridayMarketPage,#appView #alamOfficePage,#appView #alamHealthPage,
+#appView #alamWorkTransportPage,#appView #doctorDirectoryPage,#appView #pharmacyDirectoryPage,
+#appView #providerProfilePage,#appView #medicalRequestsPage{
+ background:var(--app-bg)!important;color:var(--app-text)!important;
+}
+#appView :is(.panel,.order,.profile,.formbox,.service,.loginbox,.card,.section,.box,
+.product-card,.listing-card,.post-card,.comment-card,.invoice-card,.subscription-card,.stat-card,
+.table-wrap,.empty-state,.health-panel,.health-card,.health-field,.aw-card,.aw-listing,.aw-action,
+.office-panel,.office-doc-row,.medical-provider-card,.medical-private-message,.fm-card,.fm-head,
+.fm-empty,.fm-form,.fm-stories,.fm-story,.fm-post,.fm-comment,.guide-card,.member-card,.member-product,
+.subscription-admin-card,.sub-proof-box,.home-category-panel,.community-grid button,
+.admin-panel-section,.admin-menu-group,.admin-menu-links button,.basha-main-menu,
+.basha-user-wallet-menu,.basha-purchase-row,.alam-info-page,.alam-drawer-tools,.alam-drawer-mini,
+#adminRequestsPanel,#adminListingsPanel,#adminUsersPanel,#adminFeedbackPanel,#adminVerificationPanel,
+#adminAdsControlPanel,#adminSubscriptionsPanel,#adminWalletPanel,#adminBranchPanel,
+#adminGlobalControlsPanel,#adminProductOrdersList,#adminOrdersList,#adminListingsList,
+#adminUsersList,#adminFeedbackList,#adminSubscriptionsList,#adminWalletQueue,
+#doctorDirectoryList .medical-provider-card,#pharmacyDirectoryList .medical-provider-card,
+#providerPharmacyInbox,#myDoctorAppointments,#myPharmacyMessages,#myStoreProductsList,
+#ordersList,#walletHistory,#walletMethods,#customerCartItems,#storeGrid .store-item,
+#adminEditListingModal .modal-content,#medicalActionModal .modal-content){
+ background:var(--app-card)!important;color:var(--app-text)!important;
+ border-color:var(--app-border)!important;box-shadow:0 3px 12px rgb(15 23 42 / 6%)!important;
+}
+#appView :is(h1,h2,h3,h4,h5,h6,p,label,li,dt,dd,th,td,strong,b,
+.section-head,.section-head h3,.section-title,.admin-panel-section h3,
+.admin-menu-group>summary,.office-field,.health-muted,.aw-muted,.office-muted){
+ color:var(--app-text)!important;text-shadow:none!important;
+}
+#appView :is(small,.muted,.hint,.subtext,.description,.meta,.date,.time,
+.fm-hint,.medical-provider-meta,.health-muted,.aw-muted,.office-muted){
+ color:var(--app-muted)!important;
+}
+#appView a:not(.primary):not(.btn-primary){color:var(--app-primary)}
+#appView input:not([type="checkbox"]):not([type="radio"]),
+#appView select,#appView textarea,
+#appView .field input,#appView .field select,#appView .field textarea{
+ background:var(--app-card-raised)!important;color:var(--app-text)!important;
+ border:1px solid var(--app-border)!important;box-shadow:none!important;
+}
+#appView input::placeholder,#appView textarea::placeholder{color:var(--app-muted)!important;opacity:1}
+#appView button:not(.primary):not(.auth-login):not(.auth-register):not(.btn-primary):not(.danger):not(.success):not(.warning):not(.alam-drawer-logout),
+#appView [role="button"]:not(.primary){
+ background:var(--app-card-raised)!important;color:var(--app-text)!important;
+ border-color:var(--app-border)!important;
+}
+#appView :is(.primary,.btn-primary,.submit,.main-action,[type="submit"],.auth-login){
+ background:var(--app-primary)!important;color:var(--app-primary-text)!important;
+ border:1px solid var(--app-primary)!important;border-radius:12px!important;
+ min-height:52px!important;font-size:16px!important;font-weight:600!important;
+}
+#appView :is(.secondary,.btn-secondary,.basha-wallet-primary){
+ background:var(--app-secondary)!important;color:#FFFFFF!important;border-color:var(--app-secondary)!important;
+}
+#appView :is(.danger,.error,.btn-danger,.status-error){
+ background:#FEF2F2!important;color:var(--app-error)!important;border-color:#FECACA!important;
+}
+#appView :is(.success,.status-success,.badge.ok){
+ background:#F0FDF4!important;color:var(--app-success)!important;border-color:#BBF7D0!important;
+}
+#appView :is(.warning,.pending,.status-pending,.fm-alert){
+ background:#FFF7ED!important;color:var(--app-warning)!important;border-color:#FED7AA!important;
+}
+#appView :is(.top,.header,.page-header,.section-head,.card-head,.store-head,
+.admin-menu-group>summary,.fm-head,.guide-hero,.alam-info-page){
+ background:var(--app-card)!important;color:var(--app-text)!important;border-color:var(--app-border)!important;
+}
+#appView .balance,#appView .home-promo,#appView .alam-home-hero,
+#appView .alam-home-offers-card,#appView .alam-publish-cta,
+#appView .store-head{
+ background:var(--app-primary)!important;color:#FFFFFF!important;border-color:var(--app-primary)!important;
+}
+#appView :is(.balance,.home-promo,.alam-home-hero,.alam-home-offers-card,.alam-publish-cta,.store-head) *{
+ color:#FFFFFF!important;
+}
+#appView .nav,#appView #nav,#appView #nav .navinner,
+#appView .bottom-nav,#appView #bashaDrawer,#appView #bashaDrawer .alam-menu-items{
+ background:var(--app-card-raised)!important;color:var(--app-text)!important;border-color:var(--app-border)!important;
+}
+#appView .nav button,#appView #nav button,#appView #nav button b,
+#appView #nav button span{color:var(--app-muted)!important}
+#appView .nav button.active,#appView #nav button.active,
+#appView #nav button[aria-current="page"]{color:var(--app-primary)!important}
+#appView #bashaDrawer :is(.alam-menu-toggle,.alam-menu-direct,.alam-menu-items button,
+.basha-main-menu button,.basha-user-wallet-menu button){
+ background:var(--app-card)!important;color:var(--app-text)!important;border-color:var(--app-border)!important;
+}
+#appView #bashaDrawer .alam-drawer-user :is(strong,small,span){color:var(--app-text)!important}
+#appView #bashaDrawer .alam-drawer-logout{background:var(--app-error)!important;color:#fff!important}
+#appView :is(.store-item,.fm-post,.fm-card,.medical-provider-card,.office-panel,
+.health-card,.subscription-admin-card,.member-card,.aw-card) :is(h3,h4,strong,b,p,small,span){
+ text-shadow:none!important;
+}
+#appView .store-item :is(h3,h4,strong,b,p,small,span){color:var(--app-text)!important}
+#appView .store-item .muted,#appView .store-item small{color:var(--app-muted)!important}
+#appView .home-category-panel{background:var(--app-card)!important;color:var(--app-text)!important;border-color:var(--app-border)!important}
+#appView .home-category-panel :is(strong,.muted){color:var(--app-text)!important}
+#appView .fm-viewer{background:rgb(15 23 42 / 80%)!important}
+#appView .fm-viewer-inner{background:var(--app-card)!important;color:var(--app-text)!important;border-color:var(--app-border)!important}
+#appView .fm-caption,#appView .fm-post-intro,#appView .fm-comment{color:var(--app-text)!important}
+#appView .fm-stories{background:var(--app-card)!important}
+#appView .sub-proof-box{background:var(--app-card-raised)!important;color:var(--app-text)!important;border-color:var(--app-border)!important}
+#appView .sub-proof-box :is(strong,p,a){color:var(--app-text)!important}
+#appView .notice{background:#FFF7ED!important;color:#7C2D12!important;border-color:#FED7AA!important}
+#appView .badge{background:#EFF6FF!important;color:#1E40AF!important;border-color:#BFDBFE!important}
+#appView .badge.ok{background:#F0FDF4!important;color:#15803D!important}
+#appView .amount,#appView [class~="amount"],#appView [data-amount]{
+ color:var(--app-text)!important;font-weight:700!important;font-variant-numeric:tabular-nums;
+ font-size:clamp(20px,4vw,28px)!important;
+}
+#appView .old-price,#appView .price-old,#appView del{color:var(--app-old-price)!important;text-decoration:line-through!important}
+#appView .new-price,#appView .discount-price{color:var(--app-offer)!important;font-weight:700!important}
+#appView .section-icon-store{color:var(--app-store)!important;background:var(--app-store-soft)!important}
+#appView .section-icon-shopping{color:var(--app-shopping)!important;background:var(--app-shopping-soft)!important}
+#appView .section-icon-booking{color:var(--app-booking)!important;background:var(--app-booking-soft)!important}
+#appView .section-icon-subscription{color:var(--app-subscription)!important;background:var(--app-subscription-soft)!important}
+#appView :is(.service-icon,.category-icon,.icon-circle,.shortcut-icon){border-color:var(--app-border)!important}
+#appView :is(.subscription-details p,.subscription-details b,.subscription-owner-name,
+.subscription-status-line,.subscription-date,.subscription-price,.sub-meta){
+ color:var(--app-text)!important;font-size:14px!important;
+}
+#appView :is(.admin-menu-group,.admin-panel-section,.admin-menu-links button){
+ background:var(--app-card)!important;color:var(--app-text)!important;border-color:var(--app-border)!important;
+}
+#appView .admin-menu-links button.active{background:var(--app-primary)!important;color:#fff!important}
+#appView :is(.admin-panel-section,.panel,.formbox,.profile,.order,.card,.service,.fm-card,
+.office-panel,.health-card,.medical-provider-card) :is(input,select,textarea){
+ background:var(--app-card-raised)!important;color:var(--app-text)!important;border-color:var(--app-border)!important;
+}
+#appView :is(.medical-status,.office-status){background:#EFF6FF!important;color:var(--app-primary)!important}
+#appView :is(.fm-alert,.office-status[data-state="pending"]){background:#FFF7ED!important;color:var(--app-warning)!important}
+#appView table,#appView th,#appView td,#appView hr,#appView .divider{border-color:var(--app-border)!important}
+#appView :is(button,a,[role="button"],input,select){touch-action:manipulation}
+#appView :is(button,a,[role="button"]){min-height:44px}
+#appView .section-head h3,#appView .section-title{font-size:18px!important;font-weight:600!important}
+#appView h1,#appView h2{font-weight:700}
+#appView .footer{color:var(--app-muted)!important}
+#appView :is(.modal,.modal-content,.sheet,.drawer,.admin-card,.admin-panel){
+ background:var(--app-card)!important;color:var(--app-text)!important;border-color:var(--app-border)!important;
+}
+html[data-theme="dark"],body[data-theme="dark"],html.theme-dark,body.theme-dark,
+html.dark-mode,body.dark-mode{
+ --app-bg:#0B1220;--app-card:#162033;--app-card-raised:#162033;
+ --app-text:#F1F5F9;--app-muted:#94A3B8;--app-primary:#60A5FA;--app-primary-text:#0B1220;
+ --app-secondary:#0F766E;--app-offer:#FB923C;--app-success:#4ADE80;--app-error:#F87171;
+ --app-warning:#FBBF24;--app-border:#334155;--app-old-price:#94A3B8;
+ --app-store-soft:rgb(96 165 250 / 14%);--app-shopping-soft:rgb(251 146 60 / 14%);
+ --app-booking-soft:rgb(167 139 250 / 14%);--app-subscription-soft:rgb(45 212 191 / 14%);
+ color-scheme:dark;
+}
+@media(prefers-color-scheme:dark){
+ :root:not([data-theme="light"]):not(.theme-light){
+  --app-bg:#0B1220;--app-card:#162033;--app-card-raised:#162033;
+  --app-text:#F1F5F9;--app-muted:#94A3B8;--app-primary:#60A5FA;--app-primary-text:#0B1220;
+  --app-secondary:#0F766E;--app-offer:#FB923C;--app-success:#4ADE80;--app-error:#F87171;
+  --app-warning:#FBBF24;--app-border:#334155;--app-old-price:#94A3B8;
+  --app-store-soft:rgb(96 165 250 / 14%);--app-shopping-soft:rgb(251 146 60 / 14%);
+  --app-booking-soft:rgb(167 139 250 / 14%);--app-subscription-soft:rgb(45 212 191 / 14%);
+  color-scheme:dark;
+ }
+}
+html[data-theme="dark"] #appView :is(.primary,.btn-primary,.submit,[type="submit"]),
+body[data-theme="dark"] #appView :is(.primary,.btn-primary,.submit,[type="submit"]),
+html.theme-dark #appView :is(.primary,.btn-primary,.submit,[type="submit"]),
+body.theme-dark #appView :is(.primary,.btn-primary,.submit,[type="submit"]){
+ background:#60A5FA!important;color:#0B1220!important;border-color:#60A5FA!important;
+}
+@media(max-width:600px){
+ #appView .amount,#appView [class~="amount"],#appView [data-amount]{font-size:22px!important}
+ #appView :is(button,.btn,.primary,.btn-primary){min-height:48px}
+}
+</style>
+
 </body>
