@@ -13,8 +13,14 @@ before(async () => {
     firestore: { rules: readFileSync("firestore.rules", "utf8") }
   });
   await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), "users/buyer-uid-001"), {
+      uid: "buyer-uid-001",
+      accountType: "consumer",
+      accountStatus: "active"
+    });
     await setDoc(doc(ctx.firestore(), "listings/listing-001"), {
       ownerUid: "seller-uid-001",
+      sellerRole: "office",
       title: "منتج اختبار",
       priceIQD: 2000,
       quantity: 5,
@@ -96,6 +102,13 @@ test("الطلب وخصم المخزون ينجحان معاً داخل معام
 test("لا يمكن إنشاء طلب دون خصم الكمية من المخزون في المعاملة نفسها", async () => {
   const db = env.authenticatedContext("buyer-uid-001").firestore();
   await assertFails(setDoc(doc(db, "productOrders/order-without-stock"), validOrder()));
+});
+
+test("المستخدم العادي بلا مطالبة admin لا يستطيع تغيير إعدادات المنصة", async () => {
+  const db = env.authenticatedContext("buyer-uid-001").firestore();
+  await assertFails(setDoc(doc(db, "appSettings/platformControls"), {
+    publishingEnabled: false
+  }));
 });
 
 test("لا يمكن تزوير سعر المنتج أو إجمالي سطر الطلب", async () => {

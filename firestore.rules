@@ -17,7 +17,7 @@ service cloud.firestore {
         || get(/databases/$(database)/documents/appSettings/fridayMarket).data.get('publishEnabled', true) == true;
     }
     function isAdmin() {
-      return signedIn() && request.auth.token.admin == true;
+      return signedIn() && request.auth.token.get('admin', false) == true;
     }
     function owns(uid) {
       return signedIn() && request.auth.uid == uid;
