@@ -856,6 +856,46 @@ body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-separator
 #adminSubscriptionsList .subscription-actions button{flex:1 1 145px}
 </style>
 <style id="hide-home-globe-mark">.alam-home-brand-mark{display:none!important}</style>
+
+<style id="alam-community-dock-approved">
+/* Keep the four approved community shortcuts directly attached to the bottom navigation. */
+#home { padding-bottom: 230px !important; }
+#home .community-hub {
+  position: fixed !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: calc(58px + env(safe-area-inset-bottom)) !important;
+  z-index: 129 !important;
+  width: 100% !important;
+  max-width: 1100px !important;
+  margin: 0 auto !important;
+  padding: 8px 10px 7px !important;
+  background: #f5f9fd !important;
+  border-top: 1px solid #cbd9e8 !important;
+  box-shadow: 0 -4px 14px rgba(16,43,73,.08) !important;
+}
+#home .community-grid {
+  grid-template-columns: repeat(4, minmax(0,1fr)) !important;
+  gap: 7px !important;
+}
+#home .community-grid button {
+  min-height: 66px !important;
+  padding: 7px 5px !important;
+  align-items: center !important;
+  text-align: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  border-radius: 11px !important;
+  box-shadow: none !important;
+}
+#home .community-grid button > span { font-size: 21px !important; line-height: 1.1 !important; }
+#home .community-grid button b { font-size: 11px !important; }
+#nav { z-index: 130 !important; }
+@media (min-width: 700px) {
+  #home .community-hub { left: 50% !important; right: auto !important; transform: translateX(-50%) !important; }
+}
+</style>
+
 </head>
 <body>
 <style id="sadaqa-shortcut-style">
