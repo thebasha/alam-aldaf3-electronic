@@ -6332,6 +6332,120 @@ body:has(#appView:not(.hidden)),body:has(#loginView:not(.hidden)){background:#18
 #loginView .auth-card,#loginView .auth-box,#loginView .login-card{
  background:#242526!important;color:#f0f2f5!important;border-color:#3e4042!important;
 }
+
+/* Unified national navy, white and gold visual system — approved 2026-12-08 */
+:root{
+ --navy:#061b3b;--navy2:#0b2c50;--blue:#123f68;--cyan:#2d718d;
+ --gold:#d6b66b;--bg:#ffffff;--ink:#101d30;--muted:#687789;
+ --line:#e3e8ed;--white:#fff;--green:#16845b;--red:#c8102e;
+ --shadow:0 5px 18px #061b3b12;
+ color-scheme:light;
+}
+html,body{background:#fff!important;color:#101d30!important}
+body{font-family:Tahoma,Arial,sans-serif}
+.shell{background:#fff}
+.top,
+body:has(#appView:not(.hidden)) .top{
+ background:linear-gradient(125deg,#06152e 0%,#082b50 62%,#0b405c 100%)!important;
+ color:#fff;border-bottom:1px solid #d6b66b66!important;
+ box-shadow:0 7px 22px #061b3b18!important
+}
+.brand .logo{background:#fff!important;color:#07513f!important;border:2px solid #d6b66b}
+.brand small,.welcome p{color:#dbe5ef!important}
+.lang{background:#ffffff18!important;border-color:#d6b66b88!important;color:#fff!important}
+body:has(#appView:not(.hidden)){background:#fff!important;background-image:none!important;color:#101d30!important}
+body:has(#appView:not(.hidden)) .content{background:#fff}
+body:has(#loginView:not(.hidden)){background:#fff!important;background-image:none!important;color:#101d30!important}
+body:has(#loginView:not(.hidden)) .shell{background:#fff}
+.auth-hero,.auth-card,.home-showcase{
+ background:
+  radial-gradient(circle at 12% 20%,#ffffff13 1px,transparent 2px),
+  radial-gradient(circle at 86% 78%,#d6b66b18 1px,transparent 2px),
+  linear-gradient(135deg,#07172f 0%,#061b3b 62%,#063b50 100%)!important;
+ background-size:24px 24px,30px 30px,auto!important;
+ border:1px solid #d6b66b99!important;
+ box-shadow:0 10px 26px #061b3b20!important;
+ color:#fff!important
+}
+.auth-brand strong,.auth-crown,.showcase-kicker,.showcase-copy p,
+body:has(#appView:not(.hidden)) .section-head h3{color:#e4c879!important}
+.auth-title h2,.auth-card .field label,.showcase-copy h2{color:#fff!important}
+.auth-title p,.auth-brand p,.auth-message{color:#d7e1ec!important}
+.auth-card .field input{
+ background:#fff!important;color:#101d30!important;border:1px solid #d6dce3!important;
+ box-shadow:none!important
+}
+.auth-card .field input::placeholder{color:#8491a0!important}
+.auth-login,.primary,body:has(#appView:not(.hidden)) .balance .primary{
+ background:#061b3b!important;color:#fff!important;border:1px solid #d6b66b!important;
+ box-shadow:0 4px 12px #061b3b20!important
+}
+.auth-register{background:#0b2c50!important;color:#fff!important;border:1px solid #d6b66b!important}
+.auth-link,.smalllink{color:#9b782b!important}
+body:has(#appView:not(.hidden)) .balance{
+ background:linear-gradient(125deg,#061b3b,#0b2e50)!important;
+ border:1px solid #d6b66b!important;color:#fff!important
+}
+body:has(#appView:not(.hidden)) .balance-label{color:#e2e9f0!important}
+body:has(#appView:not(.hidden)) .service,
+body:has(#appView:not(.hidden)) .panel,
+body:has(#appView:not(.hidden)) .order,
+body:has(#appView:not(.hidden)) .profile,
+body:has(#appView:not(.hidden)) .formbox{
+ background:#fff!important;color:#101d30!important;border:1px solid #e1e6eb!important;
+ box-shadow:0 4px 15px #061b3b0d!important
+}
+body:has(#appView:not(.hidden)) .service strong{color:#101d30!important}
+body:has(#appView:not(.hidden)) .service small{color:#687789!important}
+body:has(#appView:not(.hidden)) .service-icon{
+ background:#eef3f7!important;color:#061b3b!important;border:1px solid #d6b66b88!important;
+ box-shadow:none!important
+}
+body:has(#appView:not(.hidden)) .section-head .muted,
+body:has(#appView:not(.hidden)) .muted{color:#687789!important}
+.nav{
+ background:#fff!important;border-top:1px solid #e3e8ed!important;
+ box-shadow:0 -4px 16px #061b3b0c!important
+}
+.nav button,body:has(#appView:not(.hidden)) .nav button{color:#687789!important}
+.nav button.active,body:has(#appView:not(.hidden)) .nav button.active{
+ color:#061b3b!important;font-weight:800!important
+}
+.nav button.active span{filter:drop-shadow(0 1px 0 #d6b66b)}
+button,input,select,textarea{accent-color:#061b3b}
+.field input,.field select,.field textarea,
+.store-search input{
+ background:#fff!important;color:#101d30!important;border:1px solid #dce3e9!important
+}
+.field label{color:#17263c}
+.secondary{background:#eef3f7!important;color:#061b3b!important;border:1px solid #dbe3e9!important}
+.danger{background:#fff0f1!important;color:#b42335!important}
+.badge{background:#fbf5e7!important;color:#826321!important}
+.badge.ok{background:#e8f5ee!important;color:#176b4b!important}
+.badge.no{background:#fff0f1!important;color:#b42335!important}
+.notice{background:#fbf7ed!important;border-color:#e7d8b2!important;color:#59491f!important}
+.store-head{background:linear-gradient(125deg,#061b3b,#0b3658)!important;border:1px solid #d6b66b!important}
+.store-tabs button{background:#fff!important;color:#101d30!important;border-color:#e3e8ed!important}
+.store-tabs button.active{background:#061b3b!important;color:#fff!important;border-color:#d6b66b!important}
+.store-item{background:#fff!important;color:#101d30!important;border-color:#e3e8ed!important}
+.store-logo{background:#eef3f7!important;color:#061b3b!important;border:1px solid #d6b66b88}
+.home-promo,body:has(#appView:not(.hidden)) .home-promo{
+ background:linear-gradient(120deg,#061b3b,#0b3658)!important;border:1px solid #d6b66b!important
+}
+.home-promo span{color:#e1e8ef!important}
+body:has(#appView:not(.hidden)) .footer{color:#8491a0!important}
+body:has(#appView:not(.hidden)) .muted{color:#687789!important}
+body:has(#appView:not(.hidden)) .page,
+body:has(#appView:not(.hidden)) #home{color:#101d30}
+body:has(#appView:not(.hidden)) .rowitem,
+body:has(#appView:not(.hidden)) .section-head{color:#101d30}
+dialog,.modal,.modal-content,.sheet,.drawer,.admin-card,.admin-panel{
+ background:#fff;color:#101d30;border-color:#e3e8ed
+}
+@media(prefers-color-scheme:dark){
+ html,body{background:#fff!important;color:#101d30!important}
+}
+
 </style>
 
 
