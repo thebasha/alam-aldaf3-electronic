@@ -519,8 +519,15 @@ service cloud.firestore {
     match /listings/{listingId} {
       allow create: if signedIn() && globalPublishingEnabled() && validListing();
       allow read: if isAdmin()
-        || (resource.data.status in ['approved', 'sold_out', 'sold'])
-        || (signedIn() && resource.data.ownerUid == request.auth.uid);
+        || (signedIn() && resource.data.ownerUid == request.auth.uid)
+        || (signedIn()
+          && resource.data.status in ['approved', 'sold_out', 'sold']
+          && resource.data.sellerRole == 'trader'
+          && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountType == 'office')
+        || (signedIn()
+          && resource.data.status in ['approved', 'sold_out', 'sold']
+          && resource.data.sellerRole == 'office'
+          && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountType == 'consumer');
       allow update: if isAdmin()
         || (signedIn()
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['quantity', 'status', 'updatedAt', 'lastOrderId', 'lastOrderQuantity'])
