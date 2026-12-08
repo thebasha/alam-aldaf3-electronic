@@ -7223,4 +7223,49 @@ html,body,#appView{
 #bashaDrawer .alam-menu-items button:focus :is(span,i){color:#075b7c!important}
 </style>
 
+
+<style id="alam-globe-and-sidebar-contrast-fix-v3">
+/* Remove decorative globe marks only; keep globe symbols used in service descriptions. */
+#loginView .auth-globe,
+#appView .alam-home-brand-mark,
+#appView .alam-nav-ad-logo{display:none!important;visibility:hidden!important}
+/* High-specificity sidebar overrides: readable text and icons on every menu level. */
+#appView #bashaDrawer .alam-menu-group,
+#appView #bashaDrawer .alam-menu-direct{
+ background:#eaf1f8!important;color:#17345b!important;
+ border:1px solid #c8d8e8!important;border-radius:13px!important;
+}
+#appView #bashaDrawer .alam-menu-toggle,
+#appView #bashaDrawer .alam-menu-direct,
+#appView #bashaDrawer .alam-menu-toggle *,
+#appView #bashaDrawer .alam-menu-direct *{
+ background:transparent!important;color:#17345b!important;
+ opacity:1!important;text-shadow:none!important;
+}
+#appView #bashaDrawer .alam-menu-toggle :is(span,i,svg),
+#appView #bashaDrawer .alam-menu-direct :is(span,i,svg),
+#appView #bashaDrawer .alam-menu-toggle .alam-chevron{
+ color:#087eaa!important;fill:#087eaa!important;opacity:1!important;
+}
+#appView #bashaDrawer .alam-menu-items{
+ background:#f4f7fb!important;border:1px solid #d7e2ed!important;
+}
+#appView #bashaDrawer .alam-menu-items button,
+#appView #bashaDrawer .alam-menu-items button *{
+ background:#ffffff!important;color:#26344b!important;
+ border-color:#d5e0ea!important;opacity:1!important;text-shadow:none!important;
+}
+#appView #bashaDrawer .alam-menu-items button :is(span,i,svg){
+ color:#087eaa!important;fill:#087eaa!important;
+}
+#appView #bashaDrawer .alam-menu-items button:hover,
+#appView #bashaDrawer .alam-menu-items button:focus,
+#appView #bashaDrawer .alam-menu-items button:active{
+ background:#dcecf6!important;color:#075b7c!important;
+}
+#appView #bashaDrawer .alam-menu-items button:hover *,
+#appView #bashaDrawer .alam-menu-items button:focus *{
+ background:transparent!important;color:#075b7c!important;
+}
+</style>
 </body>
