@@ -7995,3 +7995,25 @@ html,body,#appView{
  const mo=new MutationObserver(install);mo.observe(document.body,{childList:true,subtree:true});setTimeout(()=>mo.disconnect(),20000);
 })();
 </script>
+
+
+<style id="alam-home-hide-middle-shortcuts-v3">
+/* Hide the duplicate shortcut menu from the middle of the home screen only. */
+#appView #home #alamHomeNavAdBar,
+#appView #home .home-icon-shortcuts-top,
+#appView #home #homeShortcutDetails,
+#appView #home .alam-offers-ad-icon,
+#appView #home [data-alamOfficeShortcut],
+#appView #home [data-alamHealthShortcut],
+#appView #home [data-awShortcut]{
+  display:none!important;
+  visibility:hidden!important;
+  height:0!important;
+  min-height:0!important;
+  max-height:0!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  overflow:hidden!important;
+}
+</style>
