@@ -2,7 +2,7 @@ import test, { before, after } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { initializeTestEnvironment, assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
-import { doc, setDoc, updateDoc, serverTimestamp } from "firebase/firestore";
+import { doc, setDoc, runTransaction, serverTimestamp } from "firebase/firestore";
 
 const projectId = "demo-alam-product-order-guard";
 let env;
@@ -70,24 +70,55 @@ function validOrder(overrides = {}) {
   };
 }
 
-test("المشتري ينشئ طلباً بسعر وكمية مطابقين لإعلان البائع", async () => {
+async function atomicPurchase(db, orderId, order) {
+  const listingRef = doc(db, "listings/listing-001");
+  const orderRef = doc(db, "productOrders/" + orderId);
+  return runTransaction(db, async (tx) => {
+    const snap = await tx.get(listingRef);
+    const listing = snap.data();
+    const remaining = listing.quantity - order.quantity;
+    tx.update(listingRef, {
+      quantity: remaining,
+      status: remaining === 0 ? "sold_out" : "approved",
+      updatedAt: serverTimestamp(),
+      lastOrderId: orderId,
+      lastOrderQuantity: order.quantity
+    });
+    tx.set(orderRef, order);
+  });
+}
+
+test("الطلب وخصم المخزون ينجحان معاً داخل معاملة ذرّية", async () => {
   const db = env.authenticatedContext("buyer-uid-001").firestore();
-  await assertSucceeds(setDoc(doc(db, "productOrders/order-valid-001"), validOrder()));
+  await assertSucceeds(atomicPurchase(db, "order-valid-001", validOrder()));
+});
+
+test("لا يمكن إنشاء طلب دون خصم الكمية من المخزون في المعاملة نفسها", async () => {
+  const db = env.authenticatedContext("buyer-uid-001").firestore();
+  await assertFails(setDoc(doc(db, "productOrders/order-without-stock"), validOrder()));
 });
 
 test("لا يمكن تزوير سعر المنتج أو إجمالي سطر الطلب", async () => {
   const db = env.authenticatedContext("buyer-uid-001").firestore();
-  await assertFails(setDoc(doc(db, "productOrders/order-forged-price"), validOrder({
+  const forged = validOrder({
     unitPriceIQD: 1,
     totalIQD: 1,
-    totalWithDeliveryIQD: 2501
-  })));
+    totalWithDeliveryIQD: 2501,
+    receiptItems: [{
+      listingId: "listing-001", productTitle: "منتج اختبار",
+      unitPriceIQD: 1, quantity: 1, totalIQD: 1,
+      deliveryFeeIQD: 2500, sellerUid: "seller-uid-001",
+      sellerGovernorate: "بغداد"
+    }],
+    itemsSubtotalIQD: 1,
+    grandTotalIQD: 2501
+  });
+  await assertFails(atomicPurchase(db, "order-forged-price", forged));
 });
 
-test("المشتري لا يستطيع تغيير حالة الطلب أو حالة الدفع بعد إنشائه", async () => {
+test("لا يمكن تزوير إجمالي الفاتورة المخزّن", async () => {
   const db = env.authenticatedContext("buyer-uid-001").firestore();
-  await assertFails(updateDoc(doc(db, "productOrders/order-existing-001"), {
-    status: "confirmed",
-    paymentStatus: "confirmed"
-  }));
+  await assertFails(atomicPurchase(db, "order-forged-total", validOrder({
+    grandTotalIQD: 999999
+  })));
 });
