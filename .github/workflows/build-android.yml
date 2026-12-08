@@ -20,10 +20,14 @@ jobs:
           const fs = require('fs');
           const vm = require('vm');
           const main = fs.readFileSync('index.html', 'utf8');
+          // Android uses www/index.html as Capacitor webDir; always refresh it from the browser source.
+          fs.copyFileSync('index.html', 'www/index.html');
           const android = fs.readFileSync('www/index.html', 'utf8');
           if (!main.includes('basha-login-fit-viewport')) throw new Error('Compact login CSS missing from index.html');
-          if (!android.includes('basha-login-fit-viewport')) throw new Error('Compact login CSS missing from www/index.html');
-          console.log('Confirmed compact login layout exists in both web entry files.');
+          if (!main.includes('alam-home-community-compact-v2')) throw new Error('Compact home sections CSS missing from index.html');
+          if (!main.includes('alam-android-home-layout-sync-v1')) throw new Error('Inline ad layout CSS missing from index.html');
+          if (main !== android) throw new Error('Android web entry is not synchronized with index.html');
+          console.log('Android www/index.html synchronized with the latest browser UI.');
           NODE
           node --check taxi-delivery.js
       - name: Set up Node.js
