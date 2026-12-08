@@ -13,8 +13,14 @@ before(async () => {
     firestore: { rules: readFileSync("firestore.rules", "utf8") }
   });
   await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), "users/buyer-uid-001"), {
+      uid: "buyer-uid-001",
+      accountType: "consumer",
+      accountStatus: "active"
+    });
     await setDoc(doc(ctx.firestore(), "listings/listing-001"), {
       ownerUid: "seller-uid-001",
+      sellerRole: "office",
       title: "منتج اختبار",
       priceIQD: 2000,
       quantity: 5,
