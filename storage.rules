@@ -50,6 +50,27 @@ service firebase.storage {
     }
 
 
+    // Office request attachments: the customer owns uploads; only the customer,
+    // assigned office, and admins can read the private documents.
+    match /officeRequests/{requestId}/{customerUid}/{fileName} {
+      function requestDoc() {
+        return firestore.get(/databases/(default)/documents/officeRequests/$(requestId));
+      }
+      allow read: if isAdmin() || (signedIn() && requestDoc().data != null
+        && (request.auth.uid == customerUid
+          || request.auth.uid == requestDoc().data.officeUid));
+      allow create, update: if signedIn()
+        && request.auth.uid == customerUid
+        && requestDoc().data != null
+        && requestDoc().data.customerUid == customerUid
+        && request.resource.size < 10 * 1024 * 1024
+        && request.resource.contentType.matches('(image/(jpeg|png|webp)|application/pdf)');
+      allow delete: if isAdmin() || (signedIn()
+        && request.auth.uid == customerUid
+        && requestDoc().data != null
+        && requestDoc().data.customerUid == customerUid);
+    }
+
     match /pharmacy-prescriptions/{messageId}/{fileName} {
       function messageDoc() { return firestore.get(/databases/(default)/documents/pharmacyMessages/$(messageId)); }
       allow read: if isAdmin() || (signedIn() && (messageDoc().data.patientUid == request.auth.uid || messageDoc().data.pharmacyUid == request.auth.uid));
