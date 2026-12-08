@@ -969,12 +969,12 @@ body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-separator
    <button type="button" data-home-shortcut="friday" aria-label="سوق الجمعة" aria-expanded="false" title="سوق الجمعة"><span>🏪</span></button>
   </div>
   <section id="homeShortcutDetails" class="home-shortcut-details" dir="rtl" aria-live="polite" hidden></section>
-<section class="community-hub" dir="rtl"><div class="section-head"><h3>📚 أقسام المجتمع والخدمات</h3><span class="muted">اختر القسم لعرض تفاصيله</span></div><div class="community-grid">
-<button type="button" onclick="showPage('doctorDirectoryPage');directory('doctor')"><span>🩺</span><b>قسم الأطباء</b><small>دليل الأطباء والاختصاصات والحجوزات</small></button>
-<button type="button" onclick="openCommunityListings('trader')"><span>🏪</span><b>قسم التجار</b><small>المتاجر والمنتجات وأسعار الجملة</small></button>
-<button type="button" onclick="openCommunityListings('office')"><span>🏢</span><b>قسم المكاتب</b><small>المكاتب والخدمات والإعلانات</small></button>
-<button type="button" onclick="showPage('fridayMarketPage')"><span>📰</span><b>منشورات الجميع</b><small>آخر منشورات وقصص المشتركين</small></button>
-</div></section><div class="alam-home-products-head" dir="rtl"><h3>🛒 أحدث المنتجات</h3><button type="button" onclick="showPage('customer-ads')">المزيد ❮</button></div>
+<section class="community-hub" dir="rtl" aria-label="الأقسام الرئيسية"><div class="community-grid">
+<button type="button" onclick="showPage('doctorDirectoryPage');directory('doctor')"><span>🩺</span><b>الأطباء</b></button>
+<button type="button" onclick="openCommunityListings('trader')"><span>🏪</span><b>التجار</b></button>
+<button type="button" onclick="openCommunityListings('office')"><span>🏢</span><b>المكاتب</b></button>
+<button type="button" onclick="showPage('alamWorkTransportPage');setTimeout(()=>document.querySelector('[data-aw-mode=jobs]')?.click(),100)"><span>💼</span><b>العمل</b></button>
+</div></section>><div class="alam-home-products-head" dir="rtl"><h3>🛒 أحدث المنتجات</h3><button type="button" onclick="showPage('customer-ads')">المزيد ❮</button></div>
   <button class="primary full alam-publish-cta" type="button" onclick="openPublishPage()">＋ نشر منتج جديد</button>
   <div class="store-tabs" id="marketplaceTypeTabs" aria-label="قوائم السوق" style="display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap"><button type="button" class="active" data-market-type="all">🛍️ الكل</button><button type="button" data-market-type="trader">📦 قائمة التاجر · جملة</button><button type="button" data-market-type="office">🏢 قائمة المكتب · مفرد</button></div>
   <div class="store-search"><input id="homeListingSearchSecondary" type="search" placeholder="ابحث عن منتج أو وصف..." autocomplete="off" aria-label="ابحث في منتجات المستخدمين"></div>
@@ -7435,4 +7435,10 @@ html,body,#appView{
 }
 </style>
 
-</body>
+<style id="four-main-sections-home-v1">
+#home>.alam-home-brand{display:flex!important}#home>.community-hub{display:block!important;margin:10px 0!important}
+#home>.community-hub .section-head{display:none!important}#home>.community-hub .community-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:7px!important}
+#home>.community-hub .community-grid button{min-width:0!important;min-height:74px!important;height:74px!important;padding:5px 2px!important;border-radius:11px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important}
+#home>.community-hub .community-grid button>span{font-size:19px!important;line-height:22px!important}#home>.community-hub .community-grid button>b{font-size:10px!important}
+#home>.community-hub .community-grid button>small{display:none!important}#home>*:not(.alam-home-brand):not(.community-hub){display:none!important}
+</style></body>
