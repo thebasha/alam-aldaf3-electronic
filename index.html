@@ -6388,10 +6388,10 @@ body:has(#appView:not(.hidden)),body:has(#loginView:not(.hidden)){background:#18
    if(!node||node.nodeType!==1)return;
    const id=node.id||"",role=node.getAttribute&&node.getAttribute("role"),cls=String(node.className||"");
    const isNotice=["alamNotificationPopup","bashaUpdateToast"].includes(id)||role==="alert"||/toast|notification-popup|snackbar/i.test(cls);
-   if(isNotice&&!node.dataset.alamSoundPlayed){node.dataset.alamSoundPlayed="1";play(classify(node));}
+   if(isNotice&&String(node.textContent||"").trim()&&!node.dataset.alamSoundPlayed){node.dataset.alamSoundPlayed="1";play(classify(node));}
   };
-  const mo=new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{scan(n);if(n.querySelectorAll)n.querySelectorAll("#alamNotificationPopup,#bashaUpdateToast,[role='alert'],.toast,.snackbar").forEach(scan);})));
-  mo.observe(document.body,{childList:true,subtree:true});
+  const mo=new MutationObserver(ms=>ms.forEach(m=>{if(m.target&&m.target.nodeType===1)scan(m.target);m.addedNodes.forEach(n=>{scan(n);if(n.parentElement)scan(n.parentElement);if(n.querySelectorAll)n.querySelectorAll("#alamNotificationPopup,#bashaUpdateToast,[role='alert'],.toast,.snackbar").forEach(scan);});}));
+  mo.observe(document.body,{childList:true,subtree:true,characterData:true});
  }
  function start(){
   addSettings();addShortcut();observe();
