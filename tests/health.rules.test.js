@@ -1,0 +1,67 @@
+import test, { before, after } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { initializeTestEnvironment, assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
+import { doc, setDoc, getDoc, updateDoc, serverTimestamp } from "firebase/firestore";
+
+const projectId = "demo-alam-health-rules";
+let env;
+before(async () => {
+  env = await initializeTestEnvironment({
+    projectId,
+    firestore: { rules: readFileSync("firestore.rules", "utf8") }
+  });
+});
+after(async () => { await env?.cleanup(); });
+
+test("دليل الجهات الطبية والحجوزات: المالك والمراجع والمريض", async (t) => {
+  await env.clearFirestore();
+  const owner = env.authenticatedContext("provider-1").firestore();
+  const patient = env.authenticatedContext("patient-1").firestore();
+  const stranger = env.authenticatedContext("stranger-1").firestore();
+  const admin = env.authenticatedContext("admin-1", { admin: true }).firestore();
+  const providerRef = doc(owner, "healthcareProviders/provider-1");
+
+  await t.test("الجهة تنشئ ملفاً بانتظار المراجعة فقط", async () => {
+    await assertSucceeds(setDoc(providerRef, {
+      ownerUid: "provider-1", type: "doctor", name: "طبيب اختبار",
+      specialty: "عام", area: "بغداد", address: "", phone: "",
+      description: "", verificationStatus: "pending",
+      createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+    }));
+    await assertFails(setDoc(doc(stranger, "healthcareProviders/fake"), {
+      ownerUid: "provider-1", type: "doctor", name: "مزور",
+      specialty: "", area: "بغداد", address: "", phone: "",
+      description: "", verificationStatus: "verified",
+      createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+    }));
+  });
+
+  await t.test("ملف الجهة المعلق لا يظهر للغرباء، والمدير وحده يعتمد", async () => {
+    await assertFails(getDoc(doc(stranger, "healthcareProviders/provider-1")));
+    await assertSucceeds(getDoc(providerRef));
+    await assertFails(updateDoc(providerRef, { verificationStatus: "verified", verifiedAt: serverTimestamp() }));
+    await assertSucceeds(updateDoc(doc(admin, "healthcareProviders/provider-1"), {
+      verificationStatus: "verified", verifiedAt: serverTimestamp()
+    }));
+    await assertSucceeds(getDoc(doc(patient, "healthcareProviders/provider-1")));
+  });
+
+  await t.test("المريض يحجز لدى جهة موثقة، ولا يستطيع تعديل حالة الحجز", async () => {
+    const appointmentRef = doc(patient, "healthAppointments/booking-1");
+    await assertSucceeds(setDoc(appointmentRef, {
+      customerUid: "patient-1", customerName: "مراجع",
+      providerId: "provider-1", providerOwnerUid: "provider-1",
+      providerName: "طبيب اختبار", providerType: "doctor",
+      date: "2027-01-15", time: "10:30", visitType: "كشف / استشارة",
+      note: "", status: "requested", queueNumber: null, waitMinutes: null,
+      createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+    }));
+    await assertFails(updateDoc(appointmentRef, { status: "completed" }));
+    await assertFails(getDoc(doc(stranger, "healthAppointments/booking-1")));
+    await assertSucceeds(getDoc(doc(owner, "healthAppointments/booking-1")));
+    await assertSucceeds(updateDoc(doc(owner, "healthAppointments/booking-1"), {
+      status: "confirmed", queueNumber: 4, waitMinutes: 20, updatedAt: serverTimestamp()
+    }));
+  });
+});
