@@ -7,7 +7,7 @@
     "build:android": "npx esbuild ads.js --bundle --platform=browser --format=iife --outfile=www/admob.bundle.js && npx cap sync android",
     "test:market": "node --test tests/friday-market.rules.test.js",
     "test:health": "node --test tests/health.rules.test.js",
-    "test:rules": "node --test tests/friday-market.rules.test.js tests/health.rules.test.js tests/doctor-queue.rules.test.js"
+    "test:rules": "node --test tests/friday-market.rules.test.js tests/health.rules.test.js tests/doctor-queue.rules.test.js tests/product-order.rules.test.js"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",
