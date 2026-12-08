@@ -8054,3 +8054,124 @@ html,body,#appView{
  overflow:hidden!important;
 }
 </style>
+
+
+<style id="alam-alibaba-storefront-layout-v1">
+/* Alibaba-inspired product browsing: clear cards, stronger product hierarchy, responsive grid */
+#appView #home .alam-home-products-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 2px 10px}
+#appView #home .alam-home-products-head h3{margin:0;font-size:17px;font-weight:900;color:#f3c85f}
+#appView #home .alam-home-products-head button{border:1px solid #d8b45c;border-radius:10px;padding:8px 12px;background:#102f50;color:#ffe09a;font-weight:800}
+#appView #alamHomeProductSort{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 12px;padding:10px 12px;border:1px solid #c8d8e7;border-radius:13px;background:#edf5fb;color:#123452}
+#appView #alamHomeProductSort label{font-size:12px;font-weight:900;white-space:nowrap}
+#appView #alamHomeProductSort select{min-width:145px;max-width:62%;padding:9px 10px;border:1px solid #b7cde0;border-radius:10px;background:#fff;color:#123452;font-size:12px;font-weight:700}
+#appView #homeCustomerListingsPreview .store-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#appView #homeCustomerListingsPreview .store-item{
+ position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;
+ gap:7px;padding:9px;text-align:right;border:1px solid #d7e1eb!important;border-radius:14px!important;
+ background:#fff!important;color:#142b43!important;box-shadow:0 4px 13px #102b4810!important;overflow:hidden;
+}
+#appView #homeCustomerListingsPreview .store-item>img{width:100%!important;height:auto!important;aspect-ratio:1/1;object-fit:cover!important;border-radius:10px!important;background:#f0f4f8}
+#appView #homeCustomerListingsPreview .store-item>strong{display:block;color:#102d4b!important;font-size:13px!important;font-weight:900!important;line-height:1.55!important;min-height:38px}
+#appView #homeCustomerListingsPreview .store-item>small{display:block;color:#52677c!important;font-size:10px!important;line-height:1.55!important;font-weight:700!important;margin-top:0!important}
+#appView #homeCustomerListingsPreview .alam-product-category{display:inline-flex;align-self:flex-start;max-width:100%;padding:4px 7px;border-radius:7px;background:#eaf3fb;color:#245274;font-size:10px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#appView #homeCustomerListingsPreview .alam-product-price{color:#9a5b00;font-size:14px;font-weight:900;line-height:1.4}
+#appView #homeCustomerListingsPreview .alam-product-status{display:inline-flex;align-self:flex-start;padding:4px 7px;border-radius:7px;background:#e8f6ed;color:#167348;font-size:10px;font-weight:900}
+#appView #homeCustomerListingsPreview .alam-product-status.sold{background:#fff0f0;color:#a33}
+#appView #productDetailModal>div{max-width:540px!important;width:100%!important;max-height:92vh!important;overflow:auto!important;border-radius:20px!important;border:1px solid #d6b45e!important;box-shadow:0 18px 55px #0008!important}
+#appView #productDetailModal #productDetailTitle{font-size:20px;font-weight:900;color:#123452}
+#appView #productDetailModal #productDetailImage{width:100%;max-height:300px;object-fit:contain;background:#f1f5f9;border-radius:13px}
+#appView #alamProductDetailFacts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+#appView #alamProductDetailFacts>div{padding:10px;border:1px solid #dce7f0;border-radius:11px;background:#f4f8fb}
+#appView #alamProductDetailFacts small{display:block;color:#60758a;font-size:10px;margin-bottom:4px}
+#appView #alamProductDetailFacts strong{display:block;color:#123452;font-size:12px;line-height:1.5}
+@media(min-width:700px){#appView #homeCustomerListingsPreview .store-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}#appView #homeCustomerListingsPreview .store-item{padding:11px}#appView #homeCustomerListingsPreview .store-item>strong{font-size:14px!important}}
+@media(max-width:360px){#appView #alamHomeProductSort{padding:8px}#appView #alamHomeProductSort select{min-width:125px}}
+</style>
+<script id="alam-alibaba-storefront-layout-v1-script">
+(function(){
+ "use strict";
+ const $=id=>document.getElementById(id);
+ const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ let sortMode="newest";
+ function ensureSort(){
+  const preview=$("homeCustomerListingsPreview");
+  if(!preview||$("alamHomeProductSort"))return;
+  const bar=document.createElement("div");bar.id="alamHomeProductSort";bar.dir="rtl";
+  bar.innerHTML='<label for="alamHomeProductSortSelect">ترتيب المنتجات</label><select id="alamHomeProductSortSelect" aria-label="ترتيب المنتجات"><option value="newest">الأحدث أولاً</option><option value="price-low">السعر: الأقل أولاً</option><option value="price-high">السعر: الأعلى أولاً</option><option value="quantity">الأكثر توفراً</option></select>';
+  preview.parentNode.insertBefore(bar,preview);
+  bar.querySelector("select").addEventListener("change",e=>{sortMode=e.target.value;decorateAndSort();});
+ }
+ function productMap(){
+  const rows=Array.isArray(window.__approvedListings)?window.__approvedListings:[];
+  return new Map(rows.map(x=>[String(x.id),x]));
+ }
+ function decorateAndSort(){
+  const root=$("homeCustomerListingsPreview");if(!root)return;
+  const map=productMap();
+  root.querySelectorAll(".store-item[data-product-id]").forEach(card=>{
+   const x=map.get(String(card.dataset.productId));if(!x)return;
+   card.classList.add("alam-product-card");
+   card.querySelectorAll(".alam-product-category,.alam-product-price,.alam-product-status").forEach(n=>n.remove());
+   const img=card.querySelector("img");
+   const category=document.createElement("span");category.className="alam-product-category";category.textContent=(typeof window.listingCategoryName==="function"?window.listingCategoryName(x.category):"منتج");
+   if(img)img.insertAdjacentElement("afterend",category);else card.prepend(category);
+   const price=document.createElement("strong");price.className="alam-product-price";price.textContent=(Number(x.price)||0).toLocaleString("en-US")+" د.ع";
+   const status=document.createElement("span");status.className="alam-product-status"+((x.status==="sold"||x.status==="sold_out"||Number(x.quantity)<1)?" sold":"");
+   status.textContent=(x.status==="sold"?"مباع":x.status==="sold_out"||Number(x.quantity)<1?"نفدت الكمية":"متوفر · "+(Number(x.quantity)||0)+" قطعة");
+   const seller=card.querySelector("small");
+   if(seller)seller.insertAdjacentElement("beforebegin",price);else card.appendChild(price);
+   card.appendChild(status);
+   card.setAttribute("aria-label",(x.title||"منتج")+"، "+price.textContent+"، "+status.textContent);
+  });
+  root.querySelectorAll(".store-grid").forEach(grid=>{
+   const cards=[...grid.querySelectorAll(".store-item[data-product-id]")];
+   cards.sort((a,b)=>{
+    const x=map.get(String(a.dataset.productId))||{},y=map.get(String(b.dataset.productId))||{};
+    if(sortMode==="price-low")return (Number(x.price)||0)-(Number(y.price)||0);
+    if(sortMode==="price-high")return (Number(y.price)||0)-(Number(x.price)||0);
+    if(sortMode==="quantity")return (Number(y.quantity)||0)-(Number(x.quantity)||0);
+    return (Number(y.createdAtMs)||0)-(Number(x.createdAtMs)||0);
+   });
+   cards.forEach(card=>grid.appendChild(card));
+  });
+ }
+ function install(){
+  ensureSort();
+  const preview=$("homeCustomerListingsPreview");
+  if(preview&&!preview.dataset.alamAlibabaObserver){
+   preview.dataset.alamAlibabaObserver="1";
+   new MutationObserver(()=>setTimeout(decorateAndSort,0)).observe(preview,{childList:true,subtree:true});
+  }
+  decorateAndSort();
+ }
+ const originalRender=window.renderHomeCustomerListings;
+ if(typeof originalRender==="function"&&!originalRender.__alamAlibabaWrapped){
+  const wrapped=function(){const result=originalRender.apply(this,arguments);setTimeout(install,0);return result;};
+  wrapped.__alamAlibabaWrapped=true;window.renderHomeCustomerListings=wrapped;
+ }
+ const originalDetails=window.showProductDetails;
+ if(typeof originalDetails==="function"&&!originalDetails.__alamAlibabaWrapped){
+  const wrappedDetails=function(id){
+   const result=originalDetails.apply(this,arguments);
+   const x=[...(window.__approvedListings||[])].find(p=>String(p.id)===String(id));
+   if(!x)return result;
+   let facts=$("alamProductDetailFacts");
+   const category=$("productDetailCategory");
+   if(!facts&&category){facts=document.createElement("div");facts.id="alamProductDetailFacts";category.insertAdjacentElement("afterend",facts);}
+   if(facts){
+    const priceType=x.priceKind==="wholesale"?"سعر جملة":x.priceKind==="retail"?"سعر مفرد":"السعر المعلن";
+    const availability=x.status==="sold"?"مباع":x.status==="sold_out"||Number(x.quantity)<1?"نفدت الكمية":"متوفر";
+    const sellerType=x.sellerRole==="trader"?"تاجر":x.sellerRole==="office"?"مكتب":"مستخدم";
+    facts.innerHTML='<div><small>نوع السعر</small><strong>'+esc(priceType)+'</strong></div><div><small>حالة المنتج</small><strong>'+esc(availability)+'</strong></div><div><small>الكمية المتوفرة</small><strong>'+esc(Number(x.quantity)||0)+' قطعة</strong></div><div><small>نوع البائع</small><strong>'+esc(sellerType)+'</strong></div>';
+   }
+   return result;
+  };
+  wrappedDetails.__alamAlibabaWrapped=true;window.showProductDetails=wrappedDetails;
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install,{once:true});else install();
+ window.addEventListener("load",install);
+ document.addEventListener("alam:listings-updated",()=>setTimeout(install,0));
+ setTimeout(install,300);setTimeout(install,1000);
+})();
+</script>
+
