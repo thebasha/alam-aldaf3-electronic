@@ -6817,4 +6817,71 @@ body.theme-dark #appView :is(.primary,.btn-primary,.submit,[type="submit"]){
 }
 </style>
 
+<style id="alam-fintech-section-coverage-v1">
+/* Higher-specificity overrides for legacy admin and specialist-section styles */
+#appView #adminDashboard .admin-menu-group,
+#appView #adminDashboard .admin-menu-group>summary,
+#appView #adminDashboard .admin-menu-links button,
+#appView #adminSubscriptionsList .subscription-admin-card,
+#appView #adminSubscriptionsList .subscription-details,
+#appView #adminSubscriptionsList .subscription-details p,
+#appView #adminSubscriptionsList .subscription-details b,
+#appView #adminSubscriptionsList .sub-proof-box,
+#appView #adminSubscriptionsList .sub-proof-box strong,
+#appView #adminSubscriptionsList .sub-proof-box a,
+#appView #adminWalletPanel,#appView #adminBranchPanel,
+#appView #adminGlobalControlsPanel,#appView #adminRequestsPanel,
+#appView #adminListingsPanel,#appView #adminUsersPanel,
+#appView #adminFeedbackPanel,#appView #adminVerificationPanel,
+#appView #adminAdsControlPanel,#appView #adminSubscriptionsPanel{
+ background:var(--app-card)!important;color:var(--app-text)!important;
+ border-color:var(--app-border)!important;
+}
+#appView #adminDashboard .admin-menu-links button.active{
+ background:var(--app-primary)!important;color:var(--app-primary-text)!important;
+}
+#appView #adminSubscriptionsList .subscription-details :is(p,b,strong,span,small){
+ color:var(--app-text)!important;
+}
+#appView #adminSubscriptionsList .sub-proof-box a{color:var(--app-primary)!important}
+#appView #fridayMarketPage :is(.fm-head,.fm-card,.fm-form,.fm-empty,.fm-stories,.fm-post,.fm-comment){
+ background:var(--app-card)!important;color:var(--app-text)!important;border-color:var(--app-border)!important;
+}
+#appView #fridayMarketPage :is(.fm-head,.fm-card,.fm-form,.fm-empty,.fm-post,.fm-comment) :is(h1,h2,h3,h4,p,b,strong,small,span,label){
+ color:var(--app-text)!important;
+}
+#appView #fridayMarketPage .fm-alert{background:#FFF7ED!important;color:var(--app-warning)!important;border-color:#FED7AA!important}
+#appView #alamOfficePage :is(.office-panel,.office-doc-row,.office-chat,.office-msg,.office-field){
+ background:var(--app-card)!important;color:var(--app-text)!important;border-color:var(--app-border)!important;
+}
+#appView #alamOfficePage :is(.office-panel,.office-doc-row,.office-chat,.office-msg,.office-field) :is(h1,h2,h3,h4,p,b,strong,small,span,label){
+ color:var(--app-text)!important;
+}
+#appView #alamHealthPage :is(.health-panel,.health-card,.health-field,.health-pill,.health-actions){
+ background:var(--app-card)!important;color:var(--app-text)!important;border-color:var(--app-border)!important;
+}
+#appView #alamWorkTransportPage :is(.aw-card,.aw-grid,.aw-listing,.aw-action,.aw-tabs,.aw-list){
+ background:var(--app-card)!important;color:var(--app-text)!important;border-color:var(--app-border)!important;
+}
+#appView #medicalActionModal .modal-content,
+#appView #adminEditListingModal .modal-content,
+#appView #walletModal .modal-content{
+ background:var(--app-card)!important;color:var(--app-text)!important;border-color:var(--app-border)!important;
+}
+#appView #medicalActionModal :is(h1,h2,h3,p,b,strong,label,span),
+#appView #adminEditListingModal :is(h1,h2,h3,p,b,strong,label,span),
+#appView #walletModal :is(h1,h2,h3,p,b,strong,label,span){color:var(--app-text)!important}
+html[data-theme="dark"] #appView #adminDashboard .admin-menu-group,
+html[data-theme="dark"] #appView #adminDashboard .admin-menu-group>summary,
+html[data-theme="dark"] #appView #adminDashboard .admin-menu-links button,
+html[data-theme="dark"] #appView #adminSubscriptionsList .subscription-admin-card,
+html[data-theme="dark"] #appView #adminSubscriptionsList .subscription-details,
+html[data-theme="dark"] #appView #fridayMarketPage :is(.fm-head,.fm-card,.fm-form,.fm-empty,.fm-post,.fm-comment),
+html[data-theme="dark"] #appView #alamOfficePage :is(.office-panel,.office-doc-row,.office-chat,.office-msg,.office-field),
+html[data-theme="dark"] #appView #alamHealthPage :is(.health-panel,.health-card,.health-field,.health-pill,.health-actions),
+html[data-theme="dark"] #appView #alamWorkTransportPage :is(.aw-card,.aw-grid,.aw-listing,.aw-action,.aw-tabs,.aw-list){
+ background:var(--app-card)!important;color:var(--app-text)!important;border-color:var(--app-border)!important;
+}
+</style>
+
 </body>
