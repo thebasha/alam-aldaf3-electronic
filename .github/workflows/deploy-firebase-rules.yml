@@ -1,4 +1,4 @@
-name: Deploy Firebase security rules
+name: Deploy Firestore security rules
 
 on:
   workflow_dispatch:
@@ -6,7 +6,6 @@ on:
     branches: [main]
     paths:
       - 'firestore.rules'
-      - 'storage.rules'
       - 'firebase.json'
       - '.github/workflows/deploy-firebase-rules.yml'
 
@@ -46,10 +45,3 @@ jobs:
       - name: Deploy Firestore rules
         run: firebase deploy --only firestore:rules --project "$FIREBASE_PROJECT_ID" --non-interactive
 
-      - name: Deploy Storage rules
-        id: storage
-        run: |
-          if ! firebase deploy --only storage --project "$FIREBASE_PROJECT_ID" --non-interactive; then
-            echo "::error::Storage rules deployment failed. Check that the service account has Cloud Storage for Firebase Admin (roles/firebasestorage.admin) on this project and that the default Storage bucket is provisioned."
-            exit 1
-          fi
