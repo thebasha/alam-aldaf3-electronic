@@ -371,8 +371,10 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
-    function validProductOrder() {
-      let listing = get(/databases/$(database)/documents/listings/$(request.resource.data.listingId)).data;
+    function validProductOrder(productOrderId) {
+      let listingPath = /databases/$(database)/documents/listings/$(request.resource.data.listingId);
+      let listing = get(listingPath).data;
+      let updatedListing = getAfter(listingPath).data;
       let delivery = request.resource.data.deliveryLocation;
       return request.resource.data.keys().hasOnly([
         'buyerUid', 'buyerName', 'sellerUid', 'listingId', 'productTitle', 'unitPriceIQD', 'quantity',
@@ -394,6 +396,10 @@ service cloud.firestore {
       && request.resource.data.quantity is int
       && request.resource.data.quantity >= 1
       && request.resource.data.quantity <= listing.quantity
+      && updatedListing.quantity == listing.quantity - request.resource.data.quantity
+      && updatedListing.status == (updatedListing.quantity == 0 ? 'sold_out' : 'approved')
+      && updatedListing.lastOrderId == productOrderId
+      && updatedListing.lastOrderQuantity == request.resource.data.quantity
       && request.resource.data.totalIQD == listing.priceIQD * request.resource.data.quantity
       && request.resource.data.deliveryFeeIQD is int
       && request.resource.data.deliveryFeeIQD >= 0
@@ -403,13 +409,18 @@ service cloud.firestore {
       && request.resource.data.orderGroupId.size() > 0
       && request.resource.data.orderGroupId.size() <= 80
       && request.resource.data.receiptItems is list
-      && request.resource.data.receiptItems.size() > 0
-      && request.resource.data.receiptItems.size() <= 50
-      && request.resource.data.itemsSubtotalIQD is int
-      && request.resource.data.itemsSubtotalIQD >= request.resource.data.totalIQD
-      && request.resource.data.deliveryTotalIQD is int
-      && request.resource.data.deliveryTotalIQD >= request.resource.data.deliveryFeeIQD
-      && request.resource.data.grandTotalIQD == request.resource.data.itemsSubtotalIQD + request.resource.data.deliveryTotalIQD
+      && request.resource.data.receiptItems.size() == 1
+      && request.resource.data.receiptItems[0] is map
+      && request.resource.data.receiptItems[0].listingId == request.resource.data.listingId
+      && request.resource.data.receiptItems[0].productTitle == request.resource.data.productTitle
+      && request.resource.data.receiptItems[0].unitPriceIQD == request.resource.data.unitPriceIQD
+      && request.resource.data.receiptItems[0].quantity == request.resource.data.quantity
+      && request.resource.data.receiptItems[0].totalIQD == request.resource.data.totalIQD
+      && request.resource.data.receiptItems[0].deliveryFeeIQD == request.resource.data.deliveryFeeIQD
+      && request.resource.data.receiptItems[0].sellerUid == request.resource.data.sellerUid
+      && request.resource.data.itemsSubtotalIQD == request.resource.data.totalIQD
+      && request.resource.data.deliveryTotalIQD == request.resource.data.deliveryFeeIQD
+      && request.resource.data.grandTotalIQD == request.resource.data.totalWithDeliveryIQD
       && request.resource.data.sellerGovernorate is string
       && request.resource.data.sellerGovernorate.size() <= 50
       && request.resource.data.buyerGovernorate is string
@@ -443,7 +454,7 @@ service cloud.firestore {
     }
 
     match /productOrders/{productOrderId} {
-      allow create: if signedIn() && validProductOrder();
+      allow create: if signedIn() && validProductOrder(productOrderId);
       allow read: if isAdmin() || (signedIn() && (resource.data.buyerUid == request.auth.uid || resource.data.sellerUid == request.auth.uid));
       allow update: if isAdmin()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'paymentStatus', 'updatedAt'])
@@ -512,6 +523,19 @@ service cloud.firestore {
         || (resource.data.status in ['approved', 'sold_out', 'sold'])
         || (signedIn() && resource.data.ownerUid == request.auth.uid);
       allow update: if isAdmin()
+        || (signedIn()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['quantity', 'status', 'updatedAt', 'lastOrderId', 'lastOrderQuantity'])
+          && request.resource.data.ownerUid == resource.data.ownerUid
+          && request.resource.data.quantity is int
+          && request.resource.data.quantity == resource.data.quantity - request.resource.data.lastOrderQuantity
+          && request.resource.data.lastOrderQuantity is int
+          && request.resource.data.lastOrderQuantity >= 1
+          && request.resource.data.lastOrderId is string
+          && request.resource.data.status == (request.resource.data.quantity == 0 ? 'sold_out' : 'approved')
+          && request.resource.data.updatedAt == request.time
+          && getAfter(/databases/$(database)/documents/productOrders/$(request.resource.data.lastOrderId)).data.buyerUid == request.auth.uid
+          && getAfter(/databases/$(database)/documents/productOrders/$(request.resource.data.lastOrderId)).data.listingId == listingId
+          && getAfter(/databases/$(database)/documents/productOrders/$(request.resource.data.lastOrderId)).data.quantity == request.resource.data.lastOrderQuantity)
         || (signedIn()
           && resource.data.ownerUid == request.auth.uid
           && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountType in ['trader', 'office']
