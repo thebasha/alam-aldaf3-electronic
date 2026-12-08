@@ -2135,12 +2135,9 @@ async function login(){
  }
 }
 let inactivityTimer;
-const SESSION_IDLE_MS=15*60*1000;
-function resetInactivityTimer(){
- clearTimeout(inactivityTimer);
- if(!sessionStorage.getItem("alam_demo_user"))return;
- inactivityTimer=setTimeout(()=>{sessionStorage.removeItem("alam_demo_user");alert(lang==="ar"?"انتهت الجلسة بسبب عدم النشاط. سجّل الدخول مجدداً.":"Session expired due to inactivity. Please sign in again.");location.reload();},SESSION_IDLE_MS);
-}
+// Keep the signed-in account active until the user explicitly chooses Sign out.
+// Firebase LOCAL persistence restores the authenticated user after app/browser restarts.
+function resetInactivityTimer(){clearTimeout(inactivityTimer);}
 ["pointerdown","keydown","touchstart","scroll"].forEach(evt=>document.addEventListener(evt,resetInactivityTimer,{passive:true}));
 async function loadProfileEditor(){
  const user=auth.currentUser;if(!user)return;
