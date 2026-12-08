@@ -7814,3 +7814,35 @@ html,body,#appView{
  setTimeout(build,1600);
 })();
 </script>
+
+
+<style id="alam-hide-duplicate-home-category-bars-v1">
+/* إخفاء أشرطة التصنيفات القديمة والمتكررة في منتصف الرئيسية مع إبقاء الشريط الموحد أسفل الإعلان */
+#home #marketplaceTypeTabs,
+#home #homeMainTabs,
+#home #homeListingTabs,
+#home .community-hub,
+#home .home-listing-tabs{display:none!important}
+#home #alamHomeUnifiedCategories{display:flex!important}
+</style>
+<script id="alam-hide-duplicate-home-category-bars-v1-script">
+(function(){
+ function hideDuplicateBars(){
+  const home=document.getElementById("home");
+  if(!home)return;
+  ["marketplaceTypeTabs","homeMainTabs","homeListingTabs"].forEach(id=>{
+   const el=document.getElementById(id);
+   if(el&&home.contains(el))el.style.setProperty("display","none","important");
+  });
+  const hub=home.querySelector(".community-hub");
+  if(hub)hub.style.setProperty("display","none","important");
+  const strip=document.getElementById("alamHomeUnifiedCategories");
+  if(strip&&home.contains(strip))strip.style.setProperty("display","flex","important");
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",hideDuplicateBars,{once:true});
+ else hideDuplicateBars();
+ window.addEventListener("load",hideDuplicateBars);
+ setTimeout(hideDuplicateBars,300);
+ setTimeout(hideDuplicateBars,900);
+})();
+</script>
