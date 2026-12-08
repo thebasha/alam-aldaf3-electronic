@@ -7582,6 +7582,16 @@ html,body,#appView{
   if(!adWrap){adWrap=document.createElement("div");adWrap.id="alamHomeCleanAd";panel.appendChild(adWrap);}
   if(ad.parentElement!==adWrap)adWrap.appendChild(ad);
   if(panel.parentElement!==home)home.insertBefore(panel,home.firstChild);
+  var allPosts=document.getElementById("fmPosts");
+  if(allPosts){
+   var feed=document.getElementById("alamHomeAllPosts");
+   if(!feed){
+    feed=document.createElement("section");feed.id="alamHomeAllPosts";
+    feed.innerHTML='<div class="section-head"><h3>منشورات الجميع</h3><span class="muted">آخر المنشورات من جميع المستخدمين</span></div>';
+   }
+   if(allPosts.parentElement!==feed)feed.appendChild(allPosts);
+   if(feed.parentElement!==home)panel.insertAdjacentElement("afterend",feed);
+  }
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",buildCleanHome,{once:true});
  else buildCleanHome();
@@ -7590,5 +7600,32 @@ html,body,#appView{
  setTimeout(buildCleanHome,1100);
 })();
 </script>
+
+
+<style id="alam-home-five-sections-ad-nav-feed-v2">
+/* ترتيب اللوحة: خمسة أقسام، إعلان البرنامج، ثم شريط التنقل — بلا فواصل */
+#home{padding-top:0!important}
+#alamHomeCleanPanel{
+ width:calc(100% + 32px)!important;max-width:none!important;
+ margin:0 -16px 10px!important;padding:0!important;gap:0!important;
+ border-radius:0 0 12px 12px!important;
+}
+#alamHomeCleanSections{order:0!important;padding:0!important}
+#alamHomeCleanAd{order:1!important}
+#alamHomeCleanNav{order:2!important}
+#alamHomeCleanSections .community-hub{margin:0!important;padding:0!important}
+#alamHomeCleanSections .community-grid{gap:0!important}
+#alamHomeCleanAd .alam-ad-banner{margin:0!important;border-radius:0!important}
+#alamHomeCleanNav #homeMainTabs{margin:0!important;border-radius:0!important}
+#alamHomeAllPosts{display:block!important;width:100%!important;margin:0!important;padding:0 10px 18px!important}
+#alamHomeAllPosts>.section-head{margin:10px 2px!important}
+#alamHomeAllPosts #fmPosts{display:grid!important;gap:10px!important}
+#alamHomeAllPosts #fmPosts .fm-card{margin:0!important}
+#alamHomeAllPosts #fmPosts .fm-delete{display:none!important}
+@media(min-width:700px){
+ #alamHomeCleanPanel{width:calc(100% + 56px)!important;margin:0 -28px 12px!important}
+ #alamHomeAllPosts{max-width:760px;margin-inline:auto!important}
+}
+</style>
 
 </body>
