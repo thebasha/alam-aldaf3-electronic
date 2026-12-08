@@ -1,4 +1,4 @@
-name: Test Friday Market security
+name: Test Firestore and Storage security rules
 on:
   workflow_dispatch:
   push:
@@ -23,7 +23,7 @@ permissions:
   contents: read
 
 jobs:
-  market-rules:
+  firebase-rules:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -33,4 +33,4 @@ jobs:
           package-manager-cache: false
       - run: npm install
       - name: Run Firestore and Storage emulator tests
-        run: npx firebase emulators:exec --only firestore,storage --project demo-alam-aldaf3-electronic "npm run test:market"
+        run: npx firebase emulators:exec --only firestore,storage --project demo-alam-aldaf3-electronic "npm run test:rules"
