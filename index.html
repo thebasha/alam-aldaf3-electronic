@@ -7753,6 +7753,39 @@ html,body,#appView{
 #appView #home #marketplaceTypeTabs{display:none!important}
 </style>
 
+
+<style id="alam-home-inline-subcategories-v2">
+#appView #home #alamHomeSubcategories{display:flex!important;flex-direction:column!important;gap:0!important;width:100%!important;margin:0!important;padding:8px 10px 9px!important;background:#f7fbfe!important;border-bottom:1px solid #d7e5ef!important}
+#appView #home #alamHomeSubcategories .alam-subcategory-chips{display:flex!important;flex-flow:row nowrap!important;align-items:center!important;gap:7px!important;width:100%!important;overflow-x:auto!important;overflow-y:hidden!important;padding:2px 1px 5px!important;margin:0!important;scrollbar-width:none!important;-webkit-overflow-scrolling:touch!important}
+#appView #home #alamHomeSubcategories .alam-subcategory-chips::-webkit-scrollbar{display:none!important}
+#appView #home #alamHomeSubcategories .alam-subcategory-chips button{flex:0 0 auto!important;min-height:34px!important;padding:7px 12px!important;border:1px solid #cbdce9!important;border-radius:18px!important;background:#fff!important;color:#183b5b!important;font-size:12px!important;font-weight:800!important}
+#appView #home #alamHomeSubcategories .alam-subcategory-chips button.active{background:#0b4168!important;border-color:#0b4168!important;color:#fff!important;box-shadow:0 2px 6px #0b416833!important}
+#appView #home #alamHomeUnifiedCategories{position:relative!important;z-index:2!important}
+#appView #home #homeCustomerListings,#appView #home #alamHomeAllPosts{scroll-margin-top:8px}
+</style>
+<script id="alam-home-inline-subcategories-v2-script">
+(function(){
+ "use strict";
+ function place(){
+  const home=document.getElementById("home"),strip=home&&home.querySelector("#alamHomeUnifiedCategories"),chips=home&&home.querySelector("#alamHomeSubcategories");
+  if(!home||!strip||!chips)return;
+  if(chips.parentElement!==strip.parentElement||chips.previousElementSibling!==strip)strip.insertAdjacentElement("afterend",chips);
+  chips.style.display=chips.querySelector(".alam-subcategory-chips")?"flex":"none";
+ }
+ function start(){
+  place();const home=document.getElementById("home");
+  if(!home||home.dataset.alamInlineSubcatsObserver==="1")return;
+  home.dataset.alamInlineSubcatsObserver="1";
+  new MutationObserver(place).observe(home,{childList:true,subtree:true});
+  home.addEventListener("click",function(e){
+   if(e.target.closest("#alamHomeUnifiedCategories [data-home-main-cat],#homeMainTabs [data-home-main-cat],#alamHomeSubcategories [data-home-subcategory]")){requestAnimationFrame(place);setTimeout(place,80);}
+  },true);
+  window.addEventListener("load",place);setTimeout(place,250);setTimeout(place,900);setTimeout(place,1800);
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
+})();
+</script>
+
 </body>
 
 <style id="alam-home-main-sections-unified-v4">
