@@ -7582,4 +7582,28 @@ html,body,#appView{
 })();
 </script>
 
+
+<style id="alam-hide-duplicate-floating-bell-v1">
+/* Keep only the notification bell in the app header. */
+#appView #alamNotificationShortcut,
+#appView #home .alam-home-notice{display:none!important;visibility:hidden!important;pointer-events:none!important}
+</style>
+<script id="alam-hide-duplicate-floating-bell-v1-script">
+(function(){
+ "use strict";
+ function removeDuplicateBells(){
+  document.getElementById("alamNotificationShortcut")?.remove();
+  document.querySelectorAll("#home .alam-home-notice").forEach(el=>el.remove());
+ }
+ function start(){
+  removeDuplicateBells();
+  if(document.body&&!document.body.dataset.alamDuplicateBellObserver){
+   document.body.dataset.alamDuplicateBellObserver="1";
+   new MutationObserver(removeDuplicateBells).observe(document.body,{childList:true,subtree:true});
+  }
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
+})();
+</script>
+
 </body>
