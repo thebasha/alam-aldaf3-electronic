@@ -1671,7 +1671,7 @@ $("checkoutCustomerCart").addEventListener("click",async()=>{
  if(!pendingDeliveryLocation){state.textContent="حدد موقع التوصيل على الخريطة أولاً حتى يتمكن البائع من إيصال طلبك.";return;}
  btn.disabled=true;state.textContent="جارٍ التحقق من المنتجات وإرسال الطلبات…";
  try{
-  if(items.length>8)throw new Error("لأمان المخزون، أرسل بحد أقصى 8 منتجات في الطلب الواحد. يمكنك إكمال بقية المنتجات بطلب آخر.");
+  if(items.length>6)throw new Error("لأمان المخزون، أرسل بحد أقصى 6 منتجات في الطلب الواحد. يمكنك إكمال بقية المنتجات بطلب آخر.");
   const verified=[];
   for(const item of items){const snap=await db.collection("listings").doc(item.id).get();if(!snap.exists)throw new Error("أحد المنتجات لم يعد موجوداً.");const p=snap.data();if(p.status!=="approved"||!Number.isInteger(item.quantity)||item.quantity<1||item.quantity>Number(p.quantity))throw new Error("تغير توفر أحد المنتجات أو كميته. راجع السلة.");verified.push({id:item.id,p,quantity:item.quantity});}
   const paymentMethod=$("cartPaymentMethod").value;
