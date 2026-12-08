@@ -7837,7 +7837,7 @@ html,body,#appView{
    const badges=[...document.querySelectorAll("[data-alam-notify]")];
    const total=badges.reduce((n,x)=>n+(parseInt((x.textContent||"").replace(/[^0-9]/g,""),10)||0),0);
    const count=bell.querySelector(".alam-header-bell-count");
-   if(count){count.textContent=total>99?"99+":String(total);bell.classList.toggle("has-notices",total>0);}
+   if(count){const next=total>99?"99+":String(total);if(count.textContent!==next)count.textContent=next;bell.classList.toggle("has-notices",total>0);}
   }
  }
  function disablePopups(){
