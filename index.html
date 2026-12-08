@@ -858,8 +858,9 @@ body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-separator
 <style id="hide-home-globe-mark">.alam-home-brand-mark{display:none!important}</style>
 
 <style id="alam-community-dock-approved">
-/* Keep the four approved community shortcuts directly attached to the bottom navigation. */
-#home { padding-bottom: 230px !important; }
+/* Show only the four approved home sections; keep the brand header and dock. */
+#home > :not(.alam-home-brand):not(.community-hub) { display:none !important; }
+#home { padding-bottom: 132px !important; }
 #home .community-hub {
   position: fixed !important;
   left: 0 !important;
@@ -876,16 +877,15 @@ body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-separator
 }
 #home .community-grid {
   grid-template-columns: repeat(4, minmax(0,1fr)) !important;
-  gap: 7px !important;
+  gap: 6px !important;
 }
 #home .community-grid button {
-  min-height: 66px !important;
-  padding: 7px 5px !important;
+  min-height: 58px !important;
+  padding: 5px 3px !important;
   align-items: center !important;
-  text-align: center !important;
   justify-content: center !important;
   gap: 3px !important;
-  border-radius: 11px !important;
+  border-radius: 10px !important;
   box-shadow: none !important;
 }
 #home .community-grid button > span { font-size: 21px !important; line-height: 1.1 !important; }
@@ -1014,7 +1014,7 @@ body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-separator
 <button type="button" onclick="openCommunityListings('trader')"><span>🏪</span><b>التجار</b></button>
 <button type="button" onclick="openCommunityListings('office')"><span>🏢</span><b>المكاتب</b></button>
 <button type="button" onclick="showPage('alamWorkTransportPage');setTimeout(()=>document.querySelector('[data-aw-mode=jobs]')?.click(),100)"><span>💼</span><b>العمل</b></button>
-</div></section>><div class="alam-home-products-head" dir="rtl"><h3>🛒 أحدث المنتجات</h3><button type="button" onclick="showPage('customer-ads')">المزيد ❮</button></div>
+</div></section><div class="alam-home-products-head" dir="rtl"><h3>🛒 أحدث المنتجات</h3><button type="button" onclick="showPage('customer-ads')">المزيد ❮</button></div>
   <button class="primary full alam-publish-cta" type="button" onclick="openPublishPage()">＋ نشر منتج جديد</button>
   <div class="store-tabs" id="marketplaceTypeTabs" aria-label="قوائم السوق" style="display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap"><button type="button" class="active" data-market-type="all">🛍️ الكل</button><button type="button" data-market-type="trader">📦 قائمة التاجر · جملة</button><button type="button" data-market-type="office">🏢 قائمة المكتب · مفرد</button></div>
   <div class="store-search"><input id="homeListingSearchSecondary" type="search" placeholder="ابحث عن منتج أو وصف..." autocomplete="off" aria-label="ابحث في منتجات المستخدمين"></div>
