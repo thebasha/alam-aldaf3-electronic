@@ -1,4 +1,8 @@
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
+const { setGlobalOptions } = require("firebase-functions/v2");
+
+// Bound function fan-out to reduce abuse-driven cost spikes and limit blast radius.
+setGlobalOptions({ maxInstances: 10, timeoutSeconds: 60 });
 const { initializeApp } = require("firebase-admin/app");
 const { getFirestore, FieldValue } = require("firebase-admin/firestore");
 const { getStorage } = require("firebase-admin/storage");
