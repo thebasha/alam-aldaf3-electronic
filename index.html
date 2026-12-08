@@ -939,8 +939,8 @@ body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-separator
 </header>
 <div id="loginView" class="loginwrap">
  <div class="auth-hero entry-refresh entry-premium" dir="rtl" lang="ar">
-  <div class="entry-topline"><span class="entry-mark" aria-label="شعار كلشي"><img src="assets/kulshi-icon.svg" alt="كلشي" style="width:58px;height:58px;object-fit:contain"></span><span>منصتك الرقمية المتكاملة</span><span class="entry-live">● أهلاً بك</span></div>
-  <div class="entry-main"><div class="entry-orb entry-logo-orb" aria-hidden="true"><img src="assets/kulshi-icon.svg" alt=""></div><div class="auth-brand"><h1>كلشي</h1><strong>كلشي يمك</strong><p>تسوّق وبِع منتجاتك، أنجز معاملاتك، احجز موعدك الطبي، واطلب خدماتك ودفعك الإلكتروني بسهولة من مكان واحد.</p></div></div>
+  <div class="kulshi-login-brand" aria-label="كلشي KULSHI - كلشي يمك"><img src="assets/kulshi-logo.svg" alt="شعار كلشي KULSHI"><span>منصتك الرقمية المتكاملة</span><span class="entry-live">● أهلاً بك</span></div>
+  <div class="entry-main"><div class="auth-brand"><h1>كلشي</h1><strong>كلشي يمك</strong><p>كل احتياجاتك وخدماتك في مكان واحد؛ تسوّق، بيع، احجز، واطلب بسهولة.</p></div></div>
   <div class="entry-ad"><span class="entry-ad-icon">⚡</span><span><b>كل ما تحتاجه… بخطوات أسهل</b><small>خدمات يومية، معاملات إلكترونية، تسوّق وحجوزات في تطبيق واحد</small></span><span class="entry-ad-arrow">←</span></div>
   <div class="auth-services"><span>🛍️ المتجر والمنتجات</span><span>💳 الدفع الإلكتروني</span><span>🩺 الأطباء والحجوزات</span><span>💊 الصيدليات والطلبات</span><span>🖨️ الاستنساخ والمستمسكات</span><span>🔧 قطع الغيار والصيانة</span><span>📦 الطلبات والتوصيل</span><span>🏪 حسابات التجار والمكاتب</span></div>
  </div>
@@ -7904,7 +7904,26 @@ html,body,#appView{
 #home .alam-home-brand-mark img{display:block;width:100%;height:100%;object-fit:contain}
 .alam-home-brand-name strong{color:#fff}
 </style>
-</body>
+<style id="kulshi-login-brand-refresh">
+#loginView .entry-premium{background:radial-gradient(circle at 50% 0%,#6b4bd0 0%,transparent 42%),linear-gradient(145deg,#10143b 0%,#25205d 55%,#174b91 100%)!important;border:1px solid #8a7be5!important}
+#loginView .kulshi-login-brand{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center;padding:4px 0 12px}
+#loginView .kulshi-login-brand img{width:clamp(112px,32vw,154px);height:auto;max-height:170px;object-fit:contain;filter:drop-shadow(0 8px 18px #050b2a66)}
+#loginView .kulshi-login-brand>span:not(.entry-live){font-weight:800;color:#e7e4ff;font-size:13px}
+#loginView .kulshi-login-brand .entry-live{margin:0;background:#ffffff16;border-color:#ffffff38;color:#d7ffed}
+#loginView .entry-main{justify-content:center;text-align:center;padding:4px 8px 14px}
+#loginView .entry-main .auth-brand{text-align:center}
+#loginView .entry-main .auth-brand h1{font-size:clamp(27px,7vw,35px)!important;color:#fff}
+#loginView .entry-main .auth-brand strong{color:#d7caff;font-size:20px}
+#loginView .entry-main .auth-brand p{color:#e1e8ff;max-width:440px;margin-inline:auto}
+#loginView .entry-ad{background:linear-gradient(100deg,#393078,#194c89)!important;border-color:#766bd0!important}
+#loginView .entry-ad-icon{background:#d9ccff!important;color:#31266d!important}
+#loginView .entry-ad-arrow{color:#e2d8ff!important}
+#loginView .auth-card{border:1px solid #d9d5f2;box-shadow:0 14px 38px #21145b16}
+#loginView .auth-title h2{color:#28245f}
+#loginView .auth-login{background:linear-gradient(100deg,#5739b8,#2867ce)!important}
+#loginView .auth-register{border-color:#6551bd;color:#4d3c9e}
+@media(max-width:480px){#loginView .kulshi-login-brand img{width:116px;max-height:142px}#loginView .entry-main{padding:0 5px 11px}}
+</style></body>
 
 <style id="alam-home-main-sections-unified-v4">
 #appView #alamHomeCleanPanel{display:flex!important;flex-direction:column!important;gap:0!important}
