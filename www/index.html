@@ -6532,6 +6532,16 @@ html[data-theme="dark"] #appView :is(.primary,.btn-primary,.submit,.main-action,
 html[data-theme="dark"] #loginView .auth-card,html[data-theme="dark"] #loginView .auth-box,html[data-theme="dark"] #loginView .login-card,body[data-theme="dark"] #loginView .auth-card,body[data-theme="dark"] #loginView .auth-box,body[data-theme="dark"] #loginView .login-card{background:var(--surface)!important;color:var(--text)!important;border-color:var(--border)!important}
 html[data-theme="dark"] #loginView .auth-card :is(h1,h2,h3,p,label,span),body[data-theme="dark"] #loginView .auth-card :is(h1,h2,h3,p,label,span){color:var(--text)!important}
 @media(max-width:600px){#appView .amount,#appView [class*="amount"],#appView [data-amount]{font-size:22px!important}#appView :is(button,.btn,.primary,.btn-primary){min-height:48px}}
+
+@media(prefers-color-scheme:dark){
+ :root:not([data-theme="light"]){
+  --bg:#0B1220;--surface:#162033;--surface-2:#162033;--text:#F1F5F9;--text-muted:#94A3B8;
+  --primary:#60A5FA;--primary-contrast:#0B1220;--secondary:#0F766E;--offer:#FB923C;
+  --success:#4ADE80;--error:#F87171;--warning:#FBBF24;--border:#334155;
+  --icon-bg-blue:rgb(96 165 250 / 14%);--icon-bg-orange:rgb(251 146 60 / 14%);
+  --icon-bg-purple:rgb(167 139 250 / 14%);--icon-bg-teal:rgb(45 212 191 / 14%);color-scheme:dark
+ }
+}
 </style>
 
 <script id="alam-unified-notification-controls">
