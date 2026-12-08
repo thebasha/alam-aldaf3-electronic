@@ -7516,4 +7516,70 @@ html,body,#appView{
 })();
 </script>
 
+
+<style id="alam-integrated-bell-and-hide-dhikr-v1">
+/* Keep the notification control inside the app header beside language selection */
+#langBtn{margin-inline-start:0!important}
+#alamHeaderNotificationBell{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ position:relative!important;min-width:42px!important;height:40px!important;padding:0 10px!important;
+ margin-inline-start:7px!important;border:1px solid #d9e5f0!important;border-radius:12px!important;
+ background:#0b4168!important;color:#fff!important;font-size:19px!important;font-weight:800!important;
+ box-shadow:0 2px 7px #0b2d501c!important;vertical-align:middle!important;cursor:pointer!important
+}
+#alamHeaderNotificationBell .alam-header-bell-count{
+ position:absolute!important;top:-7px!important;inset-inline-end:-7px!important;min-width:18px!important;height:18px!important;
+ display:none;align-items:center!important;justify-content:center!important;padding:0 4px!important;
+ border:2px solid #fff!important;border-radius:20px!important;background:#dc2626!important;color:#fff!important;
+ font-size:10px!important;line-height:1!important
+}
+#alamHeaderNotificationBell.has-notices .alam-header-bell-count{display:inline-flex!important}
+#sadaqaShortcut,#sadaqaNotice,#alamHomeLiveDhikr,button[aria-label="الأذكار والاستغفار"]{
+ display:none!important;visibility:hidden!important;pointer-events:none!important
+}
+#alamNotificationPopup,#bashaUpdateToast{display:none!important;visibility:hidden!important}
+@media(max-width:480px){#alamHeaderNotificationBell{min-width:38px!important;height:38px!important;margin-inline-start:5px!important;padding:0 8px!important}}
+</style>
+<script id="alam-integrated-bell-and-hide-dhikr-v1-script">
+(function(){
+ "use strict";
+ function install(){
+  const lang=document.getElementById("langBtn");
+  if(lang&&!document.getElementById("alamHeaderNotificationBell")){
+   const b=document.createElement("button");b.type="button";b.id="alamHeaderNotificationBell";
+   b.setAttribute("aria-label","الإشعارات والطلبات");b.title="الإشعارات والطلبات";
+   b.innerHTML='🔔<span class="alam-header-bell-count" aria-live="polite"></span>';
+   b.addEventListener("click",function(){if(typeof window.showPage==="function")window.showPage("orders");});
+   lang.insertAdjacentElement("afterend",b);
+  }
+  const homeBell=document.querySelector("#home .alam-home-notice");
+  if(homeBell)homeBell.style.setProperty("display","none","important");
+  const dhikr=document.getElementById("sadaqaNotice");
+  if(dhikr){dhikr.classList.remove("open");dhikr.setAttribute("aria-hidden","true");}
+  const shortcut=document.getElementById("sadaqaShortcut");
+  if(shortcut)shortcut.remove();
+  const popup=document.getElementById("alamNotificationPopup");
+  if(popup)popup.remove();
+  const toast=document.getElementById("bashaUpdateToast");
+  if(toast)toast.remove();
+  const bell=document.getElementById("alamHeaderNotificationBell");
+  if(bell){
+   const badges=[...document.querySelectorAll("[data-alam-notify]")];
+   const total=badges.reduce((n,x)=>n+(parseInt((x.textContent||"").replace(/[^0-9]/g,""),10)||0),0);
+   const count=bell.querySelector(".alam-header-bell-count");
+   if(count){count.textContent=total>99?"99+":String(total);bell.classList.toggle("has-notices",total>0);}
+  }
+ }
+ function disablePopups(){
+  try{
+   Object.keys(localStorage).filter(k=>k.startsWith("alam-notify-style:")).forEach(k=>{
+    const p=JSON.parse(localStorage.getItem(k)||"{}");p.popup=false;localStorage.setItem(k,JSON.stringify(p));
+   });
+  }catch(e){}
+ }
+ function start(){disablePopups();install();new MutationObserver(install).observe(document.body,{childList:true,subtree:true,characterData:true});}
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
+})();
+</script>
+
 </body>
