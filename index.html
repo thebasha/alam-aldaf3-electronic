@@ -8170,3 +8170,45 @@ html,body,#appView{
 })();
 </script>
 
+
+
+<style id="alam-alibaba-category-tiles-v1">
+#appView #alamAlibabaCategoryBrowse{margin:10px 0 14px;padding:12px;border:1px solid #c9d9e7;border-radius:16px;background:#f7fbfe;color:#153653}
+#appView #alamAlibabaCategoryBrowse .alam-alibaba-category-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+#appView #alamAlibabaCategoryBrowse h4{margin:0;font-size:14px;font-weight:900;color:#123b5b}
+#appView #alamAlibabaCategoryBrowse .alam-alibaba-category-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#appView #alamAlibabaCategoryBrowse button{min-width:0;min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:8px 4px;border:1px solid #d8e5ef;border-radius:12px;background:#fff;color:#173e5e;box-shadow:0 2px 7px #0b2d5010}
+#appView #alamAlibabaCategoryBrowse button.active{border-color:#d8ad4e;background:#fff7e4;box-shadow:inset 0 -3px #d8ad4e}
+#appView #alamAlibabaCategoryBrowse button .cat-icon{font-size:23px;line-height:1}
+#appView #alamAlibabaCategoryBrowse button strong{font-size:10px;line-height:1.4;text-align:center}
+#appView #alamAlibabaCategoryBrowse button small{font-size:9px;color:#6a7d90}
+@media(min-width:700px){#appView #alamAlibabaCategoryBrowse .alam-alibaba-category-grid{grid-template-columns:repeat(6,minmax(0,1fr))}#appView #alamAlibabaCategoryBrowse button{min-height:88px}#appView #alamAlibabaCategoryBrowse button strong{font-size:11px}}
+</style>
+<script id="alam-alibaba-category-tiles-v1-script">
+(function(){
+ "use strict";
+ const $=id=>document.getElementById(id);
+ const cats=[
+  ["all","🛍️","كل المنتجات"],["accessories","📱","الهواتف والإكسسوارات"],["spare_parts","🔧","قطع الغيار"],
+  ["cards","💳","البطاقات والأرصدة"],["games","🎮","الألعاب"],["property","🏠","العقارات"],
+  ["vehicles","🚗","السيارات والدراجات"],["food","🥬","المواد الغذائية"],["cosmetics","💄","مستحضرات التجميل"],
+  ["construction","🧱","المواد الإنشائية"],["electrical","⚡","الكهربائيات"],["other","📦","منتجات متنوعة"]
+ ];
+ function build(){
+  const preview=$("homeCustomerListingsPreview");if(!preview)return;
+  let section=$("alamAlibabaCategoryBrowse");
+  if(!section){section=document.createElement("section");section.id="alamAlibabaCategoryBrowse";section.dir="rtl";preview.parentNode.insertBefore(section,preview);}
+  const rows=Array.isArray(window.__approvedListings)?window.__approvedListings:[];
+  const current=(document.querySelector("#alamHomeUnifiedCategories [data-home-main-cat].active")||{}).dataset?.homeMainCat||"all";
+  section.innerHTML='<div class="alam-alibaba-category-title"><h4>تصفح المنتجات حسب القسم</h4><small>'+rows.length+' منتج معروض</small></div><div class="alam-alibaba-category-grid">'+cats.map(([id,icon,label])=>{
+   const count=id==="all"?rows.length:rows.filter(x=>(x.category||"other")===id||(id==="accessories"&&x.category==="phones")||(id==="cards"&&["telecom","internet"].includes(x.category))).length;
+   return '<button type="button" data-home-main-cat="'+id+'" class="'+(current===id?"active":"")+'"><span class="cat-icon">'+icon+'</span><strong>'+label+'</strong><small>'+count+' منتج</small></button>';
+  }).join("")+'</div>';
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",build,{once:true});else build();
+ window.addEventListener("load",build);
+ document.addEventListener("alam:listings-updated",build);
+ setTimeout(build,350);setTimeout(build,1100);
+})();
+</script>
+
