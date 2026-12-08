@@ -6228,4 +6228,19 @@ document.addEventListener("input",function(e){if(e.target&&e.target.id==="commun
 }
 </style>
 
+
+<style id="alam-android-home-layout-sync-v1">
+/* Keep Android and browser home layouts identical; ads remain inline and never cover product cards. */
+#home #alamHomeNavAdBar,
+#home #alamHomeNavAdBar .alam-ad-banner,
+#home #alamHomeNavAdBar #bashaNewsTicker,
+#home .alam-unified-ad-zone,
+#home .alam-unified-ad-zone #bashaNewsTicker{
+ position:static!important;inset:auto!important;z-index:auto!important;transform:none!important;float:none!important;
+}
+#home #alamHomeNavAdBar{display:flex!important;flex-direction:column!important;width:100%!important;max-width:100%!important;margin:7px 0 12px!important}
+#home #alamHomeNavAdBar .alam-ad-banner{height:auto!important;min-height:0!important;width:100%!important;max-width:100%!important;overflow:hidden!important}
+#home .alam-home-products-head,#home #homeCustomerListingsPreview{position:relative!important;z-index:auto!important}
+#home .community-grid button{min-height:88px!important;height:88px!important}
+</style>
 </body>
