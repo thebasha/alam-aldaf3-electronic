@@ -81,6 +81,33 @@ jobs:
           if (!xml.includes('com.google.android.gms.ads.APPLICATION_ID')) xml = xml.replace('</application>', '    ' + tag + '\n  </application>');
           fs.writeFileSync(p, xml);
           NODE
+      - name: Apply Kulshi Android launcher icon and app label
+        run: |
+          mkdir -p android/app/src/main/res/drawable
+          cat > android/app/src/main/res/drawable/kulshi_icon.xml <<'XML'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp" android:height="108dp"
+              android:viewportWidth="512" android:viewportHeight="512">
+              <path android:fillColor="#FFFFFFFF" android:pathData="M112,0h288a112,112 0,0 1,112 112v288a112,112 0,0 1,-112 112h-288a112,112 0,0 1,-112 -112v-288a112,112 0,0 1,112 -112z"/>
+              <path android:fillColor="#00000000" android:strokeColor="#6734C5" android:strokeWidth="27" android:pathData="M256,51 A205,205 0,1 1,255.9 51"/>
+              <path android:fillColor="#00000000" android:strokeColor="#5B2FC2" android:strokeWidth="48" android:strokeLineCap="round" android:pathData="M185,132 L185,380"/>
+              <path android:fillColor="#00000000" android:strokeColor="#245FE0" android:strokeWidth="48" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M354,140 L222,256 L360,380"/>
+          </vector>
+          XML
+          node - <<'NODE'
+          const fs = require('fs');
+          const p = 'android/app/src/main/AndroidManifest.xml';
+          let xml = fs.readFileSync(p, 'utf8');
+          if (!xml.includes('android:icon="@drawable/kulshi_icon"')) {
+            xml = xml.replace(/android:icon="[^"]+"/, 'android:icon="@drawable/kulshi_icon"');
+          }
+          if (!xml.includes('android:label="كلشي | KULSHI"')) {
+            if (/android:label="[^"]+"/.test(xml)) xml = xml.replace(/android:label="[^"]+"/, 'android:label="كلشي | KULSHI"');
+            else xml = xml.replace('<application', '<application android:label="كلشي | KULSHI"');
+          }
+          fs.writeFileSync(p, xml);
+          if (!xml.includes('@drawable/kulshi_icon') || !xml.includes('كلشي | KULSHI')) throw new Error('Kulshi branding not applied');
+          NODE
       - name: Sync web app
         run: npx cap sync android
       - name: Restore stable Android debug signing key
