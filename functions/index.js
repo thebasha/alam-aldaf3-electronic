@@ -361,7 +361,9 @@ exports.getWalletAdminFinance = onCall(async (request) => {
   const totalIQD = revenue.exists ? Number(revenue.data().totalIQD || 0) : 0;
   const withdrawnIQD = revenue.exists ? Number(revenue.data().withdrawnIQD || 0) : 0;
   return {
-    totalCommissionIQD: totalIQD, withdrawnIQD, availableIQD: Math.max(0, totalIQD - withdrawnIQD),
+    totalCommissionIQD: totalIQD, totalRevenueIQD: totalIQD,
+    subscriptionRevenueIQD: revenue.exists ? Number(revenue.data().subscriptionTotalIQD || 0) : 0,
+    withdrawnIQD, availableIQD: Math.max(0, totalIQD - withdrawnIQD),
     deposits: deposits.docs.map(x => { const d=x.data(); return { id:x.id, amountIQD:d.amountIQD, commissionIQD:d.commissionIQD||0, creditedAmountIQD:d.creditedAmountIQD||0, status:d.status||"", method:d.method||"", createdAt:d.createdAt||null }; }),
     withdrawals: withdrawals.docs.map(x => { const d=x.data(); return { id:x.id, amountIQD:d.amountIQD, status:d.status||"", destination:d.destination||"", createdAt:d.createdAt||null }; }),
     transfers: transfers.docs.map(x => { const d=x.data(); return { id:x.id, amountIQD:d.amountIQD, feeIQD:d.feeIQD||0, status:d.status||"", createdAt:d.createdAt||null }; })
@@ -648,4 +650,16 @@ exports.purchaseSubscription = onCall(async (request) => {
     return { duplicate: false, status: "paid", amountIQD: plan.priceIQD, expiresAt: expiresAt.toISOString() };
   });
   return { success: true, ...result };
+});
+
+// Public plan catalogue: prices are read from server-managed documents.
+exports.getSubscriptionPlans = onCall(async (request) => {
+  requireUser(request);
+  const snap = await db.collection("subscriptionPlans").where("active", "==", true).limit(50).get();
+  return {
+    plans: snap.docs.map(doc => {
+      const p = doc.data();
+      return { planId: doc.id, role: p.role, title: p.title, priceIQD: p.priceIQD, durationDays: p.durationDays, currency: p.currency || CURRENCY };
+    })
+  };
 });
