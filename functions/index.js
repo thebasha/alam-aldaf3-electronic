@@ -610,8 +610,14 @@ exports.purchaseSubscription = onCall(async (request) => {
       priceIQD: Number(pricingSnap.exists && pricingSnap.data()[parts[1]] && pricingSnap.data()[parts[1]][parts[2]]),
       durationDays: parts[2] === "threeMonths" ? 90 : 30, active: true
     } : null);
-    if (!plan || plan.active !== true || !Number.isSafeInteger(plan.priceIQD) || plan.priceIQD < 1 ||
+    if (!plan || plan.active !== true || !SUBSCRIPTION_ROLES.includes(plan.role) ||
+        !Number.isSafeInteger(plan.priceIQD) || plan.priceIQD < 1 ||
         !Number.isSafeInteger(plan.durationDays) || plan.durationDays < 1) throw new HttpsError("failed-precondition", "خطة الاشتراك غير متاحة أو لم يحدد المدير سعرها.");
+    const subscriptionGateId = ({ doctor: "doctorSubscriptions", pharmacy: "pharmacySubscriptions", trader: "traderSubscriptions", office: "officeSubscriptions", taxi: "taxiSubscriptions" })[plan.role];
+    const subscriptionGateSnap = await tx.get(db.doc("appSettings/" + subscriptionGateId));
+    if (!subscriptionGateSnap.exists || subscriptionGateSnap.data().enabled !== true) {
+      throw new HttpsError("failed-precondition", "الاشتراكات متوقفة مؤقتاً لهذا النوع من الحسابات.");
+    }
     if (!walletSnap.exists || walletSnap.data().status !== "active") throw new HttpsError("failed-precondition", "محفظتك غير مفعلة.");
     if (!userSnap.exists) throw new HttpsError("failed-precondition", "ملف المستخدم غير مكتمل.");
     const user = userSnap.data();
