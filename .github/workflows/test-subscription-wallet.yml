@@ -45,7 +45,7 @@ jobs:
           let checked = 0;
           for (const match of scripts) {
             const attrs = match[1] || '';
-            if (/\bsrc\s*=|application\\/(?:ld\\+json|json)/i.test(attrs)) continue;
+            if (/\bsrc\s*=|application\/(?:ld\+json|json)/i.test(attrs)) continue;
             new vm.Script(match[2], { filename: 'index.html:inline-script-' + (++checked) });
           }
           if (!checked) throw new Error('No inline JavaScript blocks were checked.');
