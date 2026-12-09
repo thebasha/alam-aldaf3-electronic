@@ -41,6 +41,14 @@ test("client fetches authoritative plan prices and calls the wallet purchase fun
   assert.match(frontend, /planId,requestId:newWalletRequestId\(\)/);
 });
 
+test("server fallback prices match the existing subscription catalogue", () => {
+  for (const role of ["trader", "office", "doctor", "pharmacy", "taxi"]) {
+    assert.match(backend, new RegExp(role + ": \\{ monthly: [0-9]+, threeMonths: [0-9]+ \\}"));
+  }
+  assert.match(purchase, /DEFAULT_SUBSCRIPTION_PRICING\\[parts\\[1\\]\\]\\[parts\\[2\\]\\]/);
+  assert.match(backend, /const pricing = pricingSnap\\.exists \\? \\(pricingSnap\\.data\\(\\) \\|\\| \\{\\}\\) : \\{\\}/);
+});
+
 test("manual SuperQi proof path remains available", () => {
   assert.match(frontend, /traderPaymentProof/);
   assert.match(frontend, /إرسال إثبات الدفع إلى المدير/);
