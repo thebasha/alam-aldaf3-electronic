@@ -589,6 +589,7 @@ exports.purchaseSubscription = onCall(async (request) => {
   const paymentId = crypto.createHash("sha256").update(uid + ":subscription:" + requestId).digest("hex");
   const paymentRef = db.doc("walletPayments/" + paymentId);
   const planRef = db.doc("subscriptionPlans/" + planId);
+  const pricingRef = db.doc("appSettings/subscriptionPricing");
   const walletRef = db.doc("wallets/" + uid);
   const userRef = db.doc("users/" + uid);
   const subscriptionRef = db.doc("subscriptions/" + uid);
@@ -600,13 +601,19 @@ exports.purchaseSubscription = onCall(async (request) => {
       return { duplicate: true, status: priorData.status, amountIQD: priorData.amountIQD };
     }
     await requireVerifiedWallet(uid, tx);
-    const [planSnap, walletSnap, userSnap, subscriptionSnap, revenueSnap] = await Promise.all([
-      tx.get(planRef), tx.get(walletRef), tx.get(userRef), tx.get(subscriptionRef), tx.get(revenueRef)
+    const [planSnap, pricingSnap, walletSnap, userSnap, subscriptionSnap, revenueSnap] = await Promise.all([
+      tx.get(planRef), tx.get(pricingRef), tx.get(walletRef), tx.get(userRef), tx.get(subscriptionRef), tx.get(revenueRef)
     ]);
-    if (!planSnap.exists || planSnap.data().active !== true) throw new HttpsError("failed-precondition", "خطة الاشتراك غير متاحة حالياً.");
+    const parts = planId.match(/^(doctor|pharmacy|trader|office|taxi)-(monthly|threeMonths)$/);
+    const plan = planSnap.exists ? planSnap.data() : (parts ? {
+      role: parts[1], title: "اشتراك " + parts[1],
+      priceIQD: Number(pricingSnap.exists && pricingSnap.data()[parts[1]] && pricingSnap.data()[parts[1]][parts[2]]),
+      durationDays: parts[2] === "threeMonths" ? 90 : 30, active: true
+    } : null);
+    if (!plan || plan.active !== true || !Number.isSafeInteger(plan.priceIQD) || plan.priceIQD < 1 ||
+        !Number.isSafeInteger(plan.durationDays) || plan.durationDays < 1) throw new HttpsError("failed-precondition", "خطة الاشتراك غير متاحة أو لم يحدد المدير سعرها.");
     if (!walletSnap.exists || walletSnap.data().status !== "active") throw new HttpsError("failed-precondition", "محفظتك غير مفعلة.");
     if (!userSnap.exists) throw new HttpsError("failed-precondition", "ملف المستخدم غير مكتمل.");
-    const plan = planSnap.data();
     const user = userSnap.data();
     const role = user.requestedRole || user.accountType;
     const roleMatches = role === plan.role ||
@@ -635,7 +642,8 @@ exports.purchaseSubscription = onCall(async (request) => {
     });
     tx.set(subscriptionRef, {
       uid, planId, role: plan.role, status: "active", priceIQD: plan.priceIQD,
-      currency: CURRENCY, startedAt: now, expiresAt,
+      planName: plan.title || ("اشتراك " + plan.role), currency: CURRENCY,
+      startedAt: now, activatedAt: now, expiresAt,
       updatedAt: now, lastPaymentId: paymentId
     }, { merge: true });
     tx.set(userRef, {
@@ -655,11 +663,24 @@ exports.purchaseSubscription = onCall(async (request) => {
 // Public plan catalogue: prices are read from server-managed documents.
 exports.getSubscriptionPlans = onCall(async (request) => {
   requireUser(request);
-  const snap = await db.collection("subscriptionPlans").where("active", "==", true).limit(50).get();
-  return {
-    plans: snap.docs.map(doc => {
-      const p = doc.data();
-      return { planId: doc.id, role: p.role, title: p.title, priceIQD: p.priceIQD, durationDays: p.durationDays, currency: p.currency || CURRENCY };
-    })
-  };
+  const [plansSnap, pricingSnap] = await Promise.all([
+    db.collection("subscriptionPlans").where("active", "==", true).limit(50).get(),
+    db.doc("appSettings/subscriptionPricing").get()
+  ]);
+  const plans = plansSnap.docs.map(doc => {
+    const p = doc.data();
+    return { planId: doc.id, role: p.role, title: p.title, priceIQD: p.priceIQD, durationDays: p.durationDays, currency: p.currency || CURRENCY };
+  });
+  if (pricingSnap.exists) {
+    const pricing = pricingSnap.data() || {};
+    ["doctor", "pharmacy", "trader", "office", "taxi"].forEach(role => {
+      ["monthly", "threeMonths"].forEach(period => {
+        const priceIQD = Number(pricing[role] && pricing[role][period]);
+        if (Number.isSafeInteger(priceIQD) && priceIQD > 0 && !plans.some(p => p.planId === role + "-" + period)) {
+          plans.push({ planId: role + "-" + period, role, title: "اشتراك " + role, priceIQD, durationDays: period === "threeMonths" ? 90 : 30, currency: CURRENCY });
+        }
+      });
+    });
+  }
+  return { plans };
 });
