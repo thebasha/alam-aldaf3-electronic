@@ -562,6 +562,13 @@ async function dispatchAppPush({ title, body, target, audience, targetUid, conte
 
 // Admin-configured subscription plans. The client never supplies the price.
 const SUBSCRIPTION_ROLES = ["doctor", "pharmacy", "trader", "office", "taxi"];
+const DEFAULT_SUBSCRIPTION_PRICING = {
+  trader: { monthly: 20000, threeMonths: 50000 },
+  office: { monthly: 15000, threeMonths: 35000 },
+  doctor: { monthly: 20000, threeMonths: 50000 },
+  pharmacy: { monthly: 20000, threeMonths: 50000 },
+  taxi: { monthly: 10000, threeMonths: 25000 }
+};
 exports.updateSubscriptionPlan = onCall(async (request) => {
   const adminUid = requireAdmin(request);
   const { planId, role, title, priceIQD, durationDays, active } = request.data || {};
@@ -607,7 +614,7 @@ exports.purchaseSubscription = onCall(async (request) => {
     const parts = planId.match(/^(doctor|pharmacy|trader|office|taxi)-(monthly|threeMonths)$/);
     const plan = planSnap.exists ? planSnap.data() : (parts ? {
       role: parts[1], title: "اشتراك " + parts[1],
-      priceIQD: Number(pricingSnap.exists && pricingSnap.data()[parts[1]] && pricingSnap.data()[parts[1]][parts[2]]),
+      priceIQD: Number((pricingSnap.exists && pricingSnap.data()[parts[1]] && pricingSnap.data()[parts[1]][parts[2]]) || DEFAULT_SUBSCRIPTION_PRICING[parts[1]][parts[2]]),
       durationDays: parts[2] === "threeMonths" ? 90 : 30, active: true
     } : null);
     if (!plan || plan.active !== true || !SUBSCRIPTION_ROLES.includes(plan.role) ||
@@ -681,7 +688,8 @@ exports.getSubscriptionPlans = onCall(async (request) => {
     const pricing = pricingSnap.data() || {};
     ["doctor", "pharmacy", "trader", "office", "taxi"].forEach(role => {
       ["monthly", "threeMonths"].forEach(period => {
-        const priceIQD = Number(pricing[role] && pricing[role][period]);
+        const configuredPrice = Number(pricing[role] && pricing[role][period]);
+        const priceIQD = Number.isSafeInteger(configuredPrice) && configuredPrice > 0 ? configuredPrice : DEFAULT_SUBSCRIPTION_PRICING[role][period];
         if (Number.isSafeInteger(priceIQD) && priceIQD > 0 && !plans.some(p => p.planId === role + "-" + period)) {
           plans.push({ planId: role + "-" + period, role, title: "اشتراك " + role, priceIQD, durationDays: period === "threeMonths" ? 90 : 30, currency: CURRENCY });
         }
