@@ -1212,7 +1212,7 @@ body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-separator
  <ul id="subscriptionRoleList" style="margin:8px 0;padding:10px 28px;background:var(--panel-soft,#f4f7fa);border-radius:10px"><li id="subscriptionRoleItem">سيتم عرض اشتراك نوع حسابك هنا.</li></ul>
  <p class="muted" id="traderSubscriptionInfo">تظهر هنا باقات نوع حسابك فقط. اختر مدة الاشتراك ثم أكمل الدفع.</p>
  <div class="rowitem" style="flex-wrap:wrap"><button type="button" class="primary" id="startTraderTrialBtn">التجربة المجانية</button></div>
- <div class="panel" style="margin-top:10px;border:1px solid #d9ae45"><strong>📋 اختر عرض الاشتراك</strong><p class="muted">اضغط على القائمة واختر مدة الاشتراك المناسبة لك.</p><div class="field"><label for="traderSubscriptionPlan">عروض الاشتراك</label><select id="traderSubscriptionPlan"><option value="monthly">اشتراك شهري</option><option value="threeMonths">اشتراك 3 أشهر</option></select></div><div id="traderPlanDetails" class="notice">اختر الباقة المناسبة لنوع حسابك لعرض السعر والمدة.</div><button type="button" class="primary full" id="chooseTraderPlanBtn">اختيار هذا العرض والاشتراك به</button><p id="traderPlanChoiceState" class="muted" aria-live="polite"></p></div>
+ <div class="panel" style="margin-top:10px;border:1px solid #d9ae45"><strong>📋 اختر عرض الاشتراك</strong><p class="muted">اضغط على القائمة واختر مدة الاشتراك المناسبة لك.</p><div class="field"><label for="traderSubscriptionPlan">عروض الاشتراك</label><select id="traderSubscriptionPlan"><option value="monthly">اشتراك شهري</option><option value="threeMonths">اشتراك 3 أشهر</option></select></div><div id="traderPlanDetails" class="notice">اختر الباقة المناسبة لنوع حسابك لعرض السعر والمدة.</div><button type="button" class="primary full" id="chooseTraderPlanBtn">اختيار هذا العرض والاشتراك به</button><button type="button" class="primary full" id="paySubscriptionFromWalletBtn" style="margin-top:8px;background:#087b42">💳 الدفع من محفظتي وتفعيل الاشتراك فوراً</button><p id="walletSubscriptionPayState" class="muted" aria-live="polite"></p><p id="traderPlanChoiceState" class="muted" aria-live="polite"></p></div>
  <div id="traderPaymentGatewayPanel" class="panel hidden" style="margin-top:10px;border:1px solid #d9ae45"><strong>💳 كود الدفع الخاص بمتجر المدير</strong><p class="muted">بعد اختيار الباقة افتح رابط المتجر وأكمل الدفع بالمبلغ الظاهر. لا ترسل كلمة المرور أو رمز OTP.</p><a class="primary full" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:12px 16px;border-radius:10px" href="https://m.banqi.qi.iq/shortlink/web/csb/f6vlgqz6" target="_blank" rel="noopener noreferrer">فتح متجر SuperQi والدفع الآن</a><div class="notice" style="margin-top:10px"><strong>رقم الاستلام</strong><p style="margin:6px 0" dir="ltr">07733661844</p><p style="margin:0">بعد الدفع أرفق صورة الإيصال ليصل الطلب إلى غرفة اشتراكات المدير. لن يتم تفعيل الباقة إلا بعد مراجعة الإثبات.</p></div></div>
  <div id="traderPaymentFields" class="hidden"><div class="field"><label for="traderPaymentReference">رقم العملية / ملاحظة الدفع (اختياري)</label><input id="traderPaymentReference" maxlength="120" placeholder="رقم العملية الظاهر في الإيصال"></div><div class="field"><label for="traderPaymentProof">صورة إثبات الدفع</label><input id="traderPaymentProof" type="file" accept="image/jpeg,image/png,image/webp" required><small class="muted">صورة واضحة للإيصال، بحد أقصى 5 ميغابايت.</small></div><p class="muted">سيصل الإثبات إلى المدير للمراجعة، وبعد الموافقة ستظهر لك رسالة التفعيل وتاريخ الانتهاء.</p><button type="button" class="primary full" id="requestTraderPaymentBtn">إرسال إثبات الدفع إلى المدير</button></div>
  <p id="traderSubscriptionMessage" class="muted" aria-live="polite"></p>
@@ -2288,7 +2288,26 @@ function selectedTraderPlan(){const key=$("traderSubscriptionPlan")?.value||"mon
 function updateTraderPlanPreview(){const p=selectedTraderPlan(),box=$("traderPlanDetails");if(box)box.textContent=p.name+": "+p.days+" يوماً مقابل "+formatIQD(p.price)+" دينار عراقي. بعد الاختيار أكمل الدفع وأرسل رقم العملية لمراجعة المدير.";}
 const traderPlanSelect=$("traderSubscriptionPlan"),traderPlanButton=$("chooseTraderPlanBtn");
 if(traderPlanSelect)traderPlanSelect.addEventListener("change",updateTraderPlanPreview);
-if(traderPlanButton)traderPlanButton.addEventListener("click",()=>{const p=selectedTraderPlan(),state=$("traderPlanChoiceState");state.textContent="تم اختيار "+p.name+" لمدة "+p.days+" يوماً بسعر "+formatIQD(p.price)+" د.ع. أكمل الدفع عبر SuperQi ثم أدخل رقم العملية أدناه.";const fields=$("traderPaymentFields"),pay=$("requestTraderPaymentBtn"),gateway=$("traderPaymentGatewayPanel");if(gateway)gateway.classList.remove("hidden");if(fields)fields.classList.remove("hidden");if(pay){pay.classList.remove("hidden");pay.textContent="إرسال إثبات الدفع إلى المدير";} $("traderPaymentProof")?.focus();});
+if(traderPlanButton)traderPlanButton.addEventListener("click",()=>{const p=selectedTraderPlan(),state=$("traderPlanChoiceState");state.textContent="تم اختيار "+p.name+" لمدة "+p.days+" يوماً بسعر "+formatIQD(p.price)+" د.ع. يمكنك الدفع من المحفظة أو عبر SuperQi وإرسال الإثبات للمراجعة.";const fields=$("traderPaymentFields"),pay=$("requestTraderPaymentBtn"),gateway=$("traderPaymentGatewayPanel");if(gateway)gateway.classList.remove("hidden");if(fields)fields.classList.remove("hidden");if(pay){pay.classList.remove("hidden");pay.textContent="إرسال إثبات الدفع إلى المدير";}});
+const walletSubscriptionPayButton=$("paySubscriptionFromWalletBtn");
+if(walletSubscriptionPayButton)walletSubscriptionPayButton.addEventListener("click",async()=>{
+ const state=$("walletSubscriptionPayState"),user=auth&&auth.currentUser;
+ if(!user){state.textContent="سجّل الدخول أولاً.";return;}
+ if(!walletFunctions){state.textContent="خدمة المحفظة غير متاحة حالياً.";return;}
+ const plan=selectedTraderPlan(),planId=plan.role+"-"+plan.id;
+ if(!confirm("سيتم خصم "+formatIQD(plan.price)+" من محفظتك مقابل "+plan.name+". هل تؤكد الدفع؟"))return;
+ walletSubscriptionPayButton.disabled=true;state.textContent="جارٍ التحقق من الرصيد وتنفيذ الدفع بأمان…";
+ try{
+  const result=await walletFunctions.httpsCallable("purchaseSubscription")({planId,requestId:newWalletRequestId()});
+  if(!result.data||result.data.success!==true)throw new Error("لم يتم تأكيد عملية الدفع.");
+  state.textContent=result.data.duplicate?"هذه العملية مسجلة مسبقاً.":"تم الدفع وتفعيل الاشتراك بنجاح. تاريخ الانتهاء: "+new Date(result.data.expiresAt).toLocaleDateString("ar-IQ")+".";
+  await loadTraderSubscription();await loadWalletAccount();
+ }catch(error){
+  console.error("Wallet subscription payment:",error);
+  const message=error&&error.message?error.message:"تعذر إتمام الدفع.";
+  state.textContent=message.includes("رصيد")?"رصيد المحفظة غير كافٍ أو المحفظة غير مفعلة.":message;
+ }finally{walletSubscriptionPayButton.disabled=false;}
+});
 updateTraderPlanPreview();
 function subDate(v){try{return v&&typeof v.toDate==="function"?v.toDate():v&&typeof v.seconds==="number"?new Date(v.seconds*1000):v?new Date(v):null;}catch(_){return null;}}
 function subDateText(v){const d=subDate(v);return d&&!isNaN(d.getTime())?d.toLocaleDateString("ar-IQ"):"—";}
