@@ -1714,8 +1714,11 @@ function loadApprovedListings(){
   const user=auth&&auth.currentUser;
   if(!user){window.__approvedListings=[];renderStore();renderHomeCustomerListings();return;}
   db.collection("users").doc(user.uid).get().then(profile=>{
-   const p=profile.exists?profile.data():{},role=p.accountType||p.requestedRole||"",showOffices=role==="consumer",rows=new Map();
-   let pending=showOffices?3:2;
+   const p=profile.exists?profile.data():{},role=p.accountType||p.requestedRole||"consumer",rows=new Map();
+   // Each account sees the marketplace inventory intended for its role.
+   // Consumers browse both trader and office listings; business accounts see their own business type.
+   const visibleSellerRoles=role==="trader"?["trader"]:role==="office"?["office"]:["trader","office"];
+   activeMarketplaceType=role==="trader"?"trader":role==="office"?"office":"all";
    const finish=()=>{
     pending--;if(pending>0)return;
     window.__approvedListings=[...rows.values()].filter(x=>x.image).sort((a,b)=>b.createdAtMs-a.createdAtMs);
@@ -1729,11 +1732,12 @@ function loadApprovedListings(){
     rows.set(d.id,{id:d.id,uid:x.ownerUid||"",sellerName:String(x.sellerName||"صاحب متجر"),sellerUsername:String(x.sellerUsername||""),sellerRole:x.sellerRole==="office"?"office":x.sellerRole==="trader"?"trader":"legacy",priceKind:x.priceKind||"",category:normalizeListingCategory(x.section||x.category||"other"),listingSubcategory:x.listingSubcategory||"",sparePartCategory:x.sparePartCategory||"",phoneModel:x.phoneModel||"",title:x.title||"",description:x.description||"",price:Number(x.priceIQD||0),quantity:Number(x.quantity??0),image:x.imageData||"",location:x.location||null,status:x.status,createdAtMs:ts,city:x.city||""});
    });
    const statuses=["approved","sold_out","sold"];
+   let pending=visibleSellerRoles.length+1;
    const watch=(label,query)=>approvedListingsUnsubscribe.push(query.onSnapshot(s=>{take(s);finish();},e=>{console.error(label,e);finish();}));
-   // Trader publications are available in the main page for all signed-in accounts.
-   watch("Trader listings",db.collection("listings").where("sellerRole","==","trader").where("status","in",statuses).limit(200));
-   // Preserve the existing visibility rule for office publications.
-   if(showOffices)watch("Office listings",db.collection("listings").where("sellerRole","==","office").where("status","in",statuses).limit(150));
+   visibleSellerRoles.forEach(sellerRole=>{
+    watch(sellerRole+" listings",db.collection("listings").where("sellerRole","==",sellerRole).where("status","in",statuses).limit(sellerRole==="trader"?200:150));
+   });
+   // Always include the signed-in user's own listings, without duplicating records.
    watch("Own listings",db.collection("listings").where("ownerUid","==",user.uid).where("status","in",statuses).limit(150));
   }).catch(e=>console.error("Listing profile:",e));
  }catch(e){console.error("Public listings unavailable:",e);}
