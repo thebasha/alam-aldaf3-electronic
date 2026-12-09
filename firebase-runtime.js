@@ -9,3 +9,12 @@ import "firebase/compat/storage";
 if (typeof window !== "undefined") {
   window.firebase = firebase;
 }
+
+// Keep the browser tab and installed web app aligned with the approved brand.
+if (typeof document !== "undefined") {
+  document.title = "كلشي يمك | KULSHI";
+  const applicationName = document.querySelector('meta[name="application-name"]');
+  if (applicationName) applicationName.setAttribute("content", "كلشي يمك");
+  const themeColor = document.querySelector('meta[name="theme-color"]');
+  if (themeColor) themeColor.setAttribute("content", "#0b3d91");
+}
