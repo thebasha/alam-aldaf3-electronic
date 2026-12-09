@@ -5799,11 +5799,15 @@ body:has(#appView:not(.hidden)) .top .welcome{display:none!important}
  drawer.querySelector(".basha-drawer-head")?.insertAdjacentElement("afterend",profile);
  const groups=[
   {title:"الرئيسية",icon:"🏠",direct:"home"},
-  {title:"المحفظة والحسابات",icon:"💳",items:[["فتح المحفظة","wallet"],["عملياتي المالية","wallet"]]},
-  {title:"التسوق والأسواق",icon:"🛍️",items:[["المتجر والمنتجات","store"],["سوق الجمعة","fridayMarketPage"],["الإعلانات والعروض","customer-ads"],["منتجاتي وإعلاناتي","profile","myStoreProducts"]]},
-  {title:"الخدمات",icon:"⚙️",items:[["التطبيقات والألعاب","services"],["خدمات المكاتب","services"],["التكسي والنقل","transport"],["نشر إعلان أو منتج","publish"]]},
+  {title:"التسوق والمتاجر",icon:"🛍️",items:[["المتجر والمنتجات","store"],["نشر منتج أو إعلان","publish"],["سلة المشتريات","cart"],["قطع الغيار","spareParts"],["سوق الجمعة","fridayMarketPage"],["الإعلانات والعروض","customer-ads"],["منتجاتي وإعلاناتي","profile","myStoreProducts"]]},
+  {title:"الأقسام والمنتجات",icon:"🧩",items:[["جميع أقسام المنتجات","services"],["العقارات والمنازل","services"],["السيارات والمركبات","services"],["الهواتف والإكسسوارات","services"],["البطاقات والأرصدة والألعاب","services"]]},
+  {title:"التجار والمكاتب",icon:"🏪",items:[["دليل التجار","communityListingsPage"],["المحال والمكاتب والخدمات الحكومية والاستنساخ","officeCommunityListingsPage"]]},
+  {title:"الصحة والخدمات الطبية",icon:"🩺",items:[["دليل الأطباء والحجز","doctorDirectoryPage"],["دليل الصيدليات والطلبات","pharmacyDirectoryPage"],["حجوزاتي والوصفات","medicalRequestsPage"]]},
+  {title:"التكسي والتوصيل والنقل",icon:"🚕",items:[["طلب تكسي أو توصيل أو نقل","transport"]]},
+  {title:"الدفع والشحن والمحفظة",icon:"💳",items:[["المحفظة","wallet"],["عملياتي المالية","wallet"]]},
+  {title:"المبيعات والمخزون",icon:"🧾",items:[["نقطة البيع والمخزون والباركود","aiposPage"]]},
+  {title:"الطلبات والمشتريات",icon:"📦",direct:"orders"},
   {title:"الاشتراكات",icon:"👑",items:[["باقتي واشتراكي","profile","traderSubscriptionCard"]]},
-  {title:"طلباتي وإشعاراتي",icon:"🔔",direct:"orders"},
   {title:"حسابي وملفي الشخصي",icon:"👤",items:[["عرض الملف الشخصي","profile"],["بيانات الحساب وتعديلها","profile","profileForm"],["الأصدقاء","alamFriendsPage"]]},
   {title:"الدعم والمساعدة",icon:"🎧",items:[["الاقتراحات والشكاوى","alamFeedbackPage"],["رسائلي والتنبيهات","alamMessagesPage"],["الدعم الفني","bashaSupportPage"],["حول التطبيق","bashaAboutPage"]]},
   {title:"الإدارة",icon:"🛡️",direct:"admin",admin:true}
