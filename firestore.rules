@@ -518,16 +518,11 @@ service cloud.firestore {
 
     match /listings/{listingId} {
       allow create: if signedIn() && globalPublishingEnabled() && validListing();
+      // Approved marketplace listings are visible to every signed-in account,
+      // so merchant products appear on the home page for consumers and businesses.
       allow read: if isAdmin()
         || (signedIn() && resource.data.ownerUid == request.auth.uid)
-        || (signedIn()
-          && resource.data.status in ['approved', 'sold_out', 'sold']
-          && resource.data.sellerRole == 'trader'
-          && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountType == 'office')
-        || (signedIn()
-          && resource.data.status in ['approved', 'sold_out', 'sold']
-          && resource.data.sellerRole == 'office'
-          && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountType == 'consumer');
+        || (signedIn() && resource.data.status in ['approved', 'sold_out', 'sold']);
       allow update: if isAdmin()
         || (signedIn()
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['quantity', 'status', 'updatedAt', 'lastOrderId', 'lastOrderQuantity'])

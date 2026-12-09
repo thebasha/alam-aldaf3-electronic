@@ -912,7 +912,44 @@ body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-separator
 }
 </style>
 
-<style id="alam-home-six-category-pages">#home .community-grid-six{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}#home .community-grid-six button{min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}#home .community-grid-six button span{font-size:25px}#home .community-grid-six button b{font-size:13px;text-align:center}@media(max-width:360px){#home .community-grid-six{gap:6px}#home .community-grid-six button{min-height:76px}#home .community-grid-six button b{font-size:11px}}</style></head>
+<style id="alam-home-six-category-pages">#home .community-grid-six{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}#home .community-grid-six button{min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}#home .community-grid-six button span{font-size:25px}#home .community-grid-six button b{font-size:13px;text-align:center}@media(max-width:360px){#home .community-grid-six{gap:6px}#home .community-grid-six button{min-height:76px}#home .community-grid-six button b{font-size:11px}}</style>
+<style id="kulshi-approved-login-reference-v2">
+/* Approved KULSHI login reference: bright blue sky, white login panel and six illustrated service tiles. */
+body:has(#loginView:not(.hidden)){background:#eaf3ff!important;background-image:linear-gradient(180deg,#1685df 0%,#d8eaff 36%,#f7fbff 100%)!important;color:#10254a!important}
+body:has(#loginView:not(.hidden)) .shell{width:100%!important;max-width:100%!important;min-height:100svh!important;padding:0 0 18px!important}
+body:has(#loginView:not(.hidden)) #loginView{width:100%!important;max-width:820px!important;margin:0 auto!important;padding:0 18px 8px!important}
+body:has(#loginView:not(.hidden)) .auth-hero{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:0!important;min-height:0!important;margin:0 -18px!important;padding:22px 18px 24px!important;overflow:hidden!important;border:0!important;border-radius:0 0 42px 42px!important;background:radial-gradient(ellipse at 50% 18%,#b9e6ff 0,#55b9f5 32%,#0876d1 72%,#0645a4 100%)!important;box-shadow:0 12px 28px #0b4c9b35!important;color:#082d70!important}
+.kulshi-login-brand{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;width:100%!important;gap:5px!important;text-align:center!important}
+.kulshi-login-brand img{display:block!important;width:min(76vw,290px)!important;height:clamp(125px,29vw,220px)!important;object-fit:contain!important;filter:drop-shadow(0 8px 12px #063b8b55)!important}
+.kulshi-login-brand>span:not(.entry-live){font-size:clamp(13px,3vw,19px)!important;font-weight:900!important;color:#082f78!important}
+.kulshi-login-brand .entry-live{display:none!important}
+body:has(#loginView:not(.hidden)) .entry-main{display:block!important;width:100%!important;padding:0!important;text-align:center!important}
+body:has(#loginView:not(.hidden)) .entry-refresh .auth-brand{text-align:center!important}
+body:has(#loginView:not(.hidden)) .entry-refresh .auth-brand h1{display:none!important}
+body:has(#loginView:not(.hidden)) .entry-refresh .auth-brand strong{display:inline-block!important;margin:8px auto 3px!important;padding:7px 30px!important;border-radius:28px!important;background:#073eaa!important;border:2px solid #ffcf42!important;color:#fff!important;font-size:clamp(21px,5vw,30px)!important;line-height:1.3!important;box-shadow:0 5px 12px #073eaa35!important}
+body:has(#loginView:not(.hidden)) .entry-refresh .auth-brand p{margin:5px 0 0!important;color:#082d70!important;font-size:clamp(16px,3.6vw,23px)!important;font-weight:900!important}
+body:has(#loginView:not(.hidden)) .entry-ad{display:none!important}
+body:has(#loginView:not(.hidden)) .entry-refresh .auth-services{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;width:100%!important;margin:16px 0 0!important;padding:0!important}
+body:has(#loginView:not(.hidden)) .entry-refresh .auth-services span{display:flex!important;min-height:94px!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:7px!important;padding:10px 5px!important;border:1px solid #c5d9f6!important;border-bottom:5px solid #1458d4!important;border-radius:22px!important;background:linear-gradient(160deg,#fff,#f0f6ff)!important;color:#0a2450!important;font-size:clamp(11px,2.6vw,15px)!important;font-weight:900!important;line-height:1.45!important;text-align:center!important;box-shadow:0 5px 12px #164e9b20!important}
+body:has(#loginView:not(.hidden)) .loginbox.auth-card{margin:14px 0 0!important;padding:clamp(18px,4vw,30px)!important;border:1px solid #c5d8fb!important;border-radius:32px!important;background:linear-gradient(155deg,#fff,#f7faff)!important;color:#10254a!important;box-shadow:0 12px 30px #164c9b25!important}
+body:has(#loginView:not(.hidden)) .auth-title{margin:0 0 18px!important}
+body:has(#loginView:not(.hidden)) .auth-title h2{color:#0a1e49!important;font-size:clamp(22px,4.5vw,30px)!important;font-weight:900!important}
+body:has(#loginView:not(.hidden)) .auth-title p{color:#3b527c!important;font-size:clamp(13px,2.8vw,18px)!important}
+body:has(#loginView:not(.hidden)) .auth-card .field{margin:12px 0!important}
+body:has(#loginView:not(.hidden)) .auth-card .field label{display:none!important}
+body:has(#loginView:not(.hidden)) .auth-card .field input{min-height:62px!important;padding:14px 18px!important;border:2px solid #c3d5f5!important;border-radius:22px!important;background:#f1f5ff!important;color:#10254a!important;font-size:clamp(16px,3vw,21px)!important;text-align:right!important}
+body:has(#loginView:not(.hidden)) .auth-card .field input::placeholder{color:#7183a5!important;opacity:1!important}
+body:has(#loginView:not(.hidden)) .auth-login{min-height:68px!important;margin-top:8px!important;border:0!important;border-radius:23px!important;background:linear-gradient(90deg,#0646c8,#145ce0)!important;color:#fff!important;font-size:clamp(19px,4vw,25px)!important;font-weight:900!important;box-shadow:0 7px 16px #0646c83b!important}
+body:has(#loginView:not(.hidden)) .auth-link{color:#174bb4!important;font-weight:800!important}
+body:has(#loginView:not(.hidden)) .auth-separator{color:#10254a!important;font-size:18px!important;font-weight:900!important}
+body:has(#loginView:not(.hidden)) .auth-separator:before,body:has(#loginView:not(.hidden)) .auth-separator:after{background:#b6c8e8!important}
+body:has(#loginView:not(.hidden)) .auth-register{min-height:62px!important;border:2px solid #174bd0!important;border-radius:22px!important;background:#fff!important;color:#1748bd!important;font-size:clamp(17px,3.6vw,22px)!important;font-weight:900!important}
+.kulshi-login-footer{display:flex;align-items:center;justify-content:space-around;flex-wrap:wrap;gap:10px;margin:14px -18px 0;padding:18px 12px;background:linear-gradient(100deg,#0643a7,#062b76)!important;color:#fff!important;font-size:clamp(12px,2.8vw,17px)!important;font-weight:900!important;text-align:center}
+.kulshi-login-footer span,.kulshi-login-footer b{display:block}
+@media(max-width:390px){body:has(#loginView:not(.hidden)) .entry-refresh .auth-services{gap:7px!important}body:has(#loginView:not(.hidden)) .entry-refresh .auth-services span{min-height:84px!important;border-radius:17px!important;padding:7px 3px!important}body:has(#loginView:not(.hidden)) .auth-card .field input{min-height:56px!important}}
+@media(min-width:700px){body:has(#loginView:not(.hidden)) #loginView{max-width:900px!important}body:has(#loginView:not(.hidden)) .auth-hero{border-radius:0 0 52px 52px!important}.kulshi-login-brand img{height:220px!important}.kulshi-login-footer{border-radius:0 0 20px 20px}}
+</style>
+</head>
 <body>
 <style id="sadaqa-shortcut-style">
 #sadaqaShortcut{position:fixed;top:14px;left:14px;z-index:10050;display:flex;align-items:center;gap:7px;padding:10px 13px;border:1px solid #f0cf78;border-radius:999px;background:linear-gradient(135deg,#075b47,#0b8b69);color:#fff;font:800 13px inherit;box-shadow:0 5px 18px #0005;cursor:pointer;direction:rtl}
@@ -940,15 +977,15 @@ body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-separator
 <div id="loginView" class="loginwrap">
  <div class="auth-hero entry-refresh entry-premium" dir="rtl" lang="ar">
   <div class="kulshi-login-brand" aria-label="كلشي KULSHI - كلشي يمك"><img src="assets/kulshi-logo.svg" alt="شعار كلشي KULSHI"><span>منصتك الرقمية المتكاملة</span><span class="entry-live">● أهلاً بك</span></div>
-  <div class="entry-main"><div class="auth-brand"><h1>كلشي</h1><strong>كلشي يمك</strong><p>كل احتياجاتك وخدماتك في مكان واحد؛ تسوّق، بيع، احجز، واطلب بسهولة.</p></div></div>
-  <div class="entry-ad"><span class="entry-ad-icon">⚡</span><span><b>كل ما تحتاجه… بخطوات أسهل</b><small>خدمات يومية، معاملات إلكترونية، تسوّق وحجوزات في تطبيق واحد</small></span><span class="entry-ad-arrow">←</span></div>
-  <div class="auth-services"><span>🛍️ المتجر والمنتجات</span><span>💳 الدفع الإلكتروني</span><span>🩺 الأطباء والحجوزات</span><span>💊 الصيدليات والطلبات</span><span>🖨️ الاستنساخ والمستمسكات</span><span>🔧 قطع الغيار والصيانة</span><span>📦 الطلبات والتوصيل</span><span>🏪 حسابات التجار والمكاتب</span></div>
+  <div class="entry-main"><div class="auth-brand"><h1>كلشي</h1><strong>كلشي يمك</strong><p>عالم الدفع الإلكتروني</p></div></div>
+  
+  <div class="auth-services" aria-label="أقسام وخدمات كلشي"><span>🩺 الأطباء والحجوزات</span><span>💊 الصيدليات</span><span>🏪 التجار والمحلات</span><span>🏢 المكاتب والخدمات</span><span>💼 العمل والوظائف</span><span>🚕 التكسي والتوصيل</span></div>
  </div>
  <div class="loginbox auth-card">
   <div id="signInPanel">
-   <div class="auth-title"><h2>مرحباً بك</h2><p>سجّل دخولك للاستمتاع بجميع خدماتنا</p></div>
-   <div class="field"><label for="username">البريد الإلكتروني</label><input id="username" type="email" autocomplete="username" maxlength="120" placeholder="أدخل بريدك الإلكتروني"></div>
-   <div class="field"><label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password" maxlength="128" placeholder="أدخل كلمة المرور"></div>
+   <div class="auth-title"><h2>مرحباً بك في كلشي</h2><p>سجّل دخولك للوصول إلى جميع خدماتنا</p></div>
+   <div class="field"><label for="username">البريد الإلكتروني</label><input id="username" type="email" autocomplete="username" maxlength="120" placeholder="البريد الإلكتروني"></div>
+   <div class="field"><label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password" maxlength="128" placeholder="كلمة المرور"></div>
    <button class="primary full auth-login" id="loginBtn" type="button">تسجيل الدخول　➜</button>
    <button class="smalllink auth-link" id="forgotPasswordBtn" type="button">نسيت كلمة المرور؟</button>
    <div class="auth-separator">أو</div>
@@ -1003,6 +1040,7 @@ body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-separator
     <small id="appDownloadQrState" aria-live="polite">رمز التنزيل يفتح ملف APK الرسمي مباشرة.</small>
    </section>
  </div>
+ <footer class="kulshi-login-footer" dir="rtl"><span>🔒 بياناتك في أمان معنا</span><b>كلشي · عالمك بين يديك</b></footer>
 </div>
 <main id="appView" class="content hidden">
  <div id="alamSectionBackWrap" dir="rtl" hidden><button id="alamSectionBackButton" type="button" onclick="goBackPage()" aria-label="الرجوع إلى القسم السابق">→ رجوع</button></div>
@@ -1023,14 +1061,14 @@ body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-separator
    <button type="button" data-home-shortcut="friday" aria-label="سوق الجمعة" aria-expanded="false" title="سوق الجمعة"><span>🏪</span></button>
   </div>
   <section id="homeShortcutDetails" class="home-shortcut-details" dir="rtl" aria-live="polite" hidden></section>
-<section class="community-hub" dir="rtl" aria-label="الأقسام الرئيسية"><div class="community-grid community-grid-six">
+<section class="community-hub" dir="rtl" aria-label="الأقسام الرئيسية"><h3 class="home-main-sections-title">أقسام التطبيق</h3><div class="community-grid community-grid-six">
 <button type="button" onclick="showPage('doctorDirectoryPage');directory('doctor')"><span>🩺</span><b>الأطباء</b></button>
-<button type="button" onclick="openCommunityListings('trader')"><span>🏪</span><b>التجار</b></button>
-<button type="button" onclick="openCommunityListings('office')"><span>🏢</span><b>المحال والمكاتب</b></button>
-<button type="button" onclick="showPage('alamWorkTransportPage');setTimeout(()=>document.querySelector('[data-aw-mode=jobs]')?.click(),100)"><span>💼</span><b>الأعمال</b></button>
-<button type="button" onclick="showPage('transport')"><span>🚕</span><b>التكسي والنقليات</b></button>
-<button type="button" onclick="showPage('customer-ads')"><span>🛍️</span><b>المستهلكون</b></button>
-</div></section><div class="alam-home-products-head" dir="rtl"><h3>🛒 أحدث المنتجات</h3><button type="button" onclick="showPage('customer-ads')">المزيد ❮</button></div>
+<button type="button" onclick="showPage('pharmacyDirectoryPage')"><span>💊</span><b>الصيدليات</b></button>
+<button type="button" onclick="openCommunityListings('trader')"><span>🏪</span><b>التجار والمحلات</b></button>
+<button type="button" onclick="openCommunityListings('office')"><span>🏢</span><b>المكاتب</b></button>
+<button type="button" onclick="showPage('alamWorkTransportPage');setTimeout(()=>document.querySelector('[data-aw-mode=jobs]')?.click(),100)"><span>💼</span><b>العمل والوظائف</b></button>
+<button type="button" onclick="showPage('transport')"><span>🚕</span><b>التكسي والتوصيل</b></button>
+</div></section><div class="alam-home-products-head" dir="rtl"><h3>🛍️ أحدث منشورات التجار والمكاتب</h3><button type="button" onclick="showPage('customer-ads')">المزيد ❮</button></div>
   <button class="primary full alam-publish-cta" type="button" onclick="openPublishPage()">＋ نشر منتج جديد</button>
   <div class="store-tabs" id="marketplaceTypeTabs" aria-label="قوائم السوق" style="display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap"><button type="button" class="active" data-market-type="all">🛍️ الكل</button><button type="button" data-market-type="trader">📦 قائمة التاجر · جملة</button><button type="button" data-market-type="office">🏢 قائمة المكتب · مفرد</button></div>
   <div class="store-search"><input id="homeListingSearchSecondary" type="search" placeholder="ابحث عن منتج أو وصف..." autocomplete="off" aria-label="ابحث في منتجات المستخدمين"></div>
@@ -1212,7 +1250,7 @@ body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-separator
  <ul id="subscriptionRoleList" style="margin:8px 0;padding:10px 28px;background:var(--panel-soft,#f4f7fa);border-radius:10px"><li id="subscriptionRoleItem">سيتم عرض اشتراك نوع حسابك هنا.</li></ul>
  <p class="muted" id="traderSubscriptionInfo">تظهر هنا باقات نوع حسابك فقط. اختر مدة الاشتراك ثم أكمل الدفع.</p>
  <div class="rowitem" style="flex-wrap:wrap"><button type="button" class="primary" id="startTraderTrialBtn">التجربة المجانية</button></div>
- <div class="panel" style="margin-top:10px;border:1px solid #d9ae45"><strong>📋 اختر عرض الاشتراك</strong><p class="muted">اضغط على القائمة واختر مدة الاشتراك المناسبة لك.</p><div class="field"><label for="traderSubscriptionPlan">عروض الاشتراك</label><select id="traderSubscriptionPlan"><option value="monthly">اشتراك شهري</option><option value="threeMonths">اشتراك 3 أشهر</option></select></div><div id="traderPlanDetails" class="notice">اختر الباقة المناسبة لنوع حسابك لعرض السعر والمدة.</div><button type="button" class="primary full" id="chooseTraderPlanBtn">اختيار هذا العرض والاشتراك به</button><p id="traderPlanChoiceState" class="muted" aria-live="polite"></p></div>
+ <div class="panel" style="margin-top:10px;border:1px solid #d9ae45"><strong>📋 اختر عرض الاشتراك</strong><p class="muted">اضغط على القائمة واختر مدة الاشتراك المناسبة لك.</p><div class="field"><label for="traderSubscriptionPlan">عروض الاشتراك</label><select id="traderSubscriptionPlan"><option value="monthly">اشتراك شهري</option><option value="threeMonths">اشتراك 3 أشهر</option></select></div><div id="traderPlanDetails" class="notice">اختر الباقة المناسبة لنوع حسابك لعرض السعر والمدة.</div><button type="button" class="primary full" id="chooseTraderPlanBtn">اختيار هذا العرض والاشتراك به</button><button type="button" class="primary full" id="paySubscriptionFromWalletBtn" style="margin-top:8px;background:#087b42">💳 الدفع من محفظتي وتفعيل الاشتراك فوراً</button><p id="walletSubscriptionPayState" class="muted" aria-live="polite"></p><p id="traderPlanChoiceState" class="muted" aria-live="polite"></p></div>
  <div id="traderPaymentGatewayPanel" class="panel hidden" style="margin-top:10px;border:1px solid #d9ae45"><strong>💳 كود الدفع الخاص بمتجر المدير</strong><p class="muted">بعد اختيار الباقة افتح رابط المتجر وأكمل الدفع بالمبلغ الظاهر. لا ترسل كلمة المرور أو رمز OTP.</p><a class="primary full" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:12px 16px;border-radius:10px" href="https://m.banqi.qi.iq/shortlink/web/csb/f6vlgqz6" target="_blank" rel="noopener noreferrer">فتح متجر SuperQi والدفع الآن</a><div class="notice" style="margin-top:10px"><strong>رقم الاستلام</strong><p style="margin:6px 0" dir="ltr">07733661844</p><p style="margin:0">بعد الدفع أرفق صورة الإيصال ليصل الطلب إلى غرفة اشتراكات المدير. لن يتم تفعيل الباقة إلا بعد مراجعة الإثبات.</p></div></div>
  <div id="traderPaymentFields" class="hidden"><div class="field"><label for="traderPaymentReference">رقم العملية / ملاحظة الدفع (اختياري)</label><input id="traderPaymentReference" maxlength="120" placeholder="رقم العملية الظاهر في الإيصال"></div><div class="field"><label for="traderPaymentProof">صورة إثبات الدفع</label><input id="traderPaymentProof" type="file" accept="image/jpeg,image/png,image/webp" required><small class="muted">صورة واضحة للإيصال، بحد أقصى 5 ميغابايت.</small></div><p class="muted">سيصل الإثبات إلى المدير للمراجعة، وبعد الموافقة ستظهر لك رسالة التفعيل وتاريخ الانتهاء.</p><button type="button" class="primary full" id="requestTraderPaymentBtn">إرسال إثبات الدفع إلى المدير</button></div>
  <p id="traderSubscriptionMessage" class="muted" aria-live="polite"></p>
@@ -1712,39 +1750,40 @@ function loadApprovedListings(){
   (approvedListingsUnsubscribe||[]).forEach(off=>{try{off();}catch(_){}});
   approvedListingsUnsubscribe=[];
   const user=auth&&auth.currentUser;
-  if(!user){window.__approvedListings=[];renderStore();renderHomeCustomerListings();return;}
-  db.collection("users").doc(user.uid).get().then(profile=>{
-   const p=profile.exists?profile.data():{},role=p.accountType||p.requestedRole||"consumer",rows=new Map();
-   // Each account sees the marketplace inventory intended for its role.
-   // Consumers browse both trader and office listings; business accounts see their own business type.
-   const visibleSellerRoles=role==="trader"?["trader"]:role==="office"?["office"]:["trader","office"];
-   activeMarketplaceType=role==="trader"?"trader":role==="office"?"office":"all";
-   const finish=()=>{
-    pending--;if(pending>0)return;
-    window.__approvedListings=[...rows.values()].filter(x=>x.image).sort((a,b)=>b.createdAtMs-a.createdAtMs);
-    renderStore();renderHomeCustomerListings();renderCustomerCart();
-    if(typeof renderCommunityListings==="function")renderCommunityListings();
-    document.dispatchEvent(new CustomEvent("alam:listings-live-updated"));
-    const stamp=$("listingsLastUpdated");if(stamp)stamp.textContent="آخر تحديث مباشر: "+new Date().toLocaleTimeString("ar-IQ");
-   };
-   const take=snap=>snap.docs.forEach(d=>{
+  if(!user){
+   const cached=typeof getLocalListings==="function"?getLocalListings():[];
+   window.__approvedListings=(cached||[]).filter(x=>x&&x.image).map(x=>({...x,sellerRole:x.sellerRole==="office"?"office":"trader"}));
+   activeMarketplaceType="all";renderStore();renderHomeCustomerListings();return;
+  }
+  const rows=new Map(),statuses=["approved","sold_out","sold"];
+  const finish=()=>{
+   window.__approvedListings=[...rows.values()].sort((a,b)=>(b.createdAtMs||0)-(a.createdAtMs||0));
+   activeMarketplaceType="all";
+   renderStore();renderHomeCustomerListings();renderCustomerCart();
+   if(typeof renderCommunityListings==="function")renderCommunityListings();
+   document.dispatchEvent(new CustomEvent("alam:listings-live-updated"));
+   const stamp=$("listingsLastUpdated");if(stamp)stamp.textContent="آخر تحديث مباشر: "+new Date().toLocaleTimeString("ar-IQ");
+  };
+  const query=db.collection("listings").where("status","in",statuses).limit(400);
+  const stop=query.onSnapshot(snapshot=>{
+   rows.clear();
+   snapshot.docs.forEach(d=>{
     const x=d.data(),ts=x.createdAt&&typeof x.createdAt.toMillis==="function"?x.createdAt.toMillis():0;
-    rows.set(d.id,{id:d.id,uid:x.ownerUid||"",sellerName:String(x.sellerName||"صاحب متجر"),sellerUsername:String(x.sellerUsername||""),sellerRole:x.sellerRole==="office"?"office":x.sellerRole==="trader"?"trader":"legacy",priceKind:x.priceKind||"",category:normalizeListingCategory(x.section||x.category||"other"),listingSubcategory:x.listingSubcategory||"",sparePartCategory:x.sparePartCategory||"",phoneModel:x.phoneModel||"",title:x.title||"",description:x.description||"",price:Number(x.priceIQD||0),quantity:Number(x.quantity??0),image:x.imageData||"",location:x.location||null,status:x.status,createdAtMs:ts,city:x.city||""});
+    const role=x.sellerRole==="office"?"office":"trader";
+    rows.set(d.id,{id:d.id,uid:x.ownerUid||"",sellerName:String(x.sellerName||"صاحب متجر"),sellerUsername:String(x.sellerUsername||""),sellerRole:role,priceKind:x.priceKind|| (role==="trader"?"wholesale":"retail"),category:normalizeListingCategory(x.section||x.category||"other"),listingSubcategory:x.listingSubcategory||"",sparePartCategory:x.sparePartCategory||"",phoneModel:x.phoneModel||"",title:String(x.title||"منتج من التاجر"),description:String(x.description||""),price:Number(x.priceIQD||0),quantity:Number(x.quantity??0),image:String(x.imageData||x.image||x.imageUrl||x.thumbnailUrl||""),location:x.location||null,status:x.status,createdAtMs:ts,city:x.city||""});
    });
-   const statuses=["approved","sold_out","sold"];
-   let pending=visibleSellerRoles.length+1;
-   const watch=(label,query)=>approvedListingsUnsubscribe.push(query.onSnapshot(s=>{take(s);finish();},e=>{console.error(label,e);finish();}));
-   visibleSellerRoles.forEach(sellerRole=>{
-    watch(sellerRole+" listings",db.collection("listings").where("sellerRole","==",sellerRole).where("status","in",statuses).limit(sellerRole==="trader"?200:150));
-   });
-   // Always include the signed-in user's own listings, without duplicating records.
-   watch("Own listings",db.collection("listings").where("ownerUid","==",user.uid).where("status","in",statuses).limit(150));
-  }).catch(e=>console.error("Listing profile:",e));
- }catch(e){console.error("Public listings unavailable:",e);}
+   finish();
+  },error=>{
+   console.error("Approved merchant listings:",error);
+   const stamp=$("listingsLastUpdated");if(stamp)stamp.textContent="تعذر تحميل منشورات التجار. تحقق من نشر قواعد Firestore.";
+   finish();
+  });
+  approvedListingsUnsubscribe.push(stop);
+ }catch(e){console.error("Public listings unavailable:",e);const stamp=$("listingsLastUpdated");if(stamp)stamp.textContent="تعذر تحميل منشورات التجار.";}
 }
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&auth.currentUser)loadApprovedListings();});
- $("retryPendingListings").addEventListener("click",retryPendingListings);
- refreshPendingListingsButton();
+$("retryPendingListings").addEventListener("click",retryPendingListings);
+refreshPendingListingsButton();
 
 function renderStore(){
  const all=(window.__approvedListings||[]).filter(x=>x.status==="approved");
@@ -1777,24 +1816,30 @@ function renderCustomerCart(){
 let activeHomeListingCategory="all";
 function normalizeListingCategory(key){return ({phones:"accessories",telecom:"cards",internet:"cards"})[key]||key||"other";}
 function listingCategoryName(key){return ({solar_energy:"☀️ الطاقة الشمسية",spare_parts:"🔧 قطع غيار الهواتف ومستلزمات الصيانة",accessories:"📱 الهواتف والإكسسوارات",cards:"💳 البطاقات الإلكترونية والأرصدة",games:"🎮 الألعاب",property:"🏠 البناء والعقارات",vehicles:"🚗 السيارات والدراجات",pets:"🐦 الطيور والدواجن",food:"🥬 المواد الغذائية",construction:"🧱 المواد الإنشائية",electrical:"⚡ الكهربائيات",cosmetics:"💄 مستحضرات التجميل",other:"🛍️ قسم متنوع ومختلط"})[normalizeListingCategory(key)]||"🛍️ قسم متنوع ومختلط";}
-function sellerLabelHtml(x){const name=String(x.sellerName||"تاجر غير محدد");const username=x.sellerUsername?" · @"+String(x.sellerUsername):"";return '<small style="display:block;margin-top:5px;color:#765c00;font-weight:700">👤 التاجر: '+escapeHtml(name)+escapeHtml(username)+'</small>';}
+function sellerLabelHtml(x){const name=String(x.sellerName||"تاجر غير محدد");const username=x.sellerUsername?" · @"+String(x.sellerUsername):"";const role=x.sellerRole==="office"?"المكتب":"التاجر";return '<small style="display:block;margin-top:5px;color:#765c00;font-weight:700">👤 '+role+": "+escapeHtml(name)+escapeHtml(username)+"</small>";}
+function homeListingCardHtml(x,height){
+ const media=x.image?'<img src="'+escapeHtml(x.image)+'" alt="" style="width:100%;height:'+height+'px;object-fit:cover;border-radius:12px">':'<div style="height:'+height+'px;display:grid;place-items:center;border-radius:12px;background:#e9eef4;color:#526579;font-size:34px">🛍️</div>';
+ const price=x.price>0?formatIQD(x.price)+" د.ع":"تواصل مع البائع";
+ return '<button class="store-item" type="button" data-product-id="'+escapeHtml(x.id)+'">'+media+'<strong>'+escapeHtml(x.title)+'</strong>'+sellerLabelHtml(x)+'<small>'+listingCategoryName(x.category)+' · '+(x.priceKind==="wholesale"?"جملة ":x.priceKind==="retail"?"مفرد ":"")+price+' · '+(x.status==="sold_out"?"نفذت الكمية":x.status==="sold"?"مباع":"متوفر")+'</small></button>';
+}
 function renderHomeCustomerListings(){
  const root=$("homeCustomerListings"),preview=$("homeCustomerListingsPreview");
  const q=(($("homeListingSearch")&&$("homeListingSearch").value)||"").trim().toLocaleLowerCase("ar");
- const all=(window.__approvedListings||[]).filter(x=>x.image&&(activeMarketplaceType==="all"||x.sellerRole===activeMarketplaceType)).slice().sort((a,b)=>(b.createdAtMs||0)-(a.createdAtMs||0));
- const listings=all.filter(x=>(activeHomeListingCategory==="all"||normalizeListingCategory(x.category)===normalizeListingCategory(activeHomeListingCategory))&&(!q||[x.title,x.description,x.category,x.city].join(" ").toLocaleLowerCase("ar").includes(q)));
+ const all=(window.__approvedListings||[]).slice().sort((a,b)=>(b.createdAtMs||0)-(a.createdAtMs||0));
+ const listings=all.filter(x=>(activeMarketplaceType==="all"||x.sellerRole===activeMarketplaceType)&&(activeHomeListingCategory==="all"||normalizeListingCategory(x.category)===normalizeListingCategory(activeHomeListingCategory))&&(!q||[x.title,x.description,x.category,x.city,x.sellerName].join(" ").toLocaleLowerCase("ar").includes(q)));
  if(root){
-  if(!listings.length){root.innerHTML='<div class="panel empty">لا توجد منتجات مطابقة لبحثك حالياً.</div>';}
+  if(!listings.length){root.innerHTML='<div class="panel empty">لا توجد منشورات معتمدة حالياً. ستظهر منشورات التجار والمكاتب هنا تلقائياً فور نشرها.</div>';}
   else{
-   const groups=activeHomeListingCategory==="all"?marketplaceOrderedCategories():[normalizeListingCategory(activeHomeListingCategory)];
-   root.innerHTML=groups.map(key=>{const items=listings.filter(x=>x.category===key);return '<div class="panel home-category-panel"><div class="rowitem"><strong>'+listingCategoryName(key)+'</strong><span class="muted">'+items.length+' منتج</span></div><button class="smalllink home-add-product" type="button" data-home-add-cat="'+key+'">＋ إضافة منتج لهذا القسم</button><div class="store-grid" style="margin-top:10px">'+(items.length?items.slice(0,8).map(x=>'<button class="store-item" type="button" data-product-id="'+escapeHtml(x.id)+'"><img src="'+escapeHtml(x.image)+'" alt="" style="width:100%;height:105px;object-fit:cover;border-radius:12px"><strong>'+escapeHtml(x.title)+'</strong>'+sellerLabelHtml(x)+'<small>'+(x.priceKind==="wholesale"?"سعر جملة · ":x.priceKind==="retail"?"سعر مفرد · ":"السعر المعلن · ")+formatIQD(x.price)+' · '+(x.status==="sold_out"?"نفذت الكمية":x.status==="sold"?"مباع":"متوفر")+'</small></button>').join(""):'<div class="store-empty">لا توجد منتجات في هذا القسم بعد.</div>')+'</div></div>';}).join("");
+   const groups=activeHomeListingCategory==="all"?(typeof window.marketplaceOrderedCategories==="function"?window.marketplaceOrderedCategories():[...new Set(listings.map(x=>x.category))]):[normalizeListingCategory(activeHomeListingCategory)];
+   root.innerHTML=groups.map(key=>{const items=listings.filter(x=>x.category===key);if(!items.length)return "";return '<div class="panel home-category-panel"><div class="rowitem"><strong>'+listingCategoryName(key)+'</strong><span class="muted">'+items.length+' منشور</span></div><div class="store-grid" style="margin-top:10px">'+items.slice(0,8).map(x=>homeListingCardHtml(x,105)).join("")+'</div></div>';}).join("")||'<div class="panel empty">لا توجد منشورات في هذا القسم حالياً.</div>';
   }
  }
  if(preview){
-  const latest=listings;
-  preview.innerHTML=latest.length?'<div class="store-grid">'+latest.map(x=>'<button class="store-item" type="button" data-product-id="'+escapeHtml(x.id)+'"><img src="'+escapeHtml(x.image)+'" alt="" style="width:100%;height:112px;object-fit:cover;border-radius:12px"><strong>'+escapeHtml(x.title)+'</strong>'+sellerLabelHtml(x)+'<small>'+listingCategoryName(x.category)+' · '+(x.priceKind==="wholesale"?"جملة ":x.priceKind==="retail"?"مفرد ":"")+formatIQD(x.price)+' د.ع</small></button>').join("")+'</div>':'<div class="panel empty">لا توجد منشورات معتمدة حالياً. ستظهر صور ومنشورات العملاء هنا بعد موافقة الإدارة.</div>';
+  const latest=all.slice(0,8);
+  preview.innerHTML=latest.length?'<div class="store-grid">'+latest.map(x=>homeListingCardHtml(x,112)).join("")+'</div>':'<div class="panel empty">ستظهر هنا أحدث منشورات التجار والمكاتب المعتمدة مباشرة بعد نشرها.</div>';
  }
 }
+
 let selectedProductForPurchase=null;
 function showProductDetails(id){
  const x=[...(window.__approvedListings||[]),...getLocalListings()].find(p=>p.id===id);if(!x)return;
@@ -2283,12 +2328,52 @@ const TRADER_PLAN_PRICE_IQD=20000,TRADER_PERIOD_DAYS=30;
 const DEFAULT_SUBSCRIPTION_PRICING={trader:{monthly:20000,threeMonths:50000},office:{monthly:15000,threeMonths:35000},doctor:{monthly:20000,threeMonths:50000},pharmacy:{monthly:20000,threeMonths:50000},taxi:{monthly:10000,threeMonths:25000}};
 let SUBSCRIPTION_PRICING=JSON.parse(JSON.stringify(DEFAULT_SUBSCRIPTION_PRICING));
 let ACTIVE_SUBSCRIPTION_ROLE="trader";
-async function loadSubscriptionPricing(){try{const snap=await db.collection("appSettings").doc("subscriptionPricing").get();if(snap.exists){const d=snap.data()||{};["trader","office","doctor","pharmacy","taxi"].forEach(role=>{const monthly=Number(d[role]?.monthly),threeMonths=Number(d[role]?.threeMonths);if(Number.isFinite(monthly)&&monthly>0)SUBSCRIPTION_PRICING[role].monthly=Math.round(monthly);if(Number.isFinite(threeMonths)&&threeMonths>0)SUBSCRIPTION_PRICING[role].threeMonths=Math.round(threeMonths);});}}catch(e){console.warn("Subscription pricing load:",e);}return SUBSCRIPTION_PRICING;}
+async function loadSubscriptionPricing(){
+ try{
+  const snap=await db.collection("appSettings").doc("subscriptionPricing").get();
+  if(snap.exists){
+   const d=snap.data()||{};
+   ["trader","office","doctor","pharmacy","taxi"].forEach(role=>{
+    const monthly=Number(d[role]?.monthly),threeMonths=Number(d[role]?.threeMonths);
+    if(Number.isFinite(monthly)&&monthly>0)SUBSCRIPTION_PRICING[role].monthly=Math.round(monthly);
+    if(Number.isFinite(threeMonths)&&threeMonths>0)SUBSCRIPTION_PRICING[role].threeMonths=Math.round(threeMonths);
+   });
+  }
+  if(walletFunctions&&auth&&auth.currentUser){
+   const catalogue=await walletFunctions.httpsCallable("getSubscriptionPlans")({});
+   (catalogue.data?.plans||[]).forEach(plan=>{
+    const match=String(plan.planId||"").match(/^(doctor|pharmacy|trader|office|taxi)-(monthly|threeMonths)$/);
+    const price=Number(plan.priceIQD);
+    if(match&&Number.isSafeInteger(price)&&price>0)SUBSCRIPTION_PRICING[match[1]][match[2]]=price;
+   });
+  }
+ }catch(e){console.warn("Subscription pricing load:",e);}
+ return SUBSCRIPTION_PRICING;
+}
 function selectedTraderPlan(){const key=$("traderSubscriptionPlan")?.value||"monthly",role=ACTIVE_SUBSCRIPTION_ROLE,days=key==="threeMonths"?90:30;return {id:key,role,name:({office:"اشتراك مكتب الاستنساخ",doctor:"اشتراك الدكتور",pharmacy:"اشتراك الصيدلية",taxi:"اشتراك التكسي",trader:"اشتراك التاجر"}[role]||"اشتراك الحساب")+(key==="threeMonths"?" · 3 أشهر":" · شهر واحد"),days,price:SUBSCRIPTION_PRICING[role]?.[key]||DEFAULT_SUBSCRIPTION_PRICING[role]?.[key]||20000};}
 function updateTraderPlanPreview(){const p=selectedTraderPlan(),box=$("traderPlanDetails");if(box)box.textContent=p.name+": "+p.days+" يوماً مقابل "+formatIQD(p.price)+" دينار عراقي. بعد الاختيار أكمل الدفع وأرسل رقم العملية لمراجعة المدير.";}
 const traderPlanSelect=$("traderSubscriptionPlan"),traderPlanButton=$("chooseTraderPlanBtn");
 if(traderPlanSelect)traderPlanSelect.addEventListener("change",updateTraderPlanPreview);
-if(traderPlanButton)traderPlanButton.addEventListener("click",()=>{const p=selectedTraderPlan(),state=$("traderPlanChoiceState");state.textContent="تم اختيار "+p.name+" لمدة "+p.days+" يوماً بسعر "+formatIQD(p.price)+" د.ع. أكمل الدفع عبر SuperQi ثم أدخل رقم العملية أدناه.";const fields=$("traderPaymentFields"),pay=$("requestTraderPaymentBtn"),gateway=$("traderPaymentGatewayPanel");if(gateway)gateway.classList.remove("hidden");if(fields)fields.classList.remove("hidden");if(pay){pay.classList.remove("hidden");pay.textContent="إرسال إثبات الدفع إلى المدير";} $("traderPaymentProof")?.focus();});
+if(traderPlanButton)traderPlanButton.addEventListener("click",()=>{const p=selectedTraderPlan(),state=$("traderPlanChoiceState");state.textContent="تم اختيار "+p.name+" لمدة "+p.days+" يوماً بسعر "+formatIQD(p.price)+" د.ع. يمكنك الدفع من المحفظة أو عبر SuperQi وإرسال الإثبات للمراجعة.";const fields=$("traderPaymentFields"),pay=$("requestTraderPaymentBtn"),gateway=$("traderPaymentGatewayPanel");if(gateway)gateway.classList.remove("hidden");if(fields)fields.classList.remove("hidden");if(pay){pay.classList.remove("hidden");pay.textContent="إرسال إثبات الدفع إلى المدير";}});
+const walletSubscriptionPayButton=$("paySubscriptionFromWalletBtn");
+if(walletSubscriptionPayButton)walletSubscriptionPayButton.addEventListener("click",async()=>{
+ const state=$("walletSubscriptionPayState"),user=auth&&auth.currentUser;
+ if(!user){state.textContent="سجّل الدخول أولاً.";return;}
+ if(!walletFunctions){state.textContent="خدمة المحفظة غير متاحة حالياً.";return;}
+ const plan=selectedTraderPlan(),planId=plan.role+"-"+plan.id;
+ if(!confirm("سيتم خصم "+formatIQD(plan.price)+" من محفظتك مقابل "+plan.name+". هل تؤكد الدفع؟"))return;
+ walletSubscriptionPayButton.disabled=true;state.textContent="جارٍ التحقق من الرصيد وتنفيذ الدفع بأمان…";
+ try{
+  const result=await walletFunctions.httpsCallable("purchaseSubscription")({planId,requestId:newWalletRequestId()});
+  if(!result.data||result.data.success!==true)throw new Error("لم يتم تأكيد عملية الدفع.");
+  state.textContent=result.data.duplicate?"هذه العملية مسجلة مسبقاً.":"تم الدفع وتفعيل الاشتراك بنجاح. تاريخ الانتهاء: "+new Date(result.data.expiresAt).toLocaleDateString("ar-IQ")+".";
+  await loadTraderSubscription();await loadWalletAccount();
+ }catch(error){
+  console.error("Wallet subscription payment:",error);
+  const message=error&&error.message?error.message:"تعذر إتمام الدفع.";
+  state.textContent=message.includes("رصيد")?"رصيد المحفظة غير كافٍ أو المحفظة غير مفعلة.":message;
+ }finally{walletSubscriptionPayButton.disabled=false;}
+});
 updateTraderPlanPreview();
 function subDate(v){try{return v&&typeof v.toDate==="function"?v.toDate():v&&typeof v.seconds==="number"?new Date(v.seconds*1000):v?new Date(v):null;}catch(_){return null;}}
 function subDateText(v){const d=subDate(v);return d&&!isNaN(d.getTime())?d.toLocaleDateString("ar-IQ"):"—";}
@@ -3203,7 +3288,8 @@ body:has(#loginView:not(.hidden)) .auth-message{margin:10px 0 0;padding-top:10px
   makePage("bashaAboutPage","معلومات عنا",'<div class="basha-info-page" dir="rtl"><h3>كلشي</h3><p>منصة إلكترونية تجمع الخدمات الرقمية والبيع والشراء ونشر المنتجات وطلب الخدمات ومتابعة الطلبات والفواتير والتواصل مع الدعم، بهدف تسهيل وصول المستخدمين إلى الخدمات ضمن تجربة واحدة.</p><h3>الخدمات المتاحة</h3><ul><li>الخدمات الإلكترونية وشحن الأرصدة والبطاقات الرقمية بحسب الخيارات المتاحة.</li><li>نشر المنتجات وعرضها للبيع والتواصل بين البائع والمشتري.</li><li>إدارة الطلبات ومتابعة حالتها والفواتير.</li><li>خدمات التجار والمستهلكين وإدارة المخزون عند توفرها للحساب.</li><li>خيارات الدفع والتوصيل المعروضة داخل التطبيق وفق توفر مزودي الخدمة.</li><li>الدعم الفني والشكاوى والمقترحات.</li></ul><h3>الحماية وأمان الحساب</h3><p>نعمل على حماية الحسابات والبيانات باستخدام وسائل الحماية المتاحة في المنصة ومزودي الخدمات المرتبطين بها. استخدم كلمة مرور قوية وفريدة، وسجّل الخروج من الأجهزة المشتركة، وحافظ على تحديث التطبيق. لا توجد وسيلة تقنية تضمن الحماية المطلقة، لذلك تقع على المستخدم مسؤولية حماية بيانات الدخول وجهازه.</p><h3>الخصوصية والبيانات</h3><p>تُستخدم المعلومات اللازمة لتشغيل الحساب وتنفيذ الطلبات والتواصل وتقديم الدعم وتحسين الخدمة. لا تنشر بياناتك الشخصية أو المالية في الملفات العامة أو المنشورات أو التعليقات. لا ترسل مستندات الهوية إلا عند وجود إجراء رسمي واضح داخل قناة موثوقة ومصرح بها، وبعد التأكد من سبب طلبها.</p><h3>الاشتراكات وطبيعة الاستخدام</h3><div class="panel" style="border:1px solid #268b62;padding:12px;margin:12px 0"><p><strong>التطبيق مجاني ومفتوح للجميع في الوقت الحالي، ولا توجد اشتراكات مفعّلة الآن.</strong></p><h4>استخدام المواطن — مجاني دائماً</h4><p>يستطيع المواطن تصفح التطبيق والتسوق وشراء المنتجات، والاستفادة من الحجوزات، والبحث عن فرص العمل، ونشر إعلان مجاني عن توفره للعمل أو بحثه عن وظيفة، دون الحاجة إلى اشتراك.</p><h4>الحسابات المهنية والتجارية — اشتراكات عند التفعيل</h4><p>عند إطلاق نظام الاشتراكات مستقبلاً، ستُطبق الاشتراكات على أصحاب الأنشطة الذين يستخدمون التطبيق للنشر أو عرض الخدمات والمنتجات لأغراض العمل، ومنهم التجار، وأصحاب المكاتب والمحال، والصيدليات، والأطباء، وأصحاب سيارات الأجرة (التكسي)، ومقدمو الخدمات والأنشطة المهنية الأخرى.</p><p>تفعيل اشتراكات هذه الحسابات لا يغيّر مجانية خدمات المواطن، ولا يفرض عليه رسوماً للتصفح أو التسوق أو الحجوزات أو البحث عن عمل أو نشر إعلان طلب العمل.</p><p><strong>الإعلان والشفافية:</strong> سيُعلن داخل التطبيق عن شروط الاشتراك والفئات المشمولة ومزايا الاشتراك وآلية التفعيل قبل بدء تطبيق النظام، مع إشعار المستخدمين مسبقاً بأي تحديثات. ولن يبدأ تحصيل أي اشتراك قبل الإعلان الواضح عن تفاصيل النظام.</p></div><h3>التأمينات والضمانات</h3><p>يعرض التطبيق معلومات الطلب وحالته والرسوم المتاحة، لكن استخدامه لا يعني وجود تأمين مصرفي أو ضمان تلقائي للأموال أو المنتجات أو نتائج المعاملات. تخضع المدفوعات والتحويلات والتوصيل والاسترداد لشروط مزود الخدمة والجهة المالية والبائع والقوانين المعمول بها. راجع تفاصيل العملية قبل تأكيدها واحتفظ بإيصالها، وتواصل مع الدعم عند وجود مشكلة.</p><div class="panel" style="border:1px solid #c94b4b;padding:12px;margin:14px 0"><h3 style="color:#d94b4b">تحذيرات أمنية مهمة</h3><p><strong>لا تنشر ولا ترسل لأي شخص:</strong></p><ul><li>كلمة المرور أو رمز PIN أو رمز التحقق OTP الذي يصلك برسالة.</li><li>رقم البطاقة المصرفية كاملاً أو CVV أو تاريخ انتهائها أو صور وجهي البطاقة.</li><li>صورة البطاقة الشخصية أو جواز السفر أو المستمسكات الرسمية في المنشورات أو التعليقات أو المحادثات العامة.</li><li>رموز الدخول أو بيانات المحفظة أو معلومات الحسابات المالية.</li></ul><p><strong>تنبيه:</strong> لا يطلب فريق الدعم كلمة المرور أو رمز OTP أو CVV. لا تضغط على روابط مجهولة، ولا تحول الأموال إلى حساب شخصي بناءً على رسالة غير موثقة. اربط بطاقة الدفع فقط من خلال واجهة دفع رسمية وآمنة تابعة لمزود معتمد، ولا ترسل بيانات البطاقة في الدردشة أو للدعم.</p></div><h3>الإبلاغ والدعم</h3><p>إذا لاحظت نشاطاً غير معتاد أو رسالة مشبوهة، أوقف التعامل معها وغيّر كلمة المرور من القناة الرسمية، واتصل بالدعم عبر معلومات التواصل المعروضة في التطبيق، وأبلغ الجهة المصدرة للبطاقة فوراً إذا كشفت بياناتها.</p><p class="muted">باستخدام التطبيق، يلتزم المستخدم بتقديم معلومات صحيحة واحترام حقوق الآخرين وشروط كل خدمة. قد تختلف الخدمات والرسوم والتوفر بحسب المنطقة ومزود الخدمة.</p></div>');
   makePage("bashaSupportPage","ملف الدعم",'<div class="basha-info-page"><p>فريق الدعم جاهز لمساعدتك بخصوص الحساب والطلبات والتوصيل.</p><p><a href="tel:07733661844">📞 اتصال: 07733661844</a></p><p><a href="https://wa.me/qr/AQ667FF66V7HF1" target="_blank" rel="noopener noreferrer">💬 التواصل عبر واتساب</a></p><p><a href="https://t.me/H5N8D" target="_blank" rel="noopener noreferrer">✈️ تليغرام</a></p><p><a href="https://www.facebook.com/share/1KUSvyqZHv/" target="_blank" rel="noopener noreferrer">📘 فيسبوك</a></p></div>');
   makePage("bashaSettingsPage","الإعدادات",'<div class="basha-info-page"><h3>اللغة</h3><div id="bashaLanguageMount" style="margin:8px 0 18px"></div><h3>الخصوصية والموقع</h3><p>يمكنك التحكم بمشاركة موقعك من إعدادات الملف الشخصي.</p><button class="primary full" id="bashaOpenProfileSettings" type="button">فتح إعدادات الملف الشخصي</button><p class="muted">لن تتم مشاركة موقعك إلا بعد منح إذن الموقع من الجهاز وتفعيل المشاركة بنفسك.</p></div>');
-  $("bashaOpenProfileSettings").addEventListener("click",()=>window.showPage("profile"));\n  const languageButton=$("langBtn"),languageMount=$("bashaLanguageMount");if(languageButton&&languageMount)languageMount.appendChild(languageButton);
+  $("bashaOpenProfileSettings").addEventListener("click",()=>window.showPage("profile"));
+  const languageButton=$("langBtn"),languageMount=$("bashaLanguageMount");if(languageButton&&languageMount)languageMount.appendChild(languageButton);
   const drawer=$("bashaDrawer");
   drawer.querySelectorAll("[data-basha-action]").forEach(btn=>btn.addEventListener("click",async()=>{
    const action=btn.dataset.bashaAction;
@@ -5387,7 +5473,7 @@ const mo=new MutationObserver(awInstall);if(document.body)mo.observe(document.bo
  async function addComment(id,text,file){
   const u=auth&&auth.currentUser;if(!u){msg("سجّل الدخول أولاً.",true);return;}
   const value=String(text||"").trim();if((!value&&!file)||value.length>500)return;
-  if(/(https?:[/][/]|www\\.|(?:^|\\s)[a-z0-9-]+\\.(?:com|net|org|io|co|me|ly|app|site|info|biz|ir|iq)(?:\\/|\\b))/i.test(value)){msg("الروابط الخارجية ممنوعة في التعليقات.",true);return;}
+  if(/(https?:\/\/|www\.|(?:^|\s)[a-z0-9-]+\.(?:com|net|org|io|co|me|ly|app|site|info|biz|ir|iq)(?:\/|\b))/i.test(value)){msg("الروابط الخارجية ممنوعة في التعليقات.",true);return;}
   if(file&&(!/^(image[/](jpeg|png|webp)|video[/](mp4|webm|quicktime)|audio[/](webm|mp4|mpeg|ogg|wav|aac|3gpp)(;[a-zA-Z0-9=.+-]+)*)$/i.test(file.type)||file.size>50*1024*1024)){msg("نوع الملف غير مدعوم أو حجمه أكبر من 50 ميغابايت.",true);return;}
   let mediaPath="";
   try{
@@ -7931,7 +8017,60 @@ html,body,#appView{
 #loginView .auth-login{background:linear-gradient(100deg,#5739b8,#2867ce)!important}
 #loginView .auth-register{border-color:#6551bd;color:#4d3c9e}
 @media(max-width:480px){#loginView .kulshi-login-brand img{width:116px;max-height:142px}#loginView .entry-main{padding:0 5px 11px}}
-</style></body>
+</style>
+<style id="alam-home-login-section-icons-v1">
+/* تنظيم موحد لأيقونات الأقسام في صفحة الدخول والصفحة الرئيسية */
+body:has(#loginView:not(.hidden)) .auth-services{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ gap:6px!important;overflow:visible!important;margin-top:10px!important;
+}
+body:has(#loginView:not(.hidden)) .auth-services span{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ min-width:0!important;min-height:30px!important;padding:5px 4px!important;
+ border:1px solid rgba(255,255,255,.24)!important;border-radius:9px!important;
+ background:rgba(255,255,255,.10)!important;color:#fff!important;
+ font-size:10px!important;font-weight:800!important;text-align:center!important;
+ white-space:normal!important;line-height:1.25!important;
+}
+#appView #alamHomeCleanSections .home-main-sections-title{
+ display:block!important;margin:0!important;padding:8px 12px 6px!important;
+ color:#f4f8ff!important;font-size:13px!important;font-weight:900!important;
+ text-align:right!important;
+}
+#appView #alamHomeCleanSections .community-grid{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ gap:7px!important;padding:5px 9px 9px!important;
+}
+#appView #alamHomeCleanSections .community-grid>button{
+ display:flex!important;flex-direction:column!important;align-items:center!important;
+ justify-content:center!important;gap:5px!important;min-width:0!important;
+ height:76px!important;min-height:76px!important;padding:7px 4px!important;
+ border:1px solid rgba(117,171,220,.35)!important;border-radius:12px!important;
+ background:linear-gradient(145deg,#0b2c50,#071a34)!important;
+ color:#f4f8ff!important;box-shadow:0 3px 10px rgba(0,0,0,.16)!important;
+}
+#appView #alamHomeCleanSections .community-grid>button>span{
+ display:grid!important;place-items:center!important;width:34px!important;height:34px!important;
+ border-radius:10px!important;background:rgba(22,141,255,.16)!important;
+ font-size:23px!important;line-height:1!important;
+}
+#appView #alamHomeCleanSections .community-grid>button>b{
+ display:block!important;max-width:100%!important;overflow:hidden!important;
+ color:#f4f8ff!important;font-size:11px!important;font-weight:850!important;
+ line-height:1.2!important;text-align:center!important;text-overflow:ellipsis!important;
+}
+#appView #alamHomeCleanPanel{border-radius:0 0 13px 13px!important}
+@media(min-width:700px){
+ #appView #alamHomeCleanSections .community-grid{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:9px!important;padding:8px 14px 12px!important}
+ #appView #alamHomeCleanSections .community-grid>button{height:88px!important;min-height:88px!important}
+}
+@media(max-width:360px){
+ body:has(#loginView:not(.hidden)) .auth-services{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #appView #alamHomeCleanSections .community-grid>button{height:70px!important;min-height:70px!important}
+}
+</style>
+
+</body>
 
 <style id="alam-home-main-sections-unified-v4">
 #appView #alamHomeCleanPanel{display:flex!important;flex-direction:column!important;gap:0!important}

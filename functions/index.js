@@ -361,7 +361,9 @@ exports.getWalletAdminFinance = onCall(async (request) => {
   const totalIQD = revenue.exists ? Number(revenue.data().totalIQD || 0) : 0;
   const withdrawnIQD = revenue.exists ? Number(revenue.data().withdrawnIQD || 0) : 0;
   return {
-    totalCommissionIQD: totalIQD, withdrawnIQD, availableIQD: Math.max(0, totalIQD - withdrawnIQD),
+    totalCommissionIQD: totalIQD, totalRevenueIQD: totalIQD,
+    subscriptionRevenueIQD: revenue.exists ? Number(revenue.data().subscriptionTotalIQD || 0) : 0,
+    withdrawnIQD, availableIQD: Math.max(0, totalIQD - withdrawnIQD),
     deposits: deposits.docs.map(x => { const d=x.data(); return { id:x.id, amountIQD:d.amountIQD, commissionIQD:d.commissionIQD||0, creditedAmountIQD:d.creditedAmountIQD||0, status:d.status||"", method:d.method||"", createdAt:d.createdAt||null }; }),
     withdrawals: withdrawals.docs.map(x => { const d=x.data(); return { id:x.id, amountIQD:d.amountIQD, status:d.status||"", destination:d.destination||"", createdAt:d.createdAt||null }; }),
     transfers: transfers.docs.map(x => { const d=x.data(); return { id:x.id, amountIQD:d.amountIQD, feeIQD:d.feeIQD||0, status:d.status||"", createdAt:d.createdAt||null }; })
@@ -556,3 +558,141 @@ async function dispatchAppPush({ title, body, target, audience, targetUid, conte
   });
   return { success: true, sent, failed, registeredDevices: eligible.length };
 }
+
+
+// Admin-configured subscription plans. The client never supplies the price.
+const SUBSCRIPTION_ROLES = ["doctor", "pharmacy", "trader", "office", "taxi"];
+const DEFAULT_SUBSCRIPTION_PRICING = {
+  trader: { monthly: 20000, threeMonths: 50000 },
+  office: { monthly: 15000, threeMonths: 35000 },
+  doctor: { monthly: 20000, threeMonths: 50000 },
+  pharmacy: { monthly: 20000, threeMonths: 50000 },
+  taxi: { monthly: 10000, threeMonths: 25000 }
+};
+exports.updateSubscriptionPlan = onCall(async (request) => {
+  const adminUid = requireAdmin(request);
+  const { planId, role, title, priceIQD, durationDays, active } = request.data || {};
+  if (typeof planId !== "string" || !/^[a-z0-9_-]{3,40}$/.test(planId) ||
+      !SUBSCRIPTION_ROLES.includes(role) ||
+      typeof title !== "string" || title.trim().length < 2 || title.trim().length > 80 ||
+      !Number.isSafeInteger(priceIQD) || priceIQD < 1 || priceIQD > 50000000 ||
+      !Number.isSafeInteger(durationDays) || durationDays < 1 || durationDays > 3650 ||
+      typeof active !== "boolean") {
+    throw new HttpsError("invalid-argument", "بيانات خطة الاشتراك غير صالحة.");
+  }
+  await db.doc("subscriptionPlans/" + planId).set({
+    planId, role, title: title.trim(), priceIQD, durationDays, active,
+    currency: CURRENCY, updatedBy: adminUid, updatedAt: FieldValue.serverTimestamp()
+  }, { merge: true });
+  return { success: true, planId, role, priceIQD, durationDays, active };
+});
+
+exports.purchaseSubscription = onCall(async (request) => {
+  const uid = requireUser(request);
+  const { planId, requestId } = request.data || {};
+  if (typeof planId !== "string" || !/^[a-z0-9_-]{3,40}$/.test(planId) || !validRequestId(requestId)) {
+    throw new HttpsError("invalid-argument", "حدد خطة اشتراك صالحة وأعد المحاولة.");
+  }
+  const paymentId = crypto.createHash("sha256").update(uid + ":subscription:" + requestId).digest("hex");
+  const paymentRef = db.doc("walletPayments/" + paymentId);
+  const planRef = db.doc("subscriptionPlans/" + planId);
+  const pricingRef = db.doc("appSettings/subscriptionPricing");
+  const walletRef = db.doc("wallets/" + uid);
+  const userRef = db.doc("users/" + uid);
+  const subscriptionRef = db.doc("subscriptions/" + uid);
+  const revenueRef = db.doc("walletPlatformRevenue/main");
+  const result = await db.runTransaction(async (tx) => {
+    const prior = await tx.get(paymentRef);
+    if (prior.exists) {
+      const priorData = prior.data();
+      return { duplicate: true, status: priorData.status, amountIQD: priorData.amountIQD };
+    }
+    await requireVerifiedWallet(uid, tx);
+    const [planSnap, pricingSnap, walletSnap, userSnap, subscriptionSnap, revenueSnap] = await Promise.all([
+      tx.get(planRef), tx.get(pricingRef), tx.get(walletRef), tx.get(userRef), tx.get(subscriptionRef), tx.get(revenueRef)
+    ]);
+    const parts = planId.match(/^(doctor|pharmacy|trader|office|taxi)-(monthly|threeMonths)$/);
+    const plan = planSnap.exists ? planSnap.data() : (parts ? {
+      role: parts[1], title: "اشتراك " + parts[1],
+      priceIQD: Number((pricingSnap.exists && pricingSnap.data()[parts[1]] && pricingSnap.data()[parts[1]][parts[2]]) || DEFAULT_SUBSCRIPTION_PRICING[parts[1]][parts[2]]),
+      durationDays: parts[2] === "threeMonths" ? 90 : 30, active: true
+    } : null);
+    if (!plan || plan.active !== true || !SUBSCRIPTION_ROLES.includes(plan.role) ||
+        !Number.isSafeInteger(plan.priceIQD) || plan.priceIQD < 1 ||
+        !Number.isSafeInteger(plan.durationDays) || plan.durationDays < 1) throw new HttpsError("failed-precondition", "خطة الاشتراك غير متاحة أو لم يحدد المدير سعرها.");
+    const subscriptionGateId = ({ doctor: "doctorSubscriptions", pharmacy: "pharmacySubscriptions", trader: "traderSubscriptions", office: "officeSubscriptions", taxi: "taxiSubscriptions" })[plan.role];
+    const subscriptionGateSnap = await tx.get(db.doc("appSettings/" + subscriptionGateId));
+    if (!subscriptionGateSnap.exists || subscriptionGateSnap.data().enabled !== true) {
+      throw new HttpsError("failed-precondition", "الاشتراكات متوقفة مؤقتاً لهذا النوع من الحسابات.");
+    }
+    if (!walletSnap.exists || walletSnap.data().status !== "active") throw new HttpsError("failed-precondition", "محفظتك غير مفعلة.");
+    if (!userSnap.exists) throw new HttpsError("failed-precondition", "ملف المستخدم غير مكتمل.");
+    const user = userSnap.data();
+    const role = user.requestedRole || user.accountType;
+    const roleMatches = role === plan.role ||
+      (plan.role === "trader" && role === "trader_pending") ||
+      (plan.role === "office" && role === "office_pending") ||
+      (plan.role === "taxi" && role === "taxi_pending") ||
+      (plan.role === "doctor" && role === "doctor_pending") ||
+      (plan.role === "pharmacy" && role === "pharmacy_pending");
+    if (!roleMatches) throw new HttpsError("permission-denied", "هذه الخطة غير مخصصة لنوع حسابك.");
+    if (walletSnap.data().balanceIQD < plan.priceIQD) throw new HttpsError("failed-precondition", "رصيد المحفظة لا يكفي لتجديد الاشتراك.");
+    const nowDate = Date.now();
+    const existingExpiry = subscriptionSnap.exists && subscriptionSnap.data().status === "active"
+      ? subscriptionSnap.data().expiresAt : null;
+    const existingMillis = existingExpiry && typeof existingExpiry.toMillis === "function" ? existingExpiry.toMillis() : 0;
+    const startMillis = Math.max(nowDate, existingMillis);
+    const expiresAt = new Date(startMillis + plan.durationDays * 86400000);
+    const now = FieldValue.serverTimestamp();
+    tx.update(walletRef, { balanceIQD: walletSnap.data().balanceIQD - plan.priceIQD, updatedAt: now });
+    tx.create(paymentRef, {
+      uid, planId, role: plan.role, amountIQD: plan.priceIQD, purpose: "subscription",
+      reference: planId, status: "paid", currency: CURRENCY, createdAt: now
+    });
+    tx.create(db.doc("walletTransactions/" + paymentId + "_payment"), {
+      uid, type: "subscription_payment", amountIQD: -plan.priceIQD,
+      paymentId, planId, createdAt: now
+    });
+    tx.set(subscriptionRef, {
+      uid, planId, role: plan.role, status: "active", priceIQD: plan.priceIQD,
+      planName: plan.title || ("اشتراك " + plan.role), currency: CURRENCY,
+      startedAt: now, activatedAt: now, expiresAt,
+      updatedAt: now, lastPaymentId: paymentId
+    }, { merge: true });
+    tx.set(userRef, {
+      subscriptionStatus: "active", subscriptionPlanId: planId,
+      subscriptionExpiresAt: expiresAt, updatedAt: now
+    }, { merge: true });
+    const totalIQD = (revenueSnap.exists ? Number(revenueSnap.data().totalIQD || 0) : 0) + plan.priceIQD;
+    const subscriptionTotalIQD = (revenueSnap.exists ? Number(revenueSnap.data().subscriptionTotalIQD || 0) : 0) + plan.priceIQD;
+    tx.set(revenueRef, {
+      totalIQD, subscriptionTotalIQD, currency: CURRENCY, updatedAt: now
+    }, { merge: true });
+    return { duplicate: false, status: "paid", amountIQD: plan.priceIQD, expiresAt: expiresAt.toISOString() };
+  });
+  return { success: true, ...result };
+});
+
+// Public plan catalogue: prices are read from server-managed documents.
+exports.getSubscriptionPlans = onCall(async (request) => {
+  requireUser(request);
+  const [plansSnap, pricingSnap] = await Promise.all([
+    db.collection("subscriptionPlans").where("active", "==", true).limit(50).get(),
+    db.doc("appSettings/subscriptionPricing").get()
+  ]);
+  const plans = plansSnap.docs.map(doc => {
+    const p = doc.data();
+    return { planId: doc.id, role: p.role, title: p.title, priceIQD: p.priceIQD, durationDays: p.durationDays, currency: p.currency || CURRENCY };
+  });
+  const pricing = pricingSnap.exists ? (pricingSnap.data() || {}) : {};
+  ["doctor", "pharmacy", "trader", "office", "taxi"].forEach(role => {
+    ["monthly", "threeMonths"].forEach(period => {
+      const configuredPrice = Number(pricing[role] && pricing[role][period]);
+      const priceIQD = Number.isSafeInteger(configuredPrice) && configuredPrice > 0 ? configuredPrice : DEFAULT_SUBSCRIPTION_PRICING[role][period];
+      if (Number.isSafeInteger(priceIQD) && priceIQD > 0 && !plans.some(p => p.planId === role + "-" + period)) {
+        plans.push({ planId: role + "-" + period, role, title: "اشتراك " + role, priceIQD, durationDays: period === "threeMonths" ? 90 : 30, currency: CURRENCY });
+      }
+    });
+  });
+  return { plans };
+});

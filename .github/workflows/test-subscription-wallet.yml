@@ -1,0 +1,60 @@
+name: Test subscription wallet changes
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'functions/index.js'
+      - 'index.html'
+      - 'tests/subscription-wallet.static.test.cjs'
+      - '.github/workflows/test-subscription-wallet.yml'
+  push:
+    branches:
+      - feature/subscriptions-wallet-ledger
+    paths:
+      - 'functions/index.js'
+      - 'index.html'
+      - 'tests/subscription-wallet.static.test.cjs'
+      - '.github/workflows/test-subscription-wallet.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  subscription-wallet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
+          package-manager-cache: false
+      - name: Validate Cloud Functions JavaScript
+        run: node --check functions/index.js
+      - name: Install web dependencies and build
+        run: |
+          npm install --ignore-scripts
+          npm run build:web
+      - name: Check inline application scripts
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const vm = require('node:vm');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+          let checked = 0;
+          for (const match of scripts) {
+            const attrs = match[1] || '';
+            if (/\bsrc\s*=|application\/(?:ld\+json|json)/i.test(attrs)) continue;
+            new vm.Script(match[2], { filename: 'index.html:inline-script-' + (++checked) });
+          }
+          if (!checked) throw new Error('No inline JavaScript blocks were checked.');
+          console.log('Validated ' + checked + ' inline JavaScript blocks.');
+          NODE
+      - name: Run subscription wallet static tests
+        run: node --test tests/subscription-wallet.static.test.cjs
+      - name: Install Functions dependencies and validate package
+        working-directory: functions
+        run: |
+          npm install --package-lock-only --ignore-scripts
+          npm ci --ignore-scripts
