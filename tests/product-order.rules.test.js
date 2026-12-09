@@ -2,7 +2,7 @@ import test, { before, after } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { initializeTestEnvironment, assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
-import { doc, setDoc, runTransaction, serverTimestamp } from "firebase/firestore";
+import { doc, setDoc, runTransaction, serverTimestamp, getDoc, collection, query, where, getDocs } from "firebase/firestore";
 
 const projectId = "demo-alam-product-order-guard";
 let env;
@@ -17,6 +17,19 @@ before(async () => {
       uid: "buyer-uid-001",
       accountType: "consumer",
       accountStatus: "active"
+    });
+    await setDoc(doc(ctx.firestore(), "users/trader-uid-001"), {
+      uid: "trader-uid-001",
+      accountType: "trader",
+      accountStatus: "active"
+    });
+    await setDoc(doc(ctx.firestore(), "listings/listing-trader-001"), {
+      ownerUid: "seller-trader-uid",
+      sellerRole: "trader",
+      title: "منتج تاجر للاختبار",
+      priceIQD: 5000,
+      quantity: 3,
+      status: "approved"
     });
     await setDoc(doc(ctx.firestore(), "listings/listing-001"), {
       ownerUid: "seller-uid-001",
@@ -93,6 +106,21 @@ async function atomicPurchase(db, orderId, order) {
     tx.set(orderRef, order);
   });
 }
+
+test("المستهلك يستطيع رؤية منشورات التجار المعتمدة في الصفحة الرئيسية", async () => {
+  const db = env.authenticatedContext("buyer-uid-001").firestore();
+  await assertSucceeds(getDoc(doc(db, "listings/listing-trader-001")));
+  const results = await assertSucceeds(getDocs(query(
+    collection(db, "listings"),
+    where("status", "in", ["approved", "sold_out", "sold"])
+  )));
+  assert.ok(results.docs.some(d => d.id === "listing-trader-001"));
+});
+
+test("التاجر يستطيع تصفح منشورات التجار الآخرين", async () => {
+  const db = env.authenticatedContext("trader-uid-001").firestore();
+  await assertSucceeds(getDoc(doc(db, "listings/listing-trader-001")));
+});
 
 test("الطلب وخصم المخزون ينجحان معاً داخل معاملة ذرّية", async () => {
   const db = env.authenticatedContext("buyer-uid-001").firestore();
