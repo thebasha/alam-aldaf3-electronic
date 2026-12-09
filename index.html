@@ -5435,7 +5435,7 @@ const mo=new MutationObserver(awInstall);if(document.body)mo.observe(document.bo
  async function addComment(id,text,file){
   const u=auth&&auth.currentUser;if(!u){msg("سجّل الدخول أولاً.",true);return;}
   const value=String(text||"").trim();if((!value&&!file)||value.length>500)return;
-  if(/(https?:[/][/]|www\\.|(?:^|\\s)[a-z0-9-]+\\.(?:com|net|org|io|co|me|ly|app|site|info|biz|ir|iq)(?:\\/|\\b))/i.test(value)){msg("الروابط الخارجية ممنوعة في التعليقات.",true);return;}
+  if(/(https?:\/\/|www\.|(?:^|\s)[a-z0-9-]+\.(?:com|net|org|io|co|me|ly|app|site|info|biz|ir|iq)(?:\/|\b))/i.test(value)){msg("الروابط الخارجية ممنوعة في التعليقات.",true);return;}
   if(file&&(!/^(image[/](jpeg|png|webp)|video[/](mp4|webm|quicktime)|audio[/](webm|mp4|mpeg|ogg|wav|aac|3gpp)(;[a-zA-Z0-9=.+-]+)*)$/i.test(file.type)||file.size>50*1024*1024)){msg("نوع الملف غير مدعوم أو حجمه أكبر من 50 ميغابايت.",true);return;}
   let mediaPath="";
   try{
