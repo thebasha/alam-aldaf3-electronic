@@ -684,17 +684,15 @@ exports.getSubscriptionPlans = onCall(async (request) => {
     const p = doc.data();
     return { planId: doc.id, role: p.role, title: p.title, priceIQD: p.priceIQD, durationDays: p.durationDays, currency: p.currency || CURRENCY };
   });
-  if (pricingSnap.exists) {
-    const pricing = pricingSnap.data() || {};
-    ["doctor", "pharmacy", "trader", "office", "taxi"].forEach(role => {
-      ["monthly", "threeMonths"].forEach(period => {
-        const configuredPrice = Number(pricing[role] && pricing[role][period]);
-        const priceIQD = Number.isSafeInteger(configuredPrice) && configuredPrice > 0 ? configuredPrice : DEFAULT_SUBSCRIPTION_PRICING[role][period];
-        if (Number.isSafeInteger(priceIQD) && priceIQD > 0 && !plans.some(p => p.planId === role + "-" + period)) {
-          plans.push({ planId: role + "-" + period, role, title: "اشتراك " + role, priceIQD, durationDays: period === "threeMonths" ? 90 : 30, currency: CURRENCY });
-        }
-      });
+  const pricing = pricingSnap.exists ? (pricingSnap.data() || {}) : {};
+  ["doctor", "pharmacy", "trader", "office", "taxi"].forEach(role => {
+    ["monthly", "threeMonths"].forEach(period => {
+      const configuredPrice = Number(pricing[role] && pricing[role][period]);
+      const priceIQD = Number.isSafeInteger(configuredPrice) && configuredPrice > 0 ? configuredPrice : DEFAULT_SUBSCRIPTION_PRICING[role][period];
+      if (Number.isSafeInteger(priceIQD) && priceIQD > 0 && !plans.some(p => p.planId === role + "-" + period)) {
+        plans.push({ planId: role + "-" + period, role, title: "اشتراك " + role, priceIQD, durationDays: period === "threeMonths" ? 90 : 30, currency: CURRENCY });
+      }
     });
-  }
+  });
   return { plans };
 });
