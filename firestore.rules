@@ -121,7 +121,7 @@ service cloud.firestore {
       && request.resource.data.sellerUsername.size() <= 20
       && (!("sparePartCategory" in request.resource.data) || (request.resource.data.sparePartCategory is string && request.resource.data.sparePartCategory.size() <= 80))
       && (!("phoneModel" in request.resource.data) || (request.resource.data.phoneModel is string && request.resource.data.phoneModel.size() <= 90))
-      && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountType in ['trader', 'office', 'consumer', 'doctor', 'pharmacy', 'taxi']
+      && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountType in ['trader', 'office', 'consumer', 'doctor', 'pharmacy', 'taxi', 'doctor_pending', 'pharmacy_pending', 'taxi_pending']
       && request.resource.data.sellerRole == (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountType in ['trader', 'office'] ? get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountType : 'consumer')
       && request.resource.data.priceKind == (request.resource.data.sellerRole == 'trader' ? 'wholesale' : 'retail')
       && (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountType in ['trader', 'office'] ? hasValidTraderSubscription(request.auth.uid) : true)
