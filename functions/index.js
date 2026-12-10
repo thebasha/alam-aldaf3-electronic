@@ -39,29 +39,33 @@ function walletNumberFor(sequence) {
   return String(10000000 + sequence);
 }
 
-exports.ensureWallet = onCall(async (request) => {
-  const uid = requireUser(request);
+async function createWalletForUid(uid) {
+  const profileSnap = await db.doc("users/" + uid).get();
+  const profile = profileSnap.exists ? profileSnap.data() : {};
+  if (!["trader", "office"].includes(profile.accountType)) throw new HttpsError("failed-precondition", "المحفظة متاحة بعد اعتماد حساب التاجر أو المكتب من الإدارة.");
   const walletRef = db.doc("wallets/" + uid);
-  const result = await db.runTransaction(async (tx) => {
+  return db.runTransaction(async (tx) => {
     const existing = await tx.get(walletRef);
     if (existing.exists) return existing.data();
     const counterRef = db.doc("systemCounters/walletNumbers");
     const counterSnap = await tx.get(counterRef);
-    const next = (counterSnap.exists ? Number(counterSnap.data().next || 1) : 1);
-    if (!Number.isSafeInteger(next) || next < 1 || next > 89999999) {
-      throw new HttpsError("resource-exhausted", "تعذر إصدار رقم محفظة جديد.");
-    }
-    const walletNumber = walletNumberFor(next);
-    const numberRef = db.doc("walletNumberIndex/" + walletNumber);
-    const numberSnap = await tx.get(numberRef);
-    if (numberSnap.exists) throw new HttpsError("aborted", "تعارض في رقم المحفظة، أعد المحاولة.");
+    const next = counterSnap.exists ? Number(counterSnap.data().next || 1) : 1;
+    if (!Number.isSafeInteger(next) || next < 1 || next > 89999999) throw new HttpsError("resource-exhausted", "تعذر إصدار رقم محفظة جديد.");
+    const walletNumber = walletNumberFor(next), numberRef = db.doc("walletNumberIndex/" + walletNumber);
+    if ((await tx.get(numberRef)).exists) throw new HttpsError("aborted", "تعارض في رقم المحفظة، أعد المحاولة.");
     const data = { uid, walletNumber, balanceIQD: 0, currency: CURRENCY, status: "active", createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() };
-    tx.set(walletRef, data);
-    tx.create(numberRef, { uid, createdAt: FieldValue.serverTimestamp() });
-    tx.set(counterRef, { next: next + 1 }, { merge: true });
-    return data;
+    tx.create(walletRef, data); tx.create(numberRef, { uid, createdAt: FieldValue.serverTimestamp() });
+    tx.set(counterRef, { next: next + 1 }, { merge: true }); return data;
   });
+}
+exports.ensureWallet = onCall(async (request) => {
+  const result = await createWalletForUid(requireUser(request));
   return { walletNumber: result.walletNumber, balanceIQD: result.balanceIQD, currency: result.currency };
+});
+exports.ensureWalletForApprovedMerchant = onCall(async (request) => {
+  requireAdmin(request); const { uid } = request.data || {};
+  if (typeof uid !== "string" || uid.length < 1 || uid.length > 128) throw new HttpsError("invalid-argument", "معرّف الحساب غير صالح.");
+  const result = await createWalletForUid(uid); return { success: true, walletNumber: result.walletNumber };
 });
 
 exports.transferWallet = onCall(async (request) => {
@@ -232,50 +236,37 @@ exports.payWithWallet = onCall(async (request) => {
 // Wallet identity verification: phone must be Firebase-verified; national ID is represented
 // by last four digits plus a private Storage proof path (never store the full ID number).
 
+// Privacy-first verification: only the verification result and method are retained.
+function verifiedContactMethod(token) {
+  if (typeof token.phone_number === "string" && token.phone_number.startsWith("+")) return "phone";
+  if (token.email_verified === true && typeof token.email === "string" && token.email.includes("@")) return "email";
+  return null;
+}
 exports.getWalletVerificationStatus = onCall(async (request) => {
-  const uid = requireUser(request);
-  const snap = await db.doc("walletVerifications/" + uid).get();
-  const settings = await db.doc("walletSettings/main").get();
-  return {
-    status: snap.exists ? snap.data().status : "not_submitted",
-    reviewNote: snap.exists ? (snap.data().reviewNote || "") : "",
-    transferFeeIQD: settings.exists ? settings.data().transferFeeIQD : DEFAULT_FEE_IQD
-  };
+  const uid = requireUser(request), ref = db.doc("walletVerifications/" + uid);
+  const snap = await ref.get(), settings = await db.doc("walletSettings/main").get();
+  if (snap.exists) {
+    const d = snap.data();
+    if (d.idDocumentPath || d.fullName || d.nationalIdLast4 || d.phoneNumber || d.email) {
+      if (typeof d.idDocumentPath === "string" && d.idDocumentPath.startsWith("wallet-kyc/" + uid + "/")) {
+        try { const [files] = await getStorage().bucket().getFiles({ prefix: "wallet-kyc/" + uid + "/" }); await Promise.all(files.map(file => file.delete({ ignoreNotFound: true }))); }
+        catch (e) { console.error("Legacy wallet proof cleanup failed:", e); }
+      }
+      const method = verifiedContactMethod(request.auth.token);
+      await ref.set({ status: method ? "approved" : "not_submitted", verificationMethod: method || null, verificationScore: method ? 100 : 0, privacyCleanupAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
+    }
+  }
+  const latest = await ref.get();
+  return { status: latest.exists ? latest.data().status : "not_submitted", verificationMethod: latest.exists ? (latest.data().verificationMethod || null) : null, verificationScore: latest.exists ? (latest.data().verificationScore || 0) : 0, transferFeeIQD: settings.exists ? settings.data().transferFeeIQD : DEFAULT_FEE_IQD };
 });
-
 exports.submitWalletVerification = onCall(async (request) => {
-  const uid = requireUser(request);
-  const { fullName, nationalIdLast4, idDocumentPath } = request.data || {};
-  const phoneNumber = request.auth.token.phone_number;
-  if (typeof phoneNumber !== "string" || !phoneNumber.startsWith("+")) {
-    throw new HttpsError("failed-precondition", "يجب توثيق رقم الهاتف عبر Firebase Authentication أولاً.");
-  }
-  if (typeof fullName !== "string" || fullName.trim().length < 5 || fullName.trim().length > 100 ||
-      typeof nationalIdLast4 !== "string" || !/^\\d{4}$/.test(nationalIdLast4) ||
-      typeof idDocumentPath !== "string" || !idDocumentPath.startsWith("wallet-kyc/" + uid + "/") || idDocumentPath.length > 300) {
-    throw new HttpsError("invalid-argument", "أدخل الاسم الرباعي وآخر أربعة أرقام من الهوية وارفع صورة الهوية إلى المسار الآمن المخصص.");
-  }
-  const proofFile = getStorage().bucket().file(idDocumentPath);
-  const [proofExists] = await proofFile.exists();
-  if (!proofExists) throw new HttpsError("failed-precondition", "صورة الهوية لم تكتمل عملية رفعها.");
-  const [proofMetadata] = await proofFile.getMetadata();
-  if (!/^image\/(jpeg|png|webp)$/.test(proofMetadata.contentType || "") || Number(proofMetadata.size || 0) > 5 * 1024 * 1024) {
-    throw new HttpsError("invalid-argument", "ملف الهوية غير صالح أو حجمه أكبر من 5 ميغابايت.");
-  }
-  const ref = db.doc("walletVerifications/" + uid);
-  const existing = await ref.get();
-  if (existing.exists && existing.data().status === "approved") throw new HttpsError("failed-precondition", "تم توثيق هويتك مسبقاً.");
-  await ref.set({
-    uid, fullName: fullName.trim(), nationalIdLast4, phoneNumber,
-    idDocumentPath, status: "pending_review",
-    submittedAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp()
-  }, { merge: true });
-  await db.collection("walletAdminNotifications").add({
-    type: "verification_request", uid, status: "unread",
-    message: "طلب توثيق هوية جديد بانتظار المراجعة",
-    createdAt: FieldValue.serverTimestamp()
-  });
-  return { success: true, status: "pending_review" };
+  const uid = requireUser(request), method = verifiedContactMethod(request.auth.token);
+  if (!method) throw new HttpsError("failed-precondition", "وثّق رقم هاتفك برسالة SMS أو بريدك الإلكتروني من إعدادات الحساب أولاً.");
+  const ref = db.doc("walletVerifications/" + uid), existing = await ref.get();
+  if (existing.exists && existing.data().status === "approved") return { success: true, status: "approved", verificationScore: 100 };
+  await ref.set({ uid, status: "approved", verificationMethod: method, verificationScore: 100, verifiedAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
+  await db.collection("walletAdminNotifications").add({ type: "verification_completed", uid, status: "unread", message: "اكتمل توثيق وسيلة اتصال المحفظة", createdAt: FieldValue.serverTimestamp() });
+  return { success: true, status: "approved", verificationScore: 100, verificationMethod: method };
 });
 
 exports.listWalletAdminQueue = onCall(async (request) => {
@@ -285,32 +276,15 @@ exports.listWalletAdminQueue = onCall(async (request) => {
     db.collection("walletDepositRequests").where("status", "==", "pending_review").limit(50).get(),
     db.collection("walletWithdrawalRequests").where("status", "==", "pending_review").limit(50).get()
   ]);
-  const verRows = verifications.docs.map(doc => { const d = doc.data(); return { uid: doc.id, fullName: d.fullName || "", nationalIdLast4: d.nationalIdLast4 || "", phoneNumber: d.phoneNumber || "", idDocumentPath: d.idDocumentPath || "", status: d.status }; });
+  const verRows = verifications.docs.map(doc => ({ uid: doc.id, status: doc.data().status }));
   const depositRows = deposits.docs.map(doc => { const d = doc.data(); return { id: doc.id, uid: d.uid, amountIQD: d.amountIQD, method: d.method, reference: d.reference, status: d.status }; });
   const withdrawalRows = withdrawals.docs.map(doc => { const d = doc.data(); return { id: doc.id, uid: d.uid, amountIQD: d.amountIQD, method: d.method, destination: d.destination, status: d.status }; });
   return { verifications: verRows, deposits: depositRows, withdrawals: withdrawalRows };
 });
 
 exports.reviewWalletVerification = onCall(async (request) => {
-  const adminUid = requireAdmin(request);
-  const { uid, decision, note } = request.data || {};
-  if (typeof uid !== "string" || uid.length > 128 || !["approve", "reject"].includes(decision) ||
-      (note !== undefined && (typeof note !== "string" || note.length > 300))) {
-    throw new HttpsError("invalid-argument", "بيانات مراجعة التوثيق غير صالحة.");
-  }
-  const ref = db.doc("walletVerifications/" + uid);
-  await db.runTransaction(async (tx) => {
-    const snap = await tx.get(ref);
-    if (!snap.exists || snap.data().status !== "pending_review") throw new HttpsError("failed-precondition", "طلب التوثيق غير موجود أو تمت مراجعته.");
-    tx.update(ref, { status: decision === "approve" ? "approved" : "rejected", reviewedBy: adminUid,
-      reviewNote: (note || "").trim(), reviewedAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
-  });
-  await db.collection("walletAdminNotifications").add({
-    type: "verification_reviewed", uid, status: "unread",
-    message: "تمت مراجعة طلب توثيق مستخدم",
-    createdAt: FieldValue.serverTimestamp()
-  });
-  return { success: true, status: decision === "approve" ? "approved" : "rejected" };
+  requireAdmin(request);
+  throw new HttpsError("failed-precondition", "توثيق وسيلة الاتصال يتم تلقائياً من Firebase ولا يحتاج إلى مراجعة مستندات شخصية.");
 });
 
 exports.updateWalletTransferFee = onCall(async (request) => {
