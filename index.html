@@ -1024,12 +1024,12 @@ body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-separator
   </div>
   <section id="homeShortcutDetails" class="home-shortcut-details" dir="rtl" aria-live="polite" hidden></section>
 <section class="community-hub" dir="rtl" aria-label="الأقسام الرئيسية"><div class="community-grid community-grid-six">
-<button type="button" onclick="showPage('doctorDirectoryPage');directory('doctor')"><span>🩺</span><b>الأطباء</b></button>
-<button type="button" onclick="openCommunityListings('trader')"><span>🏪</span><b>التجار</b></button>
-<button type="button" onclick="openCommunityListings('office')"><span>🏢</span><b>المحال والمكاتب</b></button>
-<button type="button" onclick="showPage('alamWorkTransportPage');setTimeout(()=>document.querySelector('[data-aw-mode=jobs]')?.click(),100)"><span>💼</span><b>الأعمال</b></button>
-<button type="button" onclick="showPage('transport')"><span>🚕</span><b>التكسي والنقليات</b></button>
-<button type="button" onclick="showPage('customer-ads')"><span>🛍️</span><b>المستهلكون</b></button>
+<button type="button" onclick="showPage('doctorDirectoryPage');directory('doctor')"><span>🩺</span><b>الأطباء</b><small>دليل الأطباء والاختصاصات والحجوزات</small></button>
+<button type="button" onclick="openCommunityListings('trader')"><span>🏪</span><b>التجار</b><small>المتاجر والمنتجات وأسعار الجملة</small></button>
+<button type="button" onclick="openCommunityListings('office')"><span>🏢</span><b>المكاتب والمحال</b><small>الخدمات والبيع بالمفرد</small></button>
+<button type="button" onclick="showPage('alamWorkTransportPage');setTimeout(()=>document.querySelector('[data-aw-mode=jobs]')?.click(),100)"><span>💼</span><b>العمل والوظائف</b><small>فرص العمل وطلبات التوظيف</small></button>
+<button type="button" onclick="showPage('transport')"><span>🚕</span><b>التكسي والنقل</b><small>تكسي وتوصيل ونقل الأحمال</small></button>
+<button type="button" onclick="showPage('customer-ads')"><span>🛍️</span><b>المتجر المختلط</b><small>منتجات وإعلانات ومنشورات الجميع</small></button>
 </div></section><div class="alam-home-products-head" dir="rtl"><h3>🛒 أحدث المنتجات</h3><button type="button" onclick="showPage('customer-ads')">المزيد ❮</button></div>
   <button class="primary full alam-publish-cta" type="button" onclick="openPublishPage()">＋ نشر منتج جديد</button>
   <div class="store-tabs" id="marketplaceTypeTabs" aria-label="قوائم السوق" style="display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap"><button type="button" class="active" data-market-type="all">🛍️ الكل</button><button type="button" data-market-type="trader">📦 قائمة التاجر · جملة</button><button type="button" data-market-type="office">🏢 قائمة المكتب · مفرد</button></div>
@@ -1055,7 +1055,7 @@ body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-separator
   <section class="home-friday-preview" dir="rtl"><div class="rowitem"><div><h3>🟣 سوق الجمعة</h3><p>منشورات وأخبار المشتركين — تصفح المجتمع في مكان واحد.</p></div><button type="button" onclick="showPage('fridayMarketPage')">فتح السوق ←</button></div><div class="home-friday-cats"><span>🚗 سيارات</span><span>🏠 عقارات</span><span>📱 هواتف</span><span>🛋️ أثاث</span><span>👕 ملابس</span><span>🧰 خدمات</span><span>🛍️ متنوع</span></div></section>
  </section>
  <section id="customer-ads" class="page">
-  <div class="store-head"><h2>🛍️ إعلانات العملاء</h2><p>تصفح المنتجات المعتمدة حسب القسم، مع تحديث مباشر عند نشر منتجات جديدة.</p><small id="listingsLastUpdated">متصل بالتحديث المباشر</small></div>
+  <div class="store-head"><h2>🛍️ المتجر المختلط</h2><p>سوق موحّد لمنتجات وعروض وإعلانات المشتركين، مع تصنيفات واضحة وتحديث مباشر.</p><button class="primary" type="button" onclick="openPublishPage()" style="margin-top:10px">＋ أضف إعلانك أو منتجك</button><small id="listingsLastUpdated">متصل بالتحديث المباشر</small></div>
   <div class="section-head"><h3>🛍️ إعلانات العملاء حسب الأقسام</h3><button class="smalllink" type="button" onclick="showPage('home')">عرض المنتجات الرئيسية</button></div>
   <p class="muted">استخدم البحث والتصنيفات من القائمة الرئيسية للوصول إلى المنتجات.</p>
   <div class="store-tabs home-listing-tabs" id="homeListingTabs" aria-label="أقسام إعلانات العملاء">
@@ -1064,6 +1064,18 @@ body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-separator
   <div id="homeCustomerListings" class="list"><div class="panel empty">جارٍ تحميل إعلانات العملاء…</div></div>
 
  </section>
+<section id="mainSectionsPage" class="page" dir="rtl">
+ <div class="section-head"><h3>📚 الأقسام الرئيسية</h3><span class="muted">اختر القسم لفتح صفحته</span></div>
+ <div class="main-sections-grid">
+  <button class="main-section-card" type="button" onclick="showPage('doctorDirectoryPage');directory('doctor')"><span>🩺</span><strong>قسم الأطباء</strong><small>اختصاصات الأطباء والعيادات والحجوزات</small></button>
+  <button class="main-section-card" type="button" onclick="openCommunityListings('trader')"><span>🏪</span><strong>قسم التجار</strong><small>متاجر ومنتجات وعروض التجار</small></button>
+  <button class="main-section-card" type="button" onclick="openCommunityListings('office')"><span>🏢</span><strong>قسم المكاتب والمحال</strong><small>المكاتب والخدمات والمحلات</small></button>
+  <button class="main-section-card" type="button" onclick="showPage('alamWorkTransportPage');setTimeout(()=>document.querySelector('[data-aw-mode=jobs]')?.click(),100)"><span>💼</span><strong>قسم العمل</strong><small>وظائف وفرص عمل وطلبات توظيف</small></button>
+  <button class="main-section-card" type="button" onclick="showPage('transport')"><span>🚕</span><strong>قسم التكسي والنقل</strong><small>تكسي وتوصيل ونقل أشخاص وبضائع</small></button>
+  <button class="main-section-card" type="button" onclick="showPage('customer-ads')"><span>🛍️</span><strong>المتجر المختلط</strong><small>مساحة موحدة للمنتجات والإعلانات</small></button>
+ </div>
+ <div class="notice" style="margin-top:14px">لكل قسم صفحة مستقلة، ويمكن الرجوع إلى الأقسام من هذا المكان في أي وقت.</div>
+</section>
 <section id="communityListingsPage" class="page"><div class="section-head"><h3 id="communityListingsTitle">قسم التجار</h3><button class="secondary" type="button" onclick="showPage('home')">الرئيسية</button></div><p id="communityListingsIntro" class="muted"></p><div class="store-search"><input id="communityListingsSearch" type="search" placeholder="ابحث بالاسم أو المنتج أو المنطقة"></div><div id="communityCategoryTabs" class="store-tabs"></div><div id="communityListingsResults" class="list"></div></section><section id="officeCommunityListingsPage" class="page"><div class="section-head"><h3 id="officeCommunityListingsTitle">قسم المحال والمكاتب</h3><button class="secondary" type="button" onclick="showPage('home')">الرئيسية</button></div><p id="officeCommunityListingsIntro" class="muted"></p><div class="store-search"><input id="officeCommunityListingsSearch" type="search" placeholder="ابحث باسم المحل أو الخدمة أو المنطقة"></div><div id="officeCommunityCategoryTabs" class="store-tabs"></div><div id="officeCommunityListingsResults" class="list"></div></section><section id="store" class="page" aria-hidden="true">
   <div class="hidden" aria-hidden="true">
    <button id="openCustomerCart" type="button"></button><span id="customerCartCount">0</span>
@@ -1507,13 +1519,12 @@ body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-separator
  <button class="primary full" id="sendWalletRequest" data-i="sendRequest">إرسال الطلب</button></div>
 </div>
 <nav id="nav" class="nav hidden" aria-label="التنقل الرئيسي"><div class="navinner">
- <button id="alamBottomBackButton" type="button" aria-label="رجوع"><span aria-hidden="true">↩</span><b>رجوع</b></button>
- <button class="active" data-go="home" type="button"><span aria-hidden="true">⌂</span><b>الرئيسية</b></button>
- <button data-go="services" type="button"><span aria-hidden="true">▦</span><b>الأقسام</b></button>
- <button data-go="cart" type="button"><span aria-hidden="true">🛒</span><b>طلباتي <small id="navCartCount">0</small></b></button>
- <button data-go="fridayMarketPage" type="button"><span aria-hidden="true">📰</span><b>المنشورات</b></button>
- 
-</div></nav>
+  <button class="active" data-go="home" type="button"><span aria-hidden="true">⌂</span><b>الرئيسية</b></button>
+  <button data-go="mainSectionsPage" type="button"><span aria-hidden="true">▦</span><b>الأقسام</b></button>
+  <button data-go="customer-ads" type="button"><span aria-hidden="true">🛍️</span><b>المتجر</b></button>
+  <button data-go="fridayMarketPage" type="button"><span aria-hidden="true">📰</span><b>المنشورات</b></button>
+  <button data-go="profile" type="button"><span aria-hidden="true">👤</span><b>حسابي</b></button>
+ </div></nav>
 
 <div class="quick-tools" aria-label="أدوات مساعدة">
  <button class="quick-tool feedback-tool" id="feedbackShortcut" type="button" aria-label="الشكاوى والاقتراحات" title="الشكاوى والاقتراحات"><span>✉</span><small>الشكاوى</small><b class="feedback-shortcut-badge" id="feedbackShortcutBadge" hidden>0</b></button>
@@ -1717,8 +1728,9 @@ function loadApprovedListings(){
    const p=profile.exists?profile.data():{},role=p.accountType||p.requestedRole||"consumer",rows=new Map();
    // Each account sees the marketplace inventory intended for its role.
    // Consumers browse both trader and office listings; business accounts see their own business type.
-   const visibleSellerRoles=role==="trader"?["trader"]:role==="office"?["office"]:["trader","office"];
-   activeMarketplaceType=role==="trader"?"trader":role==="office"?"office":"all";
+   // المتجر المختلط يعرض القوائم المعتمدة لجميع فئات الحسابات.
+   const visibleSellerRoles=["trader","office","legacy"];
+   activeMarketplaceType="all";
    const finish=()=>{
     pending--;if(pending>0)return;
     window.__approvedListings=[...rows.values()].filter(x=>x.image).sort((a,b)=>b.createdAtMs-a.createdAtMs);
@@ -7932,7 +7944,44 @@ html,body,#appView{
 #loginView .auth-login{background:linear-gradient(100deg,#5739b8,#2867ce)!important}
 #loginView .auth-register{border-color:#6551bd;color:#4d3c9e}
 @media(max-width:480px){#loginView .kulshi-login-brand img{width:116px;max-height:142px}#loginView .entry-main{padding:0 5px 11px}}
-</style></body>
+</style>
+<style id="kulshi-sections-navigation-refresh-v1">
+:root{--kulshi-blue:#174ea6;--kulshi-navy:#102b50;--kulshi-gold:#f2c94c;--kulshi-line:#dce4ef}
+#loginView .entry-refresh{background:linear-gradient(145deg,#123d75,#0b2850 62%,#071d3b)!important;border:1px solid #e9bd45!important;border-radius:24px!important;box-shadow:0 14px 34px #0c2c5540!important}
+#loginView .kulshi-login-brand{display:flex!important;align-items:center!important;gap:12px!important;min-height:54px!important;color:#fff!important;font-weight:800!important}
+#loginView .kulshi-login-brand img{width:58px!important;height:58px!important;object-fit:contain!important;filter:drop-shadow(0 5px 9px #0005)}
+#loginView .entry-main{padding:12px 0!important}
+#loginView .entry-refresh .auth-brand h1{font-size:clamp(25px,6vw,34px)!important;color:#fff!important;font-weight:900!important}
+#loginView .entry-refresh .auth-brand strong{color:#ffdc70!important;font-size:18px!important}
+#loginView .entry-refresh .auth-brand p{color:#e5effb!important}
+#loginView .entry-ad{background:#f0f5fb!important;border:1px solid #d5e2f0!important;color:#102b50!important}
+#loginView .entry-ad b,#loginView .entry-ad small{color:#102b50!important}
+#loginView .auth-card{background:#fff!important;color:#172b43!important;border:1px solid #d7e1ed!important;border-radius:22px!important;box-shadow:0 12px 30px #102b5018!important}
+#loginView .auth-title h2,#loginView .auth-card .field label{color:#142b49!important}
+#loginView .auth-title p,#loginView .auth-message{color:#53677f!important}
+#loginView .auth-card .field input,#loginView .auth-card .field select{background:#f7f9fc!important;color:#142b49!important;border:1px solid #cbd7e5!important;min-height:49px!important}
+#loginView .auth-login{background:linear-gradient(100deg,#ffd96a,#edb52e)!important;color:#102b50!important;border:0!important}
+#loginView .auth-register{background:#174ea6!important;color:#fff!important;border:1px solid #174ea6!important}
+#nav .navinner{width:min(760px,100%)!important;max-width:760px!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px!important;padding:7px 7px calc(7px + env(safe-area-inset-bottom))!important}
+#nav .navinner button{min-width:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;padding:5px 2px!important;border-radius:12px!important;white-space:nowrap!important;color:#61738a!important}
+#nav .navinner button span{font-size:20px!important;line-height:1.2!important}
+#nav .navinner button b{font-size:10px!important;font-weight:700!important}
+#nav .navinner button.active{background:#eaf1fc!important;color:#174ea6!important}
+#nav .navinner button.active b{color:#174ea6!important}
+.main-sections-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.main-section-card{min-width:0;min-height:142px;padding:15px 12px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:7px;text-align:right;border:1px solid var(--kulshi-line);border-radius:17px;background:#fff;color:#142b49;box-shadow:0 5px 16px #102b5010}
+.main-section-card>span{width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:#eaf1fc;font-size:25px}
+.main-section-card strong{font-size:14px;color:#142b49}
+.main-section-card small{font-size:11px;line-height:1.6;color:#5c6f85}
+.main-section-card:active{transform:scale(.985)}
+#customer-ads .store-head{background:linear-gradient(120deg,#123d75,#174ea6)!important;border:1px solid #e7bd4c!important}
+#customer-ads .store-head h2,#customer-ads .store-head p,#customer-ads .store-head small{color:#fff!important}
+#customer-ads .store-head .primary{background:#ffd45c!important;color:#102b50!important}
+@media(min-width:650px){.main-sections-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:360px){#nav .navinner button b{font-size:9px!important}.main-section-card{min-height:130px;padding:12px 9px}}
+</style>
+
+</body>
 
 <style id="alam-home-main-sections-unified-v4">
 #appView #alamHomeCleanPanel{display:flex!important;flex-direction:column!important;gap:0!important}
