@@ -3,7 +3,7 @@ name: Build Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [ main ]
+    branches: [ main, feature/remote-admin-config ]
 
 permissions:
   contents: write
@@ -27,7 +27,11 @@ jobs:
           if (!main.includes('alam-home-community-compact-v2')) throw new Error('Compact home sections CSS missing from index.html');
           if (!main.includes('alam-android-home-layout-sync-v1')) throw new Error('Inline ad layout CSS missing from index.html');
           if (main !== android) throw new Error('Android web entry is not synchronized with index.html');
-          console.log('Android www/index.html synchronized with the latest browser UI.');
+          const remoteStart = main.indexOf('<script id="alam-remote-admin-config">');
+          const remoteEnd = main.indexOf('</script>', remoteStart);
+          if (remoteStart < 0 || remoteEnd < 0) throw new Error('Remote admin configuration script missing');
+          new Function(main.slice(remoteStart + '<script id="alam-remote-admin-config">'.length, remoteEnd));
+          console.log('Android web entry synchronized; remote admin script syntax valid.');
           NODE
           node --check taxi-delivery.js
       - name: Set up Node.js
