@@ -1,0 +1,76 @@
+name: Build iOS Simulator Preview
+
+on:
+  push:
+    branches: [ feature/ios-support ]
+    paths:
+      - 'index.html'
+      - 'www/**'
+      - 'firebase-runtime.js'
+      - 'ads.js'
+      - 'package.json'
+      - 'capacitor.config.json'
+      - '.github/workflows/build-ios.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-preview
+  cancel-in-progress: true
+
+jobs:
+  build-ios-simulator:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Generate Capacitor iOS project
+        run: npx cap add ios
+
+      - name: Build web assets and sync iOS
+        run: npm run build:ios
+
+      - name: Configure iOS app label and privacy descriptions
+        run: |
+          PLIST="ios/App/App/Info.plist"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName كلشي يمك" "$PLIST" 2>/dev/null || /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string كلشي يمك" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string نحتاج الكاميرا لالتقاط صور المنتجات والإعلانات." "$PLIST" 2>/dev/null || /usr/libexec/PlistBuddy -c "Set :NSCameraUsageDescription نحتاج الكاميرا لالتقاط صور المنتجات والإعلانات." "$PLIST"
+          /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryUsageDescription string نحتاج الوصول إلى الصور لاختيار صور المنتجات والإعلانات." "$PLIST" 2>/dev/null || /usr/libexec/PlistBuddy -c "Set :NSPhotoLibraryUsageDescription نحتاج الوصول إلى الصور لاختيار صور المنتجات والإعلانات." "$PLIST"
+          /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryAddUsageDescription string نحتاج حفظ الصور التي تختارها داخل التطبيق عند طلبك." "$PLIST" 2>/dev/null || /usr/libexec/PlistBuddy -c "Set :NSPhotoLibraryAddUsageDescription نحتاج حفظ الصور التي تختارها داخل التطبيق عند طلبك." "$PLIST"
+          /usr/libexec/PlistBuddy -c "Add :NSLocationWhenInUseUsageDescription string نحتاج موقعك أثناء استخدام التطبيق لتحديد موقع التوصيل والتكسي عند طلبك." "$PLIST" 2>/dev/null || /usr/libexec/PlistBuddy -c "Set :NSLocationWhenInUseUsageDescription نحتاج موقعك أثناء استخدام التطبيق لتحديد موقع التوصيل والتكسي عند طلبك." "$PLIST"
+
+      - name: Build for iOS Simulator (no Apple signing required)
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj \
+            -scheme App \
+            -sdk iphonesimulator \
+            -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/ios-derived \
+            CODE_SIGNING_ALLOWED=NO build
+
+      - name: Package generated iOS project and simulator app
+        run: |
+          mkdir -p build/ios-artifacts
+          ditto -c -k --sequesterRsrc --keepParent ios build/ios-artifacts/ios-project-source.zip
+          ditto -c -k --sequesterRsrc --keepParent build/ios-derived/Build/Products/Debug-iphonesimulator/App.app build/ios-artifacts/ios-simulator-app.zip
+
+      - name: Upload iOS preparation artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: kulshi-iphone-preparation
+          path: build/ios-artifacts/*
+          if-no-files-found: error
+          retention-days: 14
