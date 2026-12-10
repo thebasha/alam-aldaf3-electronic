@@ -1319,7 +1319,6 @@ body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-separator
    <p id="globalControlsState" class="muted" aria-live="polite"></p>
   </section>
   <section class="panel"><h3>🧩 إدارة المنتجات والأسعار</h3><p class="muted">تعديل المنتجات الفردية من إدارة المنتجات، وتغيير أسعار الباقات والعروض من قسم الاشتراكات.</p><button type="button" class="primary" data-admin-tab="adminListingsPanel">إدارة المنتجات</button><button type="button" class="secondary" data-admin-tab="adminSubscriptionsPanel">إدارة الأسعار والعروض</button></section>
- </div>
  <section class="panel" id="remoteAppConfigPanel">
   <h3>🔄 التحديثات الفورية لجميع المستخدمين</h3>
   <p class="muted">تُحفظ هذه الإعدادات في Firebase وتصل مباشرة إلى الأجهزة المتصلة دون تنزيل APK جديد. تشمل حالياً ألوان التطبيق ورسالة الإعلان العامة.</p>
@@ -1330,6 +1329,8 @@ body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-separator
   <button type="button" class="primary full" id="saveRemoteAppConfigBtn">نشر التحديث لجميع المستخدمين</button>
   <p id="remoteAppConfigState" class="muted" aria-live="polite">جارٍ تحميل الإعدادات…</p>
  </section>
+ </div>
+
  <div id="adminRequestsPanel" class="admin-panel-section" data-admin-panel>
   <div class="section-head"><h3>طلبات العملاء</h3><button class="secondary" id="refreshAdminBtn" type="button">تحديث</button></div>
   <div id="adminOrdersList" class="list"><div class="panel empty">جارٍ التحميل…</div></div>
