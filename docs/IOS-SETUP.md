@@ -10,12 +10,13 @@
 ## حدود النسخة الحالية
 - بناء المحاكي يثبت أن مشروع iOS قابل للبناء، لكنه ليس ملف IPA قابلاً للتثبيت على iPhone حقيقي.
 - لا يمكن توقيع التطبيق أو نشره على App Store دون حساب Apple Developer وإعداد شهادات التوقيع وملف provisioning وبيانات App Store Connect.
-- جسر AdMob في `ads.js` مقيّد حالياً بنظام Android. يلزم إنشاء تطبيق iOS منفصل في AdMob وإضافة App ID الخاص بـ iOS قبل تشغيل الإعلانات على iPhone؛ لا تستخدم Android App ID في iOS.
+- تم تعديل `ads.js` لتمييز Android عن iOS. معرّف وحدة إعلان iOS متروك فارغاً عمداً حتى يُضاف المعرّف الحقيقي من حساب AdMob؛ لذلك لن تُرسل طلبات إعلانات iOS قبل إضافته.
+- سير عمل المحاكي يضع Google Sample App ID الرسمي في Info.plist للاختبار فقط، ولا يفعّل إعلانات الإنتاج. يجب استبداله بمعرّف تطبيق iOS الحقيقي عند إعداد إصدار التوزيع.
 - يجب اختبار تسجيل الدخول والكاميرا واختيار الصور والموقع والخرائط على جهاز iPhone فعلي قبل النشر.
 
 ## الخطوات اللازمة لإصدار iPhone
 1. إنشاء تطبيق iOS في Firebase Console باستخدام Bundle ID نفسه، ثم مراجعة إعدادات المصادقة وإضافة ملف `GoogleService-Info.plist` إلى مشروع iOS عند الحاجة إلى تكامل Firebase الأصلي.
-2. تزويد المشروع بمعرّف تطبيق AdMob الخاص بـ iOS إذا أُريدت الإعلانات على iPhone.
+2. إنشاء تطبيق iOS جديد في AdMob باستخدام Bundle ID `com.alamaldaf3.electronic`، ثم إضافة App ID الخاص به إلى إعدادات iOS وإضافة Banner Ad Unit ID إلى `IOS_BANNER_ID` في `ads.js`. لا تستخدم معرّفات Android في iOS.
 3. تفعيل حساب Apple Developer، وإنشاء App ID وشهادة توزيع وملف provisioning.
 4. إعداد أسرار التوقيع في GitHub Actions بصورة آمنة، ثم بناء Archive وIPA موقّع.
 5. رفع النسخة إلى App Store Connect واختبارها عبر TestFlight ثم إرسالها لمراجعة Apple.
