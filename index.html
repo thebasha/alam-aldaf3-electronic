@@ -7977,6 +7977,18 @@ html,body,#appView{
 #nav .navinner button b{font-size:10px!important;font-weight:700!important}
 #nav .navinner button.active{background:#eaf1fc!important;color:#174ea6!important}
 #nav .navinner button.active b{color:#174ea6!important}
+#nav button[data-go="profile"]{display:flex!important}
+#home > :not(.alam-home-brand):not(.community-hub):not(.hidden){display:block!important}
+#home > .alam-home-shortcuts{display:none!important}
+#home .community-hub{position:static!important;left:auto!important;right:auto!important;bottom:auto!important;width:100%!important;max-width:none!important;margin:10px 0 14px!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+#home .community-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+#home .community-grid button{min-height:112px!important;height:auto!important;padding:12px 10px!important;align-items:flex-start!important;text-align:right!important;border-radius:15px!important}
+#home .community-grid button>span{font-size:24px!important}
+#home .community-grid button b{font-size:13px!important}
+#home .community-grid button small{font-size:10px!important;line-height:1.45!important}
+#home .home-friday-preview{display:none!important}
+@media(min-width:650px){#home .community-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+
 .main-sections-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
 .main-section-card{min-width:0;min-height:142px;padding:15px 12px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:7px;text-align:right;border:1px solid var(--kulshi-line);border-radius:17px;background:#fff;color:#142b49;box-shadow:0 5px 16px #102b5010}
 .main-section-card>span{width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:#eaf1fc;font-size:25px}
