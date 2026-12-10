@@ -1729,7 +1729,7 @@ function loadApprovedListings(){
    // Each account sees the marketplace inventory intended for its role.
    // Consumers browse both trader and office listings; business accounts see their own business type.
    // المتجر المختلط يعرض القوائم المعتمدة لجميع فئات الحسابات.
-   const visibleSellerRoles=["trader","office","legacy"];
+   const visibleSellerRoles=["trader","office","consumer","legacy"];
    activeMarketplaceType="all";
    const finish=()=>{
     pending--;if(pending>0)return;
@@ -1741,7 +1741,7 @@ function loadApprovedListings(){
    };
    const take=snap=>snap.docs.forEach(d=>{
     const x=d.data(),ts=x.createdAt&&typeof x.createdAt.toMillis==="function"?x.createdAt.toMillis():0;
-    rows.set(d.id,{id:d.id,uid:x.ownerUid||"",sellerName:String(x.sellerName||"صاحب متجر"),sellerUsername:String(x.sellerUsername||""),sellerRole:x.sellerRole==="office"?"office":x.sellerRole==="trader"?"trader":"legacy",priceKind:x.priceKind||"",category:normalizeListingCategory(x.section||x.category||"other"),listingSubcategory:x.listingSubcategory||"",sparePartCategory:x.sparePartCategory||"",phoneModel:x.phoneModel||"",title:x.title||"",description:x.description||"",price:Number(x.priceIQD||0),quantity:Number(x.quantity??0),image:x.imageData||"",location:x.location||null,status:x.status,createdAtMs:ts,city:x.city||""});
+    rows.set(d.id,{id:d.id,uid:x.ownerUid||"",sellerName:String(x.sellerName||"صاحب متجر"),sellerUsername:String(x.sellerUsername||""),sellerRole:x.sellerRole==="office"?"office":x.sellerRole==="trader"?"trader":x.sellerRole==="consumer"?"consumer":"legacy",priceKind:x.priceKind||"",category:normalizeListingCategory(x.section||x.category||"other"),listingSubcategory:x.listingSubcategory||"",sparePartCategory:x.sparePartCategory||"",phoneModel:x.phoneModel||"",title:x.title||"",description:x.description||"",price:Number(x.priceIQD||0),quantity:Number(x.quantity??0),image:x.imageData||"",location:x.location||null,status:x.status,createdAtMs:ts,city:x.city||""});
    });
    const statuses=["approved","sold_out","sold"];
    let pending=visibleSellerRoles.length+1;
@@ -2327,12 +2327,21 @@ async function loadTraderSubscription(){
 }
 async function canTraderPublish(){
  if(!auth.currentUser){alert("سجّل الدخول أولاً.");return false;}
- try{const roleSnap=await db.collection("users").doc(auth.currentUser.uid).get(),roleData=roleSnap.exists?roleSnap.data():{},approvedRole=roleData.accountType;if(approvedRole!=="trader"&&approvedRole!=="office"){$("listingSaveState").textContent="النشر متاح لحساب التاجر أو المكتب فقط. يمكنك تغيير نوع الحساب عبر طلب إلى المدير.";return false;}const gateId=approvedRole==="office"?"officeSubscriptions":"traderSubscriptions",gateSnap=await db.collection("appSettings").doc(gateId).get();if(!gateSnap.exists||gateSnap.data().enabled!==true){await loadTraderSubscription();$("traderSubscriptionMessage").textContent=approvedRole==="office"?"اشتراكات المكاتب متوقفة حالياً من المدير.":"اشتراكات التجار متوقفة حالياً من المدير.";return false;}const snap=await db.collection("subscriptions").doc(auth.currentUser.uid).get(),x=snap.exists?snap.data():null;
+ try{
+  const roleSnap=await db.collection("users").doc(auth.currentUser.uid).get(),roleData=roleSnap.exists?roleSnap.data():{},approvedRole=roleData.accountType||"consumer";
+  // يسمح للمستهلك بالنشر في المتجر المختلط؛ اشتراك التاجر/المكتب يبقى مطلوباً لحسابات الأعمال.
+  if(approvedRole!=="trader"&&approvedRole!=="office"){
+   $("listingSaveState").textContent="يمكنك النشر في المتجر المختلط بحسابك. تخضع الإعلانات للمراجعة وقواعد النشر العامة.";
+   return true;
+  }
+  const gateId=approvedRole==="office"?"officeSubscriptions":"traderSubscriptions",gateSnap=await db.collection("appSettings").doc(gateId).get();
+  if(!gateSnap.exists||gateSnap.data().enabled!==true){await loadTraderSubscription();$("traderSubscriptionMessage").textContent=approvedRole==="office"?"اشتراكات المكاتب متوقفة حالياً من المدير.":"اشتراكات التجار متوقفة حالياً من المدير.";return false;}
+  const snap=await db.collection("subscriptions").doc(auth.currentUser.uid).get(),x=snap.exists?snap.data():null;
   const trial=x&&x.status==="trial"&&subDate(x.trialEndsAt)&&subDate(x.trialEndsAt).getTime()>Date.now();
   const active=x&&x.status==="active"&&subDate(x.expiresAt)&&subDate(x.expiresAt).getTime()>Date.now();
   if(trial||active)return true;
   await loadTraderSubscription();$("traderSubscriptionMessage").textContent="يلزم بدء التجربة المجانية أو تجديد الاشتراك قبل نشر المنتجات.";$("traderSubscriptionCard").scrollIntoView({behavior:"smooth",block:"center"});return false;
- }catch(e){console.error(e);$("listingSaveState").textContent="تعذر التحقق من الاشتراك؛ لم يتم نشر المنتج.";return false;}
+ }catch(e){console.error(e);$("listingSaveState").textContent="تعذر التحقق من صلاحية النشر؛ لم يتم نشر المنتج.";return false;}
 }
 $("startTraderTrialBtn").addEventListener("click",async()=>{
  const user=auth.currentUser,btn=$("startTraderTrialBtn"),msg=$("traderSubscriptionMessage");if(!user)return;btn.disabled=true;msg.textContent="جارٍ بدء التجربة المجانية…";
