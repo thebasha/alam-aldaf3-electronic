@@ -58,12 +58,9 @@ service firebase.storage {
 
     // Highly restricted wallet identity proof: only its owner and admins may access.
     match /wallet-kyc/{uid}/{fileName} {
-      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
-      allow create, update: if signedIn()
-        && request.auth.uid == uid
-        && request.resource.size < 5 * 1024 * 1024
-        && request.resource.contentType.matches('image/(jpeg|png|webp)');
-      allow delete: if isAdmin();
+      // Identity-document uploads are no longer collected by the wallet.
+      // Legacy files are removed server-side; client access is disabled.
+      allow read, write: if false;
     }
 
 
