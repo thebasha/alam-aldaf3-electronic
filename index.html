@@ -2329,9 +2329,13 @@ async function canTraderPublish(){
  if(!auth.currentUser){alert("سجّل الدخول أولاً.");return false;}
  try{
   const roleSnap=await db.collection("users").doc(auth.currentUser.uid).get(),roleData=roleSnap.exists?roleSnap.data():{},approvedRole=roleData.accountType||"consumer";
-  // يسمح للمستهلك بالنشر في المتجر المختلط؛ اشتراك التاجر/المكتب يبقى مطلوباً لحسابات الأعمال.
+  // الحساب التجاري غير المعتمد ينتظر موافقة المدير؛ بقية الحسابات تنشر في المتجر المختلط.
+  if(approvedRole==="trader_pending"||approvedRole==="office_pending"){
+   $("listingSaveState").textContent="طلب حسابك التجاري بانتظار اعتماد المدير قبل نشر المنتجات التجارية.";
+   return false;
+  }
   if(approvedRole!=="trader"&&approvedRole!=="office"){
-   $("listingSaveState").textContent="يمكنك النشر في المتجر المختلط بحسابك. تخضع الإعلانات للمراجعة وقواعد النشر العامة.";
+   $("listingSaveState").textContent="يمكنك النشر في المتجر المختلط بحسابك. تخضع الإعلانات لقواعد النشر العامة.";
    return true;
   }
   const gateId=approvedRole==="office"?"officeSubscriptions":"traderSubscriptions",gateSnap=await db.collection("appSettings").doc(gateId).get();
