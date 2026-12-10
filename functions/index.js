@@ -271,12 +271,11 @@ exports.submitWalletVerification = onCall(async (request) => {
 
 exports.listWalletAdminQueue = onCall(async (request) => {
   requireAdmin(request);
-  const [verifications, deposits, withdrawals] = await Promise.all([
-    db.collection("walletVerifications").where("status", "==", "pending_review").limit(50).get(),
+  const [deposits, withdrawals] = await Promise.all([
     db.collection("walletDepositRequests").where("status", "==", "pending_review").limit(50).get(),
     db.collection("walletWithdrawalRequests").where("status", "==", "pending_review").limit(50).get()
   ]);
-  const verRows = verifications.docs.map(doc => ({ uid: doc.id, status: doc.data().status }));
+  const verRows = [];
   const depositRows = deposits.docs.map(doc => { const d = doc.data(); return { id: doc.id, uid: d.uid, amountIQD: d.amountIQD, method: d.method, reference: d.reference, status: d.status }; });
   const withdrawalRows = withdrawals.docs.map(doc => { const d = doc.data(); return { id: doc.id, uid: d.uid, amountIQD: d.amountIQD, method: d.method, destination: d.destination, status: d.status }; });
   return { verifications: verRows, deposits: depositRows, withdrawals: withdrawalRows };
