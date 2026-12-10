@@ -2,6 +2,9 @@ import { AdMob, AdmobConsentStatus, BannerAdPosition, BannerAdSize, BannerAdPlug
 
 const ADMOB_APP_ID = 'ca-app-pub-8770009560907706~2378073590';
 const PRODUCTION_BANNER_ID = 'ca-app-pub-8770009560907706/7985623491';
+// Add the iOS App ID and banner unit ID from the iOS app created in AdMob.
+// Keep these empty until the real iOS IDs are supplied; never reuse Android IDs.
+const IOS_BANNER_ID = '';
 const USE_TEST_ADS = false;
 const TEST_BANNER_ID = 'ca-app-pub-3940256099942544/6300978111';
 
@@ -62,7 +65,13 @@ function scheduleRetry() {
 
 async function startAdMob() {
   if (!window.Capacitor || typeof window.Capacitor.isNativePlatform !== 'function' || !window.Capacitor.isNativePlatform()) {
-    setAdStatus('إعلانات Google تظهر داخل تطبيق Android فقط.');
+    setAdStatus('إعلانات Google متاحة داخل تطبيق الهاتف فقط.');
+    return false;
+  }
+  const platform = typeof window.Capacitor.getPlatform === 'function' ? window.Capacitor.getPlatform() : 'android';
+  const bannerId = platform === 'ios' ? IOS_BANNER_ID : PRODUCTION_BANNER_ID;
+  if (platform === 'ios' && !IOS_BANNER_ID) {
+    setAdStatus('إعلانات iPhone بانتظار إضافة معرّف تطبيق iOS ووحدة الإعلان من AdMob.');
     return false;
   }
   if (consentConfigurationMissing) {
@@ -111,7 +120,7 @@ async function startAdMob() {
 
       setAdStatus('تم إرسال طلب الإعلان إلى Google…');
       await AdMob.showBanner({
-        adId: USE_TEST_ADS ? TEST_BANNER_ID : PRODUCTION_BANNER_ID,
+        adId: USE_TEST_ADS ? TEST_BANNER_ID : bannerId,
         adSize: BannerAdSize.BANNER,
         position: BannerAdPosition.TOP_CENTER,
         margin: 78,
