@@ -44,7 +44,7 @@ service cloud.firestore {
       && request.resource.data.requestedRole in ['consumer', 'trader', 'office', 'taxi', 'doctor', 'pharmacy']
       && request.resource.data.accountType == (request.resource.data.requestedRole == 'trader' ? 'trader_pending' : (request.resource.data.requestedRole == 'office' ? 'office_pending' : (request.resource.data.requestedRole == 'doctor' ? 'doctor_pending' : (request.resource.data.requestedRole == 'pharmacy' ? 'pharmacy_pending' : (request.resource.data.requestedRole == 'taxi' ? 'taxi_pending' : 'consumer')))))
       && (!('verificationMethod' in request.resource.data) || request.resource.data.verificationMethod in ['email', 'phone'])
-      && (!('phoneVerified' in request.resource.data) || request.resource.data.phoneVerified is bool)
+      && (!('phoneVerified' in request.resource.data) || request.resource.data.phoneVerified == false || (request.resource.data.phoneVerified == true && request.auth.token.get('phone_number', '') == request.resource.data.phone))
       && (!('emailVerified' in request.resource.data) || request.resource.data.emailVerified == false || request.resource.data.emailVerified == null)
       && (!('subscriptionStatus' in request.resource.data) || request.resource.data.subscriptionStatus == 'inactive')
       && (!('taxiVehicle' in request.resource.data) || (request.resource.data.taxiVehicle is string && request.resource.data.taxiVehicle.size() <= 60))
@@ -159,9 +159,11 @@ service cloud.firestore {
       allow read: if owns(uid) || isAdmin();
       allow update: if (owns(uid)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          'displayName', 'phone', 'governorate', 'nickname', 'username', 'about', 'hideEmail', 'emailVerified',
+          'displayName', 'phone', 'phoneVerified', 'verificationMethod', 'governorate', 'nickname', 'username', 'about', 'hideEmail', 'emailVerified',
           'hidePhone', 'photoData', 'locationSharingEnabled', 'locationPrecision', 'sectionOrder', 'driverOnline', 'driverLocation', 'driverLocationUpdatedAt', 'updatedAt'
         ])
+        && (!('verificationMethod' in request.resource.data) || request.resource.data.verificationMethod in ['email', 'phone'])
+        && (!('phoneVerified' in request.resource.data) || request.resource.data.phoneVerified == false || (request.resource.data.phoneVerified == true && request.auth.token.get('phone_number', '') == request.resource.data.phone))
         && (!('sectionOrder' in request.resource.data) || (request.resource.data.sectionOrder is list && request.resource.data.sectionOrder.size() <= 7))
         && (!('driverOnline' in request.resource.data) || ((resource.data.requestedRole == 'taxi' || resource.data.accountType == 'taxi') && request.resource.data.driverOnline is bool))
         && (!('driverLocation' in request.resource.data) || ((resource.data.requestedRole == 'taxi' || resource.data.accountType == 'taxi') && request.resource.data.driverLocation is map && request.resource.data.driverLocation.lat is number && request.resource.data.driverLocation.lng is number && request.resource.data.driverLocation.lat >= -90 && request.resource.data.driverLocation.lat <= 90 && request.resource.data.driverLocation.lng >= -180 && request.resource.data.driverLocation.lng <= 180))
