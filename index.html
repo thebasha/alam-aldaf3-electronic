@@ -2239,7 +2239,7 @@ async function saveProfile(e){
    const [profileSnap,nameSnap]=await Promise.all([tx.get(userRef),tx.get(newNameRef)]);
    const oldName=profileSnap.exists?String(profileSnap.data().username||"").toLowerCase():"";
    if(nameSnap.exists&&nameSnap.data().uid!==user.uid)throw new Error("اسم المستخدم مستخدم بالفعل. اختر اسماً آخر.");
-   const patch={uid:user.uid,displayName:nickname,nickname,username,phone,phoneVerified:!!user.phoneNumber&&phone===String(user.phoneNumber),verificationMethod:user.phoneNumber?"phone":"email",about,governorate,hideEmail:$("hideProfileEmail").checked,hidePhone:$("hideProfilePhone").checked,locationSharingEnabled:$("locationSharingEnabled").checked,locationPrecision:$("profileLocationPrecision").value,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+   const patch={uid:user.uid,displayName:nickname,nickname,username,phone,phoneVerified:!!user.phoneNumber&&phone===String(user.phoneNumber),verificationMethod:!!user.phoneNumber&&phone===String(user.phoneNumber)?"phone":"email",about,governorate,hideEmail:$("hideProfileEmail").checked,hidePhone:$("hideProfilePhone").checked,locationSharingEnabled:$("locationSharingEnabled").checked,locationPrecision:$("profileLocationPrecision").value,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
    if(photoData)patch.photoData=photoData;if(!profileSnap.exists){patch.email=String(user.email||"");patch.createdAt=firebase.firestore.FieldValue.serverTimestamp();}
    tx.set(userRef,patch,{merge:true});tx.set(newNameRef,{uid:user.uid,username,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
    if(oldName&&oldName!==username)tx.delete(db.collection("usernames").doc(oldName));
@@ -2755,7 +2755,14 @@ async function sendLoginPhoneCode(){
  if(!phone){message.textContent="أدخل رقم هاتف صحيحاً مع رمز الدولة، مثال +9647xxxxxxxxx.";return;}
  button.disabled=true;message.textContent="جارٍ إرسال رمز الدخول…";
  try{auth.languageCode="ar";loginRecaptcha=makePhoneRecaptcha("loginRecaptcha",loginRecaptcha);loginPhoneConfirmation=await auth.signInWithPhoneNumber(phone,loginRecaptcha);$("loginOtpArea").classList.remove("hidden");message.textContent="تم إرسال رمز الدخول إلى "+phone+".";}
- catch(e){console.error(e);message.textContent=e.code==="auth/operation-not-allowed"?"تسجيل الهاتف غير مفعّل في Firebase Authentication.":e.code==="auth/invalid-phone-number"?"رقم الهاتف غير صحيح.":"تعذر إرسال الرمز: "+(e.message||e.code);}
+ catch(e){
+  console.error("Phone sign-in SMS:",e);
+  message.textContent=phoneAuthErrorMessage(e);
+  if(loginRecaptcha){try{loginRecaptcha.clear();}catch(_){}loginRecaptcha=null;}
+  loginPhoneConfirmation=null;
+  $("loginOtpArea").classList.add("hidden");
+  $("loginPhoneCode").value="";
+ }
  finally{button.disabled=false;}
 }
 async function confirmLoginPhoneCode(){
