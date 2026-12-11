@@ -176,6 +176,14 @@
       grid.addEventListener("drop", onDrop);
       grid.addEventListener("dragend", onDragEnd);
     }
+    sectionCards.forEach((card) => {
+      if (card.querySelector(".kulshi-move-controls")) return;
+      const tools = document.createElement("span");
+      tools.className = "kulshi-move-controls";
+      tools.innerHTML = '<button type="button" aria-label="تحريك القسم للأعلى" data-move-section="-1">↑</button><button type="button" aria-label="تحريك القسم للأسفل" data-move-section="1">↓</button>';
+      card.appendChild(tools);
+    });
+    grid.addEventListener("click", onMoveButton);
     applyOrder(DEFAULT_KEYS);
   }
 
@@ -186,9 +194,26 @@
     grid.querySelectorAll(".main-section-card").forEach((card) => {
       card.draggable = reorderMode;
       card.classList.toggle("kulshi-draggable", reorderMode);
+      const controls = card.querySelector(".kulshi-move-controls");
+      if (controls) controls.hidden = !reorderMode;
     });
     $("kulshiToggleReorder").textContent = reorderMode ? "✓ إنهاء الترتيب" : "↕️ ترتيب أقسامي";
-    $("kulshiOrderHint").textContent = reorderMode ? "اسحب أي قسم وضعه في المكان الذي تريده." : "تم حفظ ترتيب أقسامك في حسابك.";
+    $("kulshiOrderHint").textContent = reorderMode ? "اسحب القسم أو استخدم السهمين لتغيير مكانه." : "تم حفظ ترتيب أقسامك في حسابك.";
+  }
+
+  async function onMoveButton(event) {
+    const button = event.target.closest("[data-move-section]");
+    if (!button || !reorderMode) return;
+    event.preventDefault();
+    const card = button.closest(".main-section-card");
+    if (!card) return;
+    const direction = Number(button.dataset.moveSection);
+    const sibling = direction < 0 ? card.previousElementSibling : card.nextElementSibling;
+    if (!sibling) return;
+    const grid = card.parentElement;
+    if (direction < 0) grid.insertBefore(card, sibling);
+    else grid.insertBefore(sibling, card);
+    await saveOrder();
   }
 
   function onDragStart(event) {
@@ -303,9 +328,27 @@
     }
   }
 
+  function addAssistantMenuEntry() {
+    const nav = document.querySelector("#bashaDrawer nav");
+    if (!nav || nav.querySelector("[data-kulshi-ai-open]")) return;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.kulshiAiOpen = "1";
+    button.textContent = "✨ المساعد الذكي";
+    button.addEventListener("click", () => {
+      const drawer = $("bashaDrawer");
+      if (drawer) drawer.classList.remove("open");
+      const backdrop = $("bashaDrawerBackdrop");
+      if (backdrop) backdrop.classList.remove("open");
+      if (window.showPage) window.showPage("kulshiAiAssistantPage");
+    });
+    nav.appendChild(button);
+  }
+
   function install() {
     ensureAssistantPage();
     installReorderControls();
+    addAssistantMenuEntry();
     if (dbReady() && !window.__kulshiPersonalFeaturesAuthBound) {
       window.__kulshiPersonalFeaturesAuthBound = true;
       getAuth().onAuthStateChanged(onAuth);
