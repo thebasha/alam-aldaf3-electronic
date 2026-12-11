@@ -1320,6 +1320,16 @@ body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-separator
    <p id="globalControlsState" class="muted" aria-live="polite"></p>
   </section>
   <section class="panel"><h3>🧩 إدارة المنتجات والأسعار</h3><p class="muted">تعديل المنتجات الفردية من إدارة المنتجات، وتغيير أسعار الباقات والعروض من قسم الاشتراكات.</p><button type="button" class="primary" data-admin-tab="adminListingsPanel">إدارة المنتجات</button><button type="button" class="secondary" data-admin-tab="adminSubscriptionsPanel">إدارة الأسعار والعروض</button></section>
+<section class="panel" id="remoteAppConfigPanel">
+  <h3>🔄 التحديثات الفورية لجميع المستخدمين</h3>
+  <p class="muted">تُحفظ هذه الإعدادات في Firebase وتصل مباشرة إلى الأجهزة المتصلة دون تنزيل APK جديد. تشمل حالياً ألوان التطبيق ورسالة الإعلان العامة.</p>
+  <div class="field"><label for="remotePrimaryColor">اللون الرئيسي</label><input id="remotePrimaryColor" type="color" value="#0b3d91"></div>
+  <div class="field"><label for="remoteBackgroundColor">لون خلفية التطبيق</label><input id="remoteBackgroundColor" type="color" value="#edf6fc"></div>
+  <label class="rowitem"><span>إظهار رسالة عامة للمستخدمين</span><input id="remoteNoticeEnabled" type="checkbox"></label>
+  <div class="field"><label for="remoteNoticeText">نص الرسالة العامة</label><textarea id="remoteNoticeText" maxlength="240" rows="3" placeholder="اكتب تنبيهاً أو إعلاناً يظهر لجميع المستخدمين"></textarea></div>
+  <button type="button" class="primary full" id="saveRemoteAppConfigBtn">نشر التحديث لجميع المستخدمين</button>
+  <p id="remoteAppConfigState" class="muted" aria-live="polite">جارٍ تحميل الإعدادات…</p>
+ </section>
  </div>
  <div id="adminRequestsPanel" class="admin-panel-section" data-admin-panel>
   <div class="section-head"><h3>طلبات العملاء</h3><button class="secondary" id="refreshAdminBtn" type="button">تحديث</button></div>
@@ -8008,7 +8018,55 @@ html,body,#appView{
 </style>
 
 <style id="doctor-specialty-filter-style">#doctorDirectoryPage .doctor-specialty-filters{margin:8px 0 13px}#doctorDirectoryPage .doctor-specialty-filters button{background:#edf3fc;color:#17416e;border:1px solid #cfdaea;border-radius:20px;padding:8px 13px;font-size:12px;font-weight:700}#doctorDirectoryPage .doctor-specialty-filters button.active{background:#174ea6;color:#fff;border-color:#174ea6}</style><script id="doctor-specialty-filter-script">(function(){function init(){const root=document.getElementById("doctorDirectoryPage");if(!root||root.dataset.specialtyBound)return;root.dataset.specialtyBound="1";root.querySelectorAll("[data-doctor-specialty]").forEach(b=>b.addEventListener("click",()=>{root.querySelectorAll("[data-doctor-specialty]").forEach(x=>x.classList.toggle("active",x===b));const q=root.querySelector("#doctorSearchInput");if(q)q.value=b.dataset.doctorSpecialty==="الكل"?"":b.dataset.doctorSpecialty;if(typeof window.directory==="function")window.directory("doctor");}));}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();})();</script>
-  <script src="kulshi-refresh.js?v=2" defer></script>\n</body>
+  <script src="kulshi-refresh.js?v=2" defer></script>\n<script id="alam-remote-admin-config">
+(function(){
+ const $=id=>document.getElementById(id);
+ const docRef=()=>db.collection("appSettings").doc("remoteAppConfig");
+ const validColor=v=>/^#[0-9a-fA-F]{6}$/.test(String(v||""));
+ let isAdmin=false, stop=null, latest={};
+ function setState(message,error){const el=$("remoteAppConfigState");if(el){el.textContent=message;el.style.color=error?"#b42318":"";}}
+ function ensureNotice(){
+  const app=$("appView");if(!app)return null;
+  let el=$("alamRemoteNotice");
+  if(!el){el=document.createElement("div");el.id="alamRemoteNotice";el.setAttribute("role","status");el.style.cssText="display:none;margin:8px 12px;padding:10px 14px;border-radius:12px;font-weight:700;text-align:center;";app.insertBefore(el,app.firstChild);}
+  return el;
+ }
+ function apply(d){
+  latest=d||{};
+  const primary=validColor(latest.primaryColor)?latest.primaryColor:"#0b3d91";
+  const background=validColor(latest.backgroundColor)?latest.backgroundColor:"#edf6fc";
+  let style=$("alamRemoteThemeStyle");
+  if(!style){style=document.createElement("style");style.id="alamRemoteThemeStyle";document.head.appendChild(style);}
+  style.textContent="#appView{background:"+background+"}#appView .primary,#appView button.primary{background-color:"+primary+";border-color:"+primary+"}";
+  const notice=ensureNotice();
+  if(notice){const text=String(latest.noticeText||"").trim();notice.textContent=text;notice.style.display=latest.noticeEnabled===true&&text?"block":"none";notice.style.background=primary;notice.style.color="#fff";}
+  if(isAdmin){
+   if($("remotePrimaryColor"))$("remotePrimaryColor").value=primary;
+   if($("remoteBackgroundColor"))$("remoteBackgroundColor").value=background;
+   if($("remoteNoticeEnabled"))$("remoteNoticeEnabled").checked=latest.noticeEnabled===true;
+   if($("remoteNoticeText"))$("remoteNoticeText").value=String(latest.noticeText||"");
+  }
+ }
+ async function save(){
+  const user=auth&&auth.currentUser;if(!user)throw Error("سجّل الدخول بحساب المدير.");
+  const token=await user.getIdTokenResult(true);if(token.claims.admin!==true)throw Error("هذه الإعدادات للمدير المعتمد فقط.");
+  const primary=$("remotePrimaryColor").value,background=$("remoteBackgroundColor").value,noticeText=$("remoteNoticeText").value.trim();
+  if(!validColor(primary)||!validColor(background))throw Error("رمز اللون غير صالح.");
+  if(noticeText.length>240)throw Error("الرسالة أطول من الحد المسموح.");
+  await docRef().set({primaryColor:primary,backgroundColor:background,noticeEnabled:$("remoteNoticeEnabled").checked,noticeText,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:user.uid},{merge:true});
+  setState("تم نشر الإعدادات. ستصل مباشرة إلى المستخدمين المتصلين.",false);
+ }
+ const button=$("saveRemoteAppConfigBtn");
+ if(button)button.addEventListener("click",async()=>{button.disabled=true;setState("جارٍ نشر التحديث…",false);try{await save();}catch(e){console.error("Remote app config:",e);setState(e.message||"تعذر نشر الإعدادات.",true);}finally{button.disabled=false;}});
+ if(auth&&auth.onAuthStateChanged)auth.onAuthStateChanged(async user=>{
+  if(stop){stop();stop=null;}isAdmin=false;
+  if(!user||!db)return;
+  try{const token=await user.getIdTokenResult();isAdmin=token.claims.admin===true;}catch(e){console.warn("Remote config role:",e);}
+  stop=docRef().onSnapshot(snap=>{apply(snap.exists?snap.data():{});if(isAdmin)setState("الإعدادات متزامنة مع Firebase.",false);},err=>{console.warn("Remote config listener:",err);if(isAdmin)setState("تعذر تحميل الإعدادات؛ تحقق من اتصال Firebase.",true);});
+ });
+})();
+</script>
+</body>
 
 <style id="alam-home-main-sections-unified-v4">
 #appView #alamHomeCleanPanel{display:flex!important;flex-direction:column!important;gap:0!important}
