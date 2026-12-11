@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'firestore.rules'
+      - 'firestore.indexes.json'
       - 'storage.rules'
       - 'tests/**'
       - 'firebase.json'
