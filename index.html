@@ -1248,6 +1248,16 @@ body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-separator
   <form id="profileForm" class="panel">
    <div class="field"><label for="profileNickname">اسم المستخدم الظاهر</label><input id="profileNickname" maxlength="60" placeholder="اكتب اسمك"></div>
    <div class="field"><label for="profilePhone">رقم الهاتف</label><input id="profilePhone" type="tel" maxlength="40" placeholder="07xxxxxxxxx" autocomplete="tel"></div>
+   <div class="field" id="profilePhoneLinkBox">
+    <button class="secondary full" id="linkProfilePhoneBtn" type="button">📱 إرسال رمز وتأكيد ربط الرقم بالحساب</button>
+    <div id="profilePhoneRecaptcha"></div>
+    <div id="profilePhoneOtpArea" class="hidden">
+     <label for="profilePhoneCode">رمز التحقق المرسل إلى الهاتف</label>
+     <input id="profilePhoneCode" type="tel" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="أدخل رمز SMS">
+     <button class="primary full" id="confirmProfilePhoneBtn" type="button">تأكيد وربط الرقم</button>
+    </div>
+    <small id="profilePhoneLinkState" class="muted" aria-live="polite">لن يصبح الرقم موثقاً إلا بعد تأكيد رمز SMS.</small>
+   </div>
    <div class="field"><label for="profileEmail">البريد الإلكتروني</label><input id="profileEmail" type="email" maxlength="120" autocomplete="email" placeholder="example@email.com"></div>
    <div class="field"><label for="profileAbout">معلومات عن المستخدم (اختياري)</label><textarea id="profileAbout" maxlength="500" placeholder="اكتب نبذة مختصرة عنك أو عن نشاطك"></textarea></div>
     <div class="field"><label for="profileGovernorate">محافظة البائع (لحساب أجرة التوصيل)</label><select id="profileGovernorate"><option value="">اختر محافظة محل البيع</option><option value="بغداد">بغداد</option><option value="البصرة">البصرة</option><option value="نينوى">نينوى</option><option value="أربيل">أربيل</option><option value="السليمانية">السليمانية</option><option value="ذي قار">ذي قار</option><option value="الأنبار">الأنبار</option><option value="ديالى">ديالى</option><option value="كركوك">كركوك</option><option value="صلاح الدين">صلاح الدين</option><option value="بابل">بابل</option><option value="كربلاء">كربلاء</option><option value="النجف">النجف</option><option value="القادسية">القادسية</option><option value="المثنى">المثنى</option><option value="ميسان">ميسان</option><option value="واسط">واسط</option><option value="دهوك">دهوك</option><option value="حلبجة">حلبجة</option></select><small class="muted">اختر محافظة محل البيع حتى يحسب التطبيق التوصيل تلقائياً.</small></div>
@@ -2229,7 +2239,7 @@ async function saveProfile(e){
    const [profileSnap,nameSnap]=await Promise.all([tx.get(userRef),tx.get(newNameRef)]);
    const oldName=profileSnap.exists?String(profileSnap.data().username||"").toLowerCase():"";
    if(nameSnap.exists&&nameSnap.data().uid!==user.uid)throw new Error("اسم المستخدم مستخدم بالفعل. اختر اسماً آخر.");
-   const patch={uid:user.uid,displayName:nickname,nickname,username,phone,about,governorate,hideEmail:$("hideProfileEmail").checked,hidePhone:$("hideProfilePhone").checked,locationSharingEnabled:$("locationSharingEnabled").checked,locationPrecision:$("profileLocationPrecision").value,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+   const patch={uid:user.uid,displayName:nickname,nickname,username,phone,phoneVerified:!!user.phoneNumber&&phone===String(user.phoneNumber),verificationMethod:user.phoneNumber?"phone":"email",about,governorate,hideEmail:$("hideProfileEmail").checked,hidePhone:$("hideProfilePhone").checked,locationSharingEnabled:$("locationSharingEnabled").checked,locationPrecision:$("profileLocationPrecision").value,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
    if(photoData)patch.photoData=photoData;if(!profileSnap.exists){patch.email=String(user.email||"");patch.createdAt=firebase.firestore.FieldValue.serverTimestamp();}
    tx.set(userRef,patch,{merge:true});tx.set(newNameRef,{uid:user.uid,username,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
    if(oldName&&oldName!==username)tx.delete(db.collection("usernames").doc(oldName));
@@ -2237,6 +2247,79 @@ async function saveProfile(e){
   $("profileName").textContent=nickname;if(photoData)$("profileAvatar").src=photoData;$("profileAvatarFile").value="";if(email&&email!==String(user.email||"")){try{await user.updateEmail(email);await user.sendEmailVerification();$("profileSaveState").textContent="تم حفظ الملف الشخصي وإرسال رسالة تحقق إلى البريد الجديد.";}catch(emailErr){console.warn("Email update requires recent authentication:",emailErr);$("profileSaveState").textContent="تم حفظ بقية الملف الشخصي. لتغيير البريد سجّل الخروج ثم ادخل مجدداً وأعد المحاولة.";}}else{$("profileSaveState").textContent="تم حفظ الملف الشخصي بنجاح.";}
  }catch(err){console.error(err);$("profileSaveState").textContent=err.message||"تعذر حفظ الملف الشخصي.";}
  finally{btn.disabled=false;}
+}
+async function startProfilePhoneLink(){
+ const user=auth.currentUser,phone=normalizeIraqiPhone($("profilePhone").value),state=$("profilePhoneLinkState"),button=$("linkProfilePhoneBtn");
+ if(!user){state.textContent="سجّل الدخول أولاً.";return;}
+ if(!phone){state.textContent="أدخل رقم هاتف صحيحاً مثل 07800000000.";return;}
+ if(user.phoneNumber===phone){state.textContent="هذا الرقم مرتبط وموثق بالفعل في حسابك.";return;}
+ button.disabled=true;state.textContent="جارٍ تجهيز التحقق وإرسال رسالة SMS…";
+ try{
+  if(profilePhoneRecaptcha){try{profilePhoneRecaptcha.clear();}catch(_){}profilePhoneRecaptcha=null;}
+  profilePhoneRecaptcha=makePhoneRecaptcha("profilePhoneRecaptcha",null);
+  auth.languageCode="ar";
+  if(user.phoneNumber){
+   profilePhoneConfirmation=await auth.signInWithPhoneNumber(phone,profilePhoneRecaptcha);
+  }else{
+   profilePhoneConfirmation=await user.linkWithPhoneNumber(phone,profilePhoneRecaptcha);
+  }
+  $("profilePhoneOtpArea").classList.remove("hidden");
+  $("profilePhoneCode").focus();
+  state.textContent="أرسلنا رمز التحقق إلى "+phone+". أدخل الرمز لإكمال الربط.";
+ }catch(error){
+  console.error("Profile phone link:",error);
+  if(profilePhoneRecaptcha){try{profilePhoneRecaptcha.clear();}catch(_){}profilePhoneRecaptcha=null;}
+  profilePhoneConfirmation=null;
+  state.textContent=phoneAuthErrorMessage(error);
+ }finally{button.disabled=false;}
+}
+async function confirmProfilePhoneLink(){
+ const user=auth.currentUser,code=$("profilePhoneCode").value.trim(),state=$("profilePhoneLinkState"),button=$("confirmProfilePhoneBtn");
+ if(!user||!profilePhoneConfirmation||!/^\\d{6}$/.test(code)){state.textContent="أدخل رمز SMS المكوّن من 6 أرقام.";return;}
+ button.disabled=true;state.textContent="جارٍ تأكيد الرقم وربطه بالحساب…";
+ try{
+  if(user.phoneNumber){
+   const credential=firebase.auth.PhoneAuthProvider.credential(profilePhoneConfirmation.verificationId,code);
+   await user.updatePhoneNumber(credential);
+  }else{
+   await profilePhoneConfirmation.confirm(code);
+  }
+  await auth.currentUser.reload();
+  const verifiedUser=auth.currentUser;
+  await db.collection("users").doc(verifiedUser.uid).set({
+   phone:String(verifiedUser.phoneNumber||""),
+   phoneVerified:!!verifiedUser.phoneNumber,
+   verificationMethod:"phone",
+   updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+  },{merge:true});
+  $("profilePhone").value=verifiedUser.phoneNumber||"";
+  $("profilePhoneOtpArea").classList.add("hidden");
+  $("profilePhoneCode").value="";
+  profilePhoneConfirmation=null;
+  state.textContent="تم ربط رقم الهاتف وتأكيده بنجاح.";
+ }catch(error){
+  console.error("Confirm profile phone:",error);
+  state.textContent=phoneAuthErrorMessage(error);
+ }finally{button.disabled=false;}
+}
+function phoneAuthErrorMessage(error){
+ const messages={
+  "auth/operation-not-allowed":"تسجيل الهاتف غير مفعّل في Firebase Authentication.",
+  "auth/invalid-phone-number":"صيغة رقم الهاتف غير صحيحة.",
+  "auth/captcha-check-failed":"فشل التحقق الأمني. أعد المحاولة.",
+  "auth/invalid-app-credential":"التطبيق أو نطاقه غير معتمد لدى Firebase. تحقق من Authorized domains وإعدادات Android.",
+  "auth/missing-app-credential":"لم تكتمل بيانات reCAPTCHA. أعد المحاولة.",
+  "auth/unauthorized-domain":"أضف نطاق التطبيق إلى Firebase Authentication ثم Authorized domains.",
+  "auth/app-not-authorized":"بصمة التطبيق أو إعدادات Firebase Android غير مكتملة.",
+  "auth/quota-exceeded":"تم تجاوز حصة رسائل SMS. حاول لاحقاً.",
+  "auth/billing-not-enabled":"إرسال SMS يتطلب ربط مشروع Firebase بحساب فوترة مدفوع.",
+  "auth/too-many-requests":"طلبات كثيرة لهذا الرقم أو الجهاز. انتظر قبل إعادة المحاولة.",
+  "auth/invalid-verification-code":"رمز التحقق غير صحيح.",
+  "auth/code-expired":"انتهت صلاحية رمز التحقق. أرسل رمزاً جديداً.",
+  "auth/provider-already-linked":"يوجد رقم هاتف مرتبط بهذا الحساب بالفعل.",
+  "auth/credential-already-in-use":"هذا الرقم مرتبط بحساب آخر."
+ };
+ return messages[error&&error.code]||("تعذر إكمال التحقق: "+((error&&error.code)||"")+(error&&error.message?" — "+error.message:""));
 }
 async function ensureUserProfile(user){
  try{
@@ -2581,6 +2664,7 @@ document.addEventListener("click",async e=>{
  if(ld){if(!confirm("هل أنت متأكد من حذف هذا المنتج نهائياً؟ لا يمكن التراجع عن الحذف."))return;try{await db.collection("listings").doc(ld.dataset.listingDelete).delete();await loadAdminDashboard();await loadApprovedListings();alert("تم حذف المنتج.");}catch(err){console.error(err);alert("تعذر حذف المنتج. تحقق من صلاحية المدير وقواعد Firestore.");}}
 });
 let signupPhoneConfirmation=null,loginPhoneConfirmation=null,signupRecaptcha=null,loginRecaptcha=null;
+let profilePhoneConfirmation=null,profilePhoneRecaptcha=null;
 function normalizeIraqiPhone(value){
  let p=String(value||"").replace(/[\\s().-]/g,"");
  if(/^07[0-9]{9}$/.test(p))p="+964"+p.slice(1);
@@ -2691,6 +2775,8 @@ $("backToEmailLoginBtn").addEventListener("click",()=>{$("phoneLoginPanel").clas
 $("sendLoginCodeBtn").addEventListener("click",sendLoginPhoneCode);
 $("confirmLoginCodeBtn").addEventListener("click",confirmLoginPhoneCode);
 $("signUpPanel").addEventListener("submit",registerAccount);
+$("linkProfilePhoneBtn").addEventListener("click",startProfilePhoneLink);
+$("confirmProfilePhoneBtn").addEventListener("click",confirmProfilePhoneLink);
 $("forgotPasswordBtn").addEventListener("click",async()=>{const email=$("username").value.trim();if(!email){$("authMessage").textContent="اكتب بريدك الإلكتروني أولاً ثم اضغط نسيت كلمة المرور.";return;}try{await auth.sendPasswordResetEmail(email);$("authMessage").textContent="تم إرسال رابط استعادة كلمة المرور إلى بريدك إذا كان مسجلاً.";}catch(e){$("authMessage").textContent="تعذر إرسال رابط الاستعادة. تحقق من البريد وإعدادات Firebase.";console.error(e);}});
 $("loginBtn").addEventListener("click",login);$("password").addEventListener("keydown",e=>{if(e.key==="Enter")login()});const logoutButton=$("logoutBtn");if(logoutButton)logoutButton.addEventListener("click",logout);
 $("langBtn").addEventListener("click",()=>{lang=lang==="ar"?"en":"ar";localStorage.setItem("alam_lang",lang);applyLang();});
