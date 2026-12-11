@@ -8698,3 +8698,71 @@ html,body,#appView{
 }
 </style>
 
+
+
+<style id="kulshi-private-room-privacy-v1">
+#profile .kulshi-admin-entry-hidden{display:none!important}
+#memberRoomPage{padding-bottom:18px}
+#memberRoomPage .member-room-intro{background:linear-gradient(125deg,#0b2d50,#087eaa);color:#fff;border:1px solid #d9a92e;border-radius:17px;padding:16px;margin-bottom:12px}
+#memberRoomPage .member-room-intro p{color:#e4eff8;line-height:1.7;margin:7px 0 0;font-size:12px}
+#memberRoomPage #traderSubscriptionCard{margin-top:12px!important}
+</style>
+<script id="kulshi-private-room-privacy-v1">
+(function(){
+ "use strict";
+ const $=id=>document.getElementById(id);
+ const technicalTerms=/\b(Firestore|Firebase)\b/gi;
+ function hideTechnicalBranding(root){
+  if(!root)return;
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+  nodes.forEach(node=>{
+   if(technicalTerms.test(node.nodeValue)){technicalTerms.lastIndex=0;node.nodeValue=node.nodeValue.replace(technicalTerms,"الخادم الآمن");}
+   technicalTerms.lastIndex=0;
+  });
+ }
+ function isolateAdminFromProfile(){
+  const profile=$("profile");if(!profile)return;
+  profile.querySelectorAll(".section-head").forEach(head=>{
+   const title=head.querySelector("h3");
+   if(title&&/منطقة الإدارة/.test(title.textContent||"")){
+    head.classList.add("kulshi-admin-entry-hidden");
+    const next=head.nextElementSibling;
+    if(next&&next.querySelector("#openAdminBtn"))next.classList.add("kulshi-admin-entry-hidden");
+   }
+  });
+ }
+ function createPrivateRoom(){
+  const profile=$("profile"),card=$("traderSubscriptionCard"),app=$("appView");
+  if(!profile||!card||!app)return;
+  let page=$("memberRoomPage");
+  if(!page){
+   page=document.createElement("section");page.id="memberRoomPage";page.className="page";
+   page.innerHTML='<div class="rowitem"><h2>🔐 غرفتي الخاصة</h2><button type="button" class="secondary" id="memberRoomBack">رجوع إلى حسابي</button></div><div class="member-room-intro"><strong>مساحتك الشخصية الآمنة</strong><p>هذه الغرفة مخصصة لحسابك وحدك. يمكنك متابعة باقتك وطلب الاشتراك أو التجديد وإرسال إثبات الدفع. لا يمكن للأعضاء الآخرين تعديل اشتراكك، وقرار التفعيل يبقى لدى الإدارة.</p></div><div id="memberRoomAccountSummary" class="panel"><strong>حسابك الشخصي</strong><p class="muted">يتم عرض بيانات اشتراك الحساب الذي سجلت الدخول به فقط.</p></div>';
+   const admin=$("adminDashboard");if(admin)app.insertBefore(page,admin);else app.appendChild(page);
+  }
+  const room=page;
+  if(card.parentElement!==room)room.appendChild(card);
+  const intro=profile.querySelector(".profile");
+  if(intro&&!$("openMemberRoomBtn")){
+   const btn=document.createElement("button");btn.id="openMemberRoomBtn";btn.type="button";btn.className="primary full";btn.style.margin="12px 0";btn.textContent="🔐 فتح غرفتي الخاصة والاشتراكات";
+   btn.addEventListener("click",()=>{if(typeof window.showPage==="function")window.showPage("memberRoomPage");else{document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id==="memberRoomPage"));window.scrollTo(0,0);}});
+   intro.insertAdjacentElement("afterend",btn);
+  }
+  const back=$("memberRoomBack");
+  if(back&&!back.dataset.bound){back.dataset.bound="1";back.addEventListener("click",()=>{if(typeof window.showPage==="function")window.showPage("profile");else{document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id==="profile"));window.scrollTo(0,0);}});}
+  const name=$("profileName")?.textContent?.trim();
+  const summary=$("memberRoomAccountSummary");
+  if(name&&summary&&!summary.dataset.named){summary.insertAdjacentHTML("beforeend",'<p class="muted">صاحب الغرفة: <strong>'+String(name).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))+'</strong></p>');summary.dataset.named="1";}
+ }
+ function install(){
+  isolateAdminFromProfile();
+  createPrivateRoom();
+  hideTechnicalBranding(document.body);
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install,{once:true});else install();
+ const observer=new MutationObserver(()=>install());
+ observer.observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+ window.setTimeout(()=>observer.disconnect(),30000);
+})();
+</script>
