@@ -191,7 +191,7 @@
     button.dataset.sectionKey = "assistant";
     button.innerHTML = '<span>✨</span><strong>المساعد الذكي</strong><small>محادثة صوتية واستفسارات وأفكار وتصاميم</small>';
     button.addEventListener("click", () => { if (window.showPage) window.showPage("kulshiAiAssistantPage");
-      loadAssistantHistory(); loadAssistantHistory(); });
+      loadAssistantHistory(); });
     grid.appendChild(button);
   }
 
@@ -376,6 +376,7 @@
       const backdrop = $("bashaDrawerBackdrop");
       if (backdrop) backdrop.classList.remove("open");
       if (window.showPage) window.showPage("kulshiAiAssistantPage");
+      loadAssistantHistory();
     });
     nav.appendChild(button);
   }
