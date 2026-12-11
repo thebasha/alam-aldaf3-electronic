@@ -8019,8 +8019,8 @@ html,body,#appView{
 
 <style id="doctor-specialty-filter-style">#doctorDirectoryPage .doctor-specialty-filters{margin:8px 0 13px}#doctorDirectoryPage .doctor-specialty-filters button{background:#edf3fc;color:#17416e;border:1px solid #cfdaea;border-radius:20px;padding:8px 13px;font-size:12px;font-weight:700}#doctorDirectoryPage .doctor-specialty-filters button.active{background:#174ea6;color:#fff;border-color:#174ea6}</style><script id="doctor-specialty-filter-script">(function(){function init(){const root=document.getElementById("doctorDirectoryPage");if(!root||root.dataset.specialtyBound)return;root.dataset.specialtyBound="1";root.querySelectorAll("[data-doctor-specialty]").forEach(b=>b.addEventListener("click",()=>{root.querySelectorAll("[data-doctor-specialty]").forEach(x=>x.classList.toggle("active",x===b));const q=root.querySelector("#doctorSearchInput");if(q)q.value=b.dataset.doctorSpecialty==="الكل"?"":b.dataset.doctorSpecialty;if(typeof window.directory==="function")window.directory("doctor");}));}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();})();</script>
   <script src="kulshi-refresh.js?v=2" defer></script>
-<link rel="stylesheet" href="kulshi-personal-features.css?v=3">
-<script src="kulshi-personal-features.js?v=3" defer></script>\n<script id="alam-remote-admin-config">
+<link rel="stylesheet" href="kulshi-personal-features.css?v=4">
+<script src="kulshi-personal-features.js?v=4" defer></script>\n<script id="alam-remote-admin-config">
 (function(){
  const $=id=>document.getElementById(id);
  const docRef=()=>db.collection("appSettings").doc("remoteAppConfig");
