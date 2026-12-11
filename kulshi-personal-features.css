@@ -29,3 +29,9 @@
 
 #kulshiOrderSelect{min-height:38px;min-width:150px;max-width:100%;padding:7px 10px;border:1px solid var(--border,#d8e1ea);border-radius:9px;background:var(--panel,#fff);color:inherit;font:inherit}
 #kulshiSectionOrderControls [data-move-selected]{min-height:38px;padding:7px 12px}
+
+.kulshi-ai-image-result{display:flex;flex-direction:column;gap:10px;max-width:min(92%,520px)}
+.kulshi-ai-image-result img{display:block;width:100%;height:auto;object-fit:contain;border-radius:12px;border:1px solid var(--border,#d8e1ea)}
+.kulshi-ai-image-result a{align-self:flex-start;display:inline-flex;padding:8px 12px;border-radius:9px;background:#e7f0ff;color:#174d89;text-decoration:none;font-weight:800}
+#profilePhoneLinkBox{padding:10px;border:1px solid var(--border,#d8e1ea);border-radius:12px;background:var(--panel-soft,#f5f7fa)}
+#profilePhoneLinkState{display:block;margin-top:8px;line-height:1.6}
