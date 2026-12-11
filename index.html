@@ -8751,6 +8751,7 @@ html,body,#appView{
   }
   const back=$("memberRoomBack");
   if(back&&!back.dataset.bound){back.dataset.bound="1";back.addEventListener("click",()=>{if(typeof window.showPage==="function")window.showPage("profile");else{document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id==="profile"));window.scrollTo(0,0);}});}
+  document.querySelectorAll("button").forEach(button=>{const label=(button.textContent||"").trim();if(/^(الاشتراكات|باقتي واشتراكي)$/.test(label)&&!button.dataset.memberRoomBound){button.dataset.memberRoomBound="1";button.addEventListener("click",event=>{event.preventDefault();event.stopImmediatePropagation();if(typeof window.showPage==="function")window.showPage("memberRoomPage");},true);}});
   const name=$("profileName")?.textContent?.trim();
   const summary=$("memberRoomAccountSummary");
   if(name&&summary&&!summary.dataset.named){summary.insertAdjacentHTML("beforeend",'<p class="muted">صاحب الغرفة: <strong>'+String(name).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))+'</strong></p>');summary.dataset.named="1";}
