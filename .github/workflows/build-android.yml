@@ -110,6 +110,19 @@ jobs:
           NODE
       - name: Sync web app
         run: npx cap sync android
+      - name: Create debug signing key before caching it
+        run: |
+          mkdir -p "$HOME/.android"
+          if [ ! -s "$HOME/.android/debug.keystore" ]; then
+            keytool -genkeypair -v \
+              -keystore "$HOME/.android/debug.keystore" \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+          test -s "$HOME/.android/debug.keystore"
       - name: Restore stable Android debug signing key
         uses: actions/cache@v4
         with:
