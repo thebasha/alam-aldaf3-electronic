@@ -1328,7 +1328,8 @@ service cloud.firestore {
         return signedIn() && resource.data.members is list
           && request.auth.uid in resource.data.members;
       }
-      allow read: if directMember();
+      allow get: if !exists(/databases/$(database)/documents/marketDirectChats/$(chatId)) || directMember();
+      allow list: if directMember();
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(['members', 'createdBy', 'createdAt'])
         && request.resource.data.members is list
