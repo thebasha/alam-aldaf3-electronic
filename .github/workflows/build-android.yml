@@ -3,7 +3,7 @@ name: Build Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [ main, feature/complete-hardening-rebased, feature/friday-market-private-chat ]
+    branches: [ main, feature/complete-hardening-rebased, feature/friday-market-private-chat, fix/friday-market-feed-query ]
 
 permissions:
   contents: write

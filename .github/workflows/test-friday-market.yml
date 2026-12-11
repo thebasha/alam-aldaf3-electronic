@@ -5,9 +5,9 @@ on:
     branches: [main]
     paths:
       - 'firestore.rules'
-      - 'firestore.indexes.json'
       - 'storage.rules'
       - 'tests/**'
+      - 'index.html'
       - 'firebase.json'
       - 'package.json'
       - 'package-lock.json'
