@@ -167,7 +167,7 @@
       controls = document.createElement("div");
       controls.id = "kulshiSectionOrderControls";
       controls.className = "kulshi-order-controls";
-      controls.innerHTML = '<button type="button" id="kulshiToggleReorder" class="secondary">↕️ ترتيب أقسامي</button><button type="button" id="kulshiResetOrder" class="secondary">استعادة الترتيب الأصلي</button><span id="kulshiOrderHint">ترتيب الأقسام خاص بحسابك فقط.</span>';
+      controls.innerHTML = '<button type="button" id="kulshiToggleReorder" class="secondary">↕️ ترتيب أقسامي</button><label for="kulshiOrderSelect">القسم:</label><select id="kulshiOrderSelect"><option value="doctors">قسم الأطباء</option><option value="traders">قسم التجار</option><option value="offices">قسم المكاتب والمحال</option><option value="jobs">قسم العمل</option><option value="transport">قسم التكسي والنقل</option><option value="market">المتجر المختلط</option><option value="assistant">المساعد الذكي</option></select><button type="button" data-move-selected="-1" class="secondary">↑ للأعلى</button><button type="button" data-move-selected="1" class="secondary">↓ للأسفل</button><button type="button" id="kulshiResetOrder" class="secondary">استعادة الترتيب الأصلي</button><span id="kulshiOrderHint">ترتيب الأقسام خاص بحسابك فقط.</span>';
       page.querySelector(".section-head").insertAdjacentElement("afterend", controls);
       $("kulshiToggleReorder").addEventListener("click", toggleReorder);
       $("kulshiResetOrder").addEventListener("click", resetOrder);
@@ -175,16 +175,8 @@
       grid.addEventListener("dragover", onDragOver);
       grid.addEventListener("drop", onDrop);
       grid.addEventListener("dragend", onDragEnd);
-      grid.addEventListener("click", onMoveButton);
+      controls.querySelectorAll("[data-move-selected]").forEach((button) => button.addEventListener("click", moveSelected));
     }
-    sectionCards.forEach((card) => {
-      if (card.querySelector(".kulshi-move-controls")) return;
-      const tools = document.createElement("span");
-      tools.className = "kulshi-move-controls";
-      tools.hidden = true;
-      tools.innerHTML = '<button type="button" aria-label="تحريك القسم للأعلى" data-move-section="-1">↑</button><button type="button" aria-label="تحريك القسم للأسفل" data-move-section="1">↓</button>';
-      card.appendChild(tools);
-    });
     applyOrder(DEFAULT_KEYS);
   }
 
@@ -195,23 +187,20 @@
     grid.querySelectorAll(".main-section-card").forEach((card) => {
       card.draggable = reorderMode;
       card.classList.toggle("kulshi-draggable", reorderMode);
-      const controls = card.querySelector(".kulshi-move-controls");
-      if (controls) controls.hidden = !reorderMode;
     });
     $("kulshiToggleReorder").textContent = reorderMode ? "✓ إنهاء الترتيب" : "↕️ ترتيب أقسامي";
     $("kulshiOrderHint").textContent = reorderMode ? "اسحب القسم أو استخدم السهمين لتغيير مكانه." : "تم حفظ ترتيب أقسامك في حسابك.";
   }
 
-  async function onMoveButton(event) {
-    const button = event.target.closest("[data-move-section]");
-    if (!button || !reorderMode) return;
-    event.preventDefault();
-    const card = button.closest(".main-section-card");
+  async function moveSelected(event) {
+    if (!reorderMode) return;
+    const select = $("kulshiOrderSelect");
+    const grid = document.querySelector("#mainSectionsPage .main-sections-grid");
+    const card = grid && grid.querySelector('[data-section-key="' + select.value + '"]');
     if (!card) return;
-    const direction = Number(button.dataset.moveSection);
+    const direction = Number(event.currentTarget.dataset.moveSelected);
     const sibling = direction < 0 ? card.previousElementSibling : card.nextElementSibling;
     if (!sibling) return;
-    const grid = card.parentElement;
     if (direction < 0) grid.insertBefore(card, sibling);
     else grid.insertBefore(sibling, card);
     await saveOrder();
