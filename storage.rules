@@ -21,7 +21,8 @@ service firebase.storage {
     match /subscription-proofs/{uid}/{fileName} {
       // Payment evidence is private and immutable for the submitter; only admins may remove it.
       allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
-      allow create: if signedIn()
+      allow create: if resource == null
+        && signedIn()
         && request.auth.uid == uid
         && request.resource.size > 0
         && request.resource.size < 5 * 1024 * 1024
