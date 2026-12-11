@@ -2,6 +2,8 @@
 (function () {
   "use strict";
   const $ = (id) => document.getElementById(id);
+  const getAuth = () => (typeof auth !== "undefined" ? auth : window.auth);
+  const getDb = () => (typeof db !== "undefined" ? db : window.db);
   const DEFAULT_KEYS = ["doctors", "traders", "offices", "jobs", "transport", "market", "assistant"];
   let currentUid = null;
   let sectionCards = [];
@@ -28,8 +30,7 @@
   }
 
   function dbReady() {
-    return typeof window.db !== "undefined" && window.db &&
-      typeof window.auth !== "undefined" && window.auth;
+    return !!getDb() && !!getAuth();
   }
 
   function ensureAssistantPage() {
@@ -88,7 +89,7 @@
   async function sendAssistantPrompt(event) {
     event.preventDefault();
     if (assistantBusy) return;
-    const user = window.auth && window.auth.currentUser;
+    const user = getAuth() && getAuth().currentUser;
     if (!user) {
       $("kulshiAiStatus").textContent = "سجّل الدخول لاستخدام المساعد.";
       return;
@@ -228,14 +229,14 @@
   }
   async function saveOrder() {
     const user = window.auth && window.auth.currentUser;
-    if (!user || !window.db) {
+    if (!user || !getDb()) {
       toast("سجّل الدخول لحفظ ترتيب أقسامك.");
       return;
     }
     const grid = document.querySelector("#mainSectionsPage .main-sections-grid");
     const order = Array.from(grid.querySelectorAll(".main-section-card")).map((card) => card.dataset.sectionKey);
     try {
-      await window.db.collection("users").doc(user.uid).set({
+      await getDb().collection("users").doc(user.uid).set({
         sectionOrder: order,
         updatedAt: window.firebase.firestore.FieldValue.serverTimestamp()
       }, { merge: true });
@@ -274,9 +275,9 @@
       name.insertAdjacentElement("afterend", badge);
     }
     badge.hidden = true;
-    if (!user || !window.db) return;
+    if (!user || !getDb()) return;
     try {
-      const snapshot = await window.db.collection("subscriptions").doc(user.uid).get();
+      const snapshot = await getDb().collection("subscriptions").doc(user.uid).get();
       if (!snapshot.exists) return;
       const data = snapshot.data() || {};
       const now = Date.now();
@@ -307,7 +308,7 @@
     installReorderControls();
     if (dbReady() && !window.__kulshiPersonalFeaturesAuthBound) {
       window.__kulshiPersonalFeaturesAuthBound = true;
-      window.auth.onAuthStateChanged(onAuth);
+      getAuth().onAuthStateChanged(onAuth);
     }
   }
 
