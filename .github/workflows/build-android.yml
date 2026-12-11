@@ -3,7 +3,7 @@ name: Build Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [ main, feature/complete-hardening-rebased ]
+    branches: [ main, feature/complete-hardening-rebased, feature/friday-market-private-chat ]
 
 permissions:
   contents: write
@@ -31,6 +31,10 @@ jobs:
           const remoteEnd = main.indexOf('</script>', remoteStart);
           if (remoteStart < 0 || remoteEnd < 0) throw new Error('Remote admin configuration script missing');
           new Function(main.slice(remoteStart + '<script id="alam-remote-admin-config">'.length, remoteEnd));
+          const directStart = main.indexOf('<script id="friday-market-private-chat-runtime-v1">');
+          const directEnd = main.indexOf('</script>', directStart);
+          if (directStart < 0 || directEnd < 0) throw new Error('Friday Market private chat script missing');
+          new Function(main.slice(directStart + '<script id="friday-market-private-chat-runtime-v1">'.length, directEnd));
           console.log('Android web entry synchronized; remote admin script syntax valid.');
           NODE
           node --check taxi-delivery.js
