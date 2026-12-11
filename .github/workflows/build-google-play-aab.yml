@@ -128,6 +128,7 @@ jobs:
           g = g.replace(/versionName\s+["'][^"']+["']/, 'versionName "' + process.env.VERSION_NAME + '"');
           if (!g.includes('versionCode ' + process.env.VERSION_CODE)) throw new Error('versionCode was not updated');
           if (!g.includes('versionName "' + process.env.VERSION_NAME + '"')) throw new Error('versionName was not updated');
+          if (!/applicationId\\s+[\"']com\\.alamaldaf3\\.electronic[\"']/.test(g)) throw new Error('Unexpected Android applicationId; expected com.alamaldaf3.electronic');
           const signing = [
             '    signingConfigs {',
             '        release {',
@@ -181,7 +182,8 @@ jobs:
           jarsigner -verify -verbose -certs "$AAB" >/dev/null
           keytool -printcert -jarfile "$AAB"
           echo "AAB generated and signature verified."
-          echo "Expected applicationId: com.alamaldaf3.electronic"
+          grep -Eq 'applicationId[[:space:]]+[\"'"'"']com\\.alamaldaf3\\.electronic[\"'"'"']' android/app/build.gradle || { echo "Unexpected applicationId"; exit 1; }
+          echo "Verified applicationId: com.alamaldaf3.electronic"
 
       - name: Upload Play bundle and upload certificate
         uses: actions/upload-artifact@v4
