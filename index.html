@@ -8862,3 +8862,42 @@ html,body,#appView{
  window.setTimeout(()=>observer.disconnect(),30000);
 })();
 </script>
+
+
+<style id="kulshi-approved-single-login-card-v1">
+/* Keep the approved KULSHI logo and the complete sign-in interface inside one unified card. */
+body:has(#loginView:not(.hidden)) .loginwrap{
+  max-width:540px!important;margin:12px auto 24px!important;padding:12px!important;
+  border:1px solid #d9a92e!important;border-radius:25px!important;
+  background:linear-gradient(145deg,#102b50,#071a35 72%,#0b3156)!important;
+  box-shadow:0 16px 40px #03132d66,inset 0 1px 0 #ffffff18!important;
+}
+body:has(#loginView:not(.hidden)) #loginView .entry-premium{
+  margin:0!important;border:0!important;border-radius:16px 16px 0 0!important;
+  box-shadow:none!important;background:transparent!important;
+  padding:12px 12px 8px!important;
+}
+body:has(#loginView:not(.hidden)) #loginView .auth-card{
+  margin:0!important;border:0!important;border-top:1px solid #ffffff25!important;
+  border-radius:0 0 16px 16px!important;box-shadow:none!important;
+  background:transparent!important;padding:18px 12px 12px!important;
+}
+body:has(#loginView:not(.hidden)) #loginView .kulshi-login-brand{
+  display:flex!important;flex-direction:row!important;align-items:center!important;
+  justify-content:center!important;gap:12px!important;padding:4px 0 8px!important;
+}
+body:has(#loginView:not(.hidden)) #loginView .kulshi-login-brand img{
+  width:58px!important;height:58px!important;max-height:58px!important;object-fit:contain!important;
+}
+body:has(#loginView:not(.hidden)) #loginView .kulshi-login-brand>span:not(.entry-live){
+  font-size:15px!important;font-weight:900!important;color:#fff!important;
+}
+body:has(#loginView:not(.hidden)) #loginView .entry-main{padding:4px 8px 10px!important}
+body:has(#loginView:not(.hidden)) #loginView .entry-ad{margin-bottom:9px!important}
+@media(max-width:480px){
+ body:has(#loginView:not(.hidden)) .loginwrap{margin:7px auto 16px!important;padding:8px!important;border-radius:20px!important}
+ body:has(#loginView:not(.hidden)) #loginView .entry-premium{padding:9px 8px 6px!important}
+ body:has(#loginView:not(.hidden)) #loginView .auth-card{padding:14px 8px 8px!important}
+ body:has(#loginView:not(.hidden)) #loginView .kulshi-login-brand img{width:50px!important;height:50px!important}
+}
+</style>
