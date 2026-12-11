@@ -104,33 +104,44 @@ test("سوق الجمعة: اختبار حساب بائع وحساب متصفح 
 
 
 test("سوق الجمعة: المحادثة الخاصة والوسائط متاحة لطرفيها فقط", async () => {
-  await env.clearFirestore();
-  await env.clearStorage();
-  const alice = env.authenticatedContext("private-alice").firestore();
-  const bob = env.authenticatedContext("private-bob").firestore();
-  const mallory = env.authenticatedContext("private-outsider").firestore();
-  const chatId = "private-alice__private-bob";
-  const parent = doc(alice, "marketDirectChats", chatId);
-  await assertSucceeds(setDoc(parent, {
-    members: ["private-alice", "private-bob"],
-    createdBy: "private-alice",
-    createdAt: serverTimestamp()
-  }));
-  await assertSucceeds(getDoc(doc(bob, "marketDirectChats", chatId)));
-  await assertFails(getDoc(doc(mallory, "marketDirectChats", chatId)));
-  const message = {
-    uid: "private-alice", userName: "أليس", text: "رسالة خاصة",
-    mediaPath: "", mediaUrl: "", mediaType: "", createdAt: serverTimestamp()
-  };
-  await assertSucceeds(addDoc(collection(parent, "messages"), message));
-  const outsider = doc(mallory, "marketDirectChats", chatId, "messages", "private-message");
-  await assertFails(getDoc(outsider));
-  const aliceStorage = env.authenticatedContext("private-alice").storage();
-  const bobStorage = env.authenticatedContext("private-bob").storage();
-  const outsiderStorage = env.authenticatedContext("private-outsider").storage();
-  const bytes = new Uint8Array([137, 80, 78, 71]);
-  const mediaPath = "market-direct-media/" + chatId + "/private-alice/private.png";
-  await assertSucceeds(uploadBytes(ref(aliceStorage, mediaPath), bytes, { contentType: "image/png" }));
-  await assertSucceeds(getBytes(ref(bobStorage, mediaPath)));
-  await assertFails(getBytes(ref(outsiderStorage, mediaPath)));
+  // Isolate the cross-service Storage/Firestore check from other test files,
+  // which use separate emulator environments and clear their own project data.
+  const privateEnv = await initializeTestEnvironment({
+    projectId: "demo-alam-friday-private-chat",
+    firestore: { rules: readFileSync("firestore.rules", "utf8") },
+    storage: { rules: readFileSync("storage.rules", "utf8") }
+  });
+  try {
+    await privateEnv.clearFirestore();
+    await privateEnv.clearStorage();
+    const alice = privateEnv.authenticatedContext("private-alice").firestore();
+    const bob = privateEnv.authenticatedContext("private-bob").firestore();
+    const mallory = privateEnv.authenticatedContext("private-outsider").firestore();
+    const chatId = "private-alice__private-bob";
+    const parent = doc(alice, "marketDirectChats", chatId);
+    await assertSucceeds(setDoc(parent, {
+      members: ["private-alice", "private-bob"],
+      createdBy: "private-alice",
+      createdAt: serverTimestamp()
+    }));
+    await assertSucceeds(getDoc(doc(bob, "marketDirectChats", chatId)));
+    await assertFails(getDoc(doc(mallory, "marketDirectChats", chatId)));
+    const message = {
+      uid: "private-alice", userName: "أليس", text: "رسالة خاصة",
+      mediaPath: "", mediaUrl: "", mediaType: "", createdAt: serverTimestamp()
+    };
+    await assertSucceeds(addDoc(collection(parent, "messages"), message));
+    const outsider = doc(mallory, "marketDirectChats", chatId, "messages", "private-message");
+    await assertFails(getDoc(outsider));
+    const aliceStorage = privateEnv.authenticatedContext("private-alice").storage();
+    const bobStorage = privateEnv.authenticatedContext("private-bob").storage();
+    const outsiderStorage = privateEnv.authenticatedContext("private-outsider").storage();
+    const bytes = new Uint8Array([137, 80, 78, 71]);
+    const mediaPath = "market-direct-media/" + chatId + "/private-alice/private.png";
+    await assertSucceeds(uploadBytes(ref(aliceStorage, mediaPath), bytes, { contentType: "image/png" }));
+    await assertSucceeds(getBytes(ref(bobStorage, mediaPath)));
+    await assertFails(getBytes(ref(outsiderStorage, mediaPath)));
+  } finally {
+    await privateEnv.cleanup();
+  }
 });
