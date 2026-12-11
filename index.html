@@ -8714,7 +8714,7 @@ html,body,#appView{
  const technicalTerms=/\b(Firestore|Firebase)\b/gi;
  function hideTechnicalBranding(root){
   if(!root)return;
-  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(node){const p=node.parentElement;if(p&&p.closest("script,style,textarea,input,code,pre"))return NodeFilter.FILTER_REJECT;return NodeFilter.FILTER_ACCEPT;}});
   const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
   nodes.forEach(node=>{
    if(technicalTerms.test(node.nodeValue)){technicalTerms.lastIndex=0;node.nodeValue=node.nodeValue.replace(technicalTerms,"الخادم الآمن");}
