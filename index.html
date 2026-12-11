@@ -5303,7 +5303,7 @@ const mo=new MutationObserver(awInstall);if(document.body)mo.observe(document.bo
  function renderPosts(){
   const root=$("fmPosts");if(!root)return;
   const rows=fmPosts.slice().sort((a,b)=>stamp(b.createdAt)-stamp(a.createdAt));
-  root.innerHTML=rows.length?rows.map(x=>'<article class="fm-card fm-post"><div class="fm-post-head"><div class="fm-post-owner"><img class="fm-avatar" src="'+esc(x.ownerPhoto||"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 80 80%27%3E%3Crect width=%2780%27 height=%2780%27 fill=%27%231c5078%27/%3E%3Ctext x=%2740%27 y=%2752%27 text-anchor=%27middle%27 font-size=%2738%27 fill=%27white%27%3E%F0%9F%91%A4%3C/text%3E%3C/svg%3E")+'" alt=""><div><strong>'+esc(x.ownerName||"مشترك")+'</strong><small>منشور في سوق الجمعة</small></div></div>'+deleteButton(x)+'</div>'+mediaMarkup(x,false)+(x.caption?'<p class="fm-caption">'+esc(x.caption)+'</p>':"")+'</article>').join(""):'<div class="fm-card fm-empty">لا توجد منشورات بعد. كن أول من يشارك.</div>';
+  root.innerHTML=rows.length?rows.map(x=>'<article class="fm-card fm-post"><div class="fm-post-head"><div class="fm-post-owner"><img class="fm-avatar" src="'+esc(x.ownerPhoto||"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 80 80%27%3E%3Crect width=%2780%27 height=%2780%27 fill=%27%231c5078%27/%3E%3Ctext x=%2740%27 y=%2752%27 text-anchor=%27middle%27 font-size=%2738%27 fill=%27white%27%3E%F0%9F%91%A4%3C/text%3E%3C/svg%3E")+'" alt=""><div><strong>'+esc(x.ownerName||"مشترك")+'</strong><small>منشور في سوق الجمعة</small><button type="button" data-fm-post-direct="'+esc(x.ownerUid)+'" data-fm-post-name="'+esc(x.ownerName||"مشترك")+'">✉️ مراسلة خاصة</button></div></div>'+deleteButton(x)+'</div>'+mediaMarkup(x,false)+(x.caption?'<p class="fm-caption">'+esc(x.caption)+'</p>':"")+'</article>').join(""):'<div class="fm-card fm-empty">لا توجد منشورات بعد. كن أول من يشارك.</div>';
  }
  async function load(){
   if(fmLoading||!$("fridayMarketPage"))return;
@@ -8168,6 +8168,8 @@ html,body,#appView{
   }).catch(e=>{console.error(e);showState("اسمح باستخدام الميكروفون لتسجيل الصوت.");});
  }
  function install(){
+  window.__fmOpenDirectChat=openDirect;
+  const posts=$("fmPosts");if(posts&&!posts.dataset.directBound){posts.dataset.directBound="1";posts.addEventListener("click",e=>{const b=e.target.closest("[data-fm-post-direct]");if(b)openDirect(b.dataset.fmPostDirect,b.dataset.fmPostName);});}
   const root=$("friday-group-chat-v1");if(!root||root.dataset.privateReady)return;root.dataset.privateReady="1";ensurePanel();
   root.addEventListener("click",e=>{const b=e.target.closest("[data-fm-direct-start]");if(b){openDirect(b.dataset.fmDirectStart,b.dataset.fmDirectName);}});
  }
