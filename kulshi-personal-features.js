@@ -10,6 +10,7 @@
   let dragKey = null;
   let reorderMode = false;
   let assistantBusy = false;
+  let assistantHistoryUid = null;
   const labels = {
     doctors: "قسم الأطباء", traders: "قسم التجار", offices: "قسم المكاتب والمحال",
     jobs: "قسم العمل", transport: "قسم التكسي والنقل", market: "المتجر المختلط",
@@ -86,6 +87,37 @@
     }
   }
 
+  function appendAssistantMessage(role, text) {
+    const node = document.createElement("div");
+    node.className = role === "assistant" ? "kulshi-ai-answer" : "kulshi-ai-user-message";
+    node.textContent = text;
+    $("kulshiAiMessages").appendChild(node);
+    return node;
+  }
+
+  async function loadAssistantHistory() {
+    const user = getAuth() && getAuth().currentUser;
+    if (!user || !window.firebase || !window.firebase.functions || assistantHistoryUid === user.uid) return;
+    const messages = $("kulshiAiMessages");
+    messages.innerHTML = "";
+    try {
+      const result = await window.firebase.functions().httpsCallable("aiGetHistory")({});
+      const history = result && result.data && Array.isArray(result.data.messages) ? result.data.messages : [];
+      if (!history.length) {
+        const empty = document.createElement("div");
+        empty.className = "kulshi-ai-empty";
+        empty.textContent = "اكتب سؤالك أو اضغط الميكروفون لبدء الإملاء الصوتي.";
+        messages.appendChild(empty);
+      } else {
+        history.forEach((item) => appendAssistantMessage(item.role, item.text || ""));
+      }
+      assistantHistoryUid = user.uid;
+    } catch (error) {
+      console.warn("Load private AI history:", error);
+      $("kulshiAiStatus").textContent = "تعذر تحميل المحادثات السابقة. يمكنك بدء محادثة جديدة.";
+    }
+  }
+
   async function sendAssistantPrompt(event) {
     event.preventDefault();
     if (assistantBusy) return;
@@ -102,37 +134,48 @@
     const modeButton = document.querySelector("[data-ai-mode].active");
     const mode = modeButton ? modeButton.dataset.aiMode : "chat";
     const messages = $("kulshiAiMessages");
-    const item = document.createElement("div");
-    item.className = "kulshi-ai-user-message";
-    item.textContent = prompt;
-    messages.appendChild(item);
+    if (messages.querySelector(".kulshi-ai-empty")) messages.innerHTML = "";
+    appendAssistantMessage("user", prompt);
     $("kulshiAiPrompt").value = "";
     assistantBusy = true;
     $("kulshiAiSend").disabled = true;
-    $("kulshiAiStatus").textContent = "جارٍ الاتصال بخدمة المساعد…";
+    $("kulshiAiStatus").textContent = mode === "design" ? "جارٍ إنشاء التصميم…" : "جارٍ إعداد إجابة المساعد…";
     try {
-      if (!window.firebase || !window.firebase.functions) throw new Error("AI_SERVICE_NOT_CONFIGURED");
-      const callable = window.firebase.functions().httpsCallable("aiAssistant");
-      const result = await callable({ prompt, mode, locale: "ar-IQ" });
-      const answer = result && result.data && result.data.answer;
-      if (typeof answer !== "string" || !answer.trim()) throw new Error("EMPTY_AI_RESPONSE");
-      const response = document.createElement("div");
-      response.className = "kulshi-ai-answer";
-      response.textContent = answer;
-      messages.appendChild(response);
-      if (window.speechSynthesis && window.SpeechSynthesisUtterance) {
-        const utterance = new SpeechSynthesisUtterance(answer);
-        utterance.lang = "ar";
-        window.speechSynthesis.speak(utterance);
+      if (!window.firebase || !window.firebase.functions) throw new Error("خدمات الذكاء الاصطناعي غير مهيأة.");
+      if (mode === "design") {
+        const result = await window.firebase.functions().httpsCallable("aiGenerateImage")({ prompt });
+        const imageDataUrl = result && result.data && result.data.imageDataUrl;
+        if (typeof imageDataUrl !== "string" || !imageDataUrl.startsWith("data:image/")) throw new Error("لم تصل صورة صالحة من خدمة التصميم.");
+        const wrap = document.createElement("div");
+        wrap.className = "kulshi-ai-answer kulshi-ai-image-result";
+        const img = document.createElement("img");
+        img.src = imageDataUrl;
+        img.alt = "تصميم مولّد بواسطة المساعد الذكي";
+        img.loading = "lazy";
+        const download = document.createElement("a");
+        download.href = imageDataUrl;
+        download.download = "kulshi-ai-design.png";
+        download.textContent = "⬇️ حفظ التصميم";
+        wrap.appendChild(img);
+        wrap.appendChild(download);
+        messages.appendChild(wrap);
+        $("kulshiAiStatus").textContent = "اكتمل التصميم. يمكنك حفظ الصورة على جهازك.";
+      } else {
+        const result = await window.firebase.functions().httpsCallable("aiAssistant")({ prompt, mode, locale: "ar-IQ" });
+        const answer = result && result.data && result.data.answer;
+        if (typeof answer !== "string" || !answer.trim()) throw new Error("لم يصل رد من المساعد.");
+        appendAssistantMessage("assistant", answer);
+        if (window.speechSynthesis && window.SpeechSynthesisUtterance) {
+          const utterance = new SpeechSynthesisUtterance(answer);
+          utterance.lang = "ar";
+          window.speechSynthesis.speak(utterance);
+        }
+        $("kulshiAiStatus").textContent = "وصل رد المساعد.";
       }
-      $("kulshiAiStatus").textContent = "وصل رد المساعد.";
     } catch (error) {
       console.warn("KULSHI AI assistant:", error);
-      const response = document.createElement("div");
-      response.className = "kulshi-ai-answer";
-      response.textContent = "واجهة المساعد جاهزة، لكن خدمة الذكاء الاصطناعي لم تُفعّل على الخادم بعد. يلزم ربط مزوّد ذكاء اصطناعي بمفتاح سري محفوظ على الخادم، ثم نشر وظيفة المساعد. لن نضع أي مفتاح سري داخل التطبيق.";
-      messages.appendChild(response);
-      $("kulshiAiStatus").textContent = "خدمة الإجابات والتصميم قيد الربط الآمن.";
+      appendAssistantMessage("assistant", error && error.message ? error.message : "تعذر الاتصال بخدمة الذكاء الاصطناعي. تحقق من تفعيل الخدمة ومفتاحها على الخادم.");
+      $("kulshiAiStatus").textContent = "تعذر إكمال الطلب حالياً.";
     } finally {
       assistantBusy = false;
       $("kulshiAiSend").disabled = false;
@@ -147,7 +190,8 @@
     button.className = "main-section-card";
     button.dataset.sectionKey = "assistant";
     button.innerHTML = '<span>✨</span><strong>المساعد الذكي</strong><small>محادثة صوتية واستفسارات وأفكار وتصاميم</small>';
-    button.addEventListener("click", () => window.showPage && window.showPage("kulshiAiAssistantPage"));
+    button.addEventListener("click", () => { if (window.showPage) window.showPage("kulshiAiAssistantPage");
+      loadAssistantHistory(); loadAssistantHistory(); });
     grid.appendChild(button);
   }
 
@@ -309,6 +353,7 @@
 
   function onAuth(user) {
     currentUid = user ? user.uid : null;
+    if (!user || assistantHistoryUid !== user.uid) assistantHistoryUid = null;
     loadOrder(user);
     updateSubscriberBadge(user);
     if (!user) {
