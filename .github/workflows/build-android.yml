@@ -22,6 +22,8 @@ jobs:
           const main = fs.readFileSync('index.html', 'utf8');
           // Android uses www/index.html as Capacitor webDir; always refresh it from the browser source.
           fs.copyFileSync('index.html', 'www/index.html');
+          fs.copyFileSync('kulshi-personal-features.js', 'www/kulshi-personal-features.js');
+          fs.copyFileSync('kulshi-personal-features.css', 'www/kulshi-personal-features.css');
           const android = fs.readFileSync('www/index.html', 'utf8');
           if (!main.includes('basha-login-fit-viewport')) throw new Error('Compact login CSS missing from index.html');
           if (!main.includes('alam-home-community-compact-v2')) throw new Error('Compact home sections CSS missing from index.html');
@@ -38,6 +40,7 @@ jobs:
           console.log('Android web entry synchronized; remote admin script syntax valid.');
           NODE
           node --check taxi-delivery.js
+          node --check kulshi-personal-features.js
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
