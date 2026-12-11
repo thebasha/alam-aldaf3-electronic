@@ -63,6 +63,7 @@ jobs:
             '  <uses-permission android:name="android.permission.INTERNET" />',
             '  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />',
             '  <uses-permission android:name="android.permission.CAMERA" />',
+            '  <uses-permission android:name="android.permission.RECORD_AUDIO" />',
             '  <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />',
             '  <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />',
             '  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />',
@@ -75,7 +76,8 @@ jobs:
           }
           fs.writeFileSync(p, xml);
           if (!xml.includes('android.permission.CAMERA')) throw new Error('Camera permission was not added');
-          console.log('Android CAMERA permission configured; Capacitor will request it when the WebView opens the camera.');
+          if (!xml.includes('android.permission.RECORD_AUDIO')) throw new Error('Microphone permission was not added');
+          console.log('Android CAMERA and RECORD_AUDIO permissions configured for image and voice attachments.');
           NODE
       - name: Build AdMob JavaScript bridge
         run: npx esbuild ads.js --bundle --platform=browser --format=iife --outfile=www/admob.bundle.js
