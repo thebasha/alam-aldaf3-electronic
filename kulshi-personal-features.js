@@ -228,7 +228,7 @@
     sequence.forEach((key) => grid.appendChild(cards.get(key)));
   }
   async function saveOrder() {
-    const user = window.auth && window.auth.currentUser;
+    const user = getAuth() && getAuth().currentUser;
     if (!user || !getDb()) {
       toast("سجّل الدخول لحفظ ترتيب أقسامك.");
       return;
@@ -247,9 +247,9 @@
     }
   }
   async function loadOrder(user) {
-    if (!user || !window.db) { applyOrder(DEFAULT_KEYS); return; }
+    if (!user || !getDb()) { applyOrder(DEFAULT_KEYS); return; }
     try {
-      const snapshot = await window.db.collection("users").doc(user.uid).get();
+      const snapshot = await getDb().collection("users").doc(user.uid).get();
       const profile = snapshot.exists ? snapshot.data() : {};
       applyOrder(Array.isArray(profile.sectionOrder) ? profile.sectionOrder : DEFAULT_KEYS);
     } catch (error) {
