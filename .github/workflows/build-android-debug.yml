@@ -15,7 +15,7 @@ on:
       - '.github/workflows/build-android-debug.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -79,3 +79,16 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
+
+      - name: Publish public APK download
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="latest-apk"
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK#app-debug.apk" --clobber
+          else
+            gh release create "$TAG" "$APK#app-debug.apk" --title "كلشي يمك - آخر نسخة APK" --notes "آخر نسخة تثبيت مباشرة لتطبيق كلشي يمك."
+          fi
