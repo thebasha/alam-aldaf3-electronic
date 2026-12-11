@@ -353,7 +353,11 @@
 
   function onAuth(user) {
     currentUid = user ? user.uid : null;
-    if (!user || assistantHistoryUid !== user.uid) assistantHistoryUid = null;
+    if (!user || assistantHistoryUid !== user.uid) {
+      assistantHistoryUid = null;
+      const messages = $("kulshiAiMessages");
+      if (messages) messages.innerHTML = '<div class="kulshi-ai-empty">محادثات كل حساب خاصة به.</div>';
+    }
     loadOrder(user);
     updateSubscriberBadge(user);
     if (!user) {
