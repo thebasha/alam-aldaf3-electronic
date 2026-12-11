@@ -1321,12 +1321,10 @@ service cloud.firestore {
       }
     }
 
-
     // Private one-to-one conversations in Friday Market.
     match /marketDirectChats/{chatId} {
       function directMember() {
-        return signedIn() && resource.data.members is list
-          && request.auth.uid in resource.data.members;
+        return signedIn() && resource.data.members is list && request.auth.uid in resource.data.members;
       }
       allow get: if !exists(/databases/$(database)/documents/marketDirectChats/$(chatId)) || directMember();
       allow list: if directMember();
@@ -1344,8 +1342,7 @@ service cloud.firestore {
         function parentMembers() {
           return get(/databases/$(database)/documents/marketDirectChats/$(chatId)).data.members;
         }
-        allow read: if signedIn() && parentMembers() is list
-          && request.auth.uid in parentMembers();
+        allow read: if signedIn() && parentMembers() is list && request.auth.uid in parentMembers();
         allow create: if signedIn()
           && parentMembers() is list
           && request.auth.uid in parentMembers()
@@ -1359,7 +1356,7 @@ service cloud.firestore {
           && request.resource.data.mediaPath is string
           && request.resource.data.mediaUrl is string
           && request.resource.data.mediaType is string
-          && (request.resource.data.text.size() > 0 || request.resource.data.mediaUrl.matches('^https://firebasestorage\\.googleapis\\.com/.*
+          && (request.resource.data.text.size() > 0 || request.resource.data.mediaUrl.matches('^https://firebasestorage.googleapis.com/.*
       allow read, write: if false;
     }
   }
@@ -1373,7 +1370,7 @@ service cloud.firestore {
   }
 }
 )
-              && request.resource.data.mediaUrl.matches('^https://firebasestorage\\.googleapis\\.com/.*
+              && request.resource.data.mediaUrl.matches('^https://firebasestorage.googleapis.com/.*
       allow read, write: if false;
     }
   }
@@ -1391,7 +1388,6 @@ service cloud.firestore {
         allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
       }
     }
-
     match /{document=**} {
       allow read, write: if false;
     }
