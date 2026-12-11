@@ -8946,3 +8946,81 @@ body:has(#loginView:not(.hidden)) #loginView .entry-ad{margin-bottom:9px!importa
  body:has(#loginView:not(.hidden)) #loginView .kulshi-login-brand img{width:50px!important;height:50px!important}
 }
 </style>
+
+
+<style id="kulshi-login-unified-compact-v4">
+/* One continuous sign-in surface: remove the visual split between the brand area and login form. */
+body:has(#loginView:not(.hidden)) .shell{
+  max-width:540px!important;min-height:100vh!important;padding:12px 10px 24px!important;
+  background:linear-gradient(155deg,#eaf2ff 0%,#f8fbff 55%,#eaf2ff 100%)!important;
+  box-shadow:none!important;
+}
+body:has(#loginView:not(.hidden)) #loginView.loginwrap{
+  width:100%!important;max-width:520px!important;margin:0 auto!important;padding:10px!important;
+  border:1px solid #b9c9e7!important;border-radius:24px!important;
+  background:linear-gradient(150deg,#173d78 0%,#102d60 58%,#142b55 100%)!important;
+  box-shadow:0 14px 34px #173b702b!important;overflow:hidden!important;
+}
+body:has(#loginView:not(.hidden)) #loginView>.kulshi-entry-v3{
+  min-height:0!important;padding:12px 10px 8px!important;
+  border:0!important;border-radius:0!important;background:transparent!important;
+  box-shadow:none!important;overflow:hidden!important;
+}
+body:has(#loginView:not(.hidden)) #loginView .entry-skyline{opacity:.18!important;height:58px!important}
+body:has(#loginView:not(.hidden)) #loginView .entry-dome,
+body:has(#loginView:not(.hidden)) #loginView .entry-minaret,
+body:has(#loginView:not(.hidden)) #loginView .entry-clock,
+body:has(#loginView:not(.hidden)) #loginView .entry-palm{display:none!important}
+body:has(#loginView:not(.hidden)) #loginView .entry-brand-row{gap:9px!important}
+body:has(#loginView:not(.hidden)) #loginView .entry-k-logo{width:58px!important;height:58px!important}
+body:has(#loginView:not(.hidden)) #loginView .entry-brand-copy strong{font-size:27px!important;color:#fff!important}
+body:has(#loginView:not(.hidden)) #loginView .entry-brand-copy small{font-size:10px!important;color:#dce8ff!important}
+body:has(#loginView:not(.hidden)) #loginView .entry-tagline{
+  margin:7px auto 9px!important;padding:7px 14px!important;font-size:13px!important;
+  border-width:1px!important;box-shadow:none!important;
+}
+body:has(#loginView:not(.hidden)) #loginView .entry-shortcuts{
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px!important;
+}
+body:has(#loginView:not(.hidden)) #loginView .entry-shortcuts>div{
+  min-height:54px!important;padding:5px 2px!important;gap:2px!important;
+  border-radius:10px!important;background:#ffffff13!important;border:1px solid #ffffff30!important;
+  box-shadow:none!important;
+}
+body:has(#loginView:not(.hidden)) #loginView .entry-shortcuts span{font-size:18px!important;line-height:1.1!important}
+body:has(#loginView:not(.hidden)) #loginView .entry-shortcuts b{font-size:9px!important;line-height:1.2!important;color:#fff!important}
+body:has(#loginView:not(.hidden)) #loginView>.auth-card{
+  margin:0!important;padding:12px 10px 8px!important;border:0!important;border-top:1px solid #ffffff2b!important;
+  border-radius:0!important;background:transparent!important;color:#fff!important;box-shadow:none!important;
+}
+body:has(#loginView:not(.hidden)) #loginView .auth-title{margin-bottom:10px!important}
+body:has(#loginView:not(.hidden)) #loginView .auth-title h2{font-size:19px!important;color:#fff!important;margin:0 0 4px!important}
+body:has(#loginView:not(.hidden)) #loginView .auth-title p{font-size:11px!important;color:#d5e3fa!important}
+body:has(#loginView:not(.hidden)) #loginView .auth-card .field{margin:8px 0!important}
+body:has(#loginView:not(.hidden)) #loginView .auth-card .field label{font-size:11px!important;color:#f1f5ff!important}
+body:has(#loginView:not(.hidden)) #loginView .auth-card .field input{min-height:43px!important;padding:10px 12px!important;background:#fff!important;color:#142b55!important;border:1px solid #c9d8f0!important}
+body:has(#loginView:not(.hidden)) #loginView .auth-login,
+body:has(#loginView:not(.hidden)) #loginView .auth-register{min-height:43px!important;padding:10px 12px!important}
+body:has(#loginView:not(.hidden)) #loginView .auth-link{margin:4px auto!important;padding:5px!important;color:#ffe08a!important}
+body:has(#loginView:not(.hidden)) #loginView .auth-separator{margin:7px 0!important;color:#dbe8ff!important}
+body:has(#loginView:not(.hidden)) #loginView .auth-message{margin:8px 0 0!important;padding-top:8px!important;color:#dbe8ff!important}
+body:has(#loginView:not(.hidden)) #loginView .entry-ad,
+body:has(#loginView:not(.hidden)) #loginView .login-ad,
+body:has(#loginView:not(.hidden)) #loginView .advertisement,
+body:has(#loginView:not(.hidden)) #loginView [data-ad]{
+  min-height:0!important;height:auto!important;max-height:64px!important;min-width:0!important;
+  padding:5px 8px!important;margin:5px 0!important;border-radius:10px!important;overflow:hidden!important;
+}
+body:has(#loginView:not(.hidden)) #loginView .entry-ad-icon{width:25px!important;height:25px!important;flex-basis:25px!important;font-size:15px!important}
+body:has(#loginView:not(.hidden)) #loginView .entry-ad b{font-size:10px!important}
+body:has(#loginView:not(.hidden)) #loginView .entry-ad small{font-size:9px!important;line-height:1.25!important}
+@media(max-width:390px){
+ body:has(#loginView:not(.hidden)) .shell{padding:7px 6px 18px!important}
+ body:has(#loginView:not(.hidden)) #loginView.loginwrap{padding:7px!important;border-radius:19px!important}
+ body:has(#loginView:not(.hidden)) #loginView>.kulshi-entry-v3{padding:8px 6px 6px!important}
+ body:has(#loginView:not(.hidden)) #loginView .entry-k-logo{width:50px!important;height:50px!important}
+ body:has(#loginView:not(.hidden)) #loginView .entry-brand-copy strong{font-size:23px!important}
+ body:has(#loginView:not(.hidden)) #loginView .entry-shortcuts>div{min-height:48px!important}
+ body:has(#loginView:not(.hidden)) #loginView>.auth-card{padding:9px 6px 6px!important}
+}
+</style>
