@@ -175,15 +175,16 @@
       grid.addEventListener("dragover", onDragOver);
       grid.addEventListener("drop", onDrop);
       grid.addEventListener("dragend", onDragEnd);
+      grid.addEventListener("click", onMoveButton);
     }
     sectionCards.forEach((card) => {
       if (card.querySelector(".kulshi-move-controls")) return;
       const tools = document.createElement("span");
       tools.className = "kulshi-move-controls";
+      tools.hidden = true;
       tools.innerHTML = '<button type="button" aria-label="تحريك القسم للأعلى" data-move-section="-1">↑</button><button type="button" aria-label="تحريك القسم للأسفل" data-move-section="1">↓</button>';
       card.appendChild(tools);
     });
-    grid.addEventListener("click", onMoveButton);
     applyOrder(DEFAULT_KEYS);
   }
 
