@@ -1,5 +1,6 @@
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { setGlobalOptions } = require("firebase-functions/v2");
+const { defineSecret } = require("firebase-functions/params");
 
 // Bound function fan-out to reduce abuse-driven cost spikes and limit blast radius.
 setGlobalOptions({ maxInstances: 10, timeoutSeconds: 60 });
@@ -529,3 +530,95 @@ async function dispatchAppPush({ title, body, target, audience, targetUid, conte
   });
   return { success: true, sent, failed, registeredDevices: eligible.length };
 }
+
+
+// Private AI assistant and image generation. The provider key is a Firebase Secret;
+// it is never shipped to the browser or Android package.
+const OPENAI_API_KEY = defineSecret("OPENAI_API_KEY");
+const AI_TEXT_MODEL = "gpt-6.2-sol";
+const AI_IMAGE_MODEL = "gpt-image-2";
+
+async function consumeAiQuota(uid, kind) {
+  const today = new Date().toISOString().slice(0, 10);
+  const ref = db.doc("aiUsage/" + uid);
+  const limit = kind === "image" ? 3 : 25;
+  await db.runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    const data = snap.exists ? snap.data() : {};
+    const count = data.day === today ? Number(data[kind + "Count"] || 0) : 0;
+    if (count >= limit) throw new HttpsError("resource-exhausted",
+      kind === "image" ? "وصلت إلى الحد اليومي المجاني للتصاميم. حاول غداً." : "وصلت إلى الحد اليومي للمحادثات المجانية. حاول غداً.");
+    tx.set(ref, { day: today, [kind + "Count"]: count + 1, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+  });
+}
+
+async function callOpenAI(path, payload) {
+  const key = OPENAI_API_KEY.value();
+  if (!key) throw new HttpsError("failed-precondition", "مفتاح خدمة الذكاء الاصطناعي لم يُضف إلى الخادم بعد.");
+  const response = await fetch("https://api.openai.com/v1/" + path, {
+    method: "POST",
+    headers: { "Authorization": "Bearer " + key, "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(110000)
+  });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    console.error("OpenAI provider error:", response.status, body && body.error && body.error.code);
+    if (response.status === 429) throw new HttpsError("resource-exhausted", "خدمة الذكاء الاصطناعي مشغولة أو رصيد الاستخدام غير كافٍ. حاول لاحقاً.");
+    if (response.status === 401 || response.status === 403) throw new HttpsError("failed-precondition", "مفتاح خدمة الذكاء الاصطناعي غير صالح أو لا يملك الصلاحية المطلوبة.");
+    throw new HttpsError("unavailable", "تعذر إكمال طلب الذكاء الاصطناعي حالياً.");
+  }
+  return body;
+}
+
+exports.aiAssistant = onCall({ secrets: [OPENAI_API_KEY], timeoutSeconds: 120, memory: "512MiB" }, async (request) => {
+  const uid = requireUser(request);
+  const prompt = String((request.data || {}).prompt || "").trim();
+  const mode = (request.data || {}).mode === "design" ? "design" : "chat";
+  if (!prompt || prompt.length > 3000) throw new HttpsError("invalid-argument", "اكتب طلباً لا يتجاوز 3000 حرف.");
+  await consumeAiQuota(uid, "chat");
+  const historyRef = db.collection("users").doc(uid).collection("aiAssistantMessages");
+  const prior = await historyRef.orderBy("createdAt", "desc").limit(16).get();
+  const history = prior.docs.reverse().map((doc) => {
+    const d = doc.data();
+    return { role: d.role === "assistant" ? "assistant" : "user", content: String(d.text || "").slice(0, 3000) };
+  });
+  const system = mode === "design"
+    ? "أنت مساعد إبداعي عربي داخل تطبيق كلشي يمك. ساعد في ابتكار أفكار الشعارات والإعلانات والهوية البصرية ووصف التصاميم بدقة، لكن لا تدّعِ أنك أنشأت صورة ما لم تستخدم أداة توليد الصور."
+    : "أنت المساعد الذكي لتطبيق كلشي يمك. أجب بالعربية الواضحة، وكن عملياً ومختصراً، واطلب التوضيح عند الحاجة.";
+  const result = await callOpenAI("responses", {
+    model: AI_TEXT_MODEL, instructions: system,
+    input: [...history, { role: "user", content: prompt }],
+    max_output_tokens: 1200
+  });
+  const answer = typeof result.output_text === "string" ? result.output_text.trim() :
+    (result.output || []).flatMap((item) => item.content || []).filter((item) => item.type === "output_text").map((item) => item.text).join("\n").trim();
+  if (!answer) throw new HttpsError("unavailable", "لم يصل رد نصي من خدمة المساعد.");
+  await historyRef.add({ role: "user", text: prompt, mode, createdAt: FieldValue.serverTimestamp() });
+  await historyRef.add({ role: "assistant", text: answer, mode, createdAt: FieldValue.serverTimestamp() });
+  return { answer };
+});
+
+exports.aiGetHistory = onCall(async (request) => {
+  const uid = requireUser(request);
+  const snap = await db.collection("users").doc(uid).collection("aiAssistantMessages").orderBy("createdAt", "desc").limit(40).get();
+  return { messages: snap.docs.reverse().map((doc) => {
+    const d = doc.data();
+    return { role: d.role === "assistant" ? "assistant" : "user", text: String(d.text || ""), mode: d.mode || "chat" };
+  }) };
+});
+
+exports.aiGenerateImage = onCall({ secrets: [OPENAI_API_KEY], timeoutSeconds: 120, memory: "1GiB" }, async (request) => {
+  const uid = requireUser(request);
+  const prompt = String((request.data || {}).prompt || "").trim();
+  if (!prompt || prompt.length > 1200) throw new HttpsError("invalid-argument", "صف التصميم بما لا يتجاوز 1200 حرف.");
+  await consumeAiQuota(uid, "image");
+  const result = await callOpenAI("images/generations", {
+    model: AI_IMAGE_MODEL,
+    prompt: "Create a polished, high-quality visual design. Do not add random text or watermarks. User brief: " + prompt,
+    size: "1024x1024", quality: "medium", output_format: "png"
+  });
+  const encoded = result && result.data && result.data[0] && result.data[0].b64_json;
+  if (typeof encoded !== "string" || encoded.length < 100) throw new HttpsError("unavailable", "لم تصل الصورة من خدمة التوليد.");
+  return { imageDataUrl: "data:image/png;base64," + encoded };
+});
