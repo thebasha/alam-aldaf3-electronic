@@ -913,6 +913,43 @@ body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-separator
 </style>
 
 <style id="alam-home-six-category-pages">#home .community-grid-six{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}#home .community-grid-six button{min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}#home .community-grid-six button span{font-size:25px}#home .community-grid-six button b{font-size:13px;text-align:center}@media(max-width:360px){#home .community-grid-six{gap:6px}#home .community-grid-six button{min-height:76px}#home .community-grid-six button b{font-size:11px}}</style>  <link rel="stylesheet" href="kulshi-refresh.css?v=2">
+<style id="kulshi-entry-approved-v3">
+/* Approved clean blue-and-orange welcome/login redesign */
+body:has(#loginView:not(.hidden)){background:#eef5ff!important;color:#102b55}
+body:has(#loginView:not(.hidden)) .shell>.top{display:none!important}
+body:has(#loginView:not(.hidden)) .shell{max-width:620px;margin:0 auto;min-height:100vh;background:linear-gradient(180deg,#dcecff 0%,#f7fbff 54%,#fff 100%);box-shadow:0 0 45px #0c397015}
+body:has(#loginView:not(.hidden)) .loginwrap{max-width:560px;margin:0 auto;padding:0 16px 26px}
+.kulshi-entry-v3{position:relative;isolation:isolate;overflow:hidden;text-align:center;padding:25px 18px 20px;min-height:355px;border-radius:0 0 34px 34px;background:radial-gradient(ellipse at 50% 0%,#fff 0%,#e9f4ff 42%,#b9d9ff 100%);box-shadow:0 12px 30px #1753a01c}
+.entry-skyline{position:absolute;inset:auto 0 0;height:115px;z-index:-1;opacity:.55;background:linear-gradient(180deg,transparent,#5e9ee5 82%);clip-path:polygon(0 48%,8% 48%,8% 28%,13% 28%,13% 58%,20% 58%,20% 34%,25% 34%,25% 64%,33% 64%,33% 42%,40% 42%,40% 65%,49% 65%,49% 35%,56% 35%,56% 63%,65% 63%,65% 40%,73% 40%,73% 61%,82% 61%,82% 30%,88% 30%,88% 56%,94% 56%,94% 43%,100% 43%,100% 100%,0 100%)}
+.entry-dome{position:absolute;bottom:38px;left:8%;width:64px;height:42px;border-radius:50% 50% 0 0;background:#e9b64b;border:4px solid #fff2c4}
+.entry-minaret{position:absolute;bottom:40px;left:20%;width:12px;height:95px;border-radius:10px 10px 0 0;background:linear-gradient(90deg,#bd8b35,#ffe6a0,#b77d28)}
+.entry-clock{position:absolute;bottom:38px;right:17%;font-size:64px;color:#fff8e8;text-shadow:0 2px 8px #285b9c}
+.entry-palm{position:absolute;bottom:38px;right:5%;font-size:66px;color:#287d59;transform:rotate(-12deg)}
+.entry-brand-row{display:flex;justify-content:center;align-items:center;gap:13px;position:relative}
+.entry-k-logo{width:92px;height:92px;object-fit:contain;filter:drop-shadow(0 7px 8px #174d8b20)}
+.entry-brand-copy{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.entry-brand-copy strong{font-size:34px;line-height:1.15;color:#082e69;font-weight:900;letter-spacing:-1px}
+.entry-brand-copy strong em{font-style:normal;color:#f28a19}
+.entry-brand-copy small{font-size:12px;color:#244c7e;font-weight:800}
+.entry-tagline{display:inline-block;margin:13px auto 16px;padding:11px 23px;border-radius:40px;background:linear-gradient(110deg,#0759c7,#087ce8);border:2px solid #ffc43d;color:white;font-size:18px;font-weight:900;box-shadow:0 7px 15px #0759c733}
+.entry-shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;position:relative}
+.entry-shortcuts>div{min-height:93px;padding:10px 4px 8px;border-radius:21px;background:#ffffffed;border:1px solid #d6e7fb;box-shadow:0 5px 14px #15539b16;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.entry-shortcuts span{font-size:29px;line-height:1.2}
+.entry-shortcuts b{font-size:12px;line-height:1.35;color:#102d5b}
+body:has(#loginView:not(.hidden)) .loginbox.auth-card{margin:18px 0 0;padding:22px 20px;background:#fff;border:1px solid #d8e7fa;border-radius:25px;color:#102b55;box-shadow:0 12px 30px #194c8615}
+body:has(#loginView:not(.hidden)) .auth-title h2{color:#102e61;font-size:23px}
+body:has(#loginView:not(.hidden)) .auth-title p{color:#617797}
+body:has(#loginView:not(.hidden)) .auth-card .field label{color:#183963}
+body:has(#loginView:not(.hidden)) .auth-card .field input{background:#f7faff;color:#102b55;border:1px solid #cbdcf2;border-radius:14px}
+body:has(#loginView:not(.hidden)) .auth-card .field input::placeholder{color:#91a2ba}
+body:has(#loginView:not(.hidden)) .auth-login{background:linear-gradient(100deg,#0866d9,#0647ae);color:#fff;border:0;border-radius:16px;box-shadow:0 7px 16px #0757bd30}
+body:has(#loginView:not(.hidden)) .auth-register{background:#fff;color:#0755bc;border:2px solid #075bd0;border-radius:16px}
+body:has(#loginView:not(.hidden)) .auth-link{color:#075ac3}
+body:has(#loginView:not(.hidden)) .auth-separator{color:#7b8da8}
+body:has(#loginView:not(.hidden)) .auth-separator:before,body:has(#loginView:not(.hidden)) .auth-separator:after{background:#d6e3f4}
+body:has(#loginView:not(.hidden)) .auth-message{color:#45658d}
+@media(max-width:390px){.kulshi-entry-v3{padding:20px 12px 16px;min-height:330px}.entry-k-logo{width:74px;height:74px}.entry-brand-copy strong{font-size:29px}.entry-tagline{font-size:15px;padding:10px 16px}.entry-shortcuts{gap:6px}.entry-shortcuts>div{min-height:84px;border-radius:16px}.entry-shortcuts span{font-size:25px}.entry-shortcuts b{font-size:10px}}
+</style>
 </head>
 <body>
 <style id="sadaqa-shortcut-style">
@@ -939,12 +976,20 @@ body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-separator
  <div class="welcome"><h2 data-i="welcome">مرحباً بك</h2><p data-i="subtitle">خدماتك الرقمية والدفع الإلكتروني في مكان واحد</p></div>
 </header>
 <div id="loginView" class="loginwrap">
- <div class="auth-hero entry-refresh entry-premium" dir="rtl" lang="ar">
-  <div class="kulshi-login-brand" aria-label="كلشي KULSHI - كلشي يمك"><img src="assets/kolshi-k-mark.svg" alt="شعار كلشي KULSHI"><span>منصتك الرقمية المتكاملة</span><span class="entry-live">● أهلاً بك</span></div>
-  <div class="entry-main"><div class="auth-brand"><h1>كلشي</h1><strong>كلشي يمك</strong><p>كل احتياجاتك وخدماتك في مكان واحد؛ تسوّق، بيع، احجز، واطلب بسهولة.</p></div></div>
-  <div class="entry-ad"><span class="entry-ad-icon">⚡</span><span><b>كل ما تحتاجه… بخطوات أسهل</b><small>خدمات يومية، معاملات إلكترونية، تسوّق وحجوزات في تطبيق واحد</small></span><span class="entry-ad-arrow">←</span></div>
-  <div class="auth-services"><span>🛍️ المتجر والمنتجات</span><span>💳 الدفع الإلكتروني</span><span>🩺 الأطباء والحجوزات</span><span>💊 الصيدليات والطلبات</span><span>🖨️ الاستنساخ والمستمسكات</span><span>🔧 قطع الغيار والصيانة</span><span>📦 الطلبات والتوصيل</span><span>🏪 حسابات التجار والمكاتب</span></div>
- </div>
+ <section class="kulshi-entry-v3" dir="rtl" lang="ar" aria-label="واجهة كلشي يمك الجديدة">
+  <div class="entry-skyline" aria-hidden="true"><span class="entry-dome"></span><span class="entry-minaret"></span><span class="entry-clock">◷</span><span class="entry-palm">♣</span></div>
+  <div class="entry-brand-row">
+   <img src="assets/kolshi-k-mark.svg" alt="شعار كلشي يمك" class="entry-k-logo">
+   <div class="entry-brand-copy"><strong>كلشي <em>يمك</em></strong><small>سوق • خدمات • مجتمع واحد</small></div>
+  </div>
+  <div class="entry-tagline">كل ما تحتاجه .. في مكان واحد</div>
+  <div class="entry-shortcuts" aria-label="الخدمات الرئيسية">
+   <div><span>🛒</span><b>السوق<br>والمنتجات</b></div>
+   <div><span>🚕</span><b>خدمة<br>التوصيل</b></div>
+   <div><span>🩺</span><b>صحة وطب<br>وأدوية</b></div>
+   <div><span>💼</span><b>وظائف<br>وفرص عمل</b></div>
+  </div>
+ </section>
  <div class="loginbox auth-card">
   <div id="signInPanel">
    <div class="auth-title"><h2>مرحباً بك</h2><p>سجّل دخولك للاستمتاع بجميع خدماتنا</p></div>
