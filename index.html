@@ -5317,7 +5317,7 @@ const mo=new MutationObserver(awInstall);if(document.body)mo.observe(document.bo
    const toggle=$("fmAdminToggle");if(toggle){toggle.textContent=fmEnabled?"إيقاف السوق":"إعادة تفعيل السوق";toggle.classList.toggle("hidden",!fmAdmin);}
    if(!fmEnabled&&!fmAdmin){$("fmStories").innerHTML="";$("fmPosts").innerHTML='<div class="fm-alert">سوق الجمعة متوقف مؤقتاً من المدير. يرجى العودة لاحقاً.</div>';$("fmPublishForm").classList.add("hidden");status("");return;}
    $("fmPublishForm").classList.remove("hidden");
-   const [posts,stories]=await Promise.all([db.collection("feedPosts").where("kind","==","post").orderBy("createdAt","desc").limit(100).get(),db.collection("feedPosts").where("kind","==","story").limit(100).get()]);
+   const [posts,stories]=await Promise.all([db.collection("feedPosts").where("kind","==","post").limit(100).get(),db.collection("feedPosts").where("kind","==","story").limit(100).get()]);
    fmPosts=posts.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.status==="active");
    fmStories=stories.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.status==="active");
    renderStories();renderPosts();status("");
