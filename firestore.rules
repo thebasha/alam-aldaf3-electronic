@@ -160,8 +160,9 @@ service cloud.firestore {
       allow update: if (owns(uid)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'displayName', 'phone', 'governorate', 'nickname', 'username', 'about', 'hideEmail', 'emailVerified',
-          'hidePhone', 'photoData', 'locationSharingEnabled', 'locationPrecision', 'driverOnline', 'driverLocation', 'driverLocationUpdatedAt', 'updatedAt'
+          'hidePhone', 'photoData', 'locationSharingEnabled', 'locationPrecision', 'sectionOrder', 'driverOnline', 'driverLocation', 'driverLocationUpdatedAt', 'updatedAt'
         ])
+        && (!('sectionOrder' in request.resource.data) || (request.resource.data.sectionOrder is list && request.resource.data.sectionOrder.size() <= 7))
         && (!('driverOnline' in request.resource.data) || ((resource.data.requestedRole == 'taxi' || resource.data.accountType == 'taxi') && request.resource.data.driverOnline is bool))
         && (!('driverLocation' in request.resource.data) || ((resource.data.requestedRole == 'taxi' || resource.data.accountType == 'taxi') && request.resource.data.driverLocation is map && request.resource.data.driverLocation.lat is number && request.resource.data.driverLocation.lng is number && request.resource.data.driverLocation.lat >= -90 && request.resource.data.driverLocation.lat <= 90 && request.resource.data.driverLocation.lng >= -180 && request.resource.data.driverLocation.lng <= 180))
         && (!('driverLocationUpdatedAt' in request.resource.data.diff(resource.data).affectedKeys()) || request.resource.data.driverLocationUpdatedAt == request.time)
