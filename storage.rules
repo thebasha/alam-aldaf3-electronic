@@ -103,6 +103,24 @@ service firebase.storage {
         && request.resource.contentType.matches('(image/(jpeg|png|webp)|application/pdf)');
       allow delete: if isAdmin() || (signedIn() && messageDoc().data.patientUid == request.auth.uid);
     }
+
+    // Private one-to-one Friday Market media; only chat participants can access.
+    match /market-direct-media/{chatId}/{uid}/{fileName} {
+      function directChat() {
+        return firestore.get(/databases/(default)/documents/marketDirectChats/$(chatId));
+      }
+      allow read: if signedIn() && directChat().data != null
+        && request.auth.uid in directChat().data.members;
+      allow create, update: if signedIn()
+        && request.auth.uid == uid
+        && directChat().data != null
+        && request.auth.uid in directChat().data.members
+        && request.resource.size > 0 && request.resource.size < 15 * 1024 * 1024
+        && request.resource.contentType.matches('(image/(jpeg|png|webp)|audio/(webm|mp4|mpeg|ogg|wav|aac|3gpp))');
+      allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid
+        && directChat().data != null && request.auth.uid in directChat().data.members);
+    }
+
     match /{allPaths=**} {
       allow read, write: if false;
     }

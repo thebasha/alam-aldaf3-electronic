@@ -1463,7 +1463,7 @@ body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-separator
  function renderGroups(rows){const root=$("fmGroupList");if(!root)return;const all=[general,...rows.filter(x=>x.id!=="general")];root.innerHTML=all.map(g=>'<button type="button" class="'+(g.id===groupId?"active":"")+'" data-fm-group="'+esc(g.id)+'">'+(g.id==="general"?"🌐 ":"👥 ")+esc(g.name.replace(/^🌐\s*/,""))+'</button>').join("");}
  function watchReactions(){const ids=new Set(messages.map(m=>m.id));for(const [id,off] of reactOffs){if(!ids.has(id)){off();reactOffs.delete(id);delete reactions[id];}}messages.forEach(m=>{if(reactOffs.has(m.id))return;const off=db.collection("marketGroups").doc(groupId).collection("messages").doc(m.id).collection("reactions").onSnapshot(s=>{reactions[m.id]=s.docs.map(d=>({id:d.id,...d.data()}));renderMessages();},e=>console.warn("group reactions",e));reactOffs.set(m.id,off);});}
  function mediaMarkup(m){const u=safeUrl(m.mediaUrl),t=String(m.mediaType||"");if(!u)return "";if(t.startsWith("image/"))return '<img src="'+esc(u)+'" alt="صورة مرفقة" loading="lazy">';if(t.startsWith("video/"))return '<video src="'+esc(u)+'" controls playsinline preload="metadata"></video>';if(t.startsWith("audio/"))return '<audio src="'+esc(u)+'" controls preload="metadata"></audio>';return "";}
- function renderMessages(){const root=$("fmChatMessages");if(!root)return;const uid=auth&&auth.currentUser&&auth.currentUser.uid;root.innerHTML=messages.length?messages.map(m=>{const mine=uid===m.uid,rs=reactions[m.id]||[],liked=rs.some(x=>x.id===uid),reply=m.replyPreview?'<div class="fm-chat-reply-preview">رد على: '+esc(m.replyPreview)+'</div>':"",time=ts(m.createdAt)?new Date(ts(m.createdAt)).toLocaleTimeString("ar-IQ",{hour:"2-digit",minute:"2-digit"}):"الآن";return '<article class="fm-chat-message '+(mine?"mine":"")+'" data-fm-chat-message="'+esc(m.id)+'"><div class="fm-chat-message-head"><span>'+esc(m.userName||"مستخدم")+'</span><time>'+time+'</time></div>'+reply+(m.text?'<p>'+esc(m.text)+'</p>':"")+mediaMarkup(m)+'<div class="fm-chat-actions"><button type="button" data-fm-chat-like="'+esc(m.id)+'" class="'+(liked?"liked":"")+'">'+(liked?"♥ أعجبك":"♡ إعجاب")+' · '+rs.length+'</button><button type="button" data-fm-chat-reply="'+esc(m.id)+'">↩ رد</button></div></article>';}).join(""):'<div class="fm-empty">لا توجد رسائل بعد. ابدأ الحديث في المجموعة.</div>';root.scrollTop=root.scrollHeight;}
+ function renderMessages(){const root=$("fmChatMessages");if(!root)return;const uid=auth&&auth.currentUser&&auth.currentUser.uid;root.innerHTML=messages.length?messages.map(m=>{const mine=uid===m.uid,rs=reactions[m.id]||[],liked=rs.some(x=>x.id===uid),reply=m.replyPreview?'<div class="fm-chat-reply-preview">رد على: '+esc(m.replyPreview)+'</div>':"",time=ts(m.createdAt)?new Date(ts(m.createdAt)).toLocaleTimeString("ar-IQ",{hour:"2-digit",minute:"2-digit"}):"الآن";return '<article class="fm-chat-message '+(mine?"mine":"")+'" data-fm-chat-message="'+esc(m.id)+'"><div class="fm-chat-message-head"><span>'+esc(m.userName||"مستخدم")+'</span><time>'+time+'</time></div>'+reply+(m.text?'<p>'+esc(m.text)+'</p>':"")+mediaMarkup(m)+'<div class="fm-chat-actions"><button type="button" data-fm-chat-like="'+esc(m.id)+'" class="'+(liked?"liked":"")+'">'+(liked?"♥ أعجبك":"♡ إعجاب")+' · '+rs.length+'</button><button type="button" data-fm-direct-start="'+esc(m.uid)+'" data-fm-direct-name="'+esc(m.userName||"مستخدم")+'">✉️ مراسلة خاصة</button><button type="button" data-fm-chat-reply="'+esc(m.id)+'">↩ رد</button></div></article>';}).join(""):'<div class="fm-empty">لا توجد رسائل بعد. ابدأ الحديث في المجموعة.</div>';root.scrollTop=root.scrollHeight;}
  function setReply(m){replyTarget=m?{id:m.id,preview:String(m.text||(m.mediaType&&m.mediaType.startsWith("image/")?"صورة":m.mediaType&&m.mediaType.startsWith("video/")?"فيديو":m.mediaType?"بصمة صوتية":"رسالة")).slice(0,100)}:null;const box=$("fmChatReplying");if(box){box.hidden=!replyTarget;$("fmChatReplyText").textContent=replyTarget?"الرد على: "+replyTarget.preview:"";}}
  function switchGroup(id,name){groupId=id;groupName=name;messages=[];stopReactions();if(msgOff)msgOff();$("fmChatTitle").textContent=name;renderMessages();msgOff=db.collection("marketGroups").doc(id).collection("messages").orderBy("createdAt","asc").limit(100).onSnapshot(s=>{messages=s.docs.map(d=>({id:d.id,...d.data()}));watchReactions();renderMessages();},e=>{console.error("group messages",e);$("fmChatMessages").innerHTML='<div class="fm-empty">تعذر تحميل رسائل المجموعة. تحقق من قواعد Firebase.</div>';});setReply(null);renderGroups(window.__fmGroupRows||[]);}
  async function createGroup(e){e.preventDefault();const u=auth&&auth.currentUser,name=$("fmGroupName").value.trim();if(!u){chatStatus("سجّل الدخول أولاً.");return;}if(name.length<2)return;const b=e.submitter;b.disabled=true;try{const ref=await db.collection("marketGroups").add({name:name,ownerUid:u.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});$("fmGroupName").value="";chatStatus("تم إنشاء المجموعة.");switchGroup(ref.id,name);}catch(err){console.error(err);chatStatus("تعذر إنشاء المجموعة. تحقق من قواعد Firestore.");}finally{b.disabled=false;}}
@@ -5303,7 +5303,7 @@ const mo=new MutationObserver(awInstall);if(document.body)mo.observe(document.bo
  function renderPosts(){
   const root=$("fmPosts");if(!root)return;
   const rows=fmPosts.slice().sort((a,b)=>stamp(b.createdAt)-stamp(a.createdAt));
-  root.innerHTML=rows.length?rows.map(x=>'<article class="fm-card fm-post"><div class="fm-post-head"><div class="fm-post-owner"><img class="fm-avatar" src="'+esc(x.ownerPhoto||"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 80 80%27%3E%3Crect width=%2780%27 height=%2780%27 fill=%27%231c5078%27/%3E%3Ctext x=%2740%27 y=%2752%27 text-anchor=%27middle%27 font-size=%2738%27 fill=%27white%27%3E%F0%9F%91%A4%3C/text%3E%3C/svg%3E")+'" alt=""><div><strong>'+esc(x.ownerName||"مشترك")+'</strong><small>منشور في سوق الجمعة</small></div></div>'+deleteButton(x)+'</div>'+mediaMarkup(x,false)+(x.caption?'<p class="fm-caption">'+esc(x.caption)+'</p>':"")+'</article>').join(""):'<div class="fm-card fm-empty">لا توجد منشورات بعد. كن أول من يشارك.</div>';
+  root.innerHTML=rows.length?rows.map(x=>'<article class="fm-card fm-post"><div class="fm-post-head"><div class="fm-post-owner"><img class="fm-avatar" src="'+esc(x.ownerPhoto||"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 80 80%27%3E%3Crect width=%2780%27 height=%2780%27 fill=%27%231c5078%27/%3E%3Ctext x=%2740%27 y=%2752%27 text-anchor=%27middle%27 font-size=%2738%27 fill=%27white%27%3E%F0%9F%91%A4%3C/text%3E%3C/svg%3E")+'" alt=""><div><strong>'+esc(x.ownerName||"مشترك")+'</strong><small>منشور في سوق الجمعة</small><button type="button" data-fm-post-direct="'+esc(x.ownerUid)+'" data-fm-post-name="'+esc(x.ownerName||"مشترك")+'">✉️ مراسلة خاصة</button></div></div>'+deleteButton(x)+'</div>'+mediaMarkup(x,false)+(x.caption?'<p class="fm-caption">'+esc(x.caption)+'</p>':"")+'</article>').join(""):'<div class="fm-card fm-empty">لا توجد منشورات بعد. كن أول من يشارك.</div>';
  }
  async function load(){
   if(fmLoading||!$("fridayMarketPage"))return;
@@ -8066,6 +8066,119 @@ html,body,#appView{
  });
 })();
 </script>
+
+<style id="friday-market-private-chat-v1">
+#fridayMarketPage .fm-direct-panel{margin:12px 0;padding:12px;border:1px solid #cbd9e7;border-radius:16px;background:#fff;color:#172033}
+#fridayMarketPage .fm-direct-head{display:flex;align-items:center;gap:8px;justify-content:space-between;padding-bottom:9px;border-bottom:1px solid #e0e8ef}
+#fridayMarketPage .fm-direct-head strong{color:#123b5b}
+#fridayMarketPage .fm-direct-back{border:1px solid #cbd9e7;border-radius:9px;background:#f0f5fa;color:#17345b;padding:7px 10px}
+#fridayMarketPage .fm-direct-messages{height:45vh;min-height:260px;max-height:520px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:10px 2px}
+#fridayMarketPage .fm-direct-message{max-width:88%;align-self:flex-start;padding:9px 11px;border:1px solid #dbe5ee;border-radius:13px;background:#f5f8fb;overflow-wrap:anywhere}
+#fridayMarketPage .fm-direct-message.mine{align-self:flex-end;background:#e9f6ed;border-color:#c8e4d0}
+#fridayMarketPage .fm-direct-message small{display:block;color:#64788d;font-size:10px;margin-top:5px}
+#fridayMarketPage .fm-direct-message img{max-width:min(100%,300px);max-height:260px;display:block;border-radius:9px;margin-top:7px}
+#fridayMarketPage .fm-direct-message audio{width:min(100%,280px);display:block;margin-top:7px}
+#fridayMarketPage .fm-direct-form{display:grid;gap:8px;border-top:1px solid #e0e8ef;padding-top:10px}
+#fridayMarketPage .fm-direct-form textarea{width:100%;min-height:44px;max-height:110px;padding:9px;border:1px solid #ccd9e5;border-radius:10px;background:#fff;color:#172033}
+#fridayMarketPage .fm-direct-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#fridayMarketPage .fm-direct-tools button{border:0;border-radius:9px;padding:8px 11px;background:#eaf2f8;color:#17345b;font-weight:700}
+#fridayMarketPage .fm-direct-tools button.send{margin-right:auto;background:#087eaa;color:#fff}
+#fridayMarketPage .fm-direct-state{font-size:11px;color:#60748a;min-height:16px}
+#fridayMarketPage [data-fm-direct-start]{background:transparent;color:#087eaa;padding:3px 0;font-size:12px}
+</style>
+<script id="friday-market-private-chat-runtime-v1">
+(function(){
+ "use strict";
+ const $=id=>document.getElementById(id);
+ const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const safeUrl=v=>typeof v==="string"&&v.startsWith("https://firebasestorage.googleapis.com/")?v:"";
+ const stamp=v=>v&&v.toMillis?v.toMillis():0;
+ let panel=null,directOff=null,directUser=null,directName="",directId="",directRows=[],recorder=null,recordedFile=null,recordStream=null;
+ function ensurePanel(){
+  if(panel)return panel;
+  const anchor=$("friday-group-chat-v1");if(!anchor)return null;
+  const wrap=document.createElement("section");wrap.id="fmDirectPanel";wrap.className="fm-direct-panel";wrap.dir="rtl";wrap.hidden=true;
+  wrap.innerHTML='<div class="fm-direct-head"><div><strong id="fmDirectTitle">محادثة خاصة</strong><div class="fm-direct-state" id="fmDirectState">محادثة مشفّرة بصلاحيات المشاركين</div></div><button type="button" class="fm-direct-back" id="fmDirectBack">↩ العودة للمجموعات</button></div><div class="fm-direct-messages" id="fmDirectMessages" aria-live="polite"></div><form class="fm-direct-form" id="fmDirectForm"><textarea id="fmDirectText" maxlength="1000" placeholder="اكتب رسالة خاصة..."></textarea><input id="fmDirectFile" type="file" accept="image/jpeg,image/png,image/webp,audio/*" hidden><div class="fm-direct-tools"><button type="button" id="fmDirectAttach">📎 صورة / صوت</button><button type="button" id="fmDirectRecord">🎙 تسجيل صوتي</button><span class="fm-direct-state" id="fmDirectUploadState"></span><button type="submit" class="send" id="fmDirectSend">إرسال ➤</button></div></form>';
+  anchor.insertAdjacentElement("afterend",wrap);panel=wrap;
+  $("fmDirectBack").addEventListener("click",closeDirect);
+  $("fmDirectAttach").addEventListener("click",()=>$("fmDirectFile").click());
+  $("fmDirectFile").addEventListener("change",()=>{recordedFile=null;$("fmDirectUploadState").textContent=$("fmDirectFile").files[0]?"المرفق جاهز للإرسال":"";});
+  $("fmDirectRecord").addEventListener("click",recordVoice);
+  $("fmDirectForm").addEventListener("submit",sendDirect);
+  return panel;
+ }
+ function showState(s){const el=$("fmDirectUploadState");if(el)el.textContent=s||"";}
+ function renderDirect(){
+  const root=$("fmDirectMessages");if(!root)return;
+  root.innerHTML=directRows.length?directRows.map(m=>{
+   const mine=m.uid===auth.currentUser.uid,t=stamp(m.createdAt),time=t?new Date(t).toLocaleTimeString("ar-IQ",{hour:"2-digit",minute:"2-digit"}):"الآن",url=safeUrl(m.mediaUrl),type=String(m.mediaType||"");
+   let media="";if(url&&type.startsWith("image/"))media='<img src="'+esc(url)+'" alt="صورة مرفقة" loading="lazy">';else if(url&&type.startsWith("audio/"))media='<audio src="'+esc(url)+'" controls preload="metadata"></audio>';
+   return '<article class="fm-direct-message '+(mine?"mine":"")+'"><div>'+esc(m.text||"")+'</div>'+media+'<small>'+(mine?"أنت":esc(m.userName||directName))+' · '+time+'</small></article>';
+  }).join(""):'<div class="fm-empty">ابدأ محادثة خاصة برسالة نصية أو صورة أو تسجيل صوتي.</div>';
+  root.scrollTop=root.scrollHeight;
+ }
+ async function openDirect(otherUid,otherName){
+  const u=auth&&auth.currentUser;if(!u){alert("سجّل الدخول لبدء محادثة خاصة.");return;}
+  if(!otherUid||otherUid===u.uid)return;
+  ensurePanel();if(!panel)return;
+  directUser=otherUid;directName=String(otherName||"مستخدم").slice(0,80);
+  directId=[u.uid,otherUid].sort().join("__");
+  $("fmDirectTitle").textContent="محادثة خاصة مع "+directName;
+  $("fmDirectState").textContent="اتصال مباشر · الرسائل ظاهرة لطرفي المحادثة فقط";
+  $("friday-group-chat-v1").hidden=true;panel.hidden=false;
+  if(directOff){directOff();directOff=null;}directRows=[];renderDirect();
+  try{
+   const parent=db.collection("marketDirectChats").doc(directId),existing=await parent.get();
+   if(!existing.exists)await parent.set({members:[u.uid,otherUid].sort(),createdBy:u.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+   else if(!Array.isArray(existing.data().members)||!existing.data().members.includes(u.uid)||!existing.data().members.includes(otherUid))throw new Error("المحادثة غير متاحة لهذا الحساب.");
+   directOff=parent.collection("messages").orderBy("createdAt","asc").limit(100).onSnapshot(s=>{directRows=s.docs.map(d=>({id:d.id,...d.data()}));renderDirect();$("fmDirectState").textContent="متصل الآن · الرسائل تتحدث تلقائياً";},e=>{console.error("private chat listener",e);$("fmDirectState").textContent="تعذر تحميل المحادثة. تحقق من نشر قواعد Firestore.";});
+  }catch(e){console.error("open private chat",e);$("fmDirectState").textContent=e.message||"تعذر فتح المحادثة.";}
+ }
+ function closeDirect(){
+  if(directOff){directOff();directOff=null;}if(panel)panel.hidden=true;
+  const groups=$("friday-group-chat-v1");if(groups)groups.hidden=false;
+  if(typeof window.__fmRestoreGroup==="function")window.__fmRestoreGroup();
+ }
+ async function sendDirect(e){
+  e.preventDefault();const u=auth&&auth.currentUser;if(!u||!directUser||!directId)return;
+  const text=$("fmDirectText").value.trim(),file=recordedFile||$("fmDirectFile").files[0];if(!text&&!file)return;
+  if(text.length>1000||/(https?:\/\/|www\.)/i.test(text)){showState("النص طويل أو يحتوي رابطاً خارجياً.");return;}
+  if(file&&(!/^(image\/(jpeg|png|webp)|audio\/(webm|mp4|mpeg|ogg|wav|aac|3gpp))$/i.test(file.type)||file.size>15*1024*1024)){showState("استخدم صورة أو صوتاً بحجم أقل من 15 ميغابايت.");return;}
+  const btn=$("fmDirectSend");btn.disabled=true;let path="";
+  try{
+   const parent=db.collection("marketDirectChats").doc(directId),check=await parent.get();
+   if(!check.exists)await parent.set({members:[u.uid,directUser].sort(),createdBy:u.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+   let url="",type="";
+   if(file){const clean=(file.name||"attachment").replace(/[^a-zA-Z0-9._-]/g,"_").slice(-70)||"media";path="market-direct-media/"+directId+"/"+u.uid+"/"+Date.now()+"-"+clean;const ref=firebase.storage().ref().child(path);const task=ref.put(file,{contentType:file.type});task.on("state_changed",s=>showState("جارٍ رفع المرفق "+Math.round(s.bytesTransferred/s.totalBytes*100)+"%"));await task;url=await ref.getDownloadURL();type=file.type;}
+   const p=await db.collection("users").doc(u.uid).get(),profile=p.exists?p.data():{},name=String(profile.nickname||profile.shopName||profile.displayName||u.displayName||"مستخدم").slice(0,80);
+   await parent.collection("messages").add({uid:u.uid,userName:name,text,mediaPath:path,mediaUrl:url,mediaType:type,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+   $("fmDirectText").value="";$("fmDirectFile").value="";recordedFile=null;showState("");
+  }catch(err){console.error("send private message",err);if(path)try{await firebase.storage().ref().child(path).delete();}catch(_){}showState("تعذر الإرسال: "+(err.code||err.message||"تحقق من اتصال Firebase"));}
+  finally{btn.disabled=false;}
+ }
+ function recordVoice(){
+  if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==="undefined"){showState("التسجيل الصوتي غير مدعوم في هذا الجهاز.");return;}
+  if(recorder&&recorder.state==="recording"){recorder.stop();return;}
+  navigator.mediaDevices.getUserMedia({audio:true}).then(stream=>{
+   recordStream=stream;const mime=["audio/webm;codecs=opus","audio/webm","audio/mp4"].find(t=>MediaRecorder.isTypeSupported(t))||"";
+   recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);const chunks=[];
+   recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+   recorder.onstop=()=>{stream.getTracks().forEach(t=>t.stop());recordStream=null;const blob=new Blob(chunks,{type:recorder.mimeType||"audio/webm"});recordedFile=new File([blob],"voice-message."+(blob.type.includes("mp4")?"m4a":"webm"),{type:blob.type});$("fmDirectFile").value="";showState("تم تجهيز التسجيل الصوتي. اضغط إرسال.");$("fmDirectRecord").textContent="🎙 تسجيل من جديد";};
+   recorder.start();$("fmDirectRecord").textContent="■ إيقاف التسجيل";showState("جارٍ التسجيل...");
+  }).catch(e=>{console.error(e);showState("اسمح باستخدام الميكروفون لتسجيل الصوت.");});
+ }
+ function install(){
+  window.__fmOpenDirectChat=openDirect;
+  const posts=$("fmPosts");if(posts&&!posts.dataset.directBound){posts.dataset.directBound="1";posts.addEventListener("click",e=>{const b=e.target.closest("[data-fm-post-direct]");if(b)openDirect(b.dataset.fmPostDirect,b.dataset.fmPostName);});}
+  const root=$("friday-group-chat-v1");if(!root||root.dataset.privateReady)return;root.dataset.privateReady="1";ensurePanel();
+  root.addEventListener("click",e=>{const b=e.target.closest("[data-fm-direct-start]");if(b){openDirect(b.dataset.fmDirectStart,b.dataset.fmDirectName);}});
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install,{once:true});else install();
+ const prev=window.showPage;if(typeof prev==="function")window.showPage=function(id){prev(id);if(id==="fridayMarketPage")install();};
+ auth&&auth.onAuthStateChanged&&auth.onAuthStateChanged(u=>{if(!u){if(directOff)directOff();directOff=null;directRows=[];if(panel)panel.hidden=true;const root=$("friday-group-chat-v1");if(root)root.hidden=false;}});
+})();
+</script>
+
 </body>
 
 <style id="alam-home-main-sections-unified-v4">
