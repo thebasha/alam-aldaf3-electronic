@@ -1356,32 +1356,13 @@ service cloud.firestore {
           && request.resource.data.mediaPath is string
           && request.resource.data.mediaUrl is string
           && request.resource.data.mediaType is string
-          && (request.resource.data.text.size() > 0 || request.resource.data.mediaUrl.matches('^https://firebasestorage.googleapis.com/.*
-      allow read, write: if false;
-    }
-  }
-}
-))
+          && (request.resource.data.text.size() > 0 || request.resource.data.mediaUrl.size() > 0)
           && (
             (request.resource.data.mediaPath == '' && request.resource.data.mediaUrl == '' && request.resource.data.mediaType == '')
-            || (request.resource.data.mediaPath.matches('^market-direct-media/' + chatId + '/' + request.auth.uid + '/[A-Za-z0-9._-]{1,120}
-      allow read, write: if false;
-    }
-  }
-}
-)
-              && request.resource.data.mediaUrl.matches('^https://firebasestorage.googleapis.com/.*
-      allow read, write: if false;
-    }
-  }
-}
-)
-              && request.resource.data.mediaType.matches('^(image/(jpeg|png|webp)|audio/(webm|mp4|mpeg|ogg|wav|aac|3gpp))
-      allow read, write: if false;
-    }
-  }
-}
-))
+            || (request.resource.data.mediaPath.matches('^market-direct-media/' + chatId + '/' + request.auth.uid + '/[A-Za-z0-9._-]{1,120}')
+              && request.resource.data.mediaUrl.size() > 0
+              && request.resource.data.mediaUrl.size() <= 2000
+              && request.resource.data.mediaType in ['image/jpeg', 'image/png', 'image/webp', 'audio/webm', 'audio/mp4', 'audio/mpeg', 'audio/ogg', 'audio/wav', 'audio/aac', 'audio/3gpp'])
           )
           && request.resource.data.createdAt == request.time;
         allow update: if false;
