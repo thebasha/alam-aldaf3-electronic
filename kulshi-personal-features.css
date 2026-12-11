@@ -21,3 +21,8 @@
 .kulshi-ai-actions button{flex:1;min-height:42px}
 #kulshiPersonalToast{position:fixed;z-index:20000;bottom:calc(env(safe-area-inset-bottom,0px) + 88px);left:50%;transform:translate(-50%,12px);opacity:0;pointer-events:none;background:#14283d;color:#fff;padding:10px 16px;border-radius:12px;max-width:90vw;text-align:center;font-size:13px;transition:.2s}
 #kulshiPersonalToast.show{opacity:1;transform:translate(-50%,0)}
+
+.kulshi-move-controls{display:none;gap:5px;position:absolute;top:6px;left:6px;z-index:2}
+.kulshi-move-controls:not([hidden]){display:flex}
+.kulshi-move-controls button{width:30px;height:30px;min-width:30px;padding:0;border:1px solid #c59b35;border-radius:8px;background:#fff7df;color:#664800;font-size:18px;font-weight:900}
+.main-section-card{position:relative}
