@@ -26,3 +26,6 @@
 .kulshi-move-controls:not([hidden]){display:flex}
 .kulshi-move-controls button{width:30px;height:30px;min-width:30px;padding:0;border:1px solid #c59b35;border-radius:8px;background:#fff7df;color:#664800;font-size:18px;font-weight:900}
 .main-section-card{position:relative}
+
+#kulshiOrderSelect{min-height:38px;min-width:150px;max-width:100%;padding:7px 10px;border:1px solid var(--border,#d8e1ea);border-radius:9px;background:var(--panel,#fff);color:inherit;font:inherit}
+#kulshiSectionOrderControls [data-move-selected]{min-height:38px;padding:7px 12px}
