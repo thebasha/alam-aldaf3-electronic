@@ -912,7 +912,7 @@ body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-separator
 }
 </style>
 
-<style id="alam-home-six-category-pages">#home .community-grid-six{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}#home .community-grid-six button{min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}#home .community-grid-six button span{font-size:25px}#home .community-grid-six button b{font-size:13px;text-align:center}@media(max-width:360px){#home .community-grid-six{gap:6px}#home .community-grid-six button{min-height:76px}#home .community-grid-six button b{font-size:11px}}</style></head>
+<style id="alam-home-six-category-pages">#home .community-grid-six{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}#home .community-grid-six button{min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}#home .community-grid-six button span{font-size:25px}#home .community-grid-six button b{font-size:13px;text-align:center}@media(max-width:360px){#home .community-grid-six{gap:6px}#home .community-grid-six button{min-height:76px}#home .community-grid-six button b{font-size:11px}}</style>  <link rel="stylesheet" href="kulshi-refresh.css?v=1">\n</head>
 <body>
 <style id="sadaqa-shortcut-style">
 #sadaqaShortcut{position:fixed;top:14px;left:14px;z-index:10050;display:flex;align-items:center;gap:7px;padding:10px 13px;border:1px solid #f0cf78;border-radius:999px;background:linear-gradient(135deg,#075b47,#0b8b69);color:#fff;font:800 13px inherit;box-shadow:0 5px 18px #0005;cursor:pointer;direction:rtl}
@@ -8007,7 +8007,7 @@ html,body,#appView{
 </style>
 
 <style id="doctor-specialty-filter-style">#doctorDirectoryPage .doctor-specialty-filters{margin:8px 0 13px}#doctorDirectoryPage .doctor-specialty-filters button{background:#edf3fc;color:#17416e;border:1px solid #cfdaea;border-radius:20px;padding:8px 13px;font-size:12px;font-weight:700}#doctorDirectoryPage .doctor-specialty-filters button.active{background:#174ea6;color:#fff;border-color:#174ea6}</style><script id="doctor-specialty-filter-script">(function(){function init(){const root=document.getElementById("doctorDirectoryPage");if(!root||root.dataset.specialtyBound)return;root.dataset.specialtyBound="1";root.querySelectorAll("[data-doctor-specialty]").forEach(b=>b.addEventListener("click",()=>{root.querySelectorAll("[data-doctor-specialty]").forEach(x=>x.classList.toggle("active",x===b));const q=root.querySelector("#doctorSearchInput");if(q)q.value=b.dataset.doctorSpecialty==="الكل"?"":b.dataset.doctorSpecialty;if(typeof window.directory==="function")window.directory("doctor");}));}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();})();</script>
-</body>
+  <script src="kulshi-refresh.js?v=1" defer></script>\n</body>
 
 <style id="alam-home-main-sections-unified-v4">
 #appView #alamHomeCleanPanel{display:flex!important;flex-direction:column!important;gap:0!important}
