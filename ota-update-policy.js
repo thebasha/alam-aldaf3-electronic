@@ -1,8 +1,8 @@
-export const OTA_APP_ID = "com.alamaldaf3.electronic";
-export const OTA_MANIFEST_URL = "https://alam-aldaf3-electronic-922f5.web.app/ota/manifest.json";
+const OTA_APP_ID = "com.alamaldaf3.electronic";
+const OTA_MANIFEST_URL = "https://alam-aldaf3-electronic-922f5.web.app/ota/manifest.json";
 const OTA_ORIGIN = "https://alam-aldaf3-electronic-922f5.web.app";
 
-export function validateOtaManifest(manifest, nativeVersionCode) {
+function validateOtaManifest(manifest, nativeVersionCode) {
   if (!manifest || typeof manifest !== "object" || Array.isArray(manifest)) {
     return { ok: false, reason: "invalid-manifest" };
   }
@@ -46,3 +46,5 @@ export function validateOtaManifest(manifest, nativeVersionCode) {
     checksum: manifest.sha256.toLowerCase()
   };
 }
+
+module.exports = { OTA_APP_ID, OTA_MANIFEST_URL, validateOtaManifest };
