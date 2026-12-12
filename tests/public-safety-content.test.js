@@ -16,7 +16,7 @@ test("الواجهة العامة لا تحتوي على بيانات استلا
   for (const file of ["privacy.html", "www/privacy.html"]) {
     const policy = readFileSync(file, "utf8");
     assert.ok(policy.includes("سياسة الخصوصية"), file + ": Arabic privacy policy is present");
-    assert.ok(policy.includes("البيانات الطبية"), file + ": medical privacy is described");
+    assert.ok(policy.includes("البيانات الطبية") && policy.includes("مرفقات الوصفات"), file + ": medical data and prescription attachment privacy are described");
     assert.ok(policy.includes("الموقع الجغرافي"), file + ": location privacy is described");
   }
 });
