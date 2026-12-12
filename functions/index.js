@@ -282,6 +282,22 @@ exports.reviewSportsPitch = onCall(async (request) => {
   return { success: true, decision };
 });
 
+
+exports.getSportsPitchAvailability = onCall(async (request) => {
+  requireUser(request);
+  const { pitchId, date } = request.data || {};
+  if (typeof pitchId !== "string" || !/^[a-f0-9]{64}$/.test(pitchId) ||
+      typeof date !== "string" || !/^20\\d{2}-\\d{2}-\\d{2}$/.test(date)) {
+    throw new HttpsError("invalid-argument", "بيانات الاستعلام عن المواعيد غير صحيحة.");
+  }
+  const pitchSnap = await db.doc("sportsPitches/" + pitchId).get();
+  if (!pitchSnap.exists || pitchSnap.data().status !== "published") throw new HttpsError("not-found", "الملعب غير متاح.");
+  const times = Array.from({ length: 15 }, (_, i) => String(i + 8).padStart(2, "0") + ":00");
+  const refs = times.map(time => db.doc("sportsBookings/" + crypto.createHash("sha256").update(pitchId + ":" + date + ":" + time).digest("hex")));
+  const snaps = await db.getAll(...refs);
+  return { bookedTimes: snaps.map((snap, index) => snap.exists ? times[index] : null).filter(Boolean) };
+});
+
 exports.bookSportsPitch = onCall(async (request) => {
   const uid = requireUser(request);
   const { pitchId, date, startTime, requestId } = request.data || {};
