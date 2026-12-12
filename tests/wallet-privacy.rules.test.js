@@ -40,12 +40,14 @@ test("بيانات المحفظة والمالية لا يقرأها إلا صا
   for (const path of [
     "walletPlatformRevenue/main",
     "walletVerifications/user-a",
-    "walletAdminNotifications/notice-a",
-    "settlementAccounts/main"
+    "walletAdminNotifications/notice-a"
   ]) {
     await assertFails(getDoc(doc(userA, path)));
     await assertSucceeds(getDoc(doc(admin, path)));
   }
+  // Settlement account records are server-only; admins use callable functions backed by Admin SDK.
+  await assertFails(getDoc(doc(userA, "settlementAccounts/main")));
+  await assertFails(getDoc(doc(admin, "settlementAccounts/main")));
 
   await assertFails(setDoc(doc(userA, "wallets/user-a"), { uid: "user-a", balanceIQD: 999999 }));
   await assertFails(setDoc(doc(admin, "walletPlatformRevenue/main"), { totalIQD: 0 }));
