@@ -71,7 +71,8 @@ exports.ensureWalletForApprovedMerchant = onCall(async (request) => {
 
 exports.transferWallet = onCall(async (request) => {
   const uid = requireUser(request);
-  const { toWalletNumber, amountIQD, requestId } = request.data || {};
+  const { toWalletNumber, amountIQD, requestId, consentAccepted } = request.data || {};
+  if (consentAccepted !== true) throw new HttpsError("failed-precondition", "يجب تأكيد مبلغ التحويل والعمولة والإجمالي قبل التنفيذ.");
   if (!validAmount(amountIQD) || !validRequestId(requestId) || typeof toWalletNumber !== "string" || !/^[1-9][0-9]{7}$/.test(toWalletNumber)) {
     throw new HttpsError("invalid-argument", "تحقق من رقم المحفظة والمبلغ ورقم العملية.");
   }
@@ -97,10 +98,10 @@ exports.transferWallet = onCall(async (request) => {
     const total = amountIQD + feeIQD;
     if (!Number.isSafeInteger(total) || senderSnap.data().balanceIQD < total) throw new HttpsError("failed-precondition", "الرصيد لا يكفي للمبلغ والعمولة.");
     const now = FieldValue.serverTimestamp();
-    const transfer = { senderUid: uid, receiverUid, fromWalletNumber: senderSnap.data().walletNumber, toWalletNumber, amountIQD, feeIQD, totalDebitIQD: total, currency: CURRENCY, status: "completed", createdAt: now };
+    const transfer = { senderUid: uid, receiverUid, fromWalletNumber: senderSnap.data().walletNumber, toWalletNumber, amountIQD, feeIQD, totalDebitIQD: total, consentAccepted: true, consentSnapshot: { transferAmountIQD: amountIQD, feeIQD, totalDebitIQD: total, recipientWallet: toWalletNumber }, currency: CURRENCY, status: "completed", createdAt: now };
     tx.update(senderRef, { balanceIQD: senderSnap.data().balanceIQD - total, updatedAt: now });
     tx.update(receiverRef, { balanceIQD: receiverSnap.data().balanceIQD + amountIQD, updatedAt: now });
-    tx.set(feeRef, { totalIQD: (feeSnap.exists ? Number(feeSnap.data().totalIQD || 0) : 0) + feeIQD, currency: CURRENCY, updatedAt: now }, { merge: true });
+    tx.set(feeRef, { totalIQD: (feeSnap.exists ? Number(feeSnap.data().totalIQD || 0) : 0) + feeIQD, transferFeesIQD: (feeSnap.exists ? Number(feeSnap.data().transferFeesIQD || 0) : 0) + feeIQD, currency: CURRENCY, updatedAt: now }, { merge: true });
     tx.create(transferRef, transfer);
     const senderLedger = db.doc("walletTransactions/" + id + "_out");
     const receiverLedger = db.doc("walletTransactions/" + id + "_in");
@@ -111,20 +112,36 @@ exports.transferWallet = onCall(async (request) => {
   return { success: true, duplicate: outcome.duplicate, amountIQD: outcome.transfer.amountIQD, feeIQD: outcome.transfer.feeIQD, totalDebitIQD: outcome.transfer.totalDebitIQD };
 });
 
+exports.getWalletDepositQuote = onCall(async (request) => {
+  requireUser(request);
+  const { amountIQD } = request.data || {};
+  if (!validAmount(amountIQD)) throw new HttpsError("invalid-argument", "أدخل مبلغ تعبئة صحيحاً.");
+  const settings = await db.doc("walletSettings/main").get();
+  const ratePercent = settings.exists && Number.isFinite(settings.data().depositCommissionRatePercent) ? Number(settings.data().depositCommissionRatePercent) : 10;
+  if (ratePercent < 0 || ratePercent > 30) throw new HttpsError("failed-precondition", "إعداد عمولة التعبئة غير صالح.");
+  const commissionIQD = Math.round(amountIQD * ratePercent / 100);
+  return { creditedAmountIQD: amountIQD, commissionIQD, ratePercent, totalDueIQD: amountIQD + commissionIQD, currency: CURRENCY };
+});
 exports.requestWalletDeposit = onCall(async (request) => {
   const uid = requireUser(request);
-  const { amountIQD, method, reference, requestId } = request.data || {};
-  if (!validAmount(amountIQD) || !validRequestId(requestId) || !["zaincash","superqi","qi_card","bank_transfer","other","paypal_transfer","recharge_card","visa","mastercard","fib","asiapay","fastpay","moneygram"].includes(method) || typeof reference !== "string" || reference.trim().length < 3 || reference.trim().length > 120) {
+  const { amountIQD, method, reference, requestId, quotedCommissionIQD, quotedRatePercent } = request.data || {};
+  if (!validAmount(amountIQD) || !validRequestId(requestId) || !Number.isSafeInteger(quotedCommissionIQD) || !Number.isFinite(quotedRatePercent) || !["zaincash","superqi","qi_card","bank_transfer","other","paypal_transfer","recharge_card","visa","mastercard","fib","asiapay","fastpay","moneygram"].includes(method) || typeof reference !== "string" || reference.trim().length < 3 || reference.trim().length > 120) {
     throw new HttpsError("invalid-argument", "بيانات طلب الإيداع غير مكتملة.");
   }
+  const settingsSnap = await db.doc("walletSettings/main").get();
+  const ratePercent = settingsSnap.exists && Number.isFinite(settingsSnap.data().depositCommissionRatePercent) ? Number(settingsSnap.data().depositCommissionRatePercent) : 10;
+  const commissionIQD = Math.round(amountIQD * ratePercent / 100);
+  if (quotedRatePercent !== ratePercent || quotedCommissionIQD !== commissionIQD) throw new HttpsError("failed-precondition", "تغيرت العمولة. أعد عرض تفاصيل التعبئة قبل المتابعة.");
+  const totalDueIQD = amountIQD + commissionIQD;
+  if (!Number.isSafeInteger(totalDueIQD)) throw new HttpsError("invalid-argument", "إجمالي التعبئة غير صالح.");
   const ref = db.doc("walletDepositRequests/" + crypto.createHash("sha256").update(uid + ":" + requestId).digest("hex"));
   await db.runTransaction(async (tx) => {
     await requireVerifiedWallet(uid, tx);
     const prior = await tx.get(ref);
     if (prior.exists) return;
-    tx.create(ref, { uid, amountIQD, method, reference: reference.trim(), status: "pending_review", currency: CURRENCY, createdAt: FieldValue.serverTimestamp() });
+    tx.create(ref, { uid, amountIQD, creditedAmountIQD: amountIQD, commissionIQD, commissionRatePercent: ratePercent, totalDueIQD, method, reference: reference.trim(), status: "pending_review", currency: CURRENCY, createdAt: FieldValue.serverTimestamp() });
   });
-  return { success: true, status: "pending_review" };
+  return { success: true, status: "pending_review", creditedAmountIQD: amountIQD, commissionIQD, commissionRatePercent: ratePercent, totalDueIQD };
 });
 
 exports.reviewWalletDeposit = onCall(async (request) => {
@@ -145,20 +162,18 @@ exports.reviewWalletDeposit = onCall(async (request) => {
     if (decision === "approve") {
       const settingsRef = db.doc("walletSettings/main");
       const revenueRef = db.doc("walletPlatformRevenue/main");
-      const [settingsSnap, revenueSnap] = await Promise.all([tx.get(settingsRef), tx.get(revenueRef)]);
-      const tiers = settingsSnap.exists && Array.isArray(settingsSnap.data().depositCommissionTiers)
-        ? settingsSnap.data().depositCommissionTiers : [{ maxAmountIQD: 49999, ratePercent: 10 }, { minAmountIQD: 50000, ratePercent: 3 }];
-      const tier = tiers.find(x => (x.minAmountIQD === undefined || d.amountIQD >= x.minAmountIQD) && (x.maxAmountIQD === undefined || d.amountIQD <= x.maxAmountIQD));
-      const ratePercent = tier ? Number(tier.ratePercent) : 3;
-      if (!Number.isFinite(ratePercent) || ratePercent < 0 || ratePercent > 30) throw new HttpsError("failed-precondition", "إعداد عمولة الإيداع غير صالح.");
-      const commissionIQD = Math.round(d.amountIQD * ratePercent / 100);
-      const netAmountIQD = d.amountIQD - commissionIQD;
-      if (netAmountIQD < 0) throw new HttpsError("failed-precondition", "العمولة تتجاوز مبلغ الإيداع.");
+      const revenueSnap = await tx.get(revenueRef);
+      const creditedAmountIQD = Number.isSafeInteger(d.creditedAmountIQD) ? d.creditedAmountIQD : d.amountIQD;
+      const commissionIQD = Number.isSafeInteger(d.commissionIQD) ? d.commissionIQD : 0;
+      const ratePercent = Number.isFinite(d.commissionRatePercent) ? d.commissionRatePercent : 0;
+      const totalDueIQD = Number.isSafeInteger(d.totalDueIQD) ? d.totalDueIQD : creditedAmountIQD + commissionIQD;
+      if (!validAmount(creditedAmountIQD) || !Number.isSafeInteger(commissionIQD) || commissionIQD < 0 || totalDueIQD !== creditedAmountIQD + commissionIQD) throw new HttpsError("failed-precondition", "تفاصيل عمولة طلب التعبئة غير صحيحة.");
       const now = FieldValue.serverTimestamp();
-      tx.update(walletRef, { balanceIQD: walletSnap.data().balanceIQD + netAmountIQD, updatedAt: now });
-      tx.create(db.doc("walletTransactions/" + depositId + "_deposit"), { uid: d.uid, type: "deposit", amountIQD: netAmountIQD, grossAmountIQD: d.amountIQD, commissionIQD, commissionRatePercent: ratePercent, depositId, createdAt: now });
-      tx.set(revenueRef, { totalIQD: (revenueSnap.exists ? Number(revenueSnap.data().totalIQD || 0) : 0) + commissionIQD, currency: CURRENCY, updatedAt: now }, { merge: true });
-      tx.update(depositRef, { status: "approved", grossAmountIQD: d.amountIQD, commissionIQD, commissionRatePercent: ratePercent, creditedAmountIQD: netAmountIQD, reviewedBy: adminUid, reviewedAt: now });
+      tx.update(walletRef, { balanceIQD: walletSnap.data().balanceIQD + creditedAmountIQD, updatedAt: now });
+      tx.create(db.doc("walletTransactions/" + depositId + "_deposit"), { uid: d.uid, type: "deposit", amountIQD: creditedAmountIQD, creditedAmountIQD, commissionIQD, commissionRatePercent: ratePercent, totalPaidIQD: totalDueIQD, depositId, createdAt: now });
+      tx.set(revenueRef, { totalIQD: (revenueSnap.exists ? Number(revenueSnap.data().totalIQD || 0) : 0) + commissionIQD, depositCommissionIQD: (revenueSnap.exists ? Number(revenueSnap.data().depositCommissionIQD || 0) : 0) + commissionIQD, currency: CURRENCY, updatedAt: now }, { merge: true });
+      tx.create(db.doc("walletPlatformRevenueEntries/" + depositId + "_deposit"), { type: "deposit_commission", uid: d.uid, amountIQD: commissionIQD, creditedAmountIQD, totalPaidIQD: totalDueIQD, currency: CURRENCY, sourceId: depositId, createdAt: now });
+      tx.update(depositRef, { status: "approved", grossAmountIQD: totalDueIQD, commissionIQD, commissionRatePercent: ratePercent, creditedAmountIQD, totalDueIQD, reviewedBy: adminUid, reviewedAt: now });
     } else {
       tx.update(depositRef, { status: "rejected", reviewedBy: adminUid, reviewedAt: FieldValue.serverTimestamp() });
     }
@@ -210,9 +225,51 @@ exports.reviewWalletWithdrawal = onCall(async (request) => {
   return { success: true, decision };
 });
 
+exports.activateSubscriptionAndRecordRevenue = onCall(async (request) => {
+  const adminUid = requireAdmin(request);
+  const { uid } = request.data || {};
+  if (typeof uid !== "string" || uid.length < 1 || uid.length > 128) throw new HttpsError("invalid-argument", "معرّف الاشتراك غير صالح.");
+  const subscriptionRef = db.doc("subscriptions/" + uid);
+  const revenueRef = db.doc("walletPlatformRevenue/main");
+  const userRef = db.doc("users/" + uid);
+  let recordedAmountIQD = 0, duplicate = false;
+  await db.runTransaction(async (tx) => {
+    const subscriptionSnap = await tx.get(subscriptionRef);
+    if (!subscriptionSnap.exists) throw new HttpsError("not-found", "طلب الاشتراك غير موجود.");
+    const subscription = subscriptionSnap.data();
+    if (subscription.status === "active" && subscription.paymentStatus === "paid") {
+      duplicate = true;
+      return;
+    }
+    if (subscription.status !== "pending_payment" || subscription.paymentStatus !== "pending_review") {
+      throw new HttpsError("failed-precondition", "الاشتراك ليس بانتظار مراجعة إثبات الدفع.");
+    }
+    const amountIQD = Number(subscription.planPriceIQD);
+    const planDays = Number(subscription.planDays);
+    if (!validAmount(amountIQD) || !Number.isSafeInteger(planDays) || planDays < 1 || planDays > 365) throw new HttpsError("failed-precondition", "بيانات سعر أو مدة الاشتراك غير صحيحة.");
+    const paymentKey = crypto.createHash("sha256").update(uid + ":" + String(subscription.paymentRequestedAt && subscription.paymentRequestedAt.toMillis ? subscription.paymentRequestedAt.toMillis() : "") + ":" + String(subscription.paymentReference || "")).digest("hex");
+    const entryRef = db.doc("walletPlatformRevenueEntries/sub_" + paymentKey);
+    const [entrySnap, revenueSnap, userSnap] = await Promise.all([
+      tx.get(entryRef), tx.get(revenueRef), subscription.role === "taxi" ? tx.get(userRef) : Promise.resolve(null)
+    ]);
+    if (entrySnap.exists) throw new HttpsError("already-exists", "تم تسجيل إيراد هذا الاشتراك مسبقاً.");
+    const now = FieldValue.serverTimestamp();
+    const expiresAt = new Date(Date.now() + planDays * 86400000);
+    const startAt = new Date();
+    const message = "تمت الموافقة على إثبات الدفع وتفعيل " + String(subscription.planName || "اشتراكك") + ". بداية الاشتراك: " + startAt.toLocaleString("ar-IQ") + "، تاريخ الانتهاء: " + expiresAt.toLocaleString("ar-IQ") + ". الأيام الممنوحة: " + planDays + " يوماً.";
+    tx.update(subscriptionRef, { status: "active", paymentStatus: "paid", lastPaymentIQD: amountIQD, activatedPlanDays: planDays, activatedAt: now, expiresAt, revenueEntryId: entryRef.id, adminMessage: message, adminMessageAt: now, activatedBy: adminUid, updatedAt: now });
+    tx.set(revenueRef, { totalIQD: (revenueSnap.exists ? Number(revenueSnap.data().totalIQD || 0) : 0) + amountIQD, subscriptionRevenueIQD: (revenueSnap.exists ? Number(revenueSnap.data().subscriptionRevenueIQD || 0) : 0) + amountIQD, currency: CURRENCY, updatedAt: now }, { merge: true });
+    tx.create(entryRef, { type: "subscription_manual_verified", uid, amountIQD, planId: subscription.planId || null, planName: subscription.planName || null, paymentReference: subscription.paymentReference || null, verifiedBy: adminUid, sourceId: uid, currency: CURRENCY, createdAt: now });
+    if (subscription.role === "taxi" && userSnap && userSnap.exists) tx.update(userRef, { accountType: "taxi", subscriptionStatus: "active", subscriptionStatusUpdatedAt: now, updatedAt: now });
+    recordedAmountIQD = amountIQD;
+  });
+  return { success: true, duplicate, amountIQD: recordedAmountIQD };
+});
+
 exports.payWithWallet = onCall(async (request) => {
   const uid = requireUser(request);
-  const { amountIQD, purpose, reference, requestId } = request.data || {};
+  const { amountIQD, purpose, reference, requestId, consentAccepted } = request.data || {};
+  if (consentAccepted !== true) throw new HttpsError("failed-precondition", "يجب الموافقة الصريحة على مبلغ الخصم وسببه والجهة المستفيدة.");
   if (!validAmount(amountIQD) || !validRequestId(requestId) || !["subscription","product"].includes(purpose) || typeof reference !== "string" || reference.trim().length < 2 || reference.trim().length > 120) {
     throw new HttpsError("invalid-argument", "بيانات الدفع غير صالحة.");
   }
@@ -224,13 +281,19 @@ exports.payWithWallet = onCall(async (request) => {
     const prior = await tx.get(paymentRef);
     if (prior.exists) return;
     const walletSnap = await tx.get(walletRef);
+    const revenueRef = db.doc("walletPlatformRevenue/main");
+    const revenueSnap = purpose === "subscription" ? await tx.get(revenueRef) : null;
     if (!walletSnap.exists || walletSnap.data().status !== "active" || walletSnap.data().balanceIQD < amountIQD) throw new HttpsError("failed-precondition", "رصيد المحفظة غير كافٍ.");
     const now = FieldValue.serverTimestamp();
     tx.update(walletRef, { balanceIQD: walletSnap.data().balanceIQD - amountIQD, updatedAt: now });
-    tx.create(paymentRef, { uid, amountIQD, purpose, reference: reference.trim(), status: "paid", createdAt: now });
-    tx.create(db.doc("walletTransactions/" + id + "_payment"), { uid, type: purpose === "subscription" ? "subscription_payment" : "product_payment", amountIQD: -amountIQD, paymentId: id, createdAt: now });
+    tx.create(paymentRef, { uid, amountIQD, purpose, reference: reference.trim(), status: "paid", consentAccepted: true, consentSnapshot: { amountIQD, purpose, reference: reference.trim(), beneficiary: "إدارة تطبيق عالم الدفع الإلكتروني" }, createdAt: now });
+    tx.create(db.doc("walletTransactions/" + id + "_payment"), { uid, type: purpose === "subscription" ? "subscription_payment" : "product_payment", amountIQD: -amountIQD, paymentId: id, consentAccepted: true, createdAt: now });
+    if (purpose === "subscription") {
+      tx.set(revenueRef, { totalIQD: (revenueSnap.exists ? Number(revenueSnap.data().totalIQD || 0) : 0) + amountIQD, subscriptionRevenueIQD: (revenueSnap.exists ? Number(revenueSnap.data().subscriptionRevenueIQD || 0) : 0) + amountIQD, currency: CURRENCY, updatedAt: now }, { merge: true });
+      tx.create(db.doc("walletPlatformRevenueEntries/" + id + "_subscription"), { type: "subscription_payment", uid, amountIQD, reference: reference.trim(), currency: CURRENCY, sourceId: id, createdAt: now });
+    }
   });
-  return { success: true, amountIQD };
+  return { success: true, amountIQD, purpose, consentRecorded: true };
 });
 
 
@@ -300,7 +363,8 @@ exports.getSportsPitchAvailability = onCall(async (request) => {
 
 exports.bookSportsPitch = onCall(async (request) => {
   const uid = requireUser(request);
-  const { pitchId, date, startTime, requestId } = request.data || {};
+  const { pitchId, date, startTime, requestId, consentAccepted } = request.data || {};
+  if (consentAccepted !== true) throw new HttpsError("failed-precondition", "يجب الموافقة الصريحة على سعر الحجز والخصم من المحفظة قبل التنفيذ.");
   if (typeof pitchId !== "string" || !/^[a-f0-9]{64}$/.test(pitchId) ||
       typeof date !== "string" || !/^20\d{2}-\d{2}-\d{2}$/.test(date) ||
       typeof startTime !== "string" || !/^(0[0-9]|1[0-9]|2[0-3]):00$/.test(startTime) ||
@@ -311,6 +375,7 @@ exports.bookSportsPitch = onCall(async (request) => {
   const bookingId = crypto.createHash("sha256").update(pitchId + ":" + date + ":" + startTime).digest("hex");
   const bookingRef = db.doc("sportsBookings/" + bookingId);
   const walletRef = db.doc("wallets/" + uid);
+  const platformFundsRef = db.doc("walletPlatformFunds/main");
   let chargedAmount = 0;
   await db.runTransaction(async (tx) => {
     await requireVerifiedWallet(uid, tx);
@@ -319,15 +384,17 @@ exports.bookSportsPitch = onCall(async (request) => {
     const pitch = pitchSnap.data();
     const bookingSnap = await tx.get(bookingRef);
     if (bookingSnap.exists) throw new HttpsError("already-exists", "هذا الموعد محجوز بالفعل. اختر موعداً آخر.");
-    const walletSnap = await tx.get(walletRef);
+    const [walletSnap, platformFundsSnap] = await Promise.all([tx.get(walletRef), tx.get(platformFundsRef)]);
     chargedAmount = Number(pitch.pricePerHourIQD);
     if (!walletSnap.exists || walletSnap.data().status !== "active" || !Number.isSafeInteger(chargedAmount) || chargedAmount < 1000 || walletSnap.data().balanceIQD < chargedAmount) {
       throw new HttpsError("failed-precondition", "رصيد المحفظة غير كافٍ أو غير مفعّل.");
     }
     const now = FieldValue.serverTimestamp();
     tx.update(walletRef, { balanceIQD: walletSnap.data().balanceIQD - chargedAmount, updatedAt: now });
-    tx.create(bookingRef, { uid, pitchId, pitchOwnerUid: pitch.uid, pitchName: pitch.name, pitchType: pitch.pitchType, governorate: pitch.governorate, date, startTime, amountIQD: chargedAmount, paymentStatus: "paid", status: "confirmed", createdAt: now });
-    tx.create(db.doc("walletTransactions/" + bookingId + "_sports"), { uid, type: "sports_booking_payment", amountIQD: -chargedAmount, bookingId, createdAt: now });
+    tx.create(bookingRef, { uid, pitchId, pitchOwnerUid: pitch.uid, pitchName: pitch.name, pitchType: pitch.pitchType, governorate: pitch.governorate, date, startTime, amountIQD: chargedAmount, paymentStatus: "paid", status: "confirmed", consentAccepted: true, consentAt: now, createdAt: now });
+    tx.create(db.doc("walletTransactions/" + bookingId + "_sports"), { uid, type: "sports_booking_payment", amountIQD: -chargedAmount, bookingId, consentAccepted: true, consentSnapshot: { amountIQD: chargedAmount, purpose: "حجز ملعب", pitchName: pitch.name, date, startTime, beneficiary: pitch.uid }, createdAt: now });
+    tx.set(platformFundsRef, { bookingCollectedIQD: (platformFundsSnap.exists ? Number(platformFundsSnap.data().bookingCollectedIQD || 0) : 0) + chargedAmount, currency: CURRENCY, updatedAt: now }, { merge: true });
+    tx.create(db.doc("walletPlatformFundsEntries/" + bookingId + "_sports"), { type: "sports_booking_collection", uid, beneficiaryUid: pitch.uid, amountIQD: chargedAmount, pitchId, bookingId, status: "awaiting_settlement", currency: CURRENCY, createdAt: now });
   });
   return { success: true, bookingId, amountIQD: chargedAmount, status: "confirmed" };
 });
@@ -375,7 +442,7 @@ exports.listWalletAdminQueue = onCall(async (request) => {
     db.collection("walletWithdrawalRequests").where("status", "==", "pending_review").limit(50).get()
   ]);
   const verRows = [];
-  const depositRows = deposits.docs.map(doc => { const d = doc.data(); return { id: doc.id, uid: d.uid, amountIQD: d.amountIQD, method: d.method, reference: d.reference, status: d.status }; });
+  const depositRows = deposits.docs.map(doc => { const d = doc.data(); return { id: doc.id, uid: d.uid, amountIQD: d.amountIQD, creditedAmountIQD: d.creditedAmountIQD || d.amountIQD, commissionIQD: d.commissionIQD || 0, totalDueIQD: d.totalDueIQD || d.amountIQD, commissionRatePercent: d.commissionRatePercent || 0, method: d.method, reference: d.reference, status: d.status }; });
   const withdrawalRows = withdrawals.docs.map(doc => { const d = doc.data(); return { id: doc.id, uid: d.uid, amountIQD: d.amountIQD, method: d.method, destination: d.destination, status: d.status }; });
   return { verifications: verRows, deposits: depositRows, withdrawals: withdrawalRows };
 });
@@ -403,41 +470,76 @@ exports.updateWalletTransferFee = onCall(async (request) => {
 });
 
 exports.getWalletDepositCommissionSettings = onCall(async (request) => {
-  requireUser(request);
+  requireAdmin(request);
   const snap = await db.doc("walletSettings/main").get();
-  const tiers = snap.exists && Array.isArray(snap.data().depositCommissionTiers) ? snap.data().depositCommissionTiers : [{ maxAmountIQD: 49999, ratePercent: 10 }, { minAmountIQD: 50000, ratePercent: 3 }];
-  return { tiers };
+  const ratePercent = snap.exists && Number.isFinite(snap.data().depositCommissionRatePercent) ? Number(snap.data().depositCommissionRatePercent) : 10;
+  return { ratePercent };
 });
 
 exports.updateWalletDepositCommission = onCall(async (request) => {
   const adminUid = requireAdmin(request);
-  const { thresholdIQD, belowRatePercent, atOrAboveRatePercent } = request.data || {};
-  if (!Number.isSafeInteger(thresholdIQD) || thresholdIQD < 1000 || thresholdIQD > 50000000 ||
-      !Number.isFinite(belowRatePercent) || belowRatePercent < 0 || belowRatePercent > 30 ||
-      !Number.isFinite(atOrAboveRatePercent) || atOrAboveRatePercent < 0 || atOrAboveRatePercent > 30) {
-    throw new HttpsError("invalid-argument", "تحقق من حد الشريحة ونسب العمولة (0 إلى 30%).");
+  const { ratePercent } = request.data || {};
+  if (!Number.isFinite(ratePercent) || ratePercent < 0 || ratePercent > 30) {
+    throw new HttpsError("invalid-argument", "نسبة العمولة يجب أن تكون بين 0 و30 بالمئة.");
   }
-  const tiers = [{ maxAmountIQD: thresholdIQD - 1, ratePercent: belowRatePercent }, { minAmountIQD: thresholdIQD, ratePercent: atOrAboveRatePercent }];
-  await db.doc("walletSettings/main").set({ depositCommissionTiers: tiers, updatedBy: adminUid, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
-  return { success: true, tiers };
+  await db.doc("walletSettings/main").set({ depositCommissionRatePercent: ratePercent, depositCommissionUpdatedBy: adminUid, depositCommissionUpdatedAt: FieldValue.serverTimestamp() }, { merge: true });
+  return { success: true, ratePercent };
 });
 
 exports.getWalletAdminFinance = onCall(async (request) => {
   requireAdmin(request);
-  const [revenue, deposits, withdrawals, transfers] = await Promise.all([
+  const [revenue, funds, deposits, withdrawals, transfers, bookingEntries] = await Promise.all([
     db.doc("walletPlatformRevenue/main").get(),
+    db.doc("walletPlatformFunds/main").get(),
     db.collection("walletDepositRequests").orderBy("createdAt", "desc").limit(30).get(),
     db.collection("platformCommissionWithdrawals").orderBy("createdAt", "desc").limit(30).get(),
-    db.collection("walletTransfers").orderBy("createdAt", "desc").limit(30).get()
+    db.collection("walletTransfers").orderBy("createdAt", "desc").limit(30).get(),
+    db.collection("walletPlatformFundsEntries").orderBy("createdAt", "desc").limit(50).get()
   ]);
   const totalIQD = revenue.exists ? Number(revenue.data().totalIQD || 0) : 0;
   const withdrawnIQD = revenue.exists ? Number(revenue.data().withdrawnIQD || 0) : 0;
   return {
     totalCommissionIQD: totalIQD, withdrawnIQD, availableIQD: Math.max(0, totalIQD - withdrawnIQD),
+    depositCommissionIQD: revenue.exists ? Number(revenue.data().depositCommissionIQD || 0) : 0,
+    subscriptionRevenueIQD: revenue.exists ? Number(revenue.data().subscriptionRevenueIQD || 0) : 0,
+    transferFeesIQD: revenue.exists ? Number(revenue.data().transferFeesIQD || 0) : 0,
+    bookingCollectedIQD: funds.exists ? Number(funds.data().bookingCollectedIQD || 0) : 0,
+    bookingSettledIQD: funds.exists ? Number(funds.data().bookingSettledIQD || 0) : 0,
+    bookingSettlements: bookingEntries.docs.map(x => { const d=x.data(); return { id:x.id, bookingId:d.bookingId||"", amountIQD:d.amountIQD||0, status:d.status||"", beneficiaryUid:d.beneficiaryUid||"", pitchId:d.pitchId||"", createdAt:d.createdAt||null, payoutReference:d.payoutReference||"" }; }).filter(x => x.status === "awaiting_settlement"),
     deposits: deposits.docs.map(x => { const d=x.data(); return { id:x.id, amountIQD:d.amountIQD, commissionIQD:d.commissionIQD||0, creditedAmountIQD:d.creditedAmountIQD||0, status:d.status||"", method:d.method||"", createdAt:d.createdAt||null }; }),
     withdrawals: withdrawals.docs.map(x => { const d=x.data(); return { id:x.id, amountIQD:d.amountIQD, status:d.status||"", destination:d.destination||"", createdAt:d.createdAt||null }; }),
     transfers: transfers.docs.map(x => { const d=x.data(); return { id:x.id, amountIQD:d.amountIQD, feeIQD:d.feeIQD||0, status:d.status||"", createdAt:d.createdAt||null }; })
   };
+});
+
+exports.settleWalletPlatformBooking = onCall(async (request) => {
+  const adminUid = requireAdmin(request);
+  const { entryId, payoutReference } = request.data || {};
+  if (typeof entryId !== "string" || !/^[a-f0-9]{64}_sports$/.test(entryId) || typeof payoutReference !== "string" || payoutReference.trim().length < 3 || payoutReference.trim().length > 120) {
+    throw new HttpsError("invalid-argument", "أدخل رقم مرجع التسوية الصحيح.");
+  }
+  const entryRef = db.doc("walletPlatformFundsEntries/" + entryId);
+  const fundsRef = db.doc("walletPlatformFunds/main");
+  let amountIQD = 0, duplicate = false;
+  await db.runTransaction(async (tx) => {
+    const entrySnap = await tx.get(entryRef);
+    if (!entrySnap.exists) throw new HttpsError("not-found", "سجل الحجز غير موجود.");
+    const entry = entrySnap.data();
+    if (entry.status === "settled") { duplicate = true; amountIQD = Number(entry.amountIQD || 0); return; }
+    if (entry.status !== "awaiting_settlement") throw new HttpsError("failed-precondition", "حالة التسوية غير صالحة.");
+    const fundsSnap = await tx.get(fundsRef);
+    amountIQD = Number(entry.amountIQD);
+    const bookingRef = db.doc("sportsBookings/" + entry.bookingId);
+    const bookingSnap = await tx.get(bookingRef);
+    if (!Number.isSafeInteger(amountIQD) || amountIQD <= 0 || !fundsSnap.exists || Number(fundsSnap.data().bookingCollectedIQD || 0) < amountIQD || !bookingSnap.exists) {
+      throw new HttpsError("failed-precondition", "رصيد التسوية أو سجل الحجز غير متطابق.");
+    }
+    const now = FieldValue.serverTimestamp();
+    tx.update(fundsRef, { bookingCollectedIQD: Number(fundsSnap.data().bookingCollectedIQD || 0) - amountIQD, bookingSettledIQD: Number(fundsSnap.data().bookingSettledIQD || 0) + amountIQD, updatedAt: now });
+    tx.update(entryRef, { status: "settled", payoutReference: payoutReference.trim(), settledBy: adminUid, settledAt: now });
+    tx.update(bookingRef, { settlementStatus: "settled", payoutReference: payoutReference.trim(), settledAt: now });
+  });
+  return { success: true, duplicate, amountIQD };
 });
 
 exports.requestPlatformCommissionWithdrawal = onCall(async (request) => {

@@ -79,12 +79,12 @@
     const date = byId("sportsBookingDate").value;
     if (!selectedPitch || !date) { state.textContent = "اختر تاريخ الحجز أولاً."; return; }
     const amount = Number(selectedPitch.pricePerHourIQD || 0);
-    if (!confirm("سيتم خصم " + amount.toLocaleString("en-US") + " د.ع من محفظتك لحجز الملعب. هل تؤكد؟")) return;
+    if (!confirm("تفاصيل موافقة الحجز\\nالملعب: " + selectedPitch.name + "\\nالتاريخ: " + date + "\\nالوقت: " + byId("sportsBookingTime").value + "\\nأجرة الحجز: " + amount.toLocaleString("en-US") + " د.ع\\nعمولة التطبيق: 0 د.ع (لا توجد عمولة حجز مضافة حالياً)\\nالإجمالي المخصوم: " + amount.toLocaleString("en-US") + " د.ع\\nالمستفيد من أجرة الملعب: مالك الملعب.\\nبالموافقة سيتم تسجيل موافقتك وتفاصيل الخصم. هل تؤكد؟")) return;
     const button = byId("confirmSportsBooking");
     button.disabled = true;
     try {
       const result = await walletFunctions.httpsCallable("bookSportsPitch")({
-        pitchId: selectedPitch.id, date, startTime: byId("sportsBookingTime").value, requestId: newWalletRequestId()
+        pitchId: selectedPitch.id, date, startTime: byId("sportsBookingTime").value, requestId: newWalletRequestId(), consentAccepted: true
       });
       state.textContent = "تم الحجز والدفع بنجاح. رقم الحجز: " + result.data.bookingId;
       if (typeof loadWalletAccount === "function") await loadWalletAccount();
