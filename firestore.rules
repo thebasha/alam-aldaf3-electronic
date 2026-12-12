@@ -621,7 +621,15 @@ service cloud.firestore {
     }
 
     match /appSettings/{settingId} {
-      allow read: if signedIn();
+      // Only explicitly public app configuration may be fetched by signed-in users.
+      // Unknown or potentially sensitive settings remain admin-only.
+      allow get: if isAdmin() || (signedIn() && settingId in [
+        'subscriptionPricing', 'traderSubscriptions', 'officeSubscriptions',
+        'taxiSubscriptions', 'doctorSubscriptions', 'pharmacySubscriptions',
+        'verificationSettings', 'publicAds', 'fridayMarket', 'platformControls',
+        'branchInfo', 'remoteAppConfig', 'taxiDelivery'
+      ]);
+      allow list: if isAdmin();
       allow create, update, delete: if isAdmin();
     }
 
