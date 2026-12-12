@@ -153,9 +153,10 @@ exports.reviewWalletDeposit = onCall(async (request) => {
       const ratePercent = 10;
       const commissionIQD = Math.round(d.amountIQD * ratePercent / 100);
       const totalDueIQD = d.amountIQD + commissionIQD;
-      if (!Number.isSafeInteger(totalDueIQD) || (d.totalDueIQD !== undefined && d.totalDueIQD !== totalDueIQD) ||
-          (d.commissionIQD !== undefined && d.commissionIQD !== commissionIQD)) {
-        throw new HttpsError("failed-precondition", "بيانات العمولة أو إجمالي الدفع لا تطابق النسبة المعتمدة 10%.");
+      // Never auto-approve legacy pending deposits created before the 10%-on-top quote was stored.
+      if (!Number.isSafeInteger(totalDueIQD) || d.commissionRatePercent !== 10 ||
+          d.commissionIQD !== commissionIQD || d.totalDueIQD !== totalDueIQD) {
+        throw new HttpsError("failed-precondition", "هذا طلب تعبئة قديم أو لا يحتوي إثبات إجمالي الدفع المعتمد. راجع المستخدم وأنشئ طلباً جديداً قبل الاعتماد.");
       }
       const now = FieldValue.serverTimestamp();
       // The customer receives the full requested top-up; the 10% fee is additional and credited to platform revenue.
