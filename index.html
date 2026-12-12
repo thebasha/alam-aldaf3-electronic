@@ -2870,10 +2870,13 @@ const walletMethodSelect=$("walletMethod"),paypalInfo=$("paypalTransferInfo");
 if(walletMethodSelect&&paypalInfo){const updatePaypalInfo=()=>paypalInfo.classList.toggle("hidden",walletMethodSelect.value!=="paypal_transfer");walletMethodSelect.addEventListener("change",updatePaypalInfo);updatePaypalInfo();}
 $("sendWalletRequest").addEventListener("click",async()=>{
  const amountIQD=Number($("walletAmount").value),reference=$("walletReference").value.trim();if(!Number.isSafeInteger(amountIQD)||amountIQD<250||!reference){alert(t("required"));return;}
- const method=$("walletMethod").value;
+ const selectedMethod=$("walletMethod").value;
+ const providerLabels={recharge_card:"بطاقة تعبئة",visa:"Visa Card",mastercard:"Master Card",fib:"FIB",asiapay:"AsiaPay",fastpay:"FastPay",moneygram:"MoneyGram"};
+ const method=["zaincash","superqi","bank_transfer","paypal_transfer"].includes(selectedMethod)?selectedMethod:"other";
+ const recordedReference=providerLabels[selectedMethod]?providerLabels[selectedMethod]+" | "+reference:reference;
  try{
   const callable=walletAction==="deposit"?"requestWalletDeposit":"requestWalletWithdrawal";
-  const payload=walletAction==="deposit"?{amountIQD,method,reference,requestId:newWalletRequestId()}:{amountIQD,method,destination:reference,requestId:newWalletRequestId()};
+  const payload=walletAction==="deposit"?{amountIQD,method,reference:recordedReference,requestId:newWalletRequestId()}:{amountIQD,method,destination:recordedReference,requestId:newWalletRequestId()};
   await walletFunctions.httpsCallable(callable)(payload);
   $("walletModal").classList.add("hidden");$("walletModal").style.display="none";$("walletAmount").value="";$("walletReference").value="";
   alert(walletAction==="deposit"?"تم إرسال طلب الإيداع للمراجعة. لن يضاف الرصيد إلا بعد تأكيد المدير.":"تم إرسال طلب السحب للمراجعة. سيتم التحقق من الرصيد قبل التنفيذ.");
