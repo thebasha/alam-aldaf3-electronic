@@ -950,6 +950,25 @@ body:has(#loginView:not(.hidden)) .auth-separator:before,body:has(#loginView:not
 body:has(#loginView:not(.hidden)) .auth-message{color:#45658d}
 @media(max-width:390px){.kulshi-entry-v3{padding:20px 12px 16px;min-height:330px}.entry-k-logo{width:74px;height:74px}.entry-brand-copy strong{font-size:29px}.entry-tagline{font-size:15px;padding:10px 16px}.entry-shortcuts{gap:6px}.entry-shortcuts>div{min-height:84px;border-radius:16px}.entry-shortcuts span{font-size:25px}.entry-shortcuts b{font-size:10px}}
 </style>
+<style id="basha-bottom-back-settings-v1">
+#nav .navinner{direction:rtl}
+#nav .nav-back{flex:0 0 58px!important;min-width:58px!important;border-inline-start:1px solid #d6e2ef!important;border-radius:10px!important;color:#0d3d7a!important;background:#edf5fc!important}
+#nav .nav-back span{font-size:20px!important;color:#0d3d7a!important}
+#nav .nav-back b{font-size:10px!important}
+.basha-settings-overlay{position:fixed;inset:0;z-index:10080;display:none;align-items:center;justify-content:center;padding:16px;background:#031225cc}
+.basha-settings-overlay.open{display:flex}
+.basha-settings-card{width:min(480px,100%);max-height:min(86vh,760px);overflow:auto;padding:16px;border:1px solid #d9a92e;border-radius:19px;background:#082544;color:#fff;box-shadow:0 18px 50px #0008}
+.basha-settings-card header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.basha-settings-card header strong{font-size:18px;color:#ffda79}
+.basha-settings-card header button{width:34px;height:34px;border-radius:9px;background:#174365;color:#fff}
+.basha-settings-card>p{font-size:12px;line-height:1.8;color:#d7e7f5}
+.basha-settings-list{display:grid;gap:8px;margin:12px 0}
+.basha-settings-list button{display:block;width:100%;padding:12px;text-align:right;border:1px solid #28638b;border-radius:12px;background:#10385b;color:#fff;font-weight:800;font-size:13px}
+.basha-settings-list button:active{background:#15527d}
+.basha-settings-list small{display:block;margin-top:4px;color:#c8dced;font-size:10px;line-height:1.6;font-weight:500}
+.basha-settings-note{display:block;color:#d6e5f2;font-size:10px;line-height:1.8}
+@media(max-width:380px){#nav .nav-back{flex-basis:50px!important;min-width:50px!important}.basha-settings-card{padding:12px}}
+</style>
 </head>
 <body>
 <style id="sadaqa-shortcut-style">
@@ -1616,6 +1635,7 @@ body:has(#loginView:not(.hidden)) .auth-message{color:#45658d}
  <button class="primary full" id="sendWalletRequest" data-i="sendRequest">إرسال الطلب</button></div>
 </div>
 <nav id="nav" class="nav hidden" aria-label="التنقل الرئيسي"><div class="navinner">
+  <button class="nav-back" type="button" onclick="if(typeof goBackPage==='function')goBackPage();else showPage('home')" aria-label="رجوع إلى الصفحة السابقة" title="رجوع"><span aria-hidden="true">↩</span><b>رجوع</b></button>
   <button class="active" data-go="home" type="button"><span aria-hidden="true">⌂</span><b>الرئيسية</b></button>
   <button data-go="mainSectionsPage" type="button"><span aria-hidden="true">▦</span><b>الأقسام</b></button>
   <button data-go="customer-ads" type="button"><span aria-hidden="true">🛍️</span><b>المتجر</b></button>
@@ -3062,6 +3082,26 @@ body:has(#appView:not(.hidden)) .basha-side-tools{display:flex}
   if(account)account.addEventListener("click",()=>{if(typeof window.showPage==="function")window.showPage("profile");close();setTimeout(()=>{if(window.bashaLoadPurchases)window.bashaLoadPurchases();},120);});
   const close=()=>{drawer.classList.remove("open");backdrop.classList.remove("open");};
   const open=()=>{drawer.classList.add("open");backdrop.classList.add("open");};
+  const settingsBtn=drawer.querySelector('[data-basha-action="settings"]');
+  if(settingsBtn)settingsBtn.addEventListener("click",()=>{
+   close();
+   let panel=$id("bashaSettingsPanel");
+   if(!panel){
+    panel=document.createElement("div");panel.id="bashaSettingsPanel";panel.className="basha-settings-overlay";panel.setAttribute("role","dialog");panel.setAttribute("aria-modal","true");panel.setAttribute("aria-labelledby","bashaSettingsTitle");
+    panel.innerHTML='<section class="basha-settings-card" dir="rtl"><header><strong id="bashaSettingsTitle">⚙️ الضبط والإعدادات</strong><button type="button" id="bashaSettingsClose" aria-label="إغلاق">✕</button></header><p>جميع إعدادات الحساب والخصوصية والتعديل في مكان واحد.</p><div class="basha-settings-list"><button type="button" data-basha-setting-target="profileForm">👤 بيانات الحساب وتعديل الملف<small>الاسم، الهاتف، البريد، الصورة والبيانات الشخصية</small></button><button type="button" data-basha-setting-target="locationSharingEnabled">🔒 الخصوصية والموقع<small>إخفاء الهاتف والبريد والتحكم بمشاركة الموقع ودقته</small></button><button type="button" data-basha-setting-target="memberVerificationRequest">🛡️ التحقق ومعلومات الحساب<small>طلبات المعلومات والتأكيد المرسلة من الإدارة</small></button><button type="button" data-basha-setting-target="traderSubscriptionCard">📋 الاشتراكات والباقات<small>عرض الباقة وحالة الاشتراك وطلبات التفعيل</small></button><button type="button" data-basha-setting-target="feedbackForm">✉️ الشكاوى والاقتراحات<small>إرسال رسالة ومتابعة الردود</small></button><button type="button" data-basha-setting-page="wallet">💳 المحفظة وعمليات الرصيد<small>التعبئة والسحب وسجل الطلبات</small></button><button type="button" data-basha-setting-admin="1">🛠️ إعدادات وإدارة التطبيق<small>تظهر فقط للحسابات التي تملك صلاحية المدير</small></button></div><small class="basha-settings-note">تُحفظ التعديلات من أزرار الحفظ الموجودة داخل كل قسم. لا تُنفّذ أي عملية مالية دون عرض الرسوم وطلب الموافقة.</small></section>';
+    document.body.appendChild(panel);
+    panel.addEventListener("click",e=>{if(e.target===panel||e.target.id==="bashaSettingsClose")panel.classList.remove("open");});
+    panel.querySelectorAll("[data-basha-setting-target]").forEach(btn=>btn.addEventListener("click",()=>{
+     const target=btn.dataset.bashaSettingTarget;panel.classList.remove("open");
+     if(typeof window.showPage==="function")window.showPage("profile");
+     setTimeout(()=>{const el=$id(target);if(el){(target==="locationSharingEnabled"?el.closest("form"):el).scrollIntoView({behavior:"smooth",block:"start"});}else alert("هذا القسم غير متاح حالياً في هذه النسخة.");},180);
+    }));
+    panel.querySelector('[data-basha-setting-page="wallet"]').addEventListener("click",()=>{panel.classList.remove("open");if(typeof window.showPage==="function")window.showPage("wallet");});
+    panel.querySelector('[data-basha-setting-admin]').addEventListener("click",()=>{panel.classList.remove("open");const admin=$id("openAdminBtn");if(admin)admin.click();else alert("إعدادات الإدارة متاحة لحساب المدير فقط.");});
+   }
+   panel.classList.add("open");
+  });
+
   $id("bashaMenuToggle").addEventListener("click",open);
   
   $id("bashaDrawerClose").addEventListener("click",close);backdrop.addEventListener("click",close);
