@@ -339,7 +339,7 @@ exports.listWalletAdminQueue = onCall(async (request) => {
     db.collection("walletWithdrawalRequests").where("status", "==", "pending_review").limit(50).get()
   ]);
   const verRows = [];
-  const depositRows = deposits.docs.map(doc => { const d = doc.data(); return { id: doc.id, uid: d.uid, amountIQD: d.amountIQD, method: d.method, reference: d.reference, status: d.status }; });
+  const depositRows = deposits.docs.map(doc => { const d = doc.data(); return { id: doc.id, uid: d.uid, amountIQD: d.amountIQD, commissionIQD: d.commissionIQD || 0, commissionRatePercent: d.commissionRatePercent || 10, totalDueIQD: d.totalDueIQD || null, method: d.method, reference: d.reference, status: d.status }; });
   const withdrawalRows = withdrawals.docs.map(doc => { const d = doc.data(); return { id: doc.id, uid: d.uid, amountIQD: d.amountIQD, method: d.method, destination: d.destination, status: d.status }; });
   return { verifications: verRows, deposits: depositRows, withdrawals: withdrawalRows };
 });
