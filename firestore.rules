@@ -1423,6 +1423,59 @@ service cloud.firestore {
         allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
       }
     }
+
+    // Teacher classrooms: room owners manage content; active students can only view their room.
+    function isClassroomStudent(roomId) {
+      return signedIn()
+        && request.auth.token.get('student', false) == true
+        && request.auth.token.get('roomId', '') == roomId
+        && request.auth.token.get('teacherUid', '') is string
+        && exists(/databases/$(database)/documents/teacherRooms/$(roomId)/students/$(request.auth.token.studentId))
+        && get(/databases/$(database)/documents/teacherRooms/$(roomId)/students/$(request.auth.token.studentId)).data.status == 'active'
+        && get(/databases/$(database)/documents/teacherRooms/$(roomId)/students/$(request.auth.token.studentId)).data.teacherUid == request.auth.token.teacherUid;
+    }
+    match /teacherRooms/{roomId} {
+      allow create: if signedIn() && request.auth.token.get('student', false) != true
+        && request.resource.data.teacherUid == request.auth.uid
+        && request.resource.data.roomId == roomId
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.name.size() <= 80;
+      allow get, list: if (signedIn() && resource.data.teacherUid == request.auth.uid)
+        || (isClassroomStudent(roomId) && resource.data.teacherUid == request.auth.token.teacherUid);
+      allow update, delete: if signedIn() && request.auth.token.get('student', false) != true
+        && resource.data.teacherUid == request.auth.uid;
+      match /students/{studentId} {
+        // Credential records (including password hashes) are never readable by clients.
+        allow read: if signedIn() && request.auth.token.get('student', false) != true
+          && get(/databases/$(database)/documents/teacherRooms/$(roomId)).data.teacherUid == request.auth.uid;
+        allow write: if false;
+      }
+      match /courses/{courseId} {
+        function ownsClassroom() {
+          return signedIn() && request.auth.token.get('student', false) != true
+            && get(/databases/$(database)/documents/teacherRooms/$(roomId)).data.teacherUid == request.auth.uid;
+        }
+        allow read: if ownsClassroom() || isClassroomStudent(roomId);
+        allow create, update, delete: if ownsClassroom()
+          && request.resource.data.title is string
+          && request.resource.data.title.size() >= 2
+          && request.resource.data.title.size() <= 120;
+        match /lessons/{lessonId} {
+          allow read: if (signedIn() && request.auth.token.get('student', false) != true
+            && get(/databases/$(database)/documents/teacherRooms/$(roomId)).data.teacherUid == request.auth.uid)
+            || isClassroomStudent(roomId);
+          allow create, update, delete: if signedIn()
+            && request.auth.token.get('student', false) != true
+            && get(/databases/$(database)/documents/teacherRooms/$(roomId)).data.teacherUid == request.auth.uid
+            && request.resource.data.title is string
+            && request.resource.data.title.size() <= 120
+            && request.resource.data.mediaUrl is string
+            && request.resource.data.mediaUrl.size() <= 3000;
+        }
+      }
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
