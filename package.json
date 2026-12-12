@@ -7,7 +7,7 @@
     "build:android": "npm run build:web && npm run prepare:web-assets && npx cap sync android",
     "test:market": "node --test tests/friday-market.rules.test.js",
     "test:health": "node --test tests/health.rules.test.js",
-    "test:rules": "node --test --test-concurrency=1 tests/friday-market.rules.test.js tests/health.rules.test.js tests/doctor-queue.rules.test.js tests/product-order.rules.test.js tests/storage-security.rules.test.js tests/classroom.rules.test.js",
+    "test:rules": "node --test --test-concurrency=1 tests/friday-market.rules.test.js tests/health.rules.test.js tests/doctor-queue.rules.test.js tests/product-order.rules.test.js tests/storage-security.rules.test.js tests/classroom.rules.test.js tests/wallet-privacy.rules.test.js",
     "build:web": "npx esbuild firebase-runtime.js --bundle --platform=browser --format=iife --target=es2017 --outfile=firebase.bundle.js && npx esbuild ads.js --bundle --platform=browser --format=iife --outfile=admob.bundle.js && npx esbuild ota-updater.js --bundle --platform=browser --format=iife --target=es2017 --outfile=ota-updater.bundle.js",
     "prepare:web-assets": "node scripts/prepare-web-assets.js",
     "build:ota": "npm run build:web && npm run prepare:web-assets",
