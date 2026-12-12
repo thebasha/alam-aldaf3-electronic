@@ -46,6 +46,6 @@ jobs:
       - name: Deploy Firestore rules
         run: firebase deploy --only firestore:rules --project "$FIREBASE_PROJECT_ID" --non-interactive
 
-      - name: Deploy Storage rules (requires an initialized Firebase Storage bucket)
-        run: firebase deploy --only storage --project "$FIREBASE_PROJECT_ID" --non-interactive
+      - name: Keep Storage deployment pending until a bucket is initialized
+        run: echo "Firestore rules deployed. Storage rules are validated in CI; deployment is deferred because Firebase Storage has not been initialized on the Spark project. No bucket or paid service is created automatically."
 
