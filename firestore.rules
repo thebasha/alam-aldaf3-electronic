@@ -1068,6 +1068,21 @@ service cloud.firestore {
     }
 
 
+    // Sports pitch records are server-managed; clients cannot publish or alter prices.
+    match /sportsPitches/{pitchId} {
+      allow read: if resource.data.status == 'published'
+        || (signedIn() && resource.data.uid == request.auth.uid) || isAdmin();
+      allow write: if false;
+    }
+    match /sportsPitchApplications/{applicationId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /sportsBookings/{bookingId} {
+      allow read: if isAdmin() || (signedIn() && (resource.data.uid == request.auth.uid || resource.data.pitchOwnerUid == request.auth.uid));
+      allow write: if false;
+    }
+
     match /providerProfiles/{uid} {
       allow read: if signedIn() && (resource.data.published == true || request.auth.uid == uid || isAdmin());
       allow create: if owns(uid) && request.resource.data.keys().hasOnly(['uid','role','name','specialty','clinicName','phone','governorate','city','address','about','hours','location','published','createdAt','updatedAt'])
