@@ -16,7 +16,7 @@
         list.innerHTML = '<div class="panel empty">لا توجد ملاعب معتمدة حالياً. يمكنك إرسال بيانات ملعبك للمراجعة.</div>';
         return;
       }
-      list.innerHTML = pitches.map(p => '<article class="panel"><div class="rowitem"><strong>' + escape(p.name || "ملعب") + '</strong><span class="badge">' + (p.pitchType === "seven" ? "سباعي" : "سداسي") + '</span></div><p class="muted">' + escape(p.governorate) + ' · ' + escape(p.address) + '</p><p><strong>' + Number(p.pricePerHourIQD || 0).toLocaleString("en-US") + ' د.ع / ساعة</strong></p><p class="muted">للتواصل: ' + escape(p.phone) + '</p><button type="button" class="primary full" data-book-sports-pitch="' + escape(p.id) + '">اختيار موعد وحجز</button></article>').join("");
+      list.innerHTML = pitches.map(p => '<article class="panel"><div class="rowitem"><strong>' + escape(p.name || "ملعب") + '</strong><span class="badge">' + (p.pitchType === "five" ? "خماسي" : p.pitchType === "seven" ? "سباعي" : "سداسي") + '</span></div><p class="muted">' + escape(p.governorate) + ' · ' + escape(p.address) + '</p><p><strong>' + Number(p.pricePerHourIQD || 0).toLocaleString("en-US") + ' د.ع / ساعة</strong></p><p class="muted">للتواصل: ' + escape(p.phone) + '</p><button type="button" class="primary full" data-book-sports-pitch="' + escape(p.id) + '">اختيار موعد وحجز</button></article>').join("");
     } catch (error) {
       console.error("Load sports pitches:", error);
       list.innerHTML = '<div class="panel empty">تعذر تحميل الملاعب. تحقق من اتصال Firebase.</div>';
@@ -100,7 +100,7 @@
     try {
       const result = await walletFunctions.httpsCallable("listSportsPitchApplications")({});
       const rows = result.data.applications || [];
-      box.innerHTML = rows.length ? rows.map(p => '<article class="panel"><strong>' + escape(p.name) + '</strong><p class="muted">' + (p.pitchType === "seven" ? "سباعي" : "سداسي") + ' · ' + escape(p.governorate) + ' · ' + escape(p.address) + '</p><p>' + Number(p.pricePerHourIQD).toLocaleString("en-US") + ' د.ع/ساعة · ' + escape(p.phone) + '</p><div class="row"><button class="primary" type="button" data-review-pitch="' + escape(p.id) + '" data-decision="approve">اعتماد ونشر</button><button class="danger" type="button" data-review-pitch="' + escape(p.id) + '" data-decision="reject">رفض</button></div></article>').join("") : '<div class="empty">لا توجد طلبات ملاعب معلقة.</div>';
+      box.innerHTML = rows.length ? rows.map(p => '<article class="panel"><strong>' + escape(p.name) + '</strong><p class="muted">' + (p.pitchType === "five" ? "خماسي" : p.pitchType === "seven" ? "سباعي" : "سداسي") + ' · ' + escape(p.governorate) + ' · ' + escape(p.address) + '</p><p>' + Number(p.pricePerHourIQD).toLocaleString("en-US") + ' د.ع/ساعة · ' + escape(p.phone) + '</p><div class="row"><button class="primary" type="button" data-review-pitch="' + escape(p.id) + '" data-decision="approve">اعتماد ونشر</button><button class="danger" type="button" data-review-pitch="' + escape(p.id) + '" data-decision="reject">رفض</button></div></article>').join("") : '<div class="empty">لا توجد طلبات ملاعب معلقة.</div>';
     } catch (error) {
       box.textContent = error.message || "تعذر تحميل طلبات الملاعب (للمدير فقط).";
     }
