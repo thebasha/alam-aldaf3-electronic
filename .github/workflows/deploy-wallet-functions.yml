@@ -49,5 +49,10 @@ jobs:
           node -e "const c=require(process.env.RUNNER_TEMP + '/firebase-service-account.json'); if(c.type !== 'service_account' || c.project_id !== process.env.FIREBASE_PROJECT_ID || !c.client_email || !c.private_key) process.exit(1); console.log('Service account JSON is valid.');"
           echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/firebase-service-account.json" >> "$GITHUB_ENV"
 
-      - name: Deploy wallet functions
+      - name: Deploy wallet functions only on an explicitly upgraded Blaze project
+        if: ${{ vars.FIREBASE_PLAN == 'blaze' }}
         run: firebase deploy --only functions --project "$FIREBASE_PROJECT_ID" --non-interactive
+
+      - name: Keep wallet deployment on the free Spark plan
+        if: ${{ vars.FIREBASE_PLAN != 'blaze' }}
+        run: echo "Cloud Functions deployment skipped to preserve the free Spark plan. Wallet function source is validated, but server-side functions are not live until the owner explicitly upgrades billing and sets FIREBASE_PLAN=blaze."
