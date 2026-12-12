@@ -22,6 +22,7 @@ jobs:
           const main = fs.readFileSync('index.html', 'utf8');
           // Android uses www/index.html as Capacitor webDir; always refresh it from the browser source.
           fs.copyFileSync('index.html', 'www/index.html');
+          fs.copyFileSync('sports-pitches.js', 'www/sports-pitches.js');
           fs.copyFileSync('kulshi-personal-features.js', 'www/kulshi-personal-features.js');
           fs.copyFileSync('kulshi-personal-features.css', 'www/kulshi-personal-features.css');
           const android = fs.readFileSync('www/index.html', 'utf8');
@@ -39,6 +40,7 @@ jobs:
           new Function(main.slice(directStart + '<script id="friday-market-private-chat-runtime-v1">'.length, directEnd));
           console.log('Android web entry synchronized; remote admin script syntax valid.');
           NODE
+          node --check sports-pitches.js
           node --check taxi-delivery.js
           node --check kulshi-personal-features.js
           node --check functions/index.js
