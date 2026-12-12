@@ -120,3 +120,26 @@ test("واجهة تعبئة المحفظة والملاعب صالحة نحوي�
   }
   execFileSync(process.execPath, ["--check", "functions/index.js"]);
 });
+
+
+test("رسائل الصيدلية والوصفات لا يقرأها إلا المريض والصيدلية المرتبطة", async () => {
+  await env.clearFirestore();
+  await env.withSecurityRulesDisabled(async context => {
+    const db = context.firestore();
+    await setDoc(doc(db, "pharmacyMessages/message-private-1"), {
+      patientUid: "patient-private", pharmacyUid: "pharmacy-private",
+      patientName: "مريض", patientPhone: "07700000000",
+      pharmacyName: "صيدلية الاختبار", text: "وصفة طبية خاصة",
+      attachmentPath: "pharmacy-prescriptions/message-private-1/prescription.jpg",
+      attachmentName: "prescription.jpg", deliveryRequested: false,
+      deliveryAddress: "", deliveryLocation: null, status: "new",
+      reply: "", createdAt: new Date(), updatedAt: new Date()
+    });
+  });
+  const patient = env.authenticatedContext("patient-private").firestore();
+  const pharmacy = env.authenticatedContext("pharmacy-private").firestore();
+  const stranger = env.authenticatedContext("unrelated-user").firestore();
+  await assertSucceeds(getDoc(doc(patient, "pharmacyMessages/message-private-1")));
+  await assertSucceeds(getDoc(doc(pharmacy, "pharmacyMessages/message-private-1")));
+  await assertFails(getDoc(doc(stranger, "pharmacyMessages/message-private-1")));
+});
