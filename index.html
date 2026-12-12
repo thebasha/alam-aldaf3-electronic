@@ -1485,6 +1485,25 @@ body:has(#loginView:not(.hidden)) .auth-message{color:#45658d}
   <button type="button" class="secondary" id="reloadSubscriptionDeductionBtn">إعادة تحميل الإعدادات</button>
  </div>
  <p id="subscriptionDeductionState" class="muted" aria-live="polite">جارٍ تحميل إعدادات الاستقطاع…</p>
+ <div class="divider"></div>
+ <div class="section-head"><h3>🎯 نطاق تطبيق الاشتراك ونوعه</h3></div>
+ <p class="muted">حدد هل تسري سياسة الاشتراك على جميع مستخدمي التطبيق أم على أقسام تختارها. هذا إعداد للسياسة فقط ولا يفعّل خصماً أو تجديداً تلقائياً.</p>
+ <div class="field"><label for="subscriptionAudience">نطاق التطبيق</label><select id="subscriptionAudience"><option value="all">تطبيق الاشتراك على الجميع</option><option value="selected">تطبيق الاشتراك على أقسام محددة فقط</option></select></div>
+ <div id="subscriptionTargetSections" class="panel" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px">
+  <label><input type="checkbox" name="subscriptionSection" value="marketplace"> السوق والمنتجات</label>
+  <label><input type="checkbox" name="subscriptionSection" value="taxi"> التكسي والتوصيل</label>
+  <label><input type="checkbox" name="subscriptionSection" value="stadiums"> الملاعب والحجوزات</label>
+  <label><input type="checkbox" name="subscriptionSection" value="doctors"> الأطباء</label>
+  <label><input type="checkbox" name="subscriptionSection" value="pharmacies"> الصيدليات</label>
+  <label><input type="checkbox" name="subscriptionSection" value="jobs"> الوظائف</label>
+  <label><input type="checkbox" name="subscriptionSection" value="friday_market"> سوق الجمعة</label>
+  <label><input type="checkbox" name="subscriptionSection" value="services"> بقية الخدمات</label>
+ </div>
+ <div class="field"><label for="subscriptionBillingType">صنف الاشتراك</label><select id="subscriptionBillingType"><option value="per_deduction">اشتراك بالاستقطاع (حسب كل حجز أو طلب)</option><option value="monthly">اشتراك شهري ثابت</option></select></div>
+ <div class="field" id="monthlySubscriptionAmountWrap"><label for="monthlySubscriptionAmount">قيمة الاشتراك الشهري (دينار عراقي)</label><input id="monthlySubscriptionAmount" type="number" min="1" max="5000000" step="500" value="10000"></div>
+ <div class="notice" id="subscriptionAudiencePreview">سيتم تطبيق السياسة على جميع الأقسام.</div>
+ <div class="rowitem" style="flex-wrap:wrap;margin-top:10px"><button type="button" class="primary" id="saveSubscriptionScopeBtn">حفظ نطاق ونوع الاشتراك</button><button type="button" class="secondary" id="reloadSubscriptionScopeBtn">إعادة تحميل النطاق والنوع</button></div>
+ <p id="subscriptionScopeState" class="muted" aria-live="polite">إعدادات نطاق الاشتراك.</p>
 </section><div id="adminSubscriptionsList" class="list"><div class="panel empty">جارٍ تحميل المشتركين…</div></div></div>
  <div class="notice" style="margin-top:14px">اعتماد الطلب هنا يغيّر حالته الإدارية فقط. لا يتم تنفيذ تحويل مالي أو شحن تلقائي. لا تعتمد أي عملية قبل التحقق من الدفع ومزود الخدمة.</div>
 </section>
@@ -8484,14 +8503,58 @@ window.loadStadiumsPage=loadStadiumsPage;
   }catch(e){if(state)state.textContent=e.message||"تعذر حفظ إعدادات الاستقطاع.";}
   finally{if(btn)btn.disabled=false;}
  }
+ function selectedSections(){return Array.from(document.querySelectorAll('input[name="subscriptionSection"]:checked')).map(x=>x.value);}
+ function updateScopePreview(){
+  const audience=$("subscriptionAudience")?.value||"all",type=$("subscriptionBillingType")?.value||"per_deduction";
+  const chosen=selectedSections(),names={marketplace:"السوق والمنتجات",taxi:"التكسي والتوصيل",stadiums:"الملاعب والحجوزات",doctors:"الأطباء",pharmacies:"الصيدليات",jobs:"الوظائف",friday_market:"سوق الجمعة",services:"بقية الخدمات"};
+  const scope=audience==="all"?"جميع الأقسام":(chosen.length?chosen.map(x=>names[x]||x).join("، "):"لم يتم اختيار أقسام");
+  const typeText=type==="monthly"?"اشتراك شهري ثابت":"اشتراك بالاستقطاع حسب الحجز أو الطلب";
+  const amount=Number($("monthlySubscriptionAmount")?.value||0);
+  $("subscriptionAudiencePreview").textContent="النطاق: "+scope+". نوع الاشتراك: "+typeText+(type==="monthly"?"، القيمة الشهرية: "+amount.toLocaleString("ar-IQ")+" د.ع.":"")+". لن يحدث خصم إلا بعد ربط التحصيل الآمن وموافقة المستخدم.";
+  $("subscriptionTargetSections").style.opacity=audience==="all"?"0.55":"1";
+  $("subscriptionTargetSections").style.pointerEvents=audience==="all"?"none":"auto";
+  $("monthlySubscriptionAmountWrap").style.display=type==="monthly"?"block":"none";
+ }
+ async function loadScope(){
+  const state=$("subscriptionScopeState");
+  try{
+   if(!(await checkAdminAccess()))throw new Error("هذه الإعدادات متاحة للمدير فقط.");
+   const snap=await ref().get(),d=snap.exists?snap.data():{};
+   $("subscriptionAudience").value=d.audience==="selected"?"selected":"all";
+   $("subscriptionBillingType").value=d.subscriptionType==="monthly"?"monthly":"per_deduction";
+   $("monthlySubscriptionAmount").value=Number.isSafeInteger(d.monthlyAmountIQD)&&d.monthlyAmountIQD>0?d.monthlyAmountIQD:10000;
+   const sections=Array.isArray(d.targetSections)?d.targetSections:[];
+   document.querySelectorAll('input[name="subscriptionSection"]').forEach(x=>x.checked=sections.includes(x.value));
+   updateScopePreview();
+   if(state)state.textContent="تم تحميل نطاق ونوع الاشتراك.";
+  }catch(e){if(state)state.textContent=e.message||"تعذر تحميل النطاق.";}
+ }
+ async function saveScope(){
+  const state=$("subscriptionScopeState"),btn=$("saveSubscriptionScopeBtn");
+  try{
+   if(!(await checkAdminAccess()))throw new Error("هذه الإعدادات متاحة للمدير فقط.");
+   const audience=$("subscriptionAudience").value,subscriptionType=$("subscriptionBillingType").value,targetSections=selectedSections(),monthlyAmountIQD=Number($("monthlySubscriptionAmount").value);
+   if(!["all","selected"].includes(audience)||!["per_deduction","monthly"].includes(subscriptionType))throw new Error("اختر نطاقاً ونوع اشتراك صحيحين.");
+   if(audience==="selected"&&!targetSections.length)throw new Error("اختر قسماً واحداً على الأقل.");
+   if(subscriptionType==="monthly"&&(!Number.isSafeInteger(monthlyAmountIQD)||monthlyAmountIQD<1||monthlyAmountIQD>5000000))throw new Error("أدخل قيمة شهرية صحيحة بين 1 و5,000,000 دينار.");
+   const summary=(audience==="all"?"جميع الأقسام":"الأقسام المحددة: "+targetSections.join("، "))+"؛ "+(subscriptionType==="monthly"?"اشتراك شهري بقيمة "+monthlyAmountIQD.toLocaleString("ar-IQ")+" د.ع":"اشتراك بالاستقطاع حسب كل حجز أو طلب");
+   if(!confirm("سيتم حفظ السياسة التالية: "+summary+". لن ينفذ الحفظ أي خصم مالي. هل تريد المتابعة؟"))return;
+   btn.disabled=true;
+   await ref().set({audience,subscriptionType,targetSections:audience==="all"?[]:targetSections,monthlyAmountIQD:subscriptionType==="monthly"?monthlyAmountIQD:null,currency:"IQD",updatedBy:auth.currentUser.uid,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+   if(state)state.textContent="تم حفظ نطاق ونوع الاشتراك. لم يتم تفعيل التحصيل أو الخصم الفعلي.";
+   updateScopePreview();
+  }catch(e){if(state)state.textContent=e.message||"تعذر حفظ نطاق الاشتراك.";}
+  finally{if(btn)btn.disabled=false;}
+ }
  function install(){
   const panel=$("adminSubscriptionDeductionPanel");if(!panel||panel.dataset.bound)return;panel.dataset.bound="1";
   $("subscriptionDeductionMode").addEventListener("change",preview);
   $("subscriptionDeductionAmount").addEventListener("input",preview);
   $("saveSubscriptionDeductionBtn").addEventListener("click",save);
   $("reloadSubscriptionDeductionBtn").addEventListener("click",load);
+  $("subscriptionAudience").addEventListener("change",updateScopePreview);$("subscriptionBillingType").addEventListener("change",updateScopePreview);$("monthlySubscriptionAmount").addEventListener("input",updateScopePreview);document.querySelectorAll('input[name="subscriptionSection"]').forEach(x=>x.addEventListener("change",updateScopePreview));$("saveSubscriptionScopeBtn").addEventListener("click",saveScope);$("reloadSubscriptionScopeBtn").addEventListener("click",loadScope);
   const tab=document.querySelector('[data-admin-tab="adminSubscriptionsPanel"]');if(tab)tab.addEventListener("click",load);
-  load();
+  load();loadScope();
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install,{once:true});else install();
  const observer=new MutationObserver(install);observer.observe(document.body,{childList:true,subtree:true});setTimeout(()=>observer.disconnect(),30000);
