@@ -121,6 +121,32 @@ service firebase.storage {
         && directChat().data != null && request.auth.uid in directChat().data.members);
     }
 
+
+    // Private course media. Reads are restricted to the room teacher and active room students.
+    function classroomRoom(teacherUid, roomId) {
+      return firestore.get(/databases/(default)/documents/teacherRooms/$(roomId)).data.teacherUid == teacherUid;
+    }
+    function activeClassroomStudent(teacherUid, roomId) {
+      return signedIn()
+        && request.auth.token.get('student', false) == true
+        && request.auth.token.get('teacherUid', '') == teacherUid
+        && request.auth.token.get('roomId', '') == roomId
+        && firestore.get(/databases/(default)/documents/teacherRooms/$(roomId)/students/$(request.auth.token.studentId)).data.status == 'active';
+    }
+    match /teacher-courses/{teacherUid}/{roomId}/{courseId}/{fileName} {
+      allow read: if (signedIn() && request.auth.token.get('student', false) != true && request.auth.uid == teacherUid && classroomRoom(teacherUid, roomId))
+        || activeClassroomStudent(teacherUid, roomId);
+      allow create, update: if signedIn()
+        && request.auth.token.get('student', false) != true
+        && request.auth.uid == teacherUid
+        && classroomRoom(teacherUid, roomId)
+        && request.resource.size > 0
+        && request.resource.size < 2 * 1024 * 1024 * 1024
+        && request.resource.contentType.matches('(image/(jpeg|png|webp)|video/(mp4|webm|quicktime|mpeg|3gpp))');
+      allow delete: if signedIn() && request.auth.token.get('student', false) != true
+        && request.auth.uid == teacherUid && classroomRoom(teacherUid, roomId);
+    }
+
     match /{allPaths=**} {
       allow read, write: if false;
     }
