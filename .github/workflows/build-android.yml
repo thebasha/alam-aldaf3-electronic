@@ -42,6 +42,7 @@ jobs:
           node --check taxi-delivery.js
           node --check kulshi-personal-features.js
           node --check functions/index.js
+          node --check teacher-classrooms.js
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
