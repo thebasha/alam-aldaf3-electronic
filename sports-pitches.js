@@ -7,7 +7,7 @@
   const escape = (value) => typeof escapeHtml === "function" ? escapeHtml(String(value ?? "")) : String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   async function loadSportsPitches(filter = "all") {
     const list = byId("sportsPitchesList");
-    if (!list || !window.db) return;
+    if (!list) return;
     list.innerHTML = '<div class="panel empty">جارٍ تحميل الملاعب المعتمدة…</div>';
     try {
       const snap = await db.collection("sportsPitches").where("status", "==", "published").limit(100).get();
@@ -72,7 +72,7 @@
   }
   async function loadAdminQueue() {
     const box = byId("sportsPitchAdminQueue");
-    if (!box || !window.walletFunctions || !auth.currentUser) return;
+    if (!box || !auth.currentUser) return;
     try {
       const result = await walletFunctions.httpsCallable("listSportsPitchApplications")({});
       const rows = result.data.applications || [];
