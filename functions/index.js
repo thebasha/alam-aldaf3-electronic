@@ -122,13 +122,6 @@ exports.getWalletDepositQuote = onCall(async (request) => {
   const commissionIQD = Math.round(amountIQD * ratePercent / 100);
   return { creditedAmountIQD: amountIQD, commissionIQD, ratePercent, totalDueIQD: amountIQD + commissionIQD, currency: CURRENCY };
 });
-exports.updateWalletDepositCommission = onCall(async (request) => {
-  const adminUid = requireAdmin(request);
-  const { ratePercent } = request.data || {};
-  if (!Number.isFinite(ratePercent) || ratePercent < 0 || ratePercent > 30) throw new HttpsError("invalid-argument", "نسبة العمولة يجب أن تكون بين 0 و30 بالمئة.");
-  await db.doc("walletSettings/main").set({ depositCommissionRatePercent: ratePercent, depositCommissionUpdatedBy: adminUid, depositCommissionUpdatedAt: FieldValue.serverTimestamp() }, { merge: true });
-  return { success: true, ratePercent };
-});
 exports.requestWalletDeposit = onCall(async (request) => {
   const uid = requireUser(request);
   const { amountIQD, method, reference, requestId, quotedCommissionIQD, quotedRatePercent } = request.data || {};
@@ -169,7 +162,7 @@ exports.reviewWalletDeposit = onCall(async (request) => {
     if (decision === "approve") {
       const settingsRef = db.doc("walletSettings/main");
       const revenueRef = db.doc("walletPlatformRevenue/main");
-      const [settingsSnap, revenueSnap] = await Promise.all([tx.get(settingsRef), tx.get(revenueRef)]);
+      const revenueSnap = await tx.get(revenueRef);
       const creditedAmountIQD = Number.isSafeInteger(d.creditedAmountIQD) ? d.creditedAmountIQD : d.amountIQD;
       const commissionIQD = Number.isSafeInteger(d.commissionIQD) ? d.commissionIQD : 0;
       const ratePercent = Number.isFinite(d.commissionRatePercent) ? d.commissionRatePercent : 0;
@@ -408,7 +401,7 @@ exports.listWalletAdminQueue = onCall(async (request) => {
     db.collection("walletWithdrawalRequests").where("status", "==", "pending_review").limit(50).get()
   ]);
   const verRows = [];
-  const depositRows = deposits.docs.map(doc => { const d = doc.data(); return { id: doc.id, uid: d.uid, amountIQD: d.amountIQD, method: d.method, reference: d.reference, status: d.status }; });
+  const depositRows = deposits.docs.map(doc => { const d = doc.data(); return { id: doc.id, uid: d.uid, amountIQD: d.amountIQD, creditedAmountIQD: d.creditedAmountIQD || d.amountIQD, commissionIQD: d.commissionIQD || 0, totalDueIQD: d.totalDueIQD || d.amountIQD, commissionRatePercent: d.commissionRatePercent || 0, method: d.method, reference: d.reference, status: d.status }; });
   const withdrawalRows = withdrawals.docs.map(doc => { const d = doc.data(); return { id: doc.id, uid: d.uid, amountIQD: d.amountIQD, method: d.method, destination: d.destination, status: d.status }; });
   return { verifications: verRows, deposits: depositRows, withdrawals: withdrawalRows };
 });
@@ -436,29 +429,27 @@ exports.updateWalletTransferFee = onCall(async (request) => {
 });
 
 exports.getWalletDepositCommissionSettings = onCall(async (request) => {
-  requireUser(request);
+  requireAdmin(request);
   const snap = await db.doc("walletSettings/main").get();
-  const tiers = snap.exists && Array.isArray(snap.data().depositCommissionTiers) ? snap.data().depositCommissionTiers : [{ maxAmountIQD: 49999, ratePercent: 10 }, { minAmountIQD: 50000, ratePercent: 3 }];
-  return { tiers };
+  const ratePercent = snap.exists && Number.isFinite(snap.data().depositCommissionRatePercent) ? Number(snap.data().depositCommissionRatePercent) : 10;
+  return { ratePercent };
 });
 
 exports.updateWalletDepositCommission = onCall(async (request) => {
   const adminUid = requireAdmin(request);
-  const { thresholdIQD, belowRatePercent, atOrAboveRatePercent } = request.data || {};
-  if (!Number.isSafeInteger(thresholdIQD) || thresholdIQD < 1000 || thresholdIQD > 50000000 ||
-      !Number.isFinite(belowRatePercent) || belowRatePercent < 0 || belowRatePercent > 30 ||
-      !Number.isFinite(atOrAboveRatePercent) || atOrAboveRatePercent < 0 || atOrAboveRatePercent > 30) {
-    throw new HttpsError("invalid-argument", "تحقق من حد الشريحة ونسب العمولة (0 إلى 30%).");
+  const { ratePercent } = request.data || {};
+  if (!Number.isFinite(ratePercent) || ratePercent < 0 || ratePercent > 30) {
+    throw new HttpsError("invalid-argument", "نسبة العمولة يجب أن تكون بين 0 و30 بالمئة.");
   }
-  const tiers = [{ maxAmountIQD: thresholdIQD - 1, ratePercent: belowRatePercent }, { minAmountIQD: thresholdIQD, ratePercent: atOrAboveRatePercent }];
-  await db.doc("walletSettings/main").set({ depositCommissionTiers: tiers, updatedBy: adminUid, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
-  return { success: true, tiers };
+  await db.doc("walletSettings/main").set({ depositCommissionRatePercent: ratePercent, depositCommissionUpdatedBy: adminUid, depositCommissionUpdatedAt: FieldValue.serverTimestamp() }, { merge: true });
+  return { success: true, ratePercent };
 });
 
 exports.getWalletAdminFinance = onCall(async (request) => {
   requireAdmin(request);
-  const [revenue, deposits, withdrawals, transfers] = await Promise.all([
+  const [revenue, funds, deposits, withdrawals, transfers] = await Promise.all([
     db.doc("walletPlatformRevenue/main").get(),
+    db.doc("walletPlatformFunds/main").get(),
     db.collection("walletDepositRequests").orderBy("createdAt", "desc").limit(30).get(),
     db.collection("platformCommissionWithdrawals").orderBy("createdAt", "desc").limit(30).get(),
     db.collection("walletTransfers").orderBy("createdAt", "desc").limit(30).get()
@@ -467,6 +458,10 @@ exports.getWalletAdminFinance = onCall(async (request) => {
   const withdrawnIQD = revenue.exists ? Number(revenue.data().withdrawnIQD || 0) : 0;
   return {
     totalCommissionIQD: totalIQD, withdrawnIQD, availableIQD: Math.max(0, totalIQD - withdrawnIQD),
+    depositCommissionIQD: revenue.exists ? Number(revenue.data().depositCommissionIQD || 0) : 0,
+    subscriptionRevenueIQD: revenue.exists ? Number(revenue.data().subscriptionRevenueIQD || 0) : 0,
+    transferFeesIQD: revenue.exists ? Number(revenue.data().transferFeesIQD || 0) : 0,
+    bookingCollectedIQD: funds.exists ? Number(funds.data().bookingCollectedIQD || 0) : 0,
     deposits: deposits.docs.map(x => { const d=x.data(); return { id:x.id, amountIQD:d.amountIQD, commissionIQD:d.commissionIQD||0, creditedAmountIQD:d.creditedAmountIQD||0, status:d.status||"", method:d.method||"", createdAt:d.createdAt||null }; }),
     withdrawals: withdrawals.docs.map(x => { const d=x.data(); return { id:x.id, amountIQD:d.amountIQD, status:d.status||"", destination:d.destination||"", createdAt:d.createdAt||null }; }),
     transfers: transfers.docs.map(x => { const d=x.data(); return { id:x.id, amountIQD:d.amountIQD, feeIQD:d.feeIQD||0, status:d.status||"", createdAt:d.createdAt||null }; })
