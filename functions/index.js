@@ -43,7 +43,7 @@ function walletNumberFor(sequence) {
 async function createWalletForUid(uid) {
   const profileSnap = await db.doc("users/" + uid).get();
   const profile = profileSnap.exists ? profileSnap.data() : {};
-  if (!["trader", "office"].includes(profile.accountType)) throw new HttpsError("failed-precondition", "المحفظة متاحة بعد اعتماد حساب التاجر أو المكتب من الإدارة.");
+  if (!["consumer", "trader", "office", "doctor", "pharmacy", "taxi"].includes(profile.accountType)) throw new HttpsError("failed-precondition", "نوع الحساب غير مؤهل لإنشاء المحفظة.");
   const walletRef = db.doc("wallets/" + uid);
   return db.runTransaction(async (tx) => {
     const existing = await tx.get(walletRef);
@@ -286,7 +286,7 @@ exports.bookSportsPitch = onCall(async (request) => {
   const uid = requireUser(request);
   const { pitchId, date, startTime, requestId } = request.data || {};
   if (typeof pitchId !== "string" || !/^[a-f0-9]{64}$/.test(pitchId) ||
-      typeof date !== "string" || !/^20\\d{2}-\\d{2}-\\d{2}$/.test(date) ||
+      typeof date !== "string" || !/^20\d{2}-\d{2}-\d{2}$/.test(date) ||
       typeof startTime !== "string" || !/^(0[8-9]|1[0-9]|2[0-2]):00$/.test(startTime) ||
       !validRequestId(requestId) || date < new Date().toISOString().slice(0, 10)) {
     throw new HttpsError("invalid-argument", "بيانات موعد الحجز غير صحيحة.");
