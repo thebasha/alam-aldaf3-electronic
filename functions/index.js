@@ -754,8 +754,10 @@ exports.teacherAddStudent = onCall(async (request) => {
     if (!Number.isSafeInteger(next) || next < 1000000 || next > 99999999) {
       throw new HttpsError("resource-exhausted", "تعذر إصدار معرف طالب جديد.");
     }
+    const issuedId = String(next);
     tx.set(counterRef, { next: next + 1, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
-    return String(next);
+    tx.create(db.doc("studentDirectory/" + issuedId), { studentId: issuedId, roomId, teacherUid: uid, authUid: "student_" + issuedId, createdAt: FieldValue.serverTimestamp() });
+    return issuedId;
   });
   const authUid = "student_" + studentId;
   const { salt, passwordHash } = await makeStudentPassword(password);
@@ -797,6 +799,18 @@ exports.teacherSetStudentAccess = onCall(async (request) => {
   await studentRef.update(patch);
   return { success: true, status: patch.status };
 });
+
+exports.teacherListStudents = onCall(async (request) => {
+  const uid = requireTeacher(request);
+  const roomId = cleanText((request.data || {}).roomId, 80);
+  const { ref: roomRef } = await assertRoomOwner(roomId, uid);
+  const snap = await roomRef.collection("students").orderBy("createdAt", "desc").limit(300).get();
+  return { students: snap.docs.map((doc) => {
+    const d = doc.data();
+    return { studentId: d.studentId, name: d.name, status: d.status, createdAt: d.createdAt && d.createdAt.toDate ? d.createdAt.toDate().toISOString() : null };
+  }) };
+});
+
 exports.studentLogin = onCall({ maxInstances: 10 }, async (request) => {
   const data = request.data || {};
   const studentId = cleanText(data.studentId, 12);
@@ -811,13 +825,16 @@ exports.studentLogin = onCall({ maxInstances: 10 }, async (request) => {
   if (Number(attempts.lockedUntil || 0) > now) {
     throw new HttpsError("resource-exhausted", "محاولات كثيرة. انتظر قليلاً ثم أعد المحاولة.");
   }
-  const matches = await db.collectionGroup("students").where("studentId", "==", studentId).limit(2).get();
-  if (matches.size !== 1) {
+  const directorySnap = await db.doc("studentDirectory/" + studentId).get();
+  if (!directorySnap.exists) {
     await attemptsRef.set({ count: Math.min(10, Number(attempts.count || 0) + 1), lockedUntil: Number(attempts.count || 0) >= 7 ? now + 10 * 60 * 1000 : 0, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
     throw new HttpsError("unauthenticated", "معرف الطالب أو كلمة المرور غير صحيحة.");
   }
-  const studentDoc = matches.docs[0];
-  const student = studentDoc.data();
+  const directory = directorySnap.data();
+  const studentDoc = db.doc("teacherRooms/" + directory.roomId + "/students/" + studentId);
+  const studentSnap = await studentDoc.get();
+  if (!studentSnap.exists) throw new HttpsError("unauthenticated", "معرف الطالب أو كلمة المرور غير صحيحة.");
+  const student = studentSnap.data();
   if (student.status !== "active" || !student.teacherUid || !student.roomId) {
     throw new HttpsError("permission-denied", "تم إيقاف حساب الطالب. راجع المدرس.");
   }
