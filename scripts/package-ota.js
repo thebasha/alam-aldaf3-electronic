@@ -24,13 +24,17 @@ const staging = fs.mkdtempSync(path.join(os.tmpdir(), "kulshi-ota-"));
 const bundleDir = path.join(root, "ota", "bundles");
 fs.mkdirSync(bundleDir, { recursive: true });
 const zipPath = path.join(bundleDir, `${bundleId}.zip`);
+const tempZipPath = `${zipPath}.tmp`;
 
 try {
   fs.cpSync(source, staging, { recursive: true });
-  if (fs.existsSync(zipPath)) fs.unlinkSync(zipPath);
-  execFileSync("zip", ["-qr", zipPath, "."], { cwd: staging, stdio: "inherit" });
+  if (fs.existsSync(tempZipPath)) fs.unlinkSync(tempZipPath);
+  execFileSync("zip", ["-qr", tempZipPath, "."], { cwd: staging, stdio: "inherit" });
+  execFileSync("unzip", ["-tq", tempZipPath], { stdio: "inherit" });
 
-  const checksum = crypto.createHash("sha256").update(fs.readFileSync(zipPath)).digest("hex");
+  const checksum = crypto.createHash("sha256").update(fs.readFileSync(tempZipPath)).digest("hex");
+  // Publish atomically only after the archive passes ZIP integrity validation.
+  fs.renameSync(tempZipPath, zipPath);
   const manifest = {
     schemaVersion: 1,
     enabled: String(process.env.OTA_ENABLED || "").toLowerCase() === "true",
@@ -53,5 +57,6 @@ try {
     zipBytes: fs.statSync(zipPath).size
   }, null, 2));
 } finally {
+  if (fs.existsSync(tempZipPath)) fs.rmSync(tempZipPath, { force: true });
   fs.rmSync(staging, { recursive: true, force: true });
 }
