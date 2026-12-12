@@ -2883,14 +2883,14 @@ function updateWalletDepositFeePreview(){
  if(!visible)return;
  if(!Number.isSafeInteger(amount)||amount<250){walletDepositFeePreview.textContent="عمولة التعبئة 5% تُضاف فوق مبلغ التعبئة. أدخل المبلغ لعرض الإجمالي.";return;}
  const fee=Math.round(amount*0.05),total=amount+fee;
- walletDepositFeePreview.textContent="مبلغ التعبئة: "+amount.toLocaleString("en-US")+" د.ع · عمولة 10%: "+fee.toLocaleString("en-US")+" د.ع · الإجمالي للدفع: "+total.toLocaleString("en-US")+" د.ع. سيصل إلى محفظتك: "+amount.toLocaleString("en-US")+" د.ع.";
+ walletDepositFeePreview.textContent="مبلغ التعبئة: "+amount.toLocaleString("en-US")+" د.ع · عمولة 5%: "+fee.toLocaleString("en-US")+" د.ع · الإجمالي للدفع: "+total.toLocaleString("en-US")+" د.ع. سيصل إلى محفظتك: "+amount.toLocaleString("en-US")+" د.ع.";
 }
 if(walletAmountInput)walletAmountInput.addEventListener("input",updateWalletDepositFeePreview);
 $("sendWalletRequest").addEventListener("click",async()=>{
  const amountIQD=Number($("walletAmount").value),reference=$("walletReference").value.trim();if(!Number.isSafeInteger(amountIQD)||amountIQD<250||!reference){alert(t("required"));return;}updateWalletDepositFeePreview();
  if(walletAction==="deposit"){
   const commissionIQD=Math.round(amountIQD*0.05),totalDueIQD=amountIQD+commissionIQD;
-  if(!confirm("تفاصيل تعبئة المحفظة:\\nمبلغ التعبئة: "+amountIQD.toLocaleString("en-US")+" د.ع\\nعمولة التطبيق 10%: "+commissionIQD.toLocaleString("en-US")+" د.ع\\nالإجمالي المطلوب دفعه: "+totalDueIQD.toLocaleString("en-US")+" د.ع\\nسيصل إلى محفظتك: "+amountIQD.toLocaleString("en-US")+" د.ع\\nهل تؤكد إرسال الطلب؟"))return;
+  if(!confirm("تفاصيل تعبئة المحفظة:\\nمبلغ التعبئة: "+amountIQD.toLocaleString("en-US")+" د.ع\\nعمولة التطبيق 5%: "+commissionIQD.toLocaleString("en-US")+" د.ع\\nالإجمالي المطلوب دفعه: "+totalDueIQD.toLocaleString("en-US")+" د.ع\\nسيصل إلى محفظتك: "+amountIQD.toLocaleString("en-US")+" د.ع\\nهل تؤكد إرسال الطلب؟"))return;
  }
  const selectedMethod=$("walletMethod").value;
  const providerLabel=$("walletMethod").selectedOptions[0]?.textContent||selectedMethod;
@@ -2938,7 +2938,7 @@ async function loadAdminFinanceRoom(){
   $("financeTransferRows").innerHTML=rows(d.transfers,x=>'<div class="panel"><b>'+money(x.amountIQD)+' · '+x.status+'</b><p class="muted">عمولة التحويل: '+money(x.feeIQD)+'</p></div>',"لا توجد تحويلات.");
  }catch(e){console.error("Admin finance:",e);$("depositCommissionState").textContent=e.message||"تعذر تحميل الغرفة المالية.";}
 }
-// Deposit top-up commission is a fixed platform policy: 10%, charged on top.
+// Deposit top-up commission is a fixed platform policy: 5%, charged on top.
 $("commissionWithdrawBtn").addEventListener("click",async()=>{
  const b=$("commissionWithdrawBtn");b.disabled=true;
  try{
