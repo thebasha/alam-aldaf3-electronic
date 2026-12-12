@@ -128,10 +128,9 @@ service firebase.storage {
     }
     function activeClassroomStudent(teacherUid, roomId) {
       return signedIn()
-        && request.auth.token.get('student', false) == true
-        && request.auth.token.get('teacherUid', '') == teacherUid
-        && request.auth.token.get('roomId', '') == roomId
-        && firestore.get(/databases/(default)/documents/teacherRooms/$(roomId)/students/$(request.auth.token.studentId)).data.status == 'active';
+        && firestore.get(/databases/(default)/documents/studentProfiles/$(request.auth.uid)).data.teacherUid == teacherUid
+        && firestore.get(/databases/(default)/documents/studentProfiles/$(request.auth.uid)).data.roomId == roomId
+        && firestore.get(/databases/(default)/documents/studentProfiles/$(request.auth.uid)).data.status == 'active';
     }
     match /teacher-courses/{teacherUid}/{roomId}/{courseId}/{fileName} {
       allow read: if (signedIn() && request.auth.token.get('student', false) != true && request.auth.uid == teacherUid && classroomRoom(teacherUid, roomId))
