@@ -1427,13 +1427,53 @@ service cloud.firestore {
     // Teacher classrooms: room owners manage content; active students can only view their room.
     function isClassroomStudent(roomId) {
       return signedIn()
-        && request.auth.token.get('student', false) == true
-        && request.auth.token.get('roomId', '') == roomId
-        && request.auth.token.get('teacherUid', '') is string
-        && exists(/databases/$(database)/documents/teacherRooms/$(roomId)/students/$(request.auth.token.studentId))
-        && get(/databases/$(database)/documents/teacherRooms/$(roomId)/students/$(request.auth.token.studentId)).data.status == 'active'
-        && get(/databases/$(database)/documents/teacherRooms/$(roomId)/students/$(request.auth.token.studentId)).data.teacherUid == request.auth.token.teacherUid;
+        && exists(/databases/$(database)/documents/studentProfiles/$(request.auth.uid))
+        && get(/databases/$(database)/documents/studentProfiles/$(request.auth.uid)).data.status == 'active'
+        && get(/databases/$(database)/documents/studentProfiles/$(request.auth.uid)).data.roomId == roomId;
     }
+
+    // Student IDs are allocated transactionally and map to Firebase Auth's hidden synthetic email.
+    match /systemCounters/studentIds {
+      allow get: if signedIn() && request.auth.token.get('student', false) != true;
+      allow create: if signedIn() && request.auth.token.get('student', false) != true
+        && request.resource.data.keys().hasOnly(['next','updatedAt'])
+        && request.resource.data.next == 1000001;
+      allow update: if signedIn() && request.auth.token.get('student', false) != true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['next','updatedAt'])
+        && resource.data.next is int && request.resource.data.next == resource.data.next + 1;
+      allow list, delete: if false;
+    }
+    match /studentIdRegistry/{studentId} {
+      allow create: if signedIn() && request.auth.token.get('student', false) != true
+        && studentId.matches('^[0-9]{7,8}$')
+        && request.resource.data.studentId == studentId
+        && request.resource.data.teacherUid == request.auth.uid
+        && request.resource.data.roomId is string
+        && get(/databases/$(database)/documents/teacherRooms/$(request.resource.data.roomId)).data.teacherUid == request.auth.uid;
+      allow read, update, delete: if false;
+    }
+    match /studentProfiles/{studentUid} {
+      function profileRoomOwned() {
+        return signedIn() && request.auth.token.get('student', false) != true
+          && get(/databases/$(database)/documents/teacherRooms/$(request.resource.data.roomId)).data.teacherUid == request.auth.uid;
+      }
+      allow get: if signedIn() && (request.auth.uid == studentUid || resource.data.teacherUid == request.auth.uid);
+      allow list: if signedIn() && request.auth.token.get('student', false) != true
+        && resource.data.teacherUid == request.auth.uid;
+      allow create: if profileRoomOwned()
+        && request.resource.data.studentUid == studentUid
+        && request.resource.data.teacherUid == request.auth.uid
+        && request.resource.data.studentId is string
+        && request.resource.data.name is string
+        && request.resource.data.status == 'active';
+      allow update: if signedIn() && request.auth.token.get('student', false) != true
+        && resource.data.teacherUid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt','name'])
+        && request.resource.data.status in ['active','suspended'];
+      allow delete: if signedIn() && request.auth.token.get('student', false) != true
+        && resource.data.teacherUid == request.auth.uid;
+    }
+
     match /teacherRooms/{roomId} {
       allow create: if signedIn() && request.auth.token.get('student', false) != true
         && request.resource.data.teacherUid == request.auth.uid
@@ -1445,10 +1485,6 @@ service cloud.firestore {
         || (isClassroomStudent(roomId) && resource.data.teacherUid == request.auth.token.teacherUid);
       allow update, delete: if signedIn() && request.auth.token.get('student', false) != true
         && resource.data.teacherUid == request.auth.uid;
-      match /students/{studentId} {
-        // Credential records (including password hashes) are never readable by clients.
-        allow read, write: if false;
-      }
       match /courses/{courseId} {
         function ownsClassroom() {
           return signedIn() && request.auth.token.get('student', false) != true
