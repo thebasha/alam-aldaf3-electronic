@@ -239,7 +239,7 @@ exports.submitSportsPitch = onCall(async (request) => {
   const uid = requireUser(request);
   const { name, pitchType, governorate, address, phone, pricePerHourIQD, requestId } = request.data || {};
   if (typeof name !== "string" || name.trim().length < 3 || name.trim().length > 100 ||
-      !["six", "seven"].includes(pitchType) || typeof governorate !== "string" || governorate.trim().length < 2 || governorate.length > 60 ||
+      !["five", "six", "seven"].includes(pitchType) || typeof governorate !== "string" || governorate.trim().length < 2 || governorate.length > 60 ||
       typeof address !== "string" || address.trim().length < 4 || address.length > 180 ||
       typeof phone !== "string" || phone.trim().length < 7 || phone.length > 30 ||
       !Number.isSafeInteger(pricePerHourIQD) || pricePerHourIQD < 1000 || pricePerHourIQD > 5000000 ||
@@ -292,7 +292,7 @@ exports.getSportsPitchAvailability = onCall(async (request) => {
   }
   const pitchSnap = await db.doc("sportsPitches/" + pitchId).get();
   if (!pitchSnap.exists || pitchSnap.data().status !== "published") throw new HttpsError("not-found", "الملعب غير متاح.");
-  const times = Array.from({ length: 15 }, (_, i) => String(i + 8).padStart(2, "0") + ":00");
+  const times = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0") + ":00");
   const refs = times.map(time => db.doc("sportsBookings/" + crypto.createHash("sha256").update(pitchId + ":" + date + ":" + time).digest("hex")));
   const snaps = await db.getAll(...refs);
   return { bookedTimes: snaps.map((snap, index) => snap.exists ? times[index] : null).filter(Boolean) };
@@ -303,7 +303,7 @@ exports.bookSportsPitch = onCall(async (request) => {
   const { pitchId, date, startTime, requestId } = request.data || {};
   if (typeof pitchId !== "string" || !/^[a-f0-9]{64}$/.test(pitchId) ||
       typeof date !== "string" || !/^20\d{2}-\d{2}-\d{2}$/.test(date) ||
-      typeof startTime !== "string" || !/^(0[8-9]|1[0-9]|2[0-2]):00$/.test(startTime) ||
+      typeof startTime !== "string" || !/^(0[0-9]|1[0-9]|2[0-3]):00$/.test(startTime) ||
       !validRequestId(requestId) || date < new Date().toISOString().slice(0, 10)) {
     throw new HttpsError("invalid-argument", "بيانات موعد الحجز غير صحيحة.");
   }
