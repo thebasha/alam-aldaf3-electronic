@@ -2887,7 +2887,7 @@ function updateWalletDepositFeePreview(){
 }
 if(walletAmountInput)walletAmountInput.addEventListener("input",updateWalletDepositFeePreview);
 $("sendWalletRequest").addEventListener("click",async()=>{
- const amountIQD=Number($("walletAmount").value),reference=$("walletReference").value.trim();if(!Number.isSafeInteger(amountIQD)||amountIQD<250||!reference){alert(t("required"));return;}
+ const amountIQD=Number($("walletAmount").value),reference=$("walletReference").value.trim();if(!Number.isSafeInteger(amountIQD)||amountIQD<250||!reference){alert(t("required"));return;}updateWalletDepositFeePreview();
  if(walletAction==="deposit"){
   const commissionIQD=Math.round(amountIQD*0.10),totalDueIQD=amountIQD+commissionIQD;
   if(!confirm("تفاصيل تعبئة المحفظة:\\nمبلغ التعبئة: "+amountIQD.toLocaleString("en-US")+" د.ع\\nعمولة التطبيق 10%: "+commissionIQD.toLocaleString("en-US")+" د.ع\\nالإجمالي المطلوب دفعه: "+totalDueIQD.toLocaleString("en-US")+" د.ع\\nسيصل إلى محفظتك: "+amountIQD.toLocaleString("en-US")+" د.ع\\nهل تؤكد إرسال الطلب؟"))return;
@@ -2933,7 +2933,7 @@ async function loadAdminFinanceRoom(){
   $("financeAvailable").textContent=money(d.availableIQD);
   $("depositCommissionState").textContent="العمولة المعتمدة لجميع التعبئات: "+Number(settings.data.ratePercent||10)+"%، وتُضاف فوق مبلغ التعبئة.";
   const rows=(items,render,empty)=>items.length?items.map(render).join(""):'<div class="empty">'+empty+'</div>';
-  $("financeDepositRows").innerHTML=rows(d.deposits,x=>'<div class="panel"><b>'+money(x.amountIQD)+' · '+x.status+'</b><p class="muted">العمولة: '+money(x.commissionIQD)+' · صافي المحفظة: '+money(x.creditedAmountIQD)+' · '+x.method+'</p></div>',"لا توجد إيداعات.");
+  $("financeDepositRows").innerHTML=rows(d.deposits,x=>'<div class="panel"><b>تعبئة: '+money(x.topUpAmountIQD||x.amountIQD)+' · '+x.status+'</b><p class="muted">العمولة 10%: '+money(x.commissionIQD)+' · إجمالي المطلوب دفعه: '+money(x.totalPaidIQD||x.totalDueIQD||x.amountIQD)+' · المضاف للمحفظة: '+money(x.creditedAmountIQD)+' · '+x.method+'</p></div>',"لا توجد إيداعات.");
   $("financeWithdrawalRows").innerHTML=rows(d.withdrawals,x=>'<div class="panel"><b>'+money(x.amountIQD)+' · '+x.status+'</b><p class="muted">'+x.method+' · '+String(x.destination||"")+'</p></div>',"لا توجد طلبات سحب عمولة.");
   $("financeTransferRows").innerHTML=rows(d.transfers,x=>'<div class="panel"><b>'+money(x.amountIQD)+' · '+x.status+'</b><p class="muted">عمولة التحويل: '+money(x.feeIQD)+'</p></div>',"لا توجد تحويلات.");
  }catch(e){console.error("Admin finance:",e);$("depositCommissionState").textContent=e.message||"تعذر تحميل الغرفة المالية.";}
