@@ -1119,16 +1119,16 @@ body:has(#loginView:not(.hidden)) .auth-message{color:#45658d}
   <button class="main-section-card" type="button" onclick="showPage('alamWorkTransportPage');setTimeout(()=>document.querySelector('[data-aw-mode=jobs]')?.click(),100)"><span>💼</span><strong>قسم العمل</strong><small>وظائف وفرص عمل وطلبات توظيف</small></button>
   <button class="main-section-card" type="button" onclick="showPage('transport')"><span>🚕</span><strong>قسم التكسي والنقل</strong><small>تكسي وتوصيل ونقل أشخاص وبضائع</small></button>
   <button class="main-section-card" type="button" onclick="showPage('customer-ads')"><span>🛍️</span><strong>المتجر المختلط</strong><small>مساحة موحدة للمنتجات والإعلانات</small></button>
-  <button class="main-section-card" type="button" onclick="showPage('sportsPitchesPage');loadSportsPitches()"><span>⚽</span><strong>الملاعب والحجوزات</strong><small>ملاعب سباعية وسداسية وحجز ودفع مباشر</small></button>
+  <button class="main-section-card" type="button" onclick="showPage('sportsPitchesPage');loadSportsPitches()"><span>⚽</span><strong>الملاعب والحجوزات</strong><small>ملاعب خماسية وسداسية وسباعية وحجز على مدار 24 ساعة</small></button>
  </div>
  <div class="notice" style="margin-top:14px">لكل قسم صفحة مستقلة، ويمكن الرجوع إلى الأقسام من هذا المكان في أي وقت.</div>
 </section>
 
 <section id="sportsPitchesPage" class="page" dir="rtl">
- <div class="store-head"><h2>⚽ ملاعب كرة القدم</h2><p>ملاعب سباعية وسداسية، عرض المواعيد والحجز والدفع من محفظة كلشي.</p></div>
+ <div class="store-head"><h2>⚽ ملاعب كرة القدم</h2><p>ملاعب خماسية وسداسية وسباعية، حجز ليلي ونهاري على مدار 24 ساعة.</p></div>
  <div class="panel"><h3>🏟️ أضف ملعبك</h3><p class="muted">أرسل بيانات الملعب للمراجعة. يظهر للمستخدمين بعد اعتماد الإدارة.</p>
   <div class="field"><label for="sportsPitchName">اسم الملعب</label><input id="sportsPitchName" maxlength="100"></div>
-  <div class="field"><label for="sportsPitchType">نوع الملعب</label><select id="sportsPitchType"><option value="seven">ملعب سباعي</option><option value="six">ملعب سداسي</option></select></div>
+  <div class="field"><label for="sportsPitchType">نوع الملعب</label><select id="sportsPitchType"><option value="five">ملعب خماسي</option><option value="six">ملعب سداسي</option><option value="seven">ملعب سباعي</option></select></div>
   <div class="field"><label for="sportsPitchGovernorate">المحافظة</label><input id="sportsPitchGovernorate" maxlength="60"></div>
   <div class="field"><label for="sportsPitchAddress">العنوان والمنطقة</label><input id="sportsPitchAddress" maxlength="180"></div>
   <div class="field"><label for="sportsPitchPhone">رقم التواصل</label><input id="sportsPitchPhone" type="tel" maxlength="30"></div>
@@ -1136,11 +1136,11 @@ body:has(#loginView:not(.hidden)) .auth-message{color:#45658d}
   <button id="submitSportsPitch" class="secondary full" type="button">إرسال الملعب للمراجعة</button><p id="sportsPitchState" class="muted" aria-live="polite"></p>
  </div>
  <div class="section-head"><h3>📍 الملاعب المتاحة للحجز</h3><button class="smalllink" id="refreshSportsPitches" type="button">تحديث</button></div>
- <div class="store-tabs"><button type="button" class="active" data-sports-filter="all">الكل</button><button type="button" data-sports-filter="seven">سباعية</button><button type="button" data-sports-filter="six">سداسية</button></div>
+ <div class="store-tabs"><button type="button" class="active" data-sports-filter="all">الكل</button><button type="button" data-sports-filter="five">خماسية</button><button type="button" data-sports-filter="six">سداسية</button><button type="button" data-sports-filter="seven">سباعية</button></div>
  <div id="sportsPitchesList" class="list"><div class="panel empty">جارٍ تحميل الملاعب المعتمدة…</div></div>
  <div id="sportsBookingPanel" class="panel hidden"><h3>🗓️ حجز الملعب</h3><p id="sportsSelectedPitch" class="muted"></p>
   <div class="field"><label for="sportsBookingDate">تاريخ الحجز</label><input id="sportsBookingDate" type="date"></div>
-  <div class="field"><label for="sportsBookingTime">وقت البداية</label><select id="sportsBookingTime"><option value="08:00">08:00 صباحاً</option><option value="09:00">09:00 صباحاً</option><option value="10:00">10:00 صباحاً</option><option value="11:00">11:00 صباحاً</option><option value="12:00">12:00 ظهراً</option><option value="13:00">01:00 ظهراً</option><option value="14:00">02:00 ظهراً</option><option value="15:00">03:00 عصراً</option><option value="16:00">04:00 عصراً</option><option value="17:00">05:00 مساءً</option><option value="18:00">06:00 مساءً</option><option value="19:00">07:00 مساءً</option><option value="20:00">08:00 مساءً</option><option value="21:00">09:00 مساءً</option><option value="22:00">10:00 مساءً</option></select></div>
+  <div class="field"><label for="sportsBookingTime">وقت البداية</label><select id="sportsBookingTime"><option value="00:00">00:00 — 12:00 منتصف الليل</option><option value="01:00">01:00 — 01:00 صباحاً</option><option value="02:00">02:00 — 02:00 صباحاً</option><option value="03:00">03:00 — 03:00 صباحاً</option><option value="04:00">04:00 — 04:00 صباحاً</option><option value="05:00">05:00 — 05:00 صباحاً</option><option value="06:00">06:00 — 06:00 صباحاً</option><option value="07:00">07:00 — 07:00 صباحاً</option><option value="08:00">08:00 — 08:00 صباحاً</option><option value="09:00">09:00 — 09:00 صباحاً</option><option value="10:00">10:00 — 10:00 صباحاً</option><option value="11:00">11:00 — 11:00 صباحاً</option><option value="12:00">12:00 — 12:00 ظهراً</option><option value="13:00">13:00 — 01:00 مساءً</option><option value="14:00">14:00 — 02:00 مساءً</option><option value="15:00">15:00 — 03:00 مساءً</option><option value="16:00">16:00 — 04:00 مساءً</option><option value="17:00">17:00 — 05:00 مساءً</option><option value="18:00">18:00 — 06:00 مساءً</option><option value="19:00">19:00 — 07:00 مساءً</option><option value="20:00">20:00 — 08:00 مساءً</option><option value="21:00">21:00 — 09:00 مساءً</option><option value="22:00">22:00 — 10:00 مساءً</option><option value="23:00">23:00 — 11:00 مساءً</option></select></div>
   <div class="notice">يتم خصم أجرة الساعة مباشرة من محفظتك بعد التأكد من توفر الموعد. لا يكتمل الحجز إذا لم يكفِ الرصيد.</div>
   <button id="confirmSportsBooking" class="primary full" type="button">تأكيد الحجز والدفع من المحفظة</button><p id="sportsBookingState" class="muted" aria-live="polite"></p>
  </div>
