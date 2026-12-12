@@ -234,6 +234,88 @@ exports.payWithWallet = onCall(async (request) => {
 });
 
 
+
+exports.submitSportsPitch = onCall(async (request) => {
+  const uid = requireUser(request);
+  const { name, pitchType, governorate, address, phone, pricePerHourIQD, requestId } = request.data || {};
+  if (typeof name !== "string" || name.trim().length < 3 || name.trim().length > 100 ||
+      !["six", "seven"].includes(pitchType) || typeof governorate !== "string" || governorate.trim().length < 2 || governorate.length > 60 ||
+      typeof address !== "string" || address.trim().length < 4 || address.length > 180 ||
+      typeof phone !== "string" || phone.trim().length < 7 || phone.length > 30 ||
+      !Number.isSafeInteger(pricePerHourIQD) || pricePerHourIQD < 1000 || pricePerHourIQD > 5000000 ||
+      !validRequestId(requestId)) {
+    throw new HttpsError("invalid-argument", "بيانات الملعب غير مكتملة أو غير صحيحة.");
+  }
+  const id = crypto.createHash("sha256").update(uid + ":" + requestId).digest("hex");
+  const ref = db.doc("sportsPitchApplications/" + id);
+  await ref.create({ uid, name: name.trim(), pitchType, governorate: governorate.trim(), address: address.trim(), phone: phone.trim(), pricePerHourIQD, status: "pending_review", createdAt: FieldValue.serverTimestamp() }).catch(async (error) => {
+    if (error.code !== 6 && error.code !== "already-exists") throw error;
+  });
+  return { success: true, status: "pending_review" };
+});
+
+exports.listSportsPitchApplications = onCall(async (request) => {
+  requireAdmin(request);
+  const snap = await db.collection("sportsPitchApplications").where("status", "==", "pending_review").limit(50).get();
+  return { applications: snap.docs.map(doc => ({ id: doc.id, ...doc.data() })) };
+});
+
+exports.reviewSportsPitch = onCall(async (request) => {
+  const adminUid = requireAdmin(request);
+  const { applicationId, decision } = request.data || {};
+  if (typeof applicationId !== "string" || !/^[a-f0-9]{64}$/.test(applicationId) || !["approve", "reject"].includes(decision)) {
+    throw new HttpsError("invalid-argument", "قرار مراجعة الملعب غير صالح.");
+  }
+  const applicationRef = db.doc("sportsPitchApplications/" + applicationId);
+  const pitchRef = db.doc("sportsPitches/" + applicationId);
+  await db.runTransaction(async (tx) => {
+    const snap = await tx.get(applicationRef);
+    if (!snap.exists || snap.data().status !== "pending_review") throw new HttpsError("failed-precondition", "طلب الملعب غير موجود أو تمت مراجعته.");
+    const data = snap.data(), now = FieldValue.serverTimestamp();
+    if (decision === "approve") {
+      tx.create(pitchRef, { uid: data.uid, name: data.name, pitchType: data.pitchType, governorate: data.governorate, address: data.address, phone: data.phone, pricePerHourIQD: data.pricePerHourIQD, status: "published", applicationId, approvedBy: adminUid, createdAt: now });
+      tx.update(applicationRef, { status: "approved", reviewedBy: adminUid, reviewedAt: now });
+    } else {
+      tx.update(applicationRef, { status: "rejected", reviewedBy: adminUid, reviewedAt: now });
+    }
+  });
+  return { success: true, decision };
+});
+
+exports.bookSportsPitch = onCall(async (request) => {
+  const uid = requireUser(request);
+  const { pitchId, date, startTime, requestId } = request.data || {};
+  if (typeof pitchId !== "string" || !/^[a-f0-9]{64}$/.test(pitchId) ||
+      typeof date !== "string" || !/^20\\d{2}-\\d{2}-\\d{2}$/.test(date) ||
+      typeof startTime !== "string" || !/^(0[8-9]|1[0-9]|2[0-2]):00$/.test(startTime) ||
+      !validRequestId(requestId) || date < new Date().toISOString().slice(0, 10)) {
+    throw new HttpsError("invalid-argument", "بيانات موعد الحجز غير صحيحة.");
+  }
+  const pitchRef = db.doc("sportsPitches/" + pitchId);
+  const bookingId = crypto.createHash("sha256").update(pitchId + ":" + date + ":" + startTime).digest("hex");
+  const bookingRef = db.doc("sportsBookings/" + bookingId);
+  const walletRef = db.doc("wallets/" + uid);
+  let chargedAmount = 0;
+  await db.runTransaction(async (tx) => {
+    await requireVerifiedWallet(uid, tx);
+    const pitchSnap = await tx.get(pitchRef);
+    if (!pitchSnap.exists || pitchSnap.data().status !== "published") throw new HttpsError("not-found", "الملعب غير متاح للحجز.");
+    const pitch = pitchSnap.data();
+    const bookingSnap = await tx.get(bookingRef);
+    if (bookingSnap.exists) throw new HttpsError("already-exists", "هذا الموعد محجوز بالفعل. اختر موعداً آخر.");
+    const walletSnap = await tx.get(walletRef);
+    chargedAmount = Number(pitch.pricePerHourIQD);
+    if (!walletSnap.exists || walletSnap.data().status !== "active" || !Number.isSafeInteger(chargedAmount) || chargedAmount < 1000 || walletSnap.data().balanceIQD < chargedAmount) {
+      throw new HttpsError("failed-precondition", "رصيد المحفظة غير كافٍ أو غير مفعّل.");
+    }
+    const now = FieldValue.serverTimestamp();
+    tx.update(walletRef, { balanceIQD: walletSnap.data().balanceIQD - chargedAmount, updatedAt: now });
+    tx.create(bookingRef, { uid, pitchId, pitchOwnerUid: pitch.uid, pitchName: pitch.name, pitchType: pitch.pitchType, governorate: pitch.governorate, date, startTime, amountIQD: chargedAmount, paymentStatus: "paid", status: "confirmed", createdAt: now });
+    tx.create(db.doc("walletTransactions/" + bookingId + "_sports"), { uid, type: "sports_booking_payment", amountIQD: -chargedAmount, bookingId, createdAt: now });
+  });
+  return { success: true, bookingId, amountIQD: chargedAmount, status: "confirmed" };
+});
+
 // Wallet identity verification: phone must be Firebase-verified; national ID is represented
 // by last four digits plus a private Storage proof path (never store the full ID number).
 
