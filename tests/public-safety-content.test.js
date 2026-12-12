@@ -11,7 +11,7 @@ test("الواجهة العامة لا تحتوي على بيانات استلا
     assert.ok(!html.includes("الكلشيية"), file + ": old typo must be corrected");
     assert.ok(html.includes('href="privacy.html"'), file + ": privacy policy link must be visible");
     assert.match(html, /<select id="transportGovernorate">[\s\S]{0,1000}حلبجة/, file + ": Halabja must be selectable for transport requests");
-    assert.ok(!html.includes("</script>\\\\n<script"), file + ": stray escaped newline between scripts");
+    assert.ok(!html.includes("</script>\\n<script"), file + ": stray escaped newline between scripts");
   }
   for (const file of ["privacy.html", "www/privacy.html"]) {
     const policy = readFileSync(file, "utf8");
