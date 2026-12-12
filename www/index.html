@@ -2693,7 +2693,7 @@ $("adminWalletRefresh").addEventListener("click",loadWalletAdminPanel);
 
 applyLang();
 if(auth && typeof auth.onAuthStateChanged === "function"){
- auth.onAuthStateChanged(user=>{if(user){if(accountRegistrationInProgress)return;sessionStorage.setItem("alam_demo_user",user.uid);showApp().catch(error=>{console.error("Open app after sign-in:",error);setLoginStatus("تعذر فتح التطبيق. تحقق من الاتصال ثم أعد المحاولة.","error");});ensureUserProfile(user).catch(error=>{console.error("User profile initialization:",error);});}else{sessionStorage.removeItem("alam_demo_user");$("year").textContent=new Date().getFullYear();$("langBtn").textContent=lang==="ar"?"English":"العربية";}});
+ auth.onAuthStateChanged(async user=>{if(user){if(accountRegistrationInProgress)return;const token=await user.getIdTokenResult();if(token.claims.student===true){sessionStorage.removeItem("alam_demo_user");return;}sessionStorage.setItem("alam_demo_user",user.uid);showApp().catch(error=>{console.error("Open app after sign-in:",error);setLoginStatus("تعذر فتح التطبيق. تحقق من الاتصال ثم أعد المحاولة.","error");});ensureUserProfile(user).catch(error=>{console.error("User profile initialization:",error);});}else{sessionStorage.removeItem("alam_demo_user");$("year").textContent=new Date().getFullYear();$("langBtn").textContent=lang==="ar"?"English":"العربية";}});
 }else{
  const authStatus=$("authMessage");
  if(authStatus)authStatus.textContent="خدمة تسجيل الدخول غير متاحة حالياً. تحقق من الاتصال بالإنترنت ثم أعد تحميل الصفحة.";
@@ -7606,4 +7606,5 @@ html,body,#appView{
 })();
 </script>
 
+<script src="./teacher-classrooms.js?v=20261212-1"></script>
 </body>
