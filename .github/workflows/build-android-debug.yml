@@ -12,6 +12,10 @@ on:
       - 'firebase-runtime.js'
       - 'package-lock.json'
       - 'capacitor.config.json'
+      - 'ota-updater.js'
+      - 'ota-update-policy.js'
+      - 'scripts/**'
+      - 'tests/ota-update-policy.test.js'
       - '.github/workflows/build-android-debug.yml'
 
 permissions:
