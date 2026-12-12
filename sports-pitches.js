@@ -50,6 +50,30 @@
       button.disabled = false;
     }
   }
+
+  async function refreshAvailability() {
+    if (!selectedPitch || !byId("sportsBookingDate").value) return;
+    const select = byId("sportsBookingTime");
+    select.disabled = true;
+    try {
+      const result = await walletFunctions.httpsCallable("getSportsPitchAvailability")({
+        pitchId: selectedPitch.id, date: byId("sportsBookingDate").value
+      });
+      const booked = new Set(result.data.bookedTimes || []);
+      Array.from(select.options).forEach(option => {
+        if (!option.value) return;
+        const base = option.dataset.baseLabel || option.textContent.replace(/ \\(محجوز\\)$/, "");
+        option.dataset.baseLabel = base;
+        option.disabled = booked.has(option.value);
+        option.textContent = base + (option.disabled ? " (محجوز)" : "");
+      });
+      byId("sportsBookingState").textContent = booked.size ? "المواعيد المحجوزة موضحة في القائمة." : "كل المواعيد المعروضة متاحة حالياً.";
+    } catch (error) {
+      byId("sportsBookingState").textContent = error.message || "تعذر التحقق من المواعيد.";
+    } finally {
+      select.disabled = false;
+    }
+  }
   async function confirmBooking() {
     const state = byId("sportsBookingState");
     const date = byId("sportsBookingDate").value;
@@ -89,6 +113,7 @@
     }));
     byId("submitSportsPitch")?.addEventListener("click", submitPitch);
     byId("confirmSportsBooking")?.addEventListener("click", confirmBooking);
+    byId("sportsBookingDate")?.addEventListener("change", refreshAvailability);
     document.addEventListener("click", async event => {
       const bookButton = event.target.closest("[data-book-sports-pitch]");
       if (bookButton) {
@@ -99,6 +124,7 @@
         byId("sportsBookingDate").min = new Date().toISOString().slice(0, 10);
         byId("sportsBookingDate").value = byId("sportsBookingDate").min;
         byId("sportsBookingState").textContent = "";
+        refreshAvailability();
         byId("sportsBookingPanel").scrollIntoView({ behavior: "smooth", block: "start" });
       }
       const reviewButton = event.target.closest("[data-review-pitch]");
