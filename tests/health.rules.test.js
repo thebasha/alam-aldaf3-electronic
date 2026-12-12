@@ -1,6 +1,7 @@
 import test, { before, after } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { initializeTestEnvironment, assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import { doc, setDoc, getDoc, updateDoc, serverTimestamp } from "firebase/firestore";
 
@@ -103,4 +104,18 @@ test("الملاعب السباعية والسداسية: النشر والحج�
       status: "accepted", updatedAt: serverTimestamp()
     }));
   });
+});
+
+test("واجهة تعبئة المحفظة والملاعب صالحة نحوياً", () => {
+  const html = readFileSync("index.html", "utf8");
+  const startTag = '<script id="kulshi-stadium-bookings-v1">';
+  const start = html.indexOf(startTag);
+  assert.notEqual(start, -1, "نص واجهة الملاعب موجود");
+  const end = html.indexOf("</script>", start);
+  assert.ok(end > start, "نهاية نص واجهة الملاعب موجودة");
+  assert.doesNotThrow(() => new Function(html.slice(start + startTag.length, end)));
+  for (const label of ["بطاقة التعبئة", "Visa Card / VISA", "Master Card", "FIB", "AsiaPay / Asia Pay", "FastPay", "Super Qi", "PayPal", "MoneyGram"]) {
+    assert.ok(html.includes(label), "وسيلة التعبئة موجودة: " + label);
+  }
+  execFileSync(process.execPath, ["--check", "functions/index.js"]);
 });
