@@ -33,5 +33,7 @@ jobs:
           node-version: 24
           package-manager-cache: false
       - run: npm install
+      - name: Validate wallet and sports JavaScript
+        run: node --check functions/index.js && node --check sports-pitches.js
       - name: Run Firestore and Storage emulator tests
         run: npx firebase emulators:exec --only firestore,storage --project demo-alam-aldaf3-electronic "npm run test:rules"
