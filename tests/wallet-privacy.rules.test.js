@@ -13,6 +13,10 @@ before(async () => {
 });
 after(async () => { await env?.cleanup(); });
 
+async function check(label, promise, shouldSucceed) {
+  try { await promise; if (!shouldSucceed) throw new Error("Expected denial but operation succeeded"); console.log("WALLET_RULE_PASS:", label); }
+  catch (error) { if (!shouldSucceed && error.code === "permission-denied") { console.log("WALLET_RULE_PASS_DENIED:", label); return; } console.error("WALLET_RULE_FAIL:", label, error.message); throw error; }
+}
 test("بيانات المحفظة والمالية لا يقرأها إلا صاحبها أو المدير المخوّل", async () => {
   await env.clearFirestore();
   await env.withSecurityRulesDisabled(async context => {
@@ -31,24 +35,24 @@ test("بيانات المحفظة والمالية لا يقرأها إلا صا
   const userB = env.authenticatedContext("user-b").firestore();
   const admin = env.authenticatedContext("admin-1", { admin: true }).firestore();
 
-  await assertFails(getDoc(doc(anonymous, "wallets/user-a")));
-  await assertSucceeds(getDoc(doc(userA, "wallets/user-a")));
-  await assertFails(getDoc(doc(userA, "wallets/user-b")));
-  await assertSucceeds(getDoc(doc(userA, "walletTransactions/tx-a")));
-  await assertFails(getDoc(doc(userB, "walletTransactions/tx-a")));
+  await check("anonymous cannot read wallet", getDoc(doc(anonymous, "wallets/user-a")), false);
+  await check("owner can read own wallet", getDoc(doc(userA, "wallets/user-a")), true);
+  await check("owner cannot read another wallet", getDoc(doc(userA, "wallets/user-b")), false);
+  await check("owner can read own transaction", getDoc(doc(userA, "walletTransactions/tx-a")), true);
+  await check("other user cannot read transaction", getDoc(doc(userB, "walletTransactions/tx-a")), false);
 
   for (const path of [
     "walletPlatformRevenue/main",
     "walletVerifications/user-a",
     "walletAdminNotifications/notice-a"
   ]) {
-    await assertFails(getDoc(doc(userA, path)));
-    await assertSucceeds(getDoc(doc(admin, path)));
+    await check("regular user blocked from " + path, getDoc(doc(userA, path)), false);
+    await check("admin can read " + path, getDoc(doc(admin, path)), true);
   }
   // Settlement account records are server-only; admins use callable functions backed by Admin SDK.
-  await assertFails(getDoc(doc(userA, "settlementAccounts/main")));
-  await assertFails(getDoc(doc(admin, "settlementAccounts/main")));
+  await check("regular user blocked from settlement account", getDoc(doc(userA, "settlementAccounts/main")), false);
+  await check("client admin blocked from server-only settlement account", getDoc(doc(admin, "settlementAccounts/main")), false);
 
-  await assertFails(setDoc(doc(userA, "wallets/user-a"), { uid: "user-a", balanceIQD: 999999 }));
-  await assertFails(setDoc(doc(admin, "walletPlatformRevenue/main"), { totalIQD: 0 }));
+  await check("client cannot write wallet balance", setDoc(doc(userA, "wallets/user-a"), { uid: "user-a", balanceIQD: 999999 }), false);
+  await check("admin client cannot write platform revenue", setDoc(doc(admin, "walletPlatformRevenue/main"), { totalIQD: 0 }), false);
 });
