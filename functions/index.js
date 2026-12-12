@@ -287,7 +287,7 @@ exports.getSportsPitchAvailability = onCall(async (request) => {
   requireUser(request);
   const { pitchId, date } = request.data || {};
   if (typeof pitchId !== "string" || !/^[a-f0-9]{64}$/.test(pitchId) ||
-      typeof date !== "string" || !/^20\\d{2}-\\d{2}-\\d{2}$/.test(date)) {
+      typeof date !== "string" || !/^20\d{2}-\d{2}-\d{2}$/.test(date)) {
     throw new HttpsError("invalid-argument", "بيانات الاستعلام عن المواعيد غير صحيحة.");
   }
   const pitchSnap = await db.doc("sportsPitches/" + pitchId).get();
