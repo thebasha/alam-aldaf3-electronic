@@ -1447,9 +1447,7 @@ service cloud.firestore {
         && resource.data.teacherUid == request.auth.uid;
       match /students/{studentId} {
         // Credential records (including password hashes) are never readable by clients.
-        allow read: if signedIn() && request.auth.token.get('student', false) != true
-          && get(/databases/$(database)/documents/teacherRooms/$(roomId)).data.teacherUid == request.auth.uid;
-        allow write: if false;
+        allow read, write: if false;
       }
       match /courses/{courseId} {
         function ownsClassroom() {
@@ -1457,10 +1455,11 @@ service cloud.firestore {
             && get(/databases/$(database)/documents/teacherRooms/$(roomId)).data.teacherUid == request.auth.uid;
         }
         allow read: if ownsClassroom() || isClassroomStudent(roomId);
-        allow create, update, delete: if ownsClassroom()
+        allow create, update: if ownsClassroom()
           && request.resource.data.title is string
           && request.resource.data.title.size() >= 2
           && request.resource.data.title.size() <= 120;
+        allow delete: if ownsClassroom();
         match /lessons/{lessonId} {
           allow read: if (signedIn() && request.auth.token.get('student', false) != true
             && get(/databases/$(database)/documents/teacherRooms/$(roomId)).data.teacherUid == request.auth.uid)
