@@ -116,6 +116,7 @@
     });
     if (byId("sportsPitchAdminQueue")) loadAdminQueue();
   });
+  if (typeof auth !== "undefined" && auth && auth.onAuthStateChanged) auth.onAuthStateChanged(user => { if (user) loadAdminQueue(); });
   window.loadSportsPitches = loadSportsPitches;
   window.loadSportsPitchAdminQueue = loadAdminQueue;
 })();
