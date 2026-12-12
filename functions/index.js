@@ -222,11 +222,18 @@ exports.payStadiumBooking = onCall(async (request) => {
   const walletRef = db.doc("wallets/" + uid);
   await db.runTransaction(async (tx) => {
     const prior = await tx.get(paymentRef);
-    if (prior.exists) return;
+    if (prior.exists) {
+      if (prior.data().reference !== bookingId) throw new HttpsError("already-exists", "رقم العملية مستخدم لحجز آخر.");
+      return;
+    }
     await requireVerifiedWallet(uid, tx);
     const bookingSnap = await tx.get(bookingRef);
     if (!bookingSnap.exists) throw new HttpsError("not-found", "الحجز غير موجود.");
     const booking = bookingSnap.data();
+    if (!validAmount(booking.totalIQD) || !Number.isSafeInteger(booking.durationHours) || booking.durationHours < 1 || booking.durationHours > 4 ||
+        typeof booking.time !== "string" || !/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(booking.time)) {
+      throw new HttpsError("failed-precondition", "بيانات قيمة الحجز أو مدته غير صالحة.");
+    }
     if (booking.customerUid !== uid || booking.status !== "accepted" || booking.paymentStatus !== "unpaid") {
       throw new HttpsError("failed-precondition", "يجب أن يقبل صاحب الملعب الحجز أولاً، أو أن الحجز دُفع مسبقاً.");
     }
