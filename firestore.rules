@@ -1425,6 +1425,9 @@ service cloud.firestore {
     }
 
     // Teacher classrooms: room owners manage content; active students can only view their room.
+    function notStudentAccount() {
+      return signedIn() && !exists(/databases/$(database)/documents/studentProfiles/$(request.auth.uid));
+    }
     function isClassroomStudent(roomId) {
       return signedIn()
         && exists(/databases/$(database)/documents/studentProfiles/$(request.auth.uid))
@@ -1434,7 +1437,7 @@ service cloud.firestore {
 
     // Student IDs are allocated transactionally and map to Firebase Auth's hidden synthetic email.
     match /systemCounters/studentIds {
-      allow get: if signedIn() && request.auth.token.get('student', false) != true;
+      allow get: if notStudentAccount();
       allow create: if signedIn() && request.auth.token.get('student', false) != true
         && request.resource.data.keys().hasOnly(['next','updatedAt'])
         && request.resource.data.next == 1000001;
