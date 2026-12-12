@@ -225,6 +225,47 @@ exports.reviewWalletWithdrawal = onCall(async (request) => {
   return { success: true, decision };
 });
 
+exports.activateSubscriptionAndRecordRevenue = onCall(async (request) => {
+  const adminUid = requireAdmin(request);
+  const { uid } = request.data || {};
+  if (typeof uid !== "string" || uid.length < 1 || uid.length > 128) throw new HttpsError("invalid-argument", "معرّف الاشتراك غير صالح.");
+  const subscriptionRef = db.doc("subscriptions/" + uid);
+  const revenueRef = db.doc("walletPlatformRevenue/main");
+  const userRef = db.doc("users/" + uid);
+  let recordedAmountIQD = 0, duplicate = false;
+  await db.runTransaction(async (tx) => {
+    const subscriptionSnap = await tx.get(subscriptionRef);
+    if (!subscriptionSnap.exists) throw new HttpsError("not-found", "طلب الاشتراك غير موجود.");
+    const subscription = subscriptionSnap.data();
+    if (subscription.status === "active" && subscription.paymentStatus === "paid") {
+      duplicate = true;
+      return;
+    }
+    if (subscription.status !== "pending_payment" || subscription.paymentStatus !== "pending_review") {
+      throw new HttpsError("failed-precondition", "الاشتراك ليس بانتظار مراجعة إثبات الدفع.");
+    }
+    const amountIQD = Number(subscription.planPriceIQD);
+    const planDays = Number(subscription.planDays);
+    if (!validAmount(amountIQD) || !Number.isSafeInteger(planDays) || planDays < 1 || planDays > 365) throw new HttpsError("failed-precondition", "بيانات سعر أو مدة الاشتراك غير صحيحة.");
+    const paymentKey = crypto.createHash("sha256").update(uid + ":" + String(subscription.paymentRequestedAt && subscription.paymentRequestedAt.toMillis ? subscription.paymentRequestedAt.toMillis() : "") + ":" + String(subscription.paymentReference || "")).digest("hex");
+    const entryRef = db.doc("walletPlatformRevenueEntries/sub_" + paymentKey);
+    const [entrySnap, revenueSnap, userSnap] = await Promise.all([
+      tx.get(entryRef), tx.get(revenueRef), subscription.role === "taxi" ? tx.get(userRef) : Promise.resolve(null)
+    ]);
+    if (entrySnap.exists) throw new HttpsError("already-exists", "تم تسجيل إيراد هذا الاشتراك مسبقاً.");
+    const now = FieldValue.serverTimestamp();
+    const expiresAt = new Date(Date.now() + planDays * 86400000);
+    const startAt = new Date();
+    const message = "تمت الموافقة على إثبات الدفع وتفعيل " + String(subscription.planName || "اشتراكك") + ". بداية الاشتراك: " + startAt.toLocaleString("ar-IQ") + "، تاريخ الانتهاء: " + expiresAt.toLocaleString("ar-IQ") + ". الأيام الممنوحة: " + planDays + " يوماً.";
+    tx.update(subscriptionRef, { status: "active", paymentStatus: "paid", lastPaymentIQD: amountIQD, activatedPlanDays: planDays, activatedAt: now, expiresAt, revenueEntryId: entryRef.id, adminMessage: message, adminMessageAt: now, activatedBy: adminUid, updatedAt: now });
+    tx.set(revenueRef, { totalIQD: (revenueSnap.exists ? Number(revenueSnap.data().totalIQD || 0) : 0) + amountIQD, subscriptionRevenueIQD: (revenueSnap.exists ? Number(revenueSnap.data().subscriptionRevenueIQD || 0) : 0) + amountIQD, currency: CURRENCY, updatedAt: now }, { merge: true });
+    tx.create(entryRef, { type: "subscription_manual_verified", uid, amountIQD, planId: subscription.planId || null, planName: subscription.planName || null, paymentReference: subscription.paymentReference || null, verifiedBy: adminUid, sourceId: uid, currency: CURRENCY, createdAt: now });
+    if (subscription.role === "taxi" && userSnap && userSnap.exists) tx.update(userRef, { accountType: "taxi", subscriptionStatus: "active", subscriptionStatusUpdatedAt: now, updatedAt: now });
+    recordedAmountIQD = amountIQD;
+  });
+  return { success: true, duplicate, amountIQD: recordedAmountIQD };
+});
+
 exports.payWithWallet = onCall(async (request) => {
   const uid = requireUser(request);
   const { amountIQD, purpose, reference, requestId, consentAccepted } = request.data || {};
