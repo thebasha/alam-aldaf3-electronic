@@ -1468,7 +1468,43 @@ body:has(#loginView:not(.hidden)) .auth-message{color:#45658d}
    <div class="section-head"><h4>معاينة الإعلانات</h4></div><div id="alamAdPreview" class="panel" style="background:#102a46;color:#fff;min-height:48px">سيظهر نص الإعلان هنا</div>
   </section>
  </div>
- <div id="adminSubscriptionsPanel" class="admin-panel-section hidden" data-admin-panel><div class="section-head"><h3>المشتركون والاشتراكات</h3><button type="button" class="secondary" id="refreshSubscriptionsBtn">تحديث القائمة</button></div><div class="panel"><strong>💳 حساب استلام اشتراكات التجار</strong><p class="muted">وجهة الدفع الحالية: حساب متجر المدير عبر SuperQi (دفع يدوي عبر رابط المتجر). لا يتم تأكيد الدفع أو تفعيل الاشتراك تلقائياً دون API موثق.</p><span class="muted">تعليمات الدفع لا تُضمّن في ملفات الصفحة العامة.</span></div><div class="panel"><div class="rowitem"><strong>اشتراكات التجار</strong><span class="badge no" id="traderSubscriptionsGlobalState">متوقفة افتراضياً</span></div><p class="muted">إيقاف أو السماح ببدء وتجديد اشتراكات التجار والنشر.</p><button type="button" class="danger" id="toggleTraderSubscriptionsBtn">تفعيل نظام اشتراكات التجار</button></div><div class="panel"><div class="rowitem"><strong>اشتراكات أصحاب المكاتب</strong><span class="badge no" id="officeSubscriptionsGlobalState">متوقفة افتراضياً</span></div><p class="muted">تفعيل أو إيقاف استقبال طلبات اشتراك أصحاب المكاتب بشكل مستقل عن التجار والتكاسي.</p><button type="button" class="danger" id="toggleOfficeSubscriptionsBtn">تفعيل اشتراكات المكاتب</button></div><div class="panel"><div class="rowitem"><strong>اشتراكات أصحاب التكاسي</strong><span class="badge no" id="taxiSubscriptionsGlobalState">متوقفة افتراضياً</span></div><p class="muted">إيقاف استقبال طلبات التكسي لجميع السائقين مؤقتاً أو إعادة تشغيل الخدمة.</p><button type="button" class="danger" id="toggleTaxiSubscriptionsBtn">تفعيل اشتراكات التكسي</button></div><div class="panel"><div class="rowitem"><strong>اشتراكات الأطباء</strong><span class="badge no" id="doctorSubscriptionsGlobalState">متوقفة افتراضياً</span></div><p class="muted">التحكم باستقبال طلبات اشتراك حسابات الأطباء والحجوزات.</p><button type="button" class="danger" id="toggleDoctorSubscriptionsBtn">تفعيل اشتراكات الأطباء</button></div><div class="panel"><div class="rowitem"><strong>اشتراكات الصيدليات</strong><span class="badge no" id="pharmacySubscriptionsGlobalState">متوقفة افتراضياً</span></div><p class="muted">التحكم باستقبال طلبات اشتراك حسابات الصيدليات.</p><button type="button" class="danger" id="togglePharmacySubscriptionsBtn">تفعيل اشتراكات الصيدليات</button></div><section class="panel" id="adminSubscriptionPricingPanel" style="margin:12px 0"><div class="section-head"><h3>⚙️ إدارة أسعار وعروض الاشتراكات</h3></div><p class="muted">عدّل الأسعار بالدينار العراقي ثم احفظها. ستظهر الأسعار الجديدة للمستخدمين دون تحديث الكود.</p><div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><div class="field"><label>التاجر · شهري</label><input id="priceTraderMonthly" type="number" min="1" step="1"></div><div class="field"><label>التاجر · 3 أشهر</label><input id="priceTraderQuarterly" type="number" min="1" step="1"></div><div class="field"><label>المكتب · شهري</label><input id="priceOfficeMonthly" type="number" min="1" step="1"></div><div class="field"><label>المكتب · 3 أشهر</label><input id="priceOfficeQuarterly" type="number" min="1" step="1"></div><div class="field"><label>الدكتور · شهري</label><input id="priceDoctorMonthly" type="number" min="1" step="1"></div><div class="field"><label>الدكتور · 3 أشهر</label><input id="priceDoctorQuarterly" type="number" min="1" step="1"></div><div class="field"><label>الصيدلية · شهري</label><input id="pricePharmacyMonthly" type="number" min="1" step="1"></div><div class="field"><label>الصيدلية · 3 أشهر</label><input id="pricePharmacyQuarterly" type="number" min="1" step="1"></div><div class="field"><label>التكسي · شهري</label><input id="priceTaxiMonthly" type="number" min="1" step="1"></div><div class="field"><label>التكسي · 3 أشهر</label><input id="priceTaxiQuarterly" type="number" min="1" step="1"></div></div><div class="rowitem" style="flex-wrap:wrap"><button type="button" class="primary" id="saveSubscriptionPricingBtn">حفظ أسعار الاشتراكات</button><button type="button" class="secondary" id="reloadSubscriptionPricingBtn">إعادة تحميل الأسعار</button></div><p id="subscriptionPricingState" class="muted" aria-live="polite"></p></section><div id="adminSubscriptionsList" class="list"><div class="panel empty">جارٍ تحميل المشتركين…</div></div></div>
+ <div id="adminSubscriptionsPanel" class="admin-panel-section hidden" data-admin-panel><div class="section-head"><h3>المشتركون والاشتراكات</h3><button type="button" class="secondary" id="refreshSubscriptionsBtn">تحديث القائمة</button></div><div class="panel"><strong>💳 حساب استلام اشتراكات التجار</strong><p class="muted">وجهة الدفع الحالية: حساب متجر المدير عبر SuperQi (دفع يدوي عبر رابط المتجر). لا يتم تأكيد الدفع أو تفعيل الاشتراك تلقائياً دون API موثق.</p><span class="muted">تعليمات الدفع لا تُضمّن في ملفات الصفحة العامة.</span></div><div class="panel"><div class="rowitem"><strong>اشتراكات التجار</strong><span class="badge no" id="traderSubscriptionsGlobalState">متوقفة افتراضياً</span></div><p class="muted">إيقاف أو السماح ببدء وتجديد اشتراكات التجار والنشر.</p><button type="button" class="danger" id="toggleTraderSubscriptionsBtn">تفعيل نظام اشتراكات التجار</button></div><div class="panel"><div class="rowitem"><strong>اشتراكات أصحاب المكاتب</strong><span class="badge no" id="officeSubscriptionsGlobalState">متوقفة افتراضياً</span></div><p class="muted">تفعيل أو إيقاف استقبال طلبات اشتراك أصحاب المكاتب بشكل مستقل عن التجار والتكاسي.</p><button type="button" class="danger" id="toggleOfficeSubscriptionsBtn">تفعيل اشتراكات المكاتب</button></div><div class="panel"><div class="rowitem"><strong>اشتراكات أصحاب التكاسي</strong><span class="badge no" id="taxiSubscriptionsGlobalState">متوقفة افتراضياً</span></div><p class="muted">إيقاف استقبال طلبات التكسي لجميع السائقين مؤقتاً أو إعادة تشغيل الخدمة.</p><button type="button" class="danger" id="toggleTaxiSubscriptionsBtn">تفعيل اشتراكات التكسي</button></div><div class="panel"><div class="rowitem"><strong>اشتراكات الأطباء</strong><span class="badge no" id="doctorSubscriptionsGlobalState">متوقفة افتراضياً</span></div><p class="muted">التحكم باستقبال طلبات اشتراك حسابات الأطباء والحجوزات.</p><button type="button" class="danger" id="toggleDoctorSubscriptionsBtn">تفعيل اشتراكات الأطباء</button></div><div class="panel"><div class="rowitem"><strong>اشتراكات الصيدليات</strong><span class="badge no" id="pharmacySubscriptionsGlobalState">متوقفة افتراضياً</span></div><p class="muted">التحكم باستقبال طلبات اشتراك حسابات الصيدليات.</p><button type="button" class="danger" id="togglePharmacySubscriptionsBtn">تفعيل اشتراكات الصيدليات</button></div><section class="panel" id="adminSubscriptionPricingPanel" style="margin:12px 0"><div class="section-head"><h3>⚙️ إدارة أسعار وعروض الاشتراكات</h3></div><p class="muted">عدّل الأسعار بالدينار العراقي ثم احفظها. ستظهر الأسعار الجديدة للمستخدمين دون تحديث الكود.</p><div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><div class="field"><label>التاجر · شهري</label><input id="priceTraderMonthly" type="number" min="1" step="1"></div><div class="field"><label>التاجر · 3 أشهر</label><input id="priceTraderQuarterly" type="number" min="1" step="1"></div><div class="field"><label>المكتب · شهري</label><input id="priceOfficeMonthly" type="number" min="1" step="1"></div><div class="field"><label>المكتب · 3 أشهر</label><input id="priceOfficeQuarterly" type="number" min="1" step="1"></div><div class="field"><label>الدكتور · شهري</label><input id="priceDoctorMonthly" type="number" min="1" step="1"></div><div class="field"><label>الدكتور · 3 أشهر</label><input id="priceDoctorQuarterly" type="number" min="1" step="1"></div><div class="field"><label>الصيدلية · شهري</label><input id="pricePharmacyMonthly" type="number" min="1" step="1"></div><div class="field"><label>الصيدلية · 3 أشهر</label><input id="pricePharmacyQuarterly" type="number" min="1" step="1"></div><div class="field"><label>التكسي · شهري</label><input id="priceTaxiMonthly" type="number" min="1" step="1"></div><div class="field"><label>التكسي · 3 أشهر</label><input id="priceTaxiQuarterly" type="number" min="1" step="1"></div></div><div class="rowitem" style="flex-wrap:wrap"><button type="button" class="primary" id="saveSubscriptionPricingBtn">حفظ أسعار الاشتراكات</button><button type="button" class="secondary" id="reloadSubscriptionPricingBtn">إعادة تحميل الأسعار</button></div><p id="subscriptionPricingState" class="muted" aria-live="polite"></p></section><section class="panel" id="adminSubscriptionDeductionPanel" style="margin:12px 0">
+ <div class="section-head"><h3>⚙️ التحكم بالاشتراكات والاستقطاعات</h3></div>
+ <p class="muted">اختر آلية واحدة للاستقطاع، وحدد المبلغ بالدينار العراقي. الإعداد محفوظ في Firebase ويظل التنفيذ المالي متوقفاً إلى أن تُربط موافقة المستخدم والتحصيل الآمن.</p>
+ <div class="field"><label for="subscriptionDeductionMode">آلية الاستقطاع</label>
+  <select id="subscriptionDeductionMode">
+   <option value="disabled">إيقاف الاستقطاعات</option>
+   <option value="booking">رسوم على صاحب الحجز عند تأكيد الحجز</option>
+   <option value="taxi_request">استقطاع من صاحب التكسي عن كل طلب يقبله</option>
+  </select>
+ </div>
+ <div class="field"><label for="subscriptionDeductionAmount">قيمة الاستقطاع (دينار عراقي)</label><input id="subscriptionDeductionAmount" type="number" min="0" max="500000" step="250" value="1000"></div>
+ <div class="notice" id="subscriptionDeductionPreview">عند اختيار رسوم الحجز: يدفع صاحب الحجز الرسوم مع قيمة الحجز بعد عرض التفاصيل وموافقته. عند اختيار طلب التكسي: تُحسب الرسوم على السائق عند قبول كل طلب، بعد إظهارها له وموافقته.</div>
+ <div class="rowitem" style="flex-wrap:wrap;margin-top:10px">
+  <button type="button" class="primary" id="saveSubscriptionDeductionBtn">حفظ إعداد الاستقطاع</button>
+  <button type="button" class="secondary" id="reloadSubscriptionDeductionBtn">إعادة تحميل الإعدادات</button>
+ </div>
+ <p id="subscriptionDeductionState" class="muted" aria-live="polite">جارٍ تحميل إعدادات الاستقطاع…</p>
+ <div class="divider"></div>
+ <div class="section-head"><h3>🎯 نطاق تطبيق الاشتراك ونوعه</h3></div>
+ <p class="muted">حدد هل تسري سياسة الاشتراك على جميع مستخدمي التطبيق أم على أقسام تختارها. هذا إعداد للسياسة فقط ولا يفعّل خصماً أو تجديداً تلقائياً.</p>
+ <div class="field"><label for="subscriptionAudience">نطاق التطبيق</label><select id="subscriptionAudience"><option value="all">تطبيق الاشتراك على الجميع</option><option value="selected">تطبيق الاشتراك على أقسام محددة فقط</option></select></div>
+ <div id="subscriptionTargetSections" class="panel" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px">
+  <label><input type="checkbox" name="subscriptionSection" value="marketplace"> السوق والمنتجات</label>
+  <label><input type="checkbox" name="subscriptionSection" value="taxi"> التكسي والتوصيل</label>
+  <label><input type="checkbox" name="subscriptionSection" value="stadiums"> الملاعب والحجوزات</label>
+  <label><input type="checkbox" name="subscriptionSection" value="doctors"> الأطباء</label>
+  <label><input type="checkbox" name="subscriptionSection" value="pharmacies"> الصيدليات</label>
+  <label><input type="checkbox" name="subscriptionSection" value="jobs"> الوظائف</label>
+  <label><input type="checkbox" name="subscriptionSection" value="friday_market"> سوق الجمعة</label>
+  <label><input type="checkbox" name="subscriptionSection" value="services"> بقية الخدمات</label>
+ </div>
+ <div class="field"><label for="subscriptionBillingType">صنف الاشتراك</label><select id="subscriptionBillingType"><option value="per_deduction">اشتراك بالاستقطاع (حسب كل حجز أو طلب)</option><option value="monthly">اشتراك شهري ثابت</option></select></div>
+ <div class="field" id="monthlySubscriptionAmountWrap"><label for="monthlySubscriptionAmount">قيمة الاشتراك الشهري (دينار عراقي)</label><input id="monthlySubscriptionAmount" type="number" min="1" max="5000000" step="500" value="10000"></div>
+ <div class="notice" id="subscriptionAudiencePreview">سيتم تطبيق السياسة على جميع الأقسام.</div>
+ <div class="rowitem" style="flex-wrap:wrap;margin-top:10px"><button type="button" class="primary" id="saveSubscriptionScopeBtn">حفظ نطاق ونوع الاشتراك</button><button type="button" class="secondary" id="reloadSubscriptionScopeBtn">إعادة تحميل النطاق والنوع</button></div>
+ <p id="subscriptionScopeState" class="muted" aria-live="polite">إعدادات نطاق الاشتراك.</p>
+</section><div id="adminSubscriptionsList" class="list"><div class="panel empty">جارٍ تحميل المشتركين…</div></div></div>
  <div class="notice" style="margin-top:14px">اعتماد الطلب هنا يغيّر حالته الإدارية فقط. لا يتم تنفيذ تحويل مالي أو شحن تلقائي. لا تعتمد أي عملية قبل التحقق من الدفع ومزود الخدمة.</div>
 </section>
 <style id="alam-admin-organized-menu">
@@ -8414,7 +8450,7 @@ $("stadiumsPage")?.addEventListener("click",async e=>{
  const publish=e.target.closest("[data-stadium-publish]");
  if(publish){publish.disabled=true;try{await db.collection("stadiums").doc(publish.dataset.stadiumPublish).update({published:true,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});status("تم اعتماد الملعب ونشره في الدليل.");await loadStadiumsPage();}catch(err){status(err.message||"تعذر اعتماد الملعب.");}finally{publish.disabled=false;}}
  const book=e.target.closest("[data-stadium-book]"),decision=e.target.closest("[data-stadium-decision]"),pay=e.target.closest("[data-stadium-pay]");
- if(book){const x=stadiumRows.find(v=>v.id===book.dataset.stadiumBook);if(!x)return;const date=prompt("تاريخ الحجز YYYY-MM-DD");if(!date||!/^20[2-9][0-9]-[0-9]{2}-[0-9]{2}$/.test(date)){status("أدخل تاريخاً صحيحاً.");return;}const time=prompt("وقت بداية الحجز بصيغة HH:MM");if(!time||!/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(time)){status("أدخل وقتاً صحيحاً.");return;}const durationHours=Number(prompt("عدد الساعات (1 إلى 4)","1"));if(!Number.isInteger(durationHours)||durationHours<1||durationHours>4){status("مدة الحجز غير صحيحة.");return;}const totalIQD=x.pricePerHourIQD*durationHours;try{await db.collection("stadiumBookings").add({customerUid:currentUser().uid,ownerUid:x.ownerUid,stadiumId:x.id,stadiumName:x.name,date,time,durationHours,totalIQD,status:"requested",paymentStatus:"unpaid",createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});status("تم إرسال طلب الحجز. انتظر موافقة صاحب الملعب قبل الدفع.");await loadStadiumsPage();}catch(err){status(err.message||"تعذر إرسال الحجز.");}}
+ if(book){const x=stadiumRows.find(v=>v.id===book.dataset.stadiumBook);if(!x)return;const date=prompt("تاريخ الحجز YYYY-MM-DD");if(!date||!/^20[2-9][0-9]-[0-9]{2}-[0-9]{2}$/.test(date)){status("أدخل تاريخاً صحيحاً.");return;}const time=prompt("وقت بداية الحجز بصيغة HH:MM");if(!time||!/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(time)){status("أدخل وقتاً صحيحاً.");return;}const durationHours=Number(prompt("عدد الساعات (1 إلى 4)","1"));if(!Number.isInteger(durationHours)||durationHours<1||durationHours>4){status("مدة الحجز غير صحيحة.");return;}const totalIQD=x.pricePerHourIQD*durationHours;try{if(!walletFunctions)throw new Error("خدمة المحفظة غير متاحة حالياً.");const walletResult=await walletFunctions.httpsCallable("ensureWallet")({});const availableBalance=Number(walletResult.data?.balanceIQD||0);if(!Number.isSafeInteger(availableBalance)||availableBalance<totalIQD){status("رصيد محفظتك غير كافٍ لإتمام هذا الحجز. قيمة الحجز "+totalIQD.toLocaleString("ar-IQ")+" د.ع، ورصيدك المتاح "+Math.max(0,availableBalance).toLocaleString("ar-IQ")+" د.ع. يرجى تعبئة محفظتك الشخصية أولاً ثم إعادة الحجز.");return;}await db.collection("stadiumBookings").add({customerUid:currentUser().uid,ownerUid:x.ownerUid,stadiumId:x.id,stadiumName:x.name,date,time,durationHours,totalIQD,status:"requested",paymentStatus:"unpaid",createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});status("تم إرسال طلب الحجز. سيتم التحقق من الرصيد مرة أخرى عند الدفع والتأكيد.");await loadStadiumsPage();}catch(err){status(err.message||"تعذر التحقق من رصيد المحفظة أو إرسال الحجز.");}}
  if(decision){try{await db.collection("stadiumBookings").doc(decision.dataset.booking).update({status:decision.dataset.stadiumDecision,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});status("تم تحديث حالة طلب الحجز.");await loadStadiumsPage();}catch(err){status(err.message||"تعذر تحديث الحجز.");}}
  if(pay){if(!confirm("سيتم خصم قيمة الحجز من رصيد محفظتك بعد تأكيد العملية. متابعة؟"))return;pay.disabled=true;try{if(!walletFunctions)throw new Error("خدمة الدفع غير متاحة حالياً؛ يجب نشر وظائف Firebase أولاً.");await walletFunctions.httpsCallable("payStadiumBooking")({bookingId:pay.dataset.stadiumPay,requestId:"stadium_"+Date.now()+"_"+Math.random().toString(36).slice(2,10)});status("تم الدفع وتأكيد الحجز.");await loadStadiumsPage();}catch(err){status(err.message||"تعذر الدفع. تحقق من رصيد المحفظة.");}finally{pay.disabled=false;}}
 });
@@ -8423,6 +8459,107 @@ window.loadStadiumsPage=loadStadiumsPage;
 </script>
 <script src="./ota-updater.bundle.js" defer></script>
 <script src="./teacher-classrooms.js?v=20261212-1"></script>
+
+<script id="alam-admin-subscription-deduction-controls-v1">
+(function(){
+ "use strict";
+ const $=id=>document.getElementById(id);
+ const ref=()=>db.collection("appSettings").doc("subscriptionDeductions");
+ const defaults={mode:"disabled",amountIQD:1000};
+ function preview(){
+  const mode=$("subscriptionDeductionMode")?.value||"disabled";
+  const amount=Number($("subscriptionDeductionAmount")?.value||0);
+  const text=mode==="booking"
+   ?"رسوم الحجز المحددة: "+amount.toLocaleString("ar-IQ")+" د.ع. يجب إظهارها لصاحب الحجز ضمن الإجمالي وطلب موافقته قبل الدفع."
+   :mode==="taxi_request"
+   ?"الاستقطاع المحدد: "+amount.toLocaleString("ar-IQ")+" د.ع عن كل طلب يقبله السائق. يجب إظهار السبب والمبلغ للسائق وطلب موافقته قبل الخصم."
+   :"الاستقطاعات متوقفة. لن تُطبّق رسوم حجز أو رسوم طلبات تكسي.";
+  if($("subscriptionDeductionPreview"))$("subscriptionDeductionPreview").textContent=text;
+ }
+ async function load(){
+  const state=$("subscriptionDeductionState");
+  try{
+   if(!(await checkAdminAccess()))throw new Error("هذه الإعدادات متاحة للمدير فقط.");
+   if(state)state.textContent="جارٍ تحميل الإعدادات…";
+   const snap=await ref().get(),data=snap.exists?snap.data():defaults;
+   $("subscriptionDeductionMode").value=["disabled","booking","taxi_request"].includes(data.mode)?data.mode:"disabled";
+   $("subscriptionDeductionAmount").value=Number.isSafeInteger(data.amountIQD)&&data.amountIQD>=0?data.amountIQD:1000;
+   preview();
+   if(state)state.textContent=snap.exists?"تم تحميل إعدادات الاستقطاع المحفوظة.":"لم تُحفظ إعدادات بعد؛ الوضع الافتراضي هو إيقاف الاستقطاعات.";
+  }catch(e){if(state)state.textContent=e.message||"تعذر تحميل إعدادات الاستقطاع.";}
+ }
+ async function save(){
+  const btn=$("saveSubscriptionDeductionBtn"),state=$("subscriptionDeductionState");
+  try{
+   if(!(await checkAdminAccess()))throw new Error("هذه الإعدادات متاحة للمدير فقط.");
+   const mode=$("subscriptionDeductionMode").value,amountIQD=Number($("subscriptionDeductionAmount").value);
+   if(!["disabled","booking","taxi_request"].includes(mode)||!Number.isSafeInteger(amountIQD)||amountIQD<0||amountIQD>500000)throw new Error("أدخل مبلغاً صحيحاً بين صفر و500,000 دينار.");
+   if(mode!=="disabled"&&amountIQD<1)throw new Error("يجب أن تكون قيمة الاستقطاع أكبر من صفر عند تفعيل إحدى الآليتين.");
+   if(mode!=="disabled"&&!confirm("سيتم حفظ سياسة الاستقطاع: "+(mode==="booking"?"رسوم على صاحب الحجز":"استقطاع من صاحب التكسي عن كل طلب")+". القيمة "+amountIQD.toLocaleString("ar-IQ")+" د.ع. هل تريد المتابعة؟"))return;
+   btn.disabled=true;
+   await ref().set({mode,amountIQD,currency:"IQD",updatedBy:auth.currentUser.uid,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+   if(state)state.textContent="تم حفظ الإعدادات. هذا يحفظ سياسة الرسوم فقط؛ لن يُنفّذ أي خصم مالي حتى ربطه بخطوة دفع آمنة وموافقة صريحة من صاحب المحفظة.";
+   preview();
+  }catch(e){if(state)state.textContent=e.message||"تعذر حفظ إعدادات الاستقطاع.";}
+  finally{if(btn)btn.disabled=false;}
+ }
+ function selectedSections(){return Array.from(document.querySelectorAll('input[name="subscriptionSection"]:checked')).map(x=>x.value);}
+ function updateScopePreview(){
+  const audience=$("subscriptionAudience")?.value||"all",type=$("subscriptionBillingType")?.value||"per_deduction";
+  const chosen=selectedSections(),names={marketplace:"السوق والمنتجات",taxi:"التكسي والتوصيل",stadiums:"الملاعب والحجوزات",doctors:"الأطباء",pharmacies:"الصيدليات",jobs:"الوظائف",friday_market:"سوق الجمعة",services:"بقية الخدمات"};
+  const scope=audience==="all"?"جميع الأقسام":(chosen.length?chosen.map(x=>names[x]||x).join("، "):"لم يتم اختيار أقسام");
+  const typeText=type==="monthly"?"اشتراك شهري ثابت":"اشتراك بالاستقطاع حسب الحجز أو الطلب";
+  const amount=Number($("monthlySubscriptionAmount")?.value||0);
+  $("subscriptionAudiencePreview").textContent="النطاق: "+scope+". نوع الاشتراك: "+typeText+(type==="monthly"?"، القيمة الشهرية: "+amount.toLocaleString("ar-IQ")+" د.ع.":"")+". لن يحدث خصم إلا بعد ربط التحصيل الآمن وموافقة المستخدم.";
+  $("subscriptionTargetSections").style.opacity=audience==="all"?"0.55":"1";
+  $("subscriptionTargetSections").style.pointerEvents=audience==="all"?"none":"auto";
+  $("monthlySubscriptionAmountWrap").style.display=type==="monthly"?"block":"none";
+ }
+ async function loadScope(){
+  const state=$("subscriptionScopeState");
+  try{
+   if(!(await checkAdminAccess()))throw new Error("هذه الإعدادات متاحة للمدير فقط.");
+   const snap=await ref().get(),d=snap.exists?snap.data():{};
+   $("subscriptionAudience").value=d.audience==="selected"?"selected":"all";
+   $("subscriptionBillingType").value=d.subscriptionType==="monthly"?"monthly":"per_deduction";
+   $("monthlySubscriptionAmount").value=Number.isSafeInteger(d.monthlyAmountIQD)&&d.monthlyAmountIQD>0?d.monthlyAmountIQD:10000;
+   const sections=Array.isArray(d.targetSections)?d.targetSections:[];
+   document.querySelectorAll('input[name="subscriptionSection"]').forEach(x=>x.checked=sections.includes(x.value));
+   updateScopePreview();
+   if(state)state.textContent="تم تحميل نطاق ونوع الاشتراك.";
+  }catch(e){if(state)state.textContent=e.message||"تعذر تحميل النطاق.";}
+ }
+ async function saveScope(){
+  const state=$("subscriptionScopeState"),btn=$("saveSubscriptionScopeBtn");
+  try{
+   if(!(await checkAdminAccess()))throw new Error("هذه الإعدادات متاحة للمدير فقط.");
+   const audience=$("subscriptionAudience").value,subscriptionType=$("subscriptionBillingType").value,targetSections=selectedSections(),monthlyAmountIQD=Number($("monthlySubscriptionAmount").value);
+   if(!["all","selected"].includes(audience)||!["per_deduction","monthly"].includes(subscriptionType))throw new Error("اختر نطاقاً ونوع اشتراك صحيحين.");
+   if(audience==="selected"&&!targetSections.length)throw new Error("اختر قسماً واحداً على الأقل.");
+   if(subscriptionType==="monthly"&&(!Number.isSafeInteger(monthlyAmountIQD)||monthlyAmountIQD<1||monthlyAmountIQD>5000000))throw new Error("أدخل قيمة شهرية صحيحة بين 1 و5,000,000 دينار.");
+   const summary=(audience==="all"?"جميع الأقسام":"الأقسام المحددة: "+targetSections.join("، "))+"؛ "+(subscriptionType==="monthly"?"اشتراك شهري بقيمة "+monthlyAmountIQD.toLocaleString("ar-IQ")+" د.ع":"اشتراك بالاستقطاع حسب كل حجز أو طلب");
+   if(!confirm("سيتم حفظ السياسة التالية: "+summary+". لن ينفذ الحفظ أي خصم مالي. هل تريد المتابعة؟"))return;
+   btn.disabled=true;
+   await ref().set({audience,subscriptionType,targetSections:audience==="all"?[]:targetSections,monthlyAmountIQD:subscriptionType==="monthly"?monthlyAmountIQD:null,currency:"IQD",updatedBy:auth.currentUser.uid,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+   if(state)state.textContent="تم حفظ نطاق ونوع الاشتراك. لم يتم تفعيل التحصيل أو الخصم الفعلي.";
+   updateScopePreview();
+  }catch(e){if(state)state.textContent=e.message||"تعذر حفظ نطاق الاشتراك.";}
+  finally{if(btn)btn.disabled=false;}
+ }
+ function install(){
+  const panel=$("adminSubscriptionDeductionPanel");if(!panel||panel.dataset.bound)return;panel.dataset.bound="1";
+  $("subscriptionDeductionMode").addEventListener("change",preview);
+  $("subscriptionDeductionAmount").addEventListener("input",preview);
+  $("saveSubscriptionDeductionBtn").addEventListener("click",save);
+  $("reloadSubscriptionDeductionBtn").addEventListener("click",load);
+  $("subscriptionAudience").addEventListener("change",updateScopePreview);$("subscriptionBillingType").addEventListener("change",updateScopePreview);$("monthlySubscriptionAmount").addEventListener("input",updateScopePreview);document.querySelectorAll('input[name="subscriptionSection"]').forEach(x=>x.addEventListener("change",updateScopePreview));$("saveSubscriptionScopeBtn").addEventListener("click",saveScope);$("reloadSubscriptionScopeBtn").addEventListener("click",loadScope);
+  const tab=document.querySelector('[data-admin-tab="adminSubscriptionsPanel"]');if(tab)tab.addEventListener("click",load);
+  load();loadScope();
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install,{once:true});else install();
+ const observer=new MutationObserver(install);observer.observe(document.body,{childList:true,subtree:true});setTimeout(()=>observer.disconnect(),30000);
+})();
+</script>
 </body>
 
 <style id="alam-home-main-sections-unified-v4">
