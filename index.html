@@ -2876,7 +2876,16 @@ $("sendWalletRequest").addEventListener("click",async()=>{
  const recordedReference=providerLabels[selectedMethod]?providerLabels[selectedMethod]+" | "+reference:reference;
  try{
   const callable=walletAction==="deposit"?"requestWalletDeposit":"requestWalletWithdrawal";
-  const payload=walletAction==="deposit"?{amountIQD,method,reference:recordedReference,requestId:newWalletRequestId()}:{amountIQD,method,destination:recordedReference,requestId:newWalletRequestId()};
+  let payload;
+  if(walletAction==="deposit"){
+   const quoteResult=await walletFunctions.httpsCallable("getWalletDepositQuote")({amountIQD});
+   const quote=quoteResult.data;
+   const details="تفاصيل تعبئة المحفظة\\nالمبلغ الذي سيضاف إلى محفظتك: "+Number(quote.creditedAmountIQD).toLocaleString("en-US")+" د.ع\\nعمولة التعبئة ("+quote.ratePercent+"%): "+Number(quote.commissionIQD).toLocaleString("en-US")+" د.ع\\nالإجمالي المطلوب دفعه: "+Number(quote.totalDueIQD).toLocaleString("en-US")+" د.ع\\nالمستفيد من العمولة: إدارة تطبيق عالم الدفع الإلكتروني.\\nلن تتم إضافة الرصيد إلا بعد مراجعة إثبات الدفع.";
+   if(!confirm(details+"\\nهل توافق على هذه التفاصيل وترغب بإرسال الطلب؟"))return;
+   payload={amountIQD,method,reference:recordedReference,requestId:newWalletRequestId(),quotedCommissionIQD:quote.commissionIQD,quotedRatePercent:quote.ratePercent};
+  }else{
+   payload={amountIQD,method,destination:recordedReference,requestId:newWalletRequestId()};
+  }
   await walletFunctions.httpsCallable(callable)(payload);
   $("walletModal").classList.add("hidden");$("walletModal").style.display="none";$("walletAmount").value="";$("walletReference").value="";
   alert(walletAction==="deposit"?"تم إرسال طلب الإيداع للمراجعة. لن يضاف الرصيد إلا بعد تأكيد المدير.":"تم إرسال طلب السحب للمراجعة. سيتم التحقق من الرصيد قبل التنفيذ.");
@@ -2887,7 +2896,7 @@ $("walletTransferButton").addEventListener("click",async()=>{
  if(!/^[1-9][0-9]{7}$/.test(toWalletNumber)||!Number.isSafeInteger(amountIQD)||amountIQD<=0){alert("أدخل رقم محفظة صحيحاً ومبلغاً صحيحاً.");return;}
  const currentFee=Number(($("walletFeeLabel").textContent||"500").replace(/,/g,""));if(!confirm("سيتم إرسال "+amountIQD.toLocaleString("en-US")+" د.ع مع عمولة "+currentFee.toLocaleString("en-US")+" د.ع. إجمالي الخصم: "+(amountIQD+currentFee).toLocaleString("en-US")+" د.ع. هل تؤكد؟"))return;
  $("walletTransferButton").disabled=true;
- try{await walletFunctions.httpsCallable("transferWallet")({toWalletNumber,amountIQD,requestId:newWalletRequestId()});alert("تم التحويل بنجاح.");$("walletRecipient").value="";$("walletTransferAmount").value="";await loadWalletAccount();}
+ try{await walletFunctions.httpsCallable("transferWallet")({toWalletNumber,amountIQD,requestId:newWalletRequestId(),consentAccepted:true});alert("تم التحويل بنجاح.");$("walletRecipient").value="";$("walletTransferAmount").value="";await loadWalletAccount();}
  catch(error){console.error("Wallet transfer:",error);alert(error.message||"تعذر تنفيذ التحويل.");}
  finally{$("walletTransferButton").disabled=false;}
 });
