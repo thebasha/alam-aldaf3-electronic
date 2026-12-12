@@ -488,12 +488,13 @@ exports.updateWalletDepositCommission = onCall(async (request) => {
 
 exports.getWalletAdminFinance = onCall(async (request) => {
   requireAdmin(request);
-  const [revenue, funds, deposits, withdrawals, transfers] = await Promise.all([
+  const [revenue, funds, deposits, withdrawals, transfers, bookingEntries] = await Promise.all([
     db.doc("walletPlatformRevenue/main").get(),
     db.doc("walletPlatformFunds/main").get(),
     db.collection("walletDepositRequests").orderBy("createdAt", "desc").limit(30).get(),
     db.collection("platformCommissionWithdrawals").orderBy("createdAt", "desc").limit(30).get(),
-    db.collection("walletTransfers").orderBy("createdAt", "desc").limit(30).get()
+    db.collection("walletTransfers").orderBy("createdAt", "desc").limit(30).get(),
+    db.collection("walletPlatformFundsEntries").orderBy("createdAt", "desc").limit(50).get()
   ]);
   const totalIQD = revenue.exists ? Number(revenue.data().totalIQD || 0) : 0;
   const withdrawnIQD = revenue.exists ? Number(revenue.data().withdrawnIQD || 0) : 0;
@@ -503,10 +504,42 @@ exports.getWalletAdminFinance = onCall(async (request) => {
     subscriptionRevenueIQD: revenue.exists ? Number(revenue.data().subscriptionRevenueIQD || 0) : 0,
     transferFeesIQD: revenue.exists ? Number(revenue.data().transferFeesIQD || 0) : 0,
     bookingCollectedIQD: funds.exists ? Number(funds.data().bookingCollectedIQD || 0) : 0,
+    bookingSettledIQD: funds.exists ? Number(funds.data().bookingSettledIQD || 0) : 0,
+    bookingSettlements: bookingEntries.docs.map(x => { const d=x.data(); return { id:x.id, bookingId:d.bookingId||"", amountIQD:d.amountIQD||0, status:d.status||"", beneficiaryUid:d.beneficiaryUid||"", pitchId:d.pitchId||"", createdAt:d.createdAt||null, payoutReference:d.payoutReference||"" }; }).filter(x => x.status === "awaiting_settlement"),
     deposits: deposits.docs.map(x => { const d=x.data(); return { id:x.id, amountIQD:d.amountIQD, commissionIQD:d.commissionIQD||0, creditedAmountIQD:d.creditedAmountIQD||0, status:d.status||"", method:d.method||"", createdAt:d.createdAt||null }; }),
     withdrawals: withdrawals.docs.map(x => { const d=x.data(); return { id:x.id, amountIQD:d.amountIQD, status:d.status||"", destination:d.destination||"", createdAt:d.createdAt||null }; }),
     transfers: transfers.docs.map(x => { const d=x.data(); return { id:x.id, amountIQD:d.amountIQD, feeIQD:d.feeIQD||0, status:d.status||"", createdAt:d.createdAt||null }; })
   };
+});
+
+exports.settleWalletPlatformBooking = onCall(async (request) => {
+  const adminUid = requireAdmin(request);
+  const { entryId, payoutReference } = request.data || {};
+  if (typeof entryId !== "string" || !/^[a-f0-9]{64}_sports$/.test(entryId) || typeof payoutReference !== "string" || payoutReference.trim().length < 3 || payoutReference.trim().length > 120) {
+    throw new HttpsError("invalid-argument", "أدخل رقم مرجع التسوية الصحيح.");
+  }
+  const entryRef = db.doc("walletPlatformFundsEntries/" + entryId);
+  const fundsRef = db.doc("walletPlatformFunds/main");
+  let amountIQD = 0, duplicate = false;
+  await db.runTransaction(async (tx) => {
+    const entrySnap = await tx.get(entryRef);
+    if (!entrySnap.exists) throw new HttpsError("not-found", "سجل الحجز غير موجود.");
+    const entry = entrySnap.data();
+    if (entry.status === "settled") { duplicate = true; amountIQD = Number(entry.amountIQD || 0); return; }
+    if (entry.status !== "awaiting_settlement") throw new HttpsError("failed-precondition", "حالة التسوية غير صالحة.");
+    const fundsSnap = await tx.get(fundsRef);
+    amountIQD = Number(entry.amountIQD);
+    const bookingRef = db.doc("sportsBookings/" + entry.bookingId);
+    const bookingSnap = await tx.get(bookingRef);
+    if (!Number.isSafeInteger(amountIQD) || amountIQD <= 0 || !fundsSnap.exists || Number(fundsSnap.data().bookingCollectedIQD || 0) < amountIQD || !bookingSnap.exists) {
+      throw new HttpsError("failed-precondition", "رصيد التسوية أو سجل الحجز غير متطابق.");
+    }
+    const now = FieldValue.serverTimestamp();
+    tx.update(fundsRef, { bookingCollectedIQD: Number(fundsSnap.data().bookingCollectedIQD || 0) - amountIQD, bookingSettledIQD: Number(fundsSnap.data().bookingSettledIQD || 0) + amountIQD, updatedAt: now });
+    tx.update(entryRef, { status: "settled", payoutReference: payoutReference.trim(), settledBy: adminUid, settledAt: now });
+    tx.update(bookingRef, { settlementStatus: "settled", payoutReference: payoutReference.trim(), settledAt: now });
+  });
+  return { success: true, duplicate, amountIQD };
 });
 
 exports.requestPlatformCommissionWithdrawal = onCall(async (request) => {
