@@ -114,7 +114,7 @@ exports.transferWallet = onCall(async (request) => {
 exports.requestWalletDeposit = onCall(async (request) => {
   const uid = requireUser(request);
   const { amountIQD, method, reference, requestId } = request.data || {};
-  if (!validAmount(amountIQD) || !validRequestId(requestId) || !["zaincash","superqi","qi_card","bank_transfer","other","paypal_transfer"].includes(method) || typeof reference !== "string" || reference.trim().length < 3 || reference.trim().length > 120) {
+  if (!validAmount(amountIQD) || !validRequestId(requestId) || !["zaincash","superqi","qi_card","bank_transfer","other","paypal_transfer","recharge_card","visa","mastercard","fib","asiapay","fastpay","moneygram"].includes(method) || typeof reference !== "string" || reference.trim().length < 3 || reference.trim().length > 120) {
     throw new HttpsError("invalid-argument", "بيانات طلب الإيداع غير مكتملة.");
   }
   const ref = db.doc("walletDepositRequests/" + crypto.createHash("sha256").update(uid + ":" + requestId).digest("hex"));
