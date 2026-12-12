@@ -26,6 +26,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -39,6 +45,17 @@ jobs:
 
       - name: Build web and Android-compatible bundle
         run: npm run build:ota
+
+      - name: Create Android project and sync live-update plugin
+        run: |
+          if [ ! -d android ]; then npx cap add android; fi
+          npm run build:android
+
+      - name: Build Android debug APK
+        run: |
+          chmod +x android/gradlew
+          cd android
+          ./gradlew assembleDebug --no-daemon
 
       - name: Package and verify OTA archive
         env:
