@@ -28,7 +28,10 @@ jobs:
         run: npm install --no-audit --no-fund
 
       - name: Build the web Firebase runtime
-        run: npm run build:web
+        run: npm run build:ota && npm run package:ota
+        env:
+          OTA_ENABLED: ${{ vars.OTA_ENABLED }}
+          OTA_NATIVE_VERSION_CODE: ${{ vars.OTA_NATIVE_VERSION_CODE }}
 
       - name: Authenticate to the existing Firebase project
         uses: google-github-actions/auth@v2

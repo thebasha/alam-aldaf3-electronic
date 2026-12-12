@@ -45,6 +45,19 @@
     "trailingSlash": false,
     "headers": [
       {
+        "source": "/ota/**",
+        "headers": [
+          {
+            "key": "Access-Control-Allow-Origin",
+            "value": "*"
+          },
+          {
+            "key": "Cache-Control",
+            "value": "no-store"
+          }
+        ]
+      },
+      {
         "source": "**/*.@(js|css|svg|webmanifest)",
         "headers": [
           {

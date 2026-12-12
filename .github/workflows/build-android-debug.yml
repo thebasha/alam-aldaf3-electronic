@@ -2,6 +2,19 @@ name: Build Android APK (Debug)
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'index.html'
+      - 'www/**'
+      - 'android/**'
+      - 'package.json'
+      - 'firebase-runtime.js'
+      - 'capacitor.config.json'
+      - 'ota-updater.js'
+      - 'ota-update-policy.js'
+      - 'scripts/**'
+      - '.github/workflows/build-android-debug.yml'
   push:
     branches: [main]
     paths:
@@ -12,6 +25,10 @@ on:
       - 'firebase-runtime.js'
       - 'package-lock.json'
       - 'capacitor.config.json'
+      - 'ota-updater.js'
+      - 'ota-update-policy.js'
+      - 'scripts/**'
+      - 'tests/ota-update-policy.test.js'
       - '.github/workflows/build-android-debug.yml'
 
 permissions:

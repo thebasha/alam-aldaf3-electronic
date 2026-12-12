@@ -1,0 +1,75 @@
+name: Validate in-app OTA updates
+
+on:
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'ota-updater.js'
+      - 'ota-update-policy.js'
+      - 'scripts/**'
+      - 'ota/**'
+      - 'tests/ota-update-policy.test.js'
+      - 'package.json'
+      - 'capacitor.config.json'
+      - 'index.html'
+      - 'firebase.json'
+      - '.github/workflows/test-ota.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-ota:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Test manifest validation
+        run: npm run test:ota
+
+      - name: Build web and Android-compatible bundle
+        run: npm run build:ota
+
+      - name: Create Android project and sync live-update plugin
+        run: |
+          if [ ! -d android ]; then npx cap add android; fi
+          npm run build:android
+
+      - name: Build Android debug APK
+        run: |
+          chmod +x android/gradlew
+          cd android
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Package and verify OTA archive
+        env:
+          GITHUB_SHA: ${{ github.sha }}
+          OTA_ENABLED: 'false'
+          OTA_NATIVE_VERSION_CODE: '1'
+        run: |
+          npm run package:ota
+          unzip -t "ota/bundles/${GITHUB_SHA}.zip"
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const m = JSON.parse(fs.readFileSync('ota/manifest.json', 'utf8'));
+          if (m.enabled !== false) throw new Error('OTA must remain disabled in validation builds');
+          if (!/^[a-f0-9]{64}$/.test(m.sha256)) throw new Error('Missing SHA-256 checksum');
+          if (m.appId !== 'com.alamaldaf3.electronic') throw new Error('Unexpected app id');
+          console.log('OTA archive and disabled manifest verified.');
+          NODE

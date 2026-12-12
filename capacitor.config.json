@@ -2,5 +2,12 @@
   "appId": "com.alamaldaf3.electronic",
   "appName": "كلشي يمك",
   "webDir": "www",
-  "bundledWebRuntime": false
+  "bundledWebRuntime": false,
+  "plugins": {
+    "LiveUpdate": {
+      "readyTimeout": 30000,
+      "autoBlockRolledBackBundles": true,
+      "autoDeleteBundles": false
+    }
+  }
 }
