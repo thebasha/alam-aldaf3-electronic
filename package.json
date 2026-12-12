@@ -7,8 +7,9 @@
     "build:android": "npm run build:web && node -e \"const fs=require('fs');fs.copyFileSync('index.html','www/index.html');fs.copyFileSync('firebase.bundle.js','www/firebase.bundle.js');fs.copyFileSync('kulshi-refresh.js','www/kulshi-refresh.js');fs.copyFileSync('kulshi-refresh.css','www/kulshi-refresh.css');fs.copyFileSync('kulshi-personal-features.js','www/kulshi-personal-features.js');fs.copyFileSync('kulshi-personal-features.css','www/kulshi-personal-features.css')\" && npx esbuild ads.js --bundle --platform=browser --format=iife --outfile=www/admob.bundle.js && npx cap sync android",
     "test:market": "node --test tests/friday-market.rules.test.js",
     "test:health": "node --test tests/health.rules.test.js",
-    "test:rules": "node --test --test-concurrency=1 tests/friday-market.rules.test.js tests/health.rules.test.js tests/doctor-queue.rules.test.js tests/product-order.rules.test.js tests/storage-security.rules.test.js",
-    "build:web": "npx esbuild firebase-runtime.js --bundle --platform=browser --format=iife --target=es2017 --outfile=firebase.bundle.js"
+    "test:rules": "node --test --test-concurrency=1 tests/friday-market.rules.test.js tests/health.rules.test.js tests/doctor-queue.rules.test.js tests/product-order.rules.test.js tests/storage-security.rules.test.js tests/wallet-security.rules.test.js",
+    "build:web": "npx esbuild firebase-runtime.js --bundle --platform=browser --format=iife --target=es2017 --outfile=firebase.bundle.js",
+    "test:wallet": "node --test tests/wallet-security.rules.test.js"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",
