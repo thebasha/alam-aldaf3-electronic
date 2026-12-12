@@ -1432,22 +1432,23 @@ service cloud.firestore {
       return signedIn()
         && exists(/databases/$(database)/documents/studentProfiles/$(request.auth.uid))
         && get(/databases/$(database)/documents/studentProfiles/$(request.auth.uid)).data.status == 'active'
-        && get(/databases/$(database)/documents/studentProfiles/$(request.auth.uid)).data.roomId == roomId;
+        && get(/databases/$(database)/documents/studentProfiles/$(request.auth.uid)).data.roomId == roomId
+        && get(/databases/$(database)/documents/studentProfiles/$(request.auth.uid)).data.teacherUid == get(/databases/$(database)/documents/teacherRooms/$(roomId)).data.teacherUid;
     }
 
     // Student IDs are allocated transactionally and map to Firebase Auth's hidden synthetic email.
     match /systemCounters/studentIds {
       allow get: if notStudentAccount();
-      allow create: if signedIn() && request.auth.token.get('student', false) != true
+      allow create: if signedIn() && notStudentAccount()
         && request.resource.data.keys().hasOnly(['next','updatedAt'])
         && request.resource.data.next == 1000001;
-      allow update: if signedIn() && request.auth.token.get('student', false) != true
+      allow update: if signedIn() && notStudentAccount()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['next','updatedAt'])
         && resource.data.next is int && request.resource.data.next == resource.data.next + 1;
       allow list, delete: if false;
     }
     match /studentIdRegistry/{studentId} {
-      allow create: if signedIn() && request.auth.token.get('student', false) != true
+      allow create: if signedIn() && notStudentAccount()
         && studentId.matches('^[0-9]{7,8}$')
         && request.resource.data.studentId == studentId
         && request.resource.data.teacherUid == request.auth.uid
@@ -1457,11 +1458,11 @@ service cloud.firestore {
     }
     match /studentProfiles/{studentUid} {
       function profileRoomOwned() {
-        return signedIn() && request.auth.token.get('student', false) != true
+        return signedIn() && notStudentAccount()
           && get(/databases/$(database)/documents/teacherRooms/$(request.resource.data.roomId)).data.teacherUid == request.auth.uid;
       }
       allow get: if signedIn() && (request.auth.uid == studentUid || resource.data.teacherUid == request.auth.uid);
-      allow list: if signedIn() && request.auth.token.get('student', false) != true
+      allow list: if signedIn() && notStudentAccount()
         && resource.data.teacherUid == request.auth.uid;
       allow create: if profileRoomOwned()
         && request.resource.data.studentUid == studentUid
@@ -1469,28 +1470,28 @@ service cloud.firestore {
         && request.resource.data.studentId is string
         && request.resource.data.name is string
         && request.resource.data.status == 'active';
-      allow update: if signedIn() && request.auth.token.get('student', false) != true
+      allow update: if signedIn() && notStudentAccount()
         && resource.data.teacherUid == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt','name'])
         && request.resource.data.status in ['active','suspended'];
-      allow delete: if signedIn() && request.auth.token.get('student', false) != true
+      allow delete: if signedIn() && notStudentAccount()
         && resource.data.teacherUid == request.auth.uid;
     }
 
     match /teacherRooms/{roomId} {
-      allow create: if signedIn() && request.auth.token.get('student', false) != true
+      allow create: if signedIn() && notStudentAccount()
         && request.resource.data.teacherUid == request.auth.uid
         && request.resource.data.roomId == roomId
         && request.resource.data.name is string
         && request.resource.data.name.size() >= 2
         && request.resource.data.name.size() <= 80;
       allow get, list: if (signedIn() && resource.data.teacherUid == request.auth.uid)
-        || (isClassroomStudent(roomId) && resource.data.teacherUid == request.auth.token.teacherUid);
-      allow update, delete: if signedIn() && request.auth.token.get('student', false) != true
+        || (isClassroomStudent(roomId) && resource.data.teacherUid == get(/databases/$(database)/documents/studentProfiles/$(request.auth.uid)).data.teacherUid);
+      allow update, delete: if signedIn() && notStudentAccount()
         && resource.data.teacherUid == request.auth.uid;
       match /courses/{courseId} {
         function ownsClassroom() {
-          return signedIn() && request.auth.token.get('student', false) != true
+          return signedIn() && notStudentAccount()
             && get(/databases/$(database)/documents/teacherRooms/$(roomId)).data.teacherUid == request.auth.uid;
         }
         allow read: if ownsClassroom() || isClassroomStudent(roomId);
@@ -1500,11 +1501,11 @@ service cloud.firestore {
           && request.resource.data.title.size() <= 120;
         allow delete: if ownsClassroom();
         match /lessons/{lessonId} {
-          allow read: if (signedIn() && request.auth.token.get('student', false) != true
+          allow read: if (signedIn() && notStudentAccount()
             && get(/databases/$(database)/documents/teacherRooms/$(roomId)).data.teacherUid == request.auth.uid)
             || isClassroomStudent(roomId);
           allow create, update, delete: if signedIn()
-            && request.auth.token.get('student', false) != true
+            && notStudentAccount()
             && get(/databases/$(database)/documents/teacherRooms/$(roomId)).data.teacherUid == request.auth.uid
             && request.resource.data.title is string
             && request.resource.data.title.size() <= 120
