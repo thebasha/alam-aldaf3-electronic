@@ -117,14 +117,18 @@ exports.requestWalletDeposit = onCall(async (request) => {
   if (!validAmount(amountIQD) || !validRequestId(requestId) || !["zaincash","superqi","qi_card","bank_transfer","other","paypal_transfer"].includes(method) || typeof reference !== "string" || reference.trim().length < 3 || reference.trim().length > 120) {
     throw new HttpsError("invalid-argument", "بيانات طلب الإيداع غير مكتملة.");
   }
+  const commissionRatePercent = 10;
+  const commissionIQD = Math.round(amountIQD * commissionRatePercent / 100);
+  const totalDueIQD = amountIQD + commissionIQD;
+  if (!Number.isSafeInteger(totalDueIQD) || totalDueIQD > 55000000) throw new HttpsError("invalid-argument", "إجمالي مبلغ التعبئة والعمولة يتجاوز الحد المسموح.");
   const ref = db.doc("walletDepositRequests/" + crypto.createHash("sha256").update(uid + ":" + requestId).digest("hex"));
   await db.runTransaction(async (tx) => {
     await requireVerifiedWallet(uid, tx);
     const prior = await tx.get(ref);
     if (prior.exists) return;
-    tx.create(ref, { uid, amountIQD, method, reference: reference.trim(), status: "pending_review", currency: CURRENCY, createdAt: FieldValue.serverTimestamp() });
+    tx.create(ref, { uid, amountIQD, commissionRatePercent, commissionIQD, totalDueIQD, method, reference: reference.trim(), status: "pending_review", currency: CURRENCY, createdAt: FieldValue.serverTimestamp() });
   });
-  return { success: true, status: "pending_review" };
+  return { success: true, status: "pending_review", creditedAmountIQD: amountIQD, commissionRatePercent, commissionIQD, totalDueIQD, currency: CURRENCY };
 });
 
 exports.reviewWalletDeposit = onCall(async (request) => {
@@ -146,19 +150,19 @@ exports.reviewWalletDeposit = onCall(async (request) => {
       const settingsRef = db.doc("walletSettings/main");
       const revenueRef = db.doc("walletPlatformRevenue/main");
       const [settingsSnap, revenueSnap] = await Promise.all([tx.get(settingsRef), tx.get(revenueRef)]);
-      const tiers = settingsSnap.exists && Array.isArray(settingsSnap.data().depositCommissionTiers)
-        ? settingsSnap.data().depositCommissionTiers : [{ maxAmountIQD: 49999, ratePercent: 10 }, { minAmountIQD: 50000, ratePercent: 3 }];
-      const tier = tiers.find(x => (x.minAmountIQD === undefined || d.amountIQD >= x.minAmountIQD) && (x.maxAmountIQD === undefined || d.amountIQD <= x.maxAmountIQD));
-      const ratePercent = tier ? Number(tier.ratePercent) : 3;
-      if (!Number.isFinite(ratePercent) || ratePercent < 0 || ratePercent > 30) throw new HttpsError("failed-precondition", "إعداد عمولة الإيداع غير صالح.");
+      const ratePercent = 10;
       const commissionIQD = Math.round(d.amountIQD * ratePercent / 100);
-      const netAmountIQD = d.amountIQD - commissionIQD;
-      if (netAmountIQD < 0) throw new HttpsError("failed-precondition", "العمولة تتجاوز مبلغ الإيداع.");
+      const totalDueIQD = d.amountIQD + commissionIQD;
+      if (!Number.isSafeInteger(totalDueIQD) || (d.totalDueIQD !== undefined && d.totalDueIQD !== totalDueIQD) ||
+          (d.commissionIQD !== undefined && d.commissionIQD !== commissionIQD)) {
+        throw new HttpsError("failed-precondition", "بيانات العمولة أو إجمالي الدفع لا تطابق النسبة المعتمدة 10%.");
+      }
       const now = FieldValue.serverTimestamp();
-      tx.update(walletRef, { balanceIQD: walletSnap.data().balanceIQD + netAmountIQD, updatedAt: now });
-      tx.create(db.doc("walletTransactions/" + depositId + "_deposit"), { uid: d.uid, type: "deposit", amountIQD: netAmountIQD, grossAmountIQD: d.amountIQD, commissionIQD, commissionRatePercent: ratePercent, depositId, createdAt: now });
+      // The customer receives the full requested top-up; the 10% fee is additional and credited to platform revenue.
+      tx.update(walletRef, { balanceIQD: walletSnap.data().balanceIQD + d.amountIQD, updatedAt: now });
+      tx.create(db.doc("walletTransactions/" + depositId + "_deposit"), { uid: d.uid, type: "deposit", amountIQD: d.amountIQD, grossAmountIQD: d.amountIQD, commissionIQD, commissionRatePercent: ratePercent, totalPaidIQD: totalDueIQD, depositId, createdAt: now });
       tx.set(revenueRef, { totalIQD: (revenueSnap.exists ? Number(revenueSnap.data().totalIQD || 0) : 0) + commissionIQD, currency: CURRENCY, updatedAt: now }, { merge: true });
-      tx.update(depositRef, { status: "approved", grossAmountIQD: d.amountIQD, commissionIQD, commissionRatePercent: ratePercent, creditedAmountIQD: netAmountIQD, reviewedBy: adminUid, reviewedAt: now });
+      tx.update(depositRef, { status: "approved", grossAmountIQD: totalDueIQD, topUpAmountIQD: d.amountIQD, commissionIQD, commissionRatePercent: ratePercent, totalPaidIQD: totalDueIQD, creditedAmountIQD: d.amountIQD, reviewedBy: adminUid, reviewedAt: now });
     } else {
       tx.update(depositRef, { status: "rejected", reviewedBy: adminUid, reviewedAt: FieldValue.serverTimestamp() });
     }
@@ -363,22 +367,17 @@ exports.updateWalletTransferFee = onCall(async (request) => {
 
 exports.getWalletDepositCommissionSettings = onCall(async (request) => {
   requireUser(request);
-  const snap = await db.doc("walletSettings/main").get();
-  const tiers = snap.exists && Array.isArray(snap.data().depositCommissionTiers) ? snap.data().depositCommissionTiers : [{ maxAmountIQD: 49999, ratePercent: 10 }, { minAmountIQD: 50000, ratePercent: 3 }];
-  return { tiers };
+  return { ratePercent: 10, currency: CURRENCY, appliesTo: "all_deposits", chargedOnTop: true };
 });
 
 exports.updateWalletDepositCommission = onCall(async (request) => {
   const adminUid = requireAdmin(request);
-  const { thresholdIQD, belowRatePercent, atOrAboveRatePercent } = request.data || {};
-  if (!Number.isSafeInteger(thresholdIQD) || thresholdIQD < 1000 || thresholdIQD > 50000000 ||
-      !Number.isFinite(belowRatePercent) || belowRatePercent < 0 || belowRatePercent > 30 ||
-      !Number.isFinite(atOrAboveRatePercent) || atOrAboveRatePercent < 0 || atOrAboveRatePercent > 30) {
-    throw new HttpsError("invalid-argument", "تحقق من حد الشريحة ونسب العمولة (0 إلى 30%).");
+  const { ratePercent } = request.data || {};
+  if (ratePercent !== undefined && ratePercent !== 10) {
+    throw new HttpsError("failed-precondition", "عمولة تعبئة المحفظة ثابتة ومعتمدة بنسبة 10% ولا يمكن تغييرها من هذه الشاشة.");
   }
-  const tiers = [{ maxAmountIQD: thresholdIQD - 1, ratePercent: belowRatePercent }, { minAmountIQD: thresholdIQD, ratePercent: atOrAboveRatePercent }];
-  await db.doc("walletSettings/main").set({ depositCommissionTiers: tiers, updatedBy: adminUid, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
-  return { success: true, tiers };
+  await db.doc("walletSettings/main").set({ depositCommissionRatePercent: 10, depositCommissionChargedOnTop: true, updatedBy: adminUid, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+  return { success: true, ratePercent: 10, chargedOnTop: true };
 });
 
 exports.getWalletAdminFinance = onCall(async (request) => {
