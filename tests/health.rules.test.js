@@ -65,3 +65,42 @@ test("دليل الجهات الطبية والحجوزات: المالك وال
     }));
   });
 });
+
+test("الملاعب السباعية والسداسية: النشر والحجز الخاص", async (t) => {
+  await env.clearFirestore();
+  const owner = env.authenticatedContext("stadium-owner").firestore();
+  const customer = env.authenticatedContext("stadium-customer").firestore();
+  const stranger = env.authenticatedContext("stadium-stranger").firestore();
+  const admin = env.authenticatedContext("admin-stadium", { admin: true }).firestore();
+  const stadiumRef = doc(owner, "stadiums/stadium-1");
+
+  await t.test("مالك الملعب يرسل إعلاناً غير منشور ولا يستطيع نشره بنفسه", async () => {
+    await assertSucceeds(setDoc(stadiumRef, {
+      ownerUid: "stadium-owner", name: "ملعب الاختبار", fieldType: "seven",
+      governorate: "الأنبار", city: "الرمادي", address: "شارع الاختبار",
+      phone: "07700000000", pricePerHourIQD: 25000, description: "ملعب تجريبي",
+      published: false, createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+    }));
+    await assertFails(updateDoc(stadiumRef, { published: true, updatedAt: serverTimestamp() }));
+    await assertFails(getDoc(doc(stranger, "stadiums/stadium-1")));
+    await assertSucceeds(updateDoc(doc(admin, "stadiums/stadium-1"), { published: true }));
+    await assertSucceeds(getDoc(doc(customer, "stadiums/stadium-1")));
+  });
+
+  await t.test("العميل ينشئ طلب حجز صحيحاً ولا يغيّر حالة الدفع بنفسه", async () => {
+    const bookingRef = doc(customer, "stadiumBookings/booking-1");
+    await assertSucceeds(setDoc(bookingRef, {
+      customerUid: "stadium-customer", ownerUid: "stadium-owner",
+      stadiumId: "stadium-1", stadiumName: "ملعب الاختبار",
+      date: "2027-01-15", time: "19:00", durationHours: 2,
+      totalIQD: 50000, status: "requested", paymentStatus: "unpaid",
+      createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+    }));
+    await assertFails(updateDoc(bookingRef, { paymentStatus: "paid" }));
+    await assertFails(getDoc(doc(stranger, "stadiumBookings/booking-1")));
+    await assertSucceeds(getDoc(doc(owner, "stadiumBookings/booking-1")));
+    await assertSucceeds(updateDoc(doc(owner, "stadiumBookings/booking-1"), {
+      status: "accepted", updatedAt: serverTimestamp()
+    }));
+  });
+});
