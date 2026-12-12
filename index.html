@@ -1076,6 +1076,7 @@ body:has(#loginView:not(.hidden)) .auth-message{color:#45658d}
 <button type="button" onclick="showPage('alamWorkTransportPage');setTimeout(()=>document.querySelector('[data-aw-mode=jobs]')?.click(),100)"><span>💼</span><b>العمل والوظائف</b><small>فرص العمل وطلبات التوظيف</small></button>
 <button type="button" onclick="showPage('transport')"><span>🚕</span><b>التكسي والنقل</b><small>تكسي وتوصيل ونقل الأحمال</small></button>
 <button type="button" onclick="showPage('customer-ads')"><span>🛍️</span><b>المتجر المختلط</b><small>منتجات وإعلانات ومنشورات الجميع</small></button>
+<button type="button" onclick="showPage('stadiumsPage');window.loadStadiumsPage&&window.loadStadiumsPage()"><span>⚽</span><b>الملاعب والحجوزات</b><small>ملاعب سباعية وسداسية وحجز المواعيد</small></button>
 </div></section><div class="alam-home-products-head" dir="rtl"><h3>🛒 أحدث المنتجات</h3><button type="button" onclick="showPage('customer-ads')">المزيد ❮</button></div>
   <button class="primary full alam-publish-cta" type="button" onclick="openPublishPage()">＋ نشر منتج جديد</button>
   <div class="store-tabs" id="marketplaceTypeTabs" aria-label="قوائم السوق" style="display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap"><button type="button" class="active" data-market-type="all">🛍️ الكل</button><button type="button" data-market-type="trader">📦 قائمة التاجر · جملة</button><button type="button" data-market-type="office">🏢 قائمة المكتب · مفرد</button></div>
@@ -1237,7 +1238,35 @@ body:has(#loginView:not(.hidden)) .auth-message{color:#45658d}
    </form>
   </div>
  </section>
- <section id="wallet" class="page">
+ <section id="stadiumsPage" class="page" dir="rtl">
+ <div class="rowitem"><h2>⚽ الملاعب السباعية والسداسية</h2><button class="smalllink" type="button" onclick="showPage('home')">رجوع</button></div>
+ <p class="muted">استعرض الملاعب المنشورة، أرسل طلب الحجز، ثم ادفع من محفظتك بعد موافقة صاحب الملعب.</p>
+ <div id="stadiumStatus" class="notice" aria-live="polite">اختر ملعباً أو أضف ملعبك.</div>
+ <div class="panel">
+  <h3>🔎 البحث عن ملعب</h3>
+  <div class="field"><label>المحافظة أو المدينة</label><input id="stadiumSearchArea" maxlength="80" placeholder="مثال: الأنبار، الرمادي"></div>
+  <div class="field"><label>نوع الملعب</label><select id="stadiumSearchType"><option value="">الكل</option><option value="seven">سباعي</option><option value="six">سداسي</option></select></div>
+  <button class="secondary full" id="stadiumSearchButton" type="button">بحث</button>
+ </div>
+ <div id="stadiumList" class="list"><div class="panel empty">جارٍ تحميل الملاعب…</div></div>
+ <div class="panel">
+  <h3>➕ أضف ملعبك إلى الدليل</h3>
+  <p class="muted">يُراجع الإعلان قبل نشره للعامة.</p>
+  <form id="stadiumCreateForm">
+   <div class="field"><label>اسم الملعب</label><input id="stadiumName" maxlength="100" required></div>
+   <div class="field"><label>نوع الملعب</label><select id="stadiumType"><option value="seven">سباعي</option><option value="six">سداسي</option></select></div>
+   <div class="field"><label>المحافظة</label><input id="stadiumGovernorate" maxlength="50" required></div>
+   <div class="field"><label>المدينة / المنطقة</label><input id="stadiumCity" maxlength="80" required></div>
+   <div class="field"><label>العنوان</label><input id="stadiumAddress" maxlength="180" required></div>
+   <div class="field"><label>رقم التواصل</label><input id="stadiumPhone" maxlength="30" inputmode="tel" required></div>
+   <div class="field"><label>سعر الساعة بالدينار</label><input id="stadiumPrice" type="number" min="1000" max="500000" step="500" required></div>
+   <div class="field"><label>وصف ومميزات الملعب</label><textarea id="stadiumDescription" maxlength="500"></textarea></div>
+   <button class="primary full" type="submit">إرسال الملعب للمراجعة</button>
+  </form>
+ </div>
+ <div class="panel"><h3>📅 حجوزاتي وطلبات الملاعب</h3><div id="stadiumBookingsList">سجّل الدخول لعرض حجوزاتك.</div></div>
+</section>
+<section id="wallet" class="page">
   <div class="panel"><h3>🔔 تنبيهات المحفظة</h3><div id="walletAnnouncementsList" class="list">لا توجد تنبيهات حالياً.</div></div><div class="panel" id="walletKycPanel"><h3>🔐 توثيق المحفظة وحماية الخصوصية</h3><p class="muted">يكفي توثيق رقم الهاتف برسالة SMS أو البريد الإلكتروني برابط التحقق. لا نطلب صورة الهوية أو رقمها أو اسمك القانوني، ولا نخزن رقم الهاتف أو البريد ضمن سجل توثيق المحفظة.</p><div id="walletKycState" class="notice">جارٍ التحقق من حالة التوثيق…</div><div id="walletKycForm"><button class="primary full" id="walletKycSubmit" type="button">تحقق من وسيلة الاتصال وتفعيل المحفظة</button></div></div><div class="panel"><h3 data-i="wallet">محفظة الباشا الرقمية</h3><div class="amount" style="color:var(--navy)"><span id="balance2">0</span> <span data-i="iqd">د.ع</span></div><p class="muted">رقم محفظتك: <strong id="walletNumberLabel">جارٍ الإصدار...</strong></p><p class="muted" data-i="walletExplain">استقبل الأموال وحوّلها وادفع من رصيدك داخل التطبيق.</p></div>
   <div class="panel"><h3>إرسال الأموال إلى محفظة أخرى</h3><div class="field"><label>رقم محفظة المستلم</label><input id="walletRecipient" inputmode="numeric" maxlength="8" placeholder="مثال: 10000001"></div><div class="field"><label>المبلغ بالدينار العراقي</label><input id="walletTransferAmount" type="number" min="1" step="1" placeholder="المبلغ"></div><p class="muted">العمولة الحالية: <strong id="walletFeeLabel">500</strong> د.ع وتضاف إلى إجمالي الخصم.</p><p id="walletTransferNotice" class="muted" aria-live="polite"></p><button id="walletTransferButton" class="primary full" type="button">تأكيد التحويل</button></div>
   <div class="section-head"><h3>سجل حركات المحفظة</h3></div><div id="walletHistory" class="list"><div class="panel empty">جارٍ تحميل الحركات...</div></div>
@@ -1580,7 +1609,7 @@ body:has(#loginView:not(.hidden)) .auth-message{color:#45658d}
 <div id="walletModal" class="hidden" style="position:fixed;inset:0;background:#07182dcc;z-index:10;display:grid;place-items:center;padding:18px">
  <div class="formbox" style="width:min(440px,100%)"><div class="rowitem"><h3 id="walletModalTitle"></h3><button class="smalllink" id="closeModal">✕</button></div>
  <div class="field"><label data-i="amountLabel">المبلغ بالدينار العراقي</label><input id="walletAmount" type="number" min="250" step="250"></div>
- <div class="field"><label data-i="paymentMethod">طريقة الدفع</label><select id="walletMethod"><option>زين كاش</option><option>Mastercard</option><option>سوبر كي</option><option>تحويل يدوي</option><option value="paypal_transfer">PayPal – تحويل كلشيي إلى حساب المدير</option></select><div id="paypalTransferInfo" class="notice hidden" style="margin-top:8px">حساب الاستلام المعتمد للمدير: <b dir="ltr">oskarbash86@gmail.com</b><br>أرسل المبلغ إلى هذا الحساب من PayPal، ثم أدخل رقم/مرجع العملية أدناه. لا يُضاف الرصيد إلا بعد مراجعة المدير والتحقق من وصول المبلغ.</div></div>
+ <div class="field"><label data-i="paymentMethod">طريقة الدفع</label><select id="walletMethod"><option>زين كاش</option><option value="card_recharge">بطاقة تعبئة</option><option value="visa">Visa Card / VISA</option><option value="mastercard">Master Card</option><option value="fib">FIB</option><option value="s_provider">S</option><option value="asiapay">AsiaPay / Asia Pay</option><option value="fastpay">FastPay</option><option value="superqi">Super Qi / سوبر كي</option><option value="paypal_transfer">PayPal</option><option value="moneygram">MoneyGram / موني كرام</option><option>تحويل يدوي</option></select><div id="paypalTransferInfo" class="notice hidden" style="margin-top:8px">حساب الاستلام المعتمد للمدير: <b dir="ltr">oskarbash86@gmail.com</b><br>أرسل المبلغ إلى هذا الحساب من PayPal، ثم أدخل رقم/مرجع العملية أدناه. لا يُضاف الرصيد إلا بعد مراجعة المدير والتحقق من وصول المبلغ.</div></div>
  <div class="field"><label data-i="phoneRef">رقم الهاتف أو مرجع العملية</label><input id="walletReference" maxlength="120"></div>
  <button class="primary full" id="sendWalletRequest" data-i="sendRequest">إرسال الطلب</button></div>
 </div>
@@ -2846,11 +2875,14 @@ const walletMethodSelect=$("walletMethod"),paypalInfo=$("paypalTransferInfo");
 if(walletMethodSelect&&paypalInfo){const updatePaypalInfo=()=>paypalInfo.classList.toggle("hidden",walletMethodSelect.value!=="paypal_transfer");walletMethodSelect.addEventListener("change",updatePaypalInfo);updatePaypalInfo();}
 $("sendWalletRequest").addEventListener("click",async()=>{
  const amountIQD=Number($("walletAmount").value),reference=$("walletReference").value.trim();if(!Number.isSafeInteger(amountIQD)||amountIQD<250||!reference){alert(t("required"));return;}
- const methodMap={"زين كاش":"zaincash","Mastercard":"other","سوبر كي":"superqi","تحويل يدوي":"bank_transfer","paypal_transfer":"paypal_transfer"};
- const method=methodMap[$("walletMethod").value]||"other";
+ const selectedMethod=$("walletMethod").value;
+ const providerLabel=$("walletMethod").selectedOptions[0]?.textContent||selectedMethod;
+ const methodMap={"زين كاش":"zaincash","سوبر كي":"superqi","تحويل يدوي":"bank_transfer","paypal_transfer":"paypal_transfer"};
+ const method=methodMap[selectedMethod]||"other";
+ const depositReference=walletAction==="deposit"?(providerLabel+" | "+reference):reference;
  try{
   const callable=walletAction==="deposit"?"requestWalletDeposit":"requestWalletWithdrawal";
-  const payload=walletAction==="deposit"?{amountIQD,method,reference,requestId:newWalletRequestId()}:{amountIQD,method,destination:reference,requestId:newWalletRequestId()};
+  const payload=walletAction==="deposit"?{amountIQD,method,reference:depositReference,requestId:newWalletRequestId()}:{amountIQD,method,destination:reference,requestId:newWalletRequestId()};
   await walletFunctions.httpsCallable(callable)(payload);
   $("walletModal").classList.add("hidden");$("walletModal").style.display="none";$("walletAmount").value="";$("walletReference").value="";
   alert(walletAction==="deposit"?"تم إرسال طلب الإيداع للمراجعة. لن يضاف الرصيد إلا بعد تأكيد المدير.":"تم إرسال طلب السحب للمراجعة. سيتم التحقق من الرصيد قبل التنفيذ.");
@@ -8319,6 +8351,58 @@ html,body,#appView{
 })();
 </script>
 
+<script id="kulshi-stadium-bookings-v1">
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=v=>Number(v||0).toLocaleString("en-US");
+const typeName=v=>v==="seven"?"سباعي":"سداسي";
+const statusName=v=>({requested:"بانتظار موافقة الملعب",accepted:"مقبول – بانتظار الدفع",confirmed:"مؤكد ومدفوع",rejected:"مرفوض",cancelled:"ملغي"})[v]||v||"—";
+let stadiumRows=[];
+function status(t){const e=$("stadiumStatus");if(e)e.textContent=t||"";}
+function currentUser(){return typeof auth!=="undefined"&&auth?auth.currentUser:null;}
+async function loadStadiumsPage(){
+ const list=$("stadiumList"), bookings=$("stadiumBookingsList");if(!list)return;
+ const u=currentUser();if(!u){status("سجّل الدخول لاستخدام حجوزات الملاعب.");list.innerHTML='<div class="panel empty">يرجى تسجيل الدخول أولاً.</div>';return;}
+ if(typeof db==="undefined"||!db){status("اتصال قاعدة البيانات غير متاح حالياً.");return;}
+ try{
+  const snap=await db.collection("stadiums").where("published","==",true).limit(100).get();
+  stadiumRows=snap.docs.map(d=>({id:d.id,...d.data()}));
+  renderStadiums();
+  const mine=await db.collection("stadiumBookings").where("customerUid","==",u.uid).limit(40).get();
+  const own=mine.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));
+  const provider=await db.collection("stadiumBookings").where("ownerUid","==",u.uid).limit(40).get();
+  const incoming=provider.docs.map(d=>({id:d.id,...d.data()}));
+  bookings.innerHTML=(own.length?'<h4>حجوزاتي</h4>'+own.map(renderBooking).join(""):'<p class="muted">لا توجد حجوزات قمت بها.</p>')+(incoming.length?'<h4>طلبات ملاعبي</h4>'+incoming.map(renderBooking).join(""):'');
+ }catch(e){console.error("Stadiums load",e);list.innerHTML='<div class="panel empty">تعذر تحميل الملاعب. قد تحتاج قواعد Firestore إلى النشر.</div>';status("لم يكتمل تحميل دليل الملاعب.");}
+}
+function renderStadiums(){
+ const area=($("stadiumSearchArea")?.value||"").trim().toLowerCase(),type=$("stadiumSearchType")?.value||"";
+ const rows=stadiumRows.filter(x=>(!type||x.fieldType===type)&&(!area||[x.governorate,x.city,x.address].join(" ").toLowerCase().includes(area)));
+ $("stadiumList").innerHTML=rows.length?rows.map(x=>'<article class="panel"><div class="rowitem"><strong>⚽ '+esc(x.name)+'</strong><span class="badge">'+typeName(x.fieldType)+'</span></div><p>'+esc(x.governorate)+' – '+esc(x.city)+' · '+esc(x.address)+'</p><p>سعر الساعة: <b>'+money(x.pricePerHourIQD)+' د.ع</b></p><p>'+esc(x.description||"")+'</p><p>للتواصل: '+esc(x.phone)+'</p><button class="primary full" type="button" data-stadium-book="'+esc(x.id)+'">احجز موعداً</button></article>').join(""):'<div class="panel empty">لا توجد ملاعب منشورة بهذه المواصفات حالياً.</div>';
+}
+function renderBooking(x){
+ const u=currentUser(),canManage=u&&x.ownerUid===u.uid&&x.status==="requested";
+ const canPay=u&&x.customerUid===u.uid&&x.status==="accepted"&&x.paymentStatus==="unpaid";
+ return '<article class="panel"><strong>'+esc(x.stadiumName)+'</strong><p>'+esc(x.date)+' · '+esc(x.time)+' · '+Number(x.durationHours||1)+' ساعة</p><p>'+money(x.totalIQD)+' د.ع · '+statusName(x.status)+'</p>'+(canManage?'<button type="button" class="secondary" data-stadium-decision="accepted" data-booking="'+esc(x.id)+'">قبول الطلب</button> <button type="button" class="secondary" data-stadium-decision="rejected" data-booking="'+esc(x.id)+'">رفض</button>':'')+(canPay?'<button type="button" class="primary full" data-stadium-pay="'+esc(x.id)+'">الدفع من المحفظة الآن</button>':'')+'</article>';
+}
+$("stadiumSearchButton")?.addEventListener("click",renderStadiums);
+$("stadiumCreateForm")?.addEventListener("submit",async e=>{
+ e.preventDefault();const u=currentUser();if(!u){status("سجّل الدخول أولاً.");return;}
+ const data={ownerUid:u.uid,name:$("stadiumName").value.trim(),fieldType:$("stadiumType").value,governorate:$("stadiumGovernorate").value.trim(),city:$("stadiumCity").value.trim(),address:$("stadiumAddress").value.trim(),phone:$("stadiumPhone").value.trim(),pricePerHourIQD:Number($("stadiumPrice").value),description:$("stadiumDescription").value.trim(),published:false,createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+ if(!data.name||!data.governorate||!data.city||!data.address||!data.phone||!Number.isSafeInteger(data.pricePerHourIQD)||data.pricePerHourIQD<1000||data.pricePerHourIQD>500000){status("تحقق من بيانات الملعب والسعر.");return;}
+ try{await db.collection("stadiums").add(data);e.target.reset();status("وصل إعلان الملعب إلى الإدارة للمراجعة. لن يظهر للعامة قبل اعتماده.");}catch(err){console.error(err);status(err.message||"تعذر إرسال بيانات الملعب.");}
+});
+$("stadiumsPage")?.addEventListener("click",async e=>{
+ const book=e.target.closest("[data-stadium-book]"),decision=e.target.closest("[data-stadium-decision]"),pay=e.target.closest("[data-stadium-pay]");
+ if(book){const x=stadiumRows.find(v=>v.id===book.dataset.stadiumBook);if(!x)return;const date=prompt("تاريخ الحجز YYYY-MM-DD");if(!date||!/^20[2-9][0-9]-[0-9]{2}-[0-9]{2}$/.test(date)){status("أدخل تاريخاً صحيحاً.");return;}const time=prompt("وقت بداية الحجز بصيغة HH:MM");if(!time||!/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(time)){status("أدخل وقتاً صحيحاً.");return;}const durationHours=Number(prompt("عدد الساعات (1 إلى 4)","1"));if(!Number.isInteger(durationHours)||durationHours<1||durationHours>4){status("مدة الحجز غير صحيحة.");return;}const totalIQD=x.pricePerHourIQD*durationHours;try{await db.collection("stadiumBookings").add({customerUid:currentUser().uid,ownerUid:x.ownerUid,stadiumId:x.id,stadiumName:x.name,date,time,durationHours,totalIQD,status:"requested",paymentStatus:"unpaid",createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});status("تم إرسال طلب الحجز. انتظر موافقة صاحب الملعب قبل الدفع.");await loadStadiumsPage();}catch(err){status(err.message||"تعذر إرسال الحجز.");}}
+ if(decision){try{await db.collection("stadiumBookings").doc(decision.dataset.booking).update({status:decision.dataset.stadiumDecision,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});status("تم تحديث حالة طلب الحجز.");await loadStadiumsPage();}catch(err){status(err.message||"تعذر تحديث الحجز.");}}
+ if(pay){if(!confirm("سيتم خصم قيمة الحجز من رصيد محفظتك بعد تأكيد العملية. متابعة؟"))return;pay.disabled=true;try{if(!walletFunctions)throw new Error("خدمة الدفع غير متاحة حالياً؛ يجب نشر وظائف Firebase أولاً.");await walletFunctions.httpsCallable("payStadiumBooking")({bookingId:pay.dataset.stadiumPay,requestId:"stadium_"+Date.now()+"_"+Math.random().toString(36).slice(2,10)});status("تم الدفع وتأكيد الحجز.");await loadStadiumsPage();}catch(err){status(err.message||"تعذر الدفع. تحقق من رصيد المحفظة.");}finally{pay.disabled=false;}}
+});
+window.loadStadiumsPage=loadStadiumsPage;
+})();
+</script>
 </body>
 
 <style id="alam-home-main-sections-unified-v4">
