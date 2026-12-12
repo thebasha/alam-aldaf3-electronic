@@ -111,6 +111,7 @@ test("واجهة تعبئة المحفظة والملاعب صالحة نحوي�
   const startTag = '<script id="kulshi-stadium-bookings-v1">';
   const start = html.indexOf(startTag);
   assert.notEqual(start, -1, "نص واجهة الملاعب موجود");
+  assert.ok(html.includes('id="stadiumAdminQueue"'), "طابور اعتماد الملاعب للمدير موجود");
   const end = html.indexOf("</script>", start);
   assert.ok(end > start, "نهاية نص واجهة الملاعب موجودة");
   assert.doesNotThrow(() => new Function(html.slice(start + startTag.length, end)));
