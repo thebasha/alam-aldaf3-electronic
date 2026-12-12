@@ -323,13 +323,17 @@ exports.getWalletVerificationStatus = onCall(async (request) => {
   return { status: latest.exists ? latest.data().status : "not_submitted", verificationMethod: latest.exists ? (latest.data().verificationMethod || null) : null, verificationScore: latest.exists ? (latest.data().verificationScore || 0) : 0, transferFeeIQD: settings.exists ? settings.data().transferFeeIQD : DEFAULT_FEE_IQD };
 });
 exports.submitWalletVerification = onCall(async (request) => {
-  const uid = requireUser(request), method = verifiedContactMethod(request.auth.token);
-  if (!method) throw new HttpsError("failed-precondition", "وثّق رقم هاتفك برسالة SMS أو بريدك الإلكتروني من إعدادات الحساب أولاً.");
-  const ref = db.doc("walletVerifications/" + uid), existing = await ref.get();
-  if (existing.exists && existing.data().status === "approved") return { success: true, status: "approved", verificationScore: 100 };
-  await ref.set({ uid, status: "approved", verificationMethod: method, verificationScore: 100, verifiedAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
-  await db.collection("walletAdminNotifications").add({ type: "verification_completed", uid, status: "unread", message: "اكتمل توثيق وسيلة اتصال المحفظة", createdAt: FieldValue.serverTimestamp() });
-  return { success: true, status: "approved", verificationScore: 100, verificationMethod: method };
+  const uid = requireUser(request), requestedMethod = request.data?.method;
+  const token = request.auth.token || {};
+  const phoneOk = typeof token.phone_number === "string" && token.phone_number.startsWith("+");
+  const emailOk = token.email_verified === true && typeof token.email === "string" && token.email.includes("@");
+  if (requestedMethod !== "phone" && requestedMethod !== "email") throw new HttpsError("invalid-argument", "اختر التفعيل عبر الهاتف أو البريد الإلكتروني.");
+  if (requestedMethod === "phone" && !phoneOk) throw new HttpsError("failed-precondition", "يجب تأكيد رقم الهاتف برسالة SMS أولاً.");
+  if (requestedMethod === "email" && !emailOk) throw new HttpsError("failed-precondition", "يجب تأكيد البريد الإلكتروني أولاً.");
+  const ref = db.doc("walletVerifications/" + uid);
+  await ref.set({ uid, status: "approved", verificationMethod: requestedMethod, verificationScore: 100, verifiedAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+  await db.collection("walletAdminNotifications").add({ type: "verification_completed", uid, status: "unread", message: "اكتمل توثيق وسيلة اتصال المحفظة", verificationMethod: requestedMethod, createdAt: FieldValue.serverTimestamp() });
+  return { success: true, status: "approved", verificationScore: 100, verificationMethod: requestedMethod };
 });
 
 exports.listWalletAdminQueue = onCall(async (request) => {
