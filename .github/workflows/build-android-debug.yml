@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - 'index.html'
+      - 'sports-pitches.js'
       - 'www/**'
       - 'android/**'
       - 'package.json'
@@ -35,6 +36,9 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+
+      - name: Validate sports and wallet scripts
+        run: node --check sports-pitches.js && node --check functions/index.js
 
       - name: Install JavaScript dependencies
         run: npm install
