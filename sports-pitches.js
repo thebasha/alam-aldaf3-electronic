@@ -62,7 +62,7 @@
       const booked = new Set(result.data.bookedTimes || []);
       Array.from(select.options).forEach(option => {
         if (!option.value) return;
-        const base = option.dataset.baseLabel || option.textContent.replace(/ \\(محجوز\\)$/, "");
+        const base = option.dataset.baseLabel || option.textContent;
         option.dataset.baseLabel = base;
         option.disabled = booked.has(option.value);
         option.textContent = base + (option.disabled ? " (محجوز)" : "");
