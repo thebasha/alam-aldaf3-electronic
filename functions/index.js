@@ -683,3 +683,154 @@ exports.aiGenerateImage = onCall({ secrets: [OPENAI_API_KEY], timeoutSeconds: 12
   if (typeof encoded !== "string" || encoded.length < 100) throw new HttpsError("unavailable", "لم تصل الصورة من خدمة التوليد.");
   return { imageDataUrl: "data:image/png;base64," + encoded };
 });
+
+
+// Private teacher classrooms and individual student credentials.
+// Student passwords are salted and hashed with scrypt; plaintext passwords are never stored.
+const { getAuth } = require("firebase-admin/auth");
+const { promisify } = require("node:util");
+const scryptAsync = promisify(crypto.scrypt);
+function requireTeacher(request) {
+  const uid = requireUser(request);
+  if (request.auth.token.student === true) {
+    throw new HttpsError("permission-denied", "حساب الطالب لا يملك صلاحية إدارة الغرف.");
+  }
+  return uid;
+}
+function cleanText(value, max) {
+  return typeof value === "string" ? value.trim().slice(0, max) : "";
+}
+async function makeStudentPassword(password, salt) {
+  const actualSalt = salt || crypto.randomBytes(16).toString("hex");
+  const derived = await scryptAsync(password, actualSalt, 64);
+  return { salt: actualSalt, passwordHash: Buffer.from(derived).toString("hex") };
+}
+async function verifyStudentPassword(password, salt, expectedHex) {
+  const derived = Buffer.from(await scryptAsync(password, salt, 64));
+  const expected = Buffer.from(String(expectedHex || ""), "hex");
+  return expected.length === derived.length && crypto.timingSafeEqual(derived, expected);
+}
+async function assertRoomOwner(roomId, uid) {
+  if (typeof roomId !== "string" || !/^[A-Za-z0-9_-]{10,80}$/.test(roomId)) {
+    throw new HttpsError("invalid-argument", "معرف الغرفة غير صالح.");
+  }
+  const ref = db.doc("teacherRooms/" + roomId);
+  const snap = await ref.get();
+  if (!snap.exists || snap.data().teacherUid !== uid) {
+    throw new HttpsError("permission-denied", "هذه الغرفة لا تتبع حسابك.");
+  }
+  return { ref, data: snap.data() };
+}
+exports.teacherCreateRoom = onCall(async (request) => {
+  const uid = requireTeacher(request);
+  const name = cleanText((request.data || {}).name, 80);
+  const description = cleanText((request.data || {}).description, 500);
+  if (name.length < 2) throw new HttpsError("invalid-argument", "اكتب اسماً للغرفة من حرفين على الأقل.");
+  const ref = db.collection("teacherRooms").doc();
+  await ref.create({
+    roomId: ref.id, teacherUid: uid, name, description,
+    status: "active", createdAt: FieldValue.serverTimestamp(),
+    updatedAt: FieldValue.serverTimestamp()
+  });
+  return { roomId: ref.id, name };
+});
+exports.teacherAddStudent = onCall(async (request) => {
+  const uid = requireTeacher(request);
+  const data = request.data || {};
+  const roomId = cleanText(data.roomId, 80);
+  const name = cleanText(data.name, 80);
+  const password = typeof data.password === "string" ? data.password : "";
+  if (name.length < 2) throw new HttpsError("invalid-argument", "اكتب اسم الطالب.");
+  if (password.length < 8 || password.length > 128) throw new HttpsError("invalid-argument", "كلمة المرور يجب أن تكون من 8 أحرف على الأقل.");
+  const { ref: roomRef } = await assertRoomOwner(roomId, uid);
+  const counterRef = db.doc("systemCounters/studentIds");
+  const studentId = await db.runTransaction(async (tx) => {
+    const roomSnap = await tx.get(roomRef);
+    if (!roomSnap.exists || roomSnap.data().teacherUid !== uid || roomSnap.data().status !== "active") {
+      throw new HttpsError("failed-precondition", "الغرفة غير مفعلة.");
+    }
+    const counterSnap = await tx.get(counterRef);
+    const next = counterSnap.exists ? Number(counterSnap.data().next || 1000000) : 1000000;
+    if (!Number.isSafeInteger(next) || next < 1000000 || next > 99999999) {
+      throw new HttpsError("resource-exhausted", "تعذر إصدار معرف طالب جديد.");
+    }
+    tx.set(counterRef, { next: next + 1, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+    return String(next);
+  });
+  const authUid = "student_" + studentId;
+  const { salt, passwordHash } = await makeStudentPassword(password);
+  const studentRef = roomRef.collection("students").doc(studentId);
+  const studentData = {
+    studentId, authUid, roomId, teacherUid: uid, name,
+    salt, passwordHash, status: "active",
+    createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp()
+  };
+  await studentRef.create(studentData);
+  try {
+    await getAuth().getUser(authUid);
+  } catch (error) {
+    if (error.code !== "auth/user-not-found") {
+      await studentRef.delete().catch(() => {});
+      throw new HttpsError("internal", "تعذر تجهيز حساب الطالب.");
+    }
+    await getAuth().createUser({ uid: authUid, displayName: name, disabled: false });
+  }
+  return { studentId, name, status: "active" };
+});
+exports.teacherSetStudentAccess = onCall(async (request) => {
+  const uid = requireTeacher(request);
+  const data = request.data || {};
+  const roomId = cleanText(data.roomId, 80);
+  const studentId = cleanText(data.studentId, 12);
+  const active = data.active === true;
+  const newPassword = typeof data.newPassword === "string" ? data.newPassword : "";
+  if (!/^[0-9]{7,8}$/.test(studentId)) throw new HttpsError("invalid-argument", "معرف الطالب غير صالح.");
+  const { ref: roomRef } = await assertRoomOwner(roomId, uid);
+  const studentRef = roomRef.collection("students").doc(studentId);
+  const snap = await studentRef.get();
+  if (!snap.exists) throw new HttpsError("not-found", "لم يتم العثور على الطالب.");
+  const patch = { status: active ? "active" : "suspended", updatedAt: FieldValue.serverTimestamp() };
+  if (newPassword) {
+    if (newPassword.length < 8 || newPassword.length > 128) throw new HttpsError("invalid-argument", "كلمة المرور الجديدة يجب أن تكون 8 أحرف على الأقل.");
+    Object.assign(patch, await makeStudentPassword(newPassword));
+  }
+  await studentRef.update(patch);
+  return { success: true, status: patch.status };
+});
+exports.studentLogin = onCall({ maxInstances: 10 }, async (request) => {
+  const data = request.data || {};
+  const studentId = cleanText(data.studentId, 12);
+  const password = typeof data.password === "string" ? data.password : "";
+  if (!/^[0-9]{7,8}$/.test(studentId) || password.length < 1 || password.length > 128) {
+    throw new HttpsError("unauthenticated", "معرف الطالب أو كلمة المرور غير صحيحة.");
+  }
+  const attemptsRef = db.doc("studentLoginAttempts/" + studentId);
+  const now = Date.now();
+  const attemptsSnap = await attemptsRef.get();
+  const attempts = attemptsSnap.exists ? attemptsSnap.data() : {};
+  if (Number(attempts.lockedUntil || 0) > now) {
+    throw new HttpsError("resource-exhausted", "محاولات كثيرة. انتظر قليلاً ثم أعد المحاولة.");
+  }
+  const matches = await db.collectionGroup("students").where("studentId", "==", studentId).limit(2).get();
+  if (matches.size !== 1) {
+    await attemptsRef.set({ count: Math.min(10, Number(attempts.count || 0) + 1), lockedUntil: Number(attempts.count || 0) >= 7 ? now + 10 * 60 * 1000 : 0, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+    throw new HttpsError("unauthenticated", "معرف الطالب أو كلمة المرور غير صحيحة.");
+  }
+  const studentDoc = matches.docs[0];
+  const student = studentDoc.data();
+  if (student.status !== "active" || !student.teacherUid || !student.roomId) {
+    throw new HttpsError("permission-denied", "تم إيقاف حساب الطالب. راجع المدرس.");
+  }
+  const valid = await verifyStudentPassword(password, student.salt, student.passwordHash);
+  if (!valid) {
+    const count = Number(attempts.count || 0) + 1;
+    await attemptsRef.set({ count, lockedUntil: count >= 8 ? now + 10 * 60 * 1000 : 0, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+    throw new HttpsError("unauthenticated", "معرف الطالب أو كلمة المرور غير صحيحة.");
+  }
+  await attemptsRef.delete().catch(() => {});
+  const authUid = student.authUid || ("student_" + studentId);
+  const token = await getAuth().createCustomToken(authUid, {
+    student: true, studentId, teacherUid: student.teacherUid, roomId: student.roomId
+  });
+  return { token, studentName: student.name, roomId: student.roomId };
+});
