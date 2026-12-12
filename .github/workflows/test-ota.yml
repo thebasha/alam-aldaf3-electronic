@@ -51,6 +51,9 @@ jobs:
           if [ ! -d android ]; then npx cap add android; fi
           npm run build:android
 
+      - name: Apply and verify canonical Android branding
+        run: node scripts/apply-android-branding.js
+
       - name: Build Android debug APK
         run: |
           chmod +x android/gradlew
