@@ -392,7 +392,7 @@ exports.getWalletAdminFinance = onCall(async (request) => {
   const withdrawnIQD = revenue.exists ? Number(revenue.data().withdrawnIQD || 0) : 0;
   return {
     totalCommissionIQD: totalIQD, withdrawnIQD, availableIQD: Math.max(0, totalIQD - withdrawnIQD),
-    deposits: deposits.docs.map(x => { const d=x.data(); return { id:x.id, amountIQD:d.amountIQD, commissionIQD:d.commissionIQD||0, creditedAmountIQD:d.creditedAmountIQD||0, status:d.status||"", method:d.method||"", createdAt:d.createdAt||null }; }),
+    deposits: deposits.docs.map(x => { const d=x.data(); return { id:x.id, amountIQD:d.amountIQD, topUpAmountIQD:d.topUpAmountIQD||d.amountIQD, totalPaidIQD:d.totalPaidIQD||d.totalDueIQD||d.amountIQD, commissionIQD:d.commissionIQD||0, commissionRatePercent:d.commissionRatePercent||10, creditedAmountIQD:d.creditedAmountIQD||0, status:d.status||"", method:d.method||"", createdAt:d.createdAt||null }; }),
     withdrawals: withdrawals.docs.map(x => { const d=x.data(); return { id:x.id, amountIQD:d.amountIQD, status:d.status||"", destination:d.destination||"", createdAt:d.createdAt||null }; }),
     transfers: transfers.docs.map(x => { const d=x.data(); return { id:x.id, amountIQD:d.amountIQD, feeIQD:d.feeIQD||0, status:d.status||"", createdAt:d.createdAt||null }; })
   };
