@@ -951,7 +951,7 @@ body:has(#loginView:not(.hidden)) .auth-message{color:#45658d}
 @media(max-width:390px){.kulshi-entry-v3{padding:20px 12px 16px;min-height:330px}.entry-k-logo{width:74px;height:74px}.entry-brand-copy strong{font-size:29px}.entry-tagline{font-size:15px;padding:10px 16px}.entry-shortcuts{gap:6px}.entry-shortcuts>div{min-height:84px;border-radius:16px}.entry-shortcuts span{font-size:25px}.entry-shortcuts b{font-size:10px}}
 </style>
 <style id="basha-bottom-back-settings-v1">
-#nav .navinner{direction:rtl}
+#nav .navinner{direction:rtl;grid-template-columns:repeat(6,minmax(0,1fr))!important}
 #nav .nav-back{flex:0 0 58px!important;min-width:58px!important;border-inline-start:1px solid #d6e2ef!important;border-radius:10px!important;color:#0d3d7a!important;background:#edf5fc!important}
 #nav .nav-back span{font-size:20px!important;color:#0d3d7a!important}
 #nav .nav-back b{font-size:10px!important}
@@ -1635,7 +1635,7 @@ body:has(#loginView:not(.hidden)) .auth-message{color:#45658d}
  <button class="primary full" id="sendWalletRequest" data-i="sendRequest">إرسال الطلب</button></div>
 </div>
 <nav id="nav" class="nav hidden" aria-label="التنقل الرئيسي"><div class="navinner">
-  <button class="nav-back" type="button" onclick="if(typeof goBackPage==='function')goBackPage();else showPage('home')" aria-label="رجوع إلى الصفحة السابقة" title="رجوع"><span aria-hidden="true">↩</span><b>رجوع</b></button>
+  <button id="alamBottomBackButton" class="nav-back" type="button" aria-label="رجوع إلى الصفحة السابقة" title="رجوع"><span aria-hidden="true">↩</span><b>رجوع</b></button>
   <button class="active" data-go="home" type="button"><span aria-hidden="true">⌂</span><b>الرئيسية</b></button>
   <button data-go="mainSectionsPage" type="button"><span aria-hidden="true">▦</span><b>الأقسام</b></button>
   <button data-go="customer-ads" type="button"><span aria-hidden="true">🛍️</span><b>المتجر</b></button>
