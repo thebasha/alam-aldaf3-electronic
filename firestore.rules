@@ -40,6 +40,9 @@ service cloud.firestore {
       && (!('photoData' in request.resource.data) || (request.resource.data.photoData is string && request.resource.data.photoData.size() <= 220000))
       && (!('locationSharingEnabled' in request.resource.data) || request.resource.data.locationSharingEnabled is bool)
       && (!('locationPrecision' in request.resource.data) || request.resource.data.locationPrecision in ['exact', 'approx'])
+        && (!('requestedRole' in request.resource.data) || request.resource.data.requestedRole in ['consumer','trader','office','taxi','doctor','pharmacy'])
+        && (!('accountType' in request.resource.data) || request.resource.data.accountType in ['consumer','trader_pending','office_pending','taxi_pending','doctor_pending','pharmacy_pending'])
+        && (!('requestedRole' in request.resource.data.diff(resource.data).affectedKeys()) || request.resource.data.accountType == (request.resource.data.requestedRole == 'trader' ? 'trader_pending' : (request.resource.data.requestedRole == 'office' ? 'office_pending' : (request.resource.data.requestedRole == 'doctor' ? 'doctor_pending' : (request.resource.data.requestedRole == 'pharmacy' ? 'pharmacy_pending' : (request.resource.data.requestedRole == 'taxi' ? 'taxi_pending' : 'consumer'))))))
       && request.resource.data.accountType in ['consumer', 'trader_pending', 'office_pending', 'taxi_pending', 'doctor_pending', 'pharmacy_pending']
       && request.resource.data.requestedRole in ['consumer', 'trader', 'office', 'taxi', 'doctor', 'pharmacy']
       && request.resource.data.accountType == (request.resource.data.requestedRole == 'trader' ? 'trader_pending' : (request.resource.data.requestedRole == 'office' ? 'office_pending' : (request.resource.data.requestedRole == 'doctor' ? 'doctor_pending' : (request.resource.data.requestedRole == 'pharmacy' ? 'pharmacy_pending' : (request.resource.data.requestedRole == 'taxi' ? 'taxi_pending' : 'consumer')))))
@@ -159,7 +162,7 @@ service cloud.firestore {
       allow read: if owns(uid) || isAdmin();
       allow update: if (owns(uid)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          'displayName', 'phone', 'phoneVerified', 'verificationMethod', 'governorate', 'nickname', 'username', 'about', 'hideEmail', 'emailVerified',
+          'displayName', 'phone', 'phoneVerified', 'verificationMethod', 'governorate', 'nickname', 'username', 'about', 'hideEmail', 'emailVerified', 'requestedRole', 'accountType',
           'hidePhone', 'photoData', 'locationSharingEnabled', 'locationPrecision', 'sectionOrder', 'driverOnline', 'driverLocation', 'driverLocationUpdatedAt', 'updatedAt'
         ])
         && (!('verificationMethod' in request.resource.data) || request.resource.data.verificationMethod in ['email', 'phone'])
