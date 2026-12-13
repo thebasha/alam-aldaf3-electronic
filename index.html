@@ -8478,7 +8478,7 @@ window.loadStadiumsPage=loadStadiumsPage;
   if(action==="products"){window.showPage("customer-ads");return;}
   if(action.startsWith("cat:")){
    window.showPage("customer-ads");
-   const id=action.slice(4),b=document.querySelector('#homeMainTabs [data-home-main-cat="'+id+'"],#alamHomeUnifiedCategories [data-home-main-cat="'+id+'"]');
+   const id=action.slice(4),b=document.querySelector('#homeListingTabs [data-home-cat="'+id+'"],#homeMainTabs [data-home-main-cat="'+id+'"],#alamHomeUnifiedCategories [data-home-main-cat="'+id+'"]');
    if(b)b.click();return;
   }
   if(action==="transport"){window.showPage("transport");return;}
