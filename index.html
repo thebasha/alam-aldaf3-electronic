@@ -1017,7 +1017,7 @@ body:has(#loginView:not(.hidden)) .auth-message{color:#45658d}
    <div class="field" id="signupPasswordField"><label for="signupPassword">كلمة المرور</label><input id="signupPassword" type="password" minlength="6" maxlength="128" autocomplete="new-password" placeholder="6 أحرف على الأقل"></div>
    <div class="field" id="signupPhoneField"><label for="signupPhone">رقم الهاتف للتأكيد (أدخل الرقم المحلي فقط)</label><input id="signupPhone" type="tel" maxlength="25" autocomplete="tel" placeholder="+9647xxxxxxxxx"></div>
 
-   <div id="signupTraderFields" class="panel hidden" style="margin:10px 0;padding:13px;background:#082747;border:1px solid #d9ae45">
+   <div id="signupTraderFields" class="panel hidden" style="margin:10px 0;padding:13px;background:#082747;border:1px solid #d9ae45" style="display:none">
     <strong style="color:#ffd36b">بيانات المتجر أو النشاط التجاري</strong>
     <p class="muted" style="color:#d8e7f7!important;margin:5px 0 10px">أكمل هذه المعلومات حتى نجهز ملف التاجر. صلاحية البيع والنشر تُفعّل وفق اعتماد الإدارة والاشتراك.</p>
     <div class="field"><label for="signupShopName">اسم المتجر أو النشاط</label><input id="signupShopName" maxlength="100" placeholder="مثال: متجر الباشا"></div>
@@ -1026,7 +1026,7 @@ body:has(#loginView:not(.hidden)) .auth-message{color:#45658d}
     <div class="field"><label for="signupTraderCity">المدينة أو المنطقة</label><input id="signupTraderCity" maxlength="80" placeholder="اكتب المدينة أو المنطقة"></div>
     <div class="field"><label for="signupBusinessActivity">نوع النشاط</label><select id="signupBusinessActivity"><option value="">اختر نوع النشاط</option><option>هواتف وإكسسوارات</option><option>مواد غذائية</option><option>مواد إنشائية</option><option>بطاقات وأرصدة وخدمات رقمية</option><option>ملابس ومنزل</option><option>سيارات وقطع غيار</option><option>أخرى</option></select></div>
    </div>
-   <div id="signupTaxiFields" class="panel hidden" style="margin:10px 0;padding:13px;background:#082747;border:1px solid #d9ae45">
+   <div id="signupTaxiFields" class="panel hidden" style="margin:10px 0;padding:13px;background:#082747;border:1px solid #d9ae45" style="display:none">
     <strong style="color:#ffd36b">بيانات صاحب التكسي والمركبة</strong>
     <p class="muted" style="color:#d8e7f7!important;margin:5px 0 10px">أدخل بيانات التواصل والمركبة وموقع العمل. استقبال طلبات التوصيل يتطلب اشتراك تكسي فعّالاً.</p>
     <div class="field"><label for="signupTaxiPhone">رقم الهاتف</label><input id="signupTaxiPhone" type="tel" maxlength="40" autocomplete="tel" placeholder="07xxxxxxxxx"></div>
@@ -1035,8 +1035,8 @@ body:has(#loginView:not(.hidden)) .auth-message{color:#45658d}
     <div class="field"><label for="signupTaxiGovernorate">المحافظة</label><select id="signupTaxiGovernorate"><option value="">اختر المحافظة</option><option>بغداد</option><option>الأنبار</option><option>نينوى</option><option>البصرة</option><option>أربيل</option><option>السليمانية</option><option>دهوك</option><option>كركوك</option><option>صلاح الدين</option><option>ديالى</option><option>بابل</option><option>كربلاء</option><option>النجف</option><option>واسط</option><option>ميسان</option><option>ذي قار</option><option>المثنى</option><option>القادسية</option><option>حلبجة</option></select></div>
     <div class="field"><label for="signupTaxiCity">المدينة أو منطقة العمل</label><input id="signupTaxiCity" maxlength="80" placeholder="اكتب المدينة أو المنطقة"></div>
    </div>
-   <div id="signupRecaptcha"></div>
-   <div id="signupOtpArea" class="hidden"><div class="field"><label for="signupPhoneCode">رمز التحقق المرسل إلى هاتفك</label><input id="signupPhoneCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="أدخل الرمز المكوّن من 6 أرقام"></div></div>
+   <div id="signupRecaptcha" style="display:none"></div>
+   <div id="signupOtpArea" class="hidden" style="display:none"><div class="field"><label for="signupPhoneCode">رمز التحقق المرسل إلى هاتفك</label><input id="signupPhoneCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="أدخل الرمز المكوّن من 6 أرقام"></div></div>
    <button class="primary full auth-login" id="signupSubmitBtn" type="submit">إنشاء الحساب / إرسال رمز التحقق</button>
    <button class="smalllink auth-link" id="showLoginBtn" type="button">لديك حساب؟ تسجيل الدخول</button>
   </form>
@@ -1293,7 +1293,7 @@ body:has(#loginView:not(.hidden)) .auth-message{color:#45658d}
 <section id="medicalRequestsPage" class="page"><div class="section-head"><h3>📋 حجوزاتي ورسائل الصيدليات</h3><button class="secondary" type="button" id="refreshMedicalRequestsBtn">تحديث</button></div><h4>حجوزات الأطباء</h4><div id="myDoctorAppointments" class="list"></div><h4>مراسلات الصيدليات</h4><div id="myPharmacyMessages" class="list"></div></section>
 <div id="medicalActionModal" class="hidden" style="position:fixed;inset:0;z-index:10020;background:#07182de8;display:grid;place-items:center;padding:14px"><div class="formbox" style="width:min(520px,100%);max-height:90vh;overflow:auto"><div class="rowitem"><strong id="medicalModalTitle">تفاصيل الطلب</strong><button type="button" class="smalllink" id="closeMedicalModal">✕</button></div><div id="medicalModalBody"></div></div></div><section id="orders" class="page" aria-hidden="true"><div class="section-head"><h3 data-i="myOrders">طلباتي السابقة</h3></div><div id="ordersList" class="list"></div></section>
  <section id="profile" class="page">
-  <div class="profile"><img id="profileAvatar" alt="الصورة الشخصية" src="" style="width:92px;height:92px;border-radius:50%;object-fit:cover;background:#dce5ed"><div><h3 id="profileName"></h3><p class="muted" id="profileAccountType">حساب مستهلك</p></div></div>
+  <div class="profile"><img id="profileAvatar" alt="الصورة الشخصية" src="" style="width:92px;height:92px;border-radius:50%;object-fit:cover;background:#dce5ed"><div><h3 id="profileName"></h3><p class="muted" id="profileAccountType">حساب مستهلك</p></div><div class="field" style="margin-top:10px"><label for="profileAccountRole">نوع الحساب</label><select id="profileAccountRole"><option value="consumer">مستهلك / زبون</option><option value="trader">تاجر</option><option value="office">صاحب مكتب</option><option value="taxi">صاحب تكسي</option><option value="doctor">طبيب</option><option value="pharmacy">صيدلية</option></select><small class="muted">اختر نوع الحساب بعد الدخول. قد يطلب التطبيق معلومات إضافية يحددها المدير قبل تفعيل خدمات هذا النوع.</small></div></div>
 <section class="panel" id="myStoreProducts" style="margin-top:12px"><div class="rowitem"><strong>📦 منتجاتي وإعلاناتي</strong><button type="button" class="smalllink" onclick="openPublishPage()">＋ نشر جديد</button></div><div id="myStoreProductsList" class="list"><div class="empty">تظهر هنا المنتجات التي نشرتها في المتجر.</div></div></section>
 <div class="panel" id="traderSubscriptionCard" style="margin-top:12px;margin-bottom:12px">
  <div class="rowitem"><strong id="subscriptionRoleHeading">📋 قائمة اشتراكك</strong><span class="badge" id="traderSubscriptionStatus">اختر الباقة</span></div>
@@ -2273,7 +2273,7 @@ function resetInactivityTimer(){clearTimeout(inactivityTimer);}
 async function loadProfileEditor(){
  const user=auth.currentUser;if(!user)return;
  $("profileSaveState").textContent="جارٍ تحميل بيانات الملف الشخصي…";
- try{const userRef=db.collection("users").doc(user.uid);let snap=await userRef.get();if(!snap.exists){await ensureUserProfile(user);snap=await userRef.get();}const p=snap.exists?snap.data():{};if(snap.exists&&(!p.accountType||!Array.isArray(p.capabilities))){await userRef.set({...(!p.accountType?{accountType:"consumer"}:{}),...(!Array.isArray(p.capabilities)?{capabilities:["request","purchase","delivery"]}:{})},{merge:true});}
+ try{const userRef=db.collection("users").doc(user.uid);let snap=await userRef.get();if(!snap.exists){await ensureUserProfile(user);snap=await userRef.get();}const p=snap.exists?snap.data():{};$("profileAccountRole").value=p.requestedRole||"consumer";if(snap.exists&&(!p.accountType||!Array.isArray(p.capabilities))){await userRef.set({...(!p.accountType?{accountType:"consumer"}:{}),...(!Array.isArray(p.capabilities)?{capabilities:["request","purchase","delivery"]}:{})},{merge:true});}
   $("profileNickname").value=p.nickname||p.displayName||user.displayName||"";
   $("profileUsername").value=p.username||"";
   $("profilePhone").value=p.phone||"";$("profileEmail").value=user.email||p.email||"";$("profileAbout").value=p.about||"";$("profileGovernorate").value=p.governorate||"";
@@ -2315,7 +2315,7 @@ async function saveProfile(e){
    const [profileSnap,nameSnap]=await Promise.all([tx.get(userRef),tx.get(newNameRef)]);
    const oldName=profileSnap.exists?String(profileSnap.data().username||"").toLowerCase():"";
    if(nameSnap.exists&&nameSnap.data().uid!==user.uid)throw new Error("اسم المستخدم مستخدم بالفعل. اختر اسماً آخر.");
-   const patch={uid:user.uid,displayName:nickname,nickname,username,phone,phoneVerified:!!user.phoneNumber&&phone===String(user.phoneNumber),verificationMethod:!!user.phoneNumber&&phone===String(user.phoneNumber)?"phone":"email",about,governorate,hideEmail:$("hideProfileEmail").checked,hidePhone:$("hideProfilePhone").checked,locationSharingEnabled:$("locationSharingEnabled").checked,locationPrecision:$("profileLocationPrecision").value,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+   const selectedRole=$("profileAccountRole").value,roleAccountType=({trader:"trader_pending",office:"office_pending",taxi:"taxi_pending",doctor:"doctor_pending",pharmacy:"pharmacy_pending"})[selectedRole]||"consumer";const patch={uid:user.uid,displayName:nickname,nickname,username,phone,phoneVerified:!!user.phoneNumber&&phone===String(user.phoneNumber),verificationMethod:!!user.phoneNumber&&phone===String(user.phoneNumber)?"phone":"email",requestedRole:selectedRole,accountType:roleAccountType,about,governorate,hideEmail:$("hideProfileEmail").checked,hidePhone:$("hideProfilePhone").checked,locationSharingEnabled:$("locationSharingEnabled").checked,locationPrecision:$("profileLocationPrecision").value,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
    if(photoData)patch.photoData=photoData;if(!profileSnap.exists){patch.email=String(user.email||"");patch.createdAt=firebase.firestore.FieldValue.serverTimestamp();}
    tx.set(userRef,patch,{merge:true});tx.set(newNameRef,{uid:user.uid,username,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
    if(oldName&&oldName!==username)tx.delete(db.collection("usernames").doc(oldName));
