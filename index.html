@@ -2770,6 +2770,35 @@ window.refreshSignupVerificationUI = function(){ $("signupSubmitBtn").textConten
 $("showSignupBtn").addEventListener("click",()=>{$("signInPanel").classList.add("hidden");$("phoneLoginPanel").classList.add("hidden");$("signUpPanel").classList.remove("hidden");$("authMessage").textContent="أنشئ حسابك أولاً، ويمكنك تأكيد بيانات التواصل لاحقاً.";refreshSignupVerificationUI();});
 $("showLoginBtn").addEventListener("click",()=>{$("signUpPanel").classList.add("hidden");$("signInPanel").classList.remove("hidden");$("authMessage").textContent="سجّل الدخول إلى حسابك.";});
 $("signUpPanel").addEventListener("submit",registerAccount);
+async function sendLoginPhoneCode(){
+ const phone=normalizeIraqiPhone($("loginPhone").value),message=$("authMessage"),button=$("sendLoginCodeBtn");
+ if(!phone){message.textContent="أدخل رقم هاتف صحيحاً مع رمز الدولة، مثال +9647xxxxxxxxx.";return;}
+ button.disabled=true;message.textContent="جارٍ إرسال رمز الدخول…";
+ try{auth.languageCode="ar";loginRecaptcha=makePhoneRecaptcha("loginRecaptcha",loginRecaptcha);loginPhoneConfirmation=await auth.signInWithPhoneNumber(phone,loginRecaptcha);$("loginOtpArea").classList.remove("hidden");message.textContent="تم إرسال رمز الدخول إلى "+phone+".";}
+ catch(e){
+  console.error("Phone sign-in SMS:",e);
+  message.textContent=phoneAuthErrorMessage(e);
+  if(loginRecaptcha){try{loginRecaptcha.clear();}catch(_){}loginRecaptcha=null;}
+  loginPhoneConfirmation=null;
+  $("loginOtpArea").classList.add("hidden");
+  $("loginPhoneCode").value="";
+ }
+ finally{button.disabled=false;}
+}
+async function confirmLoginPhoneCode(){
+ const code=$("loginPhoneCode").value.trim(),button=$("confirmLoginCodeBtn"),message=$("authMessage");
+ if(!loginPhoneConfirmation||!/^[0-9]{6}$/.test(code)){message.textContent="أدخل رمز التحقق المكوّن من 6 أرقام أولاً.";return;}
+ button.disabled=true;message.textContent="جارٍ تأكيد الرمز وتسجيل الدخول…";
+ try{const credential=await loginPhoneConfirmation.confirm(code);loginPhoneConfirmation=null;sessionStorage.setItem("alam_demo_user",credential.user.uid);await ensureUserProfile(credential.user);await showApp();}
+ catch(e){console.error(e);message.textContent=e.code==="auth/invalid-verification-code"?"رمز التحقق غير صحيح.":e.code==="auth/code-expired"?"انتهت صلاحية الرمز. اطلب رمزاً جديداً.":"تعذر تسجيل الدخول: "+(e.message||e.code);}
+ finally{button.disabled=false;}
+}
+$("showSignupBtn").addEventListener("click",()=>{$("signInPanel").classList.add("hidden");$("phoneLoginPanel").classList.add("hidden");$("signUpPanel").classList.remove("hidden");$("authMessage").textContent="اختر نوع الحساب وطريقة تأكيده.";refreshSignupVerificationUI();});
+$("signupRole").addEventListener("change",()=>{const role=$("signupRole").value,pro=["trader","office","doctor","pharmacy"].includes(role);$("signupTraderFields").classList.toggle("hidden",!pro);$("signupTaxiFields").classList.toggle("hidden",role!=="taxi");const title=$("signupTraderFields").querySelector("strong"),shopLabel=document.querySelector('label[for="signupShopName"]'),activityLabel=document.querySelector('label[for="signupBusinessActivity"]');if(title)title.textContent=role==="doctor"?"بيانات العيادة والطبيب":role==="pharmacy"?"بيانات الصيدلية":"بيانات "+(role==="office"?"مكتب الاستنساخ":"المتجر أو النشاط التجاري");if(shopLabel)shopLabel.textContent=role==="doctor"?"اسم العيادة أو المركز":role==="pharmacy"?"اسم الصيدلية":role==="office"?"اسم مكتب الاستنساخ":"اسم المتجر أو النشاط";if(activityLabel)activityLabel.textContent=role==="doctor"?"التخصص الطبي":role==="pharmacy"?"نوع الصيدلية أو نشاطها":"نوع النشاط";refreshSignupVerificationUI();});
+$("signupVerifyMethod").addEventListener("change",()=>{signupPhoneConfirmation=null;$("signupOtpArea").classList.add("hidden");if(signupRecaptcha){try{signupRecaptcha.clear();}catch(_){}signupRecaptcha=null;}refreshSignupVerificationUI();});
+$("showLoginBtn").addEventListener("click",()=>{$("signUpPanel").classList.add("hidden");$("signInPanel").classList.remove("hidden");$("phoneLoginPanel").classList.add("hidden");$("authMessage").textContent="🔒 أمان حسابك وبياناتك أولويتنا";});
+$("showPhoneLoginBtn").addEventListener("click",()=>{$("signInPanel").classList.add("hidden");$("phoneLoginPanel").classList.remove("hidden");$("authMessage").textContent="أدخل رقم الهاتف المرتبط بحسابك.";});
+$("backToEmailLoginBtn").addEventListener("click",()=>{$("phoneLoginPanel").classList.add("hidden");$("signInPanel").classList.remove("hidden");$("authMessage").textContent="سجّل الدخول بالبريد الإلكتروني وكلمة المرور.";});
 $("sendLoginCodeBtn").addEventListener("click",sendLoginPhoneCode);
 $("confirmLoginCodeBtn").addEventListener("click",confirmLoginPhoneCode);
 $("signUpPanel").addEventListener("submit",registerAccount);
