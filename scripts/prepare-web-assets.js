@@ -14,6 +14,8 @@ const files = [
   "kulshi-refresh.css",
   "kulshi-personal-features.js",
   "kulshi-personal-features.css",
+  "kulshi-main-navigation.js",
+  "kulshi-main-navigation.css",
   "site.webmanifest"
 ];
 
