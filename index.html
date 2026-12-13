@@ -2749,16 +2749,7 @@ function normalizeIraqiPhone(value){
  else if(/^9647[0-9]{9}$/.test(p))p="+"+p;
  return /^\\+[1-9][0-9]{7,14}$/.test(p)?p:"";
 }
-function refreshSignupVerificationUI(){
- const method=$("signupVerifyMethod").value,phoneMode=method==="phone";
- $("signupEmailField").classList.toggle("hidden",phoneMode);
- $("signupPasswordField").classList.toggle("hidden",phoneMode);
- $("signupPhoneField").classList.toggle("hidden",!phoneMode||$("signupRole").value!=="consumer");
- $("signupEmail").required=!phoneMode;
- $("signupPassword").required=!phoneMode;
- $("signupPhone").required=phoneMode&&$("signupRole").value==="consumer";
- $("signupSubmitBtn").textContent=phoneMode?(signupPhoneConfirmation?"تأكيد الرمز وإنشاء الحساب":"إرسال رمز التحقق"):"إنشاء الحساب وإرسال رسالة التحقق";
-}
+function refreshSignupVerificationUI(){ $("signupSubmitBtn").textContent="إنشاء الحساب"; }
 function makePhoneRecaptcha(containerId,existing){
  if(existing)return existing;
  const verifier=new firebase.auth.RecaptchaVerifier(containerId,{size:"invisible",callback:function(){}, "expired-callback":function(){if(typeof toast==="function")toast("انتهت صلاحية التحقق الأمني. أعد المحاولة.");}});
