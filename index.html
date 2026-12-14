@@ -2629,7 +2629,36 @@ async function loadAdminDashboard(){
 }
 
 document.addEventListener("click",async e=>{const t=e.target.closest("[data-taxi-subscription]");if(t){if(!(await checkAdminAccess()))return;const uid=t.dataset.taxiSubscription,active=t.dataset.active==="true";if(!confirm(active?"إيقاف اشتراك صاحب التكسي مؤقتاً؟":"تفعيل اشتراك صاحب التكسي؟"))return;t.disabled=true;try{await db.collection("users").doc(uid).update({subscriptionStatus:active?"inactive":"active",subscriptionStatusUpdatedAt:firebase.firestore.FieldValue.serverTimestamp(),subscriptionStatusUpdatedBy:auth.currentUser.uid});await loadAdminDashboard();}catch(err){console.error(err);alert("تعذر تحديث اشتراك التكسي. تحقق من صلاحية المدير وقواعد Firestore.");}finally{t.disabled=false;}return;}const b=e.target.closest("[data-user-ban]");if(!b)return;if(!(await checkAdminAccess()))return;const uid=b.dataset.userBan,wasBanned=b.dataset.banned==="true";if(!confirm(wasBanned?"رفع الحظر عن هذا المستخدم؟":"إيقاف / حظر هذا المستخدم ومنعه من استخدام التطبيق؟"))return;b.disabled=true;try{await db.collection("users").doc(uid).update({accountStatus:wasBanned?"active":"banned",accountStatusUpdatedAt:firebase.firestore.FieldValue.serverTimestamp(),accountStatusUpdatedBy:auth.currentUser.uid});await loadAdminDashboard();}catch(err){console.error(err);alert("تعذر تغيير حالة المستخدم. تحقق من صلاحيات المدير وقواعد Firestore.");}finally{b.disabled=false;}});
-async function logout(){if(!confirm(lang==="ar"?"هل تريد تسجيل الخروج من التطبيق؟":"Are you sure you want to sign out?"))return;clearTimeout(inactivityTimer);try{await auth.signOut();}catch(error){console.error("Sign out:",error);alert(lang==="ar"?"تعذر تسجيل الخروج. حاول مرة أخرى.":"Sign out failed. Please try again.");}}
+function logout(){
+ clearTimeout(inactivityTimer);
+ // Switch the interface immediately; Firebase sign-out continues asynchronously.
+ const loginView=$("loginView"),appView=$("appView"),nav=$("nav");
+ if(appView)appView.classList.add("hidden");
+ if(nav)nav.classList.add("hidden");
+ if(loginView)loginView.classList.remove("hidden");
+ const drawerClose=$("bashaDrawerClose");
+ if(drawerClose)drawerClose.click();
+ try{
+  return auth.signOut().catch(error=>{
+   console.error("Sign out:",error);
+   if(auth.currentUser){
+    if(loginView)loginView.classList.add("hidden");
+    if(appView)appView.classList.remove("hidden");
+    if(nav)nav.classList.remove("hidden");
+   }
+   alert(lang==="ar"?"تعذر إكمال تسجيل الخروج بسبب الاتصال. حاول مرة أخرى.":"Could not complete sign out. Please try again.");
+  });
+ }catch(error){
+  console.error("Sign out:",error);
+  if(auth.currentUser){
+   if(loginView)loginView.classList.add("hidden");
+   if(appView)appView.classList.remove("hidden");
+   if(nav)nav.classList.remove("hidden");
+  }
+  alert(lang==="ar"?"تعذر إكمال تسجيل الخروج. حاول مرة أخرى.":"Could not complete sign out. Please try again.");
+  return Promise.resolve();
+ }
+}
 async function submitFeedback(event){
  event.preventDefault();const user=auth.currentUser;if(!user){$("feedbackState").textContent="سجّل الدخول أولاً.";return;}
  const type=$("feedbackType").value,subject=$("feedbackSubject").value.trim(),message=$("feedbackMessage").value.trim();
