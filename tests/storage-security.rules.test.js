@@ -5,7 +5,7 @@ import { initializeTestEnvironment, assertFails, assertSucceeds } from "@firebas
 import { ref, uploadBytes, getBytes, deleteObject } from "firebase/storage";
 import { doc, setDoc, updateDoc, Timestamp } from "firebase/firestore";
 
-const projectId = "demo-alam-storage-hardening";
+const projectId = "demo-alam-aldaf3-electronic";
 let env;
 
 before(async () => {
