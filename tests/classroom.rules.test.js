@@ -102,3 +102,12 @@ test("الغرف القديمة التي لا تحتوي accessType تبقى ع�
   }));
   await assertSucceeds(getDoc(doc(student, "teacherRooms/legacy-room")));
 });
+
+
+test("واجهة الطالب متطابقة وتطلب رابط وسائط قصير الصلاحية من الخادم", () => {
+  const teacherUi = readFileSync("teacher-classrooms.js", "utf8");
+  const webUi = readFileSync("www/teacher-classrooms.js", "utf8");
+  assert.equal(teacherUi, webUi);
+  assert.match(teacherUi, /getTeacherClassroomMediaUrl/);
+  assert.doesNotMatch(teacherUi, /getDownloadURL\(\)/);
+});
