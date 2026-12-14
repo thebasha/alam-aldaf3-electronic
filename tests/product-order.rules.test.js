@@ -194,3 +194,18 @@ test("التاجر ذو الاشتراك الفعال يستطيع نشر منت
   const db = env.authenticatedContext("trader-with-subscription").firestore();
   await assertSucceeds(setDoc(doc(db, "listings/trader-active-subscription"), validListing()));
 });
+
+
+test("يمكن إنشاء حساب دون تحديد نوع الحساب أثناء التسجيل", async () => {
+  const db = env.authenticatedContext("signup-without-role").firestore();
+  await assertSucceeds(setDoc(doc(db, "users/signup-without-role"), {
+    uid: "signup-without-role",
+    displayName: "مستخدم جديد",
+    email: "new-user@example.com",
+    verificationMethod: "none",
+    phoneVerified: false,
+    emailVerified: false,
+    capabilities: ["request", "purchase", "delivery"],
+    createdAt: serverTimestamp()
+  }));
+});
