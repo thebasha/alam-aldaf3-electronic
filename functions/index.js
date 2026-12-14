@@ -368,6 +368,8 @@ exports.publishPaidListing = onCall(async (request) => {
   const uid = requireUser(request);
   const raw = request.data?.listing;
   const expectedPriceIQD = request.data?.expectedPriceIQD;
+  const requestId = String(request.data?.requestId || "");
+  if (!/^[A-Za-z0-9_-]{16,80}$/.test(requestId)) throw new HttpsError("invalid-argument", "معرّف طلب الإعلان غير صالح.");
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new HttpsError("invalid-argument", "بيانات الإعلان غير صالحة.");
   const title = String(raw.title || "").trim().slice(0, 100);
   const description = String(raw.description || "").trim().slice(0, 1500);
@@ -394,13 +396,24 @@ exports.publishPaidListing = onCall(async (request) => {
   const controlsRef = db.doc("appSettings/platformControls");
   const walletRef = db.doc("wallets/" + uid);
   const revenueRef = db.doc("walletPlatformRevenue/main");
-  const listingRef = db.collection("listings").doc();
+  const requestKey = crypto.createHash("sha256").update(uid + ":" + requestId).digest("hex");
+  const requestRef = db.doc("paidListingRequests/" + requestKey);
+  const listingRef = db.collection("listings").doc(requestKey.slice(0, 28));
   const nowMs = Date.now();
   let result = null;
   await db.runTransaction(async (tx) => {
-    const [profileSnap, subscriptionSnap, usageSnap, settingsSnap, controlsSnap] = await Promise.all([
-      tx.get(profileRef), tx.get(subscriptionRef), tx.get(usageRef), tx.get(settingsRef), tx.get(controlsRef)
+    const [priorRequestSnap, existingListingSnap, profileSnap, subscriptionSnap, usageSnap, settingsSnap, controlsSnap] = await Promise.all([
+      tx.get(requestRef), tx.get(listingRef), tx.get(profileRef), tx.get(subscriptionRef), tx.get(usageRef), tx.get(settingsRef), tx.get(controlsRef)
     ]);
+    if (priorRequestSnap.exists) {
+      const prior = priorRequestSnap.data();
+      result = { listingId: prior.listingId, feeIQD: prior.feeIQD || 0, paid: prior.paid === true, subscribed: prior.subscribed === true, freeQuotaUsed: prior.freeQuotaUsed === true, reused: true };
+      return;
+    }
+    if (existingListingSnap.exists) {
+      result = { listingId: listingRef.id, feeIQD: 0, paid: false, subscribed: false, freeQuotaUsed: false, reused: true };
+      return;
+    }
     if (!profileSnap.exists || profileSnap.data().accountStatus === "banned") throw new HttpsError("permission-denied", "الحساب غير متاح للنشر.");
     if (controlsSnap.exists && controlsSnap.data().publishingEnabled === false) throw new HttpsError("failed-precondition", "النشر متوقف مؤقتاً من الإدارة.");
     const profile = profileSnap.data() || {};
@@ -453,7 +466,11 @@ exports.publishPaidListing = onCall(async (request) => {
       priceIQD, quantity, city, contact, imagePaths, imageData, location,
       status: "approved", createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp()
     });
-    result = { listingId: listingRef.id, feeIQD, paid, subscribed, freeQuotaUsed: !subscribed && freeAvailable };
+    result = { listingId: listingRef.id, feeIQD, paid, subscribed, freeQuotaUsed: !subscribed && freeAvailable, reused: false };
+    tx.create(requestRef, {
+      uid, requestId, listingId: listingRef.id, feeIQD, paid, subscribed,
+      freeQuotaUsed: !subscribed && freeAvailable, createdAt: FieldValue.serverTimestamp()
+    });
   });
   return { success: true, ...result, currency: CURRENCY };
 });
