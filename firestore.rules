@@ -90,6 +90,8 @@ service cloud.firestore {
     }
     function hasValidTraderSubscription(uid) {
       return exists(/databases/$(database)/documents/subscriptions/$(uid))
+        && get(/databases/$(database)/documents/subscriptions/$(uid)).data.role
+          == get(/databases/$(database)/documents/users/$(uid)).data.get('accountType', 'consumer')
         && (
           (get(/databases/$(database)/documents/subscriptions/$(uid)).data.role == 'office'
             && exists(/databases/$(database)/documents/appSettings/officeSubscriptions)
