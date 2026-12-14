@@ -2391,7 +2391,7 @@ async function startProfileWhatsAppVerification(){
 }
 async function confirmProfileWhatsAppVerification(){
  const user=auth.currentUser,code=$("profileWhatsAppCode").value.trim(),state=$("profileWhatsAppState"),button=$("confirmProfileWhatsAppBtn");
- if(!user||!/^\\d{6}$/.test(code)){state.textContent="أدخل رمز واتساب المكوّن من 6 أرقام.";return;}
+ if(!user||!/^\d{6}$/.test(code)){state.textContent="أدخل رمز واتساب المكوّن من 6 أرقام.";return;}
  button.disabled=true;state.textContent="جارٍ تأكيد الرمز وربط الرقم بحسابك…";
  try{
   const result=await walletFunctions.httpsCallable("confirmWhatsAppVerification")({code});
