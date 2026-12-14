@@ -2546,8 +2546,10 @@ async function createListingWithQuota(listing){
  const user=auth.currentUser;if(!user)throw new Error("سجّل الدخول أولاً.");
  if(window.__paidListingRequired){
   try{
-   const result=await walletFunctions.httpsCallable("publishPaidListing")({listing,expectedPriceIQD:window.__paidListingPriceIQD});
+   const requestId=window.__paidListingRequestId||(window.__paidListingRequestId=(window.crypto&&typeof window.crypto.randomUUID==="function"?window.crypto.randomUUID():"kulshi"+Date.now().toString(36)+Math.random().toString(36).slice(2)));
+   const result=await walletFunctions.httpsCallable("publishPaidListing")({listing,expectedPriceIQD:window.__paidListingPriceIQD,requestId});
    window.__lastListingPayment={feeIQD:Number(result.data.feeIQD||0),paid:result.data.paid===true};
+   window.__paidListingRequestId=null;
    await loadWalletAccount();
    return db.collection("listings").doc(result.data.listingId);
   }finally{window.__paidListingRequired=false;window.__paidListingPriceIQD=0;}
@@ -2599,6 +2601,7 @@ async function canTraderPublish(allowPaid=false){
    }
    if(!confirm("استخدمت إعلانك المجاني خلال آخر 24 ساعة.\nسعر الإعلان الإضافي: "+price.toLocaleString("en-US")+" د.ع.\nسيُخصم المبلغ من محفظتك عند نشر الإعلان. هل توافق؟"))return false;
    window.__paidListingRequired=true;window.__paidListingPriceIQD=price;
+   if(!window.__paidListingRequestId)window.__paidListingRequestId=window.crypto&&typeof window.crypto.randomUUID==="function"?window.crypto.randomUUID():"kulshi"+Date.now().toString(36)+Math.random().toString(36).slice(2);
    return true;
   }
   if(["trader","office","doctor","pharmacy","taxi"].includes(approvedRole)){
