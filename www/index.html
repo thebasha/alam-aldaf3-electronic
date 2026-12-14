@@ -2561,6 +2561,9 @@ async function registerAccount(event){
   await user.updateProfile({displayName:name});
   const userData={uid:user.uid,displayName:name,email:method==="email"?email:"",phone:method==="phone"?phone:(professionalRole?traderPhone:role==="taxi"?taxiPhone:""),verificationMethod:method,phoneVerified:method==="phone",emailVerified:method==="email"?false:null,accountType:({trader:"trader_pending",office:"office_pending",doctor:"doctor_pending",pharmacy:"pharmacy_pending",taxi:"taxi_pending"})[role]||"consumer",requestedRole:role,capabilities:role==="taxi"?["taxi_delivery","delivery"]:["request","purchase","delivery"],...(professionalRole?{shopName,phone:traderPhone,governorate,city,businessActivity}:{}),...(role==="taxi"?{taxiVehicle,taxiPlate,taxiGovernorate,taxiCity,phone:taxiPhone,subscriptionStatus:"inactive"}:{}),createdAt:firebase.firestore.FieldValue.serverTimestamp()};
   await db.collection("users").doc(user.uid).set(userData,{merge:true});
+  // Provision the wallet before the registration flow signs out email users.
+  // If the callable is temporarily unavailable, the next authenticated app launch retries it.
+  try{await walletFunctions.httpsCallable("ensureWallet")({});}catch(walletError){console.warn("Initial wallet provisioning will retry on next sign-in:",walletError);}
   if(method==="phone"){
    sessionStorage.setItem("alam_demo_user",user.uid);
    $("signUpPanel").classList.add("hidden");
