@@ -107,3 +107,13 @@ test("إعادة استخدام requestId لعملية دفع مختلفة مر�
   assert.match(body, /previous\.reference !== reference\.trim\(\)/);
   assert.match(body, /already-exists/);
 });
+
+test("الإعلان الإضافي يخصم السعر المعتمد من المحفظة عبر الخادم فقط", () => {
+  assert.match(source, /exports\.publishPaidListing = onCall/);
+  assert.match(source, /paidAdPriceIQD/);
+  assert.match(source, /await requireVerifiedWallet\(uid, tx\)/);
+  assert.match(source, /type: "paid_ad"/);
+  assert.match(source, /balanceIQD: walletSnap\.data\(\)\.balanceIQD - feeIQD/);
+  assert.match(ui, /publishPaidListing/);
+  assert.match(ui, /savePaidAdPrice/);
+});
