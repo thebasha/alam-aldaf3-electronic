@@ -124,10 +124,13 @@ service firebase.storage {
 
     // Private course media. Reads are restricted to the room teacher and active room students.
     function classroomRoom(teacherUid, roomId) {
-      return firestore.get(/databases/(default)/documents/teacherRooms/$(roomId)).data.teacherUid == teacherUid;
+      return firestore.get(/databases/(default)/documents/teacherRooms/$(roomId)).data != null
+        && firestore.get(/databases/(default)/documents/teacherRooms/$(roomId)).data.teacherUid == teacherUid;
     }
     function activeClassroomStudent(teacherUid, roomId) {
       return signedIn()
+        && firestore.get(/databases/(default)/documents/studentProfiles/$(request.auth.uid)).data != null
+        && firestore.get(/databases/(default)/documents/teacherRooms/$(roomId)).data != null
         && firestore.get(/databases/(default)/documents/studentProfiles/$(request.auth.uid)).data.teacherUid == teacherUid
         && firestore.get(/databases/(default)/documents/studentProfiles/$(request.auth.uid)).data.roomId == roomId
         && firestore.get(/databases/(default)/documents/studentProfiles/$(request.auth.uid)).data.status == 'active'
