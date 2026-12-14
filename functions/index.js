@@ -285,7 +285,10 @@ exports.payTeacherClassroomSubscription = onCall(async (request) => {
   const studentSnap = await studentRef.get();
   if (!studentSnap.exists) throw new HttpsError("not-found", "حساب الطالب غير موجود.");
   const teacherUid = studentSnap.data().teacherUid;
+  const roomId = studentSnap.data().roomId;
   if (studentSnap.data().status !== "active") throw new HttpsError("failed-precondition", "حساب الطالب موقوف.");
+  if (typeof roomId !== "string" || !roomId) throw new HttpsError("failed-precondition", "غرفة الطالب غير محددة.");
+  const roomRef = db.doc("teacherRooms/" + roomId);
   const payerUid = payer === "student" ? studentUid : teacherUid;
   if (callerUid !== payerUid) throw new HttpsError("permission-denied", "لا تملك صلاحية تنفيذ هذا الدفع.");
   const paymentId = crypto.createHash("sha256").update(callerUid + ":classroom:" + studentUid + ":" + requestId).digest("hex");
@@ -294,10 +297,13 @@ exports.payTeacherClassroomSubscription = onCall(async (request) => {
   const revenueRef = db.doc("walletPlatformRevenue/main");
   const amountIQD = 1000, periodMs = 30 * 24 * 60 * 60 * 1000;
   return db.runTransaction(async (tx) => {
-    const [prior, currentStudent] = await Promise.all([tx.get(paymentRef), tx.get(studentRef)]);
+    const [prior, currentStudent, currentRoom] = await Promise.all([tx.get(paymentRef), tx.get(studentRef), tx.get(roomRef)]);
     if (prior.exists) return { success: true, duplicate: true };
-    if (!currentStudent.exists || currentStudent.data().status !== "active" || currentStudent.data().teacherUid !== teacherUid) {
-      throw new HttpsError("failed-precondition", "تعذر التحقق من حساب الطالب.");
+    if (!currentStudent.exists || currentStudent.data().status !== "active" ||
+        currentStudent.data().teacherUid !== teacherUid || currentStudent.data().roomId !== roomId ||
+        !currentRoom.exists || currentRoom.data().teacherUid !== teacherUid ||
+        currentRoom.data().status !== "active" || currentRoom.data().accessType !== "private") {
+      throw new HttpsError("failed-precondition", "هذا الاشتراك متاح للغرف الخاصة النشطة فقط.");
     }
     await requireVerifiedWallet(payerUid, tx);
     const [walletSnap, revenueSnap] = await Promise.all([tx.get(walletRef), tx.get(revenueRef)]);
