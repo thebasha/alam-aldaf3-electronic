@@ -8,6 +8,7 @@ const files = [
   "firebase.bundle.js",
   "admob.bundle.js",
   "ota-updater.bundle.js",
+  "android-lifecycle.bundle.js",
   "aipos.js",
   "taxi-delivery.js",
   "kulshi-refresh.js",
