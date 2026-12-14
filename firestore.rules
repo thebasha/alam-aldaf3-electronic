@@ -58,7 +58,7 @@ service cloud.firestore {
       && (!('taxiPlate' in request.resource.data) || (request.resource.data.taxiPlate is string && request.resource.data.taxiPlate.size() <= 30))
       && (!('taxiGovernorate' in request.resource.data) || (request.resource.data.taxiGovernorate is string && request.resource.data.taxiGovernorate.size() <= 50))
       && (!('taxiCity' in request.resource.data) || (request.resource.data.taxiCity is string && request.resource.data.taxiCity.size() <= 80))
-      && (!('requestedRole' in request.resource.data) || request.resource.data.requestedRole != 'taxi' || (request.resource.data.taxiVehicle is string && request.resource.data.taxiVehicle.size() > 0 && request.resource.data.taxiPlate is string && request.resource.data.taxiPlate.size() > 0 && request.resource.data.taxiGovernorate is string && request.resource.data.taxiCity is string))
+      && (request.resource.data.get('requestedRole', '') != 'taxi' || (request.resource.data.taxiVehicle is string && request.resource.data.taxiVehicle.size() > 0 && request.resource.data.taxiPlate is string && request.resource.data.taxiPlate.size() > 0 && request.resource.data.taxiGovernorate is string && request.resource.data.taxiCity is string))
       && (!('shopName' in request.resource.data) || (request.resource.data.shopName is string && request.resource.data.shopName.size() <= 100))
       && (!('governorate' in request.resource.data) || (request.resource.data.governorate is string && request.resource.data.governorate.size() <= 50))
       && (!('city' in request.resource.data) || (request.resource.data.city is string && request.resource.data.city.size() <= 80))
