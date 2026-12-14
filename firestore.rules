@@ -124,10 +124,11 @@ service cloud.firestore {
       && request.resource.data.sellerUsername.size() <= 20
       && (!("sparePartCategory" in request.resource.data) || (request.resource.data.sparePartCategory is string && request.resource.data.sparePartCategory.size() <= 80))
       && (!("phoneModel" in request.resource.data) || (request.resource.data.phoneModel is string && request.resource.data.phoneModel.size() <= 90))
-      && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountType in ['trader', 'office', 'consumer', 'doctor', 'pharmacy', 'taxi', 'doctor_pending', 'pharmacy_pending', 'taxi_pending']
-      && request.resource.data.sellerRole == (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountType in ['trader', 'office'] ? get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountType : 'consumer')
+      // Product marketplace publishing is reserved for approved, subscribed traders and offices.
+      && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountType in ['trader', 'office']
+      && request.resource.data.sellerRole == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountType
       && request.resource.data.priceKind == (request.resource.data.sellerRole == 'trader' ? 'wholesale' : 'retail')
-      && (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountType in ['trader', 'office'] ? hasValidTraderSubscription(request.auth.uid) : true)
+      && hasValidTraderSubscription(request.auth.uid)
       && request.resource.data.section in ['accessories', 'spare_parts', 'phones', 'cards', 'games', 'telecom', 'internet', 'property', 'vehicles', 'pets', 'food', 'construction', 'other']
       && request.resource.data.category is string
       && request.resource.data.category.size() <= 60

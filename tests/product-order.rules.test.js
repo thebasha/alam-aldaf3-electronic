@@ -2,7 +2,7 @@ import test, { before, after } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { initializeTestEnvironment, assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
-import { doc, setDoc, runTransaction, serverTimestamp } from "firebase/firestore";
+import { doc, setDoc, runTransaction, serverTimestamp, Timestamp } from "firebase/firestore";
 
 const projectId = "demo-alam-product-order-guard";
 let env;
@@ -17,6 +17,20 @@ before(async () => {
       uid: "buyer-uid-001",
       accountType: "consumer",
       accountStatus: "active"
+    });
+    await setDoc(doc(ctx.firestore(), "users/consumer-publisher"), {
+      uid: "consumer-publisher", accountType: "consumer", accountStatus: "active"
+    });
+    await setDoc(doc(ctx.firestore(), "users/trader-without-subscription"), {
+      uid: "trader-without-subscription", accountType: "trader", accountStatus: "active"
+    });
+    await setDoc(doc(ctx.firestore(), "users/trader-with-subscription"), {
+      uid: "trader-with-subscription", accountType: "trader", accountStatus: "active"
+    });
+    await setDoc(doc(ctx.firestore(), "appSettings/traderSubscriptions"), { enabled: true });
+    await setDoc(doc(ctx.firestore(), "subscriptions/trader-with-subscription"), {
+      uid: "trader-with-subscription", role: "trader", status: "active",
+      expiresAt: Timestamp.fromDate(new Date(Date.now() + 86400000))
     });
     await setDoc(doc(ctx.firestore(), "listings/listing-001"), {
       ownerUid: "seller-uid-001",
@@ -134,4 +148,49 @@ test("لا يمكن تزوير إجمالي الفاتورة المخزّن", as
   await assertFails(atomicPurchase(db, "order-forged-total", validOrder({
     grandTotalIQD: 999999
   })));
+});
+
+
+function validListing(overrides = {}) {
+  return {
+    ownerUid: "trader-with-subscription",
+    sellerName: "متجر اختبار",
+    sellerUsername: "test_store",
+    sellerRole: "trader",
+    priceKind: "wholesale",
+    section: "phones",
+    category: "هواتف",
+    title: "هاتف تجريبي",
+    description: "وصف اختبار",
+    priceIQD: 100000,
+    quantity: 3,
+    city: "بغداد",
+    contact: "07700000000",
+    imagePaths: [],
+    imageData: "",
+    location: null,
+    status: "approved",
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+    ...overrides
+  };
+}
+
+test("المواطن لا يستطيع نشر منتج في سوق التجار", async () => {
+  const db = env.authenticatedContext("consumer-publisher").firestore();
+  await assertFails(setDoc(doc(db, "listings/consumer-listing"), validListing({
+    ownerUid: "consumer-publisher", sellerRole: "consumer", priceKind: "retail"
+  })));
+});
+
+test("التاجر دون اشتراك فعال لا يستطيع نشر منتج", async () => {
+  const db = env.authenticatedContext("trader-without-subscription").firestore();
+  await assertFails(setDoc(doc(db, "listings/trader-no-subscription"), validListing({
+    ownerUid: "trader-without-subscription"
+  })));
+});
+
+test("التاجر ذو الاشتراك الفعال يستطيع نشر منتج", async () => {
+  const db = env.authenticatedContext("trader-with-subscription").firestore();
+  await assertSucceeds(setDoc(doc(db, "listings/trader-active-subscription"), validListing()));
 });
