@@ -1,1 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t"><title id="t">شعار كلشي يمك</title><rect width="512" height="512" rx="116" fill="#fff"/><circle cx="256" cy="256" r="207" fill="none" stroke="#7138b8" stroke-width="20"/><path d="M178 118V394" fill="none" stroke="#7138b8" stroke-width="31" stroke-linecap="round"/><path d="M178 256L335 126M178 256L337 387" fill="none" stroke="#2867d7" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">K - كلشي يمك</title><desc id="desc">حرف K أبيض وأصفر داخل حقيبة تسوق زرقاء</desc>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1768e8"/><stop offset="1" stop-color="#082b78"/></linearGradient><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe66b"/><stop offset="1" stop-color="#f2ad12"/></linearGradient></defs>
+<rect x="8" y="8" width="496" height="496" rx="112" fill="url(#bg)"/>
+<path d="M142 176h228l26 270H116z" fill="#0b3b91" stroke="#dcecff" stroke-width="12" stroke-linejoin="round"/>
+<path d="M190 184v-40c0-52 27-88 66-88s66 36 66 88v40" fill="none" stroke="#8cc8ff" stroke-width="24" stroke-linecap="round"/>
+<path d="M208 230v164M208 312l112-93M208 312l117 94" fill="none" stroke="#fff" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M279 253l47-40M282 365l50 42" fill="none" stroke="url(#gold)" stroke-width="24" stroke-linecap="round"/>
+<path d="M104 430c91 53 220 53 304-2" fill="none" stroke="url(#gold)" stroke-width="17" stroke-linecap="round"/>
+</svg>
