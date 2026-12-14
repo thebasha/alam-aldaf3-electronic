@@ -7726,4 +7726,99 @@ html,body,#appView{
 })();
 </script>
 
+
+<style id="kulshi-razer-wallet-v1">
+#wallet .kulshi-wallet-hero{position:relative;overflow:hidden;border-radius:22px;padding:20px;color:#fff;background:radial-gradient(circle at 90% 0%,#5941a5 0,transparent 38%),linear-gradient(130deg,#17143e,#28206b 58%,#102e59);border:1px solid #7564c7;box-shadow:0 12px 30px #17143e30;margin:12px 0 16px}
+#wallet .kulshi-wallet-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#wallet .kulshi-wallet-brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px}
+#wallet .kulshi-wallet-mark{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:#ffffff18;border:1px solid #ffffff35;color:#ffd45c;font-size:25px}
+#wallet .kulshi-wallet-tag{font-size:11px;background:#ffd45c;color:#241b54;padding:6px 10px;border-radius:30px;font-weight:800}
+#wallet .kulshi-wallet-id{margin-top:18px;padding:10px 12px;border-radius:12px;background:#ffffff12;border:1px solid #ffffff20;display:flex;justify-content:space-between;align-items:center;gap:10px}
+#wallet .kulshi-wallet-id small{display:block;color:#d9d5f4;font-size:11px}
+#wallet .kulshi-wallet-id strong{font-size:15px;letter-spacing:1px;direction:ltr;display:inline-block}
+#wallet .kulshi-copy{border:1px solid #ffffff55;background:#ffffff12;color:#fff;border-radius:9px;padding:7px 10px}
+#wallet .kulshi-balance-label{display:block;color:#d9d5f4;margin-top:20px;font-size:12px}
+#wallet .kulshi-balance-value{font-size:32px;font-weight:900;margin:4px 0 2px}
+#wallet .kulshi-wallet-currency{font-size:13px;color:#eee9ff}
+#wallet .kulshi-topup{border:1px solid var(--border,#e2e8f0);border-radius:18px;padding:16px;margin:12px 0;background:var(--card,#fff)}
+#wallet .kulshi-topup h3{margin:0 0 5px}
+#wallet .kulshi-topup .muted{margin-top:0}
+#wallet .kulshi-amount-input{width:100%;font-size:20px;font-weight:800;padding:13px;border:1px solid #cbd5e1;border-radius:12px;direction:ltr;text-align:left;box-sizing:border-box}
+#wallet .kulshi-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+#wallet .kulshi-preset{border:1px solid #d7d9e7;border-radius:11px;background:#f7f7fc;color:#29245c;padding:11px 5px;font-weight:800}
+#wallet .kulshi-preset:focus,#wallet .kulshi-preset.active{outline:2px solid #6d55bd;background:#eee9ff}
+#wallet .kulshi-payments{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+#wallet .kulshi-payment{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:right;padding:11px;border:1px solid #d9dce8;border-radius:12px;background:var(--card,#fff);color:inherit}
+#wallet .kulshi-payment b{font-size:13px}
+#wallet .kulshi-payment small{display:block;font-size:10px;color:#788096;margin-top:3px}
+#wallet .kulshi-payment.selected{border:2px solid #5c49a7;background:#f5f1ff}
+#wallet .kulshi-topup-note{font-size:11px;color:#737b8c;line-height:1.7;margin-top:12px}
+@media(max-width:380px){#wallet .kulshi-presets{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<script id="kulshi-razer-wallet-v1">
+(function(){
+ function initKulshiWallet(){
+  const wallet=document.getElementById("wallet");
+  if(!wallet||wallet.dataset.kulshiRazerReady==="1")return;
+  wallet.dataset.kulshiRazerReady="1";
+  const hero=document.createElement("section");
+  hero.className="kulshi-wallet-hero";
+  hero.innerHTML='<div class="kulshi-wallet-top"><div class="kulshi-wallet-brand"><span class="kulshi-wallet-mark">K</span><span>محفظة كلشي يمك</span></div><span class="kulshi-wallet-tag">محفظتك الرقمية</span></div><div class="kulshi-wallet-id"><div><small>معرّف محفظتك الخاص</small><strong id="kulshiWalletId">جارٍ إصدار المعرّف...</strong></div><button type="button" class="kulshi-copy" id="kulshiCopyWalletId">نسخ</button></div><span class="kulshi-balance-label">رصيدك المتاح</span><div class="kulshi-balance-value"><span id="kulshiHeroBalance">0</span></div><div class="kulshi-wallet-currency">دينار عراقي (IQD)</div>';
+  const topup=document.createElement("section");
+  topup.className="kulshi-topup";
+  topup.innerHTML='<h3>إعادة شحن المحفظة</h3><p class="muted">اختر مبلغاً ثابتاً أو أدخل المبلغ الذي تريده.</p><label for="kulshiTopupAmount">مبلغ الشحن بالدينار العراقي</label><input id="kulshiTopupAmount" class="kulshi-amount-input" type="number" min="1000" step="250" inputmode="numeric" placeholder="أدخل المبلغ"><div class="kulshi-presets"><button class="kulshi-preset" type="button" data-amount="5000">5,000 د.ع</button><button class="kulshi-preset" type="button" data-amount="10000">10,000 د.ع</button><button class="kulshi-preset" type="button" data-amount="25000">25,000 د.ع</button><button class="kulshi-preset" type="button" data-amount="50000">50,000 د.ع</button><button class="kulshi-preset" type="button" data-amount="100000">100,000 د.ع</button><button class="kulshi-preset" type="button" data-amount="250000">250,000 د.ع</button></div><h3 style="margin-top:16px">حدد طريقة الدفع</h3><div class="kulshi-payments" id="kulshiWalletPayments"><button type="button" class="kulshi-payment selected" data-method="سوبر كي"><span>🟦 <b>سوبر كي</b><small>طلب شحن للمراجعة</small></span><span>›</span></button><button type="button" class="kulshi-payment" data-method="Mastercard"><span>💳 <b>Visa / Mastercard</b><small>يتطلب بوابة دفع</small></span><span>›</span></button><button type="button" class="kulshi-payment" data-method="paypal_transfer"><span>🌐 <b>PayPal</b><small>يتطلب ربط الحساب</small></span><span>›</span></button><button type="button" class="kulshi-payment" data-method="American Express"><span>💠 <b>American Express</b><small>غير مفعّل حالياً</small></span><span>›</span></button><button type="button" class="kulshi-payment" data-method="Diners Club"><span>💳 <b>Diners Club</b><small>غير مفعّل حالياً</small></span><span>›</span></button><button type="button" class="kulshi-payment" data-method="paysafecard"><span>🎫 <b>paysafecard</b><small>غير مفعّل حالياً</small></span><span>›</span></button></div><button type="button" class="primary full" id="kulshiTopupContinue" style="margin-top:14px">متابعة طلب الشحن</button><p class="kulshi-topup-note">اختيار وسيلة الدفع ينشئ طلباً فقط إذا لم تكن بوابتها مرتبطة. لا يتم إضافة الرصيد إلا بعد التحقق من وصول المبلغ فعلياً.</p>';
+  wallet.insertBefore(topup,wallet.firstChild);
+  wallet.insertBefore(hero,topup);
+  const balance=document.getElementById("balance2"),number=document.getElementById("walletNumberLabel");
+  function sync(){
+   const id=number&&number.textContent.trim();
+   const idEl=document.getElementById("kulshiWalletId");
+   if(idEl&&id&&id!=="جارٍ الإصدار..."&&id!=="غير متاح حالياً")idEl.textContent=id;
+   const b=balance?balance.textContent.trim():"0";
+   const heroB=document.getElementById("kulshiHeroBalance");
+   if(heroB)heroB.textContent=b||"0";
+  }
+  sync();
+  if(number&&window.MutationObserver)new MutationObserver(sync).observe(number,{childList:true,subtree:true,characterData:true});
+  if(balance&&window.MutationObserver)new MutationObserver(sync).observe(balance,{childList:true,subtree:true,characterData:true});
+  document.getElementById("kulshiCopyWalletId").addEventListener("click",async function(){
+   const id=document.getElementById("kulshiWalletId").textContent.trim();
+   if(!id||id.includes("جارٍ")){alert("معرّف المحفظة لم يصدر بعد.");return;}
+   try{await navigator.clipboard.writeText(id);this.textContent="تم النسخ";setTimeout(()=>this.textContent="نسخ",1600);}catch(e){alert("تعذر النسخ. يمكنك تحديد المعرّف ونسخه يدوياً.");}
+  });
+  let selectedMethod="سوبر كي";
+  wallet.querySelectorAll(".kulshi-payment").forEach(btn=>btn.addEventListener("click",()=>{
+   selectedMethod=btn.dataset.method;
+   wallet.querySelectorAll(".kulshi-payment").forEach(x=>x.classList.toggle("selected",x===btn));
+  }));
+  wallet.querySelectorAll(".kulshi-preset").forEach(btn=>btn.addEventListener("click",()=>{
+   document.getElementById("kulshiTopupAmount").value=btn.dataset.amount;
+   wallet.querySelectorAll(".kulshi-preset").forEach(x=>x.classList.toggle("active",x===btn));
+  }));
+  document.getElementById("kulshiTopupContinue").addEventListener("click",()=>{
+   const amount=Math.trunc(Number(document.getElementById("kulshiTopupAmount").value));
+   if(!Number.isFinite(amount)||amount<1000){alert("الحد الأدنى للشحن 1,000 دينار عراقي.");return;}
+   const modalAmount=document.getElementById("walletAmount");
+   const modalMethod=document.getElementById("walletMethod");
+   const modalTitle=document.getElementById("walletModalTitle");
+   if(!modalAmount||!modalMethod||!document.getElementById("walletModal")){alert("نموذج طلب الشحن غير متاح حالياً.");return;}
+   if(!Array.from(modalMethod.options).some(o=>o.value===selectedMethod||o.text===selectedMethod)){
+    const option=document.createElement("option");option.value=selectedMethod;option.textContent=selectedMethod;modalMethod.appendChild(option);
+   }
+   modalAmount.value=String(amount);
+   modalMethod.value=selectedMethod;
+   if(typeof window.walletAction!=="undefined")window.walletAction="deposit";
+   modalTitle.textContent="طلب شحن المحفظة – "+selectedMethod;
+   document.getElementById("walletModal").classList.remove("hidden");
+   document.getElementById("walletModal").style.display="grid";
+  });
+  const oldShowPage=window.showPage;
+  if(typeof oldShowPage==="function"&&!oldShowPage.__kulshiWalletHook){
+   const wrapped=function(id){const out=oldShowPage.apply(this,arguments);if(id==="wallet")setTimeout(sync,50);return out;};
+   wrapped.__kulshiWalletHook=true;window.showPage=wrapped;
+  }
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initKulshiWallet,{once:true});else initKulshiWallet();
+})();
+</script>
 </body>
