@@ -9283,3 +9283,45 @@ body:has(#loginView:not(.hidden)) #loginView .entry-ad small{font-size:9px!impor
 </style>
 
 <script src="./android-lifecycle.bundle.js"></script>
+
+<style id="kulshi-compact-icons-and-navigation-v1">
+#appView .kulshi-home-category-card .kulshi-category-icon{flex-basis:30px!important;width:30px!important;height:30px!important;border-radius:9px!important;font-size:18px!important}
+#appView .kulshi-home-category-card{gap:7px!important;padding:8px!important;min-height:64px!important}
+#appView .kulshi-home-category-card strong{font-size:11px!important}
+#appView .kulshi-home-category-card small{font-size:9px!important}
+#appView #bashaDrawer .alam-menu-toggle,#appView #bashaDrawer .alam-menu-direct{min-height:40px!important;padding:7px 10px!important;gap:8px!important;font-size:13px!important}
+#appView #bashaDrawer .alam-menu-toggle :is(svg,img,i),#appView #bashaDrawer .alam-menu-direct :is(svg,img,i){width:18px!important;height:18px!important;max-width:18px!important;max-height:18px!important;font-size:17px!important}
+#appView #bashaDrawer .alam-menu-items button{min-height:35px!important;padding:6px 10px!important;font-size:12px!important}
+#appView #bashaDrawer .alam-menu-items button :is(svg,img,i){width:16px!important;height:16px!important;font-size:15px!important}
+#appView #nav{min-height:52px!important;padding:2px 4px calc(2px + env(safe-area-inset-bottom))!important}
+#appView #nav .navinner{min-height:46px!important;gap:1px!important;align-items:stretch!important}
+#appView #nav .navinner button{min-width:0!important;min-height:44px!important;padding:3px 1px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;overflow:hidden!important}
+#appView #nav .navinner button :is(svg,img,i){width:17px!important;height:17px!important;max-width:17px!important;max-height:17px!important;font-size:16px!important;line-height:17px!important;object-fit:contain!important}
+#appView #nav .navinner button b,#appView #nav .navinner button span{font-size:9px!important;line-height:1.15!important;white-space:nowrap!important}
+@media(max-width:380px){#appView #nav .navinner button b,#appView #nav .navinner button span{font-size:8px!important}#appView #nav .navinner button :is(svg,img,i){width:15px!important;height:15px!important;font-size:14px!important}}
+</style>
+<script id="kulshi-remove-exact-duplicate-menu-items-v1">
+(function(){
+"use strict";
+function clean(root){
+ if(!root)return;
+ const seen=new Set();
+ root.querySelectorAll("button,a,[role=button]").forEach(el=>{
+  if(!el.isConnected)return;
+  const label=(el.getAttribute("aria-label")||el.innerText||el.textContent||"").replace(/\s+/g," ").trim();
+  const action=el.getAttribute("data-page")||el.getAttribute("data-action")||el.getAttribute("data-target")||el.getAttribute("href")||el.getAttribute("onclick")||"";
+  if(!label||!action)return;
+  const key=label+"|"+action;
+  if(seen.has(key)){el.remove();return}
+  seen.add(key);
+ });
+}
+function run(){clean(document.querySelector("#bashaDrawer nav"));clean(document.querySelector("#nav .navinner"))}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run,{once:true});else run();
+if(typeof MutationObserver!=="undefined"){
+ const observer=new MutationObserver(run),drawer=document.getElementById("bashaDrawer"),nav=document.getElementById("nav");
+ if(drawer)observer.observe(drawer,{childList:true,subtree:true});
+ if(nav)observer.observe(nav,{childList:true,subtree:true});
+}
+})();
+</script>
