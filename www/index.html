@@ -1269,7 +1269,8 @@ body:has(#loginView:not(.hidden)) .auth-message{color:#45658d}
   </div>
   <div class="notice" style="margin-top:12px" data-i="paymentNotice">تتوفر خيارات بطاقة التعبئة وVisa وMaster Card وFIB وS وAsiaPay وFastPay وSuper Qi وPayPal وMoneyGram وAsia Pay. إرسال طلب التعبئة لا يعني وصول الأموال؛ يضاف الرصيد بعد تحقق الإدارة، إلى حين تفعيل الربط الرسمي المباشر. لا تدخل رقم البطاقة الكامل أو CVV أو كلمة المرور أو رمز OTP هنا.</div>
  </section>
-<section id="adminWalletPanel" class="page"><h2>💳 الغرفة المالية للمدير</h2><div class="panel"><h3>🌐 استقبال الإيداعات العالمية – PayPal</h3><div class="notice">حساب الاستلام الخاص بالمدير، وتبقى إدارة الإيداعات العالمية ومراجعتها حصراً في لوحة المدير.</div><div class="field"><p class="muted">بيانات الاستلام محفوظة خارج ملفات الواجهة العامة ولا تُعرض للزوار.</p></div><p class="muted">الحالة: استقبال يدوي بعد التحقق من وصول التحويل داخل حساب PayPal. لا يوجد ربط API مباشر مفعل حالياً.</p></div><div class="panel"><h3>💳 استقبال الأموال العالمية – Payoneer (بايونير)</h3><div class="notice">إعداد حساب Payoneer خاص بالمدير فقط. عند تفعيل الربط الرسمي يمكن تسجيل المبالغ المستلمة وإضافتها إلى محفظة المدير بعد تأكيد التسوية الفعلية.</div><div class="field"><label>بريد/معرّف حساب Payoneer</label><input id="adminPayoneerAccount" type="text" placeholder="أدخل بريد أو معرّف حساب المدير" dir="ltr" autocomplete="off"></div><div class="field"><label>وجهة الأموال بعد الاستلام</label><input value="محفظة المدير داخل التطبيق (بعد التحقق والتسوية)" readonly></div><div class="field"><label>خيارات استخدام الرصيد</label><input value="الدفع داخل التطبيق · التحويل · طلب السحب إلى مصرف أهلي مدعوم" readonly></div><p class="muted">الحالة: غير مربوط API حالياً. هذه واجهة إعداد فقط؛ لا تُضاف أموال إلى المحفظة تلقائياً ولا يتم تحويلها أو سحبها قبل توفير اعتماد Payoneer الرسمي، والتحقق من وصول الأموال، وتفعيل مسارات السحب المصرفي المسموح بها. لا تدخل كلمة المرور أو رمز التحقق هنا.</p></div><div class="panel"><h3>🌍 استقبال التحويلات العالمية – MoneyGram</h3><div class="notice">قسم خاص بالمدير لإدارة التحويلات الواردة عبر موني جرام. لا تظهر بيانات الاستلام أو إعدادات الحساب للمستخدمين.</div><div class="field"><label>وسيلة الاستلام</label><input value="MoneyGram – موني جرام" readonly></div><div class="field"><label>اسم المستلم المسجل لدى MoneyGram</label><input id="adminMoneyGramReceiver" placeholder="أدخل اسم المستلم المطابق للهوية عند توفره"></div><div class="field"><label>رقم/مرجع حساب الاستلام أو تعليمات التحويل</label><input id="adminMoneyGramReference" placeholder="أدخل بيانات الاستلام الرسمية هنا" dir="ltr"></div><p class="muted">الحالة: إعداد يدوي بانتظار بيانات حساب الاستلام الرسمية. لا يوجد ربط API أو تحقق آلي من وصول الحوالات حالياً؛ يعتمد اعتماد الإيداع على مراجعة المدير وإثبات الاستلام.</p></div><div class="panel"><h3>📊 ملخص المحفظة والعمولات</h3><div class="grid"><div><small class="muted">إجمالي العمولات</small><h2 id="financeTotalCommission">0 د.ع</h2></div><div><small class="muted">المسحوب/المحجوز</small><h2 id="financeWithdrawn">0 د.ع</h2></div><div><small class="muted">المتاح للسحب</small><h2 id="financeAvailable">0 د.ع</h2></div></div><button id="financeRefreshBtn" class="secondary full" type="button">تحديث الكشوفات</button></div><div class="panel"><h3>⚙️ جدول عمولات الإيداع والسحب</h3><p class="muted">تُضاف العمولة فوق المبلغ المطلوب. يخصم إجمالي المبلغ والعمولة من المحفظة عند طلب السحب، ويُعاد كاملاً إذا رفض المدير الطلب.</p><div class="grid">
+<section id="adminWalletPanel" class="page"><h2>💳 الغرفة المالية للمدير</h2><div class="panel"><h3>🌐 استقبال الإيداعات العالمية – PayPal</h3><div class="notice">حساب الاستلام الخاص بالمدير، وتبقى إدارة الإيداعات العالمية ومراجعتها حصراً في لوحة المدير.</div><div class="field"><p class="muted">بيانات الاستلام محفوظة خارج ملفات الواجهة العامة ولا تُعرض للزوار.</p></div><p class="muted">الحالة: استقبال يدوي بعد التحقق من وصول التحويل داخل حساب PayPal. لا يوجد ربط API مباشر مفعل حالياً.</p></div><div class="panel"><h3>💳 استقبال الأموال العالمية – Payoneer (بايونير)</h3><div class="notice">إعداد حساب Payoneer خاص بالمدير فقط. عند تفعيل الربط الرسمي يمكن تسجيل المبالغ المستلمة وإضافتها إلى محفظة المدير بعد تأكيد التسوية الفعلية.</div><div class="field"><label>بريد/معرّف حساب Payoneer</label><input id="adminPayoneerAccount" type="text" placeholder="أدخل بريد أو معرّف حساب المدير" dir="ltr" autocomplete="off"></div><div class="field"><label>وجهة الأموال بعد الاستلام</label><input value="محفظة المدير داخل التطبيق (بعد التحقق والتسوية)" readonly></div><div class="field"><label>خيارات استخدام الرصيد</label><input value="الدفع داخل التطبيق · التحويل · طلب السحب إلى مصرف أهلي مدعوم" readonly></div><p class="muted">الحالة: غير مربوط API حالياً. هذه واجهة إعداد فقط؛ لا تُضاف أموال إلى المحفظة تلقائياً ولا يتم تحويلها أو سحبها قبل توفير اعتماد Payoneer الرسمي، والتحقق من وصول الأموال، وتفعيل مسارات السحب المصرفي المسموح بها. لا تدخل كلمة المرور أو رمز التحقق هنا.</p></div><div class="panel"><h3>🌍 استقبال التحويلات العالمية – MoneyGram</h3><div class="notice">قسم خاص بالمدير لإدارة التحويلات الواردة عبر موني جرام. لا تظهر بيانات الاستلام أو إعدادات الحساب للمستخدمين.</div><div class="field"><label>وسيلة الاستلام</label><input value="MoneyGram – موني جرام" readonly></div><div class="field"><label>اسم المستلم المسجل لدى MoneyGram</label><input id="adminMoneyGramReceiver" placeholder="أدخل اسم المستلم المطابق للهوية عند توفره"></div><div class="field"><label>رقم/مرجع حساب الاستلام أو تعليمات التحويل</label><input id="adminMoneyGramReference" placeholder="أدخل بيانات الاستلام الرسمية هنا" dir="ltr"></div><p class="muted">الحالة: إعداد يدوي بانتظار بيانات حساب الاستلام الرسمية. لا يوجد ربط API أو تحقق آلي من وصول الحوالات حالياً؛ يعتمد اعتماد الإيداع على مراجعة المدير وإثبات الاستلام.</p></div><div class="panel"><h3>📊 ملخص المحفظة والعمولات</h3><div class="grid"><div><small class="muted">إجمالي العمولات</small><h2 id="financeTotalCommission">0 د.ع</h2></div><div><small class="muted">المسحوب/المحجوز</small><h2 id="financeWithdrawn">0 د.ع</h2></div><div><small class="muted">المتاح للسحب</small><h2 id="financeAvailable">0 د.ع</h2></div></div><button id="financeRefreshBtn" class="secondary full" type="button">تحديث الكشوفات</button></div><div class="panel"><h3>⚙️ سعر الإعلان الإضافي</h3><p class="muted">إعلان مجاني واحد لكل حساب خلال 24 ساعة. بعد ذلك يمكن نشر إعلان إضافي مقابل السعر المحدد من المدير، ويُخصم من محفظة المستخدم بعد موافقته.</p><div class="field"><label for="paidAdPriceIQD">سعر الإعلان الإضافي بالدينار العراقي</label><input id="paidAdPriceIQD" type="number" min="1" max="100000" step="1" value="1000"></div><button id="savePaidAdPrice" class="primary full" type="button">حفظ سعر الإعلان</button><p id="paidAdPriceState" class="muted" aria-live="polite"></p></div>
+<div class="panel"><h3>⚙️ جدول عمولات الإيداع والسحب</h3><p class="muted">تُضاف العمولة فوق المبلغ المطلوب. يخصم إجمالي المبلغ والعمولة من المحفظة عند طلب السحب، ويُعاد كاملاً إذا رفض المدير الطلب.</p><div class="grid">
  <div class="field"><label>أعلى مبلغ للشريحة 1</label><input id="walletFeeMax1" type="number" min="1000" max="50000000" value="1000"></div><div class="field"><label>عمولة الشريحة 1</label><input id="walletFeeValue1" type="number" min="0" max="100000" value="1000"></div>
  <div class="field"><label>أعلى مبلغ للشريحة 2</label><input id="walletFeeMax2" type="number" min="1001" max="50000000" value="25000"></div><div class="field"><label>عمولة الشريحة 2</label><input id="walletFeeValue2" type="number" min="0" max="100000" value="1500"></div>
  <div class="field"><label>أعلى مبلغ للشريحة 3</label><input id="walletFeeMax3" type="number" min="25001" max="50000000" value="250000"></div><div class="field"><label>عمولة الشريحة 3</label><input id="walletFeeValue3" type="number" min="0" max="100000" value="3000"></div>
@@ -2145,7 +2146,7 @@ $("stopBarcodeScan")?.addEventListener("click",stopBarcodeScanner);
  $("listingCamera")?.addEventListener("change",function(){handleListingImageChange(this);});
 $("productListingForm").addEventListener("submit",async function(e){
  e.preventDefault();
- if(!(await canTraderPublish()))return;
+ if(!(await canTraderPublish(true)))return;
  const btn=$("publishListingBtn"),state=$("listingSaveState");
  if(!auth.currentUser){state.textContent="سجّل الدخول إلى حسابك أولاً ثم أعد نشر الإعلان.";return;}
  btn.disabled=true;state.textContent="جارٍ تجهيز الصورة وإرسال الإعلان…";
@@ -2461,7 +2462,7 @@ async function loadWalletHistory(){
  if(!auth.currentUser)return;
  const snap=await db.collection("walletTransactions").where("uid","==",auth.currentUser.uid).limit(30).get();
  if(snap.empty){$("walletHistory").innerHTML='<div class="panel empty">لا توجد حركات مالية حتى الآن.</div>';return;}
- $("walletHistory").innerHTML=snap.docs.map(doc=>{const x=doc.data();const label=({transfer_in:"استلام تحويل",transfer_out:"إرسال تحويل",deposit:"إيداع",withdrawal:"سحب",subscription_payment:"دفع اشتراك",product_payment:"شراء منتج"})[x.type]||"عملية محفظة";return '<div class="panel rowitem"><span><strong>'+label+'</strong><small class="muted" style="display:block">'+(x.createdAt&&x.createdAt.toDate?x.createdAt.toDate().toLocaleString("ar-IQ"):"")+'</small></span><strong>'+Number(x.amountIQD||0).toLocaleString("en-US")+' د.ع</strong></div>';}).join("");
+ $("walletHistory").innerHTML=snap.docs.map(doc=>{const x=doc.data();const label=({transfer_in:"استلام تحويل",transfer_out:"إرسال تحويل",deposit:"إيداع",withdrawal:"سحب",subscription_payment:"دفع اشتراك",product_payment:"شراء منتج",paid_ad:"نشر إعلان إضافي"})[x.type]||"عملية محفظة";return '<div class="panel rowitem"><span><strong>'+label+'</strong><small class="muted" style="display:block">'+(x.createdAt&&x.createdAt.toDate?x.createdAt.toDate().toLocaleString("ar-IQ"):"")+'</small></span><strong>'+Number(x.amountIQD||0).toLocaleString("en-US")+' د.ع</strong></div>';}).join("");
 }
 async function showApp(){resetInactivityTimer();$("loginView").classList.add("hidden");$("appView").classList.remove("hidden");$("nav").classList.remove("hidden");
 /* Manager publishing and push-notification workspace */
@@ -2543,6 +2544,14 @@ async function hasActivePublishingSubscription(uid,role){
 }
 async function createListingWithQuota(listing){
  const user=auth.currentUser;if(!user)throw new Error("سجّل الدخول أولاً.");
+ if(window.__paidListingRequired){
+  try{
+   const result=await walletFunctions.httpsCallable("publishPaidListing")({listing,expectedPriceIQD:window.__paidListingPriceIQD});
+   window.__lastListingPayment={feeIQD:Number(result.data.feeIQD||0),paid:result.data.paid===true};
+   await loadWalletAccount();
+   return db.collection("listings").doc(result.data.listingId);
+  }finally{window.__paidListingRequired=false;window.__paidListingPriceIQD=0;}
+ }
  const profileSnap=await db.collection("users").doc(user.uid).get(),profile=profileSnap.exists?profileSnap.data():{};
  const role=profile.accountType||"consumer";
  const paid=await hasActivePublishingSubscription(user.uid,role);
@@ -2555,7 +2564,7 @@ async function createListingWithQuota(listing){
  await batch.commit();
  return listingRef;
 }
-async function canTraderPublish(){
+async function canTraderPublish(allowPaid=false){
  if(!auth.currentUser){alert("سجّل الدخول أولاً.");return false;}
  try{
   const roleSnap=await db.collection("users").doc(auth.currentUser.uid).get(),roleData=roleSnap.exists?roleSnap.data():{},approvedRole=roleData.accountType||"consumer";
@@ -2575,12 +2584,29 @@ async function canTraderPublish(){
   const last=usage.exists?subDate(usage.data().lastPostAt):null;
   const next=last?new Date(last.getTime()+24*60*60*1000).toLocaleString("ar-IQ"):"لاحقاً";
   $("listingSaveState").textContent="استخدمت إعلانك المجاني لهذا اليوم. يمكنك النشر مجدداً بعد: "+next+".";
+  if(allowPaid){
+   const settings=await walletFunctions.httpsCallable("getPublishingSettings")({});
+   const price=Number(settings.data.paidAdPriceIQD||1000);
+   const walletSnap=await db.collection("wallets").doc(auth.currentUser.uid).get();
+   if(!walletSnap.exists||Number(walletSnap.data().balanceIQD||0)<price){
+    $("listingSaveState").textContent="استخدمت إعلانك المجاني. سعر الإعلان الإضافي "+price.toLocaleString("en-US")+" د.ع، ورصيد محفظتك لا يكفي.";
+    return false;
+   }
+   const verification=await walletFunctions.httpsCallable("getWalletVerificationStatus")({});
+   if(verification.data.status!=="approved"){
+    $("listingSaveState").textContent="لتفعيل الإعلان المدفوع، أكّد رقم هاتفك أو بريدك الإلكتروني في المحفظة أولاً.";
+    return false;
+   }
+   if(!confirm("استخدمت إعلانك المجاني خلال آخر 24 ساعة.\nسعر الإعلان الإضافي: "+price.toLocaleString("en-US")+" د.ع.\nسيُخصم المبلغ من محفظتك عند نشر الإعلان. هل توافق؟"))return false;
+   window.__paidListingRequired=true;window.__paidListingPriceIQD=price;
+   return true;
+  }
   if(["trader","office","doctor","pharmacy","taxi"].includes(approvedRole)){
    await loadTraderSubscription();
    const message=$("traderSubscriptionMessage");if(message)message.textContent="استخدمت الإعلان المجاني خلال آخر 24 ساعة. يمكنك تفعيل اشتراك حسابك للنشر دون هذا الحد.";
   }
   return false;
- }catch(e){console.error(e);$("listingSaveState").textContent="تعذر التحقق من حصة النشر؛ لم يتم نشر الإعلان.";return false;}
+ }catch(e){console.error(e);$("listingSaveState").textContent=allowPaid?"النشر المدفوع غير مفعّل على Firebase بعد. يتطلب نشر Cloud Functions وتفعيل خطة Blaze.":"تعذر التحقق من حصة النشر؛ لم يتم نشر الإعلان.";return false;}
 }
 $("startTraderTrialBtn").addEventListener("click",async()=>{
  const user=auth.currentUser,btn=$("startTraderTrialBtn"),msg=$("traderSubscriptionMessage");if(!user)return;btn.disabled=true;msg.textContent="جارٍ بدء التجربة المجانية…";
@@ -3038,6 +3064,14 @@ $("walletVerifyMethod").addEventListener("change",refreshWalletVerifyChoices);
 $("walletKycSubmit").addEventListener("click",async()=>{const user=auth.currentUser;if(!user){alert("سجّل الدخول أولاً.");return;}const choices=await refreshWalletVerifyChoices(),method=$("walletVerifyMethod").value;if((method==="phone"&&!choices.phoneOk)||(method==="email"&&!choices.emailOk)){alert("يجب توثيق الوسيلة التي اخترتها أولاً من إعدادات الحساب.");return;}const b=$("walletKycSubmit");b.disabled=true;try{await walletFunctions.httpsCallable("submitWalletVerification")({method});await loadWalletVerification();alert("تم تأكيد "+(method==="phone"?"رقم الهاتف":"البريد الإلكتروني")+" وتفعيل المحفظة.");}catch(e){alert(e.message||"تعذر إكمال التوثيق.");}finally{b.disabled=false;}});
 $("adminWalletMenuBtn").addEventListener("click",()=>{showPage("adminWalletPanel");loadWalletAdminPanel();loadAdminFinanceRoom();});
 $("adminWalletSaveFee").addEventListener("click",async()=>{try{const feeIQD=Number($("adminWalletFee").value);await walletFunctions.httpsCallable("updateWalletTransferFee")({feeIQD});$("adminWalletFeeState").textContent="تم حفظ العمولة.";await loadWalletVerification();}catch(e){$("adminWalletFeeState").textContent=e.message||"تعذر حفظ العمولة."; }});
+$("savePaidAdPrice").addEventListener("click",async()=>{
+ const price=Number($("paidAdPriceIQD").value),button=$("savePaidAdPrice");
+ if(!Number.isSafeInteger(price)||price<1||price>100000){$("paidAdPriceState").textContent="أدخل سعراً بين 1 و100,000 دينار.";return;}
+ button.disabled=true;$("paidAdPriceState").textContent="جارٍ حفظ السعر…";
+ try{await walletFunctions.httpsCallable("updatePublishingSettings")({paidAdPriceIQD:price});$("paidAdPriceState").textContent="تم حفظ سعر الإعلان الإضافي: "+money(price)+" د.ع.";}
+ catch(e){$("paidAdPriceState").textContent=e.message||"تعذر حفظ سعر الإعلان.";}
+ finally{button.disabled=false;}
+});
 $("saveWalletFeeSchedule").addEventListener("click",async()=>{
  const tiers=[];
  for(let i=1;i<=5;i++){const maxAmountIQD=Number($("walletFeeMax"+i).value),feeIQD=Number($("walletFeeValue"+i).value);if(!Number.isSafeInteger(maxAmountIQD)||!Number.isSafeInteger(feeIQD)){ $("depositCommissionState").textContent="أدخل أرقاماً صحيحة في جميع الشرائح.";return;}tiers.push({maxAmountIQD,feeIQD});}
@@ -3059,6 +3093,7 @@ async function loadAdminFinanceRoom(){
   $("financeWithdrawn").textContent=money(d.withdrawnIQD);
   $("financeAvailable").textContent=money(d.availableIQD);
   const tiers=settings.data.tiers||[];
+  try{const publishing=await walletFunctions.httpsCallable("getPublishingSettings")({});$("paidAdPriceIQD").value=Number(publishing.data.paidAdPriceIQD||1000);$("paidAdPriceState").textContent="الإعلان المجاني: مرة واحدة كل 24 ساعة. السعر الإضافي: "+money(publishing.data.paidAdPriceIQD)+" د.ع.";}catch(publishError){$("paidAdPriceState").textContent="إعداد السعر يظهر بعد نشر وظائف Firebase."; }
   $("depositCommissionState").textContent="جدول الرسوم الحالي: "+tiers.map(x=>"حتى "+money(x.maxAmountIQD)+" = "+money(x.feeIQD)).join(" · ");
   tiers.forEach((x,i)=>{const max=$("walletFeeMax"+(i+1)),fee=$("walletFeeValue"+(i+1));if(max)max.value=x.maxAmountIQD;if(fee)fee.value=x.feeIQD;});
   const rows=(items,render,empty)=>items.length?items.map(render).join(""):'<div class="empty">'+empty+'</div>';
