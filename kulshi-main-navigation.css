@@ -28,3 +28,6 @@
 .kulshi-drawer-link{background:#fff}
 @media(min-width:650px){#home .kulshi-main-category-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:11px}#home .kulshi-main-category{min-height:112px}.kulshi-drawer{width:360px}}
 @media(max-width:360px){#home .kulshi-main-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* The new category tiles replace the legacy category buttons; keep the old markup for compatibility without showing duplicates. */
+#home .community-hub > .community-grid{display:none!important}
