@@ -117,3 +117,10 @@ test("الإعلان الإضافي يخصم السعر المعتمد من ال
   assert.match(ui, /publishPaidListing/);
   assert.match(ui, /savePaidAdPrice/);
 });
+
+test("طلبات الإعلان المدفوع متكررة الإرسال لا تخصم مرتين", () => {
+  assert.match(source, /paidListingRequests/);
+  assert.match(source, /requestId/);
+  assert.match(source, /priorRequestSnap\.exists/);
+  assert.match(ui, /__paidListingRequestId/);
+});
