@@ -29,6 +29,9 @@ if (!xml.includes('android:icon="@drawable/kulshi_icon"')) {
   if (/android:icon="[^"]+"/.test(xml)) xml = xml.replace(/android:icon="[^"]+"/, 'android:icon="@drawable/kulshi_icon"');
   else xml = xml.replace("<application", '<application android:icon="@drawable/kulshi_icon"');
 }
+if (/android:roundIcon="[^"]+"/.test(xml)) {
+  xml = xml.replace(/android:roundIcon="[^"]+"/, 'android:roundIcon="@drawable/kulshi_icon"');
+}
 if (!xml.includes('android:label="كلشي يمك"')) {
   if (/android:label="[^"]+"/.test(xml)) xml = xml.replace(/android:label="[^"]+"/, 'android:label="كلشي يمك"');
   else xml = xml.replace("<application", '<application android:label="كلشي يمك"');
