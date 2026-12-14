@@ -273,6 +273,98 @@ exports.payStadiumBooking = onCall(async (request) => {
   return { success: true, status: "paid" };
 });
 
+
+exports.getTeacherClassroomMediaUrl = onCall(async (request) => {
+  const uid = requireUser(request);
+  const { teacherUid, roomId, mediaPath } = request.data || {};
+  if (typeof teacherUid !== "string" || !/^[A-Za-z0-9_-]{20,128}$/.test(teacherUid) ||
+      typeof roomId !== "string" || roomId.length < 1 || roomId.length > 128 ||
+      typeof mediaPath !== "string" || mediaPath.length > 1024) {
+    throw new HttpsError("invalid-argument", "مسار ملف الدرس غير صالح.");
+  }
+  const parts = mediaPath.split("/");
+  if (parts.length !== 5 || parts[0] !== "teacher-courses" ||
+      parts[1] !== teacherUid || parts[2] !== roomId ||
+      !parts[3] || !parts[4] || parts.some(part => part === "." || part === "..")) {
+    throw new HttpsError("invalid-argument", "مسار ملف الدرس لا يطابق الغرفة.");
+  }
+  const roomRef = db.doc("teacherRooms/" + roomId);
+  const [roomSnap, profileSnap] = await Promise.all([
+    roomRef.get(),
+    uid === teacherUid ? Promise.resolve(null) : db.doc("studentProfiles/" + uid).get()
+  ]);
+  if (!roomSnap.exists || roomSnap.data().teacherUid !== teacherUid || roomSnap.data().status !== "active") {
+    throw new HttpsError("permission-denied", "الغرفة غير متاحة.");
+  }
+  if (uid !== teacherUid) {
+    if (!profileSnap || !profileSnap.exists || profileSnap.data().teacherUid !== teacherUid ||
+        profileSnap.data().roomId !== roomId || profileSnap.data().status !== "active") {
+      throw new HttpsError("permission-denied", "لا تملك صلاحية مشاهدة هذا الدرس.");
+    }
+    if (roomSnap.data().accessType === "private") {
+      const expiry = profileSnap.data().privateSubscriptionExpiresAt;
+      if (profileSnap.data().privateSubscriptionStatus !== "active" ||
+          !expiry || typeof expiry.toMillis !== "function" || expiry.toMillis() <= Date.now()) {
+        throw new HttpsError("permission-denied", "انتهى اشتراك الغرفة الخاصة.");
+      }
+    }
+  }
+  const file = getStorage().bucket().file(mediaPath);
+  const [exists] = await file.exists();
+  if (!exists) throw new HttpsError("not-found", "ملف الدرس غير موجود.");
+  const expiresAt = Date.now() + 5 * 60 * 1000;
+  const [url] = await file.getSignedUrl({ action: "read", expires: expiresAt });
+  return { url, expiresAt };
+});
+
+exports.payTeacherClassroomSubscription = onCall(async (request) => {
+  const callerUid = requireUser(request);
+  const { studentUid, payer, requestId } = request.data || {};
+  if (typeof studentUid !== "string" || !/^[A-Za-z0-9_-]{20,128}$/.test(studentUid) ||
+      !["student", "teacher"].includes(payer) || !validRequestId(requestId)) {
+    throw new HttpsError("invalid-argument", "بيانات اشتراك غرفة الطالب غير صالحة.");
+  }
+  const studentRef = db.doc("studentProfiles/" + studentUid);
+  const studentSnap = await studentRef.get();
+  if (!studentSnap.exists) throw new HttpsError("not-found", "حساب الطالب غير موجود.");
+  const teacherUid = studentSnap.data().teacherUid;
+  const roomId = studentSnap.data().roomId;
+  if (studentSnap.data().status !== "active") throw new HttpsError("failed-precondition", "حساب الطالب موقوف.");
+  if (typeof roomId !== "string" || !roomId) throw new HttpsError("failed-precondition", "غرفة الطالب غير محددة.");
+  const roomRef = db.doc("teacherRooms/" + roomId);
+  const payerUid = payer === "student" ? studentUid : teacherUid;
+  if (callerUid !== payerUid) throw new HttpsError("permission-denied", "لا تملك صلاحية تنفيذ هذا الدفع.");
+  const paymentId = crypto.createHash("sha256").update(callerUid + ":classroom:" + studentUid + ":" + requestId).digest("hex");
+  const paymentRef = db.doc("walletPayments/" + paymentId);
+  const walletRef = db.doc("wallets/" + payerUid);
+  const revenueRef = db.doc("walletPlatformRevenue/main");
+  const amountIQD = 1000, periodMs = 30 * 24 * 60 * 60 * 1000;
+  return db.runTransaction(async (tx) => {
+    const [prior, currentStudent, currentRoom] = await Promise.all([tx.get(paymentRef), tx.get(studentRef), tx.get(roomRef)]);
+    if (prior.exists) return { success: true, duplicate: true };
+    if (!currentStudent.exists || currentStudent.data().status !== "active" ||
+        currentStudent.data().teacherUid !== teacherUid || currentStudent.data().roomId !== roomId ||
+        !currentRoom.exists || currentRoom.data().teacherUid !== teacherUid ||
+        currentRoom.data().status !== "active" || currentRoom.data().accessType !== "private") {
+      throw new HttpsError("failed-precondition", "هذا الاشتراك متاح للغرف الخاصة النشطة فقط.");
+    }
+    await requireVerifiedWallet(payerUid, tx);
+    const [walletSnap, revenueSnap] = await Promise.all([tx.get(walletRef), tx.get(revenueRef)]);
+    if (!walletSnap.exists || walletSnap.data().status !== "active" || walletSnap.data().balanceIQD < amountIQD) {
+      throw new HttpsError("failed-precondition", "رصيد المحفظة لا يكفي؛ الاشتراك 1,000 دينار.");
+    }
+    const nowMs = Date.now(), oldExpiry = currentStudent.data().privateSubscriptionExpiresAt;
+    const oldMs = oldExpiry && typeof oldExpiry.toMillis === "function" ? oldExpiry.toMillis() : 0;
+    const expiresAt = new Date(Math.max(nowMs, oldMs) + periodMs), now = FieldValue.serverTimestamp();
+    tx.update(walletRef, { balanceIQD: walletSnap.data().balanceIQD - amountIQD, updatedAt: now });
+    tx.set(revenueRef, { totalIQD: (revenueSnap.exists ? Number(revenueSnap.data().totalIQD || 0) : 0) + amountIQD, currency: CURRENCY, updatedAt: now }, { merge: true });
+    tx.update(studentRef, { privateSubscriptionStatus: "active", privateSubscriptionExpiresAt: expiresAt, privateSubscriptionLastPaidBy: payerUid, privateSubscriptionUpdatedAt: now });
+    tx.create(paymentRef, { uid: payerUid, studentUid, teacherUid, amountIQD, purpose: "teacher_classroom_subscription", payer, platformCommissionIQD: amountIQD, teacherEarningIQD: 0, status: "paid", expiresAt, createdAt: now });
+    tx.create(db.doc("walletTransactions/" + paymentId + "_classroom"), { uid: payerUid, type: "teacher_classroom_subscription", amountIQD: -amountIQD, paymentId, studentUid, teacherUid, createdAt: now });
+    return { success: true, expiresAt };
+  });
+});
+
 exports.payWithWallet = onCall(async (request) => {
   const uid = requireUser(request);
   const { amountIQD, purpose, reference, requestId } = request.data || {};

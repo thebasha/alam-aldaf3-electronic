@@ -124,13 +124,29 @@ service firebase.storage {
 
     // Private course media. Reads are restricted to the room teacher and active room students.
     function classroomRoom(teacherUid, roomId) {
-      return firestore.get(/databases/(default)/documents/teacherRooms/$(roomId)).data.teacherUid == teacherUid;
+      return firestore.get(/databases/(default)/documents/teacherRooms/$(roomId)).data != null
+        && firestore.get(/databases/(default)/documents/teacherRooms/$(roomId)).data.teacherUid == teacherUid;
     }
     function activeClassroomStudent(teacherUid, roomId) {
       return signedIn()
+        && firestore.get(/databases/(default)/documents/studentProfiles/$(request.auth.uid)).data != null
+        && firestore.get(/databases/(default)/documents/teacherRooms/$(roomId)).data != null
         && firestore.get(/databases/(default)/documents/studentProfiles/$(request.auth.uid)).data.teacherUid == teacherUid
         && firestore.get(/databases/(default)/documents/studentProfiles/$(request.auth.uid)).data.roomId == roomId
-        && firestore.get(/databases/(default)/documents/studentProfiles/$(request.auth.uid)).data.status == 'active';
+        && firestore.get(/databases/(default)/documents/studentProfiles/$(request.auth.uid)).data.status == 'active'
+        && firestore.get(/databases/(default)/documents/teacherRooms/$(roomId)).data.teacherUid == teacherUid
+        && firestore.get(/databases/(default)/documents/teacherRooms/$(roomId)).data.status == 'active'
+        && firestore.get(/databases/(default)/documents/teacherRooms/$(roomId)).data.get('accessType', 'public') == 'public'
+          || (signedIn()
+            && firestore.get(/databases/(default)/documents/studentProfiles/$(request.auth.uid)).data.teacherUid == teacherUid
+            && firestore.get(/databases/(default)/documents/studentProfiles/$(request.auth.uid)).data.roomId == roomId
+            && firestore.get(/databases/(default)/documents/studentProfiles/$(request.auth.uid)).data.status == 'active'
+            && firestore.get(/databases/(default)/documents/teacherRooms/$(roomId)).data.teacherUid == teacherUid
+            && firestore.get(/databases/(default)/documents/teacherRooms/$(roomId)).data.status == 'active'
+            && firestore.get(/databases/(default)/documents/teacherRooms/$(roomId)).data.get('accessType', 'public') == 'private'
+            && firestore.get(/databases/(default)/documents/studentProfiles/$(request.auth.uid)).data.get('privateSubscriptionStatus', '') == 'active'
+            && firestore.get(/databases/(default)/documents/studentProfiles/$(request.auth.uid)).data.get('privateSubscriptionExpiresAt', null) != null
+            && firestore.get(/databases/(default)/documents/studentProfiles/$(request.auth.uid)).data.privateSubscriptionExpiresAt > request.time);
     }
     match /teacher-courses/{teacherUid}/{roomId}/{courseId}/{fileName} {
       allow read: if (signedIn() && request.auth.token.get('student', false) != true && request.auth.uid == teacherUid && classroomRoom(teacherUid, roomId))
