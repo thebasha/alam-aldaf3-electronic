@@ -2255,7 +2255,7 @@ function resetInactivityTimer(){clearTimeout(inactivityTimer);}
 async function loadProfileEditor(){
  const user=auth.currentUser;if(!user)return;
  $("profileSaveState").textContent="جارٍ تحميل بيانات الملف الشخصي…";
- try{const userRef=db.collection("users").doc(user.uid);let snap=await userRef.get();if(!snap.exists){await ensureUserProfile(user);snap=await userRef.get();}const p=snap.exists?snap.data():{};if(snap.exists&&(!p.accountType||!Array.isArray(p.capabilities))){await userRef.set({...(!p.accountType?{accountType:"consumer"}:{}),...(!Array.isArray(p.capabilities)?{capabilities:["request","purchase","delivery"]}:{})},{merge:true});}
+ try{const userRef=db.collection("users").doc(user.uid);let snap=await userRef.get();if(!snap.exists){await ensureUserProfile(user);snap=await userRef.get();}const p=snap.exists?snap.data():{};if(snap.exists&&!Array.isArray(p.capabilities)){await userRef.set({capabilities:["request","purchase","delivery"]},{merge:true});}
   $("profileNickname").value=p.nickname||p.displayName||user.displayName||"";
   $("profileUsername").value=p.username||"";
   $("profilePhone").value=p.phone||"";$("profileEmail").value=user.email||p.email||"";$("profileAbout").value=p.about||"";$("profileGovernorate").value=p.governorate||"";
@@ -2389,8 +2389,8 @@ async function ensureUserProfile(user){
    const displayName=String(user.displayName||email.split("@")[0]||"عميل").slice(0,80);
    const phoneUser=!!user.phoneNumber&&!user.email;
    await ref.set({uid:user.uid,displayName,email,phone:String(user.phoneNumber||""),verificationMethod:phoneUser?"phone":"email",phoneVerified:phoneUser,emailVerified:false,capabilities:["request","purchase","delivery"],createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-  }else if(!snap.data().accountType||!Array.isArray(snap.data().capabilities)){
-   await ref.set({...(!snap.data().accountType?{accountType:"consumer"}:{}),...(!Array.isArray(snap.data().capabilities)?{capabilities:["request","purchase","delivery"]}:{})},{merge:true});
+  }else if(!Array.isArray(snap.data().capabilities)){
+   await ref.set({capabilities:["request","purchase","delivery"]},{merge:true});
   }
   if(snap.exists&&user.emailVerified&&snap.data().emailVerified!==true){await ref.set({emailVerified:true,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});}
  }catch(e){console.warn("User profile sync:",e);}
