@@ -8,7 +8,7 @@
     "test:market": "node --test tests/friday-market.rules.test.js",
     "test:health": "node --test tests/health.rules.test.js",
     "test:rules": "node --test --test-concurrency=1 tests/friday-market.rules.test.js tests/health.rules.test.js tests/doctor-queue.rules.test.js tests/product-order.rules.test.js tests/storage-security.rules.test.js tests/classroom.rules.test.js tests/wallet-privacy.rules.test.js tests/public-safety-content.test.js",
-    "build:web": "npx esbuild firebase-runtime.js --bundle --platform=browser --format=iife --target=es2017 --outfile=firebase.bundle.js && npx esbuild ads.js --bundle --platform=browser --format=iife --outfile=admob.bundle.js && npx esbuild ota-updater.js --bundle --platform=browser --format=iife --target=es2017 --outfile=ota-updater.bundle.js",
+    "build:web": "npx esbuild firebase-runtime.js --bundle --platform=browser --format=iife --target=es2017 --outfile=firebase.bundle.js && npx esbuild ads.js --bundle --platform=browser --format=iife --outfile=admob.bundle.js && npx esbuild ota-updater.js --bundle --platform=browser --format=iife --target=es2017 --outfile=ota-updater.bundle.js && npx esbuild android-lifecycle.js --bundle --platform=browser --format=iife --target=es2017 --outfile=android-lifecycle.bundle.js",
     "prepare:web-assets": "node scripts/prepare-web-assets.js",
     "build:ota": "npm run build:web && npm run prepare:web-assets",
     "package:ota": "node scripts/package-ota.js",
@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",
+    "@capacitor/app": "^7.0.1",
     "@capacitor/core": "^7.4.3",
     "@capacitor-community/admob": "^7.0.3",
     "@capawesome/capacitor-live-update": "v7-lts"
