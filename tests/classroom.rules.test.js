@@ -41,7 +41,7 @@ test("غرف التدريس: المدرس وحده يدير المحتوى وا�
   await assertSucceeds(setDoc(course, { title: "الجبر", description: "", teacherUid: "teacher-1" }));
   const lesson = doc(teacher, "teacherRooms/room-private-1/courses/course-1/lessons/lesson-1");
   await assertSucceeds(setDoc(lesson, {
-    title: "المعادلات", mediaUrl: "https://example.invalid/lesson.mp4",
+    title: "المعادلات",
     mediaPath: "teacher-courses/teacher-1/room-private-1/course-1/lesson.mp4",
     mediaType: "video/mp4", teacherUid: "teacher-1"
   }));
