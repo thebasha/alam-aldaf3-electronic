@@ -2190,7 +2190,7 @@ async function loadWalletAccount(){
   $("walletNumberLabel").textContent=result.data.walletNumber;
   $("balance2").textContent=Number(result.data.balanceIQD||0).toLocaleString("en-US");
   const verificationStatus=await loadWalletVerification();
-  if(verificationStatus!=="approved"){$("walletHistory").textContent="محفظتك أُنشئت. أكمل توثيق الهاتف والهوية لتفعيل الإيداع والسحب والتحويل.";return;}
+  if(verificationStatus!=="approved"){$("walletHistory").textContent="محفظتك أُنشئت. أكّد بريدك الإلكتروني أو رقم هاتفك مرة واحدة لتفعيلها تلقائياً؛ لا نطلب إعادة التوثيق عند كل دخول.";return;}
   await loadWalletHistory();
  }catch(error){console.error("Wallet initialization:",error);$("walletNumberLabel").textContent="غير متاح حالياً";$("walletHistory").innerHTML='<div class="panel empty">تعذر تحميل المحفظة. تحقق من نشر وظائف Firebase.</div>';}
 }
