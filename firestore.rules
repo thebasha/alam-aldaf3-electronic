@@ -100,10 +100,12 @@ service cloud.firestore {
           || (get(/databases/$(database)/documents/subscriptions/$(uid)).data.role == 'pharmacy'
             && exists(/databases/$(database)/documents/appSettings/pharmacySubscriptions)
             && get(/databases/$(database)/documents/appSettings/pharmacySubscriptions).data.enabled == true)
-          || ((get(/databases/$(database)/documents/subscriptions/$(uid)).data.role == 'trader'
-            || get(/databases/$(database)/documents/subscriptions/$(uid)).data.role == 'taxi')
+          || (get(/databases/$(database)/documents/subscriptions/$(uid)).data.role == 'trader'
             && exists(/databases/$(database)/documents/appSettings/traderSubscriptions)
             && get(/databases/$(database)/documents/appSettings/traderSubscriptions).data.enabled == true)
+          || (get(/databases/$(database)/documents/subscriptions/$(uid)).data.role == 'taxi'
+            && exists(/databases/$(database)/documents/appSettings/taxiSubscriptions)
+            && get(/databases/$(database)/documents/appSettings/taxiSubscriptions).data.enabled == true)
         )
         && (
           (get(/databases/$(database)/documents/subscriptions/$(uid)).data.status == 'trial'
@@ -112,6 +114,27 @@ service cloud.firestore {
           (get(/databases/$(database)/documents/subscriptions/$(uid)).data.status == 'active'
             && get(/databases/$(database)/documents/subscriptions/$(uid)).data.expiresAt > request.time)
         );
+    }
+
+    function freeListingUsagePath(uid) {
+      return /databases/$(database)/documents/dailyListingUsage/$(uid);
+    }
+
+    function freeListingSlotAvailable(uid) {
+      let usagePath = freeListingUsagePath(uid);
+      return !exists(usagePath)
+        || (get(usagePath).data.lastPostAt is timestamp
+          && request.time >= get(usagePath).data.lastPostAt + duration.value(24, 'h'));
+    }
+
+    function freeListingQuotaApplied(uid) {
+      let usagePath = freeListingUsagePath(uid);
+      let usageAfter = getAfter(usagePath);
+      return existsAfter(usagePath)
+        && usageAfter.data.uid == uid
+        && usageAfter.data.lastPostAt == request.time
+        && usageAfter.data.lastListingId is string
+        && request.path == /databases/$(database)/documents/listings/$(usageAfter.data.lastListingId);
     }
 
     function validListing() {
@@ -128,11 +151,12 @@ service cloud.firestore {
       && request.resource.data.sellerUsername.size() <= 20
       && (!("sparePartCategory" in request.resource.data) || (request.resource.data.sparePartCategory is string && request.resource.data.sparePartCategory.size() <= 80))
       && (!("phoneModel" in request.resource.data) || (request.resource.data.phoneModel is string && request.resource.data.phoneModel.size() <= 90))
-      // Product marketplace publishing is reserved for approved, subscribed traders and offices.
-      && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountType in ['trader', 'office']
-      && request.resource.data.sellerRole == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountType
+      // Approved account types may publish one free listing per rolling 24 hours; active subscriptions bypass the free quota.
+      && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('accountType', 'consumer') in ['consumer', 'trader', 'office', 'doctor', 'pharmacy', 'taxi']
+      && request.resource.data.sellerRole == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('accountType', 'consumer')
       && request.resource.data.priceKind == (request.resource.data.sellerRole == 'trader' ? 'wholesale' : 'retail')
-      && hasValidTraderSubscription(request.auth.uid)
+      && (hasValidTraderSubscription(request.auth.uid)
+        || (freeListingSlotAvailable(request.auth.uid) && freeListingQuotaApplied(request.auth.uid)))
       && request.resource.data.section in ['accessories', 'spare_parts', 'phones', 'cards', 'games', 'telecom', 'internet', 'property', 'vehicles', 'pets', 'food', 'construction', 'other']
       && request.resource.data.category is string
       && request.resource.data.category.size() <= 60
@@ -525,6 +549,26 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time;
       allow read: if isAdmin() || (signedIn() && resource.data.ownerUid == request.auth.uid);
       allow update, delete: if false;
+    }
+
+    match /dailyListingUsage/{uid} {
+      allow read: if isAdmin() || owns(uid);
+      allow create: if owns(uid)
+        && request.resource.data.keys().hasOnly(['uid', 'lastPostAt', 'lastListingId', 'updatedAt'])
+        && request.resource.data.uid == uid
+        && request.resource.data.lastPostAt == request.time
+        && request.resource.data.lastListingId is string
+        && getAfter(/databases/$(database)/documents/listings/$(request.resource.data.lastListingId)).data.ownerUid == uid
+        && getAfter(/databases/$(database)/documents/listings/$(request.resource.data.lastListingId)).data.createdAt == request.time;
+      allow update: if owns(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastPostAt', 'lastListingId', 'updatedAt'])
+        && request.resource.data.uid == uid
+        && request.resource.data.lastPostAt == request.time
+        && request.resource.data.lastListingId is string
+        && request.time >= resource.data.lastPostAt + duration.value(24, 'h')
+        && getAfter(/databases/$(database)/documents/listings/$(request.resource.data.lastListingId)).data.ownerUid == uid
+        && getAfter(/databases/$(database)/documents/listings/$(request.resource.data.lastListingId)).data.createdAt == request.time;
+      allow delete: if isAdmin();
     }
 
     match /listings/{listingId} {
