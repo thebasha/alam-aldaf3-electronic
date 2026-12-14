@@ -324,7 +324,14 @@ exports.payWithWallet = onCall(async (request) => {
   await db.runTransaction(async (tx) => {
     await requireVerifiedWallet(uid, tx);
     const prior = await tx.get(paymentRef);
-    if (prior.exists) return;
+    if (prior.exists) {
+      const previous = prior.data();
+      if (previous.uid !== uid || previous.amountIQD !== amountIQD ||
+          previous.purpose !== purpose || previous.reference !== reference.trim()) {
+        throw new HttpsError("already-exists", "رقم العملية مستخدم لعملية دفع أخرى.");
+      }
+      return;
+    }
     const walletSnap = await tx.get(walletRef);
     if (!walletSnap.exists || walletSnap.data().status !== "active" || walletSnap.data().balanceIQD < amountIQD) throw new HttpsError("failed-precondition", "رصيد المحفظة غير كافٍ.");
     const now = FieldValue.serverTimestamp();
