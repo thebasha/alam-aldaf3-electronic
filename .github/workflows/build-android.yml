@@ -3,7 +3,7 @@ name: Build Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [ main, feature/complete-hardening-rebased, feature/friday-market-private-chat, fix/friday-market-feed-query ]
+    branches: [ main, feature/complete-hardening-rebased, feature/friday-market-private-chat, fix/friday-market-feed-query, fix/auto-wallet-and-security-20261214 ]
 
 permissions:
   contents: write
@@ -54,6 +54,8 @@ jobs:
           java-version: '21'
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Run Firestore and Storage security rules tests
+        run: npx firebase emulators:exec --only firestore,storage --project demo-kulshi-security "npm run test:rules"
       - name: Build local Firebase runtime
         run: npm run build:web && cp firebase.bundle.js www/firebase.bundle.js
       - name: Generate Android project

@@ -2201,6 +2201,8 @@ async function loadWalletHistory(){
  $("walletHistory").innerHTML=snap.docs.map(doc=>{const x=doc.data();const label=({transfer_in:"استلام تحويل",transfer_out:"إرسال تحويل",deposit:"إيداع",withdrawal:"سحب",subscription_payment:"دفع اشتراك",product_payment:"شراء منتج"})[x.type]||"عملية محفظة";return '<div class="panel rowitem"><span><strong>'+label+'</strong><small class="muted" style="display:block">'+(x.createdAt&&x.createdAt.toDate?x.createdAt.toDate().toLocaleString("ar-IQ"):"")+'</small></span><strong>'+Number(x.amountIQD||0).toLocaleString("en-US")+' د.ع</strong></div>';}).join("");
 }
 async function showApp(){resetInactivityTimer();$("loginView").classList.add("hidden");$("appView").classList.remove("hidden");$("nav").classList.remove("hidden");
+// Ensure the signed-in user has an independent wallet; the server operation is idempotent.
+if(auth&&auth.currentUser&&typeof loadWalletAccount==="function"){void loadWalletAccount();}
 /* Manager publishing and push-notification workspace */
 (function(){
  const dashboard=document.getElementById("adminDashboard");
@@ -2559,6 +2561,9 @@ async function registerAccount(event){
   await user.updateProfile({displayName:name});
   const userData={uid:user.uid,displayName:name,email:method==="email"?email:"",phone:method==="phone"?phone:(professionalRole?traderPhone:role==="taxi"?taxiPhone:""),verificationMethod:method,phoneVerified:method==="phone",emailVerified:method==="email"?false:null,accountType:({trader:"trader_pending",office:"office_pending",doctor:"doctor_pending",pharmacy:"pharmacy_pending",taxi:"taxi_pending"})[role]||"consumer",requestedRole:role,capabilities:role==="taxi"?["taxi_delivery","delivery"]:["request","purchase","delivery"],...(professionalRole?{shopName,phone:traderPhone,governorate,city,businessActivity}:{}),...(role==="taxi"?{taxiVehicle,taxiPlate,taxiGovernorate,taxiCity,phone:taxiPhone,subscriptionStatus:"inactive"}:{}),createdAt:firebase.firestore.FieldValue.serverTimestamp()};
   await db.collection("users").doc(user.uid).set(userData,{merge:true});
+  // Provision the wallet before the registration flow signs out email users.
+  // If the callable is temporarily unavailable, the next authenticated app launch retries it.
+  try{await walletFunctions.httpsCallable("ensureWallet")({});}catch(walletError){console.warn("Initial wallet provisioning will retry on next sign-in:",walletError);}
   if(method==="phone"){
    sessionStorage.setItem("alam_demo_user",user.uid);
    $("signUpPanel").classList.add("hidden");

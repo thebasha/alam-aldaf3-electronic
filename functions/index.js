@@ -41,9 +41,12 @@ function walletNumberFor(sequence) {
 }
 
 async function createWalletForUid(uid) {
-  const profileSnap = await db.doc("users/" + uid).get();
-  const profile = profileSnap.exists ? profileSnap.data() : {};
-  if (!["trader", "office"].includes(profile.accountType)) throw new HttpsError("failed-precondition", "المحفظة متاحة بعد اعتماد حساب التاجر أو المكتب من الإدارة.");
+  if (typeof uid !== "string" || uid.length < 1 || uid.length > 128) {
+    throw new HttpsError("invalid-argument", "معرّف الحساب غير صالح.");
+  }
+  // Every authenticated account receives its own zero-balance wallet.
+  // Account role approval and contact verification are separate gates for
+  // publishing and regulated money movement; they must not prevent creation.
   const walletRef = db.doc("wallets/" + uid);
   return db.runTransaction(async (tx) => {
     const existing = await tx.get(walletRef);
@@ -284,7 +287,14 @@ exports.payWithWallet = onCall(async (request) => {
   await db.runTransaction(async (tx) => {
     await requireVerifiedWallet(uid, tx);
     const prior = await tx.get(paymentRef);
-    if (prior.exists) return;
+    if (prior.exists) {
+      const previous = prior.data();
+      if (previous.uid !== uid || previous.amountIQD !== amountIQD ||
+          previous.purpose !== purpose || previous.reference !== reference.trim()) {
+        throw new HttpsError("already-exists", "رقم العملية مستخدم لعملية دفع أخرى.");
+      }
+      return;
+    }
     const walletSnap = await tx.get(walletRef);
     if (!walletSnap.exists || walletSnap.data().status !== "active" || walletSnap.data().balanceIQD < amountIQD) throw new HttpsError("failed-precondition", "رصيد المحفظة غير كافٍ.");
     const now = FieldValue.serverTimestamp();
