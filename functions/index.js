@@ -8,6 +8,7 @@ const { initializeApp } = require("firebase-admin/app");
 const { getFirestore, FieldValue } = require("firebase-admin/firestore");
 const { getStorage } = require("firebase-admin/storage");
 const { getMessaging } = require("firebase-admin/messaging");
+const { getAuth } = require("firebase-admin/auth");
 const crypto = require("node:crypto");
 
 initializeApp();
@@ -637,6 +638,153 @@ async function dispatchAppPush({ title, body, target, audience, targetUid, conte
   return { success: true, sent, failed, registeredDevices: eligible.length };
 }
 
+
+// WhatsApp Cloud API verification. Credentials remain in Firebase Secret Manager.
+const WHATSAPP_ACCESS_TOKEN = defineSecret("WHATSAPP_ACCESS_TOKEN");
+const WHATSAPP_PHONE_NUMBER_ID = defineSecret("WHATSAPP_PHONE_NUMBER_ID");
+const WHATSAPP_VERIFY_TEMPLATE = defineSecret("WHATSAPP_VERIFY_TEMPLATE");
+
+function normalizeWhatsAppIraqiPhone(value) {
+  let phone = String(value || "").replace(/[\\s().-]/g, "");
+  if (/^07[0-9]{9}$/.test(phone)) phone = "+964" + phone.slice(1);
+  else if (/^7[0-9]{9}$/.test(phone)) phone = "+964" + phone;
+  else if (/^9647[0-9]{9}$/.test(phone)) phone = "+" + phone;
+  return /^\\+9647[0-9]{9}$/.test(phone) ? phone : "";
+}
+
+exports.sendWhatsAppVerification = onCall({
+  secrets: [WHATSAPP_ACCESS_TOKEN, WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_VERIFY_TEMPLATE],
+  timeoutSeconds: 30
+}, async (request) => {
+  const uid = requireUser(request);
+  const phone = normalizeWhatsAppIraqiPhone(request.data?.phone);
+  if (!phone) throw new HttpsError("invalid-argument", "أدخل رقم واتساب عراقي صحيحاً مثل 07800000000.");
+  const accessToken = WHATSAPP_ACCESS_TOKEN.value();
+  const phoneNumberId = WHATSAPP_PHONE_NUMBER_ID.value();
+  const templateName = WHATSAPP_VERIFY_TEMPLATE.value();
+  if (!accessToken || !phoneNumberId || !templateName) {
+    throw new HttpsError("failed-precondition", "إعداد WhatsApp Cloud API غير مكتمل على الخادم.");
+  }
+  const userRef = db.doc("users/" + uid);
+  const challengeRef = db.doc("whatsappVerificationChallenges/" + uid);
+  const code = String(crypto.randomInt(100000, 1000000));
+  const codeHash = crypto.createHash("sha256").update(uid + ":" + phone + ":" + code).digest("hex");
+  const now = Date.now();
+  const day = new Date(now).toISOString().slice(0, 10);
+  await db.runTransaction(async (tx) => {
+    const [userSnap, prior] = await Promise.all([tx.get(userRef), tx.get(challengeRef)]);
+    if (!userSnap.exists || userSnap.data().accountStatus === "banned") throw new HttpsError("permission-denied", "الحساب غير متاح للتحقق.");
+    if (prior.exists) {
+      const d = prior.data();
+      const lastSentAt = d.lastSentAt && typeof d.lastSentAt.toMillis === "function" ? d.lastSentAt.toMillis() : 0;
+      if (lastSentAt && now - lastSentAt < 60000) throw new HttpsError("resource-exhausted", "انتظر دقيقة قبل طلب رمز جديد.");
+      const dailyCount = d.day === day ? Number(d.dailyCount || 0) : 0;
+      if (dailyCount >= 5) throw new HttpsError("resource-exhausted", "وصلت إلى الحد اليومي لرسائل التحقق. حاول غداً.");
+      tx.set(challengeRef, {
+        uid, phone, codeHash, status: "pending", attempts: 0,
+        day, dailyCount: dailyCount + 1,
+        lastSentAt: FieldValue.serverTimestamp(),
+        expiresAt: new Date(now + 5 * 60 * 1000),
+        updatedAt: FieldValue.serverTimestamp()
+      }, { merge: true });
+    } else {
+      tx.create(challengeRef, {
+        uid, phone, codeHash, status: "pending", attempts: 0,
+        day, dailyCount: 1,
+        lastSentAt: FieldValue.serverTimestamp(),
+        expiresAt: new Date(now + 5 * 60 * 1000),
+        createdAt: FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp()
+      });
+    }
+  });
+  const graphVersion = "v27.0";
+  const response = await fetch("https://graph.facebook.com/" + graphVersion + "/" + encodeURIComponent(phoneNumberId) + "/messages", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + accessToken, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      messaging_product: "whatsapp",
+      recipient_type: "individual",
+      to: phone.slice(1),
+      type: "template",
+      template: {
+        name: templateName,
+        language: { code: "ar" },
+        components: [{ type: "body", parameters: [{ type: "text", text: code }] }]
+      }
+    }),
+    signal: AbortSignal.timeout(20000)
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    console.error("WhatsApp Cloud API send failed:", response.status, result?.error?.code || "unknown");
+    await challengeRef.set({ status: "send_failed", codeHash: FieldValue.delete(), updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+    throw new HttpsError("unavailable", "تعذر إرسال رمز واتساب. تحقق من اعتماد قالب الرسالة وإعدادات Meta.");
+  }
+  return { success: true, phone, expiresInSeconds: 300, retryAfterSeconds: 60 };
+});
+
+exports.confirmWhatsAppVerification = onCall(async (request) => {
+  const uid = requireUser(request);
+  const code = String(request.data?.code || "").trim();
+  if (!/^[0-9]{6}$/.test(code)) throw new HttpsError("invalid-argument", "أدخل رمز واتساب المكوّن من 6 أرقام.");
+  const challengeRef = db.doc("whatsappVerificationChallenges/" + uid);
+  const outcome = await db.runTransaction(async (tx) => {
+    const snap = await tx.get(challengeRef);
+    if (!snap.exists) throw new HttpsError("not-found", "لم يتم طلب رمز واتساب لهذا الحساب.");
+    const d = snap.data();
+    if (d.status !== "pending" && d.status !== "code_verified") throw new HttpsError("failed-precondition", "رمز التحقق غير نشط. اطلب رمزاً جديداً.");
+    const expiresAt = d.expiresAt && typeof d.expiresAt.toMillis === "function" ? d.expiresAt.toMillis() : 0;
+    if (!expiresAt || Date.now() > expiresAt) {
+      tx.update(challengeRef, { status: "expired", codeHash: FieldValue.delete(), updatedAt: FieldValue.serverTimestamp() });
+      return { ok: false, reason: "expired" };
+    }
+    if (Number(d.attempts || 0) >= 5) {
+      tx.update(challengeRef, { status: "locked", codeHash: FieldValue.delete(), updatedAt: FieldValue.serverTimestamp() });
+      return { ok: false, reason: "locked" };
+    }
+    const candidate = crypto.createHash("sha256").update(uid + ":" + d.phone + ":" + code).digest("hex");
+    const expectedBuffer = Buffer.from(String(d.codeHash || ""), "hex");
+    const candidateBuffer = Buffer.from(candidate, "hex");
+    const valid = expectedBuffer.length === candidateBuffer.length && crypto.timingSafeEqual(expectedBuffer, candidateBuffer);
+    if (!valid) {
+      const attempts = Number(d.attempts || 0) + 1;
+      tx.update(challengeRef, { attempts, status: attempts >= 5 ? "locked" : "pending", updatedAt: FieldValue.serverTimestamp() });
+      return { ok: false, reason: attempts >= 5 ? "locked" : "invalid" };
+    }
+    tx.update(challengeRef, { status: "code_verified", codeVerifiedAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
+    return { ok: true, phone: d.phone };
+  });
+  if (!outcome.ok) {
+    const message = outcome.reason === "expired" ? "انتهت صلاحية الرمز. اطلب رمزاً جديداً." :
+      outcome.reason === "locked" ? "تم إيقاف المحاولات بعد إدخال رموز غير صحيحة. اطلب رمزاً جديداً." :
+      "رمز واتساب غير صحيح. تحقق منه وحاول مجدداً.";
+    throw new HttpsError("permission-denied", message);
+  }
+  try {
+    await getAuth().updateUser(uid, { phoneNumber: outcome.phone });
+  } catch (error) {
+    if (error && error.code === "auth/phone-number-already-exists") {
+      throw new HttpsError("already-exists", "رقم الهاتف مرتبط بحساب آخر.");
+    }
+    console.error("WhatsApp verified phone could not be linked to Firebase Auth:", error && error.code);
+    throw new HttpsError("unavailable", "تم التحقق من واتساب لكن تعذر ربط الرقم بحساب Firebase. أعد المحاولة.");
+  }
+  const now = FieldValue.serverTimestamp();
+  await Promise.all([
+    db.doc("users/" + uid).set({
+      phone: outcome.phone, phoneVerified: true, verificationMethod: "whatsapp", updatedAt: now
+    }, { merge: true }),
+    db.doc("walletVerifications/" + uid).set({
+      uid, status: "approved", verificationMethod: "whatsapp", verificationScore: 100,
+      verifiedAt: now, updatedAt: now
+    }, { merge: true }),
+    challengeRef.set({
+      status: "verified", verifiedAt: now, codeHash: FieldValue.delete(), updatedAt: now
+    }, { merge: true })
+  ]);
+  return { success: true, phone: outcome.phone, verificationScore: 100, verificationMethod: "whatsapp" };
+});
 
 // Private AI assistant and image generation. The provider key is a Firebase Secret;
 // it is never shipped to the browser or Android package.
