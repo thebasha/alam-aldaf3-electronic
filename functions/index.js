@@ -41,9 +41,8 @@ function walletNumberFor(sequence) {
 }
 
 async function createWalletForUid(uid) {
-  const profileSnap = await db.doc("users/" + uid).get();
-  const profile = profileSnap.exists ? profileSnap.data() : {};
-  if (!["trader", "office"].includes(profile.accountType)) throw new HttpsError("failed-precondition", "المحفظة متاحة بعد اعتماد حساب التاجر أو المكتب من الإدارة.");
+  // Every authenticated account receives its own independent wallet at first app entry.
+  // Financial operations remain protected by wallet verification and server-side checks.
   const walletRef = db.doc("wallets/" + uid);
   return db.runTransaction(async (tx) => {
     const existing = await tx.get(walletRef);
