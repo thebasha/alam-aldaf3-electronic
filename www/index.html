@@ -2983,6 +2983,7 @@ $("sendWalletRequest").addEventListener("click",async()=>{
   const payload=walletAction==="deposit"?{amountIQD,method,reference:depositReference,requestId:newWalletRequestId()}:{amountIQD,method,destination:reference,requestId:newWalletRequestId()};
   const response=await walletFunctions.httpsCallable(callable)(payload);
   $("walletModal").classList.add("hidden");$("walletModal").style.display="none";$("walletAmount").value="";$("walletReference").value="";
+  await loadWalletAccount();
   const fee=Number(response.data.feeIQD||0),total=Number(response.data.totalPaidIQD||response.data.totalDebitIQD||amountIQD+fee);
   alert(walletAction==="deposit"?"تم إرسال طلب الإيداع للمراجعة. العمولة: "+fee.toLocaleString("en-US")+" د.ع · إجمالي الدفع: "+total.toLocaleString("en-US")+" د.ع.":"تم حجز "+total.toLocaleString("en-US")+" د.ع من محفظتك (المبلغ والعمولة). بعد الموافقة يُصرف مبلغ "+amountIQD.toLocaleString("en-US")+" د.ع، وإذا رُفض الطلب يُعاد الإجمالي.");
  }catch(error){console.error("Wallet request:",error);alert(error.message||"تعذر إرسال الطلب. أعد المحاولة لاحقاً.");}
