@@ -13,6 +13,7 @@ test("جدول عمولات الإيداع والسحب يطابق القيم ا
   assert.deepEqual(tiers, [
     { maxAmountIQD: 1000, feeIQD: 1000 },
     { maxAmountIQD: 25000, feeIQD: 1500 },
+    { maxAmountIQD: 50000, feeIQD: 3000 },
     { maxAmountIQD: 250000, feeIQD: 3000 },
     { maxAmountIQD: 500000, feeIQD: 5000 },
     { maxAmountIQD: 1000000, feeIQD: 10000 }
@@ -131,4 +132,10 @@ test("Cloud Functions and Android branding scripts are syntactically valid", () 
     const result = spawnSync(process.execPath, ["--check", file], { encoding: "utf8" });
     assert.equal(result.status, 0, file + " syntax error: " + (result.stderr || result.stdout || ""));
   }
+});
+
+test("واجهة المدير تعرض الشرائح الست لجدول الرسوم", () => {
+  assert.match(ui, /walletFeeMax6/);
+  assert.match(ui, /walletFeeValue6/);
+  assert.match(ui, /i<=6/);
 });
