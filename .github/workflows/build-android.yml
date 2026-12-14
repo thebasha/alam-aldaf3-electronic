@@ -54,10 +54,26 @@ jobs:
           java-version: '21'
       - name: Install dependencies
         run: npm install --no-audit --no-fund
-      - name: Build local Firebase runtime
-        run: npm run build:web && cp firebase.bundle.js www/firebase.bundle.js
+      - name: Build Android and OTA web assets
+        run: npm run build:ota
       - name: Generate Android project
         run: npx cap add android
+      - name: Set Android in-place update version
+        run: |
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const p = 'android/app/build.gradle';
+          let gradle = fs.readFileSync(p, 'utf8');
+          if (!/applicationId\\s+["']com\\.alamaldaf3\\.electronic["']/.test(gradle)) {
+            throw new Error('Unexpected Android applicationId; refusing to publish an incompatible update.');
+          }
+          if (!/versionCode\\s+\\d+/.test(gradle)) throw new Error('Android versionCode was not found.');
+          gradle = gradle.replace(/versionCode\\s+\\d+/, 'versionCode 2');
+          gradle = gradle.replace(/versionName\\s+["'][^"']+["']/, 'versionName "1.0.1"');
+          fs.writeFileSync(p, gradle);
+          if (!/versionCode\\s+2/.test(gradle)) throw new Error('Android versionCode 2 was not applied.');
+          console.log('Android application identity preserved; versionCode advanced to 2.');
+          NODE
       - name: Add Android camera permission
         run: |
           node - <<'NODE'
