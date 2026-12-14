@@ -15,6 +15,8 @@ const files = [
   "kulshi-refresh.css",
   "kulshi-personal-features.js",
   "kulshi-personal-features.css",
+  "friday-market-reels.js",
+  "friday-market-reels.css",
   "site.webmanifest"
 ];
 

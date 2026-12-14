@@ -1,0 +1,32 @@
+/* Friday Market Reels-style vertical feed. Existing Firebase likes/comments remain untouched. */
+#fridayMarketPage #fmPosts.fm-reels-feed{
+  display:flex!important;flex-direction:column!important;gap:14px!important;
+  max-height:min(78dvh,820px)!important;overflow-y:auto!important;overflow-x:hidden!important;
+  overscroll-behavior-y:contain!important;scroll-snap-type:y mandatory!important;
+  scroll-behavior:smooth!important;padding:4px 3px 24px!important;
+  scrollbar-width:thin;-webkit-overflow-scrolling:touch;
+}
+#fridayMarketPage #fmPosts.fm-reels-feed>.fm-post{
+  flex:0 0 auto;min-height:min(72dvh,760px);scroll-snap-align:start;scroll-snap-stop:always;
+  display:flex;flex-direction:column;justify-content:flex-start;gap:10px;
+  border-radius:20px;padding:14px;background:linear-gradient(155deg,#071a34,#0a2c4e);
+}
+#fridayMarketPage #fmPosts.fm-reels-feed .fm-media{
+  width:100%;max-height:52dvh;min-height:220px;object-fit:contain;
+  border-radius:16px;background:#020812;
+}
+#fridayMarketPage #fmPosts.fm-reels-feed video.fm-media{object-fit:contain}
+#fridayMarketPage #fmPosts.fm-reels-feed .fm-post-head{margin-bottom:0}
+#fridayMarketPage #fmPosts.fm-reels-feed .fm-caption{margin:0;max-height:6.5em;overflow:auto}
+#fridayMarketPage #fmPosts.fm-reels-feed .fm-social-actions{position:sticky;bottom:0;background:linear-gradient(180deg,transparent,#071a34 22%);padding:12px 4px 5px;margin-top:auto}
+#fridayMarketPage #fmPosts.fm-reels-feed .fm-comment-list{max-height:145px;overflow-y:auto}
+#fridayMarketPage #fmPosts.fm-reels-feed .fm-comment-form{flex-wrap:wrap}
+#fridayMarketPage #fmPosts.fm-reels-feed .fm-comment-form input{min-height:42px}
+#fridayMarketPage #fmPosts.fm-reels-feed video.fm-media::-webkit-media-controls{display:flex}
+#fridayMarketPage #fmPosts.fm-reels-feed .fm-post.is-reels-active{border-color:#ffd15d;box-shadow:0 0 0 1px #ffd15d55,0 12px 30px #0005}
+@media(max-width:600px){
+ #fridayMarketPage #fmPosts.fm-reels-feed{max-height:calc(100dvh - 205px)!important;gap:10px!important;padding:3px 0 18px!important}
+ #fridayMarketPage #fmPosts.fm-reels-feed>.fm-post{min-height:calc(100dvh - 225px);padding:12px;border-radius:16px}
+ #fridayMarketPage #fmPosts.fm-reels-feed .fm-media{max-height:48dvh;min-height:190px}
+}
+@media(prefers-reduced-motion:reduce){#fridayMarketPage #fmPosts.fm-reels-feed{scroll-behavior:auto!important}}
