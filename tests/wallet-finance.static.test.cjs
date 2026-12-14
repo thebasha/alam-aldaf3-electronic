@@ -139,3 +139,8 @@ test("واجهة المدير تعرض الشرائح الست لجدول الر
   assert.match(ui, /walletFeeValue6/);
   assert.match(ui, /i<=6/);
 });
+
+test("جدول الرسوم القديم ذي خمس شرائح تتم ترقيته دون تعطيل المحافظ", () => {
+  assert.match(source, /Backward-compatible expansion from the former five-tier schedule/);
+  assert.match(source, /maxAmountIQD: 50000, feeIQD: tiers\[2\]\.feeIQD/);
+});
