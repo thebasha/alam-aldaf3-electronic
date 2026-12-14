@@ -24,7 +24,7 @@ service cloud.firestore {
     }
     function validUserProfile(uid) {
       return request.resource.data.keys().hasOnly([
-        'uid', 'displayName', 'email', 'phone', 'createdAt', 'verificationMethod', 'phoneVerified', 'emailVerified',
+        'uid', 'displayName', 'email', 'phone', 'createdAt', 'verificationMethod', 'phoneVerified', 'emailVerified', 'teacherSubject', 'teacherStage', 'teacherInstitution',
         'nickname', 'username', 'about', 'hideEmail', 'hidePhone', 'photoData', 'locationSharingEnabled', 'locationPrecision', 'accountType', 'requestedRole', 'shopName', 'governorate', 'city', 'businessActivity', 'taxiVehicle', 'taxiPlate', 'taxiGovernorate', 'taxiCity', 'subscriptionStatus', 'capabilities', 'updatedAt'
       ])
       && request.resource.data.uid == uid
@@ -40,9 +40,9 @@ service cloud.firestore {
       && (!('photoData' in request.resource.data) || (request.resource.data.photoData is string && request.resource.data.photoData.size() <= 220000))
       && (!('locationSharingEnabled' in request.resource.data) || request.resource.data.locationSharingEnabled is bool)
       && (!('locationPrecision' in request.resource.data) || request.resource.data.locationPrecision in ['exact', 'approx'])
-      && request.resource.data.accountType in ['consumer', 'trader_pending', 'office_pending', 'taxi_pending', 'doctor_pending', 'pharmacy_pending']
-      && request.resource.data.requestedRole in ['consumer', 'trader', 'office', 'taxi', 'doctor', 'pharmacy']
-      && request.resource.data.accountType == (request.resource.data.requestedRole == 'trader' ? 'trader_pending' : (request.resource.data.requestedRole == 'office' ? 'office_pending' : (request.resource.data.requestedRole == 'doctor' ? 'doctor_pending' : (request.resource.data.requestedRole == 'pharmacy' ? 'pharmacy_pending' : (request.resource.data.requestedRole == 'taxi' ? 'taxi_pending' : 'consumer')))))
+      && request.resource.data.accountType in ['consumer', 'trader_pending', 'office_pending', 'taxi_pending', 'doctor_pending', 'pharmacy_pending', 'teacher_pending']
+      && request.resource.data.requestedRole in ['consumer', 'trader', 'office', 'taxi', 'doctor', 'pharmacy', 'teacher']
+      && request.resource.data.accountType == (request.resource.data.requestedRole == 'trader' ? 'trader_pending' : (request.resource.data.requestedRole == 'office' ? 'office_pending' : (request.resource.data.requestedRole == 'doctor' ? 'doctor_pending' : (request.resource.data.requestedRole == 'pharmacy' ? 'pharmacy_pending' : (request.resource.data.requestedRole == 'taxi' ? 'taxi_pending' : (request.resource.data.requestedRole == 'teacher' ? 'teacher_pending' : 'consumer'))))))
       && (!('verificationMethod' in request.resource.data) || request.resource.data.verificationMethod in ['email', 'phone'])
       && (!('phoneVerified' in request.resource.data) || request.resource.data.phoneVerified == false || (request.resource.data.phoneVerified == true && request.auth.token.get('phone_number', '') == request.resource.data.phone))
       && (!('emailVerified' in request.resource.data) || request.resource.data.emailVerified == false || request.resource.data.emailVerified == null)
@@ -52,6 +52,10 @@ service cloud.firestore {
       && (!('taxiGovernorate' in request.resource.data) || (request.resource.data.taxiGovernorate is string && request.resource.data.taxiGovernorate.size() <= 50))
       && (!('taxiCity' in request.resource.data) || (request.resource.data.taxiCity is string && request.resource.data.taxiCity.size() <= 80))
       && (request.resource.data.requestedRole != 'taxi' || (request.resource.data.taxiVehicle is string && request.resource.data.taxiVehicle.size() > 0 && request.resource.data.taxiPlate is string && request.resource.data.taxiPlate.size() > 0 && request.resource.data.taxiGovernorate is string && request.resource.data.taxiCity is string))
+      && (!('teacherSubject' in request.resource.data) || (request.resource.data.teacherSubject is string && request.resource.data.teacherSubject.size() <= 100))
+      && (!('teacherStage' in request.resource.data) || (request.resource.data.teacherStage is string && request.resource.data.teacherStage.size() <= 60))
+      && (!('teacherInstitution' in request.resource.data) || (request.resource.data.teacherInstitution is string && request.resource.data.teacherInstitution.size() <= 120))
+      && (request.resource.data.requestedRole != 'teacher' || (request.resource.data.teacherSubject is string && request.resource.data.teacherSubject.size() > 0 && request.resource.data.teacherStage is string && request.resource.data.teacherStage.size() > 0))
       && (!('shopName' in request.resource.data) || (request.resource.data.shopName is string && request.resource.data.shopName.size() <= 100))
       && (!('governorate' in request.resource.data) || (request.resource.data.governorate is string && request.resource.data.governorate.size() <= 50))
       && (!('city' in request.resource.data) || (request.resource.data.city is string && request.resource.data.city.size() <= 80))
@@ -1434,7 +1438,10 @@ service cloud.firestore {
 
     // Teacher classrooms: room owners manage content; active students can only view their room.
     function notStudentAccount() {
-      return signedIn() && !exists(/databases/$(database)/documents/studentProfiles/$(request.auth.uid));
+      return signedIn()
+        && !exists(/databases/$(database)/documents/studentProfiles/$(request.auth.uid))
+        && (isAdmin() || (exists(/databases/$(database)/documents/users/$(request.auth.uid))
+          && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.requestedRole == 'teacher'));
     }
     function isClassroomStudent(roomId) {
       return signedIn()
