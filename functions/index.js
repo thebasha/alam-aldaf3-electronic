@@ -18,6 +18,7 @@ const CURRENCY = "IQD";
 const DEFAULT_WALLET_FEE_TIERS = Object.freeze([
   { maxAmountIQD: 1000, feeIQD: 1000 },
   { maxAmountIQD: 25000, feeIQD: 1500 },
+  { maxAmountIQD: 50000, feeIQD: 3000 },
   { maxAmountIQD: 250000, feeIQD: 3000 },
   { maxAmountIQD: 500000, feeIQD: 5000 },
   { maxAmountIQD: 1000000, feeIQD: 10000 }
@@ -25,7 +26,7 @@ const DEFAULT_WALLET_FEE_TIERS = Object.freeze([
 function getWalletFeeTiers(settings = {}) {
   const tiers = settings.depositWithdrawalFeeTiers;
   if (tiers === undefined || tiers === null) return DEFAULT_WALLET_FEE_TIERS.map(x => ({ ...x }));
-  if (!Array.isArray(tiers) || tiers.length !== 5) throw new HttpsError("failed-precondition", "جدول عمولات المحفظة غير صالح. راجع إعدادات المدير.");
+  if (!Array.isArray(tiers) || tiers.length !== 6) throw new HttpsError("failed-precondition", "جدول عمولات المحفظة غير صالح. راجع إعدادات المدير.");
   let previous = 0;
   return tiers.map((tier) => {
     if (!tier || !Number.isSafeInteger(tier.maxAmountIQD) || tier.maxAmountIQD <= previous ||
