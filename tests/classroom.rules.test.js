@@ -53,6 +53,7 @@ test("غرف التدريس: المدرس وحده يدير المحتوى وا�
   await assertSucceeds(getDoc(doc(student, "teacherRooms/room-private-1/courses/course-1")));
   await assertSucceeds(getDoc(doc(student, "teacherRooms/room-private-1/courses/course-1/lessons/lesson-1")));
   await assertFails(getDoc(doc(stranger, "teacherRooms/room-private-1")));
+  await assertFails(setDoc(doc(stranger, "teacherRooms/room-forged"), { roomId: "room-forged", teacherUid: "stranger-1", name: "غرفة غير مصرح بها" }));
   await assertFails(getDoc(doc(stranger, "teacherRooms/room-private-1/courses/course-1")));
   await assertFails(getDoc(doc(stranger, "studentProfiles/student-auth-1")));
   await assertFails(setDoc(doc(student, "teacherRooms/room-private-1/courses/fake"), { title: "محاولة" }));
