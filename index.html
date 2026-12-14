@@ -2899,7 +2899,7 @@ async function sendLoginWhatsAppCode(){
 }
 async function confirmLoginWhatsAppCode(){
  const phone=normalizeIraqiPhone($("loginPhone").value),code=$("loginPhoneCode").value.trim(),button=$("confirmLoginWhatsAppCodeBtn"),message=$("authMessage");
- if(!loginWhatsAppCodeSent||!phone||!/^\\d{6}$/.test(code)){message.textContent="اطلب رمز WhatsApp أولاً ثم أدخل الرمز المكوّن من 6 أرقام.";return;}
+ if(!loginWhatsAppCodeSent||!phone||!/^[0-9]{6}$/.test(code)){message.textContent="اطلب رمز WhatsApp أولاً ثم أدخل الرمز المكوّن من 6 أرقام.";return;}
  button.disabled=true;message.textContent="جارٍ تأكيد رمز WhatsApp وتسجيل الدخول…";
  try{
   const verified=await walletFunctions.httpsCallable("confirmWhatsAppAuthCode")({phone,code,purpose:"login"});
