@@ -2606,7 +2606,7 @@ async function canTraderPublish(allowPaid=false){
    const message=$("traderSubscriptionMessage");if(message)message.textContent="استخدمت الإعلان المجاني خلال آخر 24 ساعة. يمكنك تفعيل اشتراك حسابك للنشر دون هذا الحد.";
   }
   return false;
- }catch(e){console.error(e);$("listingSaveState").textContent="تعذر التحقق من حصة النشر؛ لم يتم نشر الإعلان.";return false;}
+ }catch(e){console.error(e);$("listingSaveState").textContent=allowPaid?"النشر المدفوع غير مفعّل على Firebase بعد. يتطلب نشر Cloud Functions وتفعيل خطة Blaze.":"تعذر التحقق من حصة النشر؛ لم يتم نشر الإعلان.";return false;}
 }
 $("startTraderTrialBtn").addEventListener("click",async()=>{
  const user=auth.currentUser,btn=$("startTraderTrialBtn"),msg=$("traderSubscriptionMessage");if(!user)return;btn.disabled=true;msg.textContent="جارٍ بدء التجربة المجانية…";
