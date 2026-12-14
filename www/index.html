@@ -1005,14 +1005,15 @@ body:has(#loginView:not(.hidden)) .auth-message{color:#45658d}
    <div class="auth-title"><h2>الدخول برقم الهاتف</h2><p>أرسل رمز تحقق إلى رقمك المسجل</p></div>
    <div class="field"><label for="loginPhone">رقم الهاتف (أدخل الرقم المحلي فقط)</label><input id="loginPhone" type="tel" autocomplete="tel" placeholder="07800000000"></div>
    <div id="loginRecaptcha"></div>
-   <button class="primary full" id="sendLoginCodeBtn" type="button">إرسال رمز التحقق</button>
-   <div id="loginOtpArea" class="hidden"><div class="field"><label for="loginPhoneCode">رمز التحقق</label><input id="loginPhoneCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="أدخل الرمز المكوّن من 6 أرقام"></div><button class="primary full" id="confirmLoginCodeBtn" type="button">تأكيد الرمز والدخول</button></div>
+   <button class="primary full" id="sendLoginCodeBtn" type="button">إرسال رمز SMS</button>
+   <button class="secondary full" id="sendLoginWhatsAppCodeBtn" type="button">🟢 إرسال رمز عبر WhatsApp</button>
+   <div id="loginOtpArea" class="hidden"><div class="field"><label for="loginPhoneCode">رمز التحقق</label><input id="loginPhoneCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="أدخل الرمز المكوّن من 6 أرقام"></div><button class="primary full" id="confirmLoginCodeBtn" type="button">تأكيد رمز SMS والدخول</button><button class="secondary full" id="confirmLoginWhatsAppCodeBtn" type="button">تأكيد رمز WhatsApp والدخول</button></div>
    <button class="smalllink auth-link" id="backToEmailLoginBtn" type="button">العودة للدخول بالبريد الإلكتروني</button>
   </div>
   <form id="signUpPanel" class="hidden">
    <div class="auth-title"><h2>إنشاء حساب جديد</h2><p>أنشئ حسابك وابدأ باستخدام خدماتنا</p></div>
    <div class="field"><label for="signupName">الاسم الكامل</label><input id="signupName" maxlength="80" autocomplete="name" required placeholder="اكتب اسمك"></div>
-   <div class="field"><label for="signupVerifyMethod">طريقة تأكيد الحساب</label><select id="signupVerifyMethod" required><option value="none">بدون تفعيل الآن</option><option value="email">📧 البريد الإلكتروني — إرسال رابط تحقق</option><option value="phone">📱 رقم الهاتف — رمز SMS</option></select></div>
+   <div class="field"><label for="signupVerifyMethod">طريقة تأكيد الحساب</label><select id="signupVerifyMethod" required><option value="none">بدون تفعيل الآن</option><option value="email">📧 البريد الإلكتروني — إرسال رابط تحقق</option><option value="phone">📱 رقم الهاتف — رمز SMS</option><option value="whatsapp">🟢 رقم الهاتف — رمز WhatsApp Business</option></select></div>
    <div class="field" id="signupEmailField"><label for="signupEmail">البريد الإلكتروني</label><input id="signupEmail" type="email" maxlength="120" autocomplete="email" placeholder="example@email.com"></div>
    <div class="field" id="signupPasswordField"><label for="signupPassword">كلمة المرور</label><input id="signupPassword" type="password" minlength="6" maxlength="128" autocomplete="new-password" placeholder="6 أحرف على الأقل"></div>
    <div class="field" id="signupPhoneField"><label for="signupPhone">رقم الهاتف للتأكيد (أدخل الرقم المحلي فقط)</label><input id="signupPhone" type="tel" maxlength="25" autocomplete="tel" placeholder="+9647xxxxxxxxx"></div>
@@ -2447,6 +2448,7 @@ function newWalletRequestId(){return "w_"+Date.now()+"_"+Math.random().toString(
 async function loadWalletAccount(){
  if(!auth||!auth.currentUser||!walletFunctions)return;
  try{
+  await ensureUserProfile(auth.currentUser);
   const result=await walletFunctions.httpsCallable("ensureWallet")({});
   $("walletNumberLabel").textContent=result.data.walletNumber;
   $("balance2").textContent=Number(result.data.balanceIQD||0).toLocaleString("en-US");
@@ -2769,6 +2771,7 @@ document.addEventListener("click",async e=>{
  if(ld){if(!confirm("هل أنت متأكد من حذف هذا المنتج نهائياً؟ لا يمكن التراجع عن الحذف."))return;try{await db.collection("listings").doc(ld.dataset.listingDelete).delete();await loadAdminDashboard();await loadApprovedListings();alert("تم حذف المنتج.");}catch(err){console.error(err);alert("تعذر حذف المنتج. تحقق من صلاحية المدير وقواعد Firestore.");}}
 });
 let signupPhoneConfirmation=null,loginPhoneConfirmation=null,signupRecaptcha=null,loginRecaptcha=null;
+let signupWhatsAppCodeSent=false,loginWhatsAppCodeSent=false;
 let profilePhoneConfirmation=null,profilePhoneRecaptcha=null;
 function normalizeIraqiPhone(value){
  let p=String(value||"").replace(/[\s().-]/g,"");
@@ -2778,14 +2781,14 @@ function normalizeIraqiPhone(value){
  return /^\+[1-9][0-9]{7,14}$/.test(p)?p:"";
 }
 function refreshSignupVerificationUI(){
- const method=$("signupVerifyMethod").value,phoneMode=method==="phone";
+ const method=$("signupVerifyMethod").value,phoneMode=method==="phone"||method==="whatsapp";
  $("signupEmailField").classList.toggle("hidden",phoneMode);
  $("signupPasswordField").classList.toggle("hidden",phoneMode);
  $("signupPhoneField").classList.toggle("hidden",!phoneMode);
  $("signupEmail").required=!phoneMode;
  $("signupPassword").required=!phoneMode;
  $("signupPhone").required=phoneMode;
- $("signupSubmitBtn").textContent=phoneMode?(signupPhoneConfirmation?"تأكيد الرمز وإنشاء الحساب":"إرسال رمز التحقق"):method==="none"?"إنشاء الحساب دون تفعيل البريد":"إنشاء الحساب وإرسال رسالة التحقق";
+ $("signupSubmitBtn").textContent=method==="whatsapp"?(signupWhatsAppCodeSent?"تأكيد رمز WhatsApp وإنشاء الحساب":"إرسال رمز WhatsApp"):method==="phone"?(signupPhoneConfirmation?"تأكيد رمز SMS وإنشاء الحساب":"إرسال رمز SMS"):method==="none"?"إنشاء الحساب دون تفعيل البريد":"إنشاء الحساب وإرسال رسالة التحقق";
 }
 function makePhoneRecaptcha(containerId,existing){
  if(existing)return existing;
@@ -2797,44 +2800,62 @@ async function registerAccount(event){
  event.preventDefault();
  const name=$("signupName").value.trim(),email=$("signupEmail").value.trim(),password=$("signupPassword").value;
  const method=$("signupVerifyMethod").value,phone=normalizeIraqiPhone($("signupPhone").value);
+ const phoneMode=method==="phone"||method==="whatsapp";
  const message=$("authMessage"),button=$("signupSubmitBtn");
  if(!name){message.textContent="أدخل الاسم الكامل.";return;}
- if(method!=="phone"&&(!email||password.length<6)){message.textContent="أدخل بريداً إلكترونياً صحيحاً وكلمة مرور لا تقل عن 6 أحرف.";return;}
- if(method==="phone"&&!phone){message.textContent="أدخل رقم هاتف عراقي صحيحاً، مثال 07800000000 أو 07700000000.";return;}
-  accountRegistrationInProgress = true;
- button.disabled=true;
+ if(!phoneMode&&(!email||password.length<6)){message.textContent="أدخل بريداً إلكترونياً صحيحاً وكلمة مرور لا تقل عن 6 أحرف.";return;}
+ if(phoneMode&&!phone){message.textContent="أدخل رقم هاتف عراقي صحيحاً، مثال 07800000000 أو 07700000000.";return;}
+ accountRegistrationInProgress=true;button.disabled=true;
  try{
   await authPersistenceReady;
+  if(method==="whatsapp"&&(!signupWhatsAppCodeSent||!$("signupPhoneCode").value.trim())){
+   message.textContent="جارٍ إرسال رمز التحقق عبر WhatsApp Business…";
+   const sent=await walletFunctions.httpsCallable("sendWhatsAppAuthCode")({phone,purpose:"signup"});
+   signupWhatsAppCodeSent=true;
+   $("signupOtpArea").classList.remove("hidden");
+   $("signupPhoneCode").value="";
+   $("signupPhoneCode").focus();
+   message.textContent="أرسلنا رمز واتساب إلى "+sent.data.phone+". أدخل الرمز لإكمال إنشاء الحساب.";
+   return;
+  }
   if(method==="phone"&&!signupPhoneConfirmation){
    message.textContent="جارٍ إرسال رمز التحقق برسالة SMS…";
    auth.languageCode="ar";
    signupRecaptcha=makePhoneRecaptcha("signupRecaptcha",signupRecaptcha);
    signupPhoneConfirmation=await auth.signInWithPhoneNumber(phone,signupRecaptcha);
    $("signupOtpArea").classList.remove("hidden");
-   button.textContent="تأكيد الرمز وإنشاء الحساب";
-   message.textContent="أرسلنا رمز التحقق إلى "+phone+". أدخل الرمز لإكمال التسجيل.";
    $("signupPhoneCode").focus();
+   message.textContent="أرسلنا رمز SMS إلى "+phone+". أدخل الرمز لإكمال التسجيل.";
    return;
   }
   let user;
   if(method==="phone"){
    const code=$("signupPhoneCode").value.trim();
-   if(!/^[0-9]{6}$/.test(code)){message.textContent="أدخل رمز التحقق المكوّن من 6 أرقام.";return;}
+   if(!/^[0-9]{6}$/.test(code)){message.textContent="أدخل رمز SMS المكوّن من 6 أرقام.";return;}
    message.textContent="جارٍ التحقق من الرمز وإنشاء الحساب…";
    const credential=await signupPhoneConfirmation.confirm(code);user=credential.user;signupPhoneConfirmation=null;
+  }else if(method==="whatsapp"){
+   const code=$("signupPhoneCode").value.trim();
+   if(!/^[0-9]{6}$/.test(code)){message.textContent="أدخل رمز WhatsApp المكوّن من 6 أرقام.";return;}
+   message.textContent="جارٍ التحقق من WhatsApp وإنشاء الحساب…";
+   const verified=await walletFunctions.httpsCallable("confirmWhatsAppAuthCode")({phone,code,purpose:"signup",displayName:name});
+   const credential=await auth.signInWithCustomToken(verified.data.customToken);
+   user=credential.user;signupWhatsAppCodeSent=false;
   }else{
    message.textContent="جارٍ إنشاء الحساب وإرسال رسالة التحقق…";
    const credential=await auth.createUserWithEmailAndPassword(email,password);user=credential.user;
    if(method==="email")await user.sendEmailVerification();
   }
   await user.updateProfile({displayName:name});
-  const userData={uid:user.uid,displayName:name,email:method==="phone"?"":email,phone:method==="phone"?phone:"",verificationMethod:method,phoneVerified:method==="phone",emailVerified:false,capabilities:["request","purchase","delivery"],createdAt:firebase.firestore.FieldValue.serverTimestamp()};
+  const userData={uid:user.uid,displayName:name,email:phoneMode?"":email,phone:phoneMode?phone:"",verificationMethod:method,phoneVerified:phoneMode,emailVerified:false,capabilities:["request","purchase","delivery"],createdAt:firebase.firestore.FieldValue.serverTimestamp()};
   await db.collection("users").doc(user.uid).set(userData,{merge:true});
-  if(method==="phone"){
+  if(phoneMode){
    sessionStorage.setItem("alam_demo_user",user.uid);
    $("signUpPanel").classList.add("hidden");
+   $("signupOtpArea").classList.add("hidden");
+   $("signupPhoneCode").value="";
    await showApp();
-   message.textContent="تم تأكيد رقم الهاتف وإنشاء حسابك بنجاح.";
+   message.textContent=method==="whatsapp"?"تم تأكيد رقم واتساب وإنشاء حسابك بنجاح.":"تم تأكيد رقم الهاتف وإنشاء حسابك بنجاح.";
   }else{
    await auth.signOut();
    message.textContent=method==="email"?"تم إنشاء الحساب وإرسال رابط التحقق إلى بريدك. سجّل الدخول بعد التأكيد، ويمكنك اختيار نوع الحساب من ملفك.":"تم إنشاء حسابك دون تفعيل البريد. يمكنك تسجيل الدخول واختيار نوع الحساب من ملفك.";
@@ -2865,6 +2886,29 @@ async function sendLoginPhoneCode(){
  }
  finally{button.disabled=false;}
 }
+async function sendLoginWhatsAppCode(){
+ const phone=normalizeIraqiPhone($("loginPhone").value),message=$("authMessage"),button=$("sendLoginWhatsAppCodeBtn");
+ if(!phone){message.textContent="أدخل رقم هاتف عراقي صحيحاً مثل 07800000000.";return;}
+ button.disabled=true;message.textContent="جارٍ إرسال رمز الدخول عبر WhatsApp…";
+ try{
+  const sent=await walletFunctions.httpsCallable("sendWhatsAppAuthCode")({phone,purpose:"login"});
+  loginWhatsAppCodeSent=true;$("loginOtpArea").classList.remove("hidden");$("loginPhoneCode").value="";$("loginPhoneCode").focus();
+  message.textContent="أرسلنا رمز WhatsApp إلى "+sent.data.phone+".";
+ }catch(error){console.error("WhatsApp login send:",error);message.textContent=error.message||"تعذر إرسال رمز WhatsApp.";}
+ finally{button.disabled=false;}
+}
+async function confirmLoginWhatsAppCode(){
+ const phone=normalizeIraqiPhone($("loginPhone").value),code=$("loginPhoneCode").value.trim(),button=$("confirmLoginWhatsAppCodeBtn"),message=$("authMessage");
+ if(!loginWhatsAppCodeSent||!phone||!/^[0-9]{6}$/.test(code)){message.textContent="اطلب رمز WhatsApp أولاً ثم أدخل الرمز المكوّن من 6 أرقام.";return;}
+ button.disabled=true;message.textContent="جارٍ تأكيد رمز WhatsApp وتسجيل الدخول…";
+ try{
+  const verified=await walletFunctions.httpsCallable("confirmWhatsAppAuthCode")({phone,code,purpose:"login"});
+  const credential=await auth.signInWithCustomToken(verified.data.customToken);
+  loginWhatsAppCodeSent=false;sessionStorage.setItem("alam_demo_user",credential.user.uid);
+  await ensureUserProfile(credential.user);await showApp();
+ }catch(error){console.error("WhatsApp login confirm:",error);message.textContent=error.message||"تعذر تسجيل الدخول عبر WhatsApp.";}
+ finally{button.disabled=false;}
+}
 async function confirmLoginPhoneCode(){
  const code=$("loginPhoneCode").value.trim(),button=$("confirmLoginCodeBtn"),message=$("authMessage");
  if(!loginPhoneConfirmation||!/^[0-9]{6}$/.test(code)){message.textContent="أدخل رمز التحقق المكوّن من 6 أرقام أولاً.";return;}
@@ -2874,12 +2918,14 @@ async function confirmLoginPhoneCode(){
  finally{button.disabled=false;}
 }
 $("showSignupBtn").addEventListener("click",()=>{$("signInPanel").classList.add("hidden");$("phoneLoginPanel").classList.add("hidden");$("signUpPanel").classList.remove("hidden");$("authMessage").textContent="أنشئ حسابك أولاً؛ اختيار نوع الحساب متاح بعد تسجيل الدخول.";refreshSignupVerificationUI();});
-$("signupVerifyMethod").addEventListener("change",()=>{signupPhoneConfirmation=null;$("signupOtpArea").classList.add("hidden");if(signupRecaptcha){try{signupRecaptcha.clear();}catch(_){}signupRecaptcha=null;}refreshSignupVerificationUI();});
+$("signupVerifyMethod").addEventListener("change",()=>{signupPhoneConfirmation=null;signupWhatsAppCodeSent=false;$("signupPhoneCode").value="";$("signupOtpArea").classList.add("hidden");if(signupRecaptcha){try{signupRecaptcha.clear();}catch(_){}signupRecaptcha=null;}refreshSignupVerificationUI();});
 $("showLoginBtn").addEventListener("click",()=>{$("signUpPanel").classList.add("hidden");$("signInPanel").classList.remove("hidden");$("phoneLoginPanel").classList.add("hidden");$("authMessage").textContent="🔒 أمان حسابك وبياناتك أولويتنا";});
 $("showPhoneLoginBtn").addEventListener("click",()=>{$("signInPanel").classList.add("hidden");$("phoneLoginPanel").classList.remove("hidden");$("authMessage").textContent="أدخل رقم الهاتف المرتبط بحسابك.";});
 $("backToEmailLoginBtn").addEventListener("click",()=>{$("phoneLoginPanel").classList.add("hidden");$("signInPanel").classList.remove("hidden");$("authMessage").textContent="سجّل الدخول بالبريد الإلكتروني وكلمة المرور.";});
 $("sendLoginCodeBtn").addEventListener("click",sendLoginPhoneCode);
 $("confirmLoginCodeBtn").addEventListener("click",confirmLoginPhoneCode);
+$("sendLoginWhatsAppCodeBtn").addEventListener("click",sendLoginWhatsAppCode);
+$("confirmLoginWhatsAppCodeBtn").addEventListener("click",confirmLoginWhatsAppCode);
 $("signUpPanel").addEventListener("submit",registerAccount);
 $("linkProfilePhoneBtn").addEventListener("click",startProfilePhoneLink);
 $("confirmProfilePhoneBtn").addEventListener("click",confirmProfilePhoneLink);
