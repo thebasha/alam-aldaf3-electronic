@@ -83,3 +83,15 @@ test("WhatsApp phone normalization accepts Iraqi local and international formats
   assert.equal(normalize("9647800000000"), "+9647800000000");
   assert.equal(normalize("0612345678"), "");
 });
+
+test("WhatsApp supports phone-only account creation and sign-in", () => {
+  assert.match(source, /exports\.sendWhatsAppAuthCode = onCall/);
+  assert.match(source, /exports\.confirmWhatsAppAuthCode = onCall/);
+  assert.match(source, /getAuth\(\)\.createUser\(\{ phoneNumber: phone, displayName \}\)/);
+  assert.match(source, /getAuth\(\)\.createCustomToken\(uid\)/);
+  assert.match(source, /whatsappAuthChallenges/);
+  assert.match(ui, /value="whatsapp"/);
+  assert.match(ui, /sendLoginWhatsAppCodeBtn/);
+  assert.match(ui, /confirmLoginWhatsAppCodeBtn/);
+  assert.match(ui, /signupWhatsAppCodeSent/);
+});
