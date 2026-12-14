@@ -85,3 +85,20 @@ test("غرف التدريس: المدرس وحده يدير المحتوى وا�
   await assertFails(getDoc(doc(student, "teacherRooms/room-private-1/courses/course-1/lessons/lesson-1")));
   await assertFails(updateDoc(doc(student, "studentProfiles/student-auth-1"), { status: "active" }));
 });
+
+
+test("الغرف القديمة التي لا تحتوي accessType تبقى عامة", async () => {
+  await env.clearFirestore();
+  const teacher = env.authenticatedContext("legacy-teacher").firestore();
+  const student = env.authenticatedContext("legacy-student").firestore();
+  await assertSucceeds(setDoc(doc(teacher, "teacherRooms/legacy-room"), {
+    roomId: "legacy-room", teacherUid: "legacy-teacher", name: "غرفة قديمة",
+    description: "", status: "active", createdAt: serverTimestamp()
+  }));
+  await assertSucceeds(setDoc(doc(teacher, "studentProfiles/legacy-student"), {
+    studentUid: "legacy-student", studentId: "1000001", name: "طالب قديم",
+    roomId: "legacy-room", teacherUid: "legacy-teacher", status: "active",
+    createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+  }));
+  await assertSucceeds(getDoc(doc(student, "teacherRooms/legacy-room")));
+});
