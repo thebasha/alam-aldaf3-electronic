@@ -59,3 +59,27 @@ test("واجهة المستخدم تعرض الرسوم وتطلب موافقة 
   assert.match(ui, /saveWalletFeeSchedule/);
   assert.match(ui, /updateWalletDepositCommission/);
 });
+
+test("WhatsApp verification uses server secrets, hashed OTPs, expiry and attempt limits", () => {
+  assert.match(source, /defineSecret\("WHATSAPP_ACCESS_TOKEN"\)/);
+  assert.match(source, /defineSecret\("WHATSAPP_PHONE_NUMBER_ID"\)/);
+  assert.match(source, /defineSecret\("WHATSAPP_VERIFY_TEMPLATE"\)/);
+  assert.match(source, /codeHash/);
+  assert.match(source, /crypto\.timingSafeEqual/);
+  assert.match(source, /attempts >= 5/);
+  assert.match(source, /expiresAt/);
+  assert.match(source, /getAuth\(\)\.updateUser\(uid, \{ phoneNumber: outcome\.phone \}\)/);
+  assert.match(ui, /sendProfileWhatsAppBtn/);
+  assert.match(ui, /confirmProfileWhatsAppBtn/);
+});
+
+test("WhatsApp phone normalization accepts Iraqi local and international formats", () => {
+  const vm = require("node:vm");
+  const match = source.match(/function normalizeWhatsAppIraqiPhone\(value\) \{[\s\S]*?\n\}/);
+  assert.ok(match, "phone normalizer must exist");
+  const normalize = vm.runInNewContext("(" + match[0] + ")");
+  assert.equal(normalize("07800000000"), "+9647800000000");
+  assert.equal(normalize("+9647800000000"), "+9647800000000");
+  assert.equal(normalize("9647800000000"), "+9647800000000");
+  assert.equal(normalize("0612345678"), "");
+});
