@@ -774,11 +774,12 @@ exports.confirmWhatsAppAuthCode = onCall(async (request) => {
   const uid = authUser.uid;
   const profileRef = db.doc("users/" + uid);
   const profileSnap = await profileRef.get();
+  const priorProfile = profileSnap.exists ? profileSnap.data() : {};
   const profileData = {
-    uid, displayName: purpose === "signup" ? displayName : (authUser.displayName || ""),
-    email: authUser.email || "", phone, phoneVerified: true, emailVerified: authUser.emailVerified === true,
-    verificationMethod: "whatsapp", capabilities: ["request", "purchase", "delivery"],
-    accountType: profileSnap.exists ? (profileSnap.data().accountType || "consumer") : "consumer",
+    uid, displayName: purpose === "signup" ? displayName : (priorProfile.displayName || authUser.displayName || ""),
+    email: authUser.email || priorProfile.email || "", phone, phoneVerified: true, emailVerified: authUser.emailVerified === true,
+    verificationMethod: "whatsapp", capabilities: priorProfile.capabilities || ["request", "purchase", "delivery"],
+    accountType: priorProfile.accountType || "consumer",
     updatedAt: FieldValue.serverTimestamp()
   };
   if (!profileSnap.exists) profileData.createdAt = FieldValue.serverTimestamp();
