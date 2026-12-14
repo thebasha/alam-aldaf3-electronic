@@ -24,9 +24,19 @@ const DEFAULT_WALLET_FEE_TIERS = Object.freeze([
   { maxAmountIQD: 1000000, feeIQD: 10000 }
 ]);
 function getWalletFeeTiers(settings = {}) {
-  const tiers = settings.depositWithdrawalFeeTiers;
-  if (tiers === undefined || tiers === null) return DEFAULT_WALLET_FEE_TIERS.map(x => ({ ...x }));
-  if (!Array.isArray(tiers) || tiers.length !== 6) throw new HttpsError("failed-precondition", "جدول عمولات المحفظة غير صالح. راجع إعدادات المدير.");
+  const saved = settings.depositWithdrawalFeeTiers;
+  if (saved === undefined || saved === null) return DEFAULT_WALLET_FEE_TIERS.map(x => ({ ...x }));
+  if (!Array.isArray(saved)) throw new HttpsError("failed-precondition", "جدول عمولات المحفظة غير صالح. راجع إعدادات المدير.");
+  let tiers = saved;
+  // Backward-compatible expansion from the former five-tier schedule.
+  if (tiers.length === 5) {
+    if (!tiers[2] || !Number.isSafeInteger(tiers[2].maxAmountIQD) || tiers[2].maxAmountIQD <= 50000) {
+      tiers = DEFAULT_WALLET_FEE_TIERS;
+    } else {
+      tiers = [tiers[0], tiers[1], { maxAmountIQD: 50000, feeIQD: tiers[2].feeIQD }, ...tiers.slice(2)];
+    }
+  }
+  if (tiers.length !== 6) throw new HttpsError("failed-precondition", "جدول عمولات المحفظة غير صالح. راجع إعدادات المدير.");
   let previous = 0;
   return tiers.map((tier) => {
     if (!tier || !Number.isSafeInteger(tier.maxAmountIQD) || tier.maxAmountIQD <= previous ||
