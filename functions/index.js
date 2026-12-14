@@ -143,7 +143,7 @@ exports.transferWallet = onCall(async (request) => {
 exports.requestWalletDeposit = onCall(async (request) => {
   const uid = requireUser(request);
   const { amountIQD, method, reference, requestId } = request.data || {};
-  if (!validAmount(amountIQD) || !validRequestId(requestId) || !["zaincash","superqi","qi_card","bank_transfer","other","paypal_transfer"].includes(method) || typeof reference !== "string" || reference.trim().length < 3 || reference.trim().length > 120) {
+  if (!validAmount(amountIQD) || amountIQD < 1000 || !validRequestId(requestId) || !["zaincash","superqi","qi_card","bank_transfer","other","paypal_transfer"].includes(method) || typeof reference !== "string" || reference.trim().length < 3 || reference.trim().length > 120) {
     throw new HttpsError("invalid-argument", "بيانات طلب الإيداع غير مكتملة.");
   }
   const ref = db.doc("walletDepositRequests/" + crypto.createHash("sha256").update(uid + ":" + requestId).digest("hex"));
@@ -200,7 +200,7 @@ exports.reviewWalletDeposit = onCall(async (request) => {
 exports.requestWalletWithdrawal = onCall(async (request) => {
   const uid = requireUser(request);
   const { amountIQD, method, destination, requestId } = request.data || {};
-  if (!validAmount(amountIQD) || !validRequestId(requestId) || !["zaincash","superqi","bank_transfer","other"].includes(method) || typeof destination !== "string" || destination.trim().length < 3 || destination.trim().length > 120) {
+  if (!validAmount(amountIQD) || amountIQD < 1000 || !validRequestId(requestId) || !["zaincash","superqi","bank_transfer","other"].includes(method) || typeof destination !== "string" || destination.trim().length < 3 || destination.trim().length > 120) {
     throw new HttpsError("invalid-argument", "بيانات طلب السحب غير مكتملة.");
   }
   const ref = db.doc("walletWithdrawalRequests/" + crypto.createHash("sha256").update(uid + ":" + requestId).digest("hex"));
