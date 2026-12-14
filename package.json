@@ -2,7 +2,7 @@
   "name": "alam-aldaf3-electronic",
   "version": "1.0.0",
   "private": true,
-  "description": "عالم الدفع الإلكتروني - Android prototype",
+  "description": "كلشي يمك - منصة ويب وAndroid للخدمات والمتجر",
   "scripts": {
     "build:android": "npm run build:web && npm run prepare:web-assets && npx cap sync android",
     "test:market": "node --test tests/friday-market.rules.test.js",
