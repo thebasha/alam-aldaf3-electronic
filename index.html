@@ -1616,6 +1616,7 @@ body:has(#loginView:not(.hidden)) .auth-message{color:#45658d}
  <button class="primary full" id="sendWalletRequest" data-i="sendRequest">إرسال الطلب</button></div>
 </div>
 <nav id="nav" class="nav hidden" aria-label="التنقل الرئيسي"><div class="navinner">
+  <button id="alamBottomBackButton" type="button" aria-label="رجوع" title="رجوع" onclick="goBackPage()"><span aria-hidden="true">→</span><b>رجوع</b></button>
   <button class="active" data-go="home" type="button"><span aria-hidden="true">⌂</span><b>الرئيسية</b></button>
   <button data-go="mainSectionsPage" type="button"><span aria-hidden="true">▦</span><b>الأقسام</b></button>
   <button data-go="customer-ads" type="button"><span aria-hidden="true">🛍️</span><b>المتجر</b></button>
@@ -6580,7 +6581,7 @@ document.addEventListener("click",function(e){const b=e.target.closest("[data-co
 
 <style id="alam-bottom-nav-posts-back-v1">
 /* شريط سفلي موحد: الأقسام والمنشورات والرجوع */
-#nav .navinner{max-width:620px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+#nav .navinner{max-width:620px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px}
 #nav .navinner button{min-width:0;padding:5px 2px;white-space:nowrap}
 #nav .navinner button b{font-size:10px}
 #nav #alamBottomBackButton{color:#ffd15d}
