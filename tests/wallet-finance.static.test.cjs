@@ -124,3 +124,11 @@ test("طلبات الإعلان المدفوع متكررة الإرسال لا 
   assert.match(source, /priorRequestSnap\.exists/);
   assert.match(ui, /__paidListingRequestId/);
 });
+
+test("Cloud Functions and Android branding scripts are syntactically valid", () => {
+  const { spawnSync } = require("node:child_process");
+  for (const file of ["functions/index.js", "scripts/apply-android-branding.js", "scripts/prepare-web-assets.js"]) {
+    const result = spawnSync(process.execPath, ["--check", file], { encoding: "utf8" });
+    assert.equal(result.status, 0, file + " syntax error: " + (result.stderr || result.stdout || ""));
+  }
+});
