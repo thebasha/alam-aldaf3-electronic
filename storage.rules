@@ -127,18 +127,19 @@ service firebase.storage {
       return firestore.get(/databases/(default)/documents/teacherRooms/$(roomId)).data.teacherUid == teacherUid;
     }
     function activeClassroomStudent(teacherUid, roomId) {
-      let profile = firestore.get(/databases/(default)/documents/studentProfiles/$(request.auth.uid)).data;
-      let room = firestore.get(/databases/(default)/documents/teacherRooms/$(roomId)).data;
       return signedIn()
-        && profile.teacherUid == teacherUid
-        && profile.roomId == roomId
-        && profile.status == 'active'
-        // Missing accessType is treated as public for existing classrooms.
-        && (room.get('accessType', 'public') == 'public'
-          || (room.get('accessType', 'public') == 'private'
-            && profile.get('privateSubscriptionStatus', '') == 'active'
-            && profile.get('privateSubscriptionExpiresAt', null) != null
-            && profile.privateSubscriptionExpiresAt > request.time));
+        && firestore.get(/databases/(default)/documents/studentProfiles/$(request.auth.uid)).data.teacherUid == teacherUid
+        && firestore.get(/databases/(default)/documents/studentProfiles/$(request.auth.uid)).data.roomId == roomId
+        && firestore.get(/databases/(default)/documents/studentProfiles/$(request.auth.uid)).data.status == 'active'
+        && firestore.get(/databases/(default)/documents/teacherRooms/$(roomId)).data.get('accessType', 'public') == 'public'
+          || (signedIn()
+            && firestore.get(/databases/(default)/documents/studentProfiles/$(request.auth.uid)).data.teacherUid == teacherUid
+            && firestore.get(/databases/(default)/documents/studentProfiles/$(request.auth.uid)).data.roomId == roomId
+            && firestore.get(/databases/(default)/documents/studentProfiles/$(request.auth.uid)).data.status == 'active'
+            && firestore.get(/databases/(default)/documents/teacherRooms/$(roomId)).data.get('accessType', 'public') == 'private'
+            && firestore.get(/databases/(default)/documents/studentProfiles/$(request.auth.uid)).data.get('privateSubscriptionStatus', '') == 'active'
+            && firestore.get(/databases/(default)/documents/studentProfiles/$(request.auth.uid)).data.get('privateSubscriptionExpiresAt', null) != null
+            && firestore.get(/databases/(default)/documents/studentProfiles/$(request.auth.uid)).data.privateSubscriptionExpiresAt > request.time);
     }
     match /teacher-courses/{teacherUid}/{roomId}/{courseId}/{fileName} {
       allow read: if (signedIn() && request.auth.token.get('student', false) != true && request.auth.uid == teacherUid && classroomRoom(teacherUid, roomId))
