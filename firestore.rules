@@ -40,10 +40,10 @@ service cloud.firestore {
       && (!('photoData' in request.resource.data) || (request.resource.data.photoData is string && request.resource.data.photoData.size() <= 220000))
       && (!('locationSharingEnabled' in request.resource.data) || request.resource.data.locationSharingEnabled is bool)
       && (!('locationPrecision' in request.resource.data) || request.resource.data.locationPrecision in ['exact', 'approx'])
-      && request.resource.data.accountType in ['consumer', 'trader_pending', 'office_pending', 'taxi_pending', 'doctor_pending', 'pharmacy_pending']
-      && request.resource.data.requestedRole in ['consumer', 'trader', 'office', 'taxi', 'doctor', 'pharmacy']
-      && request.resource.data.accountType == (request.resource.data.requestedRole == 'trader' ? 'trader_pending' : (request.resource.data.requestedRole == 'office' ? 'office_pending' : (request.resource.data.requestedRole == 'doctor' ? 'doctor_pending' : (request.resource.data.requestedRole == 'pharmacy' ? 'pharmacy_pending' : (request.resource.data.requestedRole == 'taxi' ? 'taxi_pending' : 'consumer')))))
-      && (!('verificationMethod' in request.resource.data) || request.resource.data.verificationMethod in ['email', 'phone'])
+      && (!('accountType' in request.resource.data) || request.resource.data.accountType in ['consumer', 'trader_pending', 'office_pending', 'taxi_pending', 'doctor_pending', 'pharmacy_pending'])
+      && (!('requestedRole' in request.resource.data) || request.resource.data.requestedRole in ['consumer', 'trader', 'office', 'taxi', 'doctor', 'pharmacy'])
+      && (!('accountType' in request.resource.data) || !('requestedRole' in request.resource.data) || request.resource.data.accountType == (request.resource.data.requestedRole == 'trader' ? 'trader_pending' : (request.resource.data.requestedRole == 'office' ? 'office_pending' : (request.resource.data.requestedRole == 'doctor' ? 'doctor_pending' : (request.resource.data.requestedRole == 'pharmacy' ? 'pharmacy_pending' : (request.resource.data.requestedRole == 'taxi' ? 'taxi_pending' : 'consumer')))))
+      && (!('verificationMethod' in request.resource.data) || request.resource.data.verificationMethod in ['email', 'phone', 'none'])
       && (!('phoneVerified' in request.resource.data) || request.resource.data.phoneVerified == false || (request.resource.data.phoneVerified == true && request.auth.token.get('phone_number', '') == request.resource.data.phone))
       && (!('emailVerified' in request.resource.data) || request.resource.data.emailVerified == false || request.resource.data.emailVerified == null)
       && (!('subscriptionStatus' in request.resource.data) || request.resource.data.subscriptionStatus == 'inactive')
@@ -163,7 +163,7 @@ service cloud.firestore {
           'displayName', 'phone', 'phoneVerified', 'verificationMethod', 'governorate', 'nickname', 'username', 'about', 'hideEmail', 'emailVerified',
           'hidePhone', 'photoData', 'locationSharingEnabled', 'locationPrecision', 'sectionOrder', 'driverOnline', 'driverLocation', 'driverLocationUpdatedAt', 'updatedAt'
         ])
-        && (!('verificationMethod' in request.resource.data) || request.resource.data.verificationMethod in ['email', 'phone'])
+        && (!('verificationMethod' in request.resource.data) || request.resource.data.verificationMethod in ['email', 'phone', 'none'])
         && (!('phoneVerified' in request.resource.data) || request.resource.data.phoneVerified == false || (request.resource.data.phoneVerified == true && request.auth.token.get('phone_number', '') == request.resource.data.phone))
         && (!('sectionOrder' in request.resource.data) || (request.resource.data.sectionOrder is list && request.resource.data.sectionOrder.size() <= 7))
         && (!('driverOnline' in request.resource.data) || ((resource.data.requestedRole == 'taxi' || resource.data.accountType == 'taxi') && request.resource.data.driverOnline is bool))
@@ -287,15 +287,15 @@ service cloud.firestore {
       allow create: if owns(uid)
         && request.resource.data.keys().hasOnly(['uid', 'currentRole', 'requestedRole', 'note', 'status', 'createdAt', 'updatedAt'])
         && request.resource.data.uid == request.auth.uid
-        && request.resource.data.requestedRole in ['trader', 'office']
-        && request.resource.data.currentRole in ['consumer', 'trader_pending', 'office_pending']
+        && request.resource.data.requestedRole in ['consumer', 'trader', 'office', 'taxi', 'doctor', 'pharmacy']
+        && request.resource.data.currentRole in ['consumer', 'trader_pending', 'office_pending', 'taxi_pending', 'doctor_pending', 'pharmacy_pending', 'trader', 'office', 'taxi', 'doctor', 'pharmacy']
         && request.resource.data.note is string
         && request.resource.data.note.size() <= 400
         && request.resource.data.status == 'pending'
         && request.resource.data.createdAt == request.time
         && request.resource.data.updatedAt == request.time
         && exists(/databases/$(database)/documents/users/$(uid))
-        && get(/databases/$(database)/documents/users/$(uid)).data.accountType == request.resource.data.currentRole;
+        && get(/databases/$(database)/documents/users/$(uid)).data.get('accountType', 'consumer') == request.resource.data.currentRole;
       allow read: if owns(uid) || isAdmin();
       allow update: if isAdmin()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'reviewedBy', 'reviewedAt'])
@@ -306,14 +306,14 @@ service cloud.firestore {
           && resource.data.status in ['approved', 'rejected']
           && request.resource.data.keys().hasOnly(['uid', 'currentRole', 'requestedRole', 'note', 'status', 'createdAt', 'updatedAt'])
           && request.resource.data.uid == request.auth.uid
-          && request.resource.data.requestedRole in ['trader', 'office']
-          && request.resource.data.currentRole in ['consumer', 'trader_pending', 'office_pending']
+          && request.resource.data.requestedRole in ['consumer', 'trader', 'office', 'taxi', 'doctor', 'pharmacy']
+          && request.resource.data.currentRole in ['consumer', 'trader_pending', 'office_pending', 'taxi_pending', 'doctor_pending', 'pharmacy_pending', 'trader', 'office', 'taxi', 'doctor', 'pharmacy']
           && request.resource.data.note is string
           && request.resource.data.note.size() <= 400
           && request.resource.data.status == 'pending'
           && request.resource.data.createdAt == request.time
           && request.resource.data.updatedAt == request.time
-          && get(/databases/$(database)/documents/users/$(uid)).data.accountType == request.resource.data.currentRole);
+          && get(/databases/$(database)/documents/users/$(uid)).data.get('accountType', 'consumer') == request.resource.data.currentRole);
       allow delete: if isAdmin();
     }
 
