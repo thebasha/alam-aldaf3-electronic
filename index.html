@@ -1071,7 +1071,8 @@ body:has(#loginView:not(.hidden)) .auth-message{color:#45658d}
   </div>
   <section id="homeShortcutDetails" class="home-shortcut-details" dir="rtl" aria-live="polite" hidden></section>
 <section class="community-hub" dir="rtl" aria-label="الأقسام الرئيسية"><div class="community-grid community-grid-six">
-<button type="button" onclick="showPage('doctorDirectoryPage');directory('doctor')"><span>🩺</span><b>الأطباء</b><small>دليل الأطباء والاختصاصات والحجوزات</small></button>
+<button type="button" onclick="showPage('profile');setTimeout(()=>document.getElementById('teacherClassroomPanel')?.scrollIntoView({behavior:'smooth'}),180)"><span>🎓</span><b>المدرسين</b><small>الدروس والطلاب والدورات التعليمية</small></button>
+ <button type="button" onclick="showPage('doctorDirectoryPage');directory('doctor')"><span>🩺</span><b>الأطباء</b><small>دليل الأطباء والاختصاصات والحجوزات</small></button>
 <button type="button" onclick="openCommunityListings('trader')"><span>🏪</span><b>التجار</b><small>المتاجر والمنتجات وأسعار الجملة</small></button>
 <button type="button" onclick="openCommunityListings('office')"><span>🏢</span><b>المكاتب والمحال</b><small>الخدمات والبيع بالمفرد</small></button>
 <button type="button" onclick="showPage('alamWorkTransportPage');setTimeout(()=>document.querySelector('[data-aw-mode=jobs]')?.click(),100)"><span>💼</span><b>العمل والوظائف</b><small>فرص العمل وطلبات التوظيف</small></button>
