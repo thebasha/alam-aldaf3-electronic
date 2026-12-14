@@ -343,6 +343,121 @@ exports.payWithWallet = onCall(async (request) => {
 });
 
 
+exports.getPublishingSettings = onCall(async (request) => {
+  requireUser(request);
+  const snap = await db.doc("appSettings/publishingSettings").get();
+  const d = snap.exists ? snap.data() : {};
+  const price = Number(d.paidAdPriceIQD);
+  return { freeAdsPer24Hours: 1, paidAdPriceIQD: Number.isSafeInteger(price) && price >= 1 && price <= 100000 ? price : 1000, currency: CURRENCY };
+});
+
+exports.updatePublishingSettings = onCall(async (request) => {
+  const adminUid = requireAdmin(request);
+  const price = request.data?.paidAdPriceIQD;
+  if (!Number.isSafeInteger(price) || price < 1 || price > 100000) {
+    throw new HttpsError("invalid-argument", "سعر الإعلان الإضافي يجب أن يكون بين 1 و100,000 دينار.");
+  }
+  await db.doc("appSettings/publishingSettings").set({
+    freeAdsPer24Hours: 1, paidAdPriceIQD: price,
+    updatedBy: adminUid, updatedAt: FieldValue.serverTimestamp()
+  }, { merge: true });
+  return { success: true, freeAdsPer24Hours: 1, paidAdPriceIQD: price, currency: CURRENCY };
+});
+
+exports.publishPaidListing = onCall(async (request) => {
+  const uid = requireUser(request);
+  const raw = request.data?.listing;
+  const expectedPriceIQD = request.data?.expectedPriceIQD;
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new HttpsError("invalid-argument", "بيانات الإعلان غير صالحة.");
+  const title = String(raw.title || "").trim().slice(0, 100);
+  const description = String(raw.description || "").trim().slice(0, 1500);
+  const section = String(raw.section || raw.category || "other").trim();
+  const category = String(raw.category || section).trim().slice(0, 60);
+  const priceIQD = Number(raw.priceIQD), quantity = Number(raw.quantity);
+  const barcode = String(raw.barcode || "").slice(0, 32);
+  const sparePartCategory = String(raw.sparePartCategory || "").slice(0, 80);
+  const phoneModel = String(raw.phoneModel || "").slice(0, 90);
+  const imageData = String(raw.imageData || "");
+  const imagePaths = Array.isArray(raw.imagePaths) ? raw.imagePaths.filter(x => typeof x === "string").slice(0, 6) : [];
+  const city = String(raw.city || "").slice(0, 80), contact = String(raw.contact || "").slice(0, 40);
+  const location = raw.location && typeof raw.location === "object" && !Array.isArray(raw.location) ? raw.location : null;
+  const allowedSections = ["accessories","spare_parts","phones","cards","games","telecom","internet","property","vehicles","pets","food","construction","other"];
+  if (!title || !allowedSections.includes(section) || !category || !Number.isSafeInteger(priceIQD) || priceIQD < 1 || priceIQD > 50000000 ||
+      !Number.isSafeInteger(quantity) || quantity < 1 || quantity > 999999 || imageData.length > 450000 ||
+      !Number.isSafeInteger(expectedPriceIQD) || expectedPriceIQD < 1) {
+    throw new HttpsError("invalid-argument", "تحقق من عنوان الإعلان وقسمه وسعره وكميته وصوره.");
+  }
+  const profileRef = db.doc("users/" + uid);
+  const subscriptionRef = db.doc("subscriptions/" + uid);
+  const usageRef = db.doc("dailyListingUsage/" + uid);
+  const settingsRef = db.doc("appSettings/publishingSettings");
+  const controlsRef = db.doc("appSettings/platformControls");
+  const walletRef = db.doc("wallets/" + uid);
+  const revenueRef = db.doc("walletPlatformRevenue/main");
+  const listingRef = db.collection("listings").doc();
+  const nowMs = Date.now();
+  let result = null;
+  await db.runTransaction(async (tx) => {
+    const [profileSnap, subscriptionSnap, usageSnap, settingsSnap, controlsSnap] = await Promise.all([
+      tx.get(profileRef), tx.get(subscriptionRef), tx.get(usageRef), tx.get(settingsRef), tx.get(controlsRef)
+    ]);
+    if (!profileSnap.exists || profileSnap.data().accountStatus === "banned") throw new HttpsError("permission-denied", "الحساب غير متاح للنشر.");
+    if (controlsSnap.exists && controlsSnap.data().publishingEnabled === false) throw new HttpsError("failed-precondition", "النشر متوقف مؤقتاً من الإدارة.");
+    const profile = profileSnap.data() || {};
+    const role = profile.accountType || "consumer";
+    if (!["consumer","trader","office","doctor","pharmacy","taxi"].includes(role)) throw new HttpsError("permission-denied", "نوع الحساب غير معتمد للنشر.");
+    const gateId = ({ trader:"traderSubscriptions", office:"officeSubscriptions", doctor:"doctorSubscriptions", pharmacy:"pharmacySubscriptions", taxi:"taxiSubscriptions" })[role];
+    let gateSnap = null;
+    if (gateId) gateSnap = await tx.get(db.doc("appSettings/" + gateId));
+    const sub = subscriptionSnap.exists ? subscriptionSnap.data() : {};
+    const gateEnabled = !!(gateSnap && gateSnap.exists && gateSnap.data().enabled === true);
+    const trial = sub.role === role && sub.status === "trial" && sub.trialEndsAt && sub.trialEndsAt.toMillis() > nowMs;
+    const active = sub.role === role && sub.status === "active" && sub.expiresAt && sub.expiresAt.toMillis() > nowMs;
+    const subscribed = gateEnabled && (trial || active);
+    const usage = usageSnap.exists ? usageSnap.data() : {};
+    const lastPostAt = usage.lastPostAt && typeof usage.lastPostAt.toMillis === "function" ? usage.lastPostAt.toMillis() : 0;
+    const freeAvailable = !usageSnap.exists || (lastPostAt > 0 && nowMs >= lastPostAt + 24 * 60 * 60 * 1000);
+    const settings = settingsSnap.exists ? settingsSnap.data() : {};
+    const paidAdPriceIQD = Number.isSafeInteger(settings.paidAdPriceIQD) && settings.paidAdPriceIQD >= 1 && settings.paidAdPriceIQD <= 100000 ? settings.paidAdPriceIQD : 1000;
+    if (expectedPriceIQD !== paidAdPriceIQD) throw new HttpsError("failed-precondition", "تغير سعر الإعلان الإضافي. حدّث السعر وأكد الطلب من جديد.");
+    let feeIQD = 0, paid = false, walletSnap = null, revenueSnap = null;
+    if (!subscribed && !freeAvailable) {
+      await requireVerifiedWallet(uid, tx);
+      [walletSnap, revenueSnap] = await Promise.all([tx.get(walletRef), tx.get(revenueRef)]);
+      if (!walletSnap.exists || walletSnap.data().status !== "active" || walletSnap.data().balanceIQD < paidAdPriceIQD) {
+        throw new HttpsError("failed-precondition", "رصيد المحفظة لا يكفي للإعلان الإضافي. اشحن المحفظة أو انتظر تجدد الإعلان المجاني.");
+      }
+      feeIQD = paidAdPriceIQD;
+      paid = true;
+      tx.update(walletRef, { balanceIQD: walletSnap.data().balanceIQD - feeIQD, updatedAt: FieldValue.serverTimestamp() });
+      tx.create(db.doc("walletTransactions/" + listingRef.id + "_paid_ad"), {
+        uid, type: "paid_ad", amountIQD: -feeIQD, feeIQD, listingId: listingRef.id,
+        createdAt: FieldValue.serverTimestamp()
+      });
+      tx.set(revenueRef, {
+        totalIQD: (revenueSnap.exists ? Number(revenueSnap.data().totalIQD || 0) : 0) + feeIQD,
+        currency: CURRENCY, updatedAt: FieldValue.serverTimestamp()
+      }, { merge: true });
+    } else if (!subscribed && freeAvailable) {
+      tx.set(usageRef, {
+        uid, lastPostAt: FieldValue.serverTimestamp(), lastListingId: listingRef.id,
+        updatedAt: FieldValue.serverTimestamp()
+      }, { merge: true });
+    }
+    const sellerName = String(profile.shopName || profile.nickname || profile.displayName || "مستخدم كلشي يمك").trim().slice(0, 100);
+    const sellerUsername = String(profile.username || "").trim().toLowerCase().slice(0, 20);
+    tx.create(listingRef, {
+      ownerUid: uid, sellerName, sellerUsername, sellerRole: role,
+      priceKind: role === "trader" ? "wholesale" : "retail",
+      section, category, sparePartCategory, phoneModel, title, description, barcode,
+      priceIQD, quantity, city, contact, imagePaths, imageData, location,
+      status: "approved", createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp()
+    });
+    result = { listingId: listingRef.id, feeIQD, paid, subscribed, freeQuotaUsed: !subscribed && freeAvailable };
+  });
+  return { success: true, ...result, currency: CURRENCY };
+});
+
 // Wallet identity verification: phone must be Firebase-verified; national ID is represented
 // by last four digits plus a private Storage proof path (never store the full ID number).
 
