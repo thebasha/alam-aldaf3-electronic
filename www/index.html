@@ -7805,9 +7805,10 @@ html,body,#appView{
    if(!Array.from(modalMethod.options).some(o=>o.value===selectedMethod||o.text===selectedMethod)){
     const option=document.createElement("option");option.value=selectedMethod;option.textContent=selectedMethod;modalMethod.appendChild(option);
    }
+   const depositAction=wallet.querySelector('[data-wallet="deposit"]');
+   if(depositAction)depositAction.click();
    modalAmount.value=String(amount);
    modalMethod.value=selectedMethod;
-   if(typeof window.walletAction!=="undefined")window.walletAction="deposit";
    modalTitle.textContent="طلب شحن المحفظة – "+selectedMethod;
    document.getElementById("walletModal").classList.remove("hidden");
    document.getElementById("walletModal").style.display="grid";
