@@ -274,6 +274,49 @@ exports.payStadiumBooking = onCall(async (request) => {
 });
 
 
+exports.getTeacherClassroomMediaUrl = onCall(async (request) => {
+  const uid = requireUser(request);
+  const { teacherUid, roomId, mediaPath } = request.data || {};
+  if (typeof teacherUid !== "string" || !/^[A-Za-z0-9_-]{20,128}$/.test(teacherUid) ||
+      typeof roomId !== "string" || roomId.length < 1 || roomId.length > 128 ||
+      typeof mediaPath !== "string" || mediaPath.length > 1024) {
+    throw new HttpsError("invalid-argument", "مسار ملف الدرس غير صالح.");
+  }
+  const parts = mediaPath.split("/");
+  if (parts.length !== 5 || parts[0] !== "teacher-courses" ||
+      parts[1] !== teacherUid || parts[2] !== roomId ||
+      !parts[3] || !parts[4] || parts.some(part => part === "." || part === "..")) {
+    throw new HttpsError("invalid-argument", "مسار ملف الدرس لا يطابق الغرفة.");
+  }
+  const roomRef = db.doc("teacherRooms/" + roomId);
+  const [roomSnap, profileSnap] = await Promise.all([
+    roomRef.get(),
+    uid === teacherUid ? Promise.resolve(null) : db.doc("studentProfiles/" + uid).get()
+  ]);
+  if (!roomSnap.exists || roomSnap.data().teacherUid !== teacherUid || roomSnap.data().status !== "active") {
+    throw new HttpsError("permission-denied", "الغرفة غير متاحة.");
+  }
+  if (uid !== teacherUid) {
+    if (!profileSnap || !profileSnap.exists || profileSnap.data().teacherUid !== teacherUid ||
+        profileSnap.data().roomId !== roomId || profileSnap.data().status !== "active") {
+      throw new HttpsError("permission-denied", "لا تملك صلاحية مشاهدة هذا الدرس.");
+    }
+    if (roomSnap.data().accessType === "private") {
+      const expiry = profileSnap.data().privateSubscriptionExpiresAt;
+      if (profileSnap.data().privateSubscriptionStatus !== "active" ||
+          !expiry || typeof expiry.toMillis !== "function" || expiry.toMillis() <= Date.now()) {
+        throw new HttpsError("permission-denied", "انتهى اشتراك الغرفة الخاصة.");
+      }
+    }
+  }
+  const file = getStorage().bucket().file(mediaPath);
+  const [exists] = await file.exists();
+  if (!exists) throw new HttpsError("not-found", "ملف الدرس غير موجود.");
+  const expiresAt = Date.now() + 5 * 60 * 1000;
+  const [url] = await file.getSignedUrl({ action: "read", expires: expiresAt });
+  return { url, expiresAt };
+});
+
 exports.payTeacherClassroomSubscription = onCall(async (request) => {
   const callerUid = requireUser(request);
   const { studentUid, payer, requestId } = request.data || {};
