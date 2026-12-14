@@ -90,8 +90,6 @@ service cloud.firestore {
     }
     function hasValidTraderSubscription(uid) {
       return exists(/databases/$(database)/documents/subscriptions/$(uid))
-        && get(/databases/$(database)/documents/subscriptions/$(uid)).data.role
-          == get(/databases/$(database)/documents/users/$(uid)).data.get('accountType', 'consumer')
         && (
           (get(/databases/$(database)/documents/subscriptions/$(uid)).data.role == 'office'
             && exists(/databases/$(database)/documents/appSettings/officeSubscriptions)
@@ -116,6 +114,12 @@ service cloud.firestore {
           (get(/databases/$(database)/documents/subscriptions/$(uid)).data.status == 'active'
             && get(/databases/$(database)/documents/subscriptions/$(uid)).data.expiresAt > request.time)
         );
+    }
+
+    function hasMatchingListingSubscription(uid) {
+      return hasValidTraderSubscription(uid)
+        && get(/databases/$(database)/documents/subscriptions/$(uid)).data.role
+          == get(/databases/$(database)/documents/users/$(uid)).data.get('accountType', 'consumer');
     }
 
     function freeListingUsagePath(uid) {
@@ -157,7 +161,7 @@ service cloud.firestore {
       && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('accountType', 'consumer') in ['consumer', 'trader', 'office', 'doctor', 'pharmacy', 'taxi']
       && request.resource.data.sellerRole == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('accountType', 'consumer')
       && request.resource.data.priceKind == (request.resource.data.sellerRole == 'trader' ? 'wholesale' : 'retail')
-      && (hasValidTraderSubscription(request.auth.uid)
+      && (hasMatchingListingSubscription(request.auth.uid)
         || (freeListingSlotAvailable(request.auth.uid) && freeListingQuotaApplied(request.auth.uid)))
       && request.resource.data.section in ['accessories', 'spare_parts', 'phones', 'cards', 'games', 'telecom', 'internet', 'property', 'vehicles', 'pets', 'food', 'construction', 'other']
       && request.resource.data.category is string
