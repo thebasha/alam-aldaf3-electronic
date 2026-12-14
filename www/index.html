@@ -957,7 +957,7 @@ body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-separator
    <div class="field" id="signupEmailField"><label for="signupEmail">البريد الإلكتروني</label><input id="signupEmail" type="email" maxlength="120" autocomplete="email" placeholder="example@email.com"></div>
    <div class="field" id="signupPasswordField"><label for="signupPassword">كلمة المرور</label><input id="signupPassword" type="password" minlength="6" maxlength="128" autocomplete="new-password" placeholder="6 أحرف على الأقل"></div>
    <div class="field" id="signupPhoneField"><label for="signupPhone">رقم الهاتف للتأكيد (أدخل الرقم المحلي فقط)</label><input id="signupPhone" type="tel" maxlength="25" autocomplete="tel" placeholder="+9647xxxxxxxxx"></div>
-   <div class="field"><label for="signupRole">نوع الحساب</label><select id="signupRole" required><option value="consumer">🛒 مستهلك / زبون — تسوق وشراء</option><option value="trader">🏪 تاجر — عرض المنتجات واستقبال الطلبات</option><option value="office">🖨️ مكتب استنساخ — استقبال المستمسكات والطباعة</option><option value="doctor">🩺 دكتور — الحجوزات ومواعيد المرضى</option><option value="pharmacy">💊 صيدلية — عرض المنتجات واستقبال الطلبات</option><option value="taxi">🚕 صاحب تكسي — استقبال طلبات التوصيل</option></select></div>
+   <div class="field"><label for="signupRole">نوع الحساب</label><select id="signupRole" required><option value="consumer">🛒 مستهلك / زبون — تسوق وشراء</option><option value="teacher">🎓 مدرس / معلم — إنشاء غرف ودورات وإدارة الطلاب</option><option value="trader">🏪 تاجر — عرض المنتجات واستقبال الطلبات</option><option value="office">🖨️ مكتب استنساخ — استقبال المستمسكات والطباعة</option><option value="doctor">🩺 دكتور — الحجوزات ومواعيد المرضى</option><option value="pharmacy">💊 صيدلية — عرض المنتجات واستقبال الطلبات</option><option value="taxi">🚕 صاحب تكسي — استقبال طلبات التوصيل</option></select></div>
    <div id="signupTraderFields" class="panel hidden" style="margin:10px 0;padding:13px;background:#082747;border:1px solid #d9ae45">
     <strong style="color:#ffd36b">بيانات المتجر أو النشاط التجاري</strong>
     <p class="muted" style="color:#d8e7f7!important;margin:5px 0 10px">أكمل هذه المعلومات حتى نجهز ملف التاجر. صلاحية البيع والنشر تُفعّل وفق اعتماد الإدارة والاشتراك.</p>
@@ -2534,10 +2534,10 @@ function refreshSignupVerificationUI(){
  const method=$("signupVerifyMethod").value,phoneMode=method==="phone";
  $("signupEmailField").classList.toggle("hidden",phoneMode);
  $("signupPasswordField").classList.toggle("hidden",phoneMode);
- $("signupPhoneField").classList.toggle("hidden",!phoneMode||$("signupRole").value!=="consumer");
+ $("signupPhoneField").classList.toggle("hidden",!phoneMode||!["consumer","teacher"].includes($("signupRole").value));
  $("signupEmail").required=!phoneMode;
  $("signupPassword").required=!phoneMode;
- $("signupPhone").required=phoneMode&&$("signupRole").value==="consumer";
+ $("signupPhone").required=phoneMode&&["consumer","teacher"].includes($("signupRole").value);
  $("signupSubmitBtn").textContent=phoneMode?(signupPhoneConfirmation?"تأكيد الرمز وإنشاء الحساب":"إرسال رمز التحقق"):"إنشاء الحساب وإرسال رسالة التحقق";
 }
 function makePhoneRecaptcha(containerId,existing){
@@ -2586,7 +2586,7 @@ async function registerAccount(event){
    await user.sendEmailVerification();
   }
   await user.updateProfile({displayName:name});
-  const userData={uid:user.uid,displayName:name,email:method==="email"?email:"",phone:method==="phone"?phone:(professionalRole?traderPhone:role==="taxi"?taxiPhone:""),verificationMethod:method,phoneVerified:method==="phone",emailVerified:method==="email"?false:null,accountType:({trader:"trader_pending",office:"office_pending",doctor:"doctor_pending",pharmacy:"pharmacy_pending",taxi:"taxi_pending"})[role]||"consumer",requestedRole:role,capabilities:role==="taxi"?["taxi_delivery","delivery"]:["request","purchase","delivery"],...(professionalRole?{shopName,phone:traderPhone,governorate,city,businessActivity}:{}),...(role==="taxi"?{taxiVehicle,taxiPlate,taxiGovernorate,taxiCity,phone:taxiPhone,subscriptionStatus:"inactive"}:{}),createdAt:firebase.firestore.FieldValue.serverTimestamp()};
+  const userData={uid:user.uid,displayName:name,email:method==="email"?email:"",phone:method==="phone"?phone:(professionalRole?traderPhone:role==="taxi"?taxiPhone:""),verificationMethod:method,phoneVerified:method==="phone",emailVerified:method==="email"?false:null,accountType:({teacher:"teacher_pending",trader:"trader_pending",office:"office_pending",doctor:"doctor_pending",pharmacy:"pharmacy_pending",taxi:"taxi_pending"})[role]||"consumer",requestedRole:role,capabilities:role==="teacher"?["teach","manage_classrooms","manage_students"]:role==="taxi"?["taxi_delivery","delivery"]:["request","purchase","delivery"],...(professionalRole?{shopName,phone:traderPhone,governorate,city,businessActivity}:{}),...(role==="taxi"?{taxiVehicle,taxiPlate,taxiGovernorate,taxiCity,phone:taxiPhone,subscriptionStatus:"inactive"}:{}),createdAt:firebase.firestore.FieldValue.serverTimestamp()};
   await db.collection("users").doc(user.uid).set(userData,{merge:true});
   if(method==="phone"){
    sessionStorage.setItem("alam_demo_user",user.uid);
@@ -2595,7 +2595,7 @@ async function registerAccount(event){
    message.textContent="تم تأكيد رقم الهاتف وإنشاء حسابك بنجاح.";
   }else{
    await auth.signOut();
-   message.textContent=professionalRole?("تم إنشاء حساب "+({trader:"التاجر",office:"مكتب الاستنساخ",doctor:"الدكتور",pharmacy:"الصيدلية"}[role])+" وإرسال رسالة التحقق. يمكنك اختيار اشتراك حسابك بعد تأكيد الحساب."):role==="taxi"?"تم إنشاء حساب التكسي وإرسال رسالة التحقق.":"تم إنشاء حساب الزبون وإرسال رسالة التحقق. افتح الرسالة وأكّد بريدك ثم سجّل الدخول.";
+   message.textContent=role==="teacher"?"تم إنشاء حساب المدرس وإرسال رسالة التحقق. بعد تسجيل الدخول ستجد قسم التدريس وغرف الدورات في ملفك الشخصي.":professionalRole?("تم إنشاء حساب "+({trader:"التاجر",office:"مكتب الاستنساخ",doctor:"الدكتور",pharmacy:"الصيدلية"}[role])+" وإرسال رسالة التحقق. يمكنك اختيار اشتراك حسابك بعد تأكيد الحساب."):role==="taxi"?"تم إنشاء حساب التكسي وإرسال رسالة التحقق.":"تم إنشاء حساب الزبون وإرسال رسالة التحقق. افتح الرسالة وأكّد بريدك ثم سجّل الدخول.";
    $("signupSubmitBtn").textContent="إنشاء الحساب وإرسال رسالة التحقق";
   }
  }catch(error){
