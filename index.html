@@ -2433,6 +2433,8 @@ async function loadWalletHistory(){
  $("walletHistory").innerHTML=snap.docs.map(doc=>{const x=doc.data();const label=({transfer_in:"استلام تحويل",transfer_out:"إرسال تحويل",deposit:"إيداع",withdrawal:"سحب",subscription_payment:"دفع اشتراك",product_payment:"شراء منتج"})[x.type]||"عملية محفظة";return '<div class="panel rowitem"><span><strong>'+label+'</strong><small class="muted" style="display:block">'+(x.createdAt&&x.createdAt.toDate?x.createdAt.toDate().toLocaleString("ar-IQ"):"")+'</small></span><strong>'+Number(x.amountIQD||0).toLocaleString("en-US")+' د.ع</strong></div>';}).join("");
 }
 async function showApp(){resetInactivityTimer();$("loginView").classList.add("hidden");$("appView").classList.remove("hidden");$("nav").classList.remove("hidden");
+// Ensure the signed-in user has an independent wallet; the server operation is idempotent.
+if(auth&&auth.currentUser&&typeof loadWalletAccount==="function"){void loadWalletAccount();}
 /* Manager publishing and push-notification workspace */
 (function(){
  const dashboard=document.getElementById("adminDashboard");
