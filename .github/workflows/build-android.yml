@@ -142,5 +142,5 @@ jobs:
         run: |
           TAG="android-build-${GITHUB_RUN_NUMBER}"
           gh release create "$TAG" android/app/build/outputs/apk/debug/app-debug.apk \
-            --title "عالم الدفع الإلكتروني - Android ${GITHUB_RUN_NUMBER}" \
+            --title "كلشي يمك - Android ${GITHUB_RUN_NUMBER}" \
             --notes "Automated Android debug build from commit ${GITHUB_SHA}."
