@@ -1437,20 +1437,18 @@ service cloud.firestore {
       return signedIn() && !exists(/databases/$(database)/documents/studentProfiles/$(request.auth.uid));
     }
     function isClassroomStudent(roomId) {
-      let profile = get(/databases/$(database)/documents/studentProfiles/$(request.auth.uid)).data;
-      let room = get(/databases/$(database)/documents/teacherRooms/$(roomId)).data;
       return signedIn()
         && exists(/databases/$(database)/documents/studentProfiles/$(request.auth.uid))
         && exists(/databases/$(database)/documents/teacherRooms/$(roomId))
-        && profile.status == 'active'
-        && profile.roomId == roomId
-        && profile.teacherUid == room.teacherUid
+        && get(/databases/$(database)/documents/studentProfiles/$(request.auth.uid)).data.status == 'active'
+        && get(/databases/$(database)/documents/studentProfiles/$(request.auth.uid)).data.roomId == roomId
+        && get(/databases/$(database)/documents/studentProfiles/$(request.auth.uid)).data.teacherUid == get(/databases/$(database)/documents/teacherRooms/$(roomId)).data.teacherUid
         // Existing rooms without accessType remain public for backward compatibility.
-        && (room.get('accessType', 'public') == 'public'
-          || (room.get('accessType', 'public') == 'private'
-            && profile.get('privateSubscriptionStatus', '') == 'active'
-            && profile.get('privateSubscriptionExpiresAt', null) != null
-            && profile.privateSubscriptionExpiresAt > request.time));
+        && (get(/databases/$(database)/documents/teacherRooms/$(roomId)).data.get('accessType', 'public') == 'public'
+          || (get(/databases/$(database)/documents/teacherRooms/$(roomId)).data.get('accessType', 'public') == 'private'
+            && get(/databases/$(database)/documents/studentProfiles/$(request.auth.uid)).data.get('privateSubscriptionStatus', '') == 'active'
+            && get(/databases/$(database)/documents/studentProfiles/$(request.auth.uid)).data.get('privateSubscriptionExpiresAt', null) != null
+            && get(/databases/$(database)/documents/studentProfiles/$(request.auth.uid)).data.privateSubscriptionExpiresAt > request.time));
     }
 
     // Student IDs are allocated transactionally and map to Firebase Auth's hidden synthetic email.
