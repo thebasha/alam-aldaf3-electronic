@@ -9,16 +9,17 @@ if (!fs.existsSync(manifestPath)) {
 const drawableDir = path.join("android", "app", "src", "main", "res", "drawable");
 fs.mkdirSync(drawableDir, { recursive: true });
 
-// Canonical launcher mark matching assets/kulshi-icon.svg: blue shopping bag + gold check.
+// Canonical K lettermark matching assets/kulshi-icon.svg.
 const vector = `<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="512" android:viewportHeight="512">
-    <path android:fillColor="#FFF7FBFF" android:pathData="M112,0h288a112,112 0,0 1,112 112v288a112,112 0,0 1,-112 112h-288a112,112 0,0 1,-112 -112v-288a112,112 0,0 1,112 -112z"/>
-    <path android:fillColor="#FF168BFF" android:pathData="M145,190h222l26,235H119z"/>
-    <path android:fillColor="#FF0750BD" android:pathData="M190,198v-45c0,-48 29,-82 66,-82s66,34 66,82v45h-22v-45c0,-34 -18,-59 -44,-59s-44,25 -44,59v45z"/>
-    <path android:fillColor="#00000000" android:strokeColor="#FF082E70" android:strokeWidth="13" android:strokeLineJoin="round" android:pathData="M145,190h222l26,235H119z"/>
-    <path android:fillColor="#00000000" android:strokeColor="#FFFFD84D" android:strokeWidth="31" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M165,305l55,55 129,-137"/>
+    <path android:fillColor="#FF0B3B91" android:pathData="M112,0h288a112,112 0,0 1,112 112v288a112,112 0,0 1,-112 112h-288a112,112 0,0 1,-112 -112v-288a112,112 0,0 1,112 -112z"/>
+    <path android:fillColor="#FF1768E8" android:pathData="M142,176h228l26,270H116z"/>
+    <path android:fillColor="#00000000" android:strokeColor="#FF8CC8FF" android:strokeWidth="24" android:strokeLineCap="round" android:pathData="M190,184v-40c0,-52 27,-88 66,-88s66,36 66,88v40"/>
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="34" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M208,230v164 M208,312l112,-93 M208,312l117,94"/>
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFD84D" android:strokeWidth="19" android:strokeLineCap="round" android:pathData="M279,253l47,-40 M282,365l50,42"/>
+    <path android:fillColor="#00000000" android:strokeColor="#FFF2AD12" android:strokeWidth="17" android:strokeLineCap="round" android:pathData="M104,430c91,53 220,53 304,-2"/>
 </vector>
 `;
 fs.writeFileSync(path.join(drawableDir, "kulshi_icon.xml"), vector);
@@ -28,12 +29,15 @@ if (!xml.includes('android:icon="@drawable/kulshi_icon"')) {
   if (/android:icon="[^"]+"/.test(xml)) xml = xml.replace(/android:icon="[^"]+"/, 'android:icon="@drawable/kulshi_icon"');
   else xml = xml.replace("<application", '<application android:icon="@drawable/kulshi_icon"');
 }
-if (!xml.includes('android:label="كلشي | KULSHI"')) {
-  if (/android:label="[^"]+"/.test(xml)) xml = xml.replace(/android:label="[^"]+"/, 'android:label="كلشي | KULSHI"');
-  else xml = xml.replace("<application", '<application android:label="كلشي | KULSHI"');
+if (/android:roundIcon="[^"]+"/.test(xml)) {
+  xml = xml.replace(/android:roundIcon="[^"]+"/, 'android:roundIcon="@drawable/kulshi_icon"');
+}
+if (!xml.includes('android:label="كلشي يمك"')) {
+  if (/android:label="[^"]+"/.test(xml)) xml = xml.replace(/android:label="[^"]+"/, 'android:label="كلشي يمك"');
+  else xml = xml.replace("<application", '<application android:label="كلشي يمك"');
 }
 fs.writeFileSync(manifestPath, xml);
-if (!xml.includes('@drawable/kulshi_icon') || !xml.includes('كلشي | KULSHI')) {
-  throw new Error("Canonical Kulshi Android branding was not applied.");
+if (!xml.includes('@drawable/kulshi_icon') || !xml.includes('كلشي يمك')) {
+  throw new Error("Canonical K / كلشي يمك Android branding was not applied.");
 }
-console.log("Canonical Kulshi shopping-bag logo and app label applied.");
+console.log("Canonical K launcher logo and كلشي يمك app label applied.");
