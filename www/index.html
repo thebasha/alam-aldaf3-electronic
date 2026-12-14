@@ -2884,7 +2884,7 @@ $("sendWalletRequest").addEventListener("click",async()=>{
  if(!confirm(confirmText))return;
  const selectedMethod=$("walletMethod").value;
  const providerLabel=$("walletMethod").selectedOptions[0]?.textContent||selectedMethod;
- const methodMap={"زين كاش":"zaincash","سوبر كي":"superqi","تحويل يدوي":"bank_transfer","paypal_transfer":"paypal_transfer"};
+ const methodMap={"زين كاش":"zaincash","سوبر كي":"superqi","superqi":"superqi","تحويل يدوي":"bank_transfer","bank_transfer":"bank_transfer","paypal_transfer":"paypal_transfer"};
  const mappedMethod=methodMap[selectedMethod]||"other";
  const method=walletAction==="withdraw"&&mappedMethod==="paypal_transfer"?"other":mappedMethod;
  const depositReference=walletAction==="deposit"?(providerLabel+" | "+reference):reference;
