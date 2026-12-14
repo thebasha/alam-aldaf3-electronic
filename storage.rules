@@ -127,10 +127,18 @@ service firebase.storage {
       return firestore.get(/databases/(default)/documents/teacherRooms/$(roomId)).data.teacherUid == teacherUid;
     }
     function activeClassroomStudent(teacherUid, roomId) {
+      let profile = firestore.get(/databases/(default)/documents/studentProfiles/$(request.auth.uid)).data;
+      let room = firestore.get(/databases/(default)/documents/teacherRooms/$(roomId)).data;
       return signedIn()
-        && firestore.get(/databases/(default)/documents/studentProfiles/$(request.auth.uid)).data.teacherUid == teacherUid
-        && firestore.get(/databases/(default)/documents/studentProfiles/$(request.auth.uid)).data.roomId == roomId
-        && firestore.get(/databases/(default)/documents/studentProfiles/$(request.auth.uid)).data.status == 'active';
+        && profile.teacherUid == teacherUid
+        && profile.roomId == roomId
+        && profile.status == 'active'
+        // Missing accessType is treated as public for existing classrooms.
+        && (room.get('accessType', 'public') == 'public'
+          || (room.get('accessType', 'public') == 'private'
+            && profile.get('privateSubscriptionStatus', '') == 'active'
+            && profile.get('privateSubscriptionExpiresAt', null) != null
+            && profile.privateSubscriptionExpiresAt > request.time));
     }
     match /teacher-courses/{teacherUid}/{roomId}/{courseId}/{fileName} {
       allow read: if (signedIn() && request.auth.token.get('student', false) != true && request.auth.uid == teacherUid && classroomRoom(teacherUid, roomId))
