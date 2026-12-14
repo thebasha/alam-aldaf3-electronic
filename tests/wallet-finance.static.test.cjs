@@ -95,3 +95,15 @@ test("WhatsApp supports phone-only account creation and sign-in", () => {
   assert.match(ui, /confirmLoginWhatsAppCodeBtn/);
   assert.match(ui, /signupWhatsAppCodeSent/);
 });
+
+
+test("إعادة استخدام requestId لعملية دفع مختلفة مرفوضة", () => {
+  const start = source.indexOf("exports.payWithWallet");
+  const end = source.indexOf("// Wallet identity verification", start);
+  const body = source.slice(start, end);
+  assert.match(body, /previous\.uid !== uid/);
+  assert.match(body, /previous\.amountIQD !== amountIQD/);
+  assert.match(body, /previous\.purpose !== purpose/);
+  assert.match(body, /previous\.reference !== reference\.trim\(\)/);
+  assert.match(body, /already-exists/);
+});
