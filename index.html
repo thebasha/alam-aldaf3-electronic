@@ -3933,7 +3933,7 @@ button{font-size:14px;line-height:1.4}
  function installUserRequest(){
   const profile=$("profile"),anchor=$("accountCapabilities");if(!profile||!anchor||$("alamRoleRequestPanel"))return;
   const panel=document.createElement("section");panel.id="alamRoleRequestPanel";panel.className="panel";panel.style.margin="12px 0";
-  panel.innerHTML='<h3 style="margin-top:0">🔐 طلب تغيير نوع الحساب</h3><p class="muted">تغيير نوع الحساب يحتاج موافقة المدير. لن تتغير صلاحياتك قبل الموافقة.</p><form id="alamRoleRequestForm"><div class="field"><label for="alamRequestedRole">النوع المطلوب</label><select id="alamRequestedRole" required><option value="trader">تاجر</option><option value="office">مكتب</option></select></div><div class="field"><label for="alamRoleRequestNote">سبب الطلب (اختياري)</label><textarea id="alamRoleRequestNote" maxlength="400" placeholder="اكتب سبب تغيير نوع الحساب"></textarea></div><button class="primary full" id="alamSendRoleRequest" type="submit">إرسال طلب إلى المدير</button><p id="alamRoleRequestState" class="muted" aria-live="polite"></p></form>';
+  panel.innerHTML='<h3 style="margin-top:0">🔐 طلب تغيير نوع الحساب</h3><p class="muted">تغيير نوع الحساب يحتاج موافقة المدير. لن تتغير صلاحياتك قبل الموافقة.</p><form id="alamRoleRequestForm"><div class="field"><label for="alamRequestedRole">النوع المطلوب</label><select id="alamRequestedRole" required><option value="consumer">مستهلك / زبون</option><option value="trader">تاجر</option><option value="office">مكتب / محل</option><option value="taxi">تكسي ونقليات</option><option value="doctor">طبيب</option><option value="pharmacy">صيدلية</option></select></div><div class="field"><label for="alamRoleRequestNote">سبب الطلب (اختياري)</label><textarea id="alamRoleRequestNote" maxlength="400" placeholder="اكتب سبب تغيير نوع الحساب"></textarea></div><button class="primary full" id="alamSendRoleRequest" type="submit">إرسال طلب إلى المدير</button><p id="alamRoleRequestState" class="muted" aria-live="polite"></p></form>';
   anchor.insertAdjacentElement("afterend",panel);$("alamRoleRequestForm").addEventListener("submit",sendRoleRequest);loadMyRoleRequest();
  }
  async function sendRoleRequest(e){
@@ -3941,7 +3941,7 @@ button{font-size:14px;line-height:1.4}
   const wanted=$("alamRequestedRole").value,note=$("alamRoleRequestNote").value.trim().slice(0,400);btn.disabled=true;state.textContent="جارٍ إرسال الطلب…";
   try{const profile=await db.collection("users").doc(user.uid).get(),p=profile.exists?profile.data():{},current=p.accountType||"consumer";
    if(current==="trader"||current==="office"){state.textContent="حسابك معتمد بالفعل كـ "+(current==="trader"?"تاجر":"مكتب")+". لا تحتاج إلى طلب جديد.";return;}
-   if(!["consumer","trader_pending","office_pending"].includes(current))throw new Error("لا يمكن تغيير نوع هذا الحساب من هذه الشاشة.");
+   if(!["consumer","trader_pending","office_pending","taxi_pending","doctor_pending","pharmacy_pending","trader","office","taxi","doctor","pharmacy"].includes(current))throw new Error("لا يمكن تغيير نوع هذا الحساب من هذه الشاشة.");
    const ref=db.collection("accountChangeRequests").doc(user.uid),existing=await ref.get();if(existing.exists&&existing.data().status==="pending"){state.textContent="لديك طلب سابق قيد المراجعة. انتظر رد المدير.";return;}
    await ref.set({uid:user.uid,currentRole:current,requestedRole:wanted,note,status:"pending",createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
    state.textContent="تم إرسال طلب تغيير الحساب إلى المدير. ستبقى صلاحياتك الحالية كما هي حتى الموافقة.";
@@ -3962,7 +3962,7 @@ button{font-size:14px;line-height:1.4}
   try{const token=await user.getIdTokenResult(true);if(token.claims.admin!==true)throw new Error("هذه القائمة للمدير الرئيسي فقط.");
    const snap=await db.collection("accountChangeRequests").where("status","==","pending").limit(100).get();if(!snap.size){root.innerHTML='<div class="empty">لا توجد طلبات تغيير حساب معلّقة.</div>';return;}
    const profiles=await Promise.all(snap.docs.map(d=>db.collection("users").doc(d.id).get()));
-   root.innerHTML=snap.docs.map((d,i)=>{const x=d.data(),p=profiles[i].exists?profiles[i].data():{};return '<article class="order"><div class="rowitem"><strong>'+safe(p.nickname||p.displayName||p.email||d.id)+'</strong><span class="badge">قيد المراجعة</span></div><p class="muted">النوع الحالي: '+safe(x.currentRole||p.accountType||"غير محدد")+' · المطلوب: <strong>'+safe(x.requestedRole==="office"?"مكتب":"تاجر")+'</strong></p><p>'+safe(x.note||"لم يذكر سبباً")+'</p><div class="rowitem"><button class="primary" type="button" data-role-request-approve="'+safe(d.id)+'">موافقة ومنح الصلاحية</button><button class="danger" type="button" data-role-request-reject="'+safe(d.id)+'">رفض الطلب</button></div></article>';}).join("");
+   root.innerHTML=snap.docs.map((d,i)=>{const x=d.data(),p=profiles[i].exists?profiles[i].data():{};return '<article class="order"><div class="rowitem"><strong>'+safe(p.nickname||p.displayName||p.email||d.id)+'</strong><span class="badge">قيد المراجعة</span></div><p class="muted">النوع الحالي: '+safe(x.currentRole||p.accountType||"غير محدد")+' · المطلوب: <strong>'+safe(({consumer:"مستهلك",trader:"تاجر",office:"مكتب / محل",taxi:"تكسي ونقليات",doctor:"طبيب",pharmacy:"صيدلية"})[x.requestedRole]||x.requestedRole)+'</strong></p><p>'+safe(x.note||"لم يذكر سبباً")+'</p><div class="rowitem"><button class="primary" type="button" data-role-request-approve="'+safe(d.id)+'">موافقة ومنح الصلاحية</button><button class="danger" type="button" data-role-request-reject="'+safe(d.id)+'">رفض الطلب</button></div></article>';}).join("");
   }catch(err){console.error("Admin role requests:",err);root.innerHTML='<div class="notice">تعذر تحميل الطلبات. تأكد من صلاحية المدير ونشر قواعد Firestore.</div>';}finally{adminBusy=false;}
  }
  document.addEventListener("click",async e=>{
@@ -3970,8 +3970,11 @@ button{font-size:14px;line-height:1.4}
   const btn=approve||reject,user=auth.currentUser;if(!user)return;btn.disabled=true;
   try{const token=await user.getIdTokenResult(true);if(token.claims.admin!==true)throw new Error("هذه العملية للمدير الرئيسي فقط.");
    const uid=btn.dataset.roleRequestApprove||btn.dataset.roleRequestReject,ref=db.collection("accountChangeRequests").doc(uid),snap=await ref.get();if(!snap.exists||snap.data().status!=="pending")throw new Error("الطلب غير موجود أو تمت معالجته مسبقاً.");
-   if(approve){const role=snap.data().requestedRole;if(!["trader","office"].includes(role))throw new Error("نوع الحساب المطلوب غير صالح.");
-    await db.collection("users").doc(uid).update({accountType:role,requestedRole:role,capabilities:["publish","sell","request","purchase","delivery"],accountRoleApprovedAt:firebase.firestore.FieldValue.serverTimestamp(),accountRoleApprovedBy:user.uid,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+   if(approve){const role=snap.data().requestedRole;if(!["consumer","trader","office","taxi","doctor","pharmacy"].includes(role))throw new Error("نوع الحساب المطلوب غير صالح.");
+    const accountType=({taxi:"taxi_pending",doctor:"doctor_pending",pharmacy:"pharmacy_pending"})[role]||role;
+    const capabilities=role==="taxi"?["taxi_delivery","delivery"]:["request","purchase","delivery"];
+    if(role==="trader"||role==="office")capabilities.push("publish","sell");
+    await db.collection("users").doc(uid).update({accountType,requestedRole:role,capabilities,accountRoleApprovedAt:firebase.firestore.FieldValue.serverTimestamp(),accountRoleApprovedBy:user.uid,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
     await ref.update({status:"approved",reviewedBy:user.uid,reviewedAt:firebase.firestore.FieldValue.serverTimestamp()});
    }else await ref.update({status:"rejected",reviewedBy:user.uid,reviewedAt:firebase.firestore.FieldValue.serverTimestamp()});
    await loadAdminRoleRequests();
