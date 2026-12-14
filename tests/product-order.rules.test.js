@@ -2,7 +2,7 @@ import test, { before, after } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { initializeTestEnvironment, assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
-import { doc, setDoc, runTransaction, serverTimestamp, Timestamp } from "firebase/firestore";
+import { doc, setDoc, runTransaction, serverTimestamp, Timestamp, writeBatch } from "firebase/firestore";
 
 const projectId = "demo-alam-product-order-guard";
 let env;
@@ -176,18 +176,46 @@ function validListing(overrides = {}) {
   };
 }
 
-test("المواطن لا يستطيع نشر منتج في سوق التجار", async () => {
+test("المستهلك يستطيع نشر إعلان مجاني واحد خلال 24 ساعة فقط", async () => {
   const db = env.authenticatedContext("consumer-publisher").firestore();
-  await assertFails(setDoc(doc(db, "listings/consumer-listing"), validListing({
+  await assertFails(setDoc(doc(db, "listings/consumer-without-quota"), validListing({
     ownerUid: "consumer-publisher", sellerRole: "consumer", priceKind: "retail"
   })));
+  const first = writeBatch(db);
+  first.set(doc(db, "listings/consumer-first-free"), validListing({
+    ownerUid: "consumer-publisher", sellerRole: "consumer", priceKind: "retail"
+  }));
+  first.set(doc(db, "dailyListingUsage/consumer-publisher"), {
+    uid: "consumer-publisher", lastPostAt: serverTimestamp(),
+    lastListingId: "consumer-first-free", updatedAt: serverTimestamp()
+  });
+  await assertSucceeds(first.commit());
+
+  const second = writeBatch(db);
+  second.set(doc(db, "listings/consumer-second-free"), validListing({
+    ownerUid: "consumer-publisher", sellerRole: "consumer", priceKind: "retail"
+  }));
+  second.set(doc(db, "dailyListingUsage/consumer-publisher"), {
+    uid: "consumer-publisher", lastPostAt: serverTimestamp(),
+    lastListingId: "consumer-second-free", updatedAt: serverTimestamp()
+  }, { merge: true });
+  await assertFails(second.commit());
 });
 
-test("التاجر دون اشتراك فعال لا يستطيع نشر منتج", async () => {
+test("التاجر دون اشتراك يستطيع استخدام إعلان مجاني واحد فقط", async () => {
   const db = env.authenticatedContext("trader-without-subscription").firestore();
   await assertFails(setDoc(doc(db, "listings/trader-no-subscription"), validListing({
     ownerUid: "trader-without-subscription"
   })));
+  const batch = writeBatch(db);
+  batch.set(doc(db, "listings/trader-first-free"), validListing({
+    ownerUid: "trader-without-subscription"
+  }));
+  batch.set(doc(db, "dailyListingUsage/trader-without-subscription"), {
+    uid: "trader-without-subscription", lastPostAt: serverTimestamp(),
+    lastListingId: "trader-first-free", updatedAt: serverTimestamp()
+  });
+  await assertSucceeds(batch.commit());
 });
 
 test("التاجر ذو الاشتراك الفعال يستطيع نشر منتج", async () => {
@@ -207,5 +235,13 @@ test("يمكن إنشاء حساب دون تحديد نوع الحساب أثن�
     emailVerified: false,
     capabilities: ["request", "purchase", "delivery"],
     createdAt: serverTimestamp()
+  }));
+});
+
+test("لا يمكن تزوير سجل الحصة اليومية دون إنشاء إعلان مطابق في الدفعة نفسها", async () => {
+  const db = env.authenticatedContext("consumer-publisher").firestore();
+  await assertFails(setDoc(doc(db, "dailyListingUsage/consumer-publisher"), {
+    uid: "consumer-publisher", lastPostAt: serverTimestamp(),
+    lastListingId: "missing-listing", updatedAt: serverTimestamp()
   }));
 });
