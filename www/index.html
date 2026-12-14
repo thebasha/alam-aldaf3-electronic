@@ -1012,7 +1012,8 @@ body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-separator
   </div>
   <section id="homeShortcutDetails" class="home-shortcut-details" dir="rtl" aria-live="polite" hidden></section>
 <section class="community-hub" dir="rtl" aria-label="الأقسام الرئيسية"><div class="community-grid">
-<button type="button" onclick="showPage('doctorDirectoryPage');directory('doctor')"><span>🩺</span><b>الأطباء</b></button>
+<button type="button" onclick="showPage('profile');setTimeout(()=>document.getElementById('teacherClassroomPanel')?.scrollIntoView({behavior:'smooth'}),180)"><span>🎓</span><b>المدرسين</b><small>الدروس والطلاب والدورات التعليمية</small></button>
+ <button type="button" onclick="showPage('doctorDirectoryPage');directory('doctor')"><span>🩺</span><b>الأطباء</b></button>
 <button type="button" onclick="openCommunityListings('trader')"><span>🏪</span><b>التجار</b></button>
 <button type="button" onclick="openCommunityListings('office')"><span>🏢</span><b>المكاتب</b></button>
 <button type="button" onclick="showPage('alamWorkTransportPage');setTimeout(()=>document.querySelector('[data-aw-mode=jobs]')?.click(),100)"><span>💼</span><b>العمل</b></button>
