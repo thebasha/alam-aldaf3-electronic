@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { initializeTestEnvironment, assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
 import { ref, uploadBytes, getBytes, deleteObject } from "firebase/storage";
+import { doc, setDoc, updateDoc, Timestamp } from "firebase/firestore";
 
 const projectId = "demo-alam-storage-hardening";
 let env;
@@ -10,6 +11,7 @@ let env;
 before(async () => {
   env = await initializeTestEnvironment({
     projectId,
+    firestore: { rules: readFileSync("firestore.rules", "utf8") },
     storage: { rules: readFileSync("storage.rules", "utf8") }
   });
 });
@@ -55,4 +57,35 @@ test("Storage: unauthenticated users cannot upload protected files", async () =>
     new Uint8Array([1]),
     { contentType: "image/png" }
   ));
+});
+
+
+test("Storage: private classroom media is denied after subscription expiry", async () => {
+  await env.clearStorage();
+  await env.clearFirestore();
+  const teacherUid = "course-teacher";
+  const studentUid = "course-student";
+  const roomId = "paid-room";
+  await env.withSecurityRulesDisabled(async (context) => {
+    const db = context.firestore();
+    await setDoc(doc(db, "teacherRooms/" + roomId), {
+      roomId, teacherUid, name: "دورة خاصة", status: "active", accessType: "private"
+    });
+    await setDoc(doc(db, "studentProfiles/" + studentUid), {
+      studentUid, teacherUid, roomId, status: "active",
+      privateSubscriptionStatus: "active",
+      privateSubscriptionExpiresAt: Timestamp.fromMillis(Date.now() + 60_000)
+    });
+  });
+  const teacher = env.authenticatedContext(teacherUid).storage();
+  const student = env.authenticatedContext(studentUid).storage();
+  const mediaPath = "teacher-courses/" + teacherUid + "/" + roomId + "/course-1/lesson.mp4";
+  await assertSucceeds(uploadBytes(ref(teacher, mediaPath), new Uint8Array([1, 2, 3]), { contentType: "video/mp4" }));
+  await assertSucceeds(getBytes(ref(student, mediaPath)));
+  await env.withSecurityRulesDisabled(async (context) => {
+    await updateDoc(doc(context.firestore(), "studentProfiles/" + studentUid), {
+      privateSubscriptionExpiresAt: Timestamp.fromMillis(Date.now() - 60_000)
+    });
+  });
+  await assertFails(getBytes(ref(student, mediaPath)));
 });
