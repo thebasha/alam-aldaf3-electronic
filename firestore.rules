@@ -1443,6 +1443,7 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/studentProfiles/$(request.auth.uid)).data.status == 'active'
         && get(/databases/$(database)/documents/studentProfiles/$(request.auth.uid)).data.roomId == roomId
         && get(/databases/$(database)/documents/studentProfiles/$(request.auth.uid)).data.teacherUid == get(/databases/$(database)/documents/teacherRooms/$(roomId)).data.teacherUid
+        && get(/databases/$(database)/documents/teacherRooms/$(roomId)).data.status == 'active'
         // Existing rooms without accessType remain public for backward compatibility.
         && (get(/databases/$(database)/documents/teacherRooms/$(roomId)).data.get('accessType', 'public') == 'public'
           || (get(/databases/$(database)/documents/teacherRooms/$(roomId)).data.get('accessType', 'public') == 'private'
@@ -1503,7 +1504,12 @@ service cloud.firestore {
         && (!('accessType' in request.resource.data) || request.resource.data.accessType in ['public', 'private']);
       allow get, list: if (signedIn() && resource.data.teacherUid == request.auth.uid)
         || (isClassroomStudent(roomId) && resource.data.teacherUid == get(/databases/$(database)/documents/studentProfiles/$(request.auth.uid)).data.teacherUid);
-      allow update, delete: if signedIn() && notStudentAccount()
+      allow update: if signedIn() && notStudentAccount()
+        && resource.data.teacherUid == request.auth.uid
+        && request.resource.data.teacherUid == resource.data.teacherUid
+        && request.resource.data.roomId == resource.data.roomId
+        && request.resource.data.get('accessType', 'public') in ['public', 'private'];
+      allow delete: if signedIn() && notStudentAccount()
         && resource.data.teacherUid == request.auth.uid;
       match /courses/{courseId} {
         function ownsClassroom() {
