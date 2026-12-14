@@ -645,11 +645,11 @@ const WHATSAPP_PHONE_NUMBER_ID = defineSecret("WHATSAPP_PHONE_NUMBER_ID");
 const WHATSAPP_VERIFY_TEMPLATE = defineSecret("WHATSAPP_VERIFY_TEMPLATE");
 
 function normalizeWhatsAppIraqiPhone(value) {
-  let phone = String(value || "").replace(/[\\s().-]/g, "");
+  let phone = String(value || "").replace(/[\s().-]/g, "");
   if (/^07[0-9]{9}$/.test(phone)) phone = "+964" + phone.slice(1);
   else if (/^7[0-9]{9}$/.test(phone)) phone = "+964" + phone;
   else if (/^9647[0-9]{9}$/.test(phone)) phone = "+" + phone;
-  return /^\\+9647[0-9]{9}$/.test(phone) ? phone : "";
+  return /^\+9647[0-9]{9}$/.test(phone) ? phone : "";
 }
 
 exports.sendWhatsAppVerification = onCall({
