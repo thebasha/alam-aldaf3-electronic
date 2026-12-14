@@ -652,6 +652,147 @@ function normalizeWhatsAppIraqiPhone(value) {
   return /^\+9647[0-9]{9}$/.test(phone) ? phone : "";
 }
 
+exports.sendWhatsAppAuthCode = onCall({
+  secrets: [WHATSAPP_ACCESS_TOKEN, WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_VERIFY_TEMPLATE],
+  timeoutSeconds: 30
+}, async (request) => {
+  const phone = normalizeWhatsAppIraqiPhone(request.data?.phone);
+  const purpose = request.data?.purpose;
+  if (!phone || !["signup", "login"].includes(purpose)) {
+    throw new HttpsError("invalid-argument", "أدخل رقم واتساب عراقياً صحيحاً واختر إنشاء حساب أو تسجيل دخول.");
+  }
+  const accessToken = WHATSAPP_ACCESS_TOKEN.value();
+  const phoneNumberId = WHATSAPP_PHONE_NUMBER_ID.value();
+  const templateName = WHATSAPP_VERIFY_TEMPLATE.value();
+  if (!accessToken || !phoneNumberId || !templateName) {
+    throw new HttpsError("failed-precondition", "إعداد WhatsApp Cloud API غير مكتمل على الخادم.");
+  }
+  let existingUser = null;
+  try { existingUser = await getAuth().getUserByPhoneNumber(phone); }
+  catch (error) { if (!error || error.code !== "auth/user-not-found") throw error; }
+  if (purpose === "signup" && existingUser) throw new HttpsError("already-exists", "هذا الرقم مسجل مسبقاً. استخدم تسجيل الدخول.");
+  if (purpose === "login" && !existingUser) throw new HttpsError("not-found", "لا يوجد حساب مرتبط بهذا الرقم. أنشئ حساباً جديداً أولاً.");
+  const phoneKey = crypto.createHash("sha256").update(phone).digest("hex");
+  const challengeRef = db.doc("whatsappAuthChallenges/" + phoneKey);
+  const code = String(crypto.randomInt(100000, 1000000));
+  const codeHash = crypto.createHash("sha256").update(phone + ":" + purpose + ":" + code).digest("hex");
+  const now = Date.now(), day = new Date(now).toISOString().slice(0, 10);
+  await db.runTransaction(async (tx) => {
+    const prior = await tx.get(challengeRef);
+    if (prior.exists) {
+      const d = prior.data();
+      const lastSentAt = d.lastSentAt && typeof d.lastSentAt.toMillis === "function" ? d.lastSentAt.toMillis() : 0;
+      if (lastSentAt && now - lastSentAt < 60000) throw new HttpsError("resource-exhausted", "انتظر دقيقة قبل طلب رمز جديد.");
+      const dailyCount = d.day === day ? Number(d.dailyCount || 0) : 0;
+      if (dailyCount >= 5) throw new HttpsError("resource-exhausted", "وصلت إلى الحد اليومي لرسائل التحقق. حاول غداً.");
+      tx.set(challengeRef, {
+        phone, purpose, codeHash, status: "pending", attempts: 0,
+        day, dailyCount: dailyCount + 1, lastSentAt: FieldValue.serverTimestamp(),
+        expiresAt: new Date(now + 5 * 60 * 1000), updatedAt: FieldValue.serverTimestamp()
+      }, { merge: true });
+    } else {
+      tx.create(challengeRef, {
+        phone, purpose, codeHash, status: "pending", attempts: 0,
+        day, dailyCount: 1, lastSentAt: FieldValue.serverTimestamp(),
+        expiresAt: new Date(now + 5 * 60 * 1000),
+        createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp()
+      });
+    }
+  });
+  const response = await fetch("https://graph.facebook.com/v27.0/" + encodeURIComponent(phoneNumberId) + "/messages", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + accessToken, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      messaging_product: "whatsapp", recipient_type: "individual", to: phone.slice(1), type: "template",
+      template: { name: templateName, language: { code: "ar" }, components: [{ type: "body", parameters: [{ type: "text", text: code }] }] }
+    }),
+    signal: AbortSignal.timeout(20000)
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    console.error("WhatsApp auth code send failed:", response.status, result?.error?.code || "unknown");
+    await challengeRef.set({ status: "send_failed", codeHash: FieldValue.delete(), updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+    throw new HttpsError("unavailable", "تعذر إرسال رمز واتساب. تحقق من اعتماد قالب الرسالة وإعدادات Meta.");
+  }
+  return { success: true, phone, purpose, expiresInSeconds: 300, retryAfterSeconds: 60 };
+});
+
+exports.confirmWhatsAppAuthCode = onCall(async (request) => {
+  const phone = normalizeWhatsAppIraqiPhone(request.data?.phone);
+  const purpose = request.data?.purpose;
+  const code = String(request.data?.code || "").trim();
+  const displayName = String(request.data?.displayName || "").trim().slice(0, 80);
+  if (!phone || !["signup", "login"].includes(purpose) || !/^[0-9]{6}$/.test(code) || (purpose === "signup" && displayName.length < 2)) {
+    throw new HttpsError("invalid-argument", "بيانات التحقق غير مكتملة.");
+  }
+  const phoneKey = crypto.createHash("sha256").update(phone).digest("hex");
+  const challengeRef = db.doc("whatsappAuthChallenges/" + phoneKey);
+  const outcome = await db.runTransaction(async (tx) => {
+    const snap = await tx.get(challengeRef);
+    if (!snap.exists) throw new HttpsError("not-found", "لم يتم طلب رمز لهذا الرقم.");
+    const d = snap.data();
+    if (d.phone !== phone || d.purpose !== purpose || (d.status !== "pending" && d.status !== "code_verified")) {
+      throw new HttpsError("failed-precondition", "رمز التحقق غير نشط. اطلب رمزاً جديداً.");
+    }
+    const expiresAt = d.expiresAt && typeof d.expiresAt.toMillis === "function" ? d.expiresAt.toMillis() : 0;
+    if (!expiresAt || Date.now() > expiresAt) {
+      tx.update(challengeRef, { status: "expired", codeHash: FieldValue.delete(), updatedAt: FieldValue.serverTimestamp() });
+      return { ok: false, reason: "expired" };
+    }
+    if (Number(d.attempts || 0) >= 5) {
+      tx.update(challengeRef, { status: "locked", codeHash: FieldValue.delete(), updatedAt: FieldValue.serverTimestamp() });
+      return { ok: false, reason: "locked" };
+    }
+    const candidate = crypto.createHash("sha256").update(phone + ":" + purpose + ":" + code).digest("hex");
+    const expected = Buffer.from(String(d.codeHash || ""), "hex"), actual = Buffer.from(candidate, "hex");
+    const valid = expected.length === actual.length && crypto.timingSafeEqual(expected, actual);
+    if (!valid) {
+      const attempts = Number(d.attempts || 0) + 1;
+      tx.update(challengeRef, { attempts, status: attempts >= 5 ? "locked" : "pending", updatedAt: FieldValue.serverTimestamp() });
+      return { ok: false, reason: attempts >= 5 ? "locked" : "invalid" };
+    }
+    tx.update(challengeRef, { status: "code_verified", codeVerifiedAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
+    return { ok: true };
+  });
+  if (!outcome.ok) {
+    const message = outcome.reason === "expired" ? "انتهت صلاحية الرمز. اطلب رمزاً جديداً." :
+      outcome.reason === "locked" ? "تم إيقاف المحاولات بعد إدخال رموز غير صحيحة. اطلب رمزاً جديداً." :
+      "رمز واتساب غير صحيح. تحقق منه وحاول مجدداً.";
+    throw new HttpsError("permission-denied", message);
+  }
+  let authUser = null;
+  try { authUser = await getAuth().getUserByPhoneNumber(phone); }
+  catch (error) { if (!error || error.code !== "auth/user-not-found") throw error; }
+  if (!authUser && purpose === "login") throw new HttpsError("not-found", "لا يوجد حساب مرتبط بهذا الرقم.");
+  if (!authUser) {
+    try { authUser = await getAuth().createUser({ phoneNumber: phone, displayName }); }
+    catch (error) {
+      if (error && error.code === "auth/phone-number-already-exists") authUser = await getAuth().getUserByPhoneNumber(phone);
+      else throw new HttpsError("unavailable", "تعذر إنشاء الحساب بعد التحقق من واتساب. أعد المحاولة.");
+    }
+  }
+  const uid = authUser.uid;
+  const profileRef = db.doc("users/" + uid);
+  const profileSnap = await profileRef.get();
+  const profileData = {
+    uid, displayName: purpose === "signup" ? displayName : (authUser.displayName || ""),
+    email: authUser.email || "", phone, phoneVerified: true, emailVerified: authUser.emailVerified === true,
+    verificationMethod: "whatsapp", capabilities: ["request", "purchase", "delivery"],
+    accountType: profileSnap.exists ? (profileSnap.data().accountType || "consumer") : "consumer",
+    updatedAt: FieldValue.serverTimestamp()
+  };
+  if (!profileSnap.exists) profileData.createdAt = FieldValue.serverTimestamp();
+  await profileRef.set(profileData, { merge: true });
+  await db.doc("walletVerifications/" + uid).set({
+    uid, status: "approved", verificationMethod: "whatsapp", verificationScore: 100,
+    verifiedAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp()
+  }, { merge: true });
+  const wallet = await createWalletForUid(uid);
+  const customToken = await getAuth().createCustomToken(uid);
+  await challengeRef.set({ status: "verified", verifiedUid: uid, verifiedAt: FieldValue.serverTimestamp(), codeHash: FieldValue.delete(), updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+  return { success: true, customToken, uid, phone, walletNumber: wallet.walletNumber, verificationScore: 100 };
+});
+
 exports.sendWhatsAppVerification = onCall({
   secrets: [WHATSAPP_ACCESS_TOKEN, WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_VERIFY_TEMPLATE],
   timeoutSeconds: 30
