@@ -1,0 +1,61 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { readFileSync } = require("node:fs");
+
+const source = readFileSync("functions/index.js", "utf8");
+const ui = readFileSync("index.html", "utf8");
+
+test("جدول عمولات الإيداع والسحب يطابق القيم المعتمدة", () => {
+  const match = source.match(/const DEFAULT_WALLET_FEE_TIERS = Object\.freeze\(\[([\s\S]*?)\]\);/);
+  assert.ok(match, "default wallet fee schedule must exist");
+  const tiers = [...match[1].matchAll(/\{\s*maxAmountIQD:\s*(\d+),\s*feeIQD:\s*(\d+)\s*\}/g)]
+    .map(x => ({ maxAmountIQD: Number(x[1]), feeIQD: Number(x[2]) }));
+  assert.deepEqual(tiers, [
+    { maxAmountIQD: 1000, feeIQD: 1000 },
+    { maxAmountIQD: 25000, feeIQD: 1500 },
+    { maxAmountIQD: 250000, feeIQD: 3000 },
+    { maxAmountIQD: 500000, feeIQD: 5000 },
+    { maxAmountIQD: 1000000, feeIQD: 10000 }
+  ]);
+});
+
+test("طلب الإيداع يحفظ العمولة والإجمالي قبل المراجعة", () => {
+  const start = source.indexOf("exports.requestWalletDeposit");
+  const end = source.indexOf("exports.reviewWalletDeposit", start);
+  const body = source.slice(start, end);
+  assert.match(body, /feeIQD/);
+  assert.match(body, /totalPaidIQD/);
+  assert.match(body, /walletFeeForAmount\(amountIQD, tiers\)/);
+});
+
+test("طلب السحب يحجز المبلغ والعمولة مرة واحدة", () => {
+  const start = source.indexOf("exports.requestWalletWithdrawal");
+  const end = source.indexOf("exports.reviewWalletWithdrawal", start);
+  const body = source.slice(start, end);
+  assert.match(body, /balanceReserved: true/);
+  assert.match(body, /balanceIQD: walletSnap\.data\(\)\.balanceIQD - totalDebitIQD/);
+  assert.match(body, /prior\.exists/);
+});
+
+test("رفض طلب السحب يعيد كامل المبلغ المحجوز", () => {
+  const start = source.indexOf("exports.reviewWalletWithdrawal");
+  const end = source.indexOf("exports.payStadiumBooking", start);
+  const body = source.slice(start, end);
+  assert.match(body, /d\.balanceReserved === true/);
+  assert.match(body, /balanceIQD: walletSnap\.data\(\)\.balanceIQD \+ totalDebitIQD/);
+});
+
+test("المحفظة تُنشأ للحسابات المسجلة ولا تتطلب نوع تاجر أو مكتب", () => {
+  const start = source.indexOf("async function createWalletForUid");
+  const end = source.indexOf("exports.ensureWallet", start);
+  const body = source.slice(start, end);
+  assert.match(body, /if \(!profileSnap\.exists\)/);
+  assert.doesNotMatch(body, /\[["']trader["'],\s*["']office["']\]/);
+});
+
+test("واجهة المستخدم تعرض الرسوم وتطلب موافقة صريحة قبل الإيداع أو السحب", () => {
+  assert.match(ui, /walletFeePreviewTiers/);
+  assert.match(ui, /إجمالي المبلغ الذي سيُحجز/);
+  assert.match(ui, /saveWalletFeeSchedule/);
+  assert.match(ui, /updateWalletDepositCommission/);
+});
