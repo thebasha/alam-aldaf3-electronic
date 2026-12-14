@@ -2462,7 +2462,7 @@ async function loadWalletHistory(){
  if(!auth.currentUser)return;
  const snap=await db.collection("walletTransactions").where("uid","==",auth.currentUser.uid).limit(30).get();
  if(snap.empty){$("walletHistory").innerHTML='<div class="panel empty">لا توجد حركات مالية حتى الآن.</div>';return;}
- $("walletHistory").innerHTML=snap.docs.map(doc=>{const x=doc.data();const label=({transfer_in:"استلام تحويل",transfer_out:"إرسال تحويل",deposit:"إيداع",withdrawal:"سحب",subscription_payment:"دفع اشتراك",product_payment:"شراء منتج"})[x.type]||"عملية محفظة";return '<div class="panel rowitem"><span><strong>'+label+'</strong><small class="muted" style="display:block">'+(x.createdAt&&x.createdAt.toDate?x.createdAt.toDate().toLocaleString("ar-IQ"):"")+'</small></span><strong>'+Number(x.amountIQD||0).toLocaleString("en-US")+' د.ع</strong></div>';}).join("");
+ $("walletHistory").innerHTML=snap.docs.map(doc=>{const x=doc.data();const label=({transfer_in:"استلام تحويل",transfer_out:"إرسال تحويل",deposit:"إيداع",withdrawal:"سحب",subscription_payment:"دفع اشتراك",product_payment:"شراء منتج",paid_ad:"نشر إعلان إضافي"})[x.type]||"عملية محفظة";return '<div class="panel rowitem"><span><strong>'+label+'</strong><small class="muted" style="display:block">'+(x.createdAt&&x.createdAt.toDate?x.createdAt.toDate().toLocaleString("ar-IQ"):"")+'</small></span><strong>'+Number(x.amountIQD||0).toLocaleString("en-US")+' د.ع</strong></div>';}).join("");
 }
 async function showApp(){resetInactivityTimer();$("loginView").classList.add("hidden");$("appView").classList.remove("hidden");$("nav").classList.remove("hidden");
 /* Manager publishing and push-notification workspace */
@@ -2548,6 +2548,7 @@ async function createListingWithQuota(listing){
   try{
    const result=await walletFunctions.httpsCallable("publishPaidListing")({listing,expectedPriceIQD:window.__paidListingPriceIQD});
    window.__lastListingPayment={feeIQD:Number(result.data.feeIQD||0),paid:result.data.paid===true};
+   await loadWalletAccount();
    return db.collection("listings").doc(result.data.listingId);
   }finally{window.__paidListingRequired=false;window.__paidListingPriceIQD=0;}
  }
