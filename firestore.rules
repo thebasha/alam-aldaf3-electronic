@@ -40,10 +40,17 @@ service cloud.firestore {
       && (!('photoData' in request.resource.data) || (request.resource.data.photoData is string && request.resource.data.photoData.size() <= 220000))
       && (!('locationSharingEnabled' in request.resource.data) || request.resource.data.locationSharingEnabled is bool)
       && (!('locationPrecision' in request.resource.data) || request.resource.data.locationPrecision in ['exact', 'approx'])
-      && request.resource.data.accountType in ['consumer', 'trader_pending', 'office_pending', 'taxi_pending', 'doctor_pending', 'pharmacy_pending']
-      && request.resource.data.requestedRole in ['consumer', 'trader', 'office', 'taxi', 'doctor', 'pharmacy']
-      && request.resource.data.accountType == (request.resource.data.requestedRole == 'trader' ? 'trader_pending' : (request.resource.data.requestedRole == 'office' ? 'office_pending' : (request.resource.data.requestedRole == 'doctor' ? 'doctor_pending' : (request.resource.data.requestedRole == 'pharmacy' ? 'pharmacy_pending' : (request.resource.data.requestedRole == 'taxi' ? 'taxi_pending' : 'consumer')))))
-      && (!('verificationMethod' in request.resource.data) || request.resource.data.verificationMethod in ['email', 'phone'])
+      && (!('accountType' in request.resource.data) || request.resource.data.accountType in ['consumer', 'trader_pending', 'office_pending', 'taxi_pending', 'doctor_pending', 'pharmacy_pending'])
+      && (!('requestedRole' in request.resource.data) || request.resource.data.requestedRole in ['consumer', 'trader', 'office', 'taxi', 'doctor', 'pharmacy'])
+      && ((!('accountType' in request.resource.data) && !('requestedRole' in request.resource.data))
+        || ('accountType' in request.resource.data && 'requestedRole' in request.resource.data
+          && ((request.resource.data.requestedRole == 'consumer' && request.resource.data.accountType == 'consumer')
+            || (request.resource.data.requestedRole == 'trader' && request.resource.data.accountType == 'trader_pending')
+            || (request.resource.data.requestedRole == 'office' && request.resource.data.accountType == 'office_pending')
+            || (request.resource.data.requestedRole == 'taxi' && request.resource.data.accountType == 'taxi_pending')
+            || (request.resource.data.requestedRole == 'doctor' && request.resource.data.accountType == 'doctor_pending')
+            || (request.resource.data.requestedRole == 'pharmacy' && request.resource.data.accountType == 'pharmacy_pending'))))
+      && (!('verificationMethod' in request.resource.data) || request.resource.data.verificationMethod in ['email', 'phone', 'none'])
       && (!('phoneVerified' in request.resource.data) || request.resource.data.phoneVerified == false || (request.resource.data.phoneVerified == true && request.auth.token.get('phone_number', '') == request.resource.data.phone))
       && (!('emailVerified' in request.resource.data) || request.resource.data.emailVerified == false || request.resource.data.emailVerified == null)
       && (!('subscriptionStatus' in request.resource.data) || request.resource.data.subscriptionStatus == 'inactive')
@@ -51,7 +58,7 @@ service cloud.firestore {
       && (!('taxiPlate' in request.resource.data) || (request.resource.data.taxiPlate is string && request.resource.data.taxiPlate.size() <= 30))
       && (!('taxiGovernorate' in request.resource.data) || (request.resource.data.taxiGovernorate is string && request.resource.data.taxiGovernorate.size() <= 50))
       && (!('taxiCity' in request.resource.data) || (request.resource.data.taxiCity is string && request.resource.data.taxiCity.size() <= 80))
-      && (request.resource.data.requestedRole != 'taxi' || (request.resource.data.taxiVehicle is string && request.resource.data.taxiVehicle.size() > 0 && request.resource.data.taxiPlate is string && request.resource.data.taxiPlate.size() > 0 && request.resource.data.taxiGovernorate is string && request.resource.data.taxiCity is string))
+      && (request.resource.data.get('requestedRole', '') != 'taxi' || (request.resource.data.taxiVehicle is string && request.resource.data.taxiVehicle.size() > 0 && request.resource.data.taxiPlate is string && request.resource.data.taxiPlate.size() > 0 && request.resource.data.taxiGovernorate is string && request.resource.data.taxiCity is string))
       && (!('shopName' in request.resource.data) || (request.resource.data.shopName is string && request.resource.data.shopName.size() <= 100))
       && (!('governorate' in request.resource.data) || (request.resource.data.governorate is string && request.resource.data.governorate.size() <= 50))
       && (!('city' in request.resource.data) || (request.resource.data.city is string && request.resource.data.city.size() <= 80))
@@ -93,10 +100,12 @@ service cloud.firestore {
           || (get(/databases/$(database)/documents/subscriptions/$(uid)).data.role == 'pharmacy'
             && exists(/databases/$(database)/documents/appSettings/pharmacySubscriptions)
             && get(/databases/$(database)/documents/appSettings/pharmacySubscriptions).data.enabled == true)
-          || ((get(/databases/$(database)/documents/subscriptions/$(uid)).data.role == 'trader'
-            || get(/databases/$(database)/documents/subscriptions/$(uid)).data.role == 'taxi')
+          || (get(/databases/$(database)/documents/subscriptions/$(uid)).data.role == 'trader'
             && exists(/databases/$(database)/documents/appSettings/traderSubscriptions)
             && get(/databases/$(database)/documents/appSettings/traderSubscriptions).data.enabled == true)
+          || (get(/databases/$(database)/documents/subscriptions/$(uid)).data.role == 'taxi'
+            && exists(/databases/$(database)/documents/appSettings/taxiSubscriptions)
+            && get(/databases/$(database)/documents/appSettings/taxiSubscriptions).data.enabled == true)
         )
         && (
           (get(/databases/$(database)/documents/subscriptions/$(uid)).data.status == 'trial'
@@ -105,6 +114,33 @@ service cloud.firestore {
           (get(/databases/$(database)/documents/subscriptions/$(uid)).data.status == 'active'
             && get(/databases/$(database)/documents/subscriptions/$(uid)).data.expiresAt > request.time)
         );
+    }
+
+    function hasMatchingListingSubscription(uid) {
+      return hasValidTraderSubscription(uid)
+        && get(/databases/$(database)/documents/subscriptions/$(uid)).data.role
+          == get(/databases/$(database)/documents/users/$(uid)).data.get('accountType', 'consumer');
+    }
+
+    function freeListingUsagePath(uid) {
+      return /databases/$(database)/documents/dailyListingUsage/$(uid);
+    }
+
+    function freeListingSlotAvailable(uid) {
+      let usagePath = freeListingUsagePath(uid);
+      return !exists(usagePath)
+        || (get(usagePath).data.lastPostAt is timestamp
+          && request.time >= get(usagePath).data.lastPostAt + duration.value(24, 'h'));
+    }
+
+    function freeListingQuotaApplied(uid) {
+      let usagePath = freeListingUsagePath(uid);
+      let usageAfter = getAfter(usagePath);
+      return existsAfter(usagePath)
+        && usageAfter.data.uid == uid
+        && usageAfter.data.lastPostAt == request.time
+        && usageAfter.data.lastListingId is string
+        && request.path == /databases/$(database)/documents/listings/$(usageAfter.data.lastListingId);
     }
 
     function validListing() {
@@ -121,10 +157,12 @@ service cloud.firestore {
       && request.resource.data.sellerUsername.size() <= 20
       && (!("sparePartCategory" in request.resource.data) || (request.resource.data.sparePartCategory is string && request.resource.data.sparePartCategory.size() <= 80))
       && (!("phoneModel" in request.resource.data) || (request.resource.data.phoneModel is string && request.resource.data.phoneModel.size() <= 90))
-      && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountType in ['trader', 'office', 'consumer', 'doctor', 'pharmacy', 'taxi', 'doctor_pending', 'pharmacy_pending', 'taxi_pending']
-      && request.resource.data.sellerRole == (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountType in ['trader', 'office'] ? get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountType : 'consumer')
+      // Approved account types may publish one free listing per rolling 24 hours; active subscriptions bypass the free quota.
+      && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('accountType', 'consumer') in ['consumer', 'trader', 'office', 'doctor', 'pharmacy', 'taxi']
+      && request.resource.data.sellerRole == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('accountType', 'consumer')
       && request.resource.data.priceKind == (request.resource.data.sellerRole == 'trader' ? 'wholesale' : 'retail')
-      && (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountType in ['trader', 'office'] ? hasValidTraderSubscription(request.auth.uid) : true)
+      && (hasMatchingListingSubscription(request.auth.uid)
+        || (freeListingSlotAvailable(request.auth.uid) && freeListingQuotaApplied(request.auth.uid)))
       && request.resource.data.section in ['accessories', 'spare_parts', 'phones', 'cards', 'games', 'telecom', 'internet', 'property', 'vehicles', 'pets', 'food', 'construction', 'other']
       && request.resource.data.category is string
       && request.resource.data.category.size() <= 60
@@ -162,11 +200,11 @@ service cloud.firestore {
           'displayName', 'phone', 'phoneVerified', 'verificationMethod', 'governorate', 'nickname', 'username', 'about', 'hideEmail', 'emailVerified',
           'hidePhone', 'photoData', 'locationSharingEnabled', 'locationPrecision', 'sectionOrder', 'driverOnline', 'driverLocation', 'driverLocationUpdatedAt', 'updatedAt'
         ])
-        && (!('verificationMethod' in request.resource.data) || request.resource.data.verificationMethod in ['email', 'phone'])
+        && (!('verificationMethod' in request.resource.data) || request.resource.data.verificationMethod in ['email', 'phone', 'none'])
         && (!('phoneVerified' in request.resource.data) || request.resource.data.phoneVerified == false || (request.resource.data.phoneVerified == true && request.auth.token.get('phone_number', '') == request.resource.data.phone))
         && (!('sectionOrder' in request.resource.data) || (request.resource.data.sectionOrder is list && request.resource.data.sectionOrder.size() <= 7))
-        && (!('driverOnline' in request.resource.data) || ((resource.data.requestedRole == 'taxi' || resource.data.accountType == 'taxi') && request.resource.data.driverOnline is bool))
-        && (!('driverLocation' in request.resource.data) || ((resource.data.requestedRole == 'taxi' || resource.data.accountType == 'taxi') && request.resource.data.driverLocation is map && request.resource.data.driverLocation.lat is number && request.resource.data.driverLocation.lng is number && request.resource.data.driverLocation.lat >= -90 && request.resource.data.driverLocation.lat <= 90 && request.resource.data.driverLocation.lng >= -180 && request.resource.data.driverLocation.lng <= 180))
+        && (!('driverOnline' in request.resource.data) || ((resource.data.get('requestedRole', '') == 'taxi' || resource.data.get('accountType', '') == 'taxi') && request.resource.data.driverOnline is bool))
+        && (!('driverLocation' in request.resource.data) || ((resource.data.get('requestedRole', '') == 'taxi' || resource.data.get('accountType', '') == 'taxi') && request.resource.data.driverLocation is map && request.resource.data.driverLocation.lat is number && request.resource.data.driverLocation.lng is number && request.resource.data.driverLocation.lat >= -90 && request.resource.data.driverLocation.lat <= 90 && request.resource.data.driverLocation.lng >= -180 && request.resource.data.driverLocation.lng <= 180))
         && (!('driverLocationUpdatedAt' in request.resource.data.diff(resource.data).affectedKeys()) || request.resource.data.driverLocationUpdatedAt == request.time)
         && request.resource.data.displayName is string
         && request.resource.data.displayName.size() <= 80
@@ -286,15 +324,15 @@ service cloud.firestore {
       allow create: if owns(uid)
         && request.resource.data.keys().hasOnly(['uid', 'currentRole', 'requestedRole', 'note', 'status', 'createdAt', 'updatedAt'])
         && request.resource.data.uid == request.auth.uid
-        && request.resource.data.requestedRole in ['trader', 'office']
-        && request.resource.data.currentRole in ['consumer', 'trader_pending', 'office_pending']
+        && request.resource.data.requestedRole in ['consumer', 'trader', 'office', 'taxi', 'doctor', 'pharmacy']
+        && request.resource.data.currentRole in ['consumer', 'trader_pending', 'office_pending', 'taxi_pending', 'doctor_pending', 'pharmacy_pending', 'trader', 'office', 'taxi', 'doctor', 'pharmacy']
         && request.resource.data.note is string
         && request.resource.data.note.size() <= 400
         && request.resource.data.status == 'pending'
         && request.resource.data.createdAt == request.time
         && request.resource.data.updatedAt == request.time
         && exists(/databases/$(database)/documents/users/$(uid))
-        && get(/databases/$(database)/documents/users/$(uid)).data.accountType == request.resource.data.currentRole;
+        && get(/databases/$(database)/documents/users/$(uid)).data.get('accountType', 'consumer') == request.resource.data.currentRole;
       allow read: if owns(uid) || isAdmin();
       allow update: if isAdmin()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'reviewedBy', 'reviewedAt'])
@@ -305,14 +343,14 @@ service cloud.firestore {
           && resource.data.status in ['approved', 'rejected']
           && request.resource.data.keys().hasOnly(['uid', 'currentRole', 'requestedRole', 'note', 'status', 'createdAt', 'updatedAt'])
           && request.resource.data.uid == request.auth.uid
-          && request.resource.data.requestedRole in ['trader', 'office']
-          && request.resource.data.currentRole in ['consumer', 'trader_pending', 'office_pending']
+          && request.resource.data.requestedRole in ['consumer', 'trader', 'office', 'taxi', 'doctor', 'pharmacy']
+          && request.resource.data.currentRole in ['consumer', 'trader_pending', 'office_pending', 'taxi_pending', 'doctor_pending', 'pharmacy_pending', 'trader', 'office', 'taxi', 'doctor', 'pharmacy']
           && request.resource.data.note is string
           && request.resource.data.note.size() <= 400
           && request.resource.data.status == 'pending'
           && request.resource.data.createdAt == request.time
           && request.resource.data.updatedAt == request.time
-          && get(/databases/$(database)/documents/users/$(uid)).data.accountType == request.resource.data.currentRole);
+          && get(/databases/$(database)/documents/users/$(uid)).data.get('accountType', 'consumer') == request.resource.data.currentRole);
       allow delete: if isAdmin();
     }
 
@@ -517,6 +555,26 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time;
       allow read: if isAdmin() || (signedIn() && resource.data.ownerUid == request.auth.uid);
       allow update, delete: if false;
+    }
+
+    match /dailyListingUsage/{uid} {
+      allow read: if isAdmin() || owns(uid);
+      allow create: if owns(uid)
+        && request.resource.data.keys().hasOnly(['uid', 'lastPostAt', 'lastListingId', 'updatedAt'])
+        && request.resource.data.uid == uid
+        && request.resource.data.lastPostAt == request.time
+        && request.resource.data.lastListingId is string
+        && getAfter(/databases/$(database)/documents/listings/$(request.resource.data.lastListingId)).data.ownerUid == uid
+        && getAfter(/databases/$(database)/documents/listings/$(request.resource.data.lastListingId)).data.createdAt == request.time;
+      allow update: if owns(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastPostAt', 'lastListingId', 'updatedAt'])
+        && request.resource.data.uid == uid
+        && request.resource.data.lastPostAt == request.time
+        && request.resource.data.lastListingId is string
+        && request.time >= resource.data.lastPostAt + duration.value(24, 'h')
+        && getAfter(/databases/$(database)/documents/listings/$(request.resource.data.lastListingId)).data.ownerUid == uid
+        && getAfter(/databases/$(database)/documents/listings/$(request.resource.data.lastListingId)).data.createdAt == request.time;
+      allow delete: if isAdmin();
     }
 
     match /listings/{listingId} {

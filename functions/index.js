@@ -8,12 +8,39 @@ const { initializeApp } = require("firebase-admin/app");
 const { getFirestore, FieldValue } = require("firebase-admin/firestore");
 const { getStorage } = require("firebase-admin/storage");
 const { getMessaging } = require("firebase-admin/messaging");
+const { getAuth } = require("firebase-admin/auth");
 const crypto = require("node:crypto");
 
 initializeApp();
 const db = getFirestore();
 const DEFAULT_FEE_IQD = 500;
 const CURRENCY = "IQD";
+const DEFAULT_WALLET_FEE_TIERS = Object.freeze([
+  { maxAmountIQD: 1000, feeIQD: 1000 },
+  { maxAmountIQD: 25000, feeIQD: 1500 },
+  { maxAmountIQD: 250000, feeIQD: 3000 },
+  { maxAmountIQD: 500000, feeIQD: 5000 },
+  { maxAmountIQD: 1000000, feeIQD: 10000 }
+]);
+function getWalletFeeTiers(settings = {}) {
+  const tiers = settings.depositWithdrawalFeeTiers;
+  if (tiers === undefined || tiers === null) return DEFAULT_WALLET_FEE_TIERS.map(x => ({ ...x }));
+  if (!Array.isArray(tiers) || tiers.length !== 5) throw new HttpsError("failed-precondition", "جدول عمولات المحفظة غير صالح. راجع إعدادات المدير.");
+  let previous = 0;
+  return tiers.map((tier) => {
+    if (!tier || !Number.isSafeInteger(tier.maxAmountIQD) || tier.maxAmountIQD <= previous ||
+        !Number.isSafeInteger(tier.feeIQD) || tier.feeIQD < 0 || tier.feeIQD > 100000) {
+      throw new HttpsError("failed-precondition", "جدول عمولات المحفظة غير صالح. راجع إعدادات المدير.");
+    }
+    previous = tier.maxAmountIQD;
+    return { maxAmountIQD: tier.maxAmountIQD, feeIQD: tier.feeIQD };
+  });
+}
+function walletFeeForAmount(amountIQD, tiers) {
+  const tier = tiers.find((x) => amountIQD <= x.maxAmountIQD);
+  if (!tier) throw new HttpsError("failed-precondition", "الحد الأعلى للإيداع أو السحب وفق جدول الرسوم الحالي هو مليون دينار.");
+  return tier.feeIQD;
+}
 
 function requireUser(request) {
   if (!request.auth) throw new HttpsError("unauthenticated", "يجب تسجيل الدخول أولاً.");
@@ -32,7 +59,7 @@ function validRequestId(value) {
 }
 function requireVerifiedWallet(uid, tx) {
   return tx.get(db.doc("walletVerifications/" + uid)).then((snap) => {
-    if (!snap.exists || snap.data().status !== "approved") throw new HttpsError("failed-precondition", "يجب إكمال توثيق الهوية ورقم الهاتف قبل استخدام المحفظة.");
+    if (!snap.exists || snap.data().status !== "approved") throw new HttpsError("failed-precondition", "يجب تأكيد رقم الهاتف أو البريد الإلكتروني قبل إجراء العمليات المالية.");
     return snap;
   });
 }
@@ -41,8 +68,10 @@ function walletNumberFor(sequence) {
 }
 
 async function createWalletForUid(uid) {
-  // Every authenticated account receives its own independent wallet at first app entry.
-  // Financial operations remain protected by wallet verification and server-side checks.
+  const profileSnap = await db.doc("users/" + uid).get();
+  if (!profileSnap.exists) throw new HttpsError("failed-precondition", "أنشئ ملف الحساب أولاً قبل إصدار المحفظة.");
+  const profile = profileSnap.data() || {};
+  if (profile.accountStatus === "banned") throw new HttpsError("permission-denied", "هذا الحساب موقوف ولا يمكنه استخدام المحفظة.");
   const walletRef = db.doc("wallets/" + uid);
   return db.runTransaction(async (tx) => {
     const existing = await tx.get(walletRef);
@@ -70,9 +99,10 @@ exports.ensureWalletForApprovedMerchant = onCall(async (request) => {
 
 exports.transferWallet = onCall(async (request) => {
   const uid = requireUser(request);
-  const { toWalletNumber, amountIQD, requestId } = request.data || {};
-  if (!validAmount(amountIQD) || !validRequestId(requestId) || typeof toWalletNumber !== "string" || !/^[1-9][0-9]{7}$/.test(toWalletNumber)) {
-    throw new HttpsError("invalid-argument", "تحقق من رقم المحفظة والمبلغ ورقم العملية.");
+  const { toWalletNumber, amountIQD, requestId, feeConsent, quotedFeeIQD } = request.data || {};
+  if (!validAmount(amountIQD) || !validRequestId(requestId) || typeof toWalletNumber !== "string" || !/^[1-9][0-9]{7}$/.test(toWalletNumber) ||
+      feeConsent !== true || !Number.isSafeInteger(quotedFeeIQD) || quotedFeeIQD < 0) {
+    throw new HttpsError("failed-precondition", "يجب مراجعة قيمة العمولة والإجمالي والموافقة عليهما قبل التحويل.");
   }
   const id = crypto.createHash("sha256").update(uid + ":" + requestId).digest("hex");
   const transferRef = db.doc("walletTransfers/" + id);
@@ -93,10 +123,11 @@ exports.transferWallet = onCall(async (request) => {
     const [receiverSnap, feeSnap, settingsSnap] = await Promise.all([tx.get(receiverRef), tx.get(feeRef), tx.get(db.doc("walletSettings/main"))]);
     if (!receiverSnap.exists || receiverSnap.data().status !== "active") throw new HttpsError("failed-precondition", "محفظة المستلم غير مفعلة.");
     const feeIQD = settingsSnap.exists && Number.isSafeInteger(settingsSnap.data().transferFeeIQD) ? settingsSnap.data().transferFeeIQD : DEFAULT_FEE_IQD;
+    if (quotedFeeIQD !== feeIQD) throw new HttpsError("aborted", "تغيرت العمولة منذ عرضها. حدّث بيانات المحفظة وراجع المبلغ والعمولة ثم وافق مجدداً.");
     const total = amountIQD + feeIQD;
     if (!Number.isSafeInteger(total) || senderSnap.data().balanceIQD < total) throw new HttpsError("failed-precondition", "الرصيد لا يكفي للمبلغ والعمولة.");
     const now = FieldValue.serverTimestamp();
-    const transfer = { senderUid: uid, receiverUid, fromWalletNumber: senderSnap.data().walletNumber, toWalletNumber, amountIQD, feeIQD, totalDebitIQD: total, currency: CURRENCY, status: "completed", createdAt: now };
+    const transfer = { senderUid: uid, receiverUid, fromWalletNumber: senderSnap.data().walletNumber, toWalletNumber, amountIQD, feeIQD, totalDebitIQD: total, feeConsentAccepted: true, feeConsentAcceptedAt: now, feeConsentAmountIQD: amountIQD, feeConsentFeeIQD: feeIQD, feeConsentTotalIQD: total, currency: CURRENCY, status: "completed", createdAt: now };
     tx.update(senderRef, { balanceIQD: senderSnap.data().balanceIQD - total, updatedAt: now });
     tx.update(receiverRef, { balanceIQD: receiverSnap.data().balanceIQD + amountIQD, updatedAt: now });
     tx.set(feeRef, { totalIQD: (feeSnap.exists ? Number(feeSnap.data().totalIQD || 0) : 0) + feeIQD, currency: CURRENCY, updatedAt: now }, { merge: true });
@@ -113,21 +144,23 @@ exports.transferWallet = onCall(async (request) => {
 exports.requestWalletDeposit = onCall(async (request) => {
   const uid = requireUser(request);
   const { amountIQD, method, reference, requestId } = request.data || {};
-  if (!validAmount(amountIQD) || !validRequestId(requestId) || !["zaincash","superqi","qi_card","bank_transfer","other","paypal_transfer"].includes(method) || typeof reference !== "string" || reference.trim().length < 3 || reference.trim().length > 120) {
+  if (!validAmount(amountIQD) || amountIQD < 1000 || !validRequestId(requestId) || !["zaincash","superqi","qi_card","bank_transfer","other","paypal_transfer"].includes(method) || typeof reference !== "string" || reference.trim().length < 3 || reference.trim().length > 120) {
     throw new HttpsError("invalid-argument", "بيانات طلب الإيداع غير مكتملة.");
   }
-  const commissionRatePercent = 5;
-  const commissionIQD = Math.round(amountIQD * commissionRatePercent / 100);
-  const totalDueIQD = amountIQD + commissionIQD;
-  if (!Number.isSafeInteger(totalDueIQD) || totalDueIQD > 55000000) throw new HttpsError("invalid-argument", "إجمالي مبلغ التعبئة والعمولة يتجاوز الحد المسموح.");
   const ref = db.doc("walletDepositRequests/" + crypto.createHash("sha256").update(uid + ":" + requestId).digest("hex"));
+  let quote = null;
   await db.runTransaction(async (tx) => {
     await requireVerifiedWallet(uid, tx);
-    const prior = await tx.get(ref);
-    if (prior.exists) return;
-    tx.create(ref, { uid, amountIQD, commissionRatePercent, commissionIQD, totalDueIQD, method, reference: reference.trim(), status: "pending_review", currency: CURRENCY, createdAt: FieldValue.serverTimestamp() });
+    const [prior, settingsSnap] = await Promise.all([tx.get(ref), tx.get(db.doc("walletSettings/main"))]);
+    if (prior.exists) { quote = prior.data(); return; }
+    const tiers = getWalletFeeTiers(settingsSnap.exists ? settingsSnap.data() : {});
+    const feeIQD = walletFeeForAmount(amountIQD, tiers);
+    const totalPaidIQD = amountIQD + feeIQD;
+    if (!Number.isSafeInteger(totalPaidIQD) || totalPaidIQD > 55000000) throw new HttpsError("invalid-argument", "إجمالي مبلغ التعبئة والعمولة يتجاوز الحد المسموح.");
+    quote = { uid, amountIQD, feeIQD, commissionIQD: feeIQD, totalPaidIQD, totalDueIQD: totalPaidIQD, method, reference: reference.trim(), status: "pending_review", currency: CURRENCY };
+    tx.create(ref, { ...quote, createdAt: FieldValue.serverTimestamp() });
   });
-  return { success: true, status: "pending_review", creditedAmountIQD: amountIQD, commissionRatePercent, commissionIQD, totalDueIQD, currency: CURRENCY };
+  return { success: true, status: "pending_review", creditedAmountIQD: quote.amountIQD, feeIQD: quote.feeIQD, commissionIQD: quote.feeIQD, totalPaidIQD: quote.totalPaidIQD, totalDueIQD: quote.totalPaidIQD, currency: CURRENCY };
 });
 
 exports.reviewWalletDeposit = onCall(async (request) => {
@@ -146,23 +179,18 @@ exports.reviewWalletDeposit = onCall(async (request) => {
     const walletSnap = await tx.get(walletRef);
     if (!walletSnap.exists || walletSnap.data().status !== "active") throw new HttpsError("failed-precondition", "محفظة المستخدم غير مفعلة.");
     if (decision === "approve") {
-      const settingsRef = db.doc("walletSettings/main");
       const revenueRef = db.doc("walletPlatformRevenue/main");
-      const [settingsSnap, revenueSnap] = await Promise.all([tx.get(settingsRef), tx.get(revenueRef)]);
-      const ratePercent = 5;
-      const commissionIQD = Math.round(d.amountIQD * ratePercent / 100);
-      const totalDueIQD = d.amountIQD + commissionIQD;
-      // Never auto-approve legacy pending deposits created before the 5%-on-top quote was stored.
-      if (!Number.isSafeInteger(totalDueIQD) || d.commissionRatePercent !== 5 ||
-          d.commissionIQD !== commissionIQD || d.totalDueIQD !== totalDueIQD) {
-        throw new HttpsError("failed-precondition", "هذا طلب تعبئة قديم أو لا يحتوي إثبات إجمالي الدفع المعتمد. راجع المستخدم وأنشئ طلباً جديداً قبل الاعتماد.");
+      const revenueSnap = await tx.get(revenueRef);
+      const feeIQD = Number.isSafeInteger(d.feeIQD) ? d.feeIQD : (Number.isSafeInteger(d.commissionIQD) ? d.commissionIQD : null);
+      const totalPaidIQD = Number.isSafeInteger(d.totalPaidIQD) ? d.totalPaidIQD : d.totalDueIQD;
+      if (feeIQD === null || !Number.isSafeInteger(totalPaidIQD) || totalPaidIQD !== d.amountIQD + feeIQD) {
+        throw new HttpsError("failed-precondition", "طلب الإيداع لا يحتوي عرض العمولة والإجمالي المحفوظ. أنشئ طلباً جديداً قبل الاعتماد.");
       }
       const now = FieldValue.serverTimestamp();
-      // The customer receives the full requested top-up; the 5% fee is additional and credited to platform revenue.
       tx.update(walletRef, { balanceIQD: walletSnap.data().balanceIQD + d.amountIQD, updatedAt: now });
-      tx.create(db.doc("walletTransactions/" + depositId + "_deposit"), { uid: d.uid, type: "deposit", amountIQD: d.amountIQD, grossAmountIQD: d.amountIQD, commissionIQD, commissionRatePercent: ratePercent, totalPaidIQD: totalDueIQD, depositId, createdAt: now });
-      tx.set(revenueRef, { totalIQD: (revenueSnap.exists ? Number(revenueSnap.data().totalIQD || 0) : 0) + commissionIQD, currency: CURRENCY, updatedAt: now }, { merge: true });
-      tx.update(depositRef, { status: "approved", grossAmountIQD: totalDueIQD, topUpAmountIQD: d.amountIQD, commissionIQD, commissionRatePercent: ratePercent, totalPaidIQD: totalDueIQD, creditedAmountIQD: d.amountIQD, reviewedBy: adminUid, reviewedAt: now });
+      tx.create(db.doc("walletTransactions/" + depositId + "_deposit"), { uid: d.uid, type: "deposit", amountIQD: d.amountIQD, grossAmountIQD: d.amountIQD, feeIQD, commissionIQD: feeIQD, totalPaidIQD, depositId, createdAt: now });
+      tx.set(revenueRef, { totalIQD: (revenueSnap.exists ? Number(revenueSnap.data().totalIQD || 0) : 0) + feeIQD, currency: CURRENCY, updatedAt: now }, { merge: true });
+      tx.update(depositRef, { status: "approved", grossAmountIQD: totalPaidIQD, topUpAmountIQD: d.amountIQD, feeIQD, commissionIQD: feeIQD, totalPaidIQD, totalDueIQD: totalPaidIQD, creditedAmountIQD: d.amountIQD, reviewedBy: adminUid, reviewedAt: now });
     } else {
       tx.update(depositRef, { status: "rejected", reviewedBy: adminUid, reviewedAt: FieldValue.serverTimestamp() });
     }
@@ -173,20 +201,25 @@ exports.reviewWalletDeposit = onCall(async (request) => {
 exports.requestWalletWithdrawal = onCall(async (request) => {
   const uid = requireUser(request);
   const { amountIQD, method, destination, requestId } = request.data || {};
-  if (!validAmount(amountIQD) || !validRequestId(requestId) || !["zaincash","superqi","bank_transfer","other"].includes(method) || typeof destination !== "string" || destination.trim().length < 3 || destination.trim().length > 120) {
+  if (!validAmount(amountIQD) || amountIQD < 1000 || !validRequestId(requestId) || !["zaincash","superqi","bank_transfer","other"].includes(method) || typeof destination !== "string" || destination.trim().length < 3 || destination.trim().length > 120) {
     throw new HttpsError("invalid-argument", "بيانات طلب السحب غير مكتملة.");
   }
   const ref = db.doc("walletWithdrawalRequests/" + crypto.createHash("sha256").update(uid + ":" + requestId).digest("hex"));
+  let quote = null;
   await db.runTransaction(async (tx) => {
     await requireVerifiedWallet(uid, tx);
-    const prior = await tx.get(ref);
-    if (prior.exists) return;
-    const walletRef = db.doc("wallets/" + uid);
-    const walletSnap = await tx.get(walletRef);
-    if (!walletSnap.exists || walletSnap.data().balanceIQD < amountIQD) throw new HttpsError("failed-precondition", "الرصيد لا يكفي للسحب.");
-    tx.create(ref, { uid, amountIQD, method, destination: destination.trim(), status: "pending_review", currency: CURRENCY, createdAt: FieldValue.serverTimestamp() });
+    const [prior, walletSnap, settingsSnap] = await Promise.all([tx.get(ref), tx.get(db.doc("wallets/" + uid)), tx.get(db.doc("walletSettings/main"))]);
+    if (prior.exists) { quote = prior.data(); return; }
+    if (!walletSnap.exists || walletSnap.data().status !== "active") throw new HttpsError("failed-precondition", "محفظتك غير مفعلة.");
+    const tiers = getWalletFeeTiers(settingsSnap.exists ? settingsSnap.data() : {});
+    const feeIQD = walletFeeForAmount(amountIQD, tiers);
+    const totalDebitIQD = amountIQD + feeIQD;
+    if (!Number.isSafeInteger(totalDebitIQD) || walletSnap.data().balanceIQD < totalDebitIQD) throw new HttpsError("failed-precondition", "الرصيد لا يكفي لمبلغ السحب والعمولة.");
+    quote = { uid, amountIQD, feeIQD, totalDebitIQD, balanceReserved: true, method, destination: destination.trim(), status: "pending_review", currency: CURRENCY };
+    tx.update(db.doc("wallets/" + uid), { balanceIQD: walletSnap.data().balanceIQD - totalDebitIQD, updatedAt: FieldValue.serverTimestamp() });
+    tx.create(ref, { ...quote, createdAt: FieldValue.serverTimestamp() });
   });
-  return { success: true, status: "pending_review" };
+  return { success: true, status: "pending_review", amountIQD: quote.amountIQD, feeIQD: Number(quote.feeIQD || 0), totalDebitIQD: Number(quote.totalDebitIQD || quote.amountIQD) };
 });
 
 exports.reviewWalletWithdrawal = onCall(async (request) => {
@@ -201,14 +234,22 @@ exports.reviewWalletWithdrawal = onCall(async (request) => {
     const walletRef = db.doc("wallets/" + d.uid);
     const walletSnap = await tx.get(walletRef);
     if (!walletSnap.exists) throw new HttpsError("not-found", "المحفظة غير موجودة.");
+    const revenueRef = db.doc("walletPlatformRevenue/main");
+    const revenueSnap = await tx.get(revenueRef);
+    const now = FieldValue.serverTimestamp();
+    const feeIQD = Number.isSafeInteger(d.feeIQD) ? d.feeIQD : 0;
+    const totalDebitIQD = Number.isSafeInteger(d.totalDebitIQD) ? d.totalDebitIQD : d.amountIQD;
     if (decision === "approve") {
-      if (walletSnap.data().balanceIQD < d.amountIQD) throw new HttpsError("failed-precondition", "الرصيد لم يعد كافياً.");
-      const now = FieldValue.serverTimestamp();
-      tx.update(walletRef, { balanceIQD: walletSnap.data().balanceIQD - d.amountIQD, updatedAt: now });
-      tx.create(db.doc("walletTransactions/" + withdrawalId + "_withdraw"), { uid: d.uid, type: "withdrawal", amountIQD: -d.amountIQD, withdrawalId, createdAt: now });
-      tx.update(ref, { status: "approved", reviewedBy: adminUid, reviewedAt: now });
+      if (d.balanceReserved !== true) {
+        if (walletSnap.data().balanceIQD < totalDebitIQD) throw new HttpsError("failed-precondition", "الرصيد لم يعد كافياً.");
+        tx.update(walletRef, { balanceIQD: walletSnap.data().balanceIQD - totalDebitIQD, updatedAt: now });
+      }
+      tx.create(db.doc("walletTransactions/" + withdrawalId + "_withdraw"), { uid: d.uid, type: "withdrawal", amountIQD: -totalDebitIQD, payoutAmountIQD: d.amountIQD, feeIQD, withdrawalId, createdAt: now });
+      if (feeIQD > 0) tx.set(revenueRef, { totalIQD: (revenueSnap.exists ? Number(revenueSnap.data().totalIQD || 0) : 0) + feeIQD, currency: CURRENCY, updatedAt: now }, { merge: true });
+      tx.update(ref, { status: "approved", feeIQD, totalDebitIQD, reviewedBy: adminUid, reviewedAt: now });
     } else {
-      tx.update(ref, { status: "rejected", reviewedBy: adminUid, reviewedAt: FieldValue.serverTimestamp() });
+      if (d.balanceReserved === true) tx.update(walletRef, { balanceIQD: walletSnap.data().balanceIQD + totalDebitIQD, updatedAt: now });
+      tx.update(ref, { status: "rejected", feeIQD, totalDebitIQD, refundedIQD: d.balanceReserved === true ? totalDebitIQD : 0, reviewedBy: adminUid, reviewedAt: now });
     }
   });
   return { success: true, decision };
@@ -283,7 +324,14 @@ exports.payWithWallet = onCall(async (request) => {
   await db.runTransaction(async (tx) => {
     await requireVerifiedWallet(uid, tx);
     const prior = await tx.get(paymentRef);
-    if (prior.exists) return;
+    if (prior.exists) {
+      const previous = prior.data();
+      if (previous.uid !== uid || previous.amountIQD !== amountIQD ||
+          previous.purpose !== purpose || previous.reference !== reference.trim()) {
+        throw new HttpsError("already-exists", "رقم العملية مستخدم لعملية دفع أخرى.");
+      }
+      return;
+    }
     const walletSnap = await tx.get(walletRef);
     if (!walletSnap.exists || walletSnap.data().status !== "active" || walletSnap.data().balanceIQD < amountIQD) throw new HttpsError("failed-precondition", "رصيد المحفظة غير كافٍ.");
     const now = FieldValue.serverTimestamp();
@@ -294,6 +342,138 @@ exports.payWithWallet = onCall(async (request) => {
   return { success: true, amountIQD };
 });
 
+
+exports.getPublishingSettings = onCall(async (request) => {
+  requireUser(request);
+  const snap = await db.doc("appSettings/publishingSettings").get();
+  const d = snap.exists ? snap.data() : {};
+  const price = Number(d.paidAdPriceIQD);
+  return { freeAdsPer24Hours: 1, paidAdPriceIQD: Number.isSafeInteger(price) && price >= 1 && price <= 100000 ? price : 1000, currency: CURRENCY };
+});
+
+exports.updatePublishingSettings = onCall(async (request) => {
+  const adminUid = requireAdmin(request);
+  const price = request.data?.paidAdPriceIQD;
+  if (!Number.isSafeInteger(price) || price < 1 || price > 100000) {
+    throw new HttpsError("invalid-argument", "سعر الإعلان الإضافي يجب أن يكون بين 1 و100,000 دينار.");
+  }
+  await db.doc("appSettings/publishingSettings").set({
+    freeAdsPer24Hours: 1, paidAdPriceIQD: price,
+    updatedBy: adminUid, updatedAt: FieldValue.serverTimestamp()
+  }, { merge: true });
+  return { success: true, freeAdsPer24Hours: 1, paidAdPriceIQD: price, currency: CURRENCY };
+});
+
+exports.publishPaidListing = onCall(async (request) => {
+  const uid = requireUser(request);
+  const raw = request.data?.listing;
+  const expectedPriceIQD = request.data?.expectedPriceIQD;
+  const requestId = String(request.data?.requestId || "");
+  if (!/^[A-Za-z0-9_-]{16,80}$/.test(requestId)) throw new HttpsError("invalid-argument", "معرّف طلب الإعلان غير صالح.");
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new HttpsError("invalid-argument", "بيانات الإعلان غير صالحة.");
+  const title = String(raw.title || "").trim().slice(0, 100);
+  const description = String(raw.description || "").trim().slice(0, 1500);
+  const section = String(raw.section || raw.category || "other").trim();
+  const category = String(raw.category || section).trim().slice(0, 60);
+  const priceIQD = Number(raw.priceIQD), quantity = Number(raw.quantity);
+  const barcode = String(raw.barcode || "").slice(0, 32);
+  const sparePartCategory = String(raw.sparePartCategory || "").slice(0, 80);
+  const phoneModel = String(raw.phoneModel || "").slice(0, 90);
+  const imageData = String(raw.imageData || "");
+  const imagePaths = Array.isArray(raw.imagePaths) ? raw.imagePaths.filter(x => typeof x === "string").slice(0, 6) : [];
+  const city = String(raw.city || "").slice(0, 80), contact = String(raw.contact || "").slice(0, 40);
+  const location = raw.location && typeof raw.location === "object" && !Array.isArray(raw.location) ? raw.location : null;
+  const allowedSections = ["accessories","spare_parts","phones","cards","games","telecom","internet","property","vehicles","pets","food","construction","other"];
+  if (!title || !allowedSections.includes(section) || !category || !Number.isSafeInteger(priceIQD) || priceIQD < 1 || priceIQD > 50000000 ||
+      !Number.isSafeInteger(quantity) || quantity < 1 || quantity > 999999 || imageData.length > 450000 ||
+      !Number.isSafeInteger(expectedPriceIQD) || expectedPriceIQD < 1) {
+    throw new HttpsError("invalid-argument", "تحقق من عنوان الإعلان وقسمه وسعره وكميته وصوره.");
+  }
+  const profileRef = db.doc("users/" + uid);
+  const subscriptionRef = db.doc("subscriptions/" + uid);
+  const usageRef = db.doc("dailyListingUsage/" + uid);
+  const settingsRef = db.doc("appSettings/publishingSettings");
+  const controlsRef = db.doc("appSettings/platformControls");
+  const walletRef = db.doc("wallets/" + uid);
+  const revenueRef = db.doc("walletPlatformRevenue/main");
+  const requestKey = crypto.createHash("sha256").update(uid + ":" + requestId).digest("hex");
+  const requestRef = db.doc("paidListingRequests/" + requestKey);
+  const listingRef = db.collection("listings").doc(requestKey.slice(0, 28));
+  const nowMs = Date.now();
+  let result = null;
+  await db.runTransaction(async (tx) => {
+    const [priorRequestSnap, existingListingSnap, profileSnap, subscriptionSnap, usageSnap, settingsSnap, controlsSnap] = await Promise.all([
+      tx.get(requestRef), tx.get(listingRef), tx.get(profileRef), tx.get(subscriptionRef), tx.get(usageRef), tx.get(settingsRef), tx.get(controlsRef)
+    ]);
+    if (priorRequestSnap.exists) {
+      const prior = priorRequestSnap.data();
+      result = { listingId: prior.listingId, feeIQD: prior.feeIQD || 0, paid: prior.paid === true, subscribed: prior.subscribed === true, freeQuotaUsed: prior.freeQuotaUsed === true, reused: true };
+      return;
+    }
+    if (existingListingSnap.exists) {
+      result = { listingId: listingRef.id, feeIQD: 0, paid: false, subscribed: false, freeQuotaUsed: false, reused: true };
+      return;
+    }
+    if (!profileSnap.exists || profileSnap.data().accountStatus === "banned") throw new HttpsError("permission-denied", "الحساب غير متاح للنشر.");
+    if (controlsSnap.exists && controlsSnap.data().publishingEnabled === false) throw new HttpsError("failed-precondition", "النشر متوقف مؤقتاً من الإدارة.");
+    const profile = profileSnap.data() || {};
+    const role = profile.accountType || "consumer";
+    if (!["consumer","trader","office","doctor","pharmacy","taxi"].includes(role)) throw new HttpsError("permission-denied", "نوع الحساب غير معتمد للنشر.");
+    const gateId = ({ trader:"traderSubscriptions", office:"officeSubscriptions", doctor:"doctorSubscriptions", pharmacy:"pharmacySubscriptions", taxi:"taxiSubscriptions" })[role];
+    let gateSnap = null;
+    if (gateId) gateSnap = await tx.get(db.doc("appSettings/" + gateId));
+    const sub = subscriptionSnap.exists ? subscriptionSnap.data() : {};
+    const gateEnabled = !!(gateSnap && gateSnap.exists && gateSnap.data().enabled === true);
+    const trial = sub.role === role && sub.status === "trial" && sub.trialEndsAt && sub.trialEndsAt.toMillis() > nowMs;
+    const active = sub.role === role && sub.status === "active" && sub.expiresAt && sub.expiresAt.toMillis() > nowMs;
+    const subscribed = gateEnabled && (trial || active);
+    const usage = usageSnap.exists ? usageSnap.data() : {};
+    const lastPostAt = usage.lastPostAt && typeof usage.lastPostAt.toMillis === "function" ? usage.lastPostAt.toMillis() : 0;
+    const freeAvailable = !usageSnap.exists || (lastPostAt > 0 && nowMs >= lastPostAt + 24 * 60 * 60 * 1000);
+    const settings = settingsSnap.exists ? settingsSnap.data() : {};
+    const paidAdPriceIQD = Number.isSafeInteger(settings.paidAdPriceIQD) && settings.paidAdPriceIQD >= 1 && settings.paidAdPriceIQD <= 100000 ? settings.paidAdPriceIQD : 1000;
+    if (expectedPriceIQD !== paidAdPriceIQD) throw new HttpsError("failed-precondition", "تغير سعر الإعلان الإضافي. حدّث السعر وأكد الطلب من جديد.");
+    let feeIQD = 0, paid = false, walletSnap = null, revenueSnap = null;
+    if (!subscribed && !freeAvailable) {
+      await requireVerifiedWallet(uid, tx);
+      [walletSnap, revenueSnap] = await Promise.all([tx.get(walletRef), tx.get(revenueRef)]);
+      if (!walletSnap.exists || walletSnap.data().status !== "active" || walletSnap.data().balanceIQD < paidAdPriceIQD) {
+        throw new HttpsError("failed-precondition", "رصيد المحفظة لا يكفي للإعلان الإضافي. اشحن المحفظة أو انتظر تجدد الإعلان المجاني.");
+      }
+      feeIQD = paidAdPriceIQD;
+      paid = true;
+      tx.update(walletRef, { balanceIQD: walletSnap.data().balanceIQD - feeIQD, updatedAt: FieldValue.serverTimestamp() });
+      tx.create(db.doc("walletTransactions/" + listingRef.id + "_paid_ad"), {
+        uid, type: "paid_ad", amountIQD: -feeIQD, feeIQD, listingId: listingRef.id,
+        createdAt: FieldValue.serverTimestamp()
+      });
+      tx.set(revenueRef, {
+        totalIQD: (revenueSnap.exists ? Number(revenueSnap.data().totalIQD || 0) : 0) + feeIQD,
+        currency: CURRENCY, updatedAt: FieldValue.serverTimestamp()
+      }, { merge: true });
+    } else if (!subscribed && freeAvailable) {
+      tx.set(usageRef, {
+        uid, lastPostAt: FieldValue.serverTimestamp(), lastListingId: listingRef.id,
+        updatedAt: FieldValue.serverTimestamp()
+      }, { merge: true });
+    }
+    const sellerName = String(profile.shopName || profile.nickname || profile.displayName || "مستخدم كلشي يمك").trim().slice(0, 100);
+    const sellerUsername = String(profile.username || "").trim().toLowerCase().slice(0, 20);
+    tx.create(listingRef, {
+      ownerUid: uid, sellerName, sellerUsername, sellerRole: role,
+      priceKind: role === "trader" ? "wholesale" : "retail",
+      section, category, sparePartCategory, phoneModel, title, description, barcode,
+      priceIQD, quantity, city, contact, imagePaths, imageData, location,
+      status: "approved", createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp()
+    });
+    result = { listingId: listingRef.id, feeIQD, paid, subscribed, freeQuotaUsed: !subscribed && freeAvailable, reused: false };
+    tx.create(requestRef, {
+      uid, requestId, listingId: listingRef.id, feeIQD, paid, subscribed,
+      freeQuotaUsed: !subscribed && freeAvailable, createdAt: FieldValue.serverTimestamp()
+    });
+  });
+  return { success: true, ...result, currency: CURRENCY };
+});
 
 // Wallet identity verification: phone must be Firebase-verified; national ID is represented
 // by last four digits plus a private Storage proof path (never store the full ID number).
@@ -342,8 +522,8 @@ exports.listWalletAdminQueue = onCall(async (request) => {
     db.collection("walletWithdrawalRequests").where("status", "==", "pending_review").limit(50).get()
   ]);
   const verRows = [];
-  const depositRows = deposits.docs.map(doc => { const d = doc.data(); return { id: doc.id, uid: d.uid, amountIQD: d.amountIQD, commissionIQD: d.commissionIQD || 0, commissionRatePercent: d.commissionRatePercent || 10, totalDueIQD: d.totalDueIQD || null, method: d.method, reference: d.reference, status: d.status }; });
-  const withdrawalRows = withdrawals.docs.map(doc => { const d = doc.data(); return { id: doc.id, uid: d.uid, amountIQD: d.amountIQD, method: d.method, destination: d.destination, status: d.status }; });
+  const depositRows = deposits.docs.map(doc => { const d = doc.data(); return { id: doc.id, uid: d.uid, amountIQD: d.amountIQD, feeIQD: d.feeIQD ?? d.commissionIQD ?? 0, commissionIQD: d.feeIQD ?? d.commissionIQD ?? 0, totalPaidIQD: d.totalPaidIQD ?? d.totalDueIQD ?? d.amountIQD, totalDueIQD: d.totalPaidIQD ?? d.totalDueIQD ?? d.amountIQD, method: d.method, reference: d.reference, status: d.status }; });
+  const withdrawalRows = withdrawals.docs.map(doc => { const d = doc.data(); return { id: doc.id, uid: d.uid, amountIQD: d.amountIQD, feeIQD: d.feeIQD || 0, totalDebitIQD: d.totalDebitIQD || d.amountIQD, balanceReserved: d.balanceReserved === true, method: d.method, destination: d.destination, status: d.status }; });
   return { verifications: verRows, deposits: depositRows, withdrawals: withdrawalRows };
 });
 
@@ -371,17 +551,23 @@ exports.updateWalletTransferFee = onCall(async (request) => {
 
 exports.getWalletDepositCommissionSettings = onCall(async (request) => {
   requireUser(request);
-  return { ratePercent: 5, currency: CURRENCY, appliesTo: "all_deposits", chargedOnTop: true };
+  const snap = await db.doc("walletSettings/main").get();
+  return { tiers: getWalletFeeTiers(snap.exists ? snap.data() : {}), currency: CURRENCY, appliesTo: "deposits_and_withdrawals", chargedOnTop: true };
 });
 
 exports.updateWalletDepositCommission = onCall(async (request) => {
   const adminUid = requireAdmin(request);
-  const { ratePercent } = request.data || {};
-  if (ratePercent !== undefined && ratePercent !== 5) {
-    throw new HttpsError("failed-precondition", "عمولة تعبئة المحفظة ثابتة ومعتمدة بنسبة 5% ولا يمكن تغييرها من هذه الشاشة.");
-  }
-  await db.doc("walletSettings/main").set({ depositCommissionRatePercent: 5, depositCommissionChargedOnTop: true, updatedBy: adminUid, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
-  return { success: true, ratePercent: 5, chargedOnTop: true };
+  const tiers = request.data?.tiers;
+  if (!Array.isArray(tiers) || tiers.length !== 5) throw new HttpsError("invalid-argument", "أدخل خمس شرائح للعمولات.");
+  const validated = getWalletFeeTiers({ depositWithdrawalFeeTiers: tiers });
+  await db.doc("walletSettings/main").set({
+    depositWithdrawalFeeTiers: validated,
+    feeScheduleUpdatedBy: adminUid,
+    feeScheduleUpdatedAt: FieldValue.serverTimestamp(),
+    updatedBy: adminUid,
+    updatedAt: FieldValue.serverTimestamp()
+  }, { merge: true });
+  return { success: true, tiers: validated, currency: CURRENCY };
 });
 
 exports.getWalletAdminFinance = onCall(async (request) => {
@@ -396,8 +582,8 @@ exports.getWalletAdminFinance = onCall(async (request) => {
   const withdrawnIQD = revenue.exists ? Number(revenue.data().withdrawnIQD || 0) : 0;
   return {
     totalCommissionIQD: totalIQD, withdrawnIQD, availableIQD: Math.max(0, totalIQD - withdrawnIQD),
-    deposits: deposits.docs.map(x => { const d=x.data(); return { id:x.id, amountIQD:d.amountIQD, topUpAmountIQD:d.topUpAmountIQD||d.amountIQD, totalPaidIQD:d.totalPaidIQD||d.totalDueIQD||d.amountIQD, commissionIQD:d.commissionIQD||0, commissionRatePercent:d.commissionRatePercent||10, creditedAmountIQD:d.creditedAmountIQD||0, status:d.status||"", method:d.method||"", createdAt:d.createdAt||null }; }),
-    withdrawals: withdrawals.docs.map(x => { const d=x.data(); return { id:x.id, amountIQD:d.amountIQD, status:d.status||"", destination:d.destination||"", createdAt:d.createdAt||null }; }),
+    deposits: deposits.docs.map(x => { const d=x.data(); return { id:x.id, amountIQD:d.amountIQD, topUpAmountIQD:d.topUpAmountIQD||d.amountIQD, totalPaidIQD:d.totalPaidIQD||d.totalDueIQD||d.amountIQD, feeIQD:d.feeIQD??d.commissionIQD??0, commissionIQD:d.feeIQD??d.commissionIQD??0, creditedAmountIQD:d.creditedAmountIQD||0, status:d.status||"", method:d.method||"", createdAt:d.createdAt||null }; }),
+    withdrawals: withdrawals.docs.map(x => { const d=x.data(); return { id:x.id, amountIQD:d.amountIQD, feeIQD:d.feeIQD||0, totalDebitIQD:d.totalDebitIQD||d.amountIQD, status:d.status||"", destination:d.destination||"", createdAt:d.createdAt||null }; }),
     transfers: transfers.docs.map(x => { const d=x.data(); return { id:x.id, amountIQD:d.amountIQD, feeIQD:d.feeIQD||0, status:d.status||"", createdAt:d.createdAt||null }; })
   };
 });
@@ -591,6 +777,295 @@ async function dispatchAppPush({ title, body, target, audience, targetUid, conte
   return { success: true, sent, failed, registeredDevices: eligible.length };
 }
 
+
+// WhatsApp Cloud API verification. Credentials remain in Firebase Secret Manager.
+const WHATSAPP_ACCESS_TOKEN = defineSecret("WHATSAPP_ACCESS_TOKEN");
+const WHATSAPP_PHONE_NUMBER_ID = defineSecret("WHATSAPP_PHONE_NUMBER_ID");
+const WHATSAPP_VERIFY_TEMPLATE = defineSecret("WHATSAPP_VERIFY_TEMPLATE");
+
+function normalizeWhatsAppIraqiPhone(value) {
+  let phone = String(value || "").replace(/[\s().-]/g, "");
+  if (/^07[0-9]{9}$/.test(phone)) phone = "+964" + phone.slice(1);
+  else if (/^7[0-9]{9}$/.test(phone)) phone = "+964" + phone;
+  else if (/^9647[0-9]{9}$/.test(phone)) phone = "+" + phone;
+  return /^\+9647[0-9]{9}$/.test(phone) ? phone : "";
+}
+
+exports.sendWhatsAppAuthCode = onCall({
+  secrets: [WHATSAPP_ACCESS_TOKEN, WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_VERIFY_TEMPLATE],
+  timeoutSeconds: 30
+}, async (request) => {
+  const phone = normalizeWhatsAppIraqiPhone(request.data?.phone);
+  const purpose = request.data?.purpose;
+  if (!phone || !["signup", "login"].includes(purpose)) {
+    throw new HttpsError("invalid-argument", "أدخل رقم واتساب عراقياً صحيحاً واختر إنشاء حساب أو تسجيل دخول.");
+  }
+  const accessToken = WHATSAPP_ACCESS_TOKEN.value();
+  const phoneNumberId = WHATSAPP_PHONE_NUMBER_ID.value();
+  const templateName = WHATSAPP_VERIFY_TEMPLATE.value();
+  if (!accessToken || !phoneNumberId || !templateName) {
+    throw new HttpsError("failed-precondition", "إعداد WhatsApp Cloud API غير مكتمل على الخادم.");
+  }
+  let existingUser = null;
+  try { existingUser = await getAuth().getUserByPhoneNumber(phone); }
+  catch (error) { if (!error || error.code !== "auth/user-not-found") throw error; }
+  if (purpose === "signup" && existingUser) throw new HttpsError("already-exists", "هذا الرقم مسجل مسبقاً. استخدم تسجيل الدخول.");
+  if (purpose === "login" && !existingUser) throw new HttpsError("not-found", "لا يوجد حساب مرتبط بهذا الرقم. أنشئ حساباً جديداً أولاً.");
+  const phoneKey = crypto.createHash("sha256").update(phone).digest("hex");
+  const challengeRef = db.doc("whatsappAuthChallenges/" + phoneKey);
+  const code = String(crypto.randomInt(100000, 1000000));
+  const codeHash = crypto.createHash("sha256").update(phone + ":" + purpose + ":" + code).digest("hex");
+  const now = Date.now(), day = new Date(now).toISOString().slice(0, 10);
+  await db.runTransaction(async (tx) => {
+    const prior = await tx.get(challengeRef);
+    if (prior.exists) {
+      const d = prior.data();
+      const lastSentAt = d.lastSentAt && typeof d.lastSentAt.toMillis === "function" ? d.lastSentAt.toMillis() : 0;
+      if (lastSentAt && now - lastSentAt < 60000) throw new HttpsError("resource-exhausted", "انتظر دقيقة قبل طلب رمز جديد.");
+      const dailyCount = d.day === day ? Number(d.dailyCount || 0) : 0;
+      if (dailyCount >= 5) throw new HttpsError("resource-exhausted", "وصلت إلى الحد اليومي لرسائل التحقق. حاول غداً.");
+      tx.set(challengeRef, {
+        phone, purpose, codeHash, status: "pending", attempts: 0,
+        day, dailyCount: dailyCount + 1, lastSentAt: FieldValue.serverTimestamp(),
+        expiresAt: new Date(now + 5 * 60 * 1000), updatedAt: FieldValue.serverTimestamp()
+      }, { merge: true });
+    } else {
+      tx.create(challengeRef, {
+        phone, purpose, codeHash, status: "pending", attempts: 0,
+        day, dailyCount: 1, lastSentAt: FieldValue.serverTimestamp(),
+        expiresAt: new Date(now + 5 * 60 * 1000),
+        createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp()
+      });
+    }
+  });
+  const response = await fetch("https://graph.facebook.com/v27.0/" + encodeURIComponent(phoneNumberId) + "/messages", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + accessToken, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      messaging_product: "whatsapp", recipient_type: "individual", to: phone.slice(1), type: "template",
+      template: { name: templateName, language: { code: "ar" }, components: [{ type: "body", parameters: [{ type: "text", text: code }] }] }
+    }),
+    signal: AbortSignal.timeout(20000)
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    console.error("WhatsApp auth code send failed:", response.status, result?.error?.code || "unknown");
+    await challengeRef.set({ status: "send_failed", codeHash: FieldValue.delete(), updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+    throw new HttpsError("unavailable", "تعذر إرسال رمز واتساب. تحقق من اعتماد قالب الرسالة وإعدادات Meta.");
+  }
+  return { success: true, phone, purpose, expiresInSeconds: 300, retryAfterSeconds: 60 };
+});
+
+exports.confirmWhatsAppAuthCode = onCall(async (request) => {
+  const phone = normalizeWhatsAppIraqiPhone(request.data?.phone);
+  const purpose = request.data?.purpose;
+  const code = String(request.data?.code || "").trim();
+  const displayName = String(request.data?.displayName || "").trim().slice(0, 80);
+  if (!phone || !["signup", "login"].includes(purpose) || !/^[0-9]{6}$/.test(code) || (purpose === "signup" && displayName.length < 2)) {
+    throw new HttpsError("invalid-argument", "بيانات التحقق غير مكتملة.");
+  }
+  const phoneKey = crypto.createHash("sha256").update(phone).digest("hex");
+  const challengeRef = db.doc("whatsappAuthChallenges/" + phoneKey);
+  const outcome = await db.runTransaction(async (tx) => {
+    const snap = await tx.get(challengeRef);
+    if (!snap.exists) throw new HttpsError("not-found", "لم يتم طلب رمز لهذا الرقم.");
+    const d = snap.data();
+    if (d.phone !== phone || d.purpose !== purpose || (d.status !== "pending" && d.status !== "code_verified")) {
+      throw new HttpsError("failed-precondition", "رمز التحقق غير نشط. اطلب رمزاً جديداً.");
+    }
+    const expiresAt = d.expiresAt && typeof d.expiresAt.toMillis === "function" ? d.expiresAt.toMillis() : 0;
+    if (!expiresAt || Date.now() > expiresAt) {
+      tx.update(challengeRef, { status: "expired", codeHash: FieldValue.delete(), updatedAt: FieldValue.serverTimestamp() });
+      return { ok: false, reason: "expired" };
+    }
+    if (Number(d.attempts || 0) >= 5) {
+      tx.update(challengeRef, { status: "locked", codeHash: FieldValue.delete(), updatedAt: FieldValue.serverTimestamp() });
+      return { ok: false, reason: "locked" };
+    }
+    const candidate = crypto.createHash("sha256").update(phone + ":" + purpose + ":" + code).digest("hex");
+    const expected = Buffer.from(String(d.codeHash || ""), "hex"), actual = Buffer.from(candidate, "hex");
+    const valid = expected.length === actual.length && crypto.timingSafeEqual(expected, actual);
+    if (!valid) {
+      const attempts = Number(d.attempts || 0) + 1;
+      tx.update(challengeRef, { attempts, status: attempts >= 5 ? "locked" : "pending", updatedAt: FieldValue.serverTimestamp() });
+      return { ok: false, reason: attempts >= 5 ? "locked" : "invalid" };
+    }
+    tx.update(challengeRef, { status: "code_verified", codeVerifiedAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
+    return { ok: true };
+  });
+  if (!outcome.ok) {
+    const message = outcome.reason === "expired" ? "انتهت صلاحية الرمز. اطلب رمزاً جديداً." :
+      outcome.reason === "locked" ? "تم إيقاف المحاولات بعد إدخال رموز غير صحيحة. اطلب رمزاً جديداً." :
+      "رمز واتساب غير صحيح. تحقق منه وحاول مجدداً.";
+    throw new HttpsError("permission-denied", message);
+  }
+  let authUser = null;
+  try { authUser = await getAuth().getUserByPhoneNumber(phone); }
+  catch (error) { if (!error || error.code !== "auth/user-not-found") throw error; }
+  if (!authUser && purpose === "login") throw new HttpsError("not-found", "لا يوجد حساب مرتبط بهذا الرقم.");
+  if (!authUser) {
+    try { authUser = await getAuth().createUser({ phoneNumber: phone, displayName }); }
+    catch (error) {
+      if (error && error.code === "auth/phone-number-already-exists") authUser = await getAuth().getUserByPhoneNumber(phone);
+      else throw new HttpsError("unavailable", "تعذر إنشاء الحساب بعد التحقق من واتساب. أعد المحاولة.");
+    }
+  }
+  const uid = authUser.uid;
+  const profileRef = db.doc("users/" + uid);
+  const profileSnap = await profileRef.get();
+  const priorProfile = profileSnap.exists ? profileSnap.data() : {};
+  const profileData = {
+    uid, displayName: purpose === "signup" ? displayName : (priorProfile.displayName || authUser.displayName || ""),
+    email: authUser.email || priorProfile.email || "", phone, phoneVerified: true, emailVerified: authUser.emailVerified === true,
+    verificationMethod: "whatsapp", capabilities: priorProfile.capabilities || ["request", "purchase", "delivery"],
+    accountType: priorProfile.accountType || "consumer",
+    updatedAt: FieldValue.serverTimestamp()
+  };
+  if (!profileSnap.exists) profileData.createdAt = FieldValue.serverTimestamp();
+  await profileRef.set(profileData, { merge: true });
+  await db.doc("walletVerifications/" + uid).set({
+    uid, status: "approved", verificationMethod: "whatsapp", verificationScore: 100,
+    verifiedAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp()
+  }, { merge: true });
+  const wallet = await createWalletForUid(uid);
+  const customToken = await getAuth().createCustomToken(uid);
+  await challengeRef.set({ status: "verified", verifiedUid: uid, verifiedAt: FieldValue.serverTimestamp(), codeHash: FieldValue.delete(), updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+  return { success: true, customToken, uid, phone, walletNumber: wallet.walletNumber, verificationScore: 100 };
+});
+
+exports.sendWhatsAppVerification = onCall({
+  secrets: [WHATSAPP_ACCESS_TOKEN, WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_VERIFY_TEMPLATE],
+  timeoutSeconds: 30
+}, async (request) => {
+  const uid = requireUser(request);
+  const phone = normalizeWhatsAppIraqiPhone(request.data?.phone);
+  if (!phone) throw new HttpsError("invalid-argument", "أدخل رقم واتساب عراقي صحيحاً مثل 07800000000.");
+  const accessToken = WHATSAPP_ACCESS_TOKEN.value();
+  const phoneNumberId = WHATSAPP_PHONE_NUMBER_ID.value();
+  const templateName = WHATSAPP_VERIFY_TEMPLATE.value();
+  if (!accessToken || !phoneNumberId || !templateName) {
+    throw new HttpsError("failed-precondition", "إعداد WhatsApp Cloud API غير مكتمل على الخادم.");
+  }
+  const userRef = db.doc("users/" + uid);
+  const challengeRef = db.doc("whatsappVerificationChallenges/" + uid);
+  const code = String(crypto.randomInt(100000, 1000000));
+  const codeHash = crypto.createHash("sha256").update(uid + ":" + phone + ":" + code).digest("hex");
+  const now = Date.now();
+  const day = new Date(now).toISOString().slice(0, 10);
+  await db.runTransaction(async (tx) => {
+    const [userSnap, prior] = await Promise.all([tx.get(userRef), tx.get(challengeRef)]);
+    if (!userSnap.exists || userSnap.data().accountStatus === "banned") throw new HttpsError("permission-denied", "الحساب غير متاح للتحقق.");
+    if (prior.exists) {
+      const d = prior.data();
+      const lastSentAt = d.lastSentAt && typeof d.lastSentAt.toMillis === "function" ? d.lastSentAt.toMillis() : 0;
+      if (lastSentAt && now - lastSentAt < 60000) throw new HttpsError("resource-exhausted", "انتظر دقيقة قبل طلب رمز جديد.");
+      const dailyCount = d.day === day ? Number(d.dailyCount || 0) : 0;
+      if (dailyCount >= 5) throw new HttpsError("resource-exhausted", "وصلت إلى الحد اليومي لرسائل التحقق. حاول غداً.");
+      tx.set(challengeRef, {
+        uid, phone, codeHash, status: "pending", attempts: 0,
+        day, dailyCount: dailyCount + 1,
+        lastSentAt: FieldValue.serverTimestamp(),
+        expiresAt: new Date(now + 5 * 60 * 1000),
+        updatedAt: FieldValue.serverTimestamp()
+      }, { merge: true });
+    } else {
+      tx.create(challengeRef, {
+        uid, phone, codeHash, status: "pending", attempts: 0,
+        day, dailyCount: 1,
+        lastSentAt: FieldValue.serverTimestamp(),
+        expiresAt: new Date(now + 5 * 60 * 1000),
+        createdAt: FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp()
+      });
+    }
+  });
+  const graphVersion = "v27.0";
+  const response = await fetch("https://graph.facebook.com/" + graphVersion + "/" + encodeURIComponent(phoneNumberId) + "/messages", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + accessToken, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      messaging_product: "whatsapp",
+      recipient_type: "individual",
+      to: phone.slice(1),
+      type: "template",
+      template: {
+        name: templateName,
+        language: { code: "ar" },
+        components: [{ type: "body", parameters: [{ type: "text", text: code }] }]
+      }
+    }),
+    signal: AbortSignal.timeout(20000)
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    console.error("WhatsApp Cloud API send failed:", response.status, result?.error?.code || "unknown");
+    await challengeRef.set({ status: "send_failed", codeHash: FieldValue.delete(), updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+    throw new HttpsError("unavailable", "تعذر إرسال رمز واتساب. تحقق من اعتماد قالب الرسالة وإعدادات Meta.");
+  }
+  return { success: true, phone, expiresInSeconds: 300, retryAfterSeconds: 60 };
+});
+
+exports.confirmWhatsAppVerification = onCall(async (request) => {
+  const uid = requireUser(request);
+  const code = String(request.data?.code || "").trim();
+  if (!/^[0-9]{6}$/.test(code)) throw new HttpsError("invalid-argument", "أدخل رمز واتساب المكوّن من 6 أرقام.");
+  const challengeRef = db.doc("whatsappVerificationChallenges/" + uid);
+  const outcome = await db.runTransaction(async (tx) => {
+    const snap = await tx.get(challengeRef);
+    if (!snap.exists) throw new HttpsError("not-found", "لم يتم طلب رمز واتساب لهذا الحساب.");
+    const d = snap.data();
+    if (d.status !== "pending" && d.status !== "code_verified") throw new HttpsError("failed-precondition", "رمز التحقق غير نشط. اطلب رمزاً جديداً.");
+    const expiresAt = d.expiresAt && typeof d.expiresAt.toMillis === "function" ? d.expiresAt.toMillis() : 0;
+    if (!expiresAt || Date.now() > expiresAt) {
+      tx.update(challengeRef, { status: "expired", codeHash: FieldValue.delete(), updatedAt: FieldValue.serverTimestamp() });
+      return { ok: false, reason: "expired" };
+    }
+    if (Number(d.attempts || 0) >= 5) {
+      tx.update(challengeRef, { status: "locked", codeHash: FieldValue.delete(), updatedAt: FieldValue.serverTimestamp() });
+      return { ok: false, reason: "locked" };
+    }
+    const candidate = crypto.createHash("sha256").update(uid + ":" + d.phone + ":" + code).digest("hex");
+    const expectedBuffer = Buffer.from(String(d.codeHash || ""), "hex");
+    const candidateBuffer = Buffer.from(candidate, "hex");
+    const valid = expectedBuffer.length === candidateBuffer.length && crypto.timingSafeEqual(expectedBuffer, candidateBuffer);
+    if (!valid) {
+      const attempts = Number(d.attempts || 0) + 1;
+      tx.update(challengeRef, { attempts, status: attempts >= 5 ? "locked" : "pending", updatedAt: FieldValue.serverTimestamp() });
+      return { ok: false, reason: attempts >= 5 ? "locked" : "invalid" };
+    }
+    tx.update(challengeRef, { status: "code_verified", codeVerifiedAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
+    return { ok: true, phone: d.phone };
+  });
+  if (!outcome.ok) {
+    const message = outcome.reason === "expired" ? "انتهت صلاحية الرمز. اطلب رمزاً جديداً." :
+      outcome.reason === "locked" ? "تم إيقاف المحاولات بعد إدخال رموز غير صحيحة. اطلب رمزاً جديداً." :
+      "رمز واتساب غير صحيح. تحقق منه وحاول مجدداً.";
+    throw new HttpsError("permission-denied", message);
+  }
+  try {
+    await getAuth().updateUser(uid, { phoneNumber: outcome.phone });
+  } catch (error) {
+    if (error && error.code === "auth/phone-number-already-exists") {
+      throw new HttpsError("already-exists", "رقم الهاتف مرتبط بحساب آخر.");
+    }
+    console.error("WhatsApp verified phone could not be linked to Firebase Auth:", error && error.code);
+    throw new HttpsError("unavailable", "تم التحقق من واتساب لكن تعذر ربط الرقم بحساب Firebase. أعد المحاولة.");
+  }
+  const now = FieldValue.serverTimestamp();
+  await Promise.all([
+    db.doc("users/" + uid).set({
+      phone: outcome.phone, phoneVerified: true, verificationMethod: "whatsapp", updatedAt: now
+    }, { merge: true }),
+    db.doc("walletVerifications/" + uid).set({
+      uid, status: "approved", verificationMethod: "whatsapp", verificationScore: 100,
+      verifiedAt: now, updatedAt: now
+    }, { merge: true }),
+    challengeRef.set({
+      status: "verified", verifiedAt: now, codeHash: FieldValue.delete(), updatedAt: now
+    }, { merge: true })
+  ]);
+  return { success: true, phone: outcome.phone, verificationScore: 100, verificationMethod: "whatsapp" };
+});
 
 // Private AI assistant and image generation. The provider key is a Firebase Secret;
 // it is never shipped to the browser or Android package.

@@ -2,7 +2,7 @@ import test, { before, after } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { initializeTestEnvironment, assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
-import { doc, setDoc, runTransaction, serverTimestamp } from "firebase/firestore";
+import { doc, setDoc, runTransaction, serverTimestamp, Timestamp, writeBatch } from "firebase/firestore";
 
 const projectId = "demo-alam-product-order-guard";
 let env;
@@ -17,6 +17,20 @@ before(async () => {
       uid: "buyer-uid-001",
       accountType: "consumer",
       accountStatus: "active"
+    });
+    await setDoc(doc(ctx.firestore(), "users/consumer-publisher"), {
+      uid: "consumer-publisher", accountType: "consumer", accountStatus: "active"
+    });
+    await setDoc(doc(ctx.firestore(), "users/trader-without-subscription"), {
+      uid: "trader-without-subscription", accountType: "trader", accountStatus: "active"
+    });
+    await setDoc(doc(ctx.firestore(), "users/trader-with-subscription"), {
+      uid: "trader-with-subscription", accountType: "trader", accountStatus: "active"
+    });
+    await setDoc(doc(ctx.firestore(), "appSettings/traderSubscriptions"), { enabled: true });
+    await setDoc(doc(ctx.firestore(), "subscriptions/trader-with-subscription"), {
+      uid: "trader-with-subscription", role: "trader", status: "active",
+      expiresAt: Timestamp.fromDate(new Date(Date.now() + 86400000))
     });
     await setDoc(doc(ctx.firestore(), "listings/listing-001"), {
       ownerUid: "seller-uid-001",
@@ -134,4 +148,100 @@ test("لا يمكن تزوير إجمالي الفاتورة المخزّن", as
   await assertFails(atomicPurchase(db, "order-forged-total", validOrder({
     grandTotalIQD: 999999
   })));
+});
+
+
+function validListing(overrides = {}) {
+  return {
+    ownerUid: "trader-with-subscription",
+    sellerName: "متجر اختبار",
+    sellerUsername: "test_store",
+    sellerRole: "trader",
+    priceKind: "wholesale",
+    section: "phones",
+    category: "هواتف",
+    title: "هاتف تجريبي",
+    description: "وصف اختبار",
+    priceIQD: 100000,
+    quantity: 3,
+    city: "بغداد",
+    contact: "07700000000",
+    imagePaths: [],
+    imageData: "",
+    location: null,
+    status: "approved",
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+    ...overrides
+  };
+}
+
+test("المستهلك يستطيع نشر إعلان مجاني واحد خلال 24 ساعة فقط", async () => {
+  const db = env.authenticatedContext("consumer-publisher").firestore();
+  await assertFails(setDoc(doc(db, "listings/consumer-without-quota"), validListing({
+    ownerUid: "consumer-publisher", sellerRole: "consumer", priceKind: "retail"
+  })));
+  const first = writeBatch(db);
+  first.set(doc(db, "listings/consumer-first-free"), validListing({
+    ownerUid: "consumer-publisher", sellerRole: "consumer", priceKind: "retail"
+  }));
+  first.set(doc(db, "dailyListingUsage/consumer-publisher"), {
+    uid: "consumer-publisher", lastPostAt: serverTimestamp(),
+    lastListingId: "consumer-first-free", updatedAt: serverTimestamp()
+  });
+  await assertSucceeds(first.commit());
+
+  const second = writeBatch(db);
+  second.set(doc(db, "listings/consumer-second-free"), validListing({
+    ownerUid: "consumer-publisher", sellerRole: "consumer", priceKind: "retail"
+  }));
+  second.set(doc(db, "dailyListingUsage/consumer-publisher"), {
+    uid: "consumer-publisher", lastPostAt: serverTimestamp(),
+    lastListingId: "consumer-second-free", updatedAt: serverTimestamp()
+  }, { merge: true });
+  await assertFails(second.commit());
+});
+
+test("التاجر دون اشتراك يستطيع استخدام إعلان مجاني واحد فقط", async () => {
+  const db = env.authenticatedContext("trader-without-subscription").firestore();
+  await assertFails(setDoc(doc(db, "listings/trader-no-subscription"), validListing({
+    ownerUid: "trader-without-subscription"
+  })));
+  const batch = writeBatch(db);
+  batch.set(doc(db, "listings/trader-first-free"), validListing({
+    ownerUid: "trader-without-subscription"
+  }));
+  batch.set(doc(db, "dailyListingUsage/trader-without-subscription"), {
+    uid: "trader-without-subscription", lastPostAt: serverTimestamp(),
+    lastListingId: "trader-first-free", updatedAt: serverTimestamp()
+  });
+  await assertSucceeds(batch.commit());
+});
+
+test("التاجر ذو الاشتراك الفعال يستطيع نشر منتج", async () => {
+  const db = env.authenticatedContext("trader-with-subscription").firestore();
+  await assertSucceeds(setDoc(doc(db, "listings/trader-active-subscription"), validListing()));
+});
+
+
+test("يمكن إنشاء حساب دون تحديد نوع الحساب أثناء التسجيل", async () => {
+  const db = env.authenticatedContext("signup-without-role").firestore();
+  await assertSucceeds(setDoc(doc(db, "users/signup-without-role"), {
+    uid: "signup-without-role",
+    displayName: "مستخدم جديد",
+    email: "new-user@example.com",
+    verificationMethod: "none",
+    phoneVerified: false,
+    emailVerified: false,
+    capabilities: ["request", "purchase", "delivery"],
+    createdAt: serverTimestamp()
+  }));
+});
+
+test("لا يمكن تزوير سجل الحصة اليومية دون إنشاء إعلان مطابق في الدفعة نفسها", async () => {
+  const db = env.authenticatedContext("consumer-publisher").firestore();
+  await assertFails(setDoc(doc(db, "dailyListingUsage/consumer-publisher"), {
+    uid: "consumer-publisher", lastPostAt: serverTimestamp(),
+    lastListingId: "missing-listing", updatedAt: serverTimestamp()
+  }));
 });

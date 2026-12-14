@@ -24,8 +24,8 @@ test("الواجهة العامة لا تحتوي على بيانات استلا
 test("اسم التطبيق موحّد في الواجهة", () => {
   const web = readFileSync("index.html", "utf8");
   const android = readFileSync("www/index.html", "utf8");
-  assert.match(web, /<title>كلشي \| سوق وخدمات العراق<\/title>/);
-  assert.match(android, /<title>كلشي \| سوق وخدمات العراق<\/title>/);
+  assert.match(web, /<title>كلشي يمك \| سوق وخدمات العراق<\/title>/);
+  assert.match(android, /<title>كلشي يمك \| سوق وخدمات العراق<\/title>/);
   assert.ok(!android.includes("عالم الدفع الإلكتروني"));
   assert.ok(web.includes("محفظة كلشي الرقمية"));
   assert.ok(android.includes("محفظة كلشي الرقمية"));
