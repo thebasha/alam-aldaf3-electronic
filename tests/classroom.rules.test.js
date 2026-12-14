@@ -16,6 +16,9 @@ after(async () => { await env?.cleanup(); });
 
 test("غرف التدريس: المدرس وحده يدير المحتوى والطالب يرى غرفته فقط", async () => {
   await env.clearFirestore();
+  await env.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(), "users/teacher-1"), { uid: "teacher-1", requestedRole: "teacher", accountType: "teacher_pending" });
+  });
   const teacher = env.authenticatedContext("teacher-1").firestore();
   const student = env.authenticatedContext("student-auth-1").firestore();
   const stranger = env.authenticatedContext("stranger-1").firestore();
