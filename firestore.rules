@@ -1437,11 +1437,20 @@ service cloud.firestore {
       return signedIn() && !exists(/databases/$(database)/documents/studentProfiles/$(request.auth.uid));
     }
     function isClassroomStudent(roomId) {
+      let profile = get(/databases/$(database)/documents/studentProfiles/$(request.auth.uid)).data;
+      let room = get(/databases/$(database)/documents/teacherRooms/$(roomId)).data;
       return signedIn()
         && exists(/databases/$(database)/documents/studentProfiles/$(request.auth.uid))
-        && get(/databases/$(database)/documents/studentProfiles/$(request.auth.uid)).data.status == 'active'
-        && get(/databases/$(database)/documents/studentProfiles/$(request.auth.uid)).data.roomId == roomId
-        && get(/databases/$(database)/documents/studentProfiles/$(request.auth.uid)).data.teacherUid == get(/databases/$(database)/documents/teacherRooms/$(roomId)).data.teacherUid;
+        && exists(/databases/$(database)/documents/teacherRooms/$(roomId))
+        && profile.status == 'active'
+        && profile.roomId == roomId
+        && profile.teacherUid == room.teacherUid
+        // Existing rooms without accessType remain public for backward compatibility.
+        && (room.get('accessType', 'public') == 'public'
+          || (room.get('accessType', 'public') == 'private'
+            && profile.get('privateSubscriptionStatus', '') == 'active'
+            && profile.get('privateSubscriptionExpiresAt', null) != null
+            && profile.privateSubscriptionExpiresAt > request.time));
     }
 
     // Student IDs are allocated transactionally and map to Firebase Auth's hidden synthetic email.
@@ -1492,7 +1501,8 @@ service cloud.firestore {
         && request.resource.data.roomId == roomId
         && request.resource.data.name is string
         && request.resource.data.name.size() >= 2
-        && request.resource.data.name.size() <= 80;
+        && request.resource.data.name.size() <= 80
+        && (!('accessType' in request.resource.data) || request.resource.data.accessType in ['public', 'private']);
       allow get, list: if (signedIn() && resource.data.teacherUid == request.auth.uid)
         || (isClassroomStudent(roomId) && resource.data.teacherUid == get(/databases/$(database)/documents/studentProfiles/$(request.auth.uid)).data.teacherUid);
       allow update, delete: if signedIn() && notStudentAccount()
