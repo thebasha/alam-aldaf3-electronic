@@ -59,8 +59,10 @@ async function createWalletForUid(uid) {
   });
 }
 exports.ensureWallet = onCall(async (request) => {
-  const result = await createWalletForUid(requireUser(request));
-  return { walletNumber: result.walletNumber, balanceIQD: result.balanceIQD, currency: result.currency };
+  const uid = requireUser(request);
+  const result = await createWalletForUid(uid);
+  const verification = await syncWalletVerification(uid, request.auth.token || {});
+  return { walletNumber: result.walletNumber, balanceIQD: result.balanceIQD, currency: result.currency, verificationStatus: verification.status };
 });
 exports.ensureWalletForApprovedMerchant = onCall(async (request) => {
   requireAdmin(request); const { uid } = request.data || {};
@@ -304,22 +306,36 @@ function verifiedContactMethod(token) {
   if (token.email_verified === true && typeof token.email === "string" && token.email.includes("@")) return "email";
   return null;
 }
-exports.getWalletVerificationStatus = onCall(async (request) => {
-  const uid = requireUser(request), ref = db.doc("walletVerifications/" + uid);
-  const snap = await ref.get(), settings = await db.doc("walletSettings/main").get();
-  if (snap.exists) {
-    const d = snap.data();
-    if (d.idDocumentPath || d.fullName || d.nationalIdLast4 || d.phoneNumber || d.email) {
-      if (typeof d.idDocumentPath === "string" && d.idDocumentPath.startsWith("wallet-kyc/" + uid + "/")) {
-        try { const [files] = await getStorage().bucket().getFiles({ prefix: "wallet-kyc/" + uid + "/" }); await Promise.all(files.map(file => file.delete({ ignoreNotFound: true }))); }
-        catch (e) { console.error("Legacy wallet proof cleanup failed:", e); }
-      }
-      const method = verifiedContactMethod(request.auth.token);
-      await ref.set({ status: method ? "approved" : "not_submitted", verificationMethod: method || null, verificationScore: method ? 100 : 0, privacyCleanupAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
-    }
+async function syncWalletVerification(uid, token) {
+  const ref = db.doc("walletVerifications/" + uid);
+  const method = verifiedContactMethod(token || {});
+  if (method) {
+    const contact = method === "phone" ? token.phone_number : String(token.email).trim().toLowerCase();
+    const verifiedContactHash = crypto.createHash("sha256").update(method + ":" + contact).digest("hex");
+    await ref.set({
+      uid, status: "approved", verificationMethod: method, verificationScore: 100,
+      verifiedContactHash, verifiedAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp()
+    }, { merge: true });
+    return { status: "approved", verificationMethod: method, verificationScore: 100 };
   }
-  const latest = await ref.get();
-  return { status: latest.exists ? latest.data().status : "not_submitted", verificationMethod: latest.exists ? (latest.data().verificationMethod || null) : null, verificationScore: latest.exists ? (latest.data().verificationScore || 0) : 0, transferFeeIQD: settings.exists ? settings.data().transferFeeIQD : DEFAULT_FEE_IQD };
+  const existing = await ref.get();
+  if (existing.exists && existing.data().status === "approved") {
+    await ref.set({ status: "not_submitted", verificationScore: 0, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+  }
+  return { status: "not_submitted", verificationMethod: null, verificationScore: 0 };
+}
+exports.getWalletVerificationStatus = onCall(async (request) => {
+  const uid = requireUser(request);
+  const [verification, settings] = await Promise.all([
+    syncWalletVerification(uid, request.auth.token || {}),
+    db.doc("walletSettings/main").get()
+  ]);
+  return {
+    status: verification.status,
+    verificationMethod: verification.verificationMethod,
+    verificationScore: verification.verificationScore,
+    transferFeeIQD: settings.exists ? settings.data().transferFeeIQD : DEFAULT_FEE_IQD
+  };
 });
 exports.submitWalletVerification = onCall(async (request) => {
   const uid = requireUser(request), requestedMethod = request.data?.method;
@@ -329,10 +345,16 @@ exports.submitWalletVerification = onCall(async (request) => {
   if (requestedMethod !== "phone" && requestedMethod !== "email") throw new HttpsError("invalid-argument", "اختر التفعيل عبر الهاتف أو البريد الإلكتروني.");
   if (requestedMethod === "phone" && !phoneOk) throw new HttpsError("failed-precondition", "يجب تأكيد رقم الهاتف برسالة SMS أولاً.");
   if (requestedMethod === "email" && !emailOk) throw new HttpsError("failed-precondition", "يجب تأكيد البريد الإلكتروني أولاً.");
-  const ref = db.doc("walletVerifications/" + uid);
-  await ref.set({ uid, status: "approved", verificationMethod: requestedMethod, verificationScore: 100, verifiedAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() }, { merge: true });
-  await db.collection("walletAdminNotifications").add({ type: "verification_completed", uid, status: "unread", message: "اكتمل توثيق وسيلة اتصال المحفظة", verificationMethod: requestedMethod, createdAt: FieldValue.serverTimestamp() });
-  return { success: true, status: "approved", verificationScore: 100, verificationMethod: requestedMethod };
+  const verification = await syncWalletVerification(uid, token);
+  if (verification.status !== "approved" || verification.verificationMethod !== requestedMethod) {
+    throw new HttpsError("failed-precondition", "تعذر مطابقة وسيلة الاتصال المؤكدة مع الحساب.");
+  }
+  await db.collection("walletAdminNotifications").add({
+    type: "verification_completed", uid, status: "unread",
+    message: "اكتمل توثيق وسيلة اتصال المحفظة", verificationMethod: requestedMethod,
+    createdAt: FieldValue.serverTimestamp()
+  });
+  return { success: true, ...verification };
 });
 
 exports.listWalletAdminQueue = onCall(async (request) => {
