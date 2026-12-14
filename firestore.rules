@@ -1526,13 +1526,17 @@ service cloud.firestore {
           allow read: if (signedIn() && notStudentAccount()
             && get(/databases/$(database)/documents/teacherRooms/$(roomId)).data.teacherUid == request.auth.uid)
             || isClassroomStudent(roomId);
-          allow create, update, delete: if signedIn()
+          allow create, update: if signedIn()
             && notStudentAccount()
             && get(/databases/$(database)/documents/teacherRooms/$(roomId)).data.teacherUid == request.auth.uid
             && request.resource.data.title is string
             && request.resource.data.title.size() <= 120
-            && request.resource.data.mediaUrl is string
-            && request.resource.data.mediaUrl.size() <= 3000;
+            && ((request.resource.data.get('mediaPath', '') is string
+                && request.resource.data.get('mediaPath', '').size() <= 1024)
+              || (request.resource.data.get('mediaUrl', '') is string
+                && request.resource.data.get('mediaUrl', '').size() <= 3000));
+          allow delete: if signedIn() && notStudentAccount()
+            && get(/databases/$(database)/documents/teacherRooms/$(roomId)).data.teacherUid == request.auth.uid;
         }
       }
     }
