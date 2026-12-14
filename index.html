@@ -1311,7 +1311,14 @@ body:has(#loginView:not(.hidden)) .auth-message{color:#45658d}
    <div class="field"><label for="profileNickname">اسم المستخدم الظاهر</label><input id="profileNickname" maxlength="60" placeholder="اكتب اسمك"></div>
    <div class="field"><label for="profilePhone">رقم الهاتف</label><input id="profilePhone" type="tel" maxlength="40" placeholder="07xxxxxxxxx" autocomplete="tel"></div>
    <div class="field" id="profilePhoneLinkBox">
-    <button class="secondary full" id="linkProfilePhoneBtn" type="button">📱 إرسال رمز وتأكيد ربط الرقم بالحساب</button>
+    <button class="secondary full" id="linkProfilePhoneBtn" type="button">📱 تأكيد الرقم برسالة SMS</button>
+    <button class="secondary full" id="sendProfileWhatsAppBtn" type="button" style="margin-top:8px">🟢 تأكيد الرقم عبر WhatsApp Business</button>
+    <div id="profileWhatsAppOtpArea" class="hidden" style="margin-top:10px">
+     <label for="profileWhatsAppCode">رمز التحقق المرسل عبر واتساب</label>
+     <input id="profileWhatsAppCode" type="tel" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="أدخل رمز واتساب المكوّن من 6 أرقام">
+     <button class="primary full" id="confirmProfileWhatsAppBtn" type="button">تأكيد وربط رقم واتساب</button>
+    </div>
+    <small id="profileWhatsAppState" class="muted" aria-live="polite">يمكنك تأكيد رقمك عبر واتساب أو SMS.</small>
     <div id="profilePhoneRecaptcha"></div>
     <div id="profilePhoneOtpArea" class="hidden">
      <label for="profilePhoneCode">رمز التحقق المرسل إلى الهاتف</label>
@@ -2365,6 +2372,41 @@ async function confirmProfilePhoneLink(){
   state.textContent=phoneAuthErrorMessage(error);
  }finally{button.disabled=false;}
 }
+async function startProfileWhatsAppVerification(){
+ const user=auth.currentUser,phone=normalizeIraqiPhone($("profilePhone").value),state=$("profileWhatsAppState"),button=$("sendProfileWhatsAppBtn");
+ if(!user){state.textContent="سجّل الدخول أولاً.";return;}
+ if(!phone){state.textContent="أدخل رقم واتساب عراقياً صحيحاً مثل 07800000000.";return;}
+ if(user.phoneNumber===phone){state.textContent="هذا الرقم مرتبط وموثق بالفعل في حسابك.";return;}
+ button.disabled=true;state.textContent="جارٍ إرسال رمز التحقق عبر WhatsApp Business…";
+ try{
+  const result=await walletFunctions.httpsCallable("sendWhatsAppVerification")({phone});
+  $("profileWhatsAppOtpArea").classList.remove("hidden");
+  $("profileWhatsAppCode").value="";
+  $("profileWhatsAppCode").focus();
+  state.textContent="أرسلنا الرمز إلى "+result.data.phone+". تنتهي صلاحيته خلال 5 دقائق.";
+ }catch(error){
+  console.error("WhatsApp verification send:",error);
+  state.textContent=error.message||"تعذر إرسال رمز واتساب. تحقق من إعداد WhatsApp Business.";
+ }finally{button.disabled=false;}
+}
+async function confirmProfileWhatsAppVerification(){
+ const user=auth.currentUser,code=$("profileWhatsAppCode").value.trim(),state=$("profileWhatsAppState"),button=$("confirmProfileWhatsAppBtn");
+ if(!user||!/^\\d{6}$/.test(code)){state.textContent="أدخل رمز واتساب المكوّن من 6 أرقام.";return;}
+ button.disabled=true;state.textContent="جارٍ تأكيد الرمز وربط الرقم بحسابك…";
+ try{
+  const result=await walletFunctions.httpsCallable("confirmWhatsAppVerification")({code});
+  await auth.currentUser.reload();
+  await auth.currentUser.getIdToken(true);
+  $("profilePhone").value=result.data.phone;
+  $("profileWhatsAppOtpArea").classList.add("hidden");
+  $("profileWhatsAppCode").value="";
+  state.textContent="تم تأكيد رقم واتساب وربطه بالحساب بنجاح. حالة التوثيق 100/100.";
+  if(typeof loadWalletVerification==="function")await loadWalletVerification();
+ }catch(error){
+  console.error("WhatsApp verification confirm:",error);
+  state.textContent=error.message||"رمز واتساب غير صحيح أو انتهت صلاحيته.";
+ }finally{button.disabled=false;}
+}
 function phoneAuthErrorMessage(error){
  const messages={
   "auth/operation-not-allowed":"تسجيل الهاتف غير مفعّل في Firebase Authentication.",
@@ -2841,6 +2883,8 @@ $("confirmLoginCodeBtn").addEventListener("click",confirmLoginPhoneCode);
 $("signUpPanel").addEventListener("submit",registerAccount);
 $("linkProfilePhoneBtn").addEventListener("click",startProfilePhoneLink);
 $("confirmProfilePhoneBtn").addEventListener("click",confirmProfilePhoneLink);
+$("sendProfileWhatsAppBtn").addEventListener("click",startProfileWhatsAppVerification);
+$("confirmProfileWhatsAppBtn").addEventListener("click",confirmProfileWhatsAppVerification);
 $("forgotPasswordBtn").addEventListener("click",async()=>{const email=$("username").value.trim();if(!email){$("authMessage").textContent="اكتب بريدك الإلكتروني أولاً ثم اضغط نسيت كلمة المرور.";return;}try{await auth.sendPasswordResetEmail(email);$("authMessage").textContent="تم إرسال رابط استعادة كلمة المرور إلى بريدك إذا كان مسجلاً.";}catch(e){$("authMessage").textContent="تعذر إرسال رابط الاستعادة. تحقق من البريد وإعدادات Firebase.";console.error(e);}});
 $("loginBtn").addEventListener("click",login);$("password").addEventListener("keydown",e=>{if(e.key==="Enter")login()});const logoutButton=$("logoutBtn");if(logoutButton)logoutButton.addEventListener("click",logout);
 $("langBtn").addEventListener("click",()=>{lang=lang==="ar"?"en":"ar";localStorage.setItem("alam_lang",lang);applyLang();});
