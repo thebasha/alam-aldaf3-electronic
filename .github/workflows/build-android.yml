@@ -55,7 +55,7 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
       - name: Run Firestore and Storage security rules tests
-        run: npx firebase-tools emulators:exec --only firestore,storage --project demo-kulshi-security "npm run test:rules"
+        run: npx firebase emulators:exec --only firestore,storage --project demo-kulshi-security "npm run test:rules"
       - name: Build local Firebase runtime
         run: npm run build:web && cp firebase.bundle.js www/firebase.bundle.js
       - name: Generate Android project
