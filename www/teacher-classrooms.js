@@ -35,7 +35,7 @@ async function payClassroomSubscription(studentUid,payer){
   const requestId=(crypto.randomUUID?crypto.randomUUID():Date.now()+"_"+Math.random().toString(36).slice(2));
   await firebase.functions().httpsCallable("payTeacherClassroomSubscription")({studentUid,payer,requestId});
   alert("تم الدفع بنجاح.");
-  if(payer==="teacher")await loadStudents();
+  if(payer==="teacher")await loadStudents();else{const profileSnap=await db.collection("studentProfiles").doc(studentUid).get();studentMode=false;if(profileSnap.exists)studentPage(profileSnap.data());}
  }catch(e){alert(e.message||"تعذر الدفع. تحقق من توثيق المحفظة والرصيد.");}
 }
 async function loadRooms(){try{const snap=await db.collection("teacherRooms").where("teacherUid","==",auth.currentUser.uid).get(),sel=$("tcRoomSelect");sel.innerHTML='<option value="">اختر غرفة</option>'+snap.docs.map(d=>'<option value="'+esc(d.id)+'">'+esc(d.data().name)+'</option>').join("");if(roomId&&snap.docs.some(d=>d.id===roomId))sel.value=roomId;else if(snap.docs.length){roomId=snap.docs[0].id;sel.value=roomId;}await loadRoom();}catch(e){state("tcRoomState",e.message||"تعذر تحميل الغرف.",true);}}
