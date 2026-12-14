@@ -1012,29 +1012,11 @@ body:has(#loginView:not(.hidden)) .auth-message{color:#45658d}
   <form id="signUpPanel" class="hidden">
    <div class="auth-title"><h2>إنشاء حساب جديد</h2><p>أنشئ حسابك وابدأ باستخدام خدماتنا</p></div>
    <div class="field"><label for="signupName">الاسم الكامل</label><input id="signupName" maxlength="80" autocomplete="name" required placeholder="اكتب اسمك"></div>
-   <div class="field"><label for="signupVerifyMethod">طريقة تأكيد الحساب</label><select id="signupVerifyMethod" required><option value="email">📧 البريد الإلكتروني — رمز/رابط تحقق</option><option value="phone">📱 رقم الهاتف — رمز SMS</option></select></div>
+   <div class="field"><label for="signupVerifyMethod">طريقة تأكيد الحساب</label><select id="signupVerifyMethod" required><option value="none">بدون تفعيل الآن</option><option value="email">📧 البريد الإلكتروني — إرسال رابط تحقق</option><option value="phone">📱 رقم الهاتف — رمز SMS</option></select></div>
    <div class="field" id="signupEmailField"><label for="signupEmail">البريد الإلكتروني</label><input id="signupEmail" type="email" maxlength="120" autocomplete="email" placeholder="example@email.com"></div>
    <div class="field" id="signupPasswordField"><label for="signupPassword">كلمة المرور</label><input id="signupPassword" type="password" minlength="6" maxlength="128" autocomplete="new-password" placeholder="6 أحرف على الأقل"></div>
    <div class="field" id="signupPhoneField"><label for="signupPhone">رقم الهاتف للتأكيد (أدخل الرقم المحلي فقط)</label><input id="signupPhone" type="tel" maxlength="25" autocomplete="tel" placeholder="+9647xxxxxxxxx"></div>
-   <div class="field"><label for="signupRole">نوع الحساب</label><select id="signupRole" required><option value="consumer">🛒 مستهلك / زبون — تسوق وشراء</option><option value="trader">🏪 تاجر — عرض المنتجات واستقبال الطلبات</option><option value="office">🖨️ مكتب استنساخ — استقبال المستمسكات والطباعة</option><option value="doctor">🩺 دكتور — الحجوزات ومواعيد المرضى</option><option value="pharmacy">💊 صيدلية — عرض المنتجات واستقبال الطلبات</option><option value="taxi">🚕 صاحب تكسي — استقبال طلبات التوصيل</option></select></div>
-   <div id="signupTraderFields" class="panel hidden" style="margin:10px 0;padding:13px;background:#082747;border:1px solid #d9ae45">
-    <strong style="color:#ffd36b">بيانات المتجر أو النشاط التجاري</strong>
-    <p class="muted" style="color:#d8e7f7!important;margin:5px 0 10px">أكمل هذه المعلومات حتى نجهز ملف التاجر. صلاحية البيع والنشر تُفعّل وفق اعتماد الإدارة والاشتراك.</p>
-    <div class="field"><label for="signupShopName">اسم المتجر أو النشاط</label><input id="signupShopName" maxlength="100" placeholder="مثال: متجر الباشا"></div>
-    <div class="field"><label for="signupTraderPhone">رقم الهاتف</label><input id="signupTraderPhone" type="tel" maxlength="40" autocomplete="tel" placeholder="07xxxxxxxxx"></div>
-    <div class="field"><label for="signupTraderGovernorate">المحافظة</label><select id="signupTraderGovernorate"><option value="">اختر المحافظة</option><option>بغداد</option><option>الأنبار</option><option>نينوى</option><option>البصرة</option><option>أربيل</option><option>السليمانية</option><option>دهوك</option><option>كركوك</option><option>صلاح الدين</option><option>ديالى</option><option>بابل</option><option>كربلاء</option><option>النجف</option><option>واسط</option><option>ميسان</option><option>ذي قار</option><option>المثنى</option><option>القادسية</option><option>حلبجة</option></select></div>
-    <div class="field"><label for="signupTraderCity">المدينة أو المنطقة</label><input id="signupTraderCity" maxlength="80" placeholder="اكتب المدينة أو المنطقة"></div>
-    <div class="field"><label for="signupBusinessActivity">نوع النشاط</label><select id="signupBusinessActivity"><option value="">اختر نوع النشاط</option><option>هواتف وإكسسوارات</option><option>مواد غذائية</option><option>مواد إنشائية</option><option>بطاقات وأرصدة وخدمات رقمية</option><option>ملابس ومنزل</option><option>سيارات وقطع غيار</option><option>أخرى</option></select></div>
-   </div>
-   <div id="signupTaxiFields" class="panel hidden" style="margin:10px 0;padding:13px;background:#082747;border:1px solid #d9ae45">
-    <strong style="color:#ffd36b">بيانات صاحب التكسي والمركبة</strong>
-    <p class="muted" style="color:#d8e7f7!important;margin:5px 0 10px">أدخل بيانات التواصل والمركبة وموقع العمل. استقبال طلبات التوصيل يتطلب اشتراك تكسي فعّالاً.</p>
-    <div class="field"><label for="signupTaxiPhone">رقم الهاتف</label><input id="signupTaxiPhone" type="tel" maxlength="40" autocomplete="tel" placeholder="07xxxxxxxxx"></div>
-    <div class="field"><label for="signupTaxiVehicle">نوع المركبة</label><select id="signupTaxiVehicle"><option value="">اختر نوع المركبة</option><option>سيارة صالون</option><option>تاكسي عائلي</option><option>سيارة حمل صغيرة</option><option>رافعة شوكية</option><option>رافعة كبيرة</option><option>حفارة آبار</option><option>شفل</option><option>لوري حمل</option><option>أخرى</option></select></div>
-    <div class="field"><label for="signupTaxiPlate">رقم لوحة المركبة</label><input id="signupTaxiPlate" maxlength="30" placeholder="رقم اللوحة"></div>
-    <div class="field"><label for="signupTaxiGovernorate">المحافظة</label><select id="signupTaxiGovernorate"><option value="">اختر المحافظة</option><option>بغداد</option><option>الأنبار</option><option>نينوى</option><option>البصرة</option><option>أربيل</option><option>السليمانية</option><option>دهوك</option><option>كركوك</option><option>صلاح الدين</option><option>ديالى</option><option>بابل</option><option>كربلاء</option><option>النجف</option><option>واسط</option><option>ميسان</option><option>ذي قار</option><option>المثنى</option><option>القادسية</option><option>حلبجة</option></select></div>
-    <div class="field"><label for="signupTaxiCity">المدينة أو منطقة العمل</label><input id="signupTaxiCity" maxlength="80" placeholder="اكتب المدينة أو المنطقة"></div>
-   </div>
+   <p class="notice">أنشئ حسابك أولاً. بعد تسجيل الدخول يمكنك اختيار نوع الحساب وإرسال طلب اعتماده، وتُستكمل بيانات النشاط حسب متطلبات الإدارة.</p>
    <div id="signupRecaptcha"></div>
    <div id="signupOtpArea" class="hidden"><div class="field"><label for="signupPhoneCode">رمز التحقق المرسل إلى هاتفك</label><input id="signupPhoneCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="أدخل الرمز المكوّن من 6 أرقام"></div></div>
    <button class="primary full auth-login" id="signupSubmitBtn" type="submit">إنشاء الحساب / إرسال رمز التحقق</button>
@@ -2273,7 +2255,7 @@ function resetInactivityTimer(){clearTimeout(inactivityTimer);}
 async function loadProfileEditor(){
  const user=auth.currentUser;if(!user)return;
  $("profileSaveState").textContent="جارٍ تحميل بيانات الملف الشخصي…";
- try{const userRef=db.collection("users").doc(user.uid);let snap=await userRef.get();if(!snap.exists){await ensureUserProfile(user);snap=await userRef.get();}const p=snap.exists?snap.data():{};if(snap.exists&&(!p.accountType||!Array.isArray(p.capabilities))){await userRef.set({...(!p.accountType?{accountType:"consumer"}:{}),...(!Array.isArray(p.capabilities)?{capabilities:["request","purchase","delivery"]}:{})},{merge:true});}
+ try{const userRef=db.collection("users").doc(user.uid);let snap=await userRef.get();if(!snap.exists){await ensureUserProfile(user);snap=await userRef.get();}const p=snap.exists?snap.data():{};if(snap.exists&&!Array.isArray(p.capabilities)){await userRef.set({capabilities:["request","purchase","delivery"]},{merge:true});}
   $("profileNickname").value=p.nickname||p.displayName||user.displayName||"";
   $("profileUsername").value=p.username||"";
   $("profilePhone").value=p.phone||"";$("profileEmail").value=user.email||p.email||"";$("profileAbout").value=p.about||"";$("profileGovernorate").value=p.governorate||"";
@@ -2406,9 +2388,9 @@ async function ensureUserProfile(user){
    const email=String(user.email||"");
    const displayName=String(user.displayName||email.split("@")[0]||"عميل").slice(0,80);
    const phoneUser=!!user.phoneNumber&&!user.email;
-   await ref.set({uid:user.uid,displayName,email,phone:String(user.phoneNumber||""),verificationMethod:phoneUser?"phone":"email",phoneVerified:phoneUser,emailVerified:false,accountType:"consumer",requestedRole:"consumer",capabilities:["request","purchase","delivery"],createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-  }else if(!snap.data().accountType||!Array.isArray(snap.data().capabilities)){
-   await ref.set({...(!snap.data().accountType?{accountType:"consumer"}:{}),...(!Array.isArray(snap.data().capabilities)?{capabilities:["request","purchase","delivery"]}:{})},{merge:true});
+   await ref.set({uid:user.uid,displayName,email,phone:String(user.phoneNumber||""),verificationMethod:phoneUser?"phone":"email",phoneVerified:phoneUser,emailVerified:false,capabilities:["request","purchase","delivery"],createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  }else if(!Array.isArray(snap.data().capabilities)){
+   await ref.set({capabilities:["request","purchase","delivery"]},{merge:true});
   }
   if(snap.exists&&user.emailVerified&&snap.data().emailVerified!==true){await ref.set({emailVerified:true,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});}
  }catch(e){console.warn("User profile sync:",e);}
@@ -2752,11 +2734,11 @@ function refreshSignupVerificationUI(){
  const method=$("signupVerifyMethod").value,phoneMode=method==="phone";
  $("signupEmailField").classList.toggle("hidden",phoneMode);
  $("signupPasswordField").classList.toggle("hidden",phoneMode);
- $("signupPhoneField").classList.toggle("hidden",!phoneMode||$("signupRole").value!=="consumer");
+ $("signupPhoneField").classList.toggle("hidden",!phoneMode);
  $("signupEmail").required=!phoneMode;
  $("signupPassword").required=!phoneMode;
- $("signupPhone").required=phoneMode&&$("signupRole").value==="consumer";
- $("signupSubmitBtn").textContent=phoneMode?(signupPhoneConfirmation?"تأكيد الرمز وإنشاء الحساب":"إرسال رمز التحقق"):"إنشاء الحساب وإرسال رسالة التحقق";
+ $("signupPhone").required=phoneMode;
+ $("signupSubmitBtn").textContent=phoneMode?(signupPhoneConfirmation?"تأكيد الرمز وإنشاء الحساب":"إرسال رمز التحقق"):method==="none"?"إنشاء الحساب دون تفعيل البريد":"إنشاء الحساب وإرسال رسالة التحقق";
 }
 function makePhoneRecaptcha(containerId,existing){
  if(existing)return existing;
@@ -2767,17 +2749,12 @@ let accountRegistrationInProgress = false;
 async function registerAccount(event){
  event.preventDefault();
  const name=$("signupName").value.trim(),email=$("signupEmail").value.trim(),password=$("signupPassword").value;
- const role=$("signupRole").value,method=$("signupVerifyMethod").value,shopName=$("signupShopName").value.trim();
- const traderPhone=$("signupTraderPhone").value.trim(),taxiPhone=role==="taxi"?$("signupTaxiPhone").value.trim():"",professionalRole=["trader","office","doctor","pharmacy"].includes(role),phone=normalizeIraqiPhone(professionalRole?traderPhone:role==="taxi"?taxiPhone:$("signupPhone").value);
- const governorate=$("signupTraderGovernorate").value,city=$("signupTraderCity").value.trim(),businessActivity=$("signupBusinessActivity").value;
- const taxiVehicle=role==="taxi"?$("signupTaxiVehicle").value:"",taxiPlate=role==="taxi"?$("signupTaxiPlate").value.trim():"",taxiGovernorate=role==="taxi"?$("signupTaxiGovernorate").value:"",taxiCity=role==="taxi"?$("signupTaxiCity").value.trim():"";
+ const method=$("signupVerifyMethod").value,phone=normalizeIraqiPhone($("signupPhone").value);
  const message=$("authMessage"),button=$("signupSubmitBtn");
  if(!name){message.textContent="أدخل الاسم الكامل.";return;}
- if(method==="email"&&(!email||password.length<6)){message.textContent="أدخل بريداً إلكترونياً صحيحاً وكلمة مرور لا تقل عن 6 أحرف.";return;}
+ if(method!=="phone"&&(!email||password.length<6)){message.textContent="أدخل بريداً إلكترونياً صحيحاً وكلمة مرور لا تقل عن 6 أحرف.";return;}
  if(method==="phone"&&!phone){message.textContent="أدخل رقم هاتف عراقي صحيحاً، مثال 07800000000 أو 07700000000.";return;}
-  if(professionalRole&&(!shopName||!traderPhone||!governorate||!city||!businessActivity)){message.textContent="أكمل اسم النشاط ورقم الهاتف والمحافظة والمدينة ونوع النشاط.";return;}
- if(role==="taxi"&&(!taxiPhone||!taxiVehicle||!taxiPlate||!taxiGovernorate||!taxiCity)){message.textContent="أكمل رقم الهاتف ونوع المركبة ورقم اللوحة والمحافظة ومنطقة العمل.";return;}
- accountRegistrationInProgress = true;
+  accountRegistrationInProgress = true;
  button.disabled=true;
  try{
   await authPersistenceReady;
@@ -2801,10 +2778,10 @@ async function registerAccount(event){
   }else{
    message.textContent="جارٍ إنشاء الحساب وإرسال رسالة التحقق…";
    const credential=await auth.createUserWithEmailAndPassword(email,password);user=credential.user;
-   await user.sendEmailVerification();
+   if(method==="email")await user.sendEmailVerification();
   }
   await user.updateProfile({displayName:name});
-  const userData={uid:user.uid,displayName:name,email:method==="email"?email:"",phone:method==="phone"?phone:(professionalRole?traderPhone:role==="taxi"?taxiPhone:""),verificationMethod:method,phoneVerified:method==="phone",emailVerified:method==="email"?false:null,accountType:({trader:"trader_pending",office:"office_pending",doctor:"doctor_pending",pharmacy:"pharmacy_pending",taxi:"taxi_pending"})[role]||"consumer",requestedRole:role,capabilities:role==="taxi"?["taxi_delivery","delivery"]:["request","purchase","delivery"],...(professionalRole?{shopName,phone:traderPhone,governorate,city,businessActivity}:{}),...(role==="taxi"?{taxiVehicle,taxiPlate,taxiGovernorate,taxiCity,phone:taxiPhone,subscriptionStatus:"inactive"}:{}),createdAt:firebase.firestore.FieldValue.serverTimestamp()};
+  const userData={uid:user.uid,displayName:name,email:method==="phone"?"":email,phone:method==="phone"?phone:"",verificationMethod:method,phoneVerified:method==="phone",emailVerified:false,capabilities:["request","purchase","delivery"],createdAt:firebase.firestore.FieldValue.serverTimestamp()};
   await db.collection("users").doc(user.uid).set(userData,{merge:true});
   if(method==="phone"){
    sessionStorage.setItem("alam_demo_user",user.uid);
@@ -2813,7 +2790,7 @@ async function registerAccount(event){
    message.textContent="تم تأكيد رقم الهاتف وإنشاء حسابك بنجاح.";
   }else{
    await auth.signOut();
-   message.textContent=professionalRole?("تم إنشاء حساب "+({trader:"التاجر",office:"مكتب الاستنساخ",doctor:"الدكتور",pharmacy:"الصيدلية"}[role])+" وإرسال رسالة التحقق. يمكنك اختيار اشتراك حسابك بعد تأكيد الحساب."):role==="taxi"?"تم إنشاء حساب التكسي وإرسال رسالة التحقق.":"تم إنشاء حساب الزبون وإرسال رسالة التحقق. افتح الرسالة وأكّد بريدك ثم سجّل الدخول.";
+   message.textContent=method==="email"?"تم إنشاء الحساب وإرسال رابط التحقق إلى بريدك. سجّل الدخول بعد التأكيد، ويمكنك اختيار نوع الحساب من ملفك.":"تم إنشاء حسابك دون تفعيل البريد. يمكنك تسجيل الدخول واختيار نوع الحساب من ملفك.";
    $("signupSubmitBtn").textContent="إنشاء الحساب وإرسال رسالة التحقق";
   }
  }catch(error){
@@ -2849,8 +2826,7 @@ async function confirmLoginPhoneCode(){
  catch(e){console.error(e);message.textContent=e.code==="auth/invalid-verification-code"?"رمز التحقق غير صحيح.":e.code==="auth/code-expired"?"انتهت صلاحية الرمز. اطلب رمزاً جديداً.":"تعذر تسجيل الدخول: "+(e.message||e.code);}
  finally{button.disabled=false;}
 }
-$("showSignupBtn").addEventListener("click",()=>{$("signInPanel").classList.add("hidden");$("phoneLoginPanel").classList.add("hidden");$("signUpPanel").classList.remove("hidden");$("authMessage").textContent="اختر نوع الحساب وطريقة تأكيده.";refreshSignupVerificationUI();});
-$("signupRole").addEventListener("change",()=>{const role=$("signupRole").value,pro=["trader","office","doctor","pharmacy"].includes(role);$("signupTraderFields").classList.toggle("hidden",!pro);$("signupTaxiFields").classList.toggle("hidden",role!=="taxi");const title=$("signupTraderFields").querySelector("strong"),shopLabel=document.querySelector('label[for="signupShopName"]'),activityLabel=document.querySelector('label[for="signupBusinessActivity"]');if(title)title.textContent=role==="doctor"?"بيانات العيادة والطبيب":role==="pharmacy"?"بيانات الصيدلية":"بيانات "+(role==="office"?"مكتب الاستنساخ":"المتجر أو النشاط التجاري");if(shopLabel)shopLabel.textContent=role==="doctor"?"اسم العيادة أو المركز":role==="pharmacy"?"اسم الصيدلية":role==="office"?"اسم مكتب الاستنساخ":"اسم المتجر أو النشاط";if(activityLabel)activityLabel.textContent=role==="doctor"?"التخصص الطبي":role==="pharmacy"?"نوع الصيدلية أو نشاطها":"نوع النشاط";refreshSignupVerificationUI();});
+$("showSignupBtn").addEventListener("click",()=>{$("signInPanel").classList.add("hidden");$("phoneLoginPanel").classList.add("hidden");$("signUpPanel").classList.remove("hidden");$("authMessage").textContent="أنشئ حسابك أولاً؛ اختيار نوع الحساب متاح بعد تسجيل الدخول.";refreshSignupVerificationUI();});
 $("signupVerifyMethod").addEventListener("change",()=>{signupPhoneConfirmation=null;$("signupOtpArea").classList.add("hidden");if(signupRecaptcha){try{signupRecaptcha.clear();}catch(_){}signupRecaptcha=null;}refreshSignupVerificationUI();});
 $("showLoginBtn").addEventListener("click",()=>{$("signUpPanel").classList.add("hidden");$("signInPanel").classList.remove("hidden");$("phoneLoginPanel").classList.add("hidden");$("authMessage").textContent="🔒 أمان حسابك وبياناتك أولويتنا";});
 $("showPhoneLoginBtn").addEventListener("click",()=>{$("signInPanel").classList.add("hidden");$("phoneLoginPanel").classList.remove("hidden");$("authMessage").textContent="أدخل رقم الهاتف المرتبط بحسابك.";});
@@ -2911,7 +2887,7 @@ $("walletTransferButton").addEventListener("click",async()=>{
  if(!/^[1-9][0-9]{7}$/.test(toWalletNumber)||!Number.isSafeInteger(amountIQD)||amountIQD<=0){alert("أدخل رقم محفظة صحيحاً ومبلغاً صحيحاً.");return;}
  const currentFee=Number(($("walletFeeLabel").textContent||"500").replace(/,/g,""));if(!confirm("سيتم إرسال "+amountIQD.toLocaleString("en-US")+" د.ع مع عمولة "+currentFee.toLocaleString("en-US")+" د.ع. إجمالي الخصم: "+(amountIQD+currentFee).toLocaleString("en-US")+" د.ع. هل تؤكد؟"))return;
  $("walletTransferButton").disabled=true;
- try{await walletFunctions.httpsCallable("transferWallet")({toWalletNumber,amountIQD,requestId:newWalletRequestId()});alert("تم التحويل بنجاح.");$("walletRecipient").value="";$("walletTransferAmount").value="";await loadWalletAccount();}
+ try{await walletFunctions.httpsCallable("transferWallet")({toWalletNumber,amountIQD,quotedFeeIQD:currentFee,feeConsent:true,requestId:newWalletRequestId()});alert("تم التحويل بنجاح.");$("walletRecipient").value="";$("walletTransferAmount").value="";await loadWalletAccount();}
  catch(error){console.error("Wallet transfer:",error);alert(error.message||"تعذر تنفيذ التحويل.");}
  finally{$("walletTransferButton").disabled=false;}
 });
@@ -3957,7 +3933,7 @@ button{font-size:14px;line-height:1.4}
  function installUserRequest(){
   const profile=$("profile"),anchor=$("accountCapabilities");if(!profile||!anchor||$("alamRoleRequestPanel"))return;
   const panel=document.createElement("section");panel.id="alamRoleRequestPanel";panel.className="panel";panel.style.margin="12px 0";
-  panel.innerHTML='<h3 style="margin-top:0">🔐 طلب تغيير نوع الحساب</h3><p class="muted">تغيير نوع الحساب يحتاج موافقة المدير. لن تتغير صلاحياتك قبل الموافقة.</p><form id="alamRoleRequestForm"><div class="field"><label for="alamRequestedRole">النوع المطلوب</label><select id="alamRequestedRole" required><option value="trader">تاجر</option><option value="office">مكتب</option></select></div><div class="field"><label for="alamRoleRequestNote">سبب الطلب (اختياري)</label><textarea id="alamRoleRequestNote" maxlength="400" placeholder="اكتب سبب تغيير نوع الحساب"></textarea></div><button class="primary full" id="alamSendRoleRequest" type="submit">إرسال طلب إلى المدير</button><p id="alamRoleRequestState" class="muted" aria-live="polite"></p></form>';
+  panel.innerHTML='<h3 style="margin-top:0">🔐 طلب تغيير نوع الحساب</h3><p class="muted">تغيير نوع الحساب يحتاج موافقة المدير. لن تتغير صلاحياتك قبل الموافقة.</p><form id="alamRoleRequestForm"><div class="field"><label for="alamRequestedRole">النوع المطلوب</label><select id="alamRequestedRole" required><option value="consumer">مستهلك / زبون</option><option value="trader">تاجر</option><option value="office">مكتب / محل</option><option value="taxi">تكسي ونقليات</option><option value="doctor">طبيب</option><option value="pharmacy">صيدلية</option></select></div><div class="field"><label for="alamRoleRequestNote">سبب الطلب (اختياري)</label><textarea id="alamRoleRequestNote" maxlength="400" placeholder="اكتب سبب تغيير نوع الحساب"></textarea></div><button class="primary full" id="alamSendRoleRequest" type="submit">إرسال طلب إلى المدير</button><p id="alamRoleRequestState" class="muted" aria-live="polite"></p></form>';
   anchor.insertAdjacentElement("afterend",panel);$("alamRoleRequestForm").addEventListener("submit",sendRoleRequest);loadMyRoleRequest();
  }
  async function sendRoleRequest(e){
@@ -3965,7 +3941,7 @@ button{font-size:14px;line-height:1.4}
   const wanted=$("alamRequestedRole").value,note=$("alamRoleRequestNote").value.trim().slice(0,400);btn.disabled=true;state.textContent="جارٍ إرسال الطلب…";
   try{const profile=await db.collection("users").doc(user.uid).get(),p=profile.exists?profile.data():{},current=p.accountType||"consumer";
    if(current==="trader"||current==="office"){state.textContent="حسابك معتمد بالفعل كـ "+(current==="trader"?"تاجر":"مكتب")+". لا تحتاج إلى طلب جديد.";return;}
-   if(!["consumer","trader_pending","office_pending"].includes(current))throw new Error("لا يمكن تغيير نوع هذا الحساب من هذه الشاشة.");
+   if(!["consumer","trader_pending","office_pending","taxi_pending","doctor_pending","pharmacy_pending","trader","office","taxi","doctor","pharmacy"].includes(current))throw new Error("لا يمكن تغيير نوع هذا الحساب من هذه الشاشة.");
    const ref=db.collection("accountChangeRequests").doc(user.uid),existing=await ref.get();if(existing.exists&&existing.data().status==="pending"){state.textContent="لديك طلب سابق قيد المراجعة. انتظر رد المدير.";return;}
    await ref.set({uid:user.uid,currentRole:current,requestedRole:wanted,note,status:"pending",createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
    state.textContent="تم إرسال طلب تغيير الحساب إلى المدير. ستبقى صلاحياتك الحالية كما هي حتى الموافقة.";
@@ -3986,7 +3962,7 @@ button{font-size:14px;line-height:1.4}
   try{const token=await user.getIdTokenResult(true);if(token.claims.admin!==true)throw new Error("هذه القائمة للمدير الرئيسي فقط.");
    const snap=await db.collection("accountChangeRequests").where("status","==","pending").limit(100).get();if(!snap.size){root.innerHTML='<div class="empty">لا توجد طلبات تغيير حساب معلّقة.</div>';return;}
    const profiles=await Promise.all(snap.docs.map(d=>db.collection("users").doc(d.id).get()));
-   root.innerHTML=snap.docs.map((d,i)=>{const x=d.data(),p=profiles[i].exists?profiles[i].data():{};return '<article class="order"><div class="rowitem"><strong>'+safe(p.nickname||p.displayName||p.email||d.id)+'</strong><span class="badge">قيد المراجعة</span></div><p class="muted">النوع الحالي: '+safe(x.currentRole||p.accountType||"غير محدد")+' · المطلوب: <strong>'+safe(x.requestedRole==="office"?"مكتب":"تاجر")+'</strong></p><p>'+safe(x.note||"لم يذكر سبباً")+'</p><div class="rowitem"><button class="primary" type="button" data-role-request-approve="'+safe(d.id)+'">موافقة ومنح الصلاحية</button><button class="danger" type="button" data-role-request-reject="'+safe(d.id)+'">رفض الطلب</button></div></article>';}).join("");
+   root.innerHTML=snap.docs.map((d,i)=>{const x=d.data(),p=profiles[i].exists?profiles[i].data():{};return '<article class="order"><div class="rowitem"><strong>'+safe(p.nickname||p.displayName||p.email||d.id)+'</strong><span class="badge">قيد المراجعة</span></div><p class="muted">النوع الحالي: '+safe(x.currentRole||p.accountType||"غير محدد")+' · المطلوب: <strong>'+safe(({consumer:"مستهلك",trader:"تاجر",office:"مكتب / محل",taxi:"تكسي ونقليات",doctor:"طبيب",pharmacy:"صيدلية"})[x.requestedRole]||x.requestedRole)+'</strong></p><p>'+safe(x.note||"لم يذكر سبباً")+'</p><div class="rowitem"><button class="primary" type="button" data-role-request-approve="'+safe(d.id)+'">موافقة ومنح الصلاحية</button><button class="danger" type="button" data-role-request-reject="'+safe(d.id)+'">رفض الطلب</button></div></article>';}).join("");
   }catch(err){console.error("Admin role requests:",err);root.innerHTML='<div class="notice">تعذر تحميل الطلبات. تأكد من صلاحية المدير ونشر قواعد Firestore.</div>';}finally{adminBusy=false;}
  }
  document.addEventListener("click",async e=>{
@@ -3994,8 +3970,11 @@ button{font-size:14px;line-height:1.4}
   const btn=approve||reject,user=auth.currentUser;if(!user)return;btn.disabled=true;
   try{const token=await user.getIdTokenResult(true);if(token.claims.admin!==true)throw new Error("هذه العملية للمدير الرئيسي فقط.");
    const uid=btn.dataset.roleRequestApprove||btn.dataset.roleRequestReject,ref=db.collection("accountChangeRequests").doc(uid),snap=await ref.get();if(!snap.exists||snap.data().status!=="pending")throw new Error("الطلب غير موجود أو تمت معالجته مسبقاً.");
-   if(approve){const role=snap.data().requestedRole;if(!["trader","office"].includes(role))throw new Error("نوع الحساب المطلوب غير صالح.");
-    await db.collection("users").doc(uid).update({accountType:role,requestedRole:role,capabilities:["publish","sell","request","purchase","delivery"],accountRoleApprovedAt:firebase.firestore.FieldValue.serverTimestamp(),accountRoleApprovedBy:user.uid,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+   if(approve){const role=snap.data().requestedRole;if(!["consumer","trader","office","taxi","doctor","pharmacy"].includes(role))throw new Error("نوع الحساب المطلوب غير صالح.");
+    const accountType=({taxi:"taxi_pending",doctor:"doctor_pending",pharmacy:"pharmacy_pending"})[role]||role;
+    const capabilities=role==="taxi"?["taxi_delivery","delivery"]:["request","purchase","delivery"];
+    if(role==="trader"||role==="office")capabilities.push("publish","sell");
+    await db.collection("users").doc(uid).update({accountType,requestedRole:role,capabilities,accountRoleApprovedAt:firebase.firestore.FieldValue.serverTimestamp(),accountRoleApprovedBy:user.uid,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
     await ref.update({status:"approved",reviewedBy:user.uid,reviewedAt:firebase.firestore.FieldValue.serverTimestamp()});
    }else await ref.update({status:"rejected",reviewedBy:user.uid,reviewedAt:firebase.firestore.FieldValue.serverTimestamp()});
    await loadAdminRoleRequests();

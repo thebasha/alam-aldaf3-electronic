@@ -71,9 +71,10 @@ exports.ensureWalletForApprovedMerchant = onCall(async (request) => {
 
 exports.transferWallet = onCall(async (request) => {
   const uid = requireUser(request);
-  const { toWalletNumber, amountIQD, requestId } = request.data || {};
-  if (!validAmount(amountIQD) || !validRequestId(requestId) || typeof toWalletNumber !== "string" || !/^[1-9][0-9]{7}$/.test(toWalletNumber)) {
-    throw new HttpsError("invalid-argument", "تحقق من رقم المحفظة والمبلغ ورقم العملية.");
+  const { toWalletNumber, amountIQD, requestId, feeConsent, quotedFeeIQD } = request.data || {};
+  if (!validAmount(amountIQD) || !validRequestId(requestId) || typeof toWalletNumber !== "string" || !/^[1-9][0-9]{7}$/.test(toWalletNumber) ||
+      feeConsent !== true || !Number.isSafeInteger(quotedFeeIQD) || quotedFeeIQD < 0) {
+    throw new HttpsError("failed-precondition", "يجب مراجعة قيمة العمولة والإجمالي والموافقة عليهما قبل التحويل.");
   }
   const id = crypto.createHash("sha256").update(uid + ":" + requestId).digest("hex");
   const transferRef = db.doc("walletTransfers/" + id);
@@ -94,10 +95,11 @@ exports.transferWallet = onCall(async (request) => {
     const [receiverSnap, feeSnap, settingsSnap] = await Promise.all([tx.get(receiverRef), tx.get(feeRef), tx.get(db.doc("walletSettings/main"))]);
     if (!receiverSnap.exists || receiverSnap.data().status !== "active") throw new HttpsError("failed-precondition", "محفظة المستلم غير مفعلة.");
     const feeIQD = settingsSnap.exists && Number.isSafeInteger(settingsSnap.data().transferFeeIQD) ? settingsSnap.data().transferFeeIQD : DEFAULT_FEE_IQD;
+    if (quotedFeeIQD !== feeIQD) throw new HttpsError("aborted", "تغيرت العمولة منذ عرضها. حدّث بيانات المحفظة وراجع المبلغ والعمولة ثم وافق مجدداً.");
     const total = amountIQD + feeIQD;
     if (!Number.isSafeInteger(total) || senderSnap.data().balanceIQD < total) throw new HttpsError("failed-precondition", "الرصيد لا يكفي للمبلغ والعمولة.");
     const now = FieldValue.serverTimestamp();
-    const transfer = { senderUid: uid, receiverUid, fromWalletNumber: senderSnap.data().walletNumber, toWalletNumber, amountIQD, feeIQD, totalDebitIQD: total, currency: CURRENCY, status: "completed", createdAt: now };
+    const transfer = { senderUid: uid, receiverUid, fromWalletNumber: senderSnap.data().walletNumber, toWalletNumber, amountIQD, feeIQD, totalDebitIQD: total, feeConsentAccepted: true, feeConsentAcceptedAt: now, feeConsentAmountIQD: amountIQD, feeConsentFeeIQD: feeIQD, feeConsentTotalIQD: total, currency: CURRENCY, status: "completed", createdAt: now };
     tx.update(senderRef, { balanceIQD: senderSnap.data().balanceIQD - total, updatedAt: now });
     tx.update(receiverRef, { balanceIQD: receiverSnap.data().balanceIQD + amountIQD, updatedAt: now });
     tx.set(feeRef, { totalIQD: (feeSnap.exists ? Number(feeSnap.data().totalIQD || 0) : 0) + feeIQD, currency: CURRENCY, updatedAt: now }, { merge: true });
