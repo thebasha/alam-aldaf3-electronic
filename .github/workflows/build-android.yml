@@ -2,8 +2,10 @@ name: Build Android APK
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [ main ]
   push:
-    branches: [ main, feature/complete-hardening-rebased, feature/friday-market-private-chat, fix/friday-market-feed-query ]
+    branches: [ main, feature/complete-hardening-rebased, feature/friday-market-private-chat, fix/friday-market-feed-query, fix/ota-native-version-alignment ]
 
 permissions:
   contents: write
@@ -54,6 +56,8 @@ jobs:
           java-version: '21'
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Run OTA compatibility tests
+        run: npm run test:ota
       - name: Build Android and OTA web assets
         run: npm run build:ota
       - name: Generate Android project
