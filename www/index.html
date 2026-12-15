@@ -9326,3 +9326,114 @@ if(typeof MutationObserver!=="undefined"){
 }
 })();
 </script>
+
+
+<style id="kulshi-compact-sections-and-friday-vertical-feed">
+/* Keep section icons aligned with the compact home-screen icon size. */
+#appView #serviceListingCategories .service-icon,
+#appView .service-listing-categories .service-icon{
+  width:36px!important;height:36px!important;min-width:36px!important;
+  border-radius:11px!important;font-size:19px!important;margin:0 auto 7px!important;
+}
+/* Keep the bottom navigation short without removing any destinations. */
+#appView #nav .navinner{
+  min-height:48px!important;padding:3px 5px calc(3px + env(safe-area-inset-bottom))!important;
+}
+#appView #nav .nav button{gap:1px!important;padding:3px 2px!important;min-height:40px!important}
+#appView #nav .nav button span{font-size:16px!important;line-height:17px!important}
+#appView #nav .nav button b{font-size:9px!important;line-height:12px!important}
+/* TikTok/Reels-style vertical browsing, while retaining the existing group chat and composer. */
+#fridayMarketPage #fmPosts{
+  height:min(74dvh,760px)!important;min-height:420px!important;max-height:78dvh!important;
+  overflow-y:auto!important;overscroll-behavior-y:contain!important;
+  scroll-snap-type:y mandatory!important;scroll-padding:8px!important;
+  -webkit-overflow-scrolling:touch!important;scrollbar-width:thin!important;
+}
+#fridayMarketPage .fm-post{
+  min-height:min(70dvh,720px)!important;scroll-snap-align:start!important;
+  scroll-snap-stop:always!important;display:flex!important;flex-direction:column!important;
+  justify-content:space-between!important;gap:10px!important;
+}
+#fridayMarketPage .fm-post .fm-media{
+  display:block!important;width:100%!important;max-height:64dvh!important;
+  min-height:220px!important;object-fit:contain!important;background:#020b18!important;
+  border-radius:14px!important;
+}
+#fridayMarketPage .fm-post video.fm-media{
+  height:min(62dvh,620px)!important;min-height:260px!important;object-fit:contain!important;
+}
+#fridayMarketPage .fm-social-actions{position:relative;z-index:1}
+@media(max-width:600px){
+  #fridayMarketPage #fmPosts{height:72dvh!important;min-height:380px!important;max-height:76dvh!important;overflow-y:auto!important}
+  #fridayMarketPage .fm-post{min-height:68dvh!important;padding:11px!important}
+  #fridayMarketPage .fm-post .fm-media{max-height:58dvh!important;min-height:200px!important}
+  #fridayMarketPage .fm-post video.fm-media{height:56dvh!important;min-height:230px!important}
+}
+@media(max-width:360px){
+  #appView #nav .nav button span{font-size:15px!important}
+  #appView #nav .nav button b{font-size:8px!important}
+}
+</style>
+<script id="kulshi-friday-video-autoplay-v1">
+(function(){
+ "use strict";
+ function install(){
+  var feed=document.getElementById("fmPosts");
+  if(!feed||feed.dataset.kulshiVerticalFeed==="ready")return;
+  feed.dataset.kulshiVerticalFeed="ready";
+  var observer=null;
+  function pauseAll(except){
+   feed.querySelectorAll("video.fm-media").forEach(function(video){if(video!==except)video.pause();});
+  }
+  function syncVideos(){
+   var videos=Array.from(feed.querySelectorAll("video.fm-media"));
+   videos.forEach(function(video){
+    video.muted=true;
+    video.loop=true;
+    video.autoplay=true;
+    video.playsInline=true;
+    video.setAttribute("muted","");
+    video.setAttribute("autoplay","");
+    video.setAttribute("loop","");
+    video.setAttribute("playsinline","");
+    video.setAttribute("webkit-playsinline","");
+   });
+   if(observer)observer.disconnect();
+   if(typeof IntersectionObserver==="undefined"){
+    pauseAll();
+    return;
+   }
+   observer=new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+     var video=entry.target;
+     if(entry.isIntersecting&&entry.intersectionRatio>=0.65&&!document.hidden){
+      pauseAll(video);
+      var attempt=video.play();
+      if(attempt&&typeof attempt.catch==="function")attempt.catch(function(){});
+     }else video.pause();
+    });
+   },{root:feed,threshold:[0,0.25,0.65,0.9]});
+   videos.forEach(function(video){observer.observe(video);});
+  }
+  var mutations=new MutationObserver(syncVideos);
+  mutations.observe(feed,{childList:true,subtree:true});
+  document.addEventListener("visibilitychange",function(){
+   if(document.hidden)pauseAll();
+   else syncVideos();
+  });
+  feed.addEventListener("click",function(event){
+   var video=event.target.closest("video.fm-media");
+   if(video&&video.paused&&!document.hidden){
+    pauseAll(video);
+    var attempt=video.play();
+    if(attempt&&typeof attempt.catch==="function")attempt.catch(function(){});
+   }
+  });
+  syncVideos();
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install,{once:true});
+ else install();
+ var observer=new MutationObserver(install);
+ observer.observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
