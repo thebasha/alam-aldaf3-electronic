@@ -39,11 +39,11 @@ test("rejects non-HTTPS and untrusted bundle hosts", () => {
 });
 
 test("rejects paths that do not match the declared bundle identifier", () => {
-  assert.equal(validateOtaManifest({ ...valid, bundleUrl: "https://alam-aldaf3-electronic-922f5.web.app/ota/bundles/other.zip" }, 1).ok, false);
+  assert.equal(validateOtaManifest({ ...valid, bundleUrl: "https://alam-aldaf3-electronic-922f5.web.app/ota/bundles/other.zip" }, 2).ok, false);
 });
 
 test("rejects malformed bundle identifiers and checksums", () => {
-  assert.equal(validateOtaManifest({ ...valid, bundleId: "../bad" }, 1).ok, false);
+  assert.equal(validateOtaManifest({ ...valid, bundleId: "../bad" }, 2).ok, false);
   assert.equal(validateOtaManifest({ ...valid, sha256: "not-a-checksum" }, 1).ok, false);
 });
 
