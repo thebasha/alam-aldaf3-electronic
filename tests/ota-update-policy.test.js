@@ -8,34 +8,34 @@ const valid = {
   schemaVersion: 1,
   enabled: true,
   appId: OTA_APP_ID,
-  nativeVersionCode: 1,
+  nativeVersionCode: 2,
   bundleId,
   bundleUrl: `https://alam-aldaf3-electronic-922f5.web.app/ota/bundles/${bundleId}.zip`,
   sha256: checksum
 };
 
 test("accepts only a valid bundle for this app and native version", () => {
-  const result = validateOtaManifest(valid, 1);
+  const result = validateOtaManifest(valid, 2);
   assert.equal(result.ok, true);
   assert.equal(result.bundleId, bundleId);
   assert.equal(result.checksum, checksum);
 });
 
 test("keeps updates disabled unless explicitly enabled", () => {
-  assert.equal(validateOtaManifest({ ...valid, enabled: false }, 1).ok, false);
+  assert.equal(validateOtaManifest({ ...valid, enabled: false }, 2).ok, false);
 });
 
 test("rejects another app identifier", () => {
-  assert.equal(validateOtaManifest({ ...valid, appId: "com.other.app" }, 1).ok, false);
+  assert.equal(validateOtaManifest({ ...valid, appId: "com.other.app" }, 2).ok, false);
 });
 
 test("rejects a bundle built for a different native binary", () => {
-  assert.equal(validateOtaManifest(valid, 2).ok, false);
+  assert.equal(validateOtaManifest(valid, 1).ok, false);
 });
 
 test("rejects non-HTTPS and untrusted bundle hosts", () => {
-  assert.equal(validateOtaManifest({ ...valid, bundleUrl: valid.bundleUrl.replace("https:", "http:") }, 1).ok, false);
-  assert.equal(validateOtaManifest({ ...valid, bundleUrl: valid.bundleUrl.replace("alam-aldaf3-electronic-922f5.web.app", "evil.example") }, 1).ok, false);
+  assert.equal(validateOtaManifest({ ...valid, bundleUrl: valid.bundleUrl.replace("https:", "http:") }, 2).ok, false);
+  assert.equal(validateOtaManifest({ ...valid, bundleUrl: valid.bundleUrl.replace("alam-aldaf3-electronic-922f5.web.app", "evil.example") }, 2).ok, false);
 });
 
 test("rejects paths that do not match the declared bundle identifier", () => {
@@ -48,6 +48,6 @@ test("rejects malformed bundle identifiers and checksums", () => {
 });
 
 test("rejects malformed manifests", () => {
-  assert.equal(validateOtaManifest(null, 1).ok, false);
-  assert.equal(validateOtaManifest([], 1).ok, false);
+  assert.equal(validateOtaManifest(null, 2).ok, false);
+  assert.equal(validateOtaManifest([], 2).ok, false);
 });
