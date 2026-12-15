@@ -31,7 +31,7 @@ jobs:
         run: npm run build:ota && npm run package:ota
         env:
           OTA_ENABLED: 'true'
-          OTA_NATIVE_VERSION_CODE: '2'
+          OTA_NATIVE_VERSION_CODE: '1'
 
       - name: Authenticate to the existing Firebase project
         uses: google-github-actions/auth@v2
