@@ -9497,3 +9497,91 @@ if(typeof MutationObserver!=="undefined"){
  #fridayMarketPage .fm-post video.fm-media{height:52dvh!important;min-height:210px!important}
 }
 </style>
+
+
+<style id="kulshi-superqi-home-refresh">
+/* SuperQi-inspired home dashboard: original Kulshi identity and existing actions retained. */
+#home{display:none;padding:12px 12px 22px;background:#f3f7fb;color:#142b45}
+#home.active{display:block}
+#home .alam-home-brand{
+ display:flex;align-items:center;justify-content:space-between;gap:12px;
+ margin:0 -12px 14px;padding:12px 16px;background:#fff;border-bottom:1px solid #e1eaf2;
+}
+#home .alam-home-brand-name{display:flex;align-items:baseline;gap:7px}
+#home .alam-home-brand-name strong{font-size:23px;font-weight:900;color:#123b68}
+#home .alam-home-brand-name b{font-size:10px;letter-spacing:1.6px;color:#6e8298}
+#home .alam-home-brand-actions{display:flex;align-items:center;gap:9px}
+#home .alam-home-brand-mark{width:39px;height:39px;border-radius:12px;overflow:hidden;background:#eaf3fb;display:grid;place-items:center}
+#home .alam-home-brand-mark img{width:100%;height:100%;object-fit:cover}
+#home .alam-home-notice{width:38px;height:38px;border-radius:12px;background:#edf4fa!important;color:#164b7b!important;border:1px solid #d8e6f2!important}
+#home .alam-home-shortcuts{
+ display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;
+ margin:0 0 15px;padding:13px;background:#fff;border:1px solid #e1eaf2;border-radius:18px;
+ box-shadow:0 5px 18px rgba(16,48,80,.055)
+}
+#home .alam-home-shortcuts button{
+ min-width:0;min-height:78px;padding:9px 4px!important;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;gap:6px;background:transparent!important;
+ color:#183b5d!important;border:0!important;border-radius:12px;box-shadow:none!important
+}
+#home .alam-home-shortcuts button span{
+ width:43px;height:43px;display:grid;place-items:center;border-radius:14px;
+ background:#eaf4fb;color:#0b5791;font-size:23px!important;line-height:1
+}
+#home .alam-home-shortcuts button:after{
+ content:attr(aria-label);display:block;color:#38536e;font-size:10px;font-weight:750;
+ line-height:1.35;text-align:center;max-width:100%;overflow-wrap:anywhere
+}
+#home .alam-home-shortcuts button[aria-expanded="true"] span{background:#dceeff;outline:2px solid #8dbce4}
+#home .community-hub{margin:0 0 15px;padding:14px;background:#fff;border:1px solid #e1eaf2;border-radius:18px;box-shadow:0 5px 18px rgba(16,48,80,.05)}
+#home .community-hub:before{content:"خدمات وأقسام كلشي يمك";display:block;margin:0 2px 11px;color:#173e65;font-size:15px;font-weight:900}
+#home .community-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#home .community-grid button{
+ min-width:0;min-height:105px;padding:12px 9px!important;display:flex;flex-direction:column;
+ align-items:flex-start;justify-content:center;gap:5px;text-align:right!important;
+ background:#f7fafd!important;color:#173b5e!important;border:1px solid #e0eaf3!important;
+ border-radius:14px;box-shadow:none!important
+}
+#home .community-grid button>span{
+ width:37px;height:37px;display:grid;place-items:center;border-radius:11px;
+ background:#e5f1fa;color:#0c5b94;font-size:21px
+}
+#home .community-grid button b{font-size:12px!important;color:#173b5e!important}
+#home .community-grid button small{font-size:10px!important;color:#71859a!important;line-height:1.5}
+#home .alam-home-products-head{margin:15px 0 9px;padding:12px 14px;border-radius:14px;background:#fff!important;border:1px solid #e1eaf2;color:#173b5e}
+#home .alam-home-products-head h3{font-size:15px;color:#173b5e!important}
+#home .alam-home-products-head button{background:#e9f3fb!important;color:#0d548b!important;border:1px solid #d2e4f3}
+#home .alam-publish-cta{margin:0 0 12px;border-radius:13px!important;background:#0b65a5!important;color:#fff!important;border:0!important;box-shadow:0 4px 12px #0b65a526!important}
+#home #homeMainTabs{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:7px;padding:3px 0 10px;scrollbar-width:none}
+#home #homeMainTabs button{flex:0 0 auto;padding:8px 13px!important;border:1px solid #d9e5ef!important;border-radius:22px;background:#fff!important;color:#36536f!important;font-size:11px!important}
+#home #homeMainTabs button.active{background:#0d548b!important;color:#fff!important;border-color:#0d548b!important}
+#home .alam-ad-banner{margin:13px 0;padding:12px;background:#fff;border:1px solid #e1eaf2;border-radius:17px;box-shadow:0 5px 18px rgba(16,48,80,.045)}
+#home .alam-ad-google-slot,#home .alam-revenue-ad-slot{border-radius:11px;background:#f2f7fb;color:#607991;border:1px dashed #c8d9e8;padding:10px;font-size:11px}
+#home .alam-revenue-ad-label{color:#637d95;font-size:10px}
+#home .alam-unified-ad-row{display:grid;grid-template-columns:1fr;gap:9px;margin-top:10px}
+#home .home-wallet-in-ad{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px;border-radius:15px;background:linear-gradient(120deg,#0b4779,#0d76ad)!important;color:#fff;border:0}
+#home .home-wallet-in-ad :is(small,strong,span){color:#fff!important}
+#home .home-wallet-in-ad strong{display:block;font-size:23px;margin:4px 0}
+#home .home-wallet-in-ad button{flex:0 0 auto;background:#fff!important;color:#0b548b!important;border:0;border-radius:11px;padding:10px 12px;font-size:11px!important;font-weight:800}
+#home .alam-home-offers-card{display:flex;align-items:center;gap:11px;width:100%;padding:13px!important;border-radius:14px;background:#fff!important;color:#173b5e!important;border:1px solid #e1eaf2!important;text-align:right}
+#home .alam-home-offers-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:#fff4dd}
+#home .alam-home-offers-copy b{display:block;color:#173b5e!important;font-size:12px}
+#home .alam-home-offers-copy small{display:block;color:#71859a!important;font-size:10px;margin-top:3px}
+#home .alam-home-search{margin:12px 0!important}
+#home .alam-home-search input{border:1px solid #d7e4ef!important;border-radius:13px!important;background:#fff!important;color:#173b5e!important;padding:13px 15px!important;box-shadow:0 3px 12px rgba(16,48,80,.04)}
+#home #homeCustomerListingsPreview .panel{background:#fff!important;color:#173b5e!important;border:1px solid #e1eaf2!important;border-radius:14px}
+#home .home-friday-preview{display:none!important}
+#home .section-head h3{color:#173b5e!important}
+@media(min-width:600px){
+ #home{padding:18px 20px 26px}
+ #home .alam-home-shortcuts{grid-template-columns:repeat(8,minmax(0,1fr))}
+ #home .community-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #home .alam-unified-ad-row{grid-template-columns:1.15fr .85fr}
+}
+@media(max-width:360px){
+ #home .alam-home-shortcuts{gap:5px;padding:9px}
+ #home .alam-home-shortcuts button span{width:38px;height:38px;font-size:20px!important}
+ #home .alam-home-shortcuts button:after{font-size:9px}
+ #home .community-grid button{min-height:96px;padding:9px 7px!important}
+}
+</style>
