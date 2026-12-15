@@ -44,7 +44,7 @@ test("rejects paths that do not match the declared bundle identifier", () => {
 
 test("rejects malformed bundle identifiers and checksums", () => {
   assert.equal(validateOtaManifest({ ...valid, bundleId: "../bad" }, 2).ok, false);
-  assert.equal(validateOtaManifest({ ...valid, sha256: "not-a-checksum" }, 1).ok, false);
+  assert.equal(validateOtaManifest({ ...valid, sha256: "not-a-checksum" }, 2).ok, false);
 });
 
 test("rejects malformed manifests", () => {
