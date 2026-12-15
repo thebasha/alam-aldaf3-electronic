@@ -5514,6 +5514,8 @@ const mo=new MutationObserver(awInstall);if(document.body)mo.observe(document.bo
   root.innerHTML=rows.length?rows.map(x=>'<button type="button" class="fm-story" data-fm-story="'+esc(x.id)+'"><span class="fm-story-ring"><img src="'+esc(x.ownerPhoto||"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 80 80%27%3E%3Crect width=%2780%27 height=%2780%27 fill=%27%231c5078%27/%3E%3Ctext x=%2740%27 y=%2752%27 text-anchor=%27middle%27 font-size=%2738%27 fill=%27white%27%3E%F0%9F%91%A4%3C/text%3E%3C/svg%3E")+'" alt=""></span><b>'+esc(x.ownerName||"مشترك")+'</b></button>').join(""):'<div class="fm-empty">لا توجد قصص بعد. أضف أول قصة.</div>';
  }
  function renderPosts(){
+  // The social feed runtime owns #fmPosts so likes/comments are never overwritten by this legacy renderer.
+  if(window.__kulshiSocialFeedV2Ready)return;
   const root=$("fmPosts");if(!root)return;
   const rows=fmPosts.slice().sort((a,b)=>stamp(b.createdAt)-stamp(a.createdAt));
   root.innerHTML=rows.length?rows.map(x=>'<article class="fm-card fm-post"><div class="fm-post-head"><div class="fm-post-owner"><img class="fm-avatar" src="'+esc(x.ownerPhoto||"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 80 80%27%3E%3Crect width=%2780%27 height=%2780%27 fill=%27%231c5078%27/%3E%3Ctext x=%2740%27 y=%2752%27 text-anchor=%27middle%27 font-size=%2738%27 fill=%27white%27%3E%F0%9F%91%A4%3C/text%3E%3C/svg%3E")+'" alt=""><div><strong>'+esc(x.ownerName||"مشترك")+'</strong><small>منشور في سوق الجمعة</small><button type="button" data-fm-post-direct="'+esc(x.ownerUid)+'" data-fm-post-name="'+esc(x.ownerName||"مشترك")+'">✉️ مراسلة خاصة</button></div></div>'+deleteButton(x)+'</div>'+mediaMarkup(x,false)+(x.caption?'<p class="fm-caption">'+esc(x.caption)+'</p>':"")+'</article>').join(""):'<div class="fm-card fm-empty">لا توجد منشورات بعد. كن أول من يشارك.</div>';
@@ -5602,6 +5604,7 @@ const mo=new MutationObserver(awInstall);if(document.body)mo.observe(document.bo
 <script id="friday-social-feed-runtime-v2">
 (function(){
  "use strict";
+ window.__kulshiSocialFeedV2Ready=true;
  const $=id=>document.getElementById(id);
  const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const stamp=v=>v&&v.toMillis?v.toMillis():v&&v.toDate?v.toDate().getTime():0;
@@ -5700,7 +5703,7 @@ const mo=new MutationObserver(awInstall);if(document.body)mo.observe(document.bo
 #adminDashboard .admin-menu-group>summary{padding:10px 12px;font-size:13px}
 #adminDashboard .admin-menu-links{padding:0 8px 8px}
 #adminDashboard .admin-menu-links button{min-height:36px;padding:8px 10px;font-size:12px}
-@media(max-width:600px){#fridayMarketPage #fmPosts{max-height:none;overflow:visible;scroll-snap-type:y proximity}#fridayMarketPage .fm-post .fm-media{max-height:58dvh}#adminDashboard .admin-menu{grid-template-columns:1fr}}
+@media(max-width:600px){#fridayMarketPage .fm-post .fm-media{max-height:58dvh}#adminDashboard .admin-menu{grid-template-columns:1fr}}
 
 /* Refreshed home screen: offers and ads lead the page */
 .alam-home-brand-centered{background:linear-gradient(135deg,#071b36,#123d62);border-radius:0 0 20px 20px;margin:0 -13px 10px;padding:14px 48px 16px;min-height:82px;box-shadow:0 5px 18px #071b3620}
@@ -7886,16 +7889,7 @@ html,body,#appView{
   if(!adWrap){adWrap=document.createElement("div");adWrap.id="alamHomeCleanAd";panel.appendChild(adWrap);}
   if(ad.parentElement!==adWrap)adWrap.appendChild(ad);
   if(panel.parentElement!==home)home.insertBefore(panel,home.firstChild);
-  var allPosts=document.getElementById("fmPosts");
-  if(allPosts){
-   var feed=document.getElementById("alamHomeAllPosts");
-   if(!feed){
-    feed=document.createElement("section");feed.id="alamHomeAllPosts";
-    feed.innerHTML='<div class="section-head"><h3>منشورات الجميع</h3><span class="muted">آخر المنشورات من جميع المستخدمين</span></div>';
-   }
-   if(allPosts.parentElement!==feed)feed.appendChild(allPosts);
-   if(feed.parentElement!==home)panel.insertAdjacentElement("afterend",feed);
-  }
+  // Keep Friday Market feed inside fridayMarketPage; do not move its live feed into Home.
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",buildCleanHome,{once:true});
  else buildCleanHome();
@@ -9438,3 +9432,68 @@ if(typeof MutationObserver!=="undefined"){
  observer.observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
+
+<style id="kulshi-final-compact-nav-and-friday-reels-v3">
+/* Compact category icons and cards, including the unified five-section home strip. */
+#appView #alamHomeUnifiedCategories{min-height:46px!important;height:46px!important;gap:0!important}
+#appView #alamHomeUnifiedCategories>button{height:46px!important;min-height:46px!important;min-width:58px!important;padding:3px 6px!important;gap:1px!important;font-size:9px!important}
+#appView #alamHomeUnifiedCategories>button>span,
+#appView #alamHomeUnifiedCategories .alam-unified-main-category>span{font-size:15px!important;line-height:16px!important}
+#appView #alamHomeUnifiedCategories .alam-unified-main-category{min-width:60px!important}
+#appView #alamHomeUnifiedCategories .alam-unified-main-category b{font-size:9px!important;line-height:11px!important}
+#appView .community-grid button>span,
+#appView .alam-home-shortcuts-modern button>span,
+#appView #serviceListingCategories .service-icon,
+#appView .service-listing-categories .service-icon,
+#appView :is(.service-icon,.category-icon,.shortcut-icon){
+ width:32px!important;height:32px!important;min-width:32px!important;max-width:32px!important;
+ border-radius:9px!important;font-size:16px!important;line-height:18px!important;
+}
+#appView .community-grid button{min-height:64px!important;padding:7px!important;gap:5px!important}
+#appView .community-grid button b{font-size:10px!important}
+#appView .community-grid button small{font-size:9px!important}
+
+/* Actual bottom navigation is #nav > .navinner (there is no nested .nav element). */
+#appView #nav.nav{min-height:46px!important;height:auto!important;padding:2px 4px calc(2px + env(safe-area-inset-bottom))!important}
+#appView #nav .navinner{min-height:42px!important;height:auto!important;gap:1px!important;align-items:stretch!important}
+#appView #nav .navinner button{
+ min-width:0!important;min-height:40px!important;height:40px!important;padding:2px 1px!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ gap:1px!important;overflow:hidden!important;line-height:1!important;
+}
+#appView #nav .navinner button>span{font-size:14px!important;line-height:15px!important;width:auto!important;height:auto!important}
+#appView #nav .navinner button :is(svg,img,i){width:15px!important;height:15px!important;max-width:15px!important;max-height:15px!important;font-size:14px!important;object-fit:contain!important}
+#appView #nav .navinner button>b{font-size:9px!important;line-height:10px!important;white-space:nowrap!important}
+@media(max-width:380px){
+ #appView #nav.nav{min-height:44px!important}
+ #appView #nav .navinner button{min-height:38px!important;height:38px!important}
+ #appView #nav .navinner button>span{font-size:13px!important;line-height:14px!important}
+ #appView #nav .navinner button>b{font-size:8px!important}
+}
+
+/* Reels feed: vertical scroll must remain inside the Friday Market page on phones too. */
+#fridayMarketPage #fmPosts{
+ display:grid!important;gap:10px!important;
+ height:min(72dvh,760px)!important;min-height:360px!important;max-height:76dvh!important;
+ overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior-y:contain!important;
+ scroll-snap-type:y mandatory!important;scroll-snap-stop:always!important;
+ scroll-padding:8px!important;-webkit-overflow-scrolling:touch!important;scrollbar-width:thin!important;
+}
+#fridayMarketPage .fm-post{
+ min-height:min(68dvh,700px)!important;scroll-snap-align:start!important;scroll-snap-stop:always!important;
+ display:flex!important;flex-direction:column!important;justify-content:space-between!important;gap:9px!important;
+}
+#fridayMarketPage .fm-post .fm-media{
+ display:block!important;width:100%!important;max-height:58dvh!important;min-height:190px!important;
+ object-fit:contain!important;background:#020b18!important;border-radius:13px!important;
+}
+#fridayMarketPage .fm-post video.fm-media{height:min(56dvh,560px)!important;min-height:220px!important;object-fit:contain!important}
+#fridayMarketPage .fm-social-actions{display:flex!important;justify-content:space-around!important;align-items:center!important;flex-wrap:wrap!important;gap:8px!important;position:relative!important;z-index:2!important}
+#fridayMarketPage .fm-comment-list{max-height:22dvh!important;overflow-y:auto!important}
+@media(max-width:600px){
+ #fridayMarketPage #fmPosts{height:70dvh!important;min-height:340px!important;max-height:74dvh!important;overflow-y:auto!important;scroll-snap-type:y mandatory!important}
+ #fridayMarketPage .fm-post{min-height:66dvh!important;padding:10px!important}
+ #fridayMarketPage .fm-post .fm-media{max-height:54dvh!important;min-height:180px!important}
+ #fridayMarketPage .fm-post video.fm-media{height:52dvh!important;min-height:210px!important}
+}
+</style>
