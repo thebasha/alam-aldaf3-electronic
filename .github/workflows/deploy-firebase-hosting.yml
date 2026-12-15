@@ -31,7 +31,19 @@ jobs:
         run: npm run build:ota && npm run package:ota
         env:
           OTA_ENABLED: 'true'
-          OTA_NATIVE_VERSION_CODE: '1'
+          OTA_NATIVE_VERSION_CODE: '2'
+
+      - name: Verify the OTA manifest matches the installed Android binary
+        run: |
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const manifest = JSON.parse(fs.readFileSync('ota/manifest.json', 'utf8'));
+          const expected = Number(process.env.OTA_NATIVE_VERSION_CODE);
+          if (manifest.enabled !== true || manifest.nativeVersionCode !== expected || expected !== 2) {
+            throw new Error(`OTA manifest/native version mismatch: enabled=${manifest.enabled}, manifest=${manifest.nativeVersionCode}, expected=${expected}`);
+          }
+          console.log(`OTA manifest verified for native version ${expected}.`);
+          NODE
 
       - name: Authenticate to the existing Firebase project
         uses: google-github-actions/auth@v2
