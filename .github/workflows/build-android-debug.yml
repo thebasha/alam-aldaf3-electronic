@@ -98,8 +98,8 @@ jobs:
           if (!/applicationId\s+["']com\.alamaldaf3\.electronic["']/.test(gradle)) {
             throw new Error('Unexpected Android applicationId; refusing to publish an incompatible update.');
           }
-          if (!/versionCode\s+\\d+/.test(gradle)) throw new Error('Android versionCode was not found.');
-          gradle = gradle.replace(/versionCode\s+\\d+/, 'versionCode 2');
+          if (!/versionCode\s+\d+/.test(gradle)) throw new Error('Android versionCode was not found.');
+          gradle = gradle.replace(/versionCode\s+\d+/, 'versionCode 2');
           gradle = gradle.replace(/versionName\s+["'][^"']+["']/, 'versionName "1.0.1"');
           fs.writeFileSync(p, gradle);
           if (!/versionCode\s+2/.test(gradle)) throw new Error('Android versionCode 2 was not applied.');
@@ -109,12 +109,12 @@ jobs:
         run: |
           mkdir -p "$HOME/.android"
           if [ ! -s "$HOME/.android/debug.keystore" ]; then
-            keytool -genkeypair -v \\
-              -keystore "$HOME/.android/debug.keystore" \\
-              -storepass android \\
-              -alias androiddebugkey \\
-              -keypass android \\
-              -keyalg RSA -keysize 2048 -validity 10000 \\
+            keytool -genkeypair -v \
+              -keystore "$HOME/.android/debug.keystore" \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA -keysize 2048 -validity 10000 \
               -dname "CN=Android Debug,O=Android,C=US"
           fi
           test -s "$HOME/.android/debug.keystore"
