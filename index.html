@@ -1015,6 +1015,28 @@ body:has(#loginView:not(.hidden)) .auth-message{color:#45658d}
 </style>
 
 <link rel="stylesheet" href="./kulshi-home-square-layout.css?v=3">
+
+<style id="kulshi-home-only-pinned-categories">
+/* Keep the approved pinned categories on the home screen only. */
+#appView .page:not(#home) .main-sections-grid,
+#appView .page:not(#home) .community-hub,
+#appView .page:not(#home) .community-grid-six,
+#appView .page:not(#home) .main-sections-grid,
+#appView .page:not(#home) #alamHomeCleanSections,
+#appView .page:not(#home) #alamHomeUnifiedCategories,
+#appView .page:not(#home) #homeMainTabs,
+#appView .page:not(#home) #kulshiMainCategoryNavigation,
+#appView .page:not(#home) .kulshi-main-category-grid,
+#appView .page:not(#home) .kulshi-category-details {
+  display: none !important;
+}
+/* The legacy Sections page duplicated the pinned home categories. Its bottom
+   navigation shortcut now returns to Home, so keep the duplicate page hidden. */
+#appView #mainSectionsPage {
+  display: none !important;
+}
+</style>
+
 </head>
 <body>
 <style id="sadaqa-shortcut-style">
@@ -1684,7 +1706,7 @@ body:has(#loginView:not(.hidden)) .auth-message{color:#45658d}
 <nav id="nav" class="nav hidden" aria-label="التنقل الرئيسي"><div class="navinner">
   <button id="alamBottomBackButton" type="button" aria-label="رجوع" title="رجوع" onclick="goBackPage()"><span aria-hidden="true">→</span><b>رجوع</b></button>
   <button class="active" data-go="home" type="button"><span aria-hidden="true">⌂</span><b>الرئيسية</b></button>
-  <button data-go="mainSectionsPage" type="button"><span aria-hidden="true">▦</span><b>الأقسام</b></button>
+  <button data-go="home" type="button"><span aria-hidden="true">▦</span><b>الأقسام</b></button>
   <button data-go="customer-ads" type="button"><span aria-hidden="true">🛍️</span><b>المتجر</b></button>
   <button data-go="fridayMarketPage" type="button"><span aria-hidden="true">📰</span><b>المنشورات</b></button>
   <button data-go="profile" type="button"><span aria-hidden="true">👤</span><b>حسابي</b></button>
