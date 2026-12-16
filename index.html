@@ -10509,3 +10509,19 @@ body:has(#loginView:not(.hidden)) #loginView :is(.entry-skyline,.entry-dome,.ent
   display: none !important;
 }
 </style>
+
+
+<style id="kulshi-restore-pinned-hide-upper-duplicates-v14">
+/* Restore the four categories in the pinned homepage grid. */
+#appView #home #kulshiHomeCategoryGrid > [data-kulshi-category="doctors"],
+#appView #home #kulshiHomeCategoryGrid > [data-kulshi-category="offices"],
+#appView #home #kulshiHomeCategoryGrid > [data-kulshi-category="jobs"],
+#appView #home #kulshiHomeCategoryGrid > [data-kulshi-category="taxi"] {
+  display: flex !important;
+}
+/* Hide the older duplicate community tiles above the navigation area. */
+#appView #home > .community-hub,
+#appView #home .community-hub {
+  display: none !important;
+}
+</style>
