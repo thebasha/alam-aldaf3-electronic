@@ -72,11 +72,15 @@ jobs:
             throw new Error('Unexpected Android applicationId; refusing to publish an incompatible update.');
           }
           if (!/versionCode\s+\d+/.test(gradle)) throw new Error('Android versionCode was not found.');
-          gradle = gradle.replace(/versionCode\s+\d+/, 'versionCode 2');
-          gradle = gradle.replace(/versionName\s+["'][^"']+["']/, 'versionName "1.0.1"');
+          const versionCode = Number(process.env.GITHUB_RUN_NUMBER);
+          if (!Number.isSafeInteger(versionCode) || versionCode < 3 || versionCode > 2100000000) {
+            throw new Error('Invalid GitHub run number for Android versionCode; refusing to build an in-place update.');
+          }
+          gradle = gradle.replace(/versionCode\s+\d+/, 'versionCode ' + versionCode);
+          gradle = gradle.replace(/versionName\s+["'][^"']+["']/, 'versionName "1.0.' + versionCode + '"');
           fs.writeFileSync(p, gradle);
-          if (!/versionCode\s+2/.test(gradle)) throw new Error('Android versionCode 2 was not applied.');
-          console.log('Android application identity preserved; versionCode advanced to 2.');
+          if (!new RegExp('versionCode\\s+' + versionCode + '(?:\\s|$)').test(gradle)) throw new Error('Android versionCode was not applied.');
+          console.log('Android application identity preserved; versionCode advanced to ' + versionCode + '.');
           NODE
       - name: Add Android camera permission
         run: |
