@@ -25,7 +25,7 @@
   dashboard.addEventListener("click",e=>{
    const b=e.target.closest("[data-kulshi-go]");if(!b)return;
    const key=b.dataset.kulshiGo;
-   if(key==="sections"){page("mainSectionsPage");return;}
+   if(key==="sections"){page("home");return;}
    if(key==="offers"){page("customer-ads");return;}
    if(key==="wallet"){page("wallet");return;}
    if(key==="popular"){const p=$("#homeCustomerListingsPreview");if(p)p.scrollIntoView({behavior:"smooth",block:"start"});return;}
