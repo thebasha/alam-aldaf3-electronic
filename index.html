@@ -8361,14 +8361,20 @@ window.loadStadiumsPage=loadStadiumsPage;
   let details=$("kulshiHomeCategoryDetails");
   if(!details){details=document.createElement("section");details.id="kulshiHomeCategoryDetails";details.hidden=true;}
   if(grid.parentElement!==ad.parentElement||grid.nextElementSibling!==ad)ad.insertAdjacentElement("beforebegin",grid);
-  if(details.previousElementSibling!==grid)grid.insertAdjacentElement("afterend",details);
+  const mobileStrip=$("homeMainTabs");
+   if(mobileStrip){
+    mobileStrip.style.removeProperty("display");
+    mobileStrip.hidden=false;
+    if(mobileStrip.parentElement!==home||mobileStrip.previousElementSibling!==grid)grid.insertAdjacentElement("afterend",mobileStrip);
+   }
+   if(details.previousElementSibling!==(mobileStrip||grid)) (mobileStrip||grid).insertAdjacentElement("afterend",details);
   let feed=$("kulshiUnifiedFeed");
   if(!feed){feed=document.createElement("section");feed.id="kulshiUnifiedFeed";feed.innerHTML='<div class="kulshi-feed-heading"><strong>📰 المنشورات العامة</strong><small>منشورات وإعلانات ومنتجات المشتركين</small></div>';}
   if(details.nextElementSibling!==feed)details.insertAdjacentElement("afterend",feed);
   const products=$("homeCustomerListingsPreview");if(products&&products.parentElement!==feed)feed.appendChild(products);
   const posts=$("fmPosts");if(posts&&posts.parentElement!==feed)feed.appendChild(posts);
   const oldAll=$("alamHomeAllPosts");if(oldAll&&oldAll!==feed)oldAll.style.setProperty("display","none","important");
-  ["alamHomeCleanSections","alamHomeCleanNav","homeMainTabs","homeListingTabs","marketplaceTypeTabs","alamAlibabaCategoryBrowse"].forEach(id=>{const el=$(id);if(el)el.style.setProperty("display","none","important");});
+  ["alamHomeCleanSections","alamHomeCleanNav","homeListingTabs","marketplaceTypeTabs","alamAlibabaCategoryBrowse"].forEach(id=>{const el=$(id);if(el)el.style.setProperty("display","none","important");});
   home.querySelectorAll(".community-hub,.home-friday-preview,.alam-home-products-head,.alam-publish-cta,.alam-home-search,.store-search,.store-tabs").forEach(el=>el.style.setProperty("display","none","important"));
  }
  function showDetails(id){
@@ -8397,6 +8403,20 @@ window.loadStadiumsPage=loadStadiumsPage;
  [250,700,1300,2200].forEach(ms=>setTimeout(run,ms));
 })();
 </script>
+
+<style id="kulshi-mobile-category-strip-below-grid-v1">
+/* Place the horizontal category navigation immediately below the homepage category grid. */
+#appView #home #homeMainTabs{
+ display:flex!important;flex-flow:row nowrap!important;align-items:center!important;
+ width:100%!important;max-width:100%!important;min-height:44px!important;
+ overflow-x:auto!important;overflow-y:hidden!important;gap:6px!important;
+ margin:0!important;padding:6px 9px!important;
+ background:#f3f7fc!important;border:0!important;border-bottom:1px solid #dce6f1!important;
+ border-radius:0!important;scrollbar-width:none!important;-webkit-overflow-scrolling:touch!important;
+}
+#appView #home #homeMainTabs::-webkit-scrollbar{display:none!important}
+#appView #home #homeMainTabs button{flex:0 0 auto!important;white-space:nowrap!important}
+</style>
 
 <script defer src="friday-market-reels.js?v=1"></script>
 <style id="kulshi-reference-full-app-v1">
