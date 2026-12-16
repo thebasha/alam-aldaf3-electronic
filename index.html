@@ -8673,20 +8673,44 @@ body:has(#loginView:not(.hidden)) #loginView .auth-register{background:#fff!impo
 (function(){
 "use strict";
 function createPromo(){const el=document.createElement("section");el.id="kulshiReferencePromo";el.dir="rtl";el.setAttribute("aria-label","إعلانات وعروض كلشي");el.innerHTML='<span class="promo-megaphone" aria-hidden="true">📣</span><div class="promo-copy"><strong>يحلك كل <em>شي</em></strong><small>كل خدماتك ومنتجاتك في تطبيق واحد</small></div><button type="button" onclick="openPublishPage()">اعلن معنا</button><span class="promo-gift" aria-hidden="true">🎁</span>';return el;}
-function arrange(){const home=document.getElementById("home");if(!home||home.dataset.referenceLayoutReady==="1")return;const brand=home.querySelector(".alam-home-brand"),hub=home.querySelector(".community-hub");if(!brand||!hub)return;home.dataset.referenceLayoutReady="1";
-const name=brand.querySelector(".alam-home-brand-name"),actions=brand.querySelector(".alam-home-brand-actions"),mark=brand.querySelector(".alam-home-brand-mark");if(name&&mark&&!name.contains(mark))name.insertBefore(mark,name.firstChild);if(name){const s=name.querySelector("strong"),b=name.querySelector("b");if(s)s.textContent="كلشي يمك";if(b)b.textContent="KULSHI";}
-let menu=document.getElementById("bashaMenuToggle");if(!menu){menu=document.createElement("button");menu.id="bashaMenuToggle";menu.type="button";menu.textContent="☰";menu.addEventListener("click",()=>{document.getElementById("bashaDrawer")?.classList.add("open");document.getElementById("bashaDrawerBackdrop")?.classList.add("open");});}menu.title="القائمة الرئيسية";menu.setAttribute("aria-label","القائمة الرئيسية");brand.insertBefore(menu,brand.firstChild);document.getElementById("bashaSideTools")?.remove();
-if(actions){const notice=brand.querySelector(".alam-home-notice");if(notice)actions.appendChild(notice);let lang=document.getElementById("kulshiHeaderLanguage");if(!lang){lang=document.createElement("button");lang.id="kulshiHeaderLanguage";lang.type="button";lang.textContent="ع";lang.title="تغيير اللغة";lang.addEventListener("click",()=>document.getElementById("langBtn")?.click());}actions.appendChild(lang);let profile=document.getElementById("kulshiHeaderProfile");if(!profile){profile=document.createElement("button");profile.id="kulshiHeaderProfile";profile.type="button";profile.textContent="👤";profile.title="حسابي";profile.addEventListener("click",()=>window.showPage&&window.showPage("profile"));}actions.appendChild(profile);}
-const search=home.querySelector(".alam-home-search");if(search)brand.insertAdjacentElement("afterend",search);
-let promo=document.getElementById("kulshiReferencePromo");if(!promo)promo=createPromo();hub.insertAdjacentElement("afterend",promo);
-const ad=home.querySelector(".alam-unified-ad-zone");if(ad&&promo.nextElementSibling!==ad)promo.insertAdjacentElement("afterend",ad);
-const tabs=document.getElementById("homeMainTabs");if(tabs&&ad)ad.insertAdjacentElement("afterend",tabs);
-const ordered=["all","vehicles","food","property","other"];if(tabs){ordered.forEach(key=>{const b=tabs.querySelector('[data-home-main-cat="'+key+'"]');if(b){tabs.appendChild(b);b.style.display="";b.textContent=({all:"الكل",vehicles:"السيارات",food:"المطاعم",property:"العقارات",other:"أخرى"})[key];}});tabs.querySelectorAll("[data-home-main-cat]").forEach(b=>{if(!ordered.includes(b.dataset.homeMainCat))b.style.display="none";});}
-const head=home.querySelector(".alam-home-products-head"),preview=document.getElementById("homeCustomerListingsPreview"),publish=home.querySelector(".alam-publish-cta"),typeTabs=document.getElementById("marketplaceTypeTabs");if(head&&tabs)tabs.insertAdjacentElement("afterend",head);if(publish&&head)head.insertAdjacentElement("afterend",publish);if(typeTabs&&publish)publish.insertAdjacentElement("afterend",typeTabs);if(preview&&typeTabs)typeTabs.insertAdjacentElement("afterend",preview);const friday=home.querySelector(".home-friday-preview");if(friday&&preview)preview.insertAdjacentElement("afterend",friday);
-const secondary=home.querySelector("#homeListingSearchSecondary")?.closest(".store-search");if(secondary)secondary.style.display="none";
-document.getElementById("kulshiHomeCategoryGrid")?.setAttribute("hidden","");document.getElementById("kulshiHomeCategoryDetails")?.setAttribute("hidden","");
+function arrange(){
+ const home=document.getElementById("home");if(!home)return;
+ const brand=home.querySelector(".alam-home-brand"),hub=home.querySelector(".community-hub");if(!brand||!hub)return;
+ home.dataset.referenceLayoutReady="1";
+ const name=brand.querySelector(".alam-home-brand-name"),actions=brand.querySelector(".alam-home-brand-actions"),mark=brand.querySelector(".alam-home-brand-mark");
+ if(name&&mark&&!name.contains(mark))name.insertBefore(mark,name.firstChild);
+ if(name){const s=name.querySelector("strong"),b=name.querySelector("b");if(s)s.textContent="كلشي يمك";if(b)b.textContent="KULSHI";}
+ let menu=document.getElementById("bashaMenuToggle");
+ if(!menu){menu=document.createElement("button");menu.id="bashaMenuToggle";menu.type="button";menu.textContent="☰";menu.addEventListener("click",()=>{document.getElementById("bashaDrawer")?.classList.add("open");document.getElementById("bashaDrawerBackdrop")?.classList.add("open");});}
+ menu.title="القائمة الرئيسية";menu.setAttribute("aria-label","القائمة الرئيسية");brand.insertBefore(menu,brand.firstChild);document.getElementById("bashaSideTools")?.remove();
+ if(actions){
+  const notice=brand.querySelector(".alam-home-notice");if(notice)actions.appendChild(notice);
+  let lang=document.getElementById("kulshiHeaderLanguage");if(!lang){lang=document.createElement("button");lang.id="kulshiHeaderLanguage";lang.type="button";lang.textContent="ع";lang.title="تغيير اللغة";lang.addEventListener("click",()=>document.getElementById("langBtn")?.click());}actions.appendChild(lang);
+  let profile=document.getElementById("kulshiHeaderProfile");if(!profile){profile=document.createElement("button");profile.id="kulshiHeaderProfile";profile.type="button";profile.textContent="👤";profile.title="حسابي";profile.addEventListener("click",()=>window.showPage&&window.showPage("profile"));}actions.appendChild(profile);
+ }
+ const search=home.querySelector(".alam-home-search");if(search&&brand.nextElementSibling!==search)brand.insertAdjacentElement("afterend",search);
+ hub.style.removeProperty("display");hub.style.removeProperty("visibility");
+ let promo=document.getElementById("kulshiReferencePromo");if(!promo)promo=createPromo();hub.insertAdjacentElement("afterend",promo);
+ const ad=home.querySelector(".alam-unified-ad-zone");if(ad&&promo.nextElementSibling!==ad)promo.insertAdjacentElement("afterend",ad);
+ const tabs=document.getElementById("homeMainTabs");if(tabs){tabs.style.removeProperty("display");tabs.style.removeProperty("visibility");if(ad)ad.insertAdjacentElement("afterend",tabs);}
+ const ordered=["all","vehicles","food","property","other"];
+ if(tabs){ordered.forEach(key=>{const b=tabs.querySelector('[data-home-main-cat="'+key+'"]');if(b){tabs.appendChild(b);b.style.display="";b.textContent=({all:"الكل",vehicles:"السيارات",food:"المطاعم",property:"العقارات",other:"أخرى"})[key];}});tabs.querySelectorAll("[data-home-main-cat]").forEach(b=>{if(!ordered.includes(b.dataset.homeMainCat))b.style.display="none";});}
+ const head=home.querySelector(".alam-home-products-head"),publish=home.querySelector(".alam-publish-cta"),typeTabs=document.getElementById("marketplaceTypeTabs");
+ const feed=document.getElementById("kulshiUnifiedFeed"),preview=document.getElementById("homeCustomerListingsPreview"),friday=home.querySelector(".home-friday-preview");
+ if(head&&tabs)tabs.insertAdjacentElement("afterend",head);
+ if(publish&&head)head.insertAdjacentElement("afterend",publish);
+ if(typeTabs){typeTabs.style.removeProperty("display");typeTabs.style.removeProperty("visibility");if(publish)publish.insertAdjacentElement("afterend",typeTabs);}
+ if(feed&&typeTabs){feed.style.removeProperty("display");feed.style.removeProperty("visibility");typeTabs.insertAdjacentElement("afterend",feed);}
+ else if(preview&&typeTabs)typeTabs.insertAdjacentElement("afterend",preview);
+ if(friday){friday.style.removeProperty("display");friday.style.removeProperty("visibility");if(feed)feed.insertAdjacentElement("afterend",friday);else if(preview)preview.insertAdjacentElement("afterend",friday);}
+ const secondary=home.querySelector("#homeListingSearchSecondary")?.closest(".store-search");if(secondary)secondary.style.display="none";
+ home.querySelectorAll(".alam-home-shortcuts").forEach(el=>el.style.setProperty("display","none","important"));
+ document.getElementById("kulshiHomeCategoryGrid")?.setAttribute("hidden","");
+ document.getElementById("kulshiHomeCategoryDetails")?.setAttribute("hidden","");
 }
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",arrange,{once:true});else arrange();window.addEventListener("load",arrange,{once:true});
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",arrange);else arrange();
+window.addEventListener("load",arrange);
+[350,850,1500,2400].forEach(ms=>setTimeout(arrange,ms));
 })();
 </script>
 </body>
