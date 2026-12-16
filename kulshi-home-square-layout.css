@@ -278,3 +278,31 @@
   #appView #home #homeCustomerListingsPreview .store-grid,
   #appView #home #kulshiUnifiedFeed #fmPosts{gap:6px!important}
 }
+
+
+/* FINAL OVERRIDE v3: real main launcher visible before ads; zero tile gaps. */
+#appView #home #alamHomeUnifiedCategories{
+ display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ gap:5px!important;width:100%!important;margin:0!important;padding:5px!important;box-sizing:border-box!important;
+}
+#appView #home #alamHomeUnifiedCategories>button{
+ aspect-ratio:1/1!important;min-height:0!important;height:auto!important;margin:0!important;padding:4px 2px!important;
+}
+#appView #home #kulshiHomeCategoryGrid{display:none!important}
+#appView #home #homeCustomerListingsPreview,
+#appView #home #homeCustomerListingsPreview.list,
+#appView #home #kulshiUnifiedFeed #homeCustomerListingsPreview{margin:0!important;padding:0!important;gap:0!important}
+#appView #home #homeCustomerListingsPreview .store-grid,
+#appView #home #homeCustomerListingsPreview .home-category-panel .store-grid,
+#appView #home #kulshiUnifiedFeed #fmPosts{gap:0!important;column-gap:0!important;row-gap:0!important;margin:0!important;padding:0!important}
+#appView #home #homeCustomerListingsPreview .store-item,
+#appView #home #homeCustomerListingsPreview .listing-card,
+#appView #home #homeCustomerListingsPreview .product-card,
+#appView #home #kulshiUnifiedFeed #fmPosts>.post-card,
+#appView #home #kulshiUnifiedFeed #fmPosts>.listing-card,
+#appView #home #kulshiUnifiedFeed #fmPosts>.product-card{margin:0!important;border-radius:0!important}
+@media(min-width:650px){
+ #appView #home #alamHomeUnifiedCategories{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+ #appView #home #homeCustomerListingsPreview .store-grid,
+ #appView #home #kulshiUnifiedFeed #fmPosts{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
