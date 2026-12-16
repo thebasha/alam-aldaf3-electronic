@@ -9702,3 +9702,44 @@ body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) #loginBtn {
   pointer-events: auto !important;
 }
 </style>
+
+
+<style id="kulshi-login-emergency-interaction-v2">
+/* Emergency login recovery: keep the visible sign-in surface above stale
+   dialogs/backdrops and restore touch, pointer and keyboard focus. */
+body:has(#loginView:not(.hidden)) .shell {
+  position: relative !important;
+  z-index: 2147483000 !important;
+  isolation: isolate !important;
+  transform: none !important;
+  filter: none !important;
+}
+body:has(#loginView:not(.hidden)) #loginView {
+  position: relative !important;
+  z-index: 2147483001 !important;
+  pointer-events: auto !important;
+  transform: none !important;
+  filter: none !important;
+}
+body:has(#loginView:not(.hidden)) #loginView :is(
+  #signInPanel, #signUpPanel, #phoneLoginPanel, .auth-card,
+  .field, label, input, select, textarea, button, a
+) {
+  pointer-events: auto !important;
+  touch-action: manipulation !important;
+}
+body:has(#loginView:not(.hidden)) #loginView :is(input,select,textarea) {
+  position: relative !important;
+  z-index: 2147483002 !important;
+  user-select: text !important;
+  -webkit-user-select: text !important;
+}
+body:has(#loginView:not(.hidden)) #loginView :is(button,a) {
+  position: relative !important;
+  z-index: 2147483002 !important;
+  cursor: pointer !important;
+}
+body:has(#loginView:not(.hidden)) #loginView :is(.entry-skyline,.entry-dome,.entry-minaret,.entry-clock,.entry-palm) {
+  pointer-events: none !important;
+}
+</style>
