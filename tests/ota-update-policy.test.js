@@ -15,7 +15,7 @@ const valid = {
 };
 
 test("accepts only a valid bundle for this app and native version", () => {
-  const result = validateOtaManifest(valid, 1263264);
+  const result = validateOtaManifest(valid, 1264);
   assert.equal(result.ok, true);
   assert.equal(result.bundleId, bundleId);
   assert.equal(result.checksum, checksum);
