@@ -8230,16 +8230,28 @@ window.loadStadiumsPage=loadStadiumsPage;
  "use strict";
  const $=id=>document.getElementById(id);
  const categories=[
-  {id:"doctors",icon:"🩺",title:"قسم الأطباء",hint:"الدليل الطبي والحجوزات",subs:[["دليل الأطباء","doctor"],["دليل الصيدليات","pharmacy"],["ملف الطبيب والصيدلية","medical-profile"],["الحجوزات الطبية","medical-requests"]]},
-  {id:"teachers",icon:"🎓",title:"قسم المدرسين",hint:"المدرسون والغرف والطلاب",subs:[["غرف المدرسين والطلاب","teachers"]]},
-  {id:"traders",icon:"🏪",title:"قسم التجار",hint:"المتاجر ومنشورات التجار",subs:[["قائمة التجار","trader"],["منتجات وأسعار الجملة","trader"]]},
-  {id:"offices",icon:"🏢",title:"قسم المكاتب",hint:"المكاتب والخدمات المحلية",subs:[["المكاتب والخدمات","office"]]},
-  {id:"taxi",icon:"🚕",title:"قسم التكسي",hint:"التكسي والنقل والتوصيل",subs:[["طلب تكسي أو توصيل","transport"]]},
-  {id:"stadiums",icon:"⚽",title:"قسم الملاعب",hint:"الملاعب والحجوزات",subs:[["استعراض الملاعب والحجز","stadiums"]]}
+  {id:"shopping",icon:"🛒",title:"تسوق ومنتجات",hint:"المنتجات والإعلانات والتصنيفات",subs:[["فتح المتجر","products"],["الهواتف والإكسسوارات","cat:accessories"],["قطع الغيار","cat:spare_parts"],["البطاقات والأرصدة","cat:cards"],["الألعاب","cat:games"],["المواد الغذائية","cat:food"],["الكوزمتك","cat:cosmetics"],["منتجات متنوعة","cat:other"]]},
+  {id:"taxi",icon:"🚕",title:"تكسي وتوصيل",hint:"طلبات النقل والتوصيل",subs:[["طلب تكسي أو توصيل","transport"]]},
+  {id:"doctors",icon:"👨‍⚕️",title:"أطباء وصيدليات",hint:"الدليل الطبي والحجوزات",subs:[["دليل الأطباء","doctor"],["دليل الصيدليات","pharmacy"],["ملف الطبيب والصيدلية","medical-profile"],["الحجوزات الطبية","medical-requests"]]},
+  {id:"traders",icon:"🏪",title:"تجار ومحلات",hint:"المتاجر ومنشورات التجار",subs:[["قائمة التجار","trader"],["منتجات وأسعار الجملة","trader"]]},
+  {id:"offices",icon:"🏢",title:"مكاتب وخدمات",hint:"المكاتب والخدمات المحلية",subs:[["المكاتب والخدمات","office"]]},
+  {id:"solar",icon:"☀️",title:"طاقة شمسية وكهربائيات",hint:"الألواح والبطاريات والمعدات الكهربائية",subs:[["منتجات الطاقة الشمسية","cat:solar_energy"],["المعدات الكهربائية","cat:electrical"]]},
+  {id:"property",icon:"🏡",title:"عقارات وبناء",hint:"العقارات ومواد البناء",subs:[["العقارات والمنازل","cat:property"],["المواد الإنشائية","cat:construction"]]},
+  {id:"jobs",icon:"💼",title:"وظائف وفرص عمل",hint:"الوظائف وطلبات العمل",subs:[["الوظائف وفرص العمل","work:jobs"]]},
+  {id:"stadiums",icon:"⚽",title:"ملاعب وحجوزات",hint:"الملاعب ومواعيد الحجز",subs:[["استعراض الملاعب والحجز","stadiums"]]},
+  {id:"friday",icon:"👥",title:"سوق جمعة",hint:"منشورات المجتمع والإعلانات",subs:[["فتح سوق الجمعة","friday"]]},
+  {id:"ai",icon:"🤖",title:"مساعد ذكي",hint:"المساعد الذكي",subs:[["فتح المساعد الذكي","ai"]]},
+  {id:"teachers",icon:"🎓",title:"المدرسون والدورات",hint:"غرف المدرسين والطلاب",subs:[["غرف المدرسين والطلاب","teachers"]]}
  ];
  function go(action){
   if(action==="teachers"){window.showPage("profile");setTimeout(()=>{const p=document.getElementById("teacherClassroomPanel");if(p){p.classList.remove("hidden");p.scrollIntoView({behavior:"smooth",block:"start"});}},350);return;}
   if(action==="products"){window.showPage("customer-ads");return;}
+  if(action.startsWith("cat:")){
+   const category=action.slice(4);
+   window.showPage("customer-ads");
+   setTimeout(()=>{const b=document.querySelector('#homeListingTabs [data-home-cat="'+category+'"],#homeMainTabs [data-home-main-cat="'+category+'"]');if(b)b.click();},80);
+   return;
+  }
   if(action.startsWith("cat:")){
    window.showPage("customer-ads");
    const id=action.slice(4),b=document.querySelector('#homeListingTabs [data-home-cat="'+id+'"],#homeMainTabs [data-home-main-cat="'+id+'"],#alamHomeUnifiedCategories [data-home-main-cat="'+id+'"]');
@@ -9789,3 +9801,47 @@ body:has(#appView:not(.hidden)) .home-listing-tabs button{padding:6px 9px!import
 }
 </style>
 \n
+<style id="kulshi-all-sections-app-icons-v1">
+/* All approved sections use consistent compact app-launcher icons. */
+#appView #home #kulshiHomeCategoryGrid{
+ display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ gap:5px!important;margin:7px 6px 8px!important;padding:0!important;
+ direction:rtl!important;background:transparent!important;
+}
+#appView #home #kulshiHomeCategoryGrid>.kulshi-home-category-card{
+ box-sizing:border-box!important;display:flex!important;flex-direction:column!important;
+ align-items:center!important;justify-content:center!important;gap:5px!important;
+ width:100%!important;min-width:0!important;min-height:0!important;
+ aspect-ratio:1/1!important;padding:5px 2px!important;margin:0!important;
+ border:1px solid #e0e8f2!important;border-radius:12px!important;
+ background:linear-gradient(145deg,#fff,#f4f8fd)!important;
+ box-shadow:0 2px 7px rgba(20,55,90,.06)!important;text-align:center!important;
+}
+#appView #home #kulshiHomeCategoryGrid .kulshi-category-icon{
+ display:grid!important;place-items:center!important;flex:0 0 34px!important;
+ width:34px!important;height:34px!important;min-width:34px!important;
+ border-radius:10px!important;background:#eaf3ff!important;
+ font-size:21px!important;line-height:1!important;
+}
+#appView #home #kulshiHomeCategoryGrid .kulshi-home-category-card>span:last-child{display:block!important;min-width:0!important;width:100%!important}
+#appView #home #kulshiHomeCategoryGrid strong{
+ display:block!important;font-size:9px!important;font-weight:900!important;
+ line-height:1.3!important;color:#123b68!important;overflow-wrap:anywhere!important;
+}
+#appView #home #kulshiHomeCategoryGrid small{display:none!important}
+#appView #home #kulshiHomeCategoryGrid>.kulshi-home-category-card[aria-expanded="true"]{
+ border:2px solid #d4a83e!important;background:#fff9e9!important;
+}
+@media(min-width:520px){
+ #appView #home #kulshiHomeCategoryGrid{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:8px!important}
+}
+@media(min-width:760px){
+ #appView #home #kulshiHomeCategoryGrid{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:10px!important}
+}
+@media(max-width:360px){
+ #appView #home #kulshiHomeCategoryGrid{gap:4px!important;margin-inline:4px!important}
+ #appView #home #kulshiHomeCategoryGrid>.kulshi-home-category-card{padding:4px 1px!important;border-radius:10px!important}
+ #appView #home #kulshiHomeCategoryGrid .kulshi-category-icon{flex-basis:30px!important;width:30px!important;height:30px!important;min-width:30px!important;font-size:18px!important}
+ #appView #home #kulshiHomeCategoryGrid strong{font-size:8px!important}
+}
+</style>
