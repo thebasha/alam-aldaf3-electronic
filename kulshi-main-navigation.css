@@ -31,3 +31,23 @@
 
 /* The new category tiles replace the legacy category buttons; keep the old markup for compatibility without showing duplicates. */
 #home .community-hub > .community-grid{display:none!important}
+
+
+/* Pinned main categories are shown only on the home screen. Keep their data and
+   destinations intact; hide only the duplicate navigation UI on other pages. */
+#appView .page:not(#home) .community-hub,
+#appView .page:not(#home) .community-grid-six,
+#appView .page:not(#home) .main-sections-grid,
+#appView .page:not(#home) #alamHomeCleanSections,
+#appView .page:not(#home) #alamHomeUnifiedCategories,
+#appView .page:not(#home) #homeMainTabs,
+#appView .page:not(#home) #kulshiMainCategoryNavigation,
+#appView .page:not(#home) .kulshi-main-category-grid,
+#appView .page:not(#home) .kulshi-category-details {
+  display: none !important;
+}
+
+/* The old standalone sections page duplicates the home categories. */
+#appView #mainSectionsPage {
+  display: none !important;
+}
