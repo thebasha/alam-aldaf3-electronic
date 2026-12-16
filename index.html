@@ -9657,3 +9657,47 @@ if(typeof MutationObserver!=="undefined"){
  #home #alamAlibabaCategoryBrowse button strong{font-size:8px!important}
 }
 </style>
+
+
+<style id="kulshi-login-viewport-scroll-fix-v1">
+/* Fix sign-in clipping: keep the login card scrollable on short mobile/WebView viewports. */
+html, body {
+  height: auto !important;
+  min-height: 100% !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+}
+body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) {
+  height: auto !important;
+  min-height: 100svh !important;
+  min-height: 100dvh !important;
+  overflow-y: auto !important;
+}
+body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .shell {
+  display: block !important;
+  height: auto !important;
+  min-height: 100svh !important;
+  min-height: 100dvh !important;
+  max-height: none !important;
+  overflow: visible !important;
+  justify-content: initial !important;
+  align-items: stretch !important;
+  padding-bottom: max(24px, env(safe-area-inset-bottom)) !important;
+}
+body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) #loginView {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+  margin-top: 0 !important;
+  margin-bottom: 18px !important;
+}
+body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) #signInPanel,
+body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) #signInPanel .field,
+body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) #signInPanel input,
+body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) #loginBtn {
+  position: relative !important;
+  z-index: 3 !important;
+  pointer-events: auto !important;
+}
+</style>
