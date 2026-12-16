@@ -499,6 +499,7 @@ button:focus-visible{outline:2px solid #d9a92e!important;outline-offset:2px}
 
 </style>
 <script src="./firebase.bundle.js?v=20261208-1"></script>
+<script async src="./auth-login-standalone.js?v=20261216-3"></script>
 <script defer src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 
@@ -544,7 +545,7 @@ body:has(#loginView:not(.hidden)) #loginView{max-width:540px!important;padding:c
 @media(max-width:360px){.entry-orb{flex-basis:54px;width:54px;height:54px;font-size:32px;border-radius:17px}.entry-refresh .auth-services span{font-size:8px;padding:5px 6px}}
 </style>
 
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" crossorigin="anonymous"><style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" media="print" onload="this.media='all'" crossorigin="anonymous"><style>
 .taxi-map-panel{margin-top:14px;padding:12px}.taxi-map-actions{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.taxi-map-actions button{font-size:12px;padding:9px 11px}#taxiMap{height:340px;width:100%;border-radius:14px;overflow:hidden;border:1px solid #168bd4;background:#dce7ed;z-index:1}.taxi-map-panel .leaflet-container{font-family:Tahoma,Arial,sans-serif;z-index:1}.taxi-map-panel .leaflet-control-attribution{font-size:9px}@media(max-width:420px){#taxiMap{height:290px}.taxi-map-actions button{flex:1 1 45%}}
 </style><style id="alam-download-qr-style">
 .app-download-qr{margin:16px 0 4px;padding:14px;border:1px solid #d8ad4d;border-radius:16px;background:linear-gradient(145deg,#092544,#06152b);color:#fff;text-align:center}
@@ -951,6 +952,69 @@ body:has(#loginView:not(.hidden)) .auth-message{color:#45658d}
 @media(max-width:390px){.kulshi-entry-v3{padding:20px 12px 16px;min-height:330px}.entry-k-logo{width:74px;height:74px}.entry-brand-copy strong{font-size:29px}.entry-tagline{font-size:15px;padding:10px 16px}.entry-shortcuts{gap:6px}.entry-shortcuts>div{min-height:84px;border-radius:16px}.entry-shortcuts span{font-size:25px}.entry-shortcuts b{font-size:10px}}
 </style>
 <link rel="stylesheet" href="friday-market-reels.css?v=1">
+
+<style id="kulshi-home-feed-layout-v2">
+/* Homepage: compact category navigation, ad strips, then live posts. */
+#home .alam-home-shortcuts-top{display:none!important}
+#home .community-hub{display:block!important;margin:0!important;padding:0!important}
+#home .community-grid.community-grid-six{
+ display:flex!important;flex-wrap:nowrap!important;gap:0!important;
+ overflow-x:auto!important;overflow-y:hidden!important;white-space:nowrap;
+ margin:0!important;padding:5px 0!important;border:0!important;
+ scrollbar-width:thin;scroll-snap-type:x proximity;
+}
+#home .community-grid.community-grid-six>button{
+ flex:0 0 auto!important;min-width:88px!important;width:auto!important;
+ min-height:54px!important;height:54px!important;margin:0!important;
+ padding:5px 9px!important;gap:3px!important;border:0!important;
+ border-inline-end:1px solid rgba(100,116,139,.18)!important;
+ border-radius:0!important;box-shadow:none!important;background:transparent!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;
+ justify-content:center!important;scroll-snap-align:start;
+}
+#home .community-grid.community-grid-six>button>span{font-size:19px!important;line-height:1.1!important}
+#home .community-grid.community-grid-six>button>b{font-size:11px!important;line-height:1.2!important;white-space:nowrap}
+#home .community-grid.community-grid-six>button>small{display:none!important}
+#home .alam-unified-ad-zone{
+ display:flex!important;flex-direction:column!important;gap:0!important;
+ width:100%!important;max-width:100%!important;margin:0!important;padding:0!important;
+ border-radius:0!important;box-shadow:none!important;
+}
+#home .alam-ad-google-slot,#home .alam-revenue-ad-bar{
+ min-height:34px!important;margin:0!important;padding:6px 10px!important;
+ border-radius:0!important;display:flex!important;align-items:center!important;
+ justify-content:space-between!important;gap:8px!important;
+}
+#home .alam-unified-ticker-mount:empty{display:none!important}
+#home .alam-unified-ad-row{display:flex!important;gap:0!important;margin:0!important;padding:0!important}
+#home .alam-unified-ad-row>*{border-radius:0!important;margin:0!important;min-width:0!important}
+#home .alam-home-products-head{margin:8px 0 4px!important;padding:0 8px!important}
+#home .alam-publish-cta{margin:0!important;border-radius:0!important;min-height:38px!important}
+#home #marketplaceTypeTabs,#home #homeMainTabs{gap:0!important;margin:0!important;padding:4px 0!important;border-radius:0!important}
+#home #marketplaceTypeTabs button,#home #homeMainTabs button{margin:0!important;border-radius:0!important}
+#home .store-search{margin:0!important;padding:4px 0!important}
+#home #homeCustomerListingsPreview,
+#home #homeCustomerListingsPreview.list,
+#home .home-friday-preview{margin:0!important;padding:0!important;gap:0!important}
+#home #homeCustomerListingsPreview>.panel,
+#home #homeCustomerListingsPreview>.listing-card,
+#home #homeCustomerListingsPreview>.product-card,
+#home #homeCustomerListingsPreview>.post-card,
+#home #homeCustomerListingsPreview>.card{
+ margin:0!important;border-radius:0!important;
+}
+#home #homeCustomerListingsPreview .listing-card,
+#home #homeCustomerListingsPreview .product-card,
+#home #homeCustomerListingsPreview .post-card{border-inline:0!important;border-radius:0!important}
+#home .alam-home-search{margin:0!important;padding:4px 0!important}
+#home .home-friday-preview{border-radius:0!important;margin:0!important}
+@media(min-width:700px){
+ #home .community-grid.community-grid-six{justify-content:flex-start}
+ #home .community-grid.community-grid-six>button{min-width:104px!important}
+}
+</style>
+
+<link rel="stylesheet" href="./kulshi-home-square-layout.css?v=3">
 </head>
 <body>
 <style id="sadaqa-shortcut-style">
@@ -1072,23 +1136,13 @@ body:has(#loginView:not(.hidden)) .auth-message{color:#45658d}
    <button type="button" data-home-shortcut="friday" aria-label="سوق الجمعة" aria-expanded="false" title="سوق الجمعة"><span>🏪</span></button>
   </div>
   <section id="homeShortcutDetails" class="home-shortcut-details" dir="rtl" aria-live="polite" hidden></section>
-<section class="community-hub" dir="rtl" aria-label="الأقسام الرئيسية"><div class="community-grid community-grid-six">
-<button type="button" onclick="showPage('profile');setTimeout(()=>document.getElementById('teacherClassroomPanel')?.scrollIntoView({behavior:'smooth'}),180)"><span>🎓</span><b>المدرسين</b><small>الدروس والطلاب والدورات التعليمية</small></button>
- <button type="button" onclick="showPage('doctorDirectoryPage');directory('doctor')"><span>🩺</span><b>الأطباء</b><small>دليل الأطباء والاختصاصات والحجوزات</small></button>
-<button type="button" onclick="openCommunityListings('trader')"><span>🏪</span><b>التجار</b><small>المتاجر والمنتجات وأسعار الجملة</small></button>
-<button type="button" onclick="openCommunityListings('office')"><span>🏢</span><b>المكاتب والمحال</b><small>الخدمات والبيع بالمفرد</small></button>
-<button type="button" onclick="showPage('alamWorkTransportPage');setTimeout(()=>document.querySelector('[data-aw-mode=jobs]')?.click(),100)"><span>💼</span><b>العمل والوظائف</b><small>فرص العمل وطلبات التوظيف</small></button>
-<button type="button" onclick="showPage('transport')"><span>🚕</span><b>التكسي والنقل</b><small>تكسي وتوصيل ونقل الأحمال</small></button>
-<button type="button" onclick="showPage('customer-ads')"><span>🛍️</span><b>المتجر المختلط</b><small>منتجات وإعلانات ومنشورات الجميع</small></button>
-<button type="button" onclick="showPage('stadiumsPage');window.loadStadiumsPage&&window.loadStadiumsPage()"><span>⚽</span><b>الملاعب والحجوزات</b><small>ملاعب سباعية وسداسية وحجز المواعيد</small></button>
-</div></section><div class="alam-home-products-head" dir="rtl"><h3>🛒 أحدث المنتجات</h3><button type="button" onclick="showPage('customer-ads')">المزيد ❮</button></div>
-  <button class="primary full alam-publish-cta" type="button" onclick="openPublishPage()">＋ نشر منتج جديد</button>
-  <div class="store-tabs" id="marketplaceTypeTabs" aria-label="قوائم السوق" style="display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap"><button type="button" class="active" data-market-type="all">🛍️ الكل</button><button type="button" data-market-type="trader">📦 قائمة التاجر · جملة</button><button type="button" data-market-type="office">🏢 قائمة المكتب · مفرد</button></div>
-  <div class="store-search"><input id="homeListingSearchSecondary" type="search" placeholder="ابحث عن منتج أو وصف..." autocomplete="off" aria-label="ابحث في منتجات المستخدمين"></div>
-  <div class="store-tabs home-listing-tabs" id="homeMainTabs" aria-label="أقسام المنتجات">
-   <button class="active" type="button" data-home-main-cat="all">الكل</button><button type="button" data-home-main-cat="accessories">الهواتف والإكسسوارات</button><button type="button" data-home-main-cat="spare_parts">قطع الغيار</button><button type="button" data-home-main-cat="cards">البطاقات والأرصدة</button><button type="button" data-home-main-cat="games">الألعاب</button><button type="button" data-home-main-cat="property">العقارات</button><button type="button" data-home-main-cat="vehicles">السيارات والدراجات</button><button type="button" data-home-main-cat="pets">الطيور والحيوانات</button><button type="button" data-home-main-cat="food">المواد الغذائية</button><button type="button" data-home-main-cat="cosmetics">💄 الكوزمتك</button><button type="button" data-home-main-cat="construction">المواد الإنشائية</button><button type="button" data-home-main-cat="other">متنوع</button>
-  </div>
-  <div id="homeCustomerListingsPreview" class="list"><div class="panel empty">جارٍ تحميل منتجات المستخدمين…</div></div>
+<section class="community-hub" dir="rtl" aria-label="الأقسام الرئيسية"><div class="community-grid community-grid-five">
+<button type="button" onclick="showPage('customer-ads')"><span>🛍️</span><b>التسوق</b><small>المنتجات والمستهلك</small></button>
+<button type="button" onclick="showPage('doctorDirectoryPage');directory('doctor')"><span>🩺</span><b>الأطباء</b><small>الأطباء والصيدليات</small></button>
+<button type="button" onclick="openCommunityListings('office')"><span>🏬</span><b>المكاتب والمحال</b><small>المكاتب والتجار والخدمات</small></button>
+<button type="button" onclick="showPage('alamWorkTransportPage');setTimeout(()=>document.querySelector('[data-aw-mode=jobs]')?.click(),100)"><span>💼</span><b>العمل</b><small>الوظائف وفرص العمل</small></button>
+<button type="button" onclick="showPage('transport')"><span>🚕</span><b>التكسي والتوصيل</b><small>النقل وخدمات التوصيل</small></button>
+</div></section>
   <section class="alam-ad-banner alam-unified-ad-zone" dir="rtl" aria-label="أشرطة الإعلانات">
    <div class="alam-ad-google-slot"><span>📢 شريط إعلانات التطبيق والعروض</span></div>
    <div class="alam-unified-ticker-mount" id="alamUnifiedTickerMount" aria-live="polite"></div>
@@ -1100,7 +1154,15 @@ body:has(#loginView:not(.hidden)) .auth-message{color:#45658d}
     <section class="home-wallet-shortcut home-wallet-in-ad" aria-label="ملخص المحفظة"><div><small>💳 محفظتك الرقمية</small><strong><span id="homeWalletBalance">0</span> د.ع</strong><span class="home-wallet-number" id="homeWalletNumber">رصيدك داخل التطبيق</span></div><button type="button" onclick="showPage('wallet')">فتح المحفظة ←</button></section>
     <button type="button" class="alam-home-offers-card" onclick="showPage('customer-ads')"><span class="alam-home-offers-icon">🔥</span><span class="alam-home-offers-copy"><b>عروضك وإعلاناتك</b><small>شاهد عروض المشتركين والمنتجات</small></span><span class="alam-home-offers-arrow">‹</span></button>
    </div>
-  </section>
+  </section><div class="alam-home-products-head" dir="rtl"><h3>🛒 أحدث المنتجات</h3><button type="button" onclick="showPage('customer-ads')">المزيد ❮</button></div>
+  <button class="primary full alam-publish-cta" type="button" onclick="openPublishPage()">＋ نشر منتج جديد</button>
+  <div class="store-tabs" id="marketplaceTypeTabs" aria-label="قوائم السوق" style="display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap"><button type="button" class="active" data-market-type="all">🛍️ الكل</button><button type="button" data-market-type="trader">📦 قائمة التاجر · جملة</button><button type="button" data-market-type="office">🏢 قائمة المكتب · مفرد</button></div>
+  <div class="store-search"><input id="homeListingSearchSecondary" type="search" placeholder="ابحث عن منتج أو وصف..." autocomplete="off" aria-label="ابحث في منتجات المستخدمين"></div>
+  <div class="store-tabs home-listing-tabs" id="homeMainTabs" aria-label="أقسام المنتجات">
+   <button class="active" type="button" data-home-main-cat="all">الكل</button><button type="button" data-home-main-cat="accessories">الهواتف والإكسسوارات</button><button type="button" data-home-main-cat="spare_parts">قطع الغيار</button><button type="button" data-home-main-cat="cards">البطاقات والأرصدة</button><button type="button" data-home-main-cat="games">الألعاب</button><button type="button" data-home-main-cat="property">العقارات</button><button type="button" data-home-main-cat="vehicles">السيارات والدراجات</button><button type="button" data-home-main-cat="pets">الطيور والحيوانات</button><button type="button" data-home-main-cat="food">المواد الغذائية</button><button type="button" data-home-main-cat="cosmetics">💄 الكوزمتك</button><button type="button" data-home-main-cat="construction">المواد الإنشائية</button><button type="button" data-home-main-cat="other">متنوع</button>
+  </div>
+  <div id="homeCustomerListingsPreview" class="list"><div class="panel empty">جارٍ تحميل منتجات المستخدمين…</div></div>
+
   <div class="alam-home-search store-search"><input id="homeListingSearch" type="search" placeholder="ابحث عن منتج أو خدمة..." autocomplete="off" aria-label="ابحث عن منتج أو خدمة"></div>
   <div class="hidden" aria-hidden="true"><div id="homeServices"></div><div id="homePayments"></div><div id="recentList"></div></div>
   <section class="home-friday-preview" dir="rtl"><div class="rowitem"><div><h3>🟣 سوق الجمعة</h3><p>منشورات وأخبار المشتركين — تصفح المجتمع في مكان واحد.</p></div><button type="button" onclick="showPage('fridayMarketPage')">فتح السوق ←</button></div><div class="home-friday-cats"><span>🚗 سيارات</span><span>🏠 عقارات</span><span>📱 هواتف</span><span>🛋️ أثاث</span><span>👕 ملابس</span><span>🧰 خدمات</span><span>🛍️ متنوع</span></div></section>
@@ -2437,7 +2499,7 @@ async function loadWalletHistory(){
  if(snap.empty){$("walletHistory").innerHTML='<div class="panel empty">لا توجد حركات مالية حتى الآن.</div>';return;}
  $("walletHistory").innerHTML=snap.docs.map(doc=>{const x=doc.data();const label=({transfer_in:"استلام تحويل",transfer_out:"إرسال تحويل",deposit:"إيداع",withdrawal:"سحب",subscription_payment:"دفع اشتراك",product_payment:"شراء منتج"})[x.type]||"عملية محفظة";return '<div class="panel rowitem"><span><strong>'+label+'</strong><small class="muted" style="display:block">'+(x.createdAt&&x.createdAt.toDate?x.createdAt.toDate().toLocaleString("ar-IQ"):"")+'</small></span><strong>'+Number(x.amountIQD||0).toLocaleString("en-US")+' د.ع</strong></div>';}).join("");
 }
-async function showApp(){resetInactivityTimer();$("loginView").classList.add("hidden");$("appView").classList.remove("hidden");$("nav").classList.remove("hidden");
+async function showApp(){if(window.__kulshiAppReady)return;if(window.__kulshiAppPromise)return window.__kulshiAppPromise;window.__kulshiAppPromise=(async()=>{try{resetInactivityTimer();$("loginView").classList.add("hidden");$("appView").classList.remove("hidden");$("nav").classList.remove("hidden");
 /* Manager publishing and push-notification workspace */
 (function(){
  const dashboard=document.getElementById("adminDashboard");
@@ -2452,7 +2514,7 @@ async function showApp(){resetInactivityTimer();$("loginView").classList.add("hi
  document.getElementById("sendDirectPushBtn").addEventListener("click",async()=>{const b=document.getElementById("sendDirectPushBtn"),state=document.getElementById("directPushState");b.disabled=true;state.textContent="جارٍ الإرسال…";try{const audience=document.getElementById("directPushAudience").value;const result=await walletFunctions.httpsCallable("sendAppPushNotification")({title:document.getElementById("directPushTitle").value,body:document.getElementById("directPushBody").value,audience,targetUid:document.getElementById("directPushUid").value.trim()});state.textContent="اكتمل الإرسال إلى "+result.data.sent+" جهاز، وتعذر الإرسال إلى "+result.data.failed+". الأجهزة المسجلة: "+result.data.registeredDevices+".";}catch(e){state.textContent=e.message||"تعذر إرسال الإشعار.";}finally{b.disabled=false;}});
 })();
 
-applyLang();const startupTasks=[["المحفظة الرقمية",loadWalletAccount],["الملف الشخصي",loadProfileEditor],["الرسائل والشكاوى",loadMyFeedback],["صلاحيات المدير",checkAdminAccess],["طلب معلومات التحقق",loadMemberVerificationRequest],["اشتراك التاجر",loadTraderSubscription]];Promise.allSettled(startupTasks.map(async([label,task])=>{try{await task();}catch(error){console.error("App startup task failed ("+label+"):",error);}}));if(window.startAdMob)try{window.startAdMob();}catch(error){console.error("AdMob startup:",error);}}
+applyLang();const startupTasks=[["المحفظة الرقمية",loadWalletAccount],["الملف الشخصي",loadProfileEditor],["الرسائل والشكاوى",loadMyFeedback],["صلاحيات المدير",checkAdminAccess],["طلب معلومات التحقق",loadMemberVerificationRequest],["اشتراك التاجر",loadTraderSubscription]];Promise.allSettled(startupTasks.map(async([label,task])=>{try{await task();}catch(error){console.error("App startup task failed ("+label+"):",error);}}));if(window.startAdMob)try{window.startAdMob();}catch(error){console.error("AdMob startup:",error);}window.__kulshiAppReady=true;}catch(error){console.error("Application startup failed:",error);window.__kulshiAppReady=false;document.getElementById("appView")?.classList.add("hidden");document.getElementById("nav")?.classList.add("hidden");document.getElementById("loginView")?.classList.remove("hidden");const message=document.getElementById("authMessage");if(message){message.textContent="تعذر إكمال تشغيل التطبيق. تحقق من اتصال الإنترنت ثم أعد المحاولة.";message.dataset.state="error";}throw error;}finally{window.__kulshiAppPromise=null;}})();return window.__kulshiAppPromise;}
 async function checkAdminAccess(){
  const btn=$("openAdminBtn"),state=$("adminAccessState");
  if(!auth.currentUser){if(btn)btn.classList.add("hidden");return false;}
@@ -2634,6 +2696,7 @@ async function loadAdminDashboard(){
 
 document.addEventListener("click",async e=>{const t=e.target.closest("[data-taxi-subscription]");if(t){if(!(await checkAdminAccess()))return;const uid=t.dataset.taxiSubscription,active=t.dataset.active==="true";if(!confirm(active?"إيقاف اشتراك صاحب التكسي مؤقتاً؟":"تفعيل اشتراك صاحب التكسي؟"))return;t.disabled=true;try{await db.collection("users").doc(uid).update({subscriptionStatus:active?"inactive":"active",subscriptionStatusUpdatedAt:firebase.firestore.FieldValue.serverTimestamp(),subscriptionStatusUpdatedBy:auth.currentUser.uid});await loadAdminDashboard();}catch(err){console.error(err);alert("تعذر تحديث اشتراك التكسي. تحقق من صلاحية المدير وقواعد Firestore.");}finally{t.disabled=false;}return;}const b=e.target.closest("[data-user-ban]");if(!b)return;if(!(await checkAdminAccess()))return;const uid=b.dataset.userBan,wasBanned=b.dataset.banned==="true";if(!confirm(wasBanned?"رفع الحظر عن هذا المستخدم؟":"إيقاف / حظر هذا المستخدم ومنعه من استخدام التطبيق؟"))return;b.disabled=true;try{await db.collection("users").doc(uid).update({accountStatus:wasBanned?"active":"banned",accountStatusUpdatedAt:firebase.firestore.FieldValue.serverTimestamp(),accountStatusUpdatedBy:auth.currentUser.uid});await loadAdminDashboard();}catch(err){console.error(err);alert("تعذر تغيير حالة المستخدم. تحقق من صلاحيات المدير وقواعد Firestore.");}finally{b.disabled=false;}});
 function presentLoginScreen(){
+ window.__kulshiAppReady=false;
  clearTimeout(inactivityTimer);
  $("appView")?.classList.add("hidden");
  $("nav")?.classList.add("hidden");
@@ -2642,7 +2705,7 @@ function presentLoginScreen(){
  $("phoneLoginPanel")?.classList.add("hidden");
  $("signUpPanel")?.classList.add("hidden");
  if($("password"))$("password").value="";
- if($("authMessage")){$("authMessage").textContent="تم تسجيل الخروج بنجاح."; $("authMessage").dataset.state="success";}
+ if($("authMessage")){$("authMessage").textContent="أدخل بيانات حسابك أو أنشئ حساباً جديداً."; $("authMessage").dataset.state="info";}
  window.scrollTo(0,0);
 }
 async function logout(){
@@ -2991,12 +3054,21 @@ $("adminWalletRefresh").addEventListener("click",loadWalletAdminPanel);
 
 applyLang();
 if(auth && typeof auth.onAuthStateChanged === "function"){
- auth.onAuthStateChanged(async user=>{if(user){if(accountRegistrationInProgress)return;try{const studentProfile=await db.collection("studentProfiles").doc(user.uid).get();if(studentProfile.exists){sessionStorage.removeItem("alam_demo_user");return;}}catch(e){console.warn("Student profile check:",e);}sessionStorage.setItem("alam_demo_user",user.uid);showApp().catch(error=>{console.error("Open app after sign-in:",error);setLoginStatus("تعذر فتح التطبيق. تحقق من الاتصال ثم أعد المحاولة.","error");});ensureUserProfile(user).catch(error=>{console.error("User profile initialization:",error);});}else{sessionStorage.removeItem("alam_demo_user");presentLoginScreen();$("year").textContent=new Date().getFullYear();$("langBtn").textContent=lang==="ar"?"English":"العربية";}});
+ auth.onAuthStateChanged(async user=>{if(user){if(accountRegistrationInProgress)return;let studentProfile=null;try{studentProfile=await Promise.race([db.collection("studentProfiles").doc(user.uid).get(),new Promise(resolve=>setTimeout(()=>resolve(null),2500))]);}catch(e){console.warn("Student profile check:",e);}if(studentProfile&&studentProfile.exists){sessionStorage.removeItem("alam_demo_user");return;}if(!studentProfile)console.warn("[KULSHI] Student profile check timed out; opening the app without blocking startup.");sessionStorage.setItem("alam_demo_user",user.uid);showApp().catch(error=>{console.error("Open app after sign-in:",error);setLoginStatus("تعذر فتح التطبيق. تحقق من الاتصال ثم أعد المحاولة.","error");});ensureUserProfile(user).catch(error=>{console.error("User profile initialization:",error);});}else{sessionStorage.removeItem("alam_demo_user");presentLoginScreen();$("year").textContent=new Date().getFullYear();$("langBtn").textContent=lang==="ar"?"English":"العربية";}});
 }else{
  const authStatus=$("authMessage");
  if(authStatus)authStatus.textContent="خدمة تسجيل الدخول غير متاحة حالياً. تحقق من الاتصال بالإنترنت ثم أعد تحميل الصفحة.";
 }
 </script>
+<style id="kulshi-standalone-login-interaction">
+/* Keep the sign-in surface interactive even if an unrelated app layer fails. */
+#loginView{position:relative;z-index:30;pointer-events:auto!important;isolation:isolate}
+#loginView input,#loginView button,#loginView select,#loginView textarea,
+#loginView label{pointer-events:auto!important;touch-action:manipulation}
+#loginView .auth-card,#loginView #signInPanel,#loginView #phoneLoginPanel,#loginView #signUpPanel{position:relative;z-index:31;pointer-events:auto!important}
+#loginView input{user-select:text;-webkit-user-select:text}
+#loginView button:disabled{cursor:wait}
+</style>
 <script src="./admob.bundle.js"></script>
 
 <style id="basha-ui-refresh">
@@ -3866,8 +3938,8 @@ button{font-size:14px;line-height:1.4}
 })();
 </script>
 
-<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" crossorigin="anonymous"></script>
-<script src="taxi-delivery.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" crossorigin="anonymous"></script>
+<script defer src="taxi-delivery.js"></script>
 
 <script id="basha-trader-published-products-ar">
 (function(){
@@ -5261,332 +5333,38 @@ const observer=new MutationObserver(install);observer.observe(document.body,{chi
 #alamHealthPage .health-pill{display:inline-block;padding:4px 8px;border-radius:18px;background:#eaf2f7;font-size:12px}
 @media(max-width:420px){#alamHealthPage .health-grid{grid-template-columns:1fr}}
 </style>
-<script id="alam-health-booking-v1">
-(function(){
-"use strict";
-const $=id=>document.getElementById(id), esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let healthPage=null,healthProfile=null,healthProviders=[],healthRole="";
-const statusText={requested:"بانتظار تأكيد الجهة",confirmed:"تم تأكيد الحجز",arrived:"تم تسجيل الوصول",waiting:"بانتظار الدور",in_service:"قيد الخدمة",completed:"مكتمل",cancelled:"ملغي"};
-function msg(t){const e=$("alamHealthStatus");if(e)e.textContent=t||"";}
-function user(){return typeof auth!=="undefined"?auth.currentUser:null;}
-function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
-function installHealth(){
- const app=$("appView");if(!app)return;
- if(!$("alamHealthPage")){
-  healthPage=document.createElement("section");healthPage.id="alamHealthPage";healthPage.className="page";
-  healthPage.innerHTML='<div class="rowitem"><h2>🏥 الصيدليات والأطباء والحجوزات</h2><button type="button" class="smalllink" id="alamHealthBack">رجوع</button></div><p class="muted">ابحث عن طبيب أو صيدلية، احجز موعد حضور، وتابع تأكيد الحجز ووقت الانتظار.</p><div id="alamHealthStatus" class="health-muted" aria-live="polite"></div><div id="alamHealthContent"></div>';
-  app.appendChild(healthPage);
-  healthPage.addEventListener("click",healthClick);healthPage.addEventListener("submit",healthSubmit);
-  $("alamHealthBack").addEventListener("click",()=>window.showPage("home"));
- }
- const nav=$("bashaDrawer")?.querySelector("nav");
- if(nav&&!nav.querySelector("[data-alam-health-open]")){
-  const b=document.createElement("button");b.type="button";b.dataset.alamHealthOpen="1";b.textContent="🏥　الصيدليات والأطباء والحجوزات";
-  b.addEventListener("click",()=>{window.showPage("alamHealthPage");loadHealth();$("bashaDrawer")?.classList.remove("open");$("bashaDrawerBackdrop")?.classList.remove("open");});nav.appendChild(b);
- }
- const shortcuts=document.querySelector(".alam-home-shortcuts");
- if(shortcuts&&!shortcuts.querySelector("[data-alam-health-shortcut]")){
-  const b=document.createElement("button");b.type="button";b.dataset.alamHealthShortcut="1";b.innerHTML="<span>🏥</span><b>الأطباء والصيدليات</b>";b.addEventListener("click",()=>{window.showPage("alamHealthPage");loadHealth();});
-  const wallet=shortcuts.querySelector('button[onclick*="wallet"]');
-  if(wallet) wallet.insertAdjacentElement("afterend",b); else shortcuts.appendChild(b);
- }
-}
-async function loadHealth(){
- const root=$("alamHealthContent"),u=user();if(!root)return;
- msg("");
- if(!u){root.innerHTML='<div class="health-panel">سجّل الدخول لاستخدام الحجوزات.</div>';return;}
- root.innerHTML='<div class="health-panel">جارٍ تحميل الجهات الطبية والحجوزات…</div>';
- try{
-  const p=await db.collection("users").doc(u.uid).get();healthProfile=p.exists?p.data():{};healthRole=healthProfile.accountType||healthProfile.requestedRole||"";
-  const snap=await db.collection("healthcareProviders").where("verificationStatus","==","verified").limit(150).get();
-  healthProviders=snap.docs.map(d=>({id:d.id,...d.data()}));
-  const my=await db.collection("healthcareProviders").where("ownerUid","==",u.uid).limit(10).get();
-  const mine=my.docs.map(d=>({id:d.id,...d.data()}));
-  const bookings=await db.collection("healthAppointments").where("customerUid","==",u.uid).limit(60).get();
-  const myBookings=bookings.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));
-  root.innerHTML=renderHealthSearch()+renderMyBookings(myBookings)+renderProviderTools(mine)+'<div class="health-panel"><h3>📥 حجوزات جهتي الطبية</h3><div id="healthProviderAppointments">جارٍ تحميل الحجوزات…</div></div>';loadProviderAppointments();if(healthRole==="admin"||healthProfile?.isAdmin===true)loadAdminQueue();
- }catch(e){console.error("Health directory:",e);root.innerHTML='<div class="health-panel">تعذر تحميل البيانات. تحقق من اتصال Firebase وقواعد Firestore.</div>';msg("لم تكتمل قراءة دليل الجهات الطبية أو الحجوزات.");}
-}
-function renderHealthSearch(){
- return '<div class="health-panel"><h3>🔎 البحث عن جهة طبية</h3><div class="health-grid"><label class="health-field">نوع الجهة<select id="healthSearchType"><option value="">الكل</option><option value="doctor">أطباء</option><option value="pharmacy">صيدليات</option></select></label><label class="health-field">المحافظة / المنطقة<input id="healthSearchArea" placeholder="مثال: بغداد، الرمادي"></label></div><label class="health-field">الاختصاص أو الاسم<input id="healthSearchTerm" placeholder="اسم الطبيب أو اختصاصه أو اسم الصيدلية"></label><button class="primary full" type="button" id="healthSearchBtn">بحث</button><div id="healthProviderResults">'+renderProviderCards(healthProviders)+'</div></div>';
-}
-function renderProviderCards(rows){
- if(!rows.length)return '<p class="health-muted">لا توجد جهات طبية موثقة حالياً. يمكن للجهات التسجيل بانتظار مراجعة الإدارة.</p>';
- return rows.map(x=>'<article class="health-card"><strong>'+(x.type==="doctor"?"👨‍⚕️ ":"💊 ")+esc(x.name||"جهة طبية")+'</strong><div class="health-muted">'+esc(x.type==="doctor"?"طبيب":"صيدلية")+' · '+esc(x.specialty||"")+' · '+esc(x.area||"")+'</div><p>'+esc(x.description||"")+'</p><div class="health-muted">الهاتف: '+esc(x.phone||"غير مضاف")+' · '+esc(x.address||"")+'</div><button class="primary full" type="button" data-health-book="'+esc(x.id)+'">اختيار وحجز موعد</button></article>').join("");
-}
-function renderMyBookings(rows){
- return '<div class="health-panel"><h3>📅 حجوزاتي ومتابعة الانتظار</h3>'+(rows.length?rows.map(x=>'<article class="health-card"><strong>'+esc(x.providerName||"جهة طبية")+'</strong><div>'+esc(x.date||"")+' · '+esc(x.time||"")+'</div><div class="health-pill">'+esc(statusText[x.status]||statusText.requested)+'</div><p class="health-muted">رقم الدور: '+esc(x.queueNumber||"قيد التحديد")+' · وقت الانتظار التقديري: '+esc(x.waitMinutes??"غير محدد")+' دقيقة</p><div class="health-muted">ملاحظات: '+esc(x.note||"—")+'</div></article>').join(""):'<p class="health-muted">لا توجد حجوزات حتى الآن.</p>')+'</div>';
-}
-function renderProviderTools(mine){
- const isAdmin=healthRole==="admin"||healthProfile?.isAdmin===true;
- return '<div class="health-panel"><h3>🩺 تسجيل / إدارة جهة طبية</h3><p class="health-muted">يمكن للطبيب أو الصيدلية إرسال بيانات الجهة للمراجعة. لا تظهر في نتائج البحث إلا بعد اعتماد الإدارة والتحقق من الترخيص.</p><form id="healthProviderForm"><div class="health-grid"><label class="health-field">نوع الجهة<select id="healthProviderType" required><option value="doctor">طبيب / عيادة</option><option value="pharmacy">صيدلية</option></select></label><label class="health-field">اسم الطبيب أو الصيدلية<input id="healthProviderName" maxlength="100" required></label><label class="health-field">الاختصاص / الخدمة<input id="healthProviderSpecialty" maxlength="100" placeholder="مثال: أطفال، أسنان، أدوية"></label><label class="health-field">المحافظة / المنطقة<input id="healthProviderArea" maxlength="100" required></label><label class="health-field">العنوان<input id="healthProviderAddress" maxlength="180"></label><label class="health-field">رقم التواصل<input id="healthProviderPhone" maxlength="30"></label></div><label class="health-field">نبذة عن الخدمات<textarea id="healthProviderDescription" rows="2" maxlength="500"></textarea></label><button class="primary full" type="submit">إرسال بيانات الجهة للمراجعة</button></form><div id="healthMyProviders">'+(mine.length?mine.map(x=>'<div class="health-card"><strong>'+esc(x.name)+'</strong><div class="health-muted">حالة التوثيق: '+esc(x.verificationStatus==="verified"?"موثق":x.verificationStatus==="rejected"?"مرفوض":"بانتظار مراجعة الإدارة")+'</div></div>').join(""):"")+'</div>'+(isAdmin?'<h4>مراجعة الجهات الطبية</h4><div id="healthAdminQueue">جارٍ التحميل…</div>':'')+'</div>';
-}
-async function openHealthBooking(id){
- const p=healthProviders.find(x=>x.id===id);if(!p)return;
- const root=$("alamHealthContent");
- root.innerHTML='<div class="health-panel"><button type="button" class="smalllink" id="healthBackSearch">رجوع للبحث</button><h3>حجز موعد — '+esc(p.name)+'</h3><p class="health-muted">'+esc(p.type==="doctor"?"طبيب":"صيدلية")+' · '+esc(p.specialty||"")+' · '+esc(p.area||"")+'</p><form id="healthAppointmentForm"><label class="health-field">موعد الحضور (التاريخ)<input id="healthDate" type="date" min="'+today()+'" required></label><label class="health-field">وقت الحضور المطلوب<input id="healthTime" type="time" required></label><label class="health-field">نوع الزيارة<select id="healthVisitType"><option>كشف / استشارة</option><option>متابعة</option><option>استلام وصفة أو دواء</option><option>استفسار عن توفر دواء</option><option>خدمة أخرى</option></select></label><label class="health-field">ملاحظة اختيارية<textarea id="healthNote" rows="2" maxlength="300" placeholder="اكتب ملاحظة غير طبية أو تفاصيل الموعد"></textarea></label><p class="health-muted">الموعد يصبح مؤكداً بعد موافقة الجهة الطبية. وقت الانتظار ورقم الدور يظهران بعد تحديثهما من الجهة.</p><button class="primary full" type="submit">إرسال طلب الحجز</button></form></div>';
- $("healthBackSearch").addEventListener("click",loadHealth);
- $("healthAppointmentForm").dataset.providerId=id;
-}
-async function saveProvider(e){
- e.preventDefault();const u=user();if(!u)return;
- const name=$("healthProviderName").value.trim(),area=$("healthProviderArea").value.trim();if(!name||!area)return;
- const btn=e.submitter;if(btn)btn.disabled=true;
- try{
-  const ref=db.collection("healthcareProviders").doc();
-  await ref.set({ownerUid:u.uid,type:$("healthProviderType").value,name,specialty:$("healthProviderSpecialty").value.trim(),area,address:$("healthProviderAddress").value.trim(),phone:$("healthProviderPhone").value.trim(),description:$("healthProviderDescription").value.trim(),verificationStatus:"pending",createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
-  msg("تم إرسال بيانات الجهة، وستظهر للناس بعد مراجعة الإدارة والتحقق من الترخيص.");loadHealth();
- }catch(err){console.error(err);msg("تعذر إرسال البيانات. تحقق من قواعد Firestore.");}
- finally{if(btn)btn.disabled=false;}
-}
-async function saveAppointment(e){
- e.preventDefault();const u=user(),form=e.target,id=form.dataset.providerId,p=healthProviders.find(x=>x.id===id);if(!u||!p)return;
- const date=$("healthDate").value,time=$("healthTime").value;if(!date||date<today()||!time){msg("اختر تاريخاً ووقتاً صحيحين في المستقبل.");return;}
- const btn=e.submitter;if(btn)btn.disabled=true;
- try{
-  const ref=db.collection("healthAppointments").doc();
-  await ref.set({customerUid:u.uid,customerName:u.displayName||"",providerId:p.id,providerOwnerUid:p.ownerUid,providerName:p.name,providerType:p.type,date,time,visitType:$("healthVisitType").value,note:$("healthNote").value.trim(),status:"requested",queueNumber:null,waitMinutes:null,createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
-  msg("تم إرسال طلب الحجز. انتظر تأكيد الجهة الطبية.");loadHealth();
- }catch(err){console.error(err);msg("تعذر إرسال الحجز. تحقق من قواعد Firestore.");}
- finally{if(btn)btn.disabled=false;}
-}
-async function loadProviderAppointments(){
- const u=user(),root=$("healthProviderAppointments");if(!u||!root)return;
- try{
-  const snap=await db.collection("healthAppointments").where("providerOwnerUid","==",u.uid).limit(100).get();
-  const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.date||"").localeCompare(b.date||"")||(a.time||"").localeCompare(b.time||""));
-  root.innerHTML=rows.length?rows.map(x=>'<article class="health-card"><strong>'+esc(x.providerName)+' — '+esc(x.customerName||"مراجع")+'</strong><div>'+esc(x.date)+' · '+esc(x.time)+' · '+esc(x.visitType)+'</div><div class="health-pill">'+esc(statusText[x.status]||"بانتظار التأكيد")+'</div><div class="health-grid"><label class="health-field">الحالة<select data-health-status="'+x.id+'">'+Object.entries(statusText).map(([k,v])=>'<option value="'+k+'" '+(x.status===k?"selected":"")+'>'+v+'</option>').join("")+'</select></label><label class="health-field">رقم الدور<input type="number" min="1" max="999" data-health-queue="'+x.id+'" value="'+(x.queueNumber??"")+'"></label><label class="health-field">انتظار تقديري (دقيقة)<input type="number" min="0" max="1440" data-health-wait="'+x.id+'" value="'+(x.waitMinutes??"")+'"></label></div><button class="secondary" type="button" data-health-update="'+x.id+'">حفظ تحديث الحجز</button></article>').join(""):'<p class="health-muted">لا توجد حجوزات واردة.</p>';
- }catch(e){root.textContent="تعذر تحميل الحجوزات الواردة. تحقق من قواعد Firestore.";}
-}
-async function loadAdminQueue(){
- const root=$("healthAdminQueue");if(!root)return;
- try{const snap=await db.collection("healthcareProviders").where("verificationStatus","==","pending").limit(100).get();
- root.innerHTML=snap.empty?"لا توجد جهات بانتظار المراجعة.":snap.docs.map(d=>{const x=d.data();return '<article class="health-card"><strong>'+esc(x.name)+'</strong><div>'+esc(x.type)+" · "+esc(x.specialty||"")+' · '+esc(x.area||"")+'</div><div class="health-muted">رقم التواصل: '+esc(x.phone||"غير مضاف")+'</div><div class="health-actions"><button class="primary" type="button" data-health-verify="'+d.id+'">اعتماد بعد التحقق</button><button class="secondary" type="button" data-health-reject="'+d.id+'">رفض</button></div></article>';}).join("");
- }catch(e){root.textContent="تعذر تحميل قائمة المراجعة.";}
-}
-async function updateAppointment(id){
- const status=document.querySelector("[data-health-status='"+id+"']")?.value,queue=document.querySelector("[data-health-queue='"+id+"']")?.value,wait=document.querySelector("[data-health-wait='"+id+"']")?.value;
- try{await db.collection("healthAppointments").doc(id).update({status,queueNumber:queue?Math.max(1,Math.min(999,Number(queue))):null,waitMinutes:wait!==""?Math.max(0,Math.min(1440,Number(wait))):null,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});msg("تم تحديث حالة الحجز ووقت الانتظار.");}
- catch(e){msg("تعذر تحديث الحجز. تحقق من صلاحيات حساب الجهة الطبية.");}
-}
-async function moderateProvider(id,status){
- try{await db.collection("healthcareProviders").doc(id).update({verificationStatus:status,verifiedAt:firebase.firestore.FieldValue.serverTimestamp()});msg(status==="verified"?"تم اعتماد الجهة.":"تم رفض الجهة.");loadHealth();}
- catch(e){msg("تعذر تحديث التوثيق. تأكد من صلاحيات المدير في قواعد Firestore.");}
-}
-function healthClick(e){
- const b=e.target.closest("button");if(!b)return;
- if(b.id==="healthSearchBtn"){const type=$("healthSearchType").value,area=$("healthSearchArea").value.trim().toLowerCase(),term=$("healthSearchTerm").value.trim().toLowerCase();const rows=healthProviders.filter(x=>(!type||x.type===type)&&(!area||String(x.area||"").toLowerCase().includes(area))&&(!term||[x.name,x.specialty,x.description].some(v=>String(v||"").toLowerCase().includes(term))));$("healthProviderResults").innerHTML=renderProviderCards(rows);return;}
- if(b.dataset.healthBook){openHealthBooking(b.dataset.healthBook);return;}
- if(b.dataset.healthUpdate){updateAppointment(b.dataset.healthUpdate);return;}
- if(b.dataset.healthVerify){moderateProvider(b.dataset.healthVerify,"verified");return;}
- if(b.dataset.healthReject){moderateProvider(b.dataset.healthReject,"rejected");return;}
-}
-async function healthSubmit(e){
- if(e.target.id==="healthProviderForm")return saveProvider(e);
- if(e.target.id==="healthAppointmentForm")return saveAppointment(e);
-}
-const oldShowPage=window.showPage;
-if(typeof oldShowPage==="function")window.showPage=function(id){oldShowPage(id);if(id==="alamHealthPage")loadHealth();};
-document.addEventListener("DOMContentLoaded",installHealth,{once:true});
-if(document.readyState!=="loading")installHealth();
-const mo=new MutationObserver(installHealth);if(document.body)mo.observe(document.body,{childList:true,subtree:true});setTimeout(()=>mo.disconnect(),25000);
-})();
-</script>
-
-<style id="alam-work-transport-style">
-#alamWorkTransportPage .aw-card{background:linear-gradient(145deg,#071b37,#0a2c4e);border:1px solid #167fc0;border-radius:14px;padding:13px;margin:10px 0;color:#f4f8ff}
-#alamWorkTransportPage .aw-muted{color:#b9d0e7;font-size:12px}
-#alamWorkTransportPage .aw-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-#alamWorkTransportPage input,#alamWorkTransportPage select,#alamWorkTransportPage textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid #6685aa;border-radius:9px;background:#06152b;color:#fff;margin-top:5px}
-#alamWorkTransportPage label{display:block;font-size:13px;font-weight:700;margin:8px 0}
-#alamWorkTransportPage .aw-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
-#alamWorkTransportPage .aw-tabs button{border-radius:20px;padding:9px 12px;background:#123b60;color:#fff;border:1px solid #168bd4}
-#alamWorkTransportPage .aw-tabs button.active{background:#e7b85b;color:#17263c}
-#alamWorkTransportPage .aw-listing{border:1px solid #167fc0;border-radius:12px;padding:12px;margin:8px 0;background:#061a34}
-#alamWorkTransportPage .aw-listing h4{margin:0 0 6px;color:#ffd15d}
-#alamWorkTransportPage .aw-action{margin-top:9px}
-@media(max-width:420px){#alamWorkTransportPage .aw-grid{grid-template-columns:1fr}}
-</style>
-<script id="alam-work-transport-v1">
-(function(){
-"use strict";
-const $=id=>document.getElementById(id);
-const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let awMode="construction",awRows=[];
-function awUser(){return typeof auth!=="undefined"?auth.currentUser:null;}
-function awStatus(t){const e=$("awStatus");if(e)e.textContent=t||"";}
-function awInstall(){
- const app=$("appView");if(!app)return;
- if(!$("alamWorkTransportPage")){
-  const page=document.createElement("section");page.id="alamWorkTransportPage";page.className="page";
-  page.innerHTML='<div class="rowitem"><h2>🏗️ البناء والنقليات والعمل</h2><button type="button" class="smalllink" id="awBack">رجوع</button></div><p class="aw-muted">خدمات البناء والنقل وفرص العمل والبحث عن وظيفة في مكان واحد.</p><div id="awStatus" class="aw-muted" aria-live="polite"></div><div class="aw-tabs" id="awTabs"><button type="button" data-aw-mode="construction">🏗️ البناء والتعمير</button><button type="button" data-aw-mode="transport">🚚 النقليات والمعدات</button><button type="button" data-aw-mode="maintenance">🛠️ الصيانة</button><button type="button" data-aw-mode="jobs">💼 فرص العمل</button></div><div id="awContent"></div>';
-  app.appendChild(page);
-  page.addEventListener("click",awClick);page.addEventListener("submit",awSubmit);
-  $("awBack").addEventListener("click",()=>window.showPage("home"));
- }
- const nav=$("bashaDrawer")?.querySelector("nav");
- if(nav&&!nav.querySelector("[data-aw-open]")){
-  const b=document.createElement("button");b.type="button";b.dataset.awOpen="1";b.textContent="🏗️　البناء والنقليات وفرص العمل";
-  b.addEventListener("click",()=>{window.showPage("alamWorkTransportPage");awLoad();$("bashaDrawer")?.classList.remove("open");$("bashaDrawerBackdrop")?.classList.remove("open");});nav.appendChild(b);
- }
- const shortcuts=document.querySelector(".alam-home-shortcuts");
- if(shortcuts&&!shortcuts.querySelector("[data-aw-shortcut]")){
-  const b=document.createElement("button");b.type="button";b.dataset.awShortcut="1";b.innerHTML="<span>🏗️</span><b>البناء والعمل والنقليات</b>";
-  b.addEventListener("click",()=>{window.showPage("alamWorkTransportPage");awLoad();});shortcuts.appendChild(b);
- }
-}
-function awSetMode(mode){
- awMode=mode;
- document.querySelectorAll("#awTabs [data-aw-mode]").forEach(b=>b.classList.toggle("active",b.dataset.awMode===mode));
- awRender();
-}
-function awRender(){
- const root=$("awContent");if(!root)return;
- if(awMode==="jobs"){root.innerHTML=awJobsForm()+awJobResults();return;}
- const opts=awMode==="construction"?["البناء","اللبخ","البياض","البورك","الصبغ"]:awMode==="maintenance"?["صيانة سيارات","صيانة رافعات شوكية","صيانة رافعات كبيرة","صيانة حفارات آبار","صيانة شفلات","صيانة لوريات وشاحنات","صيانة كهرباء","صيانة مولدات","صيانة معدات وآليات","صيانة عامة"]:["سيارات صغيرة","سيارات كبيرة","التكسي","رافعة شوكية","رافعة كبيرة","حفارة آبار","شفل","لوري حمل","تريلات"];
- const heading=awMode==="construction"?"🏗️ نشر خدمة بناء أو تعمير":awMode==="maintenance"?"🛠️ نشر خدمة صيانة":"🚛 عرض مركبة أو خدمة نقل";
- root.innerHTML='<div class="aw-card"><h3>'+heading+'</h3><form id="awServiceForm"><div class="aw-grid"><label>نوع الخدمة<select id="awCategory">'+opts.map(x=>'<option>'+x+'</option>').join("")+'</select></label><label>المحافظة / المنطقة<input id="awArea" maxlength="80" required placeholder="مثال: الأنبار - الرمادي"></label></div><label>عنوان الإعلان<input id="awTitle" maxlength="100" required placeholder="اكتب عنواناً واضحاً"></label><label>تفاصيل الخدمة<textarea id="awDetails" maxlength="700" rows="3" placeholder="التفاصيل، الأجور، أوقات العمل..."></textarea></label><label>رقم التواصل<input id="awContact" maxlength="40" required placeholder="رقم الهاتف"></label><button class="primary full aw-action" type="submit">نشر الإعلان</button></form></div><div class="aw-card"><h3>الإعلانات المتاحة</h3><div id="awResults">'+awServiceResults()+'</div></div>';
-}
-function awJobsForm(){
- return '<div class="aw-card"><h3>💼 أضف إعلان عمل</h3><form id="awJobForm"><div class="aw-grid"><label>نوع الإعلان<select id="awJobType"><option value="offer">فرصة عمل متاحة</option><option value="seeking">أبحث عن عمل</option></select></label><label>المحافظة / المنطقة<input id="awJobArea" maxlength="80" required placeholder="مثال: الرمادي"></label></div><label>المهنة / عنوان الوظيفة<input id="awJobTitle" maxlength="100" required placeholder="مثال: عامل بناء، سائق، محاسب"></label><label>الخبرة أو تفاصيل العمل<textarea id="awJobDetails" maxlength="700" rows="3"></textarea></label><label>رقم التواصل<input id="awJobContact" maxlength="40" required></label><button class="primary full" type="submit">نشر الإعلان</button></form></div><div class="aw-card"><h3>الوظائف والباحثون عن عمل</h3><div id="awJobResults">'+awJobResults()+'</div></div>';
-}
-function awServiceResults(){
- const rows=awRows.filter(x=>x.kind===awMode);
- if(!rows.length)return '<p class="aw-muted">لا توجد إعلانات حالياً. كن أول من يضيف إعلاناً.</p>';
- return rows.map(x=>'<article class="aw-listing"><h4>'+esc(x.title)+'</h4><div class="aw-muted">'+esc(x.category)+' · '+esc(x.area)+'</div><p>'+esc(x.details||"")+'</p><div>للتواصل: <b dir="ltr">'+esc(x.contact)+'</b></div></article>').join("");
-}
-function awJobResults(){
- const rows=awRows.filter(x=>x.kind==="jobs");
- if(!rows.length)return '<p class="aw-muted">لا توجد إعلانات وظائف حالياً.</p>';
- return rows.map(x=>'<article class="aw-listing"><h4>'+(x.jobType==="offer"?"🟢 فرصة عمل: ":"🔎 يبحث عن عمل: ")+esc(x.title)+'</h4><div class="aw-muted">'+esc(x.area)+'</div><p>'+esc(x.details||"")+'</p><div>للتواصل: <b dir="ltr">'+esc(x.contact)+'</b></div></article>').join("");
-}
-async function awLoad(){
- const root=$("awContent");if(!root)return;
- if(!awUser()){root.innerHTML='<div class="aw-card">يرجى تسجيل الدخول لعرض الإعلانات وإضافة إعلان.</div>';return;}
- root.innerHTML='<div class="aw-card">جارٍ تحميل الإعلانات…</div>';
- try{
-  const [s,j]=await Promise.all([db.collection("serviceListings").where("status","==","active").limit(100).get(),db.collection("jobListings").where("status","==","active").limit(100).get()]);
-  awRows=s.docs.map(d=>({id:d.id,...d.data()})).concat(j.docs.map(d=>({id:d.id,...d.data(),kind:"jobs"})));
-  awSetMode(awMode);
- }catch(e){console.error("Work and transport:",e);root.innerHTML='<div class="aw-card">تعذر تحميل الإعلانات. تأكد من نشر تحديث قواعد Firestore المرفق.</div>';}
-}
-async function awPublish(e){
- e.preventDefault();const u=awUser();if(!u){awStatus("سجّل الدخول أولاً.");return;}
- const isJob=e.target.id==="awJobForm",btn=e.submitter;if(btn)btn.disabled=true;
- try{
-  const job=isJob;
-  const data=job?{ownerUid:u.uid,ownerName:u.displayName||"",kind:"jobs",jobType:$("awJobType").value,title:$("awJobTitle").value.trim(),area:$("awJobArea").value.trim(),details:$("awJobDetails").value.trim(),contact:$("awJobContact").value.trim(),status:"active",createdAt:firebase.firestore.FieldValue.serverTimestamp()}:{ownerUid:u.uid,ownerName:u.displayName||"",kind:awMode,category:$("awCategory").value,title:$("awTitle").value.trim(),area:$("awArea").value.trim(),details:$("awDetails").value.trim(),contact:$("awContact").value.trim(),status:"active",createdAt:firebase.firestore.FieldValue.serverTimestamp()};
-  if(!data.title||!data.area||!data.contact)throw new Error("أكمل الحقول المطلوبة.");
-  await db.collection(job?"jobListings":"serviceListings").add(data);
-  awStatus("تم نشر إعلانك بنجاح.");await awLoad();
- }catch(err){console.error(err);awStatus(err.message==="أكمل الحقول المطلوبة."?err.message:"تعذر النشر. إذا كانت القواعد قديمة، انشر تحديث Firestore أولاً.");}
- finally{if(btn)btn.disabled=false;}
-}
-function awClick(e){const b=e.target.closest("button");if(!b)return;if(b.dataset.awMode){awSetMode(b.dataset.awMode);}}
-function awSubmit(e){if(e.target.id==="awServiceForm"||e.target.id==="awJobForm")awPublish(e);}
-const previous=window.showPage;
-if(typeof previous==="function")window.showPage=function(id){previous(id);if(id==="alamWorkTransportPage")awLoad();};
-document.addEventListener("DOMContentLoaded",awInstall,{once:true});if(document.readyState!=="loading")awInstall();
-const mo=new MutationObserver(awInstall);if(document.body)mo.observe(document.body,{childList:true,subtree:true});setTimeout(()=>mo.disconnect(),25000);
-})();
-</script>
-
-
-<script id="friday-market-runtime-v1">
+<script id="alam-health-hub-v2">
 (function(){
  "use strict";
  const $=id=>document.getElementById(id);
- const esc=value=>String(value==null?"":value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
- let fmAdmin=false,fmEnabled=true,fmLoading=false,fmPosts=[],fmStories=[];
- const stamp=x=>x&&x.toMillis?x.toMillis():x&&x.toDate?x.toDate().getTime():0;
- const linkPattern=/(https?:\/\/|www\.|(?:^|\s)[a-z0-9-]+\.(?:com|net|org|io|co|me|ly|app|site|info|biz|ir|iq)(?:\/|\b))/i;
- const safeMedia=x=>typeof x==="string"&&x.startsWith("https://firebasestorage.googleapis.com/")?x:"";
- const profileName=async user=>{try{const s=await db.collection("users").doc(user.uid).get(),p=s.exists?s.data():{};return {name:String(p.nickname||p.shopName||p.displayName||user.displayName||"مشترك").slice(0,80),photo:String(p.photoData||"").startsWith("data:image/")?p.photoData:""};}catch(_){return {name:user.displayName||"مشترك",photo:""};}};
- function status(message,error){const el=$("fmStatus");if(el)el.innerHTML=message?'<div class="'+(error?"fm-alert":"fm-hint")+'">'+esc(message)+'</div>':"";}
- async function adminCheck(){fmAdmin=false;try{if(auth&&auth.currentUser){const t=await auth.currentUser.getIdTokenResult(true);fmAdmin=t.claims.admin===true;}}catch(e){console.warn("Friday market admin check:",e);}const b=$("fmAdminToggle");if(b)b.classList.toggle("hidden",!fmAdmin);}
- function mediaMarkup(post,story){const url=safeMedia(post.mediaUrl);if(!url)return '<div class="fm-empty">تعذر عرض الوسيط</div>';const type=String(post.mediaType||"");return type.startsWith("video/")?'<video class="fm-media" src="'+esc(url)+'" controls playsinline preload="metadata"></video>':'<img class="fm-media" src="'+esc(url)+'" alt="وسيط من سوق الجمعة" loading="lazy">';}
- function canDelete(post){return !!(auth&&auth.currentUser&&(fmAdmin||post.ownerUid===auth.currentUser.uid));}
- function deleteButton(post){return canDelete(post)?'<button class="fm-delete" type="button" data-fm-delete="'+esc(post.id)+'">حذف</button>':"";}
- function renderStories(){
-  const root=$("fmStories");if(!root)return;
-  const latest=new Map();fmStories.slice().sort((a,b)=>stamp(b.createdAt)-stamp(a.createdAt)).forEach(x=>{if(!latest.has(x.ownerUid))latest.set(x.ownerUid,x);});
-  const rows=[...latest.values()];
-  root.innerHTML=rows.length?rows.map(x=>'<button type="button" class="fm-story" data-fm-story="'+esc(x.id)+'"><span class="fm-story-ring"><img src="'+esc(x.ownerPhoto||"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 80 80%27%3E%3Crect width=%2780%27 height=%2780%27 fill=%27%231c5078%27/%3E%3Ctext x=%2740%27 y=%2752%27 text-anchor=%27middle%27 font-size=%2738%27 fill=%27white%27%3E%F0%9F%91%A4%3C/text%3E%3C/svg%3E")+'" alt=""></span><b>'+esc(x.ownerName||"مشترك")+'</b></button>').join(""):'<div class="fm-empty">لا توجد قصص بعد. أضف أول قصة.</div>';
+ function ensureHealthHub(){
+  const app=$("appView");
+  if(!app)return false;
+  if(!$("alamHealthPage")){
+   const page=document.createElement("section");
+   page.id="alamHealthPage";page.className="page";
+   page.innerHTML='<div class="rowitem"><h2>🏥 القسم الطبي</h2><button type="button" class="smalllink" id="alamHealthBack">رجوع</button></div><p class="muted">اختر الخدمة الطبية المطلوبة. الحجوزات والرسائل محفوظة ضمن حسابك.</p><div class="health-grid"><button class="health-card" type="button" data-health-open="doctors">🩺<br><strong>دليل الأطباء</strong><small>البحث وحجز موعد</small></button><button class="health-card" type="button" data-health-open="pharmacies">💊<br><strong>دليل الصيدليات</strong><small>المراسلة وإرسال الوصفة</small></button><button class="health-card" type="button" data-health-open="requests">📅<br><strong>حجوزاتي وطلباتي</strong><small>متابعة الحجوزات والرسائل</small></button><button class="health-card" type="button" data-health-open="provider">🗂️<br><strong>ملف الطبيب أو الصيدلية</strong><small>إدارة ملف مقدم الخدمة</small></button></div><p class="health-muted">ملاحظة: ملف الطبيب أو الصيدلية مخصص لمقدم الخدمة، وليس سجلاً طبياً للمريض.</p>';
+   app.appendChild(page);
+   page.addEventListener("click",e=>{
+    if(e.target.closest("#alamHealthBack")){window.showPage("home");return;}
+    const b=e.target.closest("[data-health-open]");if(!b)return;
+    const action=b.dataset.healthOpen;
+    if(action==="doctors")window.dispatchEvent(new Event("kulshi:open-doctor-directory"));
+    else if(action==="pharmacies")window.dispatchEvent(new Event("kulshi:open-pharmacy-directory"));
+    else if(action==="requests")window.dispatchEvent(new Event("kulshi:open-medical-requests"));
+    else if(action==="provider")window.dispatchEvent(new Event("kulshi:open-medical-profile"));
+   });
+  }
+  return true;
  }
- function renderPosts(){
-  // The social feed runtime owns #fmPosts so likes/comments are never overwritten by this legacy renderer.
-  if(window.__kulshiSocialFeedV2Ready)return;
-  const root=$("fmPosts");if(!root)return;
-  const rows=fmPosts.slice().sort((a,b)=>stamp(b.createdAt)-stamp(a.createdAt));
-  root.innerHTML=rows.length?rows.map(x=>'<article class="fm-card fm-post"><div class="fm-post-head"><div class="fm-post-owner"><img class="fm-avatar" src="'+esc(x.ownerPhoto||"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 80 80%27%3E%3Crect width=%2780%27 height=%2780%27 fill=%27%231c5078%27/%3E%3Ctext x=%2740%27 y=%2752%27 text-anchor=%27middle%27 font-size=%2738%27 fill=%27white%27%3E%F0%9F%91%A4%3C/text%3E%3C/svg%3E")+'" alt=""><div><strong>'+esc(x.ownerName||"مشترك")+'</strong><small>منشور في سوق الجمعة</small><button type="button" data-fm-post-direct="'+esc(x.ownerUid)+'" data-fm-post-name="'+esc(x.ownerName||"مشترك")+'">✉️ مراسلة خاصة</button></div></div>'+deleteButton(x)+'</div>'+mediaMarkup(x,false)+(x.caption?'<p class="fm-caption">'+esc(x.caption)+'</p>':"")+'</article>').join(""):'<div class="fm-card fm-empty">لا توجد منشورات بعد. كن أول من يشارك.</div>';
- }
- async function load(){
-  if(fmLoading||!$("fridayMarketPage"))return;
-  if(!auth||!auth.currentUser||!db){status("سجّل الدخول لعرض سوق الجمعة.",true);return;}
-  fmLoading=true;status("جارٍ تحميل سوق الجمعة…");
-  try{
-   await adminCheck();
-   let setting=await db.collection("appSettings").doc("fridayMarket").get();
-   if(!setting.exists&&fmAdmin){await db.collection("appSettings").doc("fridayMarket").set({enabled:true,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});setting=await db.collection("appSettings").doc("fridayMarket").get();}
-   fmEnabled=setting.exists?setting.data().enabled===true:fmAdmin;
-   const toggle=$("fmAdminToggle");if(toggle){toggle.textContent=fmEnabled?"إيقاف السوق":"إعادة تفعيل السوق";toggle.classList.toggle("hidden",!fmAdmin);}
-   if(!fmEnabled&&!fmAdmin){$("fmStories").innerHTML="";$("fmPosts").innerHTML='<div class="fm-alert">سوق الجمعة متوقف مؤقتاً من المدير. يرجى العودة لاحقاً.</div>';$("fmPublishForm").classList.add("hidden");status("");return;}
-   $("fmPublishForm").classList.remove("hidden");
-   const [posts,stories]=await Promise.all([db.collection("feedPosts").orderBy("createdAt","desc").limit(100).get(),db.collection("feedPosts").where("kind","==","story").limit(100).get()]);
-   fmPosts=posts.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.kind==="post"&&x.status==="active");
-   fmStories=stories.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.status==="active");
-   renderStories();renderPosts();status("");
-  }catch(e){console.error("Friday market load:",e);status("تعذر تحميل السوق. قد تحتاج قواعد Firestore وStorage إلى النشر من Firebase Console.",true);}
-  finally{fmLoading=false;}
- }
- async function publish(e){
-  e.preventDefault();const user=auth&&auth.currentUser;if(!user){status("سجّل الدخول أولاً.",true);return;}
-  const file=$("fmMedia").files[0],caption=$("fmCaption").value.trim(),kind=$("fmKind").value,button=$("fmPublishBtn");
-  if(!file&&!caption){status("اكتب نصاً أو أرفق صورة أو فيديو.",true);return;}
-  if(file&&!/^image\/(jpeg|png|webp)$|^video\/(mp4|webm|quicktime)$/.test(file.type)){status("نوع الملف غير مدعوم. استخدم JPG أو PNG أو WEBP أو MP4 أو WEBM.",true);return;}
-  if(file&&file.size>50*1024*1024){status("حجم الملف أكبر من 50 ميغابايت.",true);return;}
-  if(linkPattern.test(caption)){status("الروابط الخارجية ممنوعة في سوق الجمعة. احذف الرابط من النص.",true);return;}
-  button.disabled=true;status("جارٍ رفع الوسيط ونشر المشاركة…");
-  let path="";
-  try{
-   const person=await profileName(user);let url="",mediaType="";
-   if(file){const clean=file.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(-90)||"media";
-    path="market-media/"+user.uid+"/"+Date.now()+"-"+clean;
-    const ref=firebase.storage().ref().child(path);await ref.put(file,{contentType:file.type});
-    url=await ref.getDownloadURL();mediaType=file.type;
-   }
-   await db.collection("feedPosts").add({ownerUid:user.uid,ownerName:person.name,ownerPhoto:person.photo,kind:kind,caption:caption,mediaPath:path,mediaUrl:url,mediaType:mediaType,status:"active",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-   $("fmPublishForm").reset();status("تم النشر بنجاح.");await load();
-  }catch(err){console.error("Friday market publish:",err);if(path)try{await firebase.storage().ref().child(path).delete();}catch(_){}status("تعذر النشر. تحقق من نشر قواعد Firebase ومن اتصال الإنترنت.",true);}
-  finally{button.disabled=false;}
- }
- async function removePost(id){
-  const post=fmPosts.concat(fmStories).find(x=>x.id===id);if(!post||!canDelete(post))return;
-  if(!confirm("هل تريد حذف هذه المشاركة نهائياً؟"))return;
-  try{await db.collection("feedPosts").doc(id).delete();if(post.mediaPath)try{await firebase.storage().ref().child(post.mediaPath).delete();}catch(e){console.warn("Media cleanup:",e);}fmPosts=fmPosts.filter(x=>x.id!==id);fmStories=fmStories.filter(x=>x.id!==id);renderPosts();renderStories();const viewer=$("fmStoryViewer");if(viewer)viewer.classList.remove("open");status("تم حذف المشاركة.");}
-  catch(e){console.error(e);status("تعذر حذف المشاركة. تحقق من الصلاحيات.",true);}
- }
- function openStory(id){
-  const x=fmStories.find(y=>y.id===id);if(!x)return;
-  $("fmViewerOwner").textContent=x.ownerName||"قصة";
-  $("fmViewerMedia").innerHTML=mediaMarkup(x,true);
-  $("fmViewerCaption").textContent=x.caption||"";
-  $("fmViewerDelete").innerHTML=canDelete(x)?'<button class="fm-delete" type="button" data-fm-delete="'+esc(x.id)+'">حذف القصة</button>':"";
-  $("fmStoryViewer").classList.add("open");
- }
- function install(){
-  const page=$("fridayMarketPage");if(!page||page.dataset.ready)return;page.dataset.ready="1";
-  $("fmRefresh").addEventListener("click",load);
-  $("fmPublishForm").addEventListener("submit",publish);
-  $("fmAdminToggle").addEventListener("click",async()=>{if(!fmAdmin)return;const next=!fmEnabled;try{await db.collection("appSettings").doc("fridayMarket").set({enabled:next,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});fmEnabled=next;status(next?"تمت إعادة تفعيل سوق الجمعة.":"تم إيقاف سوق الجمعة عن المشتركين.");await load();}catch(e){console.error(e);status("تعذر تغيير حالة السوق. تحقق من صلاحيات المدير.",true);}});
-  $("fmViewerClose").addEventListener("click",()=>$("fmStoryViewer").classList.remove("open"));
-  page.addEventListener("click",e=>{const story=e.target.closest("[data-fm-story]");if(story){openStory(story.dataset.fmStory);return;}const del=e.target.closest("[data-fm-delete]");if(del)removePost(del.dataset.fmDelete);});
-  if(auth&&auth.currentUser)load();
- }
- const base=window.showPage;
- if(typeof base==="function")window.showPage=function(id){base(id);if(id==="fridayMarketPage")load();};
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install,{once:true});else install();
- if(auth&&typeof auth.onAuthStateChanged==="function")auth.onAuthStateChanged(user=>{if(user&&$("fridayMarketPage")&&$("fridayMarketPage").classList.contains("active"))load();});
+ function openHealthHub(){if(ensureHealthHub())window.showPage("alamHealthPage");}
+ window.addEventListener("kulshi:open-health-hub",openHealthHub);
+ window.addEventListener("kulshi:load-health",()=>window.dispatchEvent(new Event("kulshi:open-medical-requests")));
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ensureHealthHub,{once:true});
+ else ensureHealthHub();
+ const observer=new MutationObserver(()=>ensureHealthHub());
+ observer.observe(document.documentElement,{childList:true,subtree:true});
+ setTimeout(()=>observer.disconnect(),20000);
 })();
 </script>
 
@@ -6394,8 +6172,12 @@ function close(){ $("medicalActionModal").classList.add("hidden");$("medicalModa
 $("closeMedicalModal")?.addEventListener("click",close);$("medicalActionModal")?.addEventListener("click",e=>{if(e.target.id==="medicalActionModal")close();});
 async function directory(r){const doc=r==="doctor",root=$(doc?"doctorDirectoryList":"pharmacyDirectoryList");root.innerHTML='<div class="empty">جارٍ التحميل…</div>';try{const s=await db.collection("providerProfiles").where("role","==",r).where("published","==",true).limit(100).get(),items=await Promise.all(s.docs.map(async d=>({id:d.id,...d.data(),active:await subActive(d.id,r)}))),list=items.filter(x=>x.active),q=($(doc?"doctorSearchInput":"pharmacySearchInput").value||"").toLocaleLowerCase("ar"),filtered=list.filter(x=>[x.name,x.specialty,x.governorate,x.city,x.address].join(" ").toLocaleLowerCase("ar").includes(q));root.innerHTML=filtered.length?filtered.map(x=>'<article class="medical-provider-card"><div class="rowitem"><h4>'+(doc?"🩺 ":"💊 ")+esc(x.name)+'</h4><span class="medical-status">اشتراك فعّال</span></div><div class="medical-provider-meta">'+(doc?"<b>الاختصاص:</b> "+esc(x.specialty||"غير محدد")+"<br>":"")+'<b>الموقع:</b> '+esc([x.governorate,x.city,x.address].filter(Boolean).join(" · "))+'<br><b>العيادة:</b> '+esc(x.clinicName||"—")+'<br><b>التواصل:</b> '+esc(x.phone)+'<br><b>الدوام:</b> '+esc(x.hours||"—")+'<br>'+esc(x.about||"")+'</div><div class="medical-provider-actions"><button class="primary" data-med-action="'+(doc?"book":"pharmacy")+'" data-uid="'+esc(x.uid)+'" data-name="'+esc(x.name)+'">'+(doc?"حجز موعد":"مراسلة وإرسال وصفة")+'</button>'+(x.location?'<button class="secondary" data-map="'+esc(x.location.lat)+','+esc(x.location.lng)+'">عرض الموقع</button>':'')+'</div></article>').join(""):'<div class="empty">لا توجد نتائج. قد لا تظهر الملفات قبل تفعيل الاشتراك ونشر الملف.</div>';}catch(e){root.innerHTML='<div class="empty">تعذر تحميل الدليل: '+esc(e.message)+'</div>';}}
 $("refreshDoctorsBtn")?.addEventListener("click",()=>directory("doctor"));$("refreshPharmaciesBtn")?.addEventListener("click",()=>directory("pharmacy"));$("doctorSearchInput")?.addEventListener("input",()=>directory("doctor"));$("pharmacySearchInput")?.addEventListener("input",()=>directory("pharmacy"));
-const home=$("home");if(home&&!$("medicalHomeShortcuts")){const x=document.createElement("div");x.id="medicalHomeShortcuts";x.className="grid";x.style.margin="14px 0";x.innerHTML='<button class="service" data-med-open="doctor"><span class="service-icon">🩺</span><strong>دليل الأطباء</strong><small>الاختصاصات والحجوزات</small></button><button class="service" data-med-open="pharmacy"><span class="service-icon">💊</span><strong>دليل الصيدليات</strong><small>الوصفات والتوصيل</small></button><button class="service" data-med-open="profile"><span class="service-icon">🏥</span><strong>ملفي الطبي</strong><small>إدارة ملف الطبيب والصيدلية</small></button><button class="service" data-med-open="requests"><span class="service-icon">📋</span><strong>حجوزاتي ومراسلاتي</strong><small>متابعة الطلبات</small></button>';const anchor=home.querySelector(".alam-home-shortcuts");anchor?anchor.after(x):home.prepend(x);}
-document.addEventListener("click",async e=>{const h=e.target.closest("[data-med-open]");if(h){const k=h.dataset.medOpen;if(k==="doctor"||k==="pharmacy"){window.showPage(k==="doctor"?"doctorDirectoryPage":"pharmacyDirectoryPage");directory(k);}if(k==="profile"){window.showPage("providerProfilePage");await loadProfile();await inbox();}if(k==="requests"){window.showPage("medicalRequestsPage");await myRequests();}return;}const m=e.target.closest("[data-med-action]");if(m){if(m.dataset.medAction==="book")bookForm(m.dataset.uid,m.dataset.name);else pharmacyForm(m.dataset.uid,m.dataset.name);return;}const map=e.target.closest("[data-map]");if(map)window.open("https://www.google.com/maps?q="+encodeURIComponent(map.dataset.map),"_blank","noopener");});
+const oldMedicalShortcuts=$("medicalHomeShortcuts");if(oldMedicalShortcuts)oldMedicalShortcuts.remove();
+window.addEventListener("kulshi:open-doctor-directory",()=>{window.showPage("doctorDirectoryPage");directory("doctor");});
+ window.addEventListener("kulshi:open-pharmacy-directory",()=>{window.showPage("pharmacyDirectoryPage");directory("pharmacy");});
+ window.addEventListener("kulshi:open-medical-profile",async()=>{window.showPage("providerProfilePage");await loadProfile();await inbox();});
+ window.addEventListener("kulshi:open-medical-requests",async()=>{window.showPage("medicalRequestsPage");await myRequests();});
+ document.addEventListener("click",async e=>{const h=e.target.closest("[data-med-open]");if(h){const k=h.dataset.medOpen;if(k==="doctor"||k==="pharmacy"){window.showPage(k==="doctor"?"doctorDirectoryPage":"pharmacyDirectoryPage");directory(k);}if(k==="profile"){window.showPage("providerProfilePage");await loadProfile();await inbox();}if(k==="requests"){window.showPage("medicalRequestsPage");await myRequests();}return;}const m=e.target.closest("[data-med-action]");if(m){if(m.dataset.medAction==="book")bookForm(m.dataset.uid,m.dataset.name);else pharmacyForm(m.dataset.uid,m.dataset.name);return;}const map=e.target.closest("[data-map]");if(map)window.open("https://www.google.com/maps?q="+encodeURIComponent(map.dataset.map),"_blank","noopener");});
 async function bookForm(uid,name){doctor={uid,name};const today=new Date().toISOString().slice(0,10);let n=0;try{n=(await db.collection("doctorAppointments").where("doctorUid","==",uid).where("date","==",today).where("status","in",["pending","confirmed"]).get()).size;}catch(_){}modal("حجز موعد لدى "+name,'<p class="muted">الحجوزات المسجلة اليوم: '+n+'</p><form id="doctorBookingForm"><div class="field"><label>اسم المريض</label><input id="patientName" maxlength="80" required></div><div class="field"><label>رقم الهاتف</label><input id="patientPhone" type="tel" maxlength="40" placeholder="07xxxxxxxxx" required></div><div class="field"><label>تاريخ الحجز</label><input id="appointmentDate" type="date" min="'+today+'" value="'+today+'" required></div><div class="field"><label>وقت الحضور</label><input id="appointmentTime" type="time" required></div><div class="field"><label>عدد المرافقين</label><input id="appointmentCompanions" type="number" min="0" max="8" value="0"></div><div class="field"><label>ملاحظات</label><textarea id="appointmentNotes" maxlength="500"></textarea></div><p class="notice">سيظهر رقم الدور وعدد الأشخاص قبلك بعد تأكيد الحجز. للحالات الطارئة راجع الطوارئ مباشرة.</p><button class="primary full" type="submit">تأكيد الحجز</button><p id="bookingState" class="muted"></p></form>');$("doctorBookingForm").addEventListener("submit",async e=>{e.preventDefault();const b=e.target.querySelector('button[type="submit"]'),state=$("bookingState");b.disabled=true;try{if(!auth.currentUser)throw Error("سجّل الدخول أولاً.");const date=$("appointmentDate").value,time=$("appointmentTime").value,qid=uid+"_"+date.replace(/-/g,""),ref=db.collection("doctorAppointments").doc(),qref=db.collection("doctorQueues").doc(qid);let number=0,ahead=0;await db.runTransaction(async tx=>{const q=await tx.get(qref);ahead=q.exists?Number(q.data().count||0):0;number=ahead+1;tx.set(qref,{doctorUid:uid,date,count:number,updatedAt:stamp(),lastAppointmentId:ref.id},{merge:true});tx.set(ref,{patientUid:auth.currentUser.uid,patientName:$("patientName").value.trim(),patientPhone:$("patientPhone").value.trim(),doctorUid:uid,doctorName:name,date,time,companions:Number($("appointmentCompanions").value||0),notes:$("appointmentNotes").value.trim(),queueNumber:number,peopleAhead:ahead,status:"pending",createdAt:stamp()});});state.textContent="تم إرسال الحجز. رقم دورك "+number+"، وعدد الأشخاص قبلك "+ahead+". بانتظار تأكيد الطبيب.";}catch(err){state.textContent=err.message||"تعذر الحجز.";}finally{b.disabled=false;}});}
 async function pharmacyForm(uid,name){pharmacy={uid,name};deliveryLoc=null;modal("مراسلة "+name,'<form id="pharmacyMessageForm"><div class="field"><label>رسالتك إلى الصيدلية</label><textarea id="pharmacyText" maxlength="1200" required placeholder="اسم الدواء أو استفسارك"></textarea></div><div class="field"><label>رقم هاتف المريض أو المستلم</label><input id="patientDeliveryPhone" type="tel" maxlength="40" placeholder="07xxxxxxxxx"></div><div class="field"><label>الوصفة الطبية (صورة أو PDF)</label><input id="prescriptionFile" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"></div><label class="rowitem"><input id="taxiRequested" type="checkbox"> تجهيز الوصفة وتوصيلها عبر تكسي</label><div class="field"><label>عنوان التوصيل</label><textarea id="deliveryAddress" maxlength="300"></textarea></div><button class="secondary" id="captureDeliveryLocation" type="button">📍 تحديد موقعي للتوصيل</button><p id="deliveryLocationState" class="muted">اختياري</p><p class="notice">الوصفة خاصة بالمريض والصيدلية المحددة فقط. لا تستخدم الخدمة للحالات الطارئة.</p><button class="primary full" type="submit">إرسال للصيدلية</button><p id="pharmacySendState" class="muted"></p></form>');$("captureDeliveryLocation").onclick=async()=>{try{deliveryLoc=await geo();$("deliveryLocationState").textContent="تم تحديد الموقع."; }catch(e){$("deliveryLocationState").textContent=e.message;}};$("pharmacyMessageForm").onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button[type="submit"]'),state=$("pharmacySendState");b.disabled=true;try{if(!auth.currentUser)throw Error("سجّل الدخول أولاً.");const file=$("prescriptionFile").files[0],want=$("taxiRequested").checked,address=$("deliveryAddress").value.trim();if(want&&!address)throw Error("أدخل عنوان التوصيل.");if(file&&(!/^(image\/(jpeg|png|webp)|application\/pdf)$/.test(file.type)||file.size>5*1024*1024))throw Error("الملف صورة أو PDF وبحد أقصى 5 ميغابايت.");const ref=db.collection("pharmacyMessages").doc(),path=file?"pharmacy-prescriptions/"+ref.id+"/"+Date.now()+"_"+file.name.replace(/[^\w.-]/g,"_"):"",p=await userDoc(),patientPhone=String($("patientDeliveryPhone").value.trim()||p.phone||auth.currentUser.phoneNumber||"").slice(0,40);if(want&&patientPhone.replace(/\D/g,"").length<7)throw Error("أدخل رقم هاتف صحيحاً حتى يتمكن سائق التكسي من التواصل معك.");await ref.set({patientUid:auth.currentUser.uid,patientName:String(p.displayName||auth.currentUser.displayName||"مريض").slice(0,80),patientPhone,pharmacyUid:uid,pharmacyName:name,text:$("pharmacyText").value.trim(),attachmentPath:path,attachmentName:file?file.name:"",deliveryRequested:want,deliveryAddress:want?address:"",deliveryLocation:want?deliveryLoc:null,status:"new",reply:"",createdAt:stamp(),updatedAt:stamp()});if(file){const up=await firebase.storage().ref(path).put(file,{contentType:file.type});const url=await up.ref.getDownloadURL();await ref.update({attachmentUrl:url,updatedAt:stamp()});}state.textContent="تم إرسال رسالتك والوصفة إلى الصيدلية"+(want?" مع طلب التوصيل بالتكسي":"")+". تابع رد الصيدلية.";}catch(err){state.textContent=err.message||"تعذر الإرسال.";}finally{b.disabled=false;}};}
 async function loadProfile(){try{const p=await userDoc();role=p.requestedRole||p.accountType||"";if(!["doctor","pharmacy"].includes(role)){note("providerProfileState","هذا القسم مخصص لحساب الطبيب أو الصيدلية.");$("providerProfileForm").classList.add("hidden");return;}$("providerProfileForm").classList.remove("hidden");$("providerProfileHeading").textContent=role==="doctor"?"🩺 ملف الطبيب واختصاصه":"💊 ملف الصيدلية";$("doctorSpecialtyField").classList.toggle("hidden",role!=="doctor");const s=await db.collection("providerProfiles").doc(auth.currentUser.uid).get(),x=s.exists?s.data():{};for(const [id,v] of [["providerDisplayName",x.name||p.displayName||""],["providerSpecialty",x.specialty||""],["providerClinicName",x.clinicName||""],["providerPhone",x.phone||p.phone||""],["providerGovernorate",x.governorate||p.governorate||""],["providerCity",x.city||p.city||""],["providerAddress",x.address||""],["providerAbout",x.about||""],["providerHours",x.hours||""]])$(id).value=v;$("providerPublishToggle").checked=x.published===true;loc=x.location||null;note("providerLocationState",loc?"تم حفظ الموقع سابقاً":"لم يتم تحديد الموقع");}catch(e){note("providerProfileState",e.message);}}
@@ -8450,6 +8232,7 @@ $("stadiumsPage")?.addEventListener("click",async e=>{
 window.loadStadiumsPage=loadStadiumsPage;
 })();
 </script>
+<!-- OTA updater is deferred; verified bundles are staged for the next launch. -->
 <script src="./ota-updater.bundle.js" defer></script>
 <script src="./teacher-classrooms.js?v=20261214-2"></script>
 
@@ -8486,24 +8269,37 @@ window.loadStadiumsPage=loadStadiumsPage;
 #bashaDrawer #kulshiSideCategories.open .alam-menu-items{display:grid}
 @media(min-width:650px){#appView #home #kulshiHomeCategoryGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-inline:auto;max-width:980px}#appView #home #kulshiHomeCategoryDetails,#appView #home #kulshiUnifiedFeed{max-width:980px;margin-inline:auto}}
 </style>
+<style id="kulshi-home-exact-order-v5">
+#appView #home{display:flex!important;flex-direction:column!important;gap:0!important;padding:0!important}
+#appView #home .alam-home-brand{margin:0!important}
+#appView #home .alam-ad-banner{order:1!important;width:100%!important;margin:0!important;padding:0!important}
+#appView #home #kulshiHomeCategoryGrid{order:2!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#fff!important}
+#appView #home #kulshiHomeCategoryGrid>.kulshi-home-category-card{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;aspect-ratio:1/1!important;min-height:0!important;margin:0!important;padding:7px 3px!important;border:1px solid #e0e8f2!important;border-radius:0!important;box-shadow:none!important;background:#fff!important}
+#appView #home #kulshiHomeCategoryGrid .kulshi-category-icon{display:grid!important;place-items:center!important;width:42px!important;height:42px!important;min-width:42px!important;border-radius:12px!important;background:#eaf3ff!important;color:#0755a8!important;font-size:25px!important}
+#appView #home #kulshiHomeCategoryGrid strong{font-size:11px!important;font-weight:900!important;line-height:1.35!important;color:#123b68!important}
+#appView #home #kulshiHomeCategoryGrid small{display:none!important}
+#appView #home #kulshiHomeCategoryDetails{order:3!important;margin:0!important;padding:8px!important;border:0!important;border-radius:0!important}
+#appView #home #kulshiUnifiedFeed{order:4!important;margin:0!important;padding:0!important;gap:0!important}
+#appView #home .kulshi-feed-heading{margin:0!important;padding:8px 10px!important;border-radius:0!important}
+#appView #home #homeCustomerListingsPreview,#appView #home #fmPosts{margin:0!important;padding:0!important;gap:0!important}
+#appView #home #homeCustomerListingsPreview .store-grid,#appView #home #fmPosts{gap:0!important;row-gap:0!important;column-gap:0!important;margin:0!important;padding:0!important}
+#appView #home #homeCustomerListingsPreview .store-item,#appView #home #fmPosts>*{margin:0!important;border-radius:0!important}
+@media(min-width:650px){#appView #home #kulshiHomeCategoryGrid{grid-template-columns:repeat(6,minmax(0,1fr))!important;max-width:none!important}#appView #home #kulshiUnifiedFeed{max-width:none!important}}
+</style>
 <script id="kulshi-home-category-order-v1">
 (function(){
  "use strict";
  const $=id=>document.getElementById(id);
  const categories=[
-  {id:"shopping",icon:"🛒",title:"تسوق ومنتجات",hint:"المنتجات والأصناف",subs:[["جميع المنتجات","products"],["الهواتف والإكسسوارات","cat:accessories"],["قطع الغيار","cat:spare_parts"],["البطاقات والأرصدة","cat:cards"],["الألعاب","cat:games"],["السيارات والدراجات","cat:vehicles"],["المواد الغذائية","cat:food"],["العقارات","cat:property"]]},
-  {id:"taxi",icon:"🚕",title:"تكسي وتوصيل",hint:"تكسي ونقل وخدمات توصيل",subs:[["طلب تكسي","transport"],["خدمة التوصيل","transport"],["نقل الأشخاص والبضائع","transport"]]},
-  {id:"health",icon:"👨‍⚕️",title:"أطباء وصيدليات",hint:"الدليل الطبي والحجوزات",subs:[["دليل الأطباء","doctor"],["الصيدليات","pharmacy"]]},
-  {id:"traders",icon:"🏪",title:"تجار ومحلات",hint:"المتاجر ومنشورات التجار",subs:[["قائمة التجار","trader"],["منتجات وأسعار الجملة","trader"]]},
-  {id:"offices",icon:"🏢",title:"مكاتب وخدمات",hint:"المكاتب والخدمات المحلية",subs:[["المكاتب","office"],["المحال والخدمات","office"]]},
-  {id:"solar",icon:"☀️",title:"طاقة شمسية وكهربائيات",hint:"ألواح وبطاريات ومستلزمات",subs:[["ألواح الطاقة الشمسية","products"],["البطاريات والإنفرترات","products"],["الأدوات الكهربائية","products"]]},
-  {id:"property",icon:"🏡",title:"عقارات وبناء",hint:"عقارات ومواد البناء",subs:[["العقارات","cat:property"],["مواد البناء والتعمير","work:construction"]]},
-  {id:"jobs",icon:"💼",title:"وظائف وفرص عمل",hint:"وظائف وطلبات توظيف",subs:[["عرض فرص العمل","work:jobs"],["البحث عن عمل","work:jobs"]]},
-  {id:"stadiums",icon:"⚽",title:"ملاعب وحجوزات",hint:"البحث والحجز",subs:[["استعراض الملاعب والحجز","stadiums"]]},
-  {id:"friday",icon:"👥",title:"سوق جمعة",hint:"منشورات وقصص المجتمع",subs:[["منشورات سوق الجمعة","friday"],["القصص والتفاعل","friday"]]},
-  {id:"assistant",icon:"🤖",title:"مساعد ذكي",hint:"المساعد الذكي",subs:[["المساعد الذكي","ai"],["التصميم بالذكاء الاصطناعي","ai"]]}
+  {id:"doctors",icon:"🩺",title:"قسم الأطباء",hint:"الدليل الطبي والحجوزات",subs:[["دليل الأطباء","doctor"],["دليل الصيدليات","pharmacy"],["ملف الطبيب والصيدلية","medical-profile"],["الحجوزات الطبية","medical-requests"]]},
+  {id:"teachers",icon:"🎓",title:"قسم المدرسين",hint:"المدرسون والغرف والطلاب",subs:[["غرف المدرسين والطلاب","teachers"]]},
+  {id:"traders",icon:"🏪",title:"قسم التجار",hint:"المتاجر ومنشورات التجار",subs:[["قائمة التجار","trader"],["منتجات وأسعار الجملة","trader"]]},
+  {id:"offices",icon:"🏢",title:"قسم المكاتب",hint:"المكاتب والخدمات المحلية",subs:[["المكاتب والخدمات","office"]]},
+  {id:"taxi",icon:"🚕",title:"قسم التكسي",hint:"التكسي والنقل والتوصيل",subs:[["طلب تكسي أو توصيل","transport"]]},
+  {id:"stadiums",icon:"⚽",title:"قسم الملاعب",hint:"الملاعب والحجوزات",subs:[["استعراض الملاعب والحجز","stadiums"]]}
  ];
  function go(action){
+  if(action==="teachers"){window.showPage("profile");setTimeout(()=>{const p=document.getElementById("teacherClassroomPanel");if(p){p.classList.remove("hidden");p.scrollIntoView({behavior:"smooth",block:"start"});}},350);return;}
   if(action==="products"){window.showPage("customer-ads");return;}
   if(action.startsWith("cat:")){
    window.showPage("customer-ads");
@@ -8511,8 +8307,11 @@ window.loadStadiumsPage=loadStadiumsPage;
    if(b)b.click();return;
   }
   if(action==="transport"){window.showPage("transport");return;}
-  if(action==="doctor"){window.showPage("doctorDirectoryPage");if(typeof window.directory==="function")window.directory("doctor");return;}
-  if(action==="pharmacy"){window.showPage("pharmacyDirectoryPage");if(typeof window.directory==="function")window.directory("pharmacy");return;}
+  if(action==="doctor"){window.dispatchEvent(new Event("kulshi:open-doctor-directory"));return;}
+  if(action==="pharmacy"){window.dispatchEvent(new Event("kulshi:open-pharmacy-directory"));return;}
+   if(action==="medical-profile"){window.dispatchEvent(new Event("kulshi:open-medical-profile"));return;}
+   if(action==="medical-requests"){window.dispatchEvent(new Event("kulshi:open-medical-requests"));return;}
+   if(action==="health-bookings"){window.dispatchEvent(new Event("kulshi:open-medical-requests"));return;}
   if(action==="trader"){if(typeof window.openCommunityListings==="function")window.openCommunityListings("trader");else window.showPage("communityListingsPage");return;}
   if(action==="office"){if(typeof window.openCommunityListings==="function")window.openCommunityListings("office");else window.showPage("officeCommunityListingsPage");return;}
   if(action==="work:jobs"||action==="work:construction"){
@@ -8530,18 +8329,23 @@ window.loadStadiumsPage=loadStadiumsPage;
   if(!ad)return;
   let grid=$("kulshiHomeCategoryGrid");
   if(!grid){grid=document.createElement("section");grid.id="kulshiHomeCategoryGrid";grid.setAttribute("aria-label","الأقسام الرئيسية");grid.innerHTML=categories.map(c=>'<button type="button" class="kulshi-home-category-card" data-kulshi-category="'+c.id+'" aria-expanded="false"><span class="kulshi-category-icon">'+c.icon+'</span><span><strong>'+c.title+'</strong><small>'+c.hint+'</small></span></button>').join("");}
-  if(ad.nextElementSibling!==grid)ad.insertAdjacentElement("afterend",grid);
+  grid.hidden=false;grid.removeAttribute("hidden");grid.style.removeProperty("display");grid.style.setProperty("display","grid","important");
+  const shortcuts=home.querySelector(".alam-home-shortcuts");if(shortcuts)shortcuts.style.setProperty("display","none","important");
+  const shortcutDetails=$("homeShortcutDetails");if(shortcutDetails)shortcutDetails.style.setProperty("display","none","important");
+  const oldCommunity=home.querySelector(".community-hub");if(oldCommunity)oldCommunity.style.setProperty("display","none","important");
+  const oldStrip=$("alamHomeUnifiedCategories");if(oldStrip)oldStrip.style.setProperty("display","none","important");
   let details=$("kulshiHomeCategoryDetails");
-  if(!details){details=document.createElement("section");details.id="kulshiHomeCategoryDetails";details.hidden=true;grid.insertAdjacentElement("afterend",details);}
-  if(grid.nextElementSibling!==details)grid.insertAdjacentElement("afterend",details);
+  if(!details){details=document.createElement("section");details.id="kulshiHomeCategoryDetails";details.hidden=true;}
+  if(grid.parentElement!==ad.parentElement||grid.previousElementSibling!==ad)ad.insertAdjacentElement("afterend",grid);
+  if(details.previousElementSibling!==grid)grid.insertAdjacentElement("afterend",details);
   let feed=$("kulshiUnifiedFeed");
-  if(!feed){feed=document.createElement("section");feed.id="kulshiUnifiedFeed";feed.innerHTML='<div class="kulshi-feed-heading"><strong>📰 جميع المنشورات والمنتجات</strong><small>تظهر هنا منشورات المجتمع والمنتجات والإعلانات المنشورة في التطبيق</small></div>';}
+  if(!feed){feed=document.createElement("section");feed.id="kulshiUnifiedFeed";feed.innerHTML='<div class="kulshi-feed-heading"><strong>📰 المنشورات العامة</strong><small>منشورات وإعلانات ومنتجات المشتركين</small></div>';}
   if(details.nextElementSibling!==feed)details.insertAdjacentElement("afterend",feed);
   const products=$("homeCustomerListingsPreview");if(products&&products.parentElement!==feed)feed.appendChild(products);
   const posts=$("fmPosts");if(posts&&posts.parentElement!==feed)feed.appendChild(posts);
-  const oldAll=$("alamHomeAllPosts");if(oldAll&&oldAll!==feed)oldAll.style.display="none";
-  ["alamHomeCleanSections","alamHomeCleanNav","alamHomeUnifiedCategories","homeMainTabs","homeListingTabs","marketplaceTypeTabs","alamAlibabaCategoryBrowse"].forEach(id=>{const el=$(id);if(el)el.style.setProperty("display","none","important");});
-  home.querySelectorAll(".community-hub,.home-friday-preview").forEach(el=>el.style.setProperty("display","none","important"));
+  const oldAll=$("alamHomeAllPosts");if(oldAll&&oldAll!==feed)oldAll.style.setProperty("display","none","important");
+  ["alamHomeCleanSections","alamHomeCleanNav","homeMainTabs","homeListingTabs","marketplaceTypeTabs","alamAlibabaCategoryBrowse"].forEach(id=>{const el=$(id);if(el)el.style.setProperty("display","none","important");});
+  home.querySelectorAll(".community-hub,.home-friday-preview,.alam-home-products-head,.alam-publish-cta,.alam-home-search,.store-search,.store-tabs").forEach(el=>el.style.setProperty("display","none","important"));
  }
  function showDetails(id){
   const c=categories.find(x=>x.id===id),box=$("kulshiHomeCategoryDetails");if(!c||!box)return;
@@ -8571,43 +8375,124 @@ window.loadStadiumsPage=loadStadiumsPage;
 </script>
 
 <script defer src="friday-market-reels.js?v=1"></script>
-
-<style id="alam-login-touch-layer-fix">
-/* Keep the sign-in form above decorative and side-menu layers in Android WebView. */
-#loginView:not(.hidden){
-  position:relative!important;
-  z-index:100000!important;
-  isolation:isolate!important;
-  pointer-events:auto!important;
-  touch-action:pan-y!important;
-}
-#loginView:not(.hidden) .loginbox,
-#loginView:not(.hidden) #signInPanel,
-#loginView:not(.hidden) #phoneLoginPanel,
-#loginView:not(.hidden) #signUpPanel{
-  position:relative!important;
-  z-index:100001!important;
-  pointer-events:auto!important;
-  touch-action:pan-y!important;
-}
-#loginView:not(.hidden) input,
-#loginView:not(.hidden) textarea,
-#loginView:not(.hidden) select,
-#loginView:not(.hidden) button{
-  position:relative!important;
-  z-index:100002!important;
-  pointer-events:auto!important;
-  touch-action:manipulation!important;
-  -webkit-user-select:text!important;
-  user-select:text!important;
-}
-#loginView:not(.hidden) .entry-skyline,
-#loginView:not(.hidden) .entry-skyline *,
-#loginView:not(.hidden) .entry-shortcuts,
-#loginView:not(.hidden) .entry-shortcuts *{
-  pointer-events:none!important;
-}
+<style id="kulshi-reference-full-app-v1">
+body:has(#appView:not(.hidden)){background:#edf4ff!important;color:#142b4d!important}#appView{background:#edf4ff!important;color:#142b4d!important}#appView .page{color:#142b4d!important}
+#appView .panel,#appView .profile,#appView .store-item,#appView .listing-card,#appView .product-card,#appView .post-card,#appView .home-category-panel,#appView .section-card{background:#fff!important;color:#142b4d!important;border:1px solid #dce7f5!important;box-shadow:0 4px 14px rgba(16,53,103,.07)!important}
+#appView h1,#appView h2,#appView h3,#appView h4,#appView .section-head strong{color:#103a78}#appView input,#appView select,#appView textarea{background:#fff!important;color:#142b4d!important;border:1px solid #cfdef0!important;border-radius:12px!important}
+#appView .primary,#appView button.primary{background:linear-gradient(135deg,#0755c8,#073c9c)!important;color:#fff!important;border:1px solid #0a55bf!important}#appView .secondary{background:#fff!important;color:#124b9d!important;border:1px solid #bcd0ed!important}
+#appView .content{background:#edf4ff!important;padding:0 12px 104px!important}#home{padding:0 0 110px!important;overflow:visible!important;background:#edf4ff!important}#home > :not([hidden]):not(.hidden){display:block!important}
+#home > .alam-home-brand{display:grid!important;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:8px;position:relative!important;inset:auto!important;margin:0 -12px 10px!important;padding:9px 12px!important;min-height:70px;background:linear-gradient(115deg,#07317b,#0756c8 58%,#062b72)!important;border:0!important;border-bottom:3px solid #f7c62f!important;border-radius:0 0 18px 18px!important;color:#fff!important;box-shadow:0 4px 14px #082d6d24!important}
+#home .alam-home-brand-name{display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;min-width:0;text-align:center!important;line-height:1.05}#home .alam-home-brand-name strong{display:block!important;color:#fff!important;font-size:clamp(19px,5vw,25px)!important;font-weight:1000!important;white-space:nowrap}#home .alam-home-brand-name b{display:block!important;color:#ffdf69!important;font-size:10px!important;margin:0!important;letter-spacing:1px}
+#home .alam-home-brand-mark{width:42px!important;height:42px!important;display:grid!important;place-items:center!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:12px!important}#home .alam-home-brand-mark img{width:42px!important;height:42px!important;object-fit:contain!important}
+#home .alam-home-brand-actions{display:flex!important;align-items:center!important;gap:5px!important;position:static!important}#home #kulshiHeaderLanguage{width:auto!important;min-width:62px!important;font-size:10px!important;padding:0 5px!important}#home .alam-home-notice,#home #kulshiHeaderLanguage,#home #kulshiHeaderProfile,#home #bashaMenuToggle{position:static!important;inset:auto!important;width:36px!important;height:36px!important;min-width:36px!important;padding:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;border:1px solid #ffffff48!important;border-radius:11px!important;background:#ffffff18!important;color:#fff!important;font-size:17px!important;box-shadow:none!important}
+#home #bashaMenuToggle{grid-column:1;grid-row:1}#home .alam-home-brand-name{grid-column:2;grid-row:1}#home .alam-home-brand-actions{grid-column:3;grid-row:1}
+#home .alam-home-shortcuts,#home > .alam-home-shortcuts,#home #homeShortcutDetails,#home #kulshiHomeCategoryGrid,#home #kulshiHomeCategoryDetails{display:none!important}
+#home .alam-home-search{display:block!important;margin:10px 0 12px!important;padding:0!important}#home .alam-home-search input{width:100%!important;min-height:44px!important;border-radius:24px!important;padding:10px 16px!important;background:#fff!important;box-shadow:0 2px 10px #0b3e8010!important}#home #homeListingSearchSecondary{display:none!important}
+#home .community-hub{position:static!important;inset:auto!important;transform:none!important;z-index:auto!important;width:100%!important;max-width:100%!important;margin:0 0 12px!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+#home .community-grid-five{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:6px!important;direction:rtl!important}#home .community-grid-five button{display:flex!important;min-width:0!important;min-height:106px!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;padding:8px 3px!important;border:1px solid #d9e6f7!important;border-radius:15px!important;background:linear-gradient(155deg,#fff,#f2f7ff)!important;color:#123a76!important;text-align:center!important;box-shadow:0 3px 10px #174d8b12!important}#home .community-grid-five button span{font-size:30px!important;line-height:1.1!important}#home .community-grid-five button b{font-size:10px!important;font-weight:900!important;line-height:1.45!important;color:#103a78!important}#home .community-grid-five button small{font-size:8px!important;line-height:1.35!important;color:#60748e!important}
+#kulshiReferencePromo{position:relative;display:flex;align-items:center;gap:10px;min-height:110px;margin:0 0 10px;padding:14px 13px;border-radius:17px;overflow:hidden;background:radial-gradient(circle at 10% 50%,#176bd7 0,transparent 30%),linear-gradient(115deg,#061e62,#0755c8 60%,#072d83);color:#fff;box-shadow:0 5px 16px #092e7c2b}#kulshiReferencePromo .promo-megaphone{font-size:43px;line-height:1}#kulshiReferencePromo .promo-copy{flex:1;min-width:0}#kulshiReferencePromo .promo-copy strong{display:block;color:#fff;font-size:clamp(19px,5vw,25px);font-weight:1000}#kulshiReferencePromo .promo-copy strong em{color:#ffdc46;font-style:normal}#kulshiReferencePromo .promo-copy small{display:block;color:#e4efff;font-size:12px;margin-top:4px}#kulshiReferencePromo button{border:0;border-radius:22px;padding:9px 12px;background:linear-gradient(180deg,#ffe46b,#ffbf1f);color:#092d72;font-weight:1000;white-space:nowrap}#kulshiReferencePromo .promo-gift{font-size:29px}
+#home .alam-unified-ad-zone{display:flex!important;position:static!important;inset:auto!important;width:100%!important;max-width:100%!important;margin:0 0 10px!important;padding:8px!important;gap:7px!important;flex-direction:column!important;border:1px solid #dbe7f7!important;border-radius:14px!important;background:#fff!important;box-shadow:0 3px 12px #103d7a0d!important}#home .alam-ad-google-slot{display:none!important}#home .alam-revenue-ad-bar{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;min-height:34px!important;padding:6px 9px!important;border-radius:9px!important;background:#fff8df!important;color:#765300!important;border:1px solid #f0d47b!important;font-size:11px!important}#home .alam-unified-ad-row{display:grid!important;grid-template-columns:1fr 1fr!important;gap:7px!important}#home .home-wallet-shortcut,#home .alam-home-offers-card{min-width:0!important;margin:0!important;padding:8px!important;border-radius:11px!important;background:#f2f7ff!important;color:#123a76!important;border:1px solid #d7e5f7!important}
+#home .alam-home-products-head{margin:10px 0 5px!important;padding:9px 11px!important;border-radius:12px!important;background:linear-gradient(100deg,#07317b,#0756c8)!important;color:#fff!important}#home .alam-home-products-head h3{color:#fff!important}
+#home #marketplaceTypeTabs{display:flex!important;gap:6px!important;flex-wrap:nowrap!important;overflow-x:auto!important;margin:0 0 8px!important;padding:5px 0!important}#home #marketplaceTypeTabs button{flex:0 0 auto!important;border-radius:20px!important;padding:7px 10px!important;background:#edf4ff!important;color:#164b9b!important;border:1px solid #d1e0f3!important;font-size:11px!important}
+#home #homeMainTabs{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;gap:5px!important;margin:0 0 10px!important;padding:5px!important;border-radius:13px!important;background:#fff!important;border:1px solid #dce7f5!important}#home #homeMainTabs button{flex:0 0 auto!important;min-height:38px!important;padding:7px 11px!important;border-radius:11px!important;background:transparent!important;color:#21456f!important;font-size:11px!important;font-weight:900!important}#home #homeMainTabs button.active{background:#0755c8!important;color:#fff!important}
+#home #homeCustomerListingsPreview{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;margin:0!important;padding:0!important}#home #homeCustomerListingsPreview>*{min-width:0!important;margin:0!important;border-radius:13px!important;overflow:hidden!important}
+#home .home-friday-preview{display:block!important;margin:12px 0!important;padding:10px!important;border:1px solid #dce7f5!important;border-radius:14px!important;background:#fff!important;color:#143b72!important}
+#nav{z-index:130!important;background:#fff!important;border-top:1px solid #d9e5f5!important;box-shadow:0 -4px 18px #0a326b16!important}#nav .navinner{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:2px!important;max-width:760px!important;margin:auto!important;padding:5px 4px calc(5px + env(safe-area-inset-bottom))!important}#nav .navinner button{min-width:0!important;min-height:49px!important;padding:3px 1px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;border:0!important;border-radius:10px!important;background:transparent!important;color:#536780!important}#nav .navinner button span{font-size:19px!important;line-height:1.1!important}#nav .navinner button b{font-size:9px!important;white-space:nowrap!important;color:inherit!important}#nav .navinner button.active{background:#eaf2ff!important;color:#0755c8!important}#appView .muted{color:#657b96!important}
+@media(min-width:650px){#home .community-grid-five{max-width:920px;margin:0 auto 12px!important;gap:10px!important}#home .community-grid-five button{min-height:116px!important}#home #homeCustomerListingsPreview{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:360px){#home .community-grid-five{gap:4px!important}#home .community-grid-five button{min-height:96px!important;padding:6px 2px!important}#home .community-grid-five button span{font-size:25px!important}#home .community-grid-five button b{font-size:9px!important}#nav .navinner button b{font-size:8px!important}}
 </style>
+<style id="kulshi-login-reference-v1">
+body:has(#loginView:not(.hidden)) #loginView .auth-card,body:has(#loginView:not(.hidden)) #loginView .auth-box,body:has(#loginView:not(.hidden)) #loginView .login-card{background:#fff!important;color:#17365f!important;border:1px solid #d8e7fa!important;box-shadow:0 10px 28px #12447d16!important}
+body:has(#loginView:not(.hidden)) #loginView .auth-title h2{color:#103a78!important;text-shadow:none!important}
+body:has(#loginView:not(.hidden)) #loginView .auth-title p,body:has(#loginView:not(.hidden)) #loginView .field label{color:#607895!important}
+body:has(#loginView:not(.hidden)) #loginView .auth-card .field input{background:#f7faff!important;color:#12365f!important;border:1px solid #cbdcf2!important}
+body:has(#loginView:not(.hidden)) #loginView .auth-login{background:linear-gradient(100deg,#0866d9,#0647ae)!important;color:#fff!important;border:0!important;border-radius:16px!important}
+body:has(#loginView:not(.hidden)) #loginView .auth-register{background:#fff!important;color:#0755bc!important;border:2px solid #075bd0!important;border-radius:16px!important}
+#loginView .entry-shortcuts{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+#loginView .entry-shortcuts>div{background:#fff!important;border:1px solid #d6e7fb!important;box-shadow:0 5px 14px #15539b16!important}
+#loginView .entry-shortcuts b{color:#102d5b!important}
+#loginView .auth-services span{background:#fff!important;color:#164a8e!important;border:1px solid #d6e7fb!important;box-shadow:0 3px 10px #15539b12!important}
+</style>
+<script id="kulshi-reference-home-layout-v1">
+(function(){
+"use strict";
+function createPromo(){const el=document.createElement("section");el.id="kulshiReferencePromo";el.dir="rtl";el.setAttribute("aria-label","إعلانات وعروض كلشي");el.innerHTML='<span class="promo-megaphone" aria-hidden="true">📣</span><div class="promo-copy"><strong>يحلك كل <em>شي</em></strong><small>كل خدماتك ومنتجاتك في تطبيق واحد</small></div><button type="button" onclick="openPublishPage()">اعلن معنا</button><span class="promo-gift" aria-hidden="true">🎁</span>';return el;}
+function arrange(){
+ const home=document.getElementById("home");if(!home)return;
+ const brand=home.querySelector(".alam-home-brand"),hub=home.querySelector(".community-hub");if(!brand||!hub)return;
+ home.dataset.referenceLayoutReady="1";
+ const name=brand.querySelector(".alam-home-brand-name"),actions=brand.querySelector(".alam-home-brand-actions"),mark=brand.querySelector(".alam-home-brand-mark");
+ if(name&&mark&&!name.contains(mark))name.insertBefore(mark,name.firstChild);
+ if(name){const s=name.querySelector("strong"),b=name.querySelector("b");if(s)s.textContent="كلشي يمك";if(b)b.textContent="KULSHI";}
+ let menu=document.getElementById("bashaMenuToggle");
+ if(!menu){menu=document.createElement("button");menu.id="bashaMenuToggle";menu.type="button";menu.textContent="☰";menu.addEventListener("click",()=>{document.getElementById("bashaDrawer")?.classList.add("open");document.getElementById("bashaDrawerBackdrop")?.classList.add("open");});}
+ menu.title="القائمة الرئيسية";menu.setAttribute("aria-label","القائمة الرئيسية");brand.insertBefore(menu,brand.firstChild);const sideTools=document.getElementById("bashaSideTools");if(sideTools)sideTools.style.display="none";
+ if(actions){
+  const notice=brand.querySelector(".alam-home-notice");if(notice)actions.appendChild(notice);
+  let lang=document.getElementById("kulshiHeaderLanguage");if(!lang){lang=document.createElement("button");lang.id="kulshiHeaderLanguage";lang.type="button";lang.textContent="🌐 العربية";lang.title="تغيير اللغة";lang.addEventListener("click",()=>document.getElementById("langBtn")?.click());}actions.appendChild(lang);
+  let profile=document.getElementById("kulshiHeaderProfile");if(!profile){profile=document.createElement("button");profile.id="kulshiHeaderProfile";profile.type="button";profile.textContent="👤";profile.title="حسابي";profile.addEventListener("click",()=>window.showPage&&window.showPage("profile"));}actions.appendChild(profile);
+ }
+ const search=home.querySelector(".alam-home-search");if(search&&brand.nextElementSibling!==search)brand.insertAdjacentElement("afterend",search);
+ hub.style.removeProperty("display");hub.style.removeProperty("visibility");
+ let promo=document.getElementById("kulshiReferencePromo");if(!promo)promo=createPromo();hub.insertAdjacentElement("afterend",promo);
+ const ad=home.querySelector(".alam-unified-ad-zone");if(ad&&promo.nextElementSibling!==ad)promo.insertAdjacentElement("afterend",ad);
+ const tabs=document.getElementById("homeMainTabs");if(tabs){tabs.style.removeProperty("display");tabs.style.removeProperty("visibility");if(ad)ad.insertAdjacentElement("afterend",tabs);}
+ const ordered=["all","vehicles","food","property","other"];
+ if(tabs){ordered.forEach(key=>{const b=tabs.querySelector('[data-home-main-cat="'+key+'"]');if(b){tabs.appendChild(b);b.style.display="";b.textContent=({all:"الكل",vehicles:"السيارات",food:"المطاعم",property:"العقارات",other:"أخرى"})[key];}});tabs.querySelectorAll("[data-home-main-cat]").forEach(b=>{if(!ordered.includes(b.dataset.homeMainCat))b.style.display="none";});}
+ const head=home.querySelector(".alam-home-products-head"),publish=home.querySelector(".alam-publish-cta"),typeTabs=document.getElementById("marketplaceTypeTabs");
+ const feed=document.getElementById("kulshiUnifiedFeed"),preview=document.getElementById("homeCustomerListingsPreview"),friday=home.querySelector(".home-friday-preview");
+ if(head&&tabs)tabs.insertAdjacentElement("afterend",head);
+ if(publish&&head)head.insertAdjacentElement("afterend",publish);
+ if(typeTabs){typeTabs.style.removeProperty("display");typeTabs.style.removeProperty("visibility");if(publish)publish.insertAdjacentElement("afterend",typeTabs);}
+ if(feed&&typeTabs){feed.style.removeProperty("display");feed.style.removeProperty("visibility");typeTabs.insertAdjacentElement("afterend",feed);}
+ else if(preview&&typeTabs)typeTabs.insertAdjacentElement("afterend",preview);
+ if(friday){friday.style.removeProperty("display");friday.style.removeProperty("visibility");if(feed)feed.insertAdjacentElement("afterend",friday);else if(preview)preview.insertAdjacentElement("afterend",friday);}
+ const secondary=home.querySelector("#homeListingSearchSecondary")?.closest(".store-search");if(secondary)secondary.style.display="none";
+ home.querySelectorAll(".alam-home-shortcuts").forEach(el=>el.style.setProperty("display","none","important"));
+ document.getElementById("kulshiHomeCategoryGrid")?.setAttribute("hidden","");
+ document.getElementById("kulshiHomeCategoryDetails")?.setAttribute("hidden","");
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",arrange);else arrange();
+window.addEventListener("load",arrange);
+[350,850,1500,2400].forEach(ms=>setTimeout(arrange,ms));
+})();
+</script>
+<style id="kulshi-medical-unified-nav-v1">#bashaDrawer [data-alam-health-open]{display:none!important}#home #medicalHomeShortcuts{display:none!important}#appView #alamHomeUnifiedCategories [data-kulshi-category="health"]{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;min-width:72px!important;height:54px!important;gap:2px!important;border:0!important;background:transparent!important;color:#123b5b!important;font-weight:900!important;font-size:10px!important}#appView #alamHomeUnifiedCategories [data-kulshi-category="health"]>span{font-size:19px!important;line-height:21px!important}</style>
+
+<!-- Ensure the main category launcher is actually mounted and visible. -->
+<script id="kulshi-home-launcher-visible-v5">
+(function(){
+ "use strict";
+ let completed=false;
+ function reveal(){
+  if(completed)return;
+  const home=document.getElementById("home");
+  const grid=document.getElementById("kulshiHomeCategoryGrid");
+  if(!home||!grid)return;
+  if(grid.hidden)grid.hidden=false;
+  if(grid.hasAttribute("hidden"))grid.removeAttribute("hidden");
+  if(grid.style.getPropertyValue("display")!=="grid"||grid.style.getPropertyPriority("display")!=="important"){
+   grid.style.setProperty("display","grid","important");
+  }
+  const ad=home.querySelector(".alam-ad-banner")||document.querySelector("#alamHomeCleanAd .alam-ad-banner");
+  const search=home.querySelector(".alam-home-search");
+  const brand=home.querySelector(".alam-home-brand");
+  if(ad&&ad.parentElement&&grid.parentElement!==ad.parentElement)ad.parentElement.insertBefore(grid,ad);
+  else if(ad&&grid.parentElement===ad.parentElement&&grid.nextElementSibling!==ad)ad.parentElement.insertBefore(grid,ad);
+  else if(search&&search.parentElement===home&&grid.previousElementSibling!==search)search.insertAdjacentElement("afterend",grid);
+  else if(brand&&brand.parentElement===home&&grid.parentElement!==home)brand.insertAdjacentElement("afterend",grid);
+  const details=document.getElementById("kulshiHomeCategoryDetails");
+  if(details&&grid.parentElement===details.parentElement&&grid.nextElementSibling!==details)grid.insertAdjacentElement("afterend",details);
+  completed=true;
+ }
+ function start(){reveal();}
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});
+ else start();
+ window.addEventListener("load",start,{once:true});
+ [250,900,1800].forEach(ms=>setTimeout(reveal,ms));
+})();
+</script>
+
 </body>
 
 <style id="alam-home-main-sections-unified-v4">
@@ -8639,6 +8524,14 @@ window.loadStadiumsPage=loadStadiumsPage;
 #appView #home .community-hub,#appView #home #homeMainTabs{display:none!important}
 @media(max-width:360px){#appView #alamHomeUnifiedCategories>button{min-width:59px!important;padding-inline:6px!important}}
 </style>
+
+<style id="kulshi-home-sections-first-v1">
+#appView #home #alamHomeUnifiedCategories{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:7px!important;width:100%!important;direction:rtl!important;margin:8px 0 10px!important;padding:8px!important;overflow:visible!important;white-space:normal!important}
+#appView #home #alamHomeUnifiedCategories>button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;aspect-ratio:1/1!important;min-width:0!important;min-height:0!important;width:100%!important;padding:5px 3px!important;margin:0!important;gap:5px!important;text-align:center!important;white-space:normal!important}
+#appView #home #alamHomeUnifiedCategories>button>span{display:grid!important;place-items:center!important;width:31px!important;height:31px!important;min-width:31px!important;flex:0 0 31px!important;font-size:19px!important}
+#appView #home #alamHomeUnifiedCategories>button>b,#appView #home #alamHomeUnifiedCategories>button>strong{display:block!important;font-size:9px!important;line-height:1.3!important;max-width:100%!important;overflow-wrap:anywhere!important}
+@media(min-width:650px){#appView #home #alamHomeUnifiedCategories{grid-template-columns:repeat(6,minmax(0,1fr))!important;max-width:980px!important;margin-inline:auto!important}}
+</style>
 <script id="alam-home-main-sections-unified-v4-script">
 (function(){
  "use strict";
@@ -8660,9 +8553,9 @@ window.loadStadiumsPage=loadStadiumsPage;
   if(panel){
    const adWrap=document.getElementById("alamHomeCleanAd");
    if(adWrap&&ad.parentElement!==adWrap)adWrap.appendChild(ad);
-   if(adWrap&&strip.parentElement!==panel)adWrap.insertAdjacentElement("afterend",strip);
+   if(adWrap&&strip.parentElement!==panel)adWrap.insertAdjacentElement("beforebegin",strip);
   }else{
-   ad.insertAdjacentElement("afterend",strip);
+   ad.insertAdjacentElement("beforebegin",strip);
   }
   const mainButtons=[...hub.querySelectorAll(".community-grid>button")];
   const categoryButtons=[...oldTabs.querySelectorAll("[data-home-main-cat]")];
@@ -8672,6 +8565,8 @@ window.loadStadiumsPage=loadStadiumsPage;
    b.classList.add("alam-unified-main-category");
    if(b.parentElement!==strip)strip.appendChild(b);
   });
+   let healthButton=strip.querySelector('[data-kulshi-category="health"]');
+   if(!healthButton){healthButton=document.createElement("button");healthButton.type="button";healthButton.className="alam-unified-main-category";healthButton.dataset.kulshiCategory="health";healthButton.setAttribute("aria-expanded","false");healthButton.innerHTML='<span>🏥</span><b>القسم الطبي</b>';strip.appendChild(healthButton);}
   categoryButtons.filter(b=>b!==all).forEach(b=>{
    if(b.parentElement!==strip)strip.appendChild(b);
   });
@@ -9532,5 +9427,360 @@ if(typeof MutationObserver!=="undefined"){
  #fridayMarketPage .fm-post{min-height:66dvh!important;padding:10px!important}
  #fridayMarketPage .fm-post .fm-media{max-height:54dvh!important;min-height:180px!important}
  #fridayMarketPage .fm-post video.fm-media{height:52dvh!important;min-height:210px!important}
+}
+</style>
+
+
+<style id="kulshi-superqi-home-refresh">
+/* SuperQi-inspired home dashboard: original Kulshi identity and existing actions retained. */
+#home{display:none;padding:12px 12px 22px;background:#f3f7fb;color:#142b45}
+#home.active{display:block}
+#home .alam-home-brand{
+ display:flex;align-items:center;justify-content:space-between;gap:12px;
+ margin:0 -12px 14px;padding:12px 16px;background:#fff;border-bottom:1px solid #e1eaf2;
+}
+#home .alam-home-brand-name{display:flex;align-items:baseline;gap:7px}
+#home .alam-home-brand-name strong{font-size:23px;font-weight:900;color:#123b68}
+#home .alam-home-brand-name b{font-size:10px;letter-spacing:1.6px;color:#6e8298}
+#home .alam-home-brand-actions{display:flex;align-items:center;gap:9px}
+#home .alam-home-brand-mark{width:39px;height:39px;border-radius:12px;overflow:hidden;background:#eaf3fb;display:grid;place-items:center}
+#home .alam-home-brand-mark img{width:100%;height:100%;object-fit:cover}
+#home .alam-home-notice{width:38px;height:38px;border-radius:12px;background:#edf4fa!important;color:#164b7b!important;border:1px solid #d8e6f2!important}
+#home .alam-home-shortcuts{
+ display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;
+ margin:0 0 15px;padding:13px;background:#fff;border:1px solid #e1eaf2;border-radius:18px;
+ box-shadow:0 5px 18px rgba(16,48,80,.055)
+}
+#home .alam-home-shortcuts button{
+ min-width:0;min-height:78px;padding:9px 4px!important;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;gap:6px;background:transparent!important;
+ color:#183b5d!important;border:0!important;border-radius:12px;box-shadow:none!important
+}
+#home .alam-home-shortcuts button span{
+ width:43px;height:43px;display:grid;place-items:center;border-radius:14px;
+ background:#eaf4fb;color:#0b5791;font-size:23px!important;line-height:1
+}
+#home .alam-home-shortcuts button:after{
+ content:attr(aria-label);display:block;color:#38536e;font-size:10px;font-weight:750;
+ line-height:1.35;text-align:center;max-width:100%;overflow-wrap:anywhere
+}
+#home .alam-home-shortcuts button[aria-expanded="true"] span{background:#dceeff;outline:2px solid #8dbce4}
+#home .community-hub{margin:0 0 15px;padding:14px;background:#fff;border:1px solid #e1eaf2;border-radius:18px;box-shadow:0 5px 18px rgba(16,48,80,.05)}
+#home .community-hub:before{content:"خدمات وأقسام كلشي يمك";display:block;margin:0 2px 11px;color:#173e65;font-size:15px;font-weight:900}
+#home .community-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#home .community-grid button{
+ min-width:0;min-height:105px;padding:12px 9px!important;display:flex;flex-direction:column;
+ align-items:flex-start;justify-content:center;gap:5px;text-align:right!important;
+ background:#f7fafd!important;color:#173b5e!important;border:1px solid #e0eaf3!important;
+ border-radius:14px;box-shadow:none!important
+}
+#home .community-grid button>span{
+ width:37px;height:37px;display:grid;place-items:center;border-radius:11px;
+ background:#e5f1fa;color:#0c5b94;font-size:21px
+}
+#home .community-grid button b{font-size:12px!important;color:#173b5e!important}
+#home .community-grid button small{font-size:10px!important;color:#71859a!important;line-height:1.5}
+#home .alam-home-products-head{margin:15px 0 9px;padding:12px 14px;border-radius:14px;background:#fff!important;border:1px solid #e1eaf2;color:#173b5e}
+#home .alam-home-products-head h3{font-size:15px;color:#173b5e!important}
+#home .alam-home-products-head button{background:#e9f3fb!important;color:#0d548b!important;border:1px solid #d2e4f3}
+#home .alam-publish-cta{margin:0 0 12px;border-radius:13px!important;background:#0b65a5!important;color:#fff!important;border:0!important;box-shadow:0 4px 12px #0b65a526!important}
+#home #homeMainTabs{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:7px;padding:3px 0 10px;scrollbar-width:none}
+#home #homeMainTabs button{flex:0 0 auto;padding:8px 13px!important;border:1px solid #d9e5ef!important;border-radius:22px;background:#fff!important;color:#36536f!important;font-size:11px!important}
+#home #homeMainTabs button.active{background:#0d548b!important;color:#fff!important;border-color:#0d548b!important}
+#home .alam-ad-banner{margin:13px 0;padding:12px;background:#fff;border:1px solid #e1eaf2;border-radius:17px;box-shadow:0 5px 18px rgba(16,48,80,.045)}
+#home .alam-ad-google-slot,#home .alam-revenue-ad-slot{border-radius:11px;background:#f2f7fb;color:#607991;border:1px dashed #c8d9e8;padding:10px;font-size:11px}
+#home .alam-revenue-ad-label{color:#637d95;font-size:10px}
+#home .alam-unified-ad-row{display:grid;grid-template-columns:1fr;gap:9px;margin-top:10px}
+#home .home-wallet-in-ad{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px;border-radius:15px;background:linear-gradient(120deg,#0b4779,#0d76ad)!important;color:#fff;border:0}
+#home .home-wallet-in-ad :is(small,strong,span){color:#fff!important}
+#home .home-wallet-in-ad strong{display:block;font-size:23px;margin:4px 0}
+#home .home-wallet-in-ad button{flex:0 0 auto;background:#fff!important;color:#0b548b!important;border:0;border-radius:11px;padding:10px 12px;font-size:11px!important;font-weight:800}
+#home .alam-home-offers-card{display:flex;align-items:center;gap:11px;width:100%;padding:13px!important;border-radius:14px;background:#fff!important;color:#173b5e!important;border:1px solid #e1eaf2!important;text-align:right}
+#home .alam-home-offers-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:#fff4dd}
+#home .alam-home-offers-copy b{display:block;color:#173b5e!important;font-size:12px}
+#home .alam-home-offers-copy small{display:block;color:#71859a!important;font-size:10px;margin-top:3px}
+#home .alam-home-search{margin:12px 0!important}
+#home .alam-home-search input{border:1px solid #d7e4ef!important;border-radius:13px!important;background:#fff!important;color:#173b5e!important;padding:13px 15px!important;box-shadow:0 3px 12px rgba(16,48,80,.04)}
+#home #homeCustomerListingsPreview .panel{background:#fff!important;color:#173b5e!important;border:1px solid #e1eaf2!important;border-radius:14px}
+#home .home-friday-preview{display:none!important}
+#home .section-head h3{color:#173b5e!important}
+@media(min-width:600px){
+ #home{padding:18px 20px 26px}
+ #home .alam-home-shortcuts{grid-template-columns:repeat(8,minmax(0,1fr))}
+ #home .community-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #home .alam-unified-ad-row{grid-template-columns:1.15fr .85fr}
+}
+@media(max-width:360px){
+ #home .alam-home-shortcuts{gap:5px;padding:9px}
+ #home .alam-home-shortcuts button span{width:38px;height:38px;font-size:20px!important}
+ #home .alam-home-shortcuts button:after{font-size:9px}
+ #home .community-grid button{min-height:96px;padding:9px 7px!important}
+}
+</style>
+
+
+<style id="kulshi-square-four-column-app-grid-v1">
+/* Four compact square tiles per row, like a phone app launcher. */
+#home .community-grid,
+#home .alam-home-shortcuts{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:7px!important;
+  align-items:stretch!important;
+}
+#home .community-grid button,
+#home .alam-home-shortcuts button{
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  aspect-ratio:1 / 1!important;
+  height:auto!important;
+  padding:7px 3px!important;
+  margin:0!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:5px!important;
+  overflow:hidden!important;
+  border-radius:13px!important;
+}
+#home .community-grid button>span,
+#home .alam-home-shortcuts button>span{
+  flex:0 0 30px!important;
+  width:30px!important;
+  height:30px!important;
+  min-width:30px!important;
+  max-width:30px!important;
+  border-radius:9px!important;
+  display:grid!important;
+  place-items:center!important;
+  font-size:17px!important;
+  line-height:1!important;
+  margin:0!important;
+}
+#home .community-grid button b,
+#home .alam-home-shortcuts button:after{
+  display:block!important;
+  max-width:100%!important;
+  margin:0!important;
+  font-size:9px!important;
+  line-height:1.25!important;
+  text-align:center!important;
+  overflow-wrap:anywhere!important;
+}
+#home .community-grid button small{
+  display:none!important;
+}
+#home .alam-home-shortcuts button:after{
+  font-size:9px!important;
+  color:#38536e!important;
+}
+@media(min-width:600px){
+  #home .community-grid,
+  #home .alam-home-shortcuts{
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  }
+}
+@media(max-width:380px){
+  #home .community-grid,
+  #home .alam-home-shortcuts{gap:5px!important}
+  #home .community-grid button,
+  #home .alam-home-shortcuts button{padding:5px 2px!important;gap:4px!important;border-radius:11px!important}
+  #home .community-grid button>span,
+  #home .alam-home-shortcuts button>span{
+    flex-basis:27px!important;width:27px!important;height:27px!important;
+    min-width:27px!important;max-width:27px!important;font-size:15px!important;
+  }
+  #home .community-grid button b,
+  #home .alam-home-shortcuts button:after{font-size:8px!important}
+}
+</style>
+
+
+<style id="kulshi-home-app-launcher-final-v2">
+/* Homepage sections: compact, square launcher tiles, four across like phone apps. */
+#home .community-hub{
+  position:static!important;inset:auto!important;transform:none!important;
+  width:100%!important;max-width:100%!important;margin:0 0 12px!important;
+  padding:9px!important;border:1px solid #e1eaf2!important;border-radius:16px!important;
+  box-shadow:0 3px 12px rgba(16,48,80,.045)!important;
+}
+#home .community-grid,
+#home .community-grid-six,
+#home .alam-home-shortcuts,
+#home #alamAlibabaCategoryBrowse .alam-alibaba-category-grid{
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:6px!important;align-items:stretch!important;
+}
+#home .community-grid button,
+#home .community-grid-six button,
+#home .alam-home-shortcuts button,
+#home #alamAlibabaCategoryBrowse .alam-alibaba-category-grid button{
+  box-sizing:border-box!important;width:100%!important;min-width:0!important;
+  min-height:0!important;height:auto!important;aspect-ratio:1/1!important;
+  margin:0!important;padding:5px 3px!important;display:flex!important;
+  flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:4px!important;text-align:center!important;overflow:hidden!important;
+  border-radius:11px!important;box-shadow:none!important;
+}
+#home .community-grid button>span,
+#home .community-grid-six button>span,
+#home .alam-home-shortcuts button>span,
+#home #alamAlibabaCategoryBrowse .cat-icon{
+  display:grid!important;place-items:center!important;flex:0 0 29px!important;
+  width:29px!important;height:29px!important;min-width:29px!important;
+  max-width:29px!important;margin:0!important;border-radius:9px!important;
+  font-size:17px!important;line-height:1!important;
+}
+#home .community-grid button b,
+#home .community-grid-six button b,
+#home .alam-home-shortcuts button b,
+#home .alam-home-shortcuts button:after,
+#home #alamAlibabaCategoryBrowse button strong{
+  display:block!important;max-width:100%!important;margin:0!important;
+  font-size:9px!important;line-height:1.25!important;font-weight:800!important;
+  text-align:center!important;overflow-wrap:anywhere!important;
+}
+#home .community-grid button small,
+#home .community-grid-six button small,
+#home #alamAlibabaCategoryBrowse button small{display:none!important}
+#home .alam-home-shortcuts button{background:#f7fbff!important;color:#173b5e!important;border:1px solid #dce8f2!important}
+#home .alam-home-shortcuts button:after{color:#38536e!important}
+#home .community-grid button{background:#f7fbff!important;border:1px solid #dce8f2!important}
+#home #alamAlibabaCategoryBrowse .alam-alibaba-category-grid button{min-height:0!important}
+@media(max-width:360px){
+ #home .community-grid,#home .community-grid-six,#home .alam-home-shortcuts,
+ #home #alamAlibabaCategoryBrowse .alam-alibaba-category-grid{gap:4px!important}
+ #home .community-grid button,#home .community-grid-six button,
+ #home .alam-home-shortcuts button,
+ #home #alamAlibabaCategoryBrowse .alam-alibaba-category-grid button{padding:4px 2px!important;border-radius:9px!important}
+ #home .community-grid button>span,#home .community-grid-six button>span,
+ #home .alam-home-shortcuts button>span,#home #alamAlibabaCategoryBrowse .cat-icon{
+  flex-basis:26px!important;width:26px!important;height:26px!important;
+  min-width:26px!important;max-width:26px!important;font-size:15px!important;
+ }
+ #home .community-grid button b,#home .community-grid-six button b,
+ #home .alam-home-shortcuts button:after,#home .alam-home-shortcuts button b,
+ #home #alamAlibabaCategoryBrowse button strong{font-size:8px!important}
+}
+</style>
+
+
+<style id="kulshi-login-viewport-scroll-fix-v1">
+/* Fix sign-in clipping: keep the login card scrollable on short mobile/WebView viewports. */
+html, body {
+  height: auto !important;
+  min-height: 100% !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+}
+body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) {
+  height: auto !important;
+  min-height: 100svh !important;
+  min-height: 100dvh !important;
+  overflow-y: auto !important;
+}
+body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .shell {
+  display: block !important;
+  height: auto !important;
+  min-height: 100svh !important;
+  min-height: 100dvh !important;
+  max-height: none !important;
+  overflow: visible !important;
+  justify-content: initial !important;
+  align-items: stretch !important;
+  padding-bottom: max(24px, env(safe-area-inset-bottom)) !important;
+}
+body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) #loginView {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+  margin-top: 0 !important;
+  margin-bottom: 18px !important;
+}
+body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) #signInPanel,
+body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) #signInPanel .field,
+body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) #signInPanel input,
+body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) #loginBtn {
+  position: relative !important;
+  z-index: 3 !important;
+  pointer-events: auto !important;
+}
+</style>
+
+
+<style id="kulshi-login-emergency-interaction-v2">
+/* Emergency login recovery: keep the visible sign-in surface above stale
+   dialogs/backdrops and restore touch, pointer and keyboard focus. */
+body:has(#loginView:not(.hidden)) .shell {
+  position: relative !important;
+  z-index: 2147483000 !important;
+  isolation: isolate !important;
+  transform: none !important;
+  filter: none !important;
+}
+body:has(#loginView:not(.hidden)) #loginView {
+  position: relative !important;
+  z-index: 2147483001 !important;
+  pointer-events: auto !important;
+  transform: none !important;
+  filter: none !important;
+}
+body:has(#loginView:not(.hidden)) #loginView :is(
+  #signInPanel, #signUpPanel, #phoneLoginPanel, .auth-card,
+  .field, label, input, select, textarea, button, a
+) {
+  pointer-events: auto !important;
+  touch-action: manipulation !important;
+}
+body:has(#loginView:not(.hidden)) #loginView :is(input,select,textarea) {
+  position: relative !important;
+  z-index: 2147483002 !important;
+  user-select: text !important;
+  -webkit-user-select: text !important;
+}
+body:has(#loginView:not(.hidden)) #loginView :is(button,a) {
+  position: relative !important;
+  z-index: 2147483002 !important;
+  cursor: pointer !important;
+}
+body:has(#loginView:not(.hidden)) #loginView :is(.entry-skyline,.entry-dome,.entry-minaret,.entry-clock,.entry-palm) {
+  pointer-events: none !important;
+}
+</style>
+
+<style id="kulshi-login-touch-layer-final-v1">
+/* Use direct selectors: older Android WebView builds may not support :has(). */
+#loginView:not(.hidden){
+  position:relative!important;
+  z-index:2147483000!important;
+  isolation:isolate!important;
+  pointer-events:auto!important;
+  touch-action:pan-y!important;
+}
+#loginView:not(.hidden) .loginbox,
+#loginView:not(.hidden) #signInPanel,
+#loginView:not(.hidden) #phoneLoginPanel,
+#loginView:not(.hidden) #signUpPanel,
+#loginView:not(.hidden) .field{
+  position:relative!important;
+  z-index:2147483001!important;
+  pointer-events:auto!important;
+}
+#loginView:not(.hidden) :is(input,textarea,select,button,a){
+  position:relative!important;
+  z-index:2147483002!important;
+  pointer-events:auto!important;
+  touch-action:manipulation!important;
+}
+#loginView:not(.hidden) :is(input,textarea,select){
+  -webkit-user-select:text!important;
+  user-select:text!important;
+}
+#loginView:not(.hidden) :is(.entry-skyline,.entry-dome,.entry-minaret,.entry-clock,.entry-palm,.entry-shortcuts){
+  pointer-events:none!important;
 }
 </style>
