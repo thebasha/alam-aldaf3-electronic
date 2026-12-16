@@ -9807,3 +9807,72 @@ if(typeof MutationObserver!=="undefined"){
   #home .alam-home-shortcuts button:after{font-size:8px!important}
 }
 </style>
+
+
+<style id="kulshi-home-app-launcher-final-v2">
+/* Homepage sections: compact, square launcher tiles, four across like phone apps. */
+#home .community-hub{
+  position:static!important;inset:auto!important;transform:none!important;
+  width:100%!important;max-width:100%!important;margin:0 0 12px!important;
+  padding:9px!important;border:1px solid #e1eaf2!important;border-radius:16px!important;
+  box-shadow:0 3px 12px rgba(16,48,80,.045)!important;
+}
+#home .community-grid,
+#home .community-grid-six,
+#home .alam-home-shortcuts,
+#home #alamAlibabaCategoryBrowse .alam-alibaba-category-grid{
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:6px!important;align-items:stretch!important;
+}
+#home .community-grid button,
+#home .community-grid-six button,
+#home .alam-home-shortcuts button,
+#home #alamAlibabaCategoryBrowse .alam-alibaba-category-grid button{
+  box-sizing:border-box!important;width:100%!important;min-width:0!important;
+  min-height:0!important;height:auto!important;aspect-ratio:1/1!important;
+  margin:0!important;padding:5px 3px!important;display:flex!important;
+  flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:4px!important;text-align:center!important;overflow:hidden!important;
+  border-radius:11px!important;box-shadow:none!important;
+}
+#home .community-grid button>span,
+#home .community-grid-six button>span,
+#home .alam-home-shortcuts button>span,
+#home #alamAlibabaCategoryBrowse .cat-icon{
+  display:grid!important;place-items:center!important;flex:0 0 29px!important;
+  width:29px!important;height:29px!important;min-width:29px!important;
+  max-width:29px!important;margin:0!important;border-radius:9px!important;
+  font-size:17px!important;line-height:1!important;
+}
+#home .community-grid button b,
+#home .community-grid-six button b,
+#home .alam-home-shortcuts button b,
+#home .alam-home-shortcuts button:after,
+#home #alamAlibabaCategoryBrowse button strong{
+  display:block!important;max-width:100%!important;margin:0!important;
+  font-size:9px!important;line-height:1.25!important;font-weight:800!important;
+  text-align:center!important;overflow-wrap:anywhere!important;
+}
+#home .community-grid button small,
+#home .community-grid-six button small,
+#home #alamAlibabaCategoryBrowse button small{display:none!important}
+#home .alam-home-shortcuts button{background:#f7fbff!important;color:#173b5e!important;border:1px solid #dce8f2!important}
+#home .alam-home-shortcuts button:after{color:#38536e!important}
+#home .community-grid button{background:#f7fbff!important;border:1px solid #dce8f2!important}
+#home #alamAlibabaCategoryBrowse .alam-alibaba-category-grid button{min-height:0!important}
+@media(max-width:360px){
+ #home .community-grid,#home .community-grid-six,#home .alam-home-shortcuts,
+ #home #alamAlibabaCategoryBrowse .alam-alibaba-category-grid{gap:4px!important}
+ #home .community-grid button,#home .community-grid-six button,
+ #home .alam-home-shortcuts button,
+ #home #alamAlibabaCategoryBrowse .alam-alibaba-category-grid button{padding:4px 2px!important;border-radius:9px!important}
+ #home .community-grid button>span,#home .community-grid-six button>span,
+ #home .alam-home-shortcuts button>span,#home #alamAlibabaCategoryBrowse .cat-icon{
+  flex-basis:26px!important;width:26px!important;height:26px!important;
+  min-width:26px!important;max-width:26px!important;font-size:15px!important;
+ }
+ #home .community-grid button b,#home .community-grid-six button b,
+ #home .alam-home-shortcuts button:after,#home .alam-home-shortcuts button b,
+ #home #alamAlibabaCategoryBrowse button strong{font-size:8px!important}
+}
+</style>
