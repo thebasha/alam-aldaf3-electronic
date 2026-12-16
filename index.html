@@ -8558,6 +8558,74 @@ window.addEventListener("load",arrange);
 }
 </style>
 
+
+<style id="kulshi-home-only-clear-category-titles-v3">
+/* Keep the main category launcher only on the homepage and make every Arabic title readable. */
+#appView #home #kulshiHomeCategoryGrid{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:6px!important;
+  width:100%!important;
+  max-width:100%!important;
+  margin:7px 0 12px!important;
+  padding:5px!important;
+  overflow:visible!important;
+}
+#appView #home #kulshiHomeCategoryGrid>.kulshi-home-category-card{
+  min-width:0!important;
+  min-height:82px!important;
+  height:auto!important;
+  aspect-ratio:auto!important;
+  padding:7px 3px!important;
+  gap:5px!important;
+  overflow:visible!important;
+  border-radius:12px!important;
+}
+#appView #home #kulshiHomeCategoryGrid .kulshi-category-icon{
+  flex:0 0 34px!important;
+  width:34px!important;
+  height:34px!important;
+  min-width:34px!important;
+  max-width:34px!important;
+  font-size:20px!important;
+}
+#appView #home #kulshiHomeCategoryGrid .kulshi-home-category-card>span:last-child{
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+}
+#appView #home #kulshiHomeCategoryGrid .kulshi-home-category-card strong{
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  overflow:visible!important;
+  text-overflow:clip!important;
+  white-space:normal!important;
+  overflow-wrap:break-word!important;
+  word-break:normal!important;
+  text-align:center!important;
+  font-size:11px!important;
+  line-height:1.45!important;
+  font-weight:900!important;
+}
+#appView #home #kulshiHomeCategoryGrid .kulshi-home-category-card small{display:none!important}
+#appView #home .alam-home-shortcuts,
+#appView #home #homeShortcutDetails,
+#appView #home .community-hub,
+#appView #home #alamHomeUnifiedCategories,
+#appView #home #homeMainTabs,
+#appView #home #homeListingTabs,
+#appView #home #marketplaceTypeTabs,
+#appView #home #alamAlibabaCategoryBrowse{display:none!important}
+@media(max-width:380px){
+  #appView #home #kulshiHomeCategoryGrid{gap:4px!important;padding:3px!important}
+  #appView #home #kulshiHomeCategoryGrid>.kulshi-home-category-card{min-height:78px!important;padding:6px 2px!important}
+  #appView #home #kulshiHomeCategoryGrid .kulshi-home-category-card strong{font-size:10px!important}
+}
+@media(min-width:650px){
+  #appView #home #kulshiHomeCategoryGrid{grid-template-columns:repeat(6,minmax(0,1fr))!important;max-width:980px!important;margin-inline:auto!important}
+}
+</style>
 </body>
 
 <style id="alam-home-main-sections-unified-v4">
