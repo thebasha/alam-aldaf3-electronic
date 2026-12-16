@@ -10372,3 +10372,63 @@ body:has(#loginView:not(.hidden)) #loginView :is(.entry-skyline,.entry-dome,.ent
  else start();
 })();
 </script>
+
+
+<style id="kulshi-home-category-list-above-navigation-v4">
+/* Show the category list immediately above the home navigation tabs only. */
+#appView #home #alamHomeCleanNav{display:block!important;width:100%!important}
+#appView #home #alamHomeCleanNav #homeMainTabs{display:flex!important}
+#appView #alamHomeUnifiedCategories,
+#appView #alamHomeSubcategories{display:none!important}
+#appView #home.active #alamHomeUnifiedCategories{display:flex!important}
+#appView #home.active #alamHomeSubcategories{display:flex!important}
+</style>
+<script id="kulshi-home-category-list-above-navigation-v4-script">
+(function(){
+ "use strict";
+ function placeCategoryList(){
+  var home=document.getElementById("home");
+  var panel=document.getElementById("alamHomeCleanPanel");
+  var ad=document.getElementById("alamHomeCleanAd");
+  var strip=document.getElementById("alamHomeUnifiedCategories");
+  var chips=document.getElementById("alamHomeSubcategories");
+  var navWrap=document.getElementById("alamHomeCleanNav");
+  var posts=document.getElementById("alamHomeAllPosts");
+  if(!home||!panel||!strip||!navWrap)return;
+  /* Order: pinned sections, ad/revenue, category list, navigation tabs, public posts. */
+  if(ad&&ad.parentElement!==panel)panel.appendChild(ad);
+  if(strip.parentElement!==panel)panel.appendChild(strip);
+  if(navWrap.parentElement!==panel)panel.appendChild(navWrap);
+  if(ad&&strip.previousElementSibling!==ad)ad.insertAdjacentElement("afterend",strip);
+  if(chips&&chips.previousElementSibling!==strip)strip.insertAdjacentElement("afterend",chips);
+  var lastCategory=chips||strip;
+  if(navWrap.previousElementSibling!==lastCategory)lastCategory.insertAdjacentElement("afterend",navWrap);
+  if(posts&&posts.parentElement!==home)panel.insertAdjacentElement("afterend",posts);
+  else if(posts&&posts.previousElementSibling!==panel)panel.insertAdjacentElement("afterend",posts);
+  var active=home.classList.contains("active");
+  strip.style.setProperty("display",active?"flex":"none","important");
+  if(chips)chips.style.setProperty("display",active&&chips.querySelector(".alam-subcategory-chips")?"flex":"none","important");
+  navWrap.style.setProperty("display",active?"block":"none","important");
+ }
+ function start(){
+  placeCategoryList();
+  var app=document.getElementById("appView")||document.body;
+  if(window.MutationObserver){
+   var queued=false;
+   new MutationObserver(function(){
+    if(queued)return;queued=true;
+    requestAnimationFrame(function(){queued=false;placeCategoryList();});
+   }).observe(app,{childList:true,subtree:true});
+   var home=document.getElementById("home");
+   if(home)new MutationObserver(placeCategoryList).observe(home,{attributes:true,attributeFilter:["class"]});
+  }
+  document.addEventListener("click",function(){setTimeout(placeCategoryList,0);setTimeout(placeCategoryList,100);});
+  window.addEventListener("hashchange",placeCategoryList);
+  window.addEventListener("popstate",placeCategoryList);
+  window.addEventListener("load",placeCategoryList);
+  setTimeout(placeCategoryList,250);setTimeout(placeCategoryList,800);setTimeout(placeCategoryList,1600);
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});
+ else start();
+})();
+</script>
