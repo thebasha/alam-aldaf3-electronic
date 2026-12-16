@@ -10234,3 +10234,73 @@ body:has(#loginView:not(.hidden)) #loginView :is(.entry-skyline,.entry-dome,.ent
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
 })();
 </script>
+
+
+<style id="kulshi-categories-strip-under-pinned-sections-v2">
+/* Place the navigable category strip directly below the pinned home sections. */
+#appView #alamHomeUnifiedCategories{display:none!important}
+#appView #home.active #alamHomeUnifiedCategories{
+  display:flex!important;flex-flow:row nowrap!important;align-items:stretch!important;
+  direction:rtl!important;gap:0!important;width:100%!important;max-width:100%!important;
+  min-height:52px!important;margin:0!important;padding:0 3px!important;
+  overflow-x:auto!important;overflow-y:hidden!important;white-space:nowrap!important;
+  background:#edf5fb!important;border-top:1px solid #cbddea!important;
+  border-bottom:1px solid #cbddea!important;scrollbar-width:none!important;
+  -webkit-overflow-scrolling:touch!important;
+}
+#appView #home.active #alamHomeUnifiedCategories::-webkit-scrollbar{display:none!important}
+#appView #home.active #alamHomeUnifiedCategories>button{
+  display:flex!important;flex:0 0 auto!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;gap:2px!important;
+  min-width:70px!important;max-width:105px!important;height:52px!important;
+  min-height:52px!important;margin:0!important;padding:4px 8px!important;
+  border:0!important;border-inline-start:1px solid #d6e3ed!important;
+  border-radius:0!important;background:transparent!important;color:#173b59!important;
+  font-size:10px!important;font-weight:800!important;white-space:nowrap!important;
+}
+#appView #home.active #alamHomeUnifiedCategories>button>span{font-size:18px!important;line-height:20px!important}
+#appView #home.active #alamHomeUnifiedCategories>button>b,
+#appView #home.active #alamHomeUnifiedCategories>button>strong{font-size:10px!important;line-height:1.2!important}
+#appView #home.active #alamHomeUnifiedCategories>button.active,
+#appView #home.active #alamHomeUnifiedCategories>button[aria-pressed="true"]{
+  background:#e5def8!important;color:#3b286c!important;
+  box-shadow:inset 0 -3px #a88add!important;
+}
+</style>
+<script id="kulshi-categories-strip-under-pinned-sections-v2-script">
+(function(){
+ "use strict";
+ function placeAndShow(){
+  var home=document.getElementById("home");
+  var strip=document.getElementById("alamHomeUnifiedCategories");
+  var pinned=document.getElementById("alamHomeCleanSections");
+  var panel=document.getElementById("alamHomeCleanPanel");
+  if(!home||!strip)return;
+  /* Keep the strip immediately after the pinned sections, inside the home panel. */
+  if(pinned&&panel&&pinned.parentElement===panel&&strip.previousElementSibling!==pinned){
+    pinned.insertAdjacentElement("afterend",strip);
+  }else if(pinned&&strip.parentElement!==pinned.parentElement){
+    pinned.insertAdjacentElement("afterend",strip);
+  }
+  if(home.classList.contains("active")&&home.contains(strip)){
+    strip.style.setProperty("display","flex","important");
+  }else{
+    strip.style.setProperty("display","none","important");
+  }
+ }
+ function start(){
+  placeAndShow();
+  var app=document.getElementById("appView")||document.body;
+  if(window.MutationObserver){
+   new MutationObserver(placeAndShow).observe(app,{childList:true,subtree:true});
+   var home=document.getElementById("home");
+   if(home)new MutationObserver(placeAndShow).observe(home,{attributes:true,attributeFilter:["class"]});
+  }
+  document.addEventListener("click",function(){setTimeout(placeAndShow,0);setTimeout(placeAndShow,120);});
+  window.addEventListener("hashchange",placeAndShow);
+  window.addEventListener("popstate",placeAndShow);
+  setTimeout(placeAndShow,300);setTimeout(placeAndShow,900);setTimeout(placeAndShow,1800);
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
+})();
+</script>
