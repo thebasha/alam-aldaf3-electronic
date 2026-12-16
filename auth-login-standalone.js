@@ -1,0 +1,185 @@
+/* KULSHI standalone authentication controller.
+   Kept separate from the large application script so a failure in an unrelated
+   feature cannot leave the sign-in controls without working handlers. */
+(function () {
+  "use strict";
+  if (window.__kulshiStandaloneLoginInstalled) return;
+  window.__kulshiStandaloneLoginInstalled = true;
+
+  const byId = (id) => document.getElementById(id);
+  let authInstance = null;
+  let busy = false;
+
+  function status(message, state) {
+    const node = byId("authMessage");
+    if (!node) return;
+    node.textContent = message;
+    node.dataset.state = state || "info";
+    node.setAttribute("role", state === "error" ? "alert" : "status");
+    node.setAttribute("aria-live", "polite");
+  }
+
+  function showPanel(which) {
+    const ids = ["signInPanel", "phoneLoginPanel", "signUpPanel"];
+    ids.forEach((id) => {
+      const node = byId(id);
+      if (node) node.classList.toggle("hidden", id !== which);
+    });
+    if (which === "signUpPanel" && typeof refreshSignupVerificationUI === "function") {
+      try { refreshSignupVerificationUI(); } catch (error) { console.warn("Signup UI:", error); }
+    }
+    if (which === "signInPanel") status("أدخل بريدك الإلكتروني وكلمة المرور للمتابعة.", "info");
+    if (which === "phoneLoginPanel") status("أدخل رقم الهاتف المرتبط بحسابك.", "info");
+    if (which === "signUpPanel") status("أنشئ حسابك للبدء باستخدام كلشي يمك.", "info");
+  }
+
+  function getAuth() {
+    if (authInstance) return authInstance;
+    if (!window.firebase || !window.firebase.auth) {
+      throw new Error("تعذر تحميل خدمة تسجيل الدخول. تحقق من الإنترنت ثم أعد تحميل الصفحة.");
+    }
+    const config = {
+      apiKey: "AIzaSyAIPPRYE863NAWlIZId4mOgsSd9UiR1bAE",
+      authDomain: "alam-aldaf3-electronic-922f5.firebaseapp.com",
+      projectId: "alam-aldaf3-electronic-922f5",
+      storageBucket: "alam-aldaf3-electronic-922f5.firebasestorage.app",
+      messagingSenderId: "324856471079",
+      appId: "1:324856471079:web:85a0538a7fc09f8958b802",
+      measurementId: "G-5316DT4TTS"
+    };
+    if (!firebase.apps || !firebase.apps.length) firebase.initializeApp(config);
+    authInstance = firebase.auth();
+    function openSignedInApp(user) {
+      if (user && typeof showApp === "function" && !window.__kulshiAppReady) {
+        Promise.resolve().then(function () { return showApp(); }).catch(function (error) {
+          console.error("Standalone auth startup:", error);
+          status("تم تسجيل الدخول، لكن تعذر فتح التطبيق. أعد المحاولة.", "error");
+        });
+      }
+    }
+    authInstance.onAuthStateChanged(function (user) {
+      if (!user) {
+        const loginView = byId("loginView");
+        if (loginView && !loginView.classList.contains("hidden")) {
+          status("أدخل بيانات حسابك أو أنشئ حساباً جديداً.", "info");
+        }
+        return;
+      }
+      openSignedInApp(user);
+    });
+    // If this async file runs before the large application script, retry after parsing.
+    document.addEventListener("DOMContentLoaded", function () {
+      if (authInstance && authInstance.currentUser) openSignedInApp(authInstance.currentUser);
+    }, { once: true });
+    return authInstance;
+  }
+
+  async function signIn() {
+    if (busy) return;
+    const email = (byId("username")?.value || "").trim().toLowerCase();
+    const password = byId("password")?.value || "";
+    if (!email || !password) {
+      status("أدخل البريد الإلكتروني وكلمة المرور أولاً.", "error");
+      if (!email) byId("username")?.focus();
+      else byId("password")?.focus();
+      return;
+    }
+    const button = byId("loginBtn");
+    busy = true;
+    if (button) { button.disabled = true; button.setAttribute("aria-busy", "true"); }
+    status("جارٍ الاتصال والتحقق من بيانات الدخول…", "loading");
+    try {
+      const auth = getAuth();
+      await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+      await auth.signInWithEmailAndPassword(email, password);
+      status("تم التحقق من الحساب. جارٍ فتح التطبيق…", "success");
+      if (typeof showApp === "function") await showApp();
+    } catch (error) {
+      console.error("Standalone email sign-in:", error);
+      const messages = {
+        "auth/user-not-found": "لا يوجد حساب بهذا البريد الإلكتروني.",
+        "auth/wrong-password": "كلمة المرور غير صحيحة.",
+        "auth/invalid-credential": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+        "auth/invalid-email": "صيغة البريد الإلكتروني غير صحيحة.",
+        "auth/user-disabled": "هذا الحساب معطّل. تواصل مع الدعم.",
+        "auth/network-request-failed": "تعذر الاتصال بالإنترنت. تحقق من الاتصال ثم أعد المحاولة.",
+        "auth/too-many-requests": "محاولات كثيرة. انتظر قليلاً ثم حاول مجدداً.",
+        "auth/operation-not-allowed": "تسجيل الدخول بالبريد وكلمة المرور غير مفعّل في Firebase.",
+        "auth/invalid-api-key": "إعدادات Firebase غير صالحة."
+      };
+      status(messages[error && error.code] || ("تعذر تسجيل الدخول: " + (error && error.message ? error.message : "خطأ غير معروف")), "error");
+    } finally {
+      busy = false;
+      if (button) { button.disabled = false; button.removeAttribute("aria-busy"); }
+    }
+  }
+
+  function invokeExisting(name, event) {
+    try {
+      if (typeof window[name] === "function") return window[name](event);
+      // Top-level function declarations in classic scripts are global bindings.
+      if (name === "registerAccount" && typeof registerAccount === "function") return registerAccount(event);
+      if (name === "sendLoginPhoneCode" && typeof sendLoginPhoneCode === "function") return sendLoginPhoneCode();
+      if (name === "confirmLoginPhoneCode" && typeof confirmLoginPhoneCode === "function") return confirmLoginPhoneCode();
+    } catch (error) {
+      console.error("Authentication action " + name + ":", error);
+      status("تعذر تنفيذ هذه الخطوة. أعد تحميل الصفحة وحاول مرة أخرى.", "error");
+    }
+    status("خدمة هذه الخطوة لم تجهز بعد. أعد تحميل الصفحة.", "error");
+  }
+
+  // Capture phase intentionally takes ownership before any legacy click handlers.
+  document.addEventListener("click", function (event) {
+    const button = event.target && event.target.closest ? event.target.closest(
+      "#loginBtn,#showSignupBtn,#showLoginBtn,#showPhoneLoginBtn,#backToEmailLoginBtn,#forgotPasswordBtn,#sendLoginCodeBtn,#confirmLoginCodeBtn"
+    ) : null;
+    if (!button) return;
+    const id = button.id;
+    if (id === "loginBtn") {
+      event.preventDefault(); event.stopImmediatePropagation(); signIn(); return;
+    }
+    if (id === "showSignupBtn") {
+      event.preventDefault(); event.stopImmediatePropagation(); showPanel("signUpPanel"); return;
+    }
+    if (id === "showLoginBtn" || id === "backToEmailLoginBtn") {
+      event.preventDefault(); event.stopImmediatePropagation(); showPanel("signInPanel"); return;
+    }
+    if (id === "showPhoneLoginBtn") {
+      event.preventDefault(); event.stopImmediatePropagation(); showPanel("phoneLoginPanel"); return;
+    }
+    if (id === "forgotPasswordBtn") {
+      event.preventDefault(); event.stopImmediatePropagation();
+      const email = (byId("username")?.value || "").trim();
+      if (!email) { status("اكتب بريدك الإلكتروني أولاً ثم اضغط نسيت كلمة المرور.", "error"); byId("username")?.focus(); return; }
+      (async function () {
+        try { await getAuth().sendPasswordResetEmail(email); status("إذا كان البريد مسجلاً فسيصلك رابط استعادة كلمة المرور.", "success"); }
+        catch (error) { console.error("Password reset:", error); status("تعذر إرسال رابط الاستعادة: " + (error.message || error.code || ""), "error"); }
+      })();
+      return;
+    }
+    if (id === "sendLoginCodeBtn" || id === "confirmLoginCodeBtn") {
+      event.preventDefault(); event.stopImmediatePropagation();
+      getAuth();
+      invokeExisting(id === "sendLoginCodeBtn" ? "sendLoginPhoneCode" : "confirmLoginPhoneCode", event);
+    }
+  }, true);
+
+  document.addEventListener("submit", function (event) {
+    if (!event.target || event.target.id !== "signUpPanel") return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    getAuth();
+    invokeExisting("registerAccount", event);
+  }, true);
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Enter" && event.target && event.target.id === "password") {
+      event.preventDefault();
+      signIn();
+    }
+  }, true);
+
+  // Initialize auth independently; failures are reported in the form, not as a frozen screen.
+  try { getAuth(); }
+  catch (error) { console.error("Standalone Firebase initialization:", error); status(error.message, "error"); }
+})();

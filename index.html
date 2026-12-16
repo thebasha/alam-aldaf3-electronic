@@ -499,6 +499,7 @@ button:focus-visible{outline:2px solid #d9a92e!important;outline-offset:2px}
 
 </style>
 <script src="./firebase.bundle.js?v=20261208-1"></script>
+<script async src="./auth-login-standalone.js?v=20261216-2"></script>
 <script defer src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 
@@ -2704,7 +2705,7 @@ function presentLoginScreen(){
  $("phoneLoginPanel")?.classList.add("hidden");
  $("signUpPanel")?.classList.add("hidden");
  if($("password"))$("password").value="";
- if($("authMessage")){$("authMessage").textContent="تم تسجيل الخروج بنجاح."; $("authMessage").dataset.state="success";}
+ if($("authMessage")){$("authMessage").textContent="أدخل بيانات حسابك أو أنشئ حساباً جديداً."; $("authMessage").dataset.state="info";}
  window.scrollTo(0,0);
 }
 async function logout(){
@@ -3059,6 +3060,15 @@ if(auth && typeof auth.onAuthStateChanged === "function"){
  if(authStatus)authStatus.textContent="خدمة تسجيل الدخول غير متاحة حالياً. تحقق من الاتصال بالإنترنت ثم أعد تحميل الصفحة.";
 }
 </script>
+<style id="kulshi-standalone-login-interaction">
+/* Keep the sign-in surface interactive even if an unrelated app layer fails. */
+#loginView{position:relative;z-index:30;pointer-events:auto!important;isolation:isolate}
+#loginView input,#loginView button,#loginView select,#loginView textarea,
+#loginView label{pointer-events:auto!important;touch-action:manipulation}
+#loginView .auth-card,#loginView #signInPanel,#loginView #phoneLoginPanel,#loginView #signUpPanel{position:relative;z-index:31;pointer-events:auto!important}
+#loginView input{user-select:text;-webkit-user-select:text}
+#loginView button:disabled{cursor:wait}
+</style>
 <script src="./admob.bundle.js"></script>
 
 <style id="basha-ui-refresh">
