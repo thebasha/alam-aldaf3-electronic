@@ -66,7 +66,7 @@ jobs:
         run: npm run test:ota
 
       - name: Build OTA-compatible Android assets
-        run: npm run build:ota
+        run: npm run build:ota && npx cap sync android
 
       - name: Configure AdMob application ID
         run: |
@@ -95,14 +95,14 @@ jobs:
           const fs = require('node:fs');
           const p = 'android/app/build.gradle';
           let gradle = fs.readFileSync(p, 'utf8');
-          if (!/applicationId\\s+["']com\\.alamaldaf3\\.electronic["']/.test(gradle)) {
+          if (!/applicationId\s+["']com\.alamaldaf3\.electronic["']/.test(gradle)) {
             throw new Error('Unexpected Android applicationId; refusing to publish an incompatible update.');
           }
-          if (!/versionCode\\s+\\d+/.test(gradle)) throw new Error('Android versionCode was not found.');
-          gradle = gradle.replace(/versionCode\\s+\\d+/, 'versionCode 2');
-          gradle = gradle.replace(/versionName\\s+["'][^"']+["']/, 'versionName "1.0.1"');
+          if (!/versionCode\s+\\d+/.test(gradle)) throw new Error('Android versionCode was not found.');
+          gradle = gradle.replace(/versionCode\s+\\d+/, 'versionCode 2');
+          gradle = gradle.replace(/versionName\s+["'][^"']+["']/, 'versionName "1.0.1"');
           fs.writeFileSync(p, gradle);
-          if (!/versionCode\\s+2/.test(gradle)) throw new Error('Android versionCode 2 was not applied.');
+          if (!/versionCode\s+2/.test(gradle)) throw new Error('Android versionCode 2 was not applied.');
           NODE
 
       - name: Create debug signing key before caching it
