@@ -8293,6 +8293,9 @@ window.loadStadiumsPage=loadStadiumsPage;
 #appView #home #homeMainTabs{order:3!important}
 #appView #home #kulshiHomeCategoryDetails{order:3!important}
 #appView #home #kulshiUnifiedFeed{order:4!important}
+#appView #home>.alam-home-brand,
+#appView #home>.alam-home-shortcuts,
+#appView #home>#homeShortcutDetails{order:5!important}
 </style>
 <script id="kulshi-home-category-order-v1">
 (function(){
@@ -8343,6 +8346,8 @@ window.loadStadiumsPage=loadStadiumsPage;
   const home=$("home");if(!home)return;
   const ad=home.querySelector(".alam-ad-banner")||document.querySelector("#alamHomeCleanAd .alam-ad-banner");
   if(!ad)return;
+  // Start the visible home content at the advertising banner.
+  if(ad.parentElement===home && home.firstElementChild!==ad)home.insertBefore(ad,home.firstElementChild);
   let grid=$("kulshiHomeCategoryGrid");
   if(!grid){grid=document.createElement("section");grid.id="kulshiHomeCategoryGrid";grid.setAttribute("aria-label","الأقسام الرئيسية");grid.innerHTML=categories.map(c=>'<button type="button" class="kulshi-home-category-card" data-kulshi-category="'+c.id+'" aria-expanded="false"><span class="kulshi-category-icon">'+c.icon+'</span><span><strong>'+c.title+'</strong><small>'+c.hint+'</small></span></button>').join("");}
   // Persist each signed-in user's preferred section order independently.
