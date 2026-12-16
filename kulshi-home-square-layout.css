@@ -1,0 +1,94 @@
+/* Kulshi home square launcher and product tiles */
+#appView #home .community-grid-five,
+#appView #home .community-hub .community-grid,
+#appView #home #medicalHomeShortcuts,
+#appView #home .alam-home-shortcuts {
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:7px!important;
+  direction:rtl!important;
+  align-items:stretch!important;
+}
+#appView #home .community-grid-five button,
+#appView #home .community-hub .community-grid button,
+#appView #home #medicalHomeShortcuts .service,
+#appView #home .alam-home-shortcuts button {
+  box-sizing:border-box!important;
+  width:100%!important;min-width:0!important;
+  height:auto!important;min-height:0!important;
+  aspect-ratio:1/1!important;
+  margin:0!important;padding:6px 3px!important;
+  display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;
+  gap:5px!important;text-align:center!important;
+  border-radius:12px!important;overflow:hidden!important;
+}
+#appView #home .community-grid-five button>span,
+#appView #home .community-hub .community-grid button>span,
+#appView #home #medicalHomeShortcuts .service-icon,
+#appView #home .alam-home-shortcuts button>span {
+  display:grid!important;place-items:center!important;
+  width:30px!important;height:30px!important;min-width:30px!important;
+  flex:0 0 30px!important;border-radius:9px!important;
+  font-size:18px!important;line-height:1!important;margin:0!important;
+}
+#appView #home .community-grid-five button>b,
+#appView #home .community-hub .community-grid button>b,
+#appView #home #medicalHomeShortcuts .service strong,
+#appView #home .alam-home-shortcuts button>b,
+#appView #home .alam-home-shortcuts button:after {
+  display:block!important;max-width:100%!important;margin:0!important;
+  font-size:9px!important;line-height:1.25!important;font-weight:900!important;
+  text-align:center!important;overflow-wrap:anywhere!important;
+}
+#appView #home .community-grid-five button>small,
+#appView #home .community-hub .community-grid button>small,
+#appView #home #medicalHomeShortcuts .service small {display:none!important}
+
+/* Products: square image thumbnails and compact two-column cards */
+#appView #home #homeCustomerListingsPreview,
+#appView #home #kulshiUnifiedFeed #homeCustomerListingsPreview {
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:8px!important;align-items:stretch!important;
+}
+#appView #home #homeCustomerListingsPreview .store-item,
+#appView #home #homeCustomerListingsPreview>* {
+  min-width:0!important;margin:0!important;overflow:hidden!important;
+  border-radius:12px!important;display:flex!important;flex-direction:column!important;
+}
+#appView #home #homeCustomerListingsPreview .store-item img,
+#appView #home #homeCustomerListingsPreview .store-item .store-image,
+#appView #home #homeCustomerListingsPreview .store-item .product-image {
+  display:block!important;width:100%!important;aspect-ratio:1/1!important;
+  height:auto!important;max-height:none!important;object-fit:cover!important;
+}
+#appView #home #homeCustomerListingsPreview .store-item>strong,
+#appView #home #homeCustomerListingsPreview .store-item .store-item-title {
+  display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;
+  overflow:hidden!important;line-height:1.35!important;
+}
+@media(min-width:650px){
+ #appView #home .community-grid-five,
+ #appView #home .community-hub .community-grid,
+ #appView #home #medicalHomeShortcuts,
+ #appView #home .alam-home-shortcuts {grid-template-columns:repeat(4,minmax(0,1fr))!important;max-width:900px!important;margin-inline:auto!important}
+ #appView #home #homeCustomerListingsPreview{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
+@media(max-width:360px){
+ #appView #home .community-grid-five,
+ #appView #home .community-hub .community-grid,
+ #appView #home #medicalHomeShortcuts,
+ #appView #home .alam-home-shortcuts {gap:5px!important}
+ #appView #home .community-grid-five button,
+ #appView #home .community-hub .community-grid button,
+ #appView #home #medicalHomeShortcuts .service,
+ #appView #home .alam-home-shortcuts button {padding:4px 2px!important;border-radius:10px!important}
+ #appView #home .community-grid-five button>span,
+ #appView #home .community-hub .community-grid button>span,
+ #appView #home #medicalHomeShortcuts .service-icon,
+ #appView #home .alam-home-shortcuts button>span {width:26px!important;height:26px!important;min-width:26px!important;flex-basis:26px!important;font-size:16px!important}
+ #appView #home .community-grid-five button>b,
+ #appView #home .community-hub .community-grid button>b,
+ #appView #home #medicalHomeShortcuts .service strong,
+ #appView #home .alam-home-shortcuts button:after {font-size:8px!important}
+}
