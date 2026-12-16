@@ -8301,7 +8301,8 @@ window.loadStadiumsPage=loadStadiumsPage;
   {id:"jobs",icon:"💼",title:"وظائف وفرص عمل",hint:"الوظائف وطلبات التوظيف",subs:[["الوظائف وفرص العمل","work:jobs"]]},
   {id:"stadiums",icon:"⚽",title:"ملاعب وحجوزات",hint:"الملاعب ومواعيد الحجز",subs:[["استعراض الملاعب والحجز","stadiums"]]},
   {id:"friday",icon:"👥",title:"سوق جمعة",hint:"منشورات وتفاعل المجتمع",subs:[["دخول سوق الجمعة","friday"]]},
-  {id:"ai",icon:"🤖",title:"مساعد ذكي",hint:"المساعد الذكي",subs:[["فتح المساعد الذكي","ai"]]}
+  {id:"ai",icon:"🤖",title:"مساعد ذكي",hint:"المساعد الذكي",subs:[["فتح المساعد الذكي","ai"]]},
+  {id:"teachers",icon:"🎓",title:"مدرسين ودورات",hint:"المدرسون والغرف التعليمية والطلاب",subs:[["غرف المدرسين والطلاب","teachers"]]}
  ];
  function go(action){
   if(action==="teachers"){window.showPage("profile");setTimeout(()=>{const p=document.getElementById("teacherClassroomPanel");if(p){p.classList.remove("hidden");p.scrollIntoView({behavior:"smooth",block:"start"});}},350);return;}
@@ -8514,7 +8515,7 @@ window.addEventListener("load",arrange);
 
 
 <style id="kulshi-home-11-sections-final">
-/* Exactly eleven approved sections: directly below the ad strip and above the public feed. */
+/* Twelve approved sections including teachers: directly below the ad strip and above the public feed. */
 #home .alam-home-shortcuts,#home #homeShortcutDetails,#home .community-hub{display:none!important}
 #home .alam-ad-banner{display:block!important;position:static!important;inset:auto!important;z-index:auto!important;}
 #home #kulshiHomeCategoryGrid{display:grid!important;position:static!important;inset:auto!important;transform:none!important;width:100%!important;max-width:none!important;margin:10px 0 14px!important;padding:10px!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:7px!important;background:#fff!important;border:1px solid #e1eaf2!important;border-radius:15px!important;box-shadow:0 3px 12px rgba(16,48,80,.05)!important}
