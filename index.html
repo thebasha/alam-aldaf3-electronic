@@ -10547,3 +10547,27 @@ body:has(#loginView:not(.hidden)) #loginView :is(.entry-skyline,.entry-dome,.ent
   display: none !important;
 }
 </style>
+
+
+<style id="kulshi-pinned-categories-home-only-final-v15">
+/* The 12 pinned categories belong to Home only. Hide every copy on all other pages,
+   including containers dynamically mounted directly under #appView. */
+#appView .page:not(#home) #kulshiHomeCategoryGrid,
+#appView .page:not(#home) #alamHomeUnifiedCategories,
+#appView .page:not(#home) #alamHomeCleanSections,
+#appView .page:not(#home) .community-hub,
+#appView .page:not(#home) .main-sections-grid,
+#appView .page:not(#home) .kulshi-main-category-grid,
+#appView .page:not(#home) .kulshi-category-details {
+  display: none !important;
+}
+#appView:not(:has(> #home.active)) #kulshiHomeCategoryGrid,
+#appView:not(:has(> #home.active)) #alamHomeUnifiedCategories,
+#appView:not(:has(> #home.active)) #alamHomeCleanSections,
+#appView:not(:has(> #home.active)) .community-hub,
+#appView:not(:has(> #home.active)) .main-sections-grid,
+#appView:not(:has(> #home.active)) .kulshi-main-category-grid,
+#appView:not(:has(> #home.active)) .kulshi-category-details {
+  display: none !important;
+}
+</style>
