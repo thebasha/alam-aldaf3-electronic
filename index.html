@@ -5542,7 +5542,7 @@ const observer=new MutationObserver(install);observer.observe(document.body,{chi
      mediaUrl=await storageRef.getDownloadURL();mediaType=file.type;
     }
     await db.collection("feedPosts").add({ownerUid:u.uid,ownerName,ownerPhoto,kind,caption,mediaPath,mediaUrl,mediaType,status:"active",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-    $("fmCaption").value="";$("fmMedia").value="";durationState="none";msg(kind==="story"?"تم نشر القصة للجميع.":"تم نشر المنشور للجميع.");
+    $("fmCaption").value="";$("fmMedia").value="";msg(kind==="story"?"تم نشر القصة للجميع.":"تم نشر المنشور للجميع.");
    }catch(err){
     if(mediaPath)try{await firebase.storage().ref().child(mediaPath).delete();}catch(_){}
     console.error("Friday publish",err);msg(err.message||"تعذر النشر. تحقق من اتصال Firebase وصلاحيات سوق الجمعة.",true);
@@ -8478,6 +8478,7 @@ window.loadStadiumsPage=loadStadiumsPage;
  }
  function ensureHome(){
   const home=$("home");if(!home)return;
+  if(typeof activeMarketplaceType!=="undefined")activeMarketplaceType="all";
   let grid=$("kulshiHomeCategoryGrid");
   if(!grid){grid=document.createElement("section");grid.id="kulshiHomeCategoryGrid";grid.setAttribute("aria-label","الأقسام الرئيسية");}
   grid.hidden=false;grid.removeAttribute("hidden");
@@ -8516,6 +8517,7 @@ window.loadStadiumsPage=loadStadiumsPage;
   const sub=e.target.closest("[data-kulshi-action]");if(sub){go(sub.dataset.kulshiAction);return;}
   const side=e.target.closest("[data-kulshi-side]");if(side){const c=categories.find(x=>x.id===side.dataset.kulshiSide);if(c){if(c.subs.length===1)go(c.subs[0][1]);else{window.showPage("home");showDetails(c.id);}}$("bashaDrawer")?.classList.remove("open");$("bashaDrawerBackdrop")?.classList.remove("open");}
  });
+ document.addEventListener("keydown",e=>{const b=e.target.closest("#kulshiHomeCategoryGrid [data-kulshi-category]");if(!b||editing||e.target.closest(".kulshi-order-controls"))return;if(e.key==="Enter"||e.key===" "){e.preventDefault();showDetails(b.dataset.kulshiCategory);}});
  document.addEventListener("dragstart",e=>{const b=e.target.closest("#kulshiHomeCategoryGrid [data-kulshi-category]");if(!editing||!b)return;dragId=b.dataset.kulshiCategory;e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",dragId);});
  document.addEventListener("dragover",e=>{const b=e.target.closest("#kulshiHomeCategoryGrid [data-kulshi-category]");if(editing&&dragId&&b){e.preventDefault();b.classList.add("drag-over");}});
  document.addEventListener("dragleave",e=>{const b=e.target.closest("#kulshiHomeCategoryGrid [data-kulshi-category]");if(b)b.classList.remove("drag-over");});
