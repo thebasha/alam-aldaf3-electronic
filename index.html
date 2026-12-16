@@ -8257,24 +8257,37 @@ window.loadStadiumsPage=loadStadiumsPage;
 #bashaDrawer #kulshiSideCategories.open .alam-menu-items{display:grid}
 @media(min-width:650px){#appView #home #kulshiHomeCategoryGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-inline:auto;max-width:980px}#appView #home #kulshiHomeCategoryDetails,#appView #home #kulshiUnifiedFeed{max-width:980px;margin-inline:auto}}
 </style>
+<style id="kulshi-home-exact-order-v5">
+#appView #home{display:flex!important;flex-direction:column!important;gap:0!important;padding:0!important}
+#appView #home .alam-home-brand{margin:0!important}
+#appView #home .alam-ad-banner{order:1!important;width:100%!important;margin:0!important;padding:0!important}
+#appView #home #kulshiHomeCategoryGrid{order:2!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#fff!important}
+#appView #home #kulshiHomeCategoryGrid>.kulshi-home-category-card{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;aspect-ratio:1/1!important;min-height:0!important;margin:0!important;padding:7px 3px!important;border:1px solid #e0e8f2!important;border-radius:0!important;box-shadow:none!important;background:#fff!important}
+#appView #home #kulshiHomeCategoryGrid .kulshi-category-icon{display:grid!important;place-items:center!important;width:42px!important;height:42px!important;min-width:42px!important;border-radius:12px!important;background:#eaf3ff!important;color:#0755a8!important;font-size:25px!important}
+#appView #home #kulshiHomeCategoryGrid strong{font-size:11px!important;font-weight:900!important;line-height:1.35!important;color:#123b68!important}
+#appView #home #kulshiHomeCategoryGrid small{display:none!important}
+#appView #home #kulshiHomeCategoryDetails{order:3!important;margin:0!important;padding:8px!important;border:0!important;border-radius:0!important}
+#appView #home #kulshiUnifiedFeed{order:4!important;margin:0!important;padding:0!important;gap:0!important}
+#appView #home .kulshi-feed-heading{margin:0!important;padding:8px 10px!important;border-radius:0!important}
+#appView #home #homeCustomerListingsPreview,#appView #home #fmPosts{margin:0!important;padding:0!important;gap:0!important}
+#appView #home #homeCustomerListingsPreview .store-grid,#appView #home #fmPosts{gap:0!important;row-gap:0!important;column-gap:0!important;margin:0!important;padding:0!important}
+#appView #home #homeCustomerListingsPreview .store-item,#appView #home #fmPosts>*{margin:0!important;border-radius:0!important}
+@media(min-width:650px){#appView #home #kulshiHomeCategoryGrid{grid-template-columns:repeat(6,minmax(0,1fr))!important;max-width:none!important}#appView #home #kulshiUnifiedFeed{max-width:none!important}}
+</style>
 <script id="kulshi-home-category-order-v1">
 (function(){
  "use strict";
  const $=id=>document.getElementById(id);
  const categories=[
-  {id:"shopping",icon:"🛒",title:"تسوق ومنتجات",hint:"المنتجات والأصناف",subs:[["جميع المنتجات","products"],["الهواتف والإكسسوارات","cat:accessories"],["قطع الغيار","cat:spare_parts"],["البطاقات والأرصدة","cat:cards"],["الألعاب","cat:games"],["السيارات والدراجات","cat:vehicles"],["المواد الغذائية","cat:food"],["العقارات","cat:property"]]},
-  {id:"taxi",icon:"🚕",title:"تكسي وتوصيل",hint:"تكسي ونقل وخدمات توصيل",subs:[["طلب تكسي","transport"],["خدمة التوصيل","transport"],["نقل الأشخاص والبضائع","transport"]]},
-  {id:"health",icon:"🏥",title:"القسم الطبي",hint:"الأطباء والصيدليات والحجوزات الطبية",subs:[["دليل الأطباء","doctor"],["دليل الصيدليات","pharmacy"],["ملف الطبيب أو الصيدلية","medical-profile"],["حجوزاتي ومراسلاتي","medical-requests"],["الحجوزات الطبية","health-bookings"]]},
-  {id:"traders",icon:"🏪",title:"تجار ومحلات",hint:"المتاجر ومنشورات التجار",subs:[["قائمة التجار","trader"],["منتجات وأسعار الجملة","trader"]]},
-  {id:"offices",icon:"🏢",title:"مكاتب وخدمات",hint:"المكاتب والخدمات المحلية",subs:[["المكاتب","office"],["المحال والخدمات","office"]]},
-  {id:"solar",icon:"☀️",title:"طاقة شمسية وكهربائيات",hint:"ألواح وبطاريات ومستلزمات",subs:[["ألواح الطاقة الشمسية","products"],["البطاريات والإنفرترات","products"],["الأدوات الكهربائية","products"]]},
-  {id:"property",icon:"🏡",title:"عقارات وبناء",hint:"عقارات ومواد البناء",subs:[["العقارات","cat:property"],["مواد البناء والتعمير","work:construction"]]},
-  {id:"jobs",icon:"💼",title:"وظائف وفرص عمل",hint:"وظائف وطلبات توظيف",subs:[["عرض فرص العمل","work:jobs"],["البحث عن عمل","work:jobs"]]},
-  {id:"stadiums",icon:"⚽",title:"ملاعب وحجوزات",hint:"البحث والحجز",subs:[["استعراض الملاعب والحجز","stadiums"]]},
-  {id:"friday",icon:"👥",title:"سوق جمعة",hint:"منشورات وقصص المجتمع",subs:[["منشورات سوق الجمعة","friday"],["القصص والتفاعل","friday"]]},
-  {id:"assistant",icon:"🤖",title:"مساعد ذكي",hint:"المساعد الذكي",subs:[["المساعد الذكي","ai"],["التصميم بالذكاء الاصطناعي","ai"]]}
+  {id:"doctors",icon:"🩺",title:"قسم الأطباء",hint:"الدليل الطبي والحجوزات",subs:[["دليل الأطباء","doctor"],["دليل الصيدليات","pharmacy"],["ملف الطبيب والصيدلية","medical-profile"],["الحجوزات الطبية","medical-requests"]]},
+  {id:"teachers",icon:"🎓",title:"قسم المدرسين",hint:"المدرسون والغرف والطلاب",subs:[["غرف المدرسين والطلاب","teachers"]]},
+  {id:"traders",icon:"🏪",title:"قسم التجار",hint:"المتاجر ومنشورات التجار",subs:[["قائمة التجار","trader"],["منتجات وأسعار الجملة","trader"]]},
+  {id:"offices",icon:"🏢",title:"قسم المكاتب",hint:"المكاتب والخدمات المحلية",subs:[["المكاتب والخدمات","office"]]},
+  {id:"taxi",icon:"🚕",title:"قسم التكسي",hint:"التكسي والنقل والتوصيل",subs:[["طلب تكسي أو توصيل","transport"]]},
+  {id:"stadiums",icon:"⚽",title:"قسم الملاعب",hint:"الملاعب والحجوزات",subs:[["استعراض الملاعب والحجز","stadiums"]]}
  ];
  function go(action){
+  if(action==="teachers"){window.showPage("profile");setTimeout(()=>{const p=document.getElementById("teacherClassroomPanel");if(p){p.classList.remove("hidden");p.scrollIntoView({behavior:"smooth",block:"start"});}},350);return;}
   if(action==="products"){window.showPage("customer-ads");return;}
   if(action.startsWith("cat:")){
    window.showPage("customer-ads");
@@ -8304,20 +8317,23 @@ window.loadStadiumsPage=loadStadiumsPage;
   if(!ad)return;
   let grid=$("kulshiHomeCategoryGrid");
   if(!grid){grid=document.createElement("section");grid.id="kulshiHomeCategoryGrid";grid.setAttribute("aria-label","الأقسام الرئيسية");grid.innerHTML=categories.map(c=>'<button type="button" class="kulshi-home-category-card" data-kulshi-category="'+c.id+'" aria-expanded="false"><span class="kulshi-category-icon">'+c.icon+'</span><span><strong>'+c.title+'</strong><small>'+c.hint+'</small></span></button>').join("");}
-  grid.hidden=true;grid.style.setProperty("display","none","important");
+  grid.hidden=false;grid.removeAttribute("hidden");grid.style.removeProperty("display");grid.style.setProperty("display","grid","important");
+  const shortcuts=home.querySelector(".alam-home-shortcuts");if(shortcuts)shortcuts.style.setProperty("display","none","important");
+  const shortcutDetails=$("homeShortcutDetails");if(shortcutDetails)shortcutDetails.style.setProperty("display","none","important");
+  const oldCommunity=home.querySelector(".community-hub");if(oldCommunity)oldCommunity.style.setProperty("display","none","important");
+  const oldStrip=$("alamHomeUnifiedCategories");if(oldStrip)oldStrip.style.setProperty("display","none","important");
   let details=$("kulshiHomeCategoryDetails");
   if(!details){details=document.createElement("section");details.id="kulshiHomeCategoryDetails";details.hidden=true;}
-  const mainStrip=$("alamHomeUnifiedCategories");
-  if(mainStrip&&mainStrip.parentElement)mainStrip.insertAdjacentElement("afterend",details);
-  else if(grid.parentElement)grid.insertAdjacentElement("afterend",details);
+  if(grid.parentElement!==ad.parentElement||grid.previousElementSibling!==ad)ad.insertAdjacentElement("afterend",grid);
+  if(details.previousElementSibling!==grid)grid.insertAdjacentElement("afterend",details);
   let feed=$("kulshiUnifiedFeed");
-  if(!feed){feed=document.createElement("section");feed.id="kulshiUnifiedFeed";feed.innerHTML='<div class="kulshi-feed-heading"><strong>📰 جميع المنشورات والمنتجات</strong><small>تظهر هنا منشورات المجتمع والمنتجات والإعلانات المنشورة في التطبيق</small></div>';}
+  if(!feed){feed=document.createElement("section");feed.id="kulshiUnifiedFeed";feed.innerHTML='<div class="kulshi-feed-heading"><strong>📰 المنشورات العامة</strong><small>منشورات وإعلانات ومنتجات المشتركين</small></div>';}
   if(details.nextElementSibling!==feed)details.insertAdjacentElement("afterend",feed);
   const products=$("homeCustomerListingsPreview");if(products&&products.parentElement!==feed)feed.appendChild(products);
   const posts=$("fmPosts");if(posts&&posts.parentElement!==feed)feed.appendChild(posts);
-  const oldAll=$("alamHomeAllPosts");if(oldAll&&oldAll!==feed)oldAll.style.display="none";
+  const oldAll=$("alamHomeAllPosts");if(oldAll&&oldAll!==feed)oldAll.style.setProperty("display","none","important");
   ["alamHomeCleanSections","alamHomeCleanNav","homeMainTabs","homeListingTabs","marketplaceTypeTabs","alamAlibabaCategoryBrowse"].forEach(id=>{const el=$(id);if(el)el.style.setProperty("display","none","important");});
-  home.querySelectorAll(".community-hub,.home-friday-preview").forEach(el=>el.style.setProperty("display","none","important"));
+  home.querySelectorAll(".community-hub,.home-friday-preview,.alam-home-products-head,.alam-publish-cta,.alam-home-search,.store-search,.store-tabs").forEach(el=>el.style.setProperty("display","none","important"));
  }
  function showDetails(id){
   const c=categories.find(x=>x.id===id),box=$("kulshiHomeCategoryDetails");if(!c||!box)return;
