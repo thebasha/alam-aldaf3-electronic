@@ -9856,3 +9856,58 @@ body:has(#loginView:not(.hidden)) #loginView :is(.entry-skyline,.entry-dome,.ent
 }
 </style>
 
+<style id="kulshi-home-appearance-presets-v1">
+/* Requested launcher appearance: 4x6 desktop grid, compact 80% icons,
+   three-column folder contents, automatic text color and vertical scrolling. */
+#appView #home #kulshiHomeCategoryGrid{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  grid-auto-flow:row!important;
+  overflow:visible!important;
+  direction:rtl!important;
+  scroll-behavior:smooth!important;
+}
+#appView #home #kulshiHomeCategoryGrid>.kulshi-home-category-card{
+  border-radius:20%!important;
+  color:inherit!important;
+  scroll-snap-align:start;
+}
+#appView #home #kulshiHomeCategoryGrid .kulshi-category-icon{
+  width:80%!important;
+  max-width:34px!important;
+  height:auto!important;
+  aspect-ratio:1/1!important;
+  min-width:0!important;
+  border-radius:20%!important;
+  transform:none!important;
+  color:inherit!important;
+}
+#appView #home #kulshiHomeCategoryGrid .kulshi-home-category-card strong{
+  color:inherit!important;
+}
+#appView #home #kulshiHomeCategoryDetails .kulshi-category-subitems{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  grid-auto-flow:row!important;
+  gap:5px!important;
+}
+#appView #home #kulshiHomeCategoryDetails .kulshi-category-subitems button{
+  min-width:0!important;
+  border-radius:20%!important;
+  overflow-wrap:anywhere!important;
+}
+#appView #home{
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  scroll-behavior:smooth!important;
+  overscroll-behavior-y:contain;
+}
+@media(min-width:650px){
+  #appView #home #kulshiHomeCategoryGrid{
+    grid-template-columns:repeat(6,minmax(0,1fr))!important;
+    max-width:980px!important;
+    margin-inline:auto!important;
+  }
+}
+</style>
+
