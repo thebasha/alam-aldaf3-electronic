@@ -5322,77 +5322,38 @@ const observer=new MutationObserver(install);observer.observe(document.body,{chi
 #alamHealthPage .health-pill{display:inline-block;padding:4px 8px;border-radius:18px;background:#eaf2f7;font-size:12px}
 @media(max-width:420px){#alamHealthPage .health-grid{grid-template-columns:1fr}}
 </style>
-<script id="alam-health-booking-v1">
+<script id="alam-health-hub-v2">
 (function(){
-"use strict";
-const $=id=>document.getElementById(id), esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let healthPage=null,healthProfile=null,healthProviders=[],healthRole="";
-const statusText={requested:"بانتظار تأكيد الجهة",confirmed:"تم تأكيد الحجز",arrived:"تم تسجيل الوصول",waiting:"بانتظار الدور",in_service:"قيد الخدمة",completed:"مكتمل",cancelled:"ملغي"};
-function msg(t){const e=$("alamHealthStatus");if(e)e.textContent=t||"";}
-function user(){return typeof auth!=="undefined"?auth.currentUser:null;}
-function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
-function installHealth(){
- const app=$("appView");if(!app)return;
- if(!$("alamHealthPage")){
-  healthPage=document.createElement("section");healthPage.id="alamHealthPage";healthPage.className="page";
-  healthPage.innerHTML='<div class="rowitem"><h2>🏥 الصيدليات والأطباء والحجوزات</h2><button type="button" class="smalllink" id="alamHealthBack">رجوع</button></div><p class="muted">ابحث عن طبيب أو صيدلية، احجز موعد حضور، وتابع تأكيد الحجز ووقت الانتظار.</p><div id="alamHealthStatus" class="health-muted" aria-live="polite"></div><div id="alamHealthContent"></div>';
-  app.appendChild(healthPage);
-  healthPage.addEventListener("click",healthClick);healthPage.addEventListener("submit",healthSubmit);
-   window.addEventListener("kulshi:load-health",loadHealth);
-  $("alamHealthBack").addEventListener("click",()=>window.showPage("home"));
+ "use strict";
+ const $=id=>document.getElementById(id);
+ function ensureHealthHub(){
+  const app=$("appView");
+  if(!app)return false;
+  if(!$("alamHealthPage")){
+   const page=document.createElement("section");
+   page.id="alamHealthPage";page.className="page";
+   page.innerHTML='<div class="rowitem"><h2>🏥 القسم الطبي</h2><button type="button" class="smalllink" id="alamHealthBack">رجوع</button></div><p class="muted">اختر الخدمة الطبية المطلوبة. الحجوزات والرسائل محفوظة ضمن حسابك.</p><div class="health-grid"><button class="health-card" type="button" data-health-open="doctors">🩺<br><strong>دليل الأطباء</strong><small>البحث وحجز موعد</small></button><button class="health-card" type="button" data-health-open="pharmacies">💊<br><strong>دليل الصيدليات</strong><small>المراسلة وإرسال الوصفة</small></button><button class="health-card" type="button" data-health-open="requests">📅<br><strong>حجوزاتي وطلباتي</strong><small>متابعة الحجوزات والرسائل</small></button><button class="health-card" type="button" data-health-open="provider">🗂️<br><strong>ملف الطبيب أو الصيدلية</strong><small>إدارة ملف مقدم الخدمة</small></button></div><p class="health-muted">ملاحظة: ملف الطبيب أو الصيدلية مخصص لمقدم الخدمة، وليس سجلاً طبياً للمريض.</p>';
+   app.appendChild(page);
+   page.addEventListener("click",e=>{
+    if(e.target.closest("#alamHealthBack")){window.showPage("home");return;}
+    const b=e.target.closest("[data-health-open]");if(!b)return;
+    const action=b.dataset.healthOpen;
+    if(action==="doctors")window.dispatchEvent(new Event("kulshi:open-doctor-directory"));
+    else if(action==="pharmacies")window.dispatchEvent(new Event("kulshi:open-pharmacy-directory"));
+    else if(action==="requests")window.dispatchEvent(new Event("kulshi:open-medical-requests"));
+    else if(action==="provider")window.dispatchEvent(new Event("kulshi:open-medical-profile"));
+   });
+  }
+  return true;
  }
- document.querySelector("[data-alam-health-open]")?.remove();document.querySelector("[data-alam-health-shortcut]")?.remove();
-  }catch(e){console.error("Friday market load:",e);status("تعذر تحميل السوق. قد تحتاج قواعد Firestore وStorage إلى النشر من Firebase Console.",true);}
-  finally{fmLoading=false;}
- }
- async function publish(e){
-  e.preventDefault();const user=auth&&auth.currentUser;if(!user){status("سجّل الدخول أولاً.",true);return;}
-  const file=$("fmMedia").files[0],caption=$("fmCaption").value.trim(),kind=$("fmKind").value,button=$("fmPublishBtn");
-  if(!file&&!caption){status("اكتب نصاً أو أرفق صورة أو فيديو.",true);return;}
-  if(file&&!/^image\/(jpeg|png|webp)$|^video\/(mp4|webm|quicktime)$/.test(file.type)){status("نوع الملف غير مدعوم. استخدم JPG أو PNG أو WEBP أو MP4 أو WEBM.",true);return;}
-  if(file&&file.size>50*1024*1024){status("حجم الملف أكبر من 50 ميغابايت.",true);return;}
-  if(linkPattern.test(caption)){status("الروابط الخارجية ممنوعة في سوق الجمعة. احذف الرابط من النص.",true);return;}
-  button.disabled=true;status("جارٍ رفع الوسيط ونشر المشاركة…");
-  let path="";
-  try{
-   const person=await profileName(user);let url="",mediaType="";
-   if(file){const clean=file.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(-90)||"media";
-    path="market-media/"+user.uid+"/"+Date.now()+"-"+clean;
-    const ref=firebase.storage().ref().child(path);await ref.put(file,{contentType:file.type});
-    url=await ref.getDownloadURL();mediaType=file.type;
-   }
-   await db.collection("feedPosts").add({ownerUid:user.uid,ownerName:person.name,ownerPhoto:person.photo,kind:kind,caption:caption,mediaPath:path,mediaUrl:url,mediaType:mediaType,status:"active",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-   $("fmPublishForm").reset();status("تم النشر بنجاح.");await load();
-  }catch(err){console.error("Friday market publish:",err);if(path)try{await firebase.storage().ref().child(path).delete();}catch(_){}status("تعذر النشر. تحقق من نشر قواعد Firebase ومن اتصال الإنترنت.",true);}
-  finally{button.disabled=false;}
- }
- async function removePost(id){
-  const post=fmPosts.concat(fmStories).find(x=>x.id===id);if(!post||!canDelete(post))return;
-  if(!confirm("هل تريد حذف هذه المشاركة نهائياً؟"))return;
-  try{await db.collection("feedPosts").doc(id).delete();if(post.mediaPath)try{await firebase.storage().ref().child(post.mediaPath).delete();}catch(e){console.warn("Media cleanup:",e);}fmPosts=fmPosts.filter(x=>x.id!==id);fmStories=fmStories.filter(x=>x.id!==id);renderPosts();renderStories();const viewer=$("fmStoryViewer");if(viewer)viewer.classList.remove("open");status("تم حذف المشاركة.");}
-  catch(e){console.error(e);status("تعذر حذف المشاركة. تحقق من الصلاحيات.",true);}
- }
- function openStory(id){
-  const x=fmStories.find(y=>y.id===id);if(!x)return;
-  $("fmViewerOwner").textContent=x.ownerName||"قصة";
-  $("fmViewerMedia").innerHTML=mediaMarkup(x,true);
-  $("fmViewerCaption").textContent=x.caption||"";
-  $("fmViewerDelete").innerHTML=canDelete(x)?'<button class="fm-delete" type="button" data-fm-delete="'+esc(x.id)+'">حذف القصة</button>':"";
-  $("fmStoryViewer").classList.add("open");
- }
- function install(){
-  const page=$("fridayMarketPage");if(!page||page.dataset.ready)return;page.dataset.ready="1";
-  $("fmRefresh").addEventListener("click",load);
-  $("fmPublishForm").addEventListener("submit",publish);
-  $("fmAdminToggle").addEventListener("click",async()=>{if(!fmAdmin)return;const next=!fmEnabled;try{await db.collection("appSettings").doc("fridayMarket").set({enabled:next,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});fmEnabled=next;status(next?"تمت إعادة تفعيل سوق الجمعة.":"تم إيقاف سوق الجمعة عن المشتركين.");await load();}catch(e){console.error(e);status("تعذر تغيير حالة السوق. تحقق من صلاحيات المدير.",true);}});
-  $("fmViewerClose").addEventListener("click",()=>$("fmStoryViewer").classList.remove("open"));
-  page.addEventListener("click",e=>{const story=e.target.closest("[data-fm-story]");if(story){openStory(story.dataset.fmStory);return;}const del=e.target.closest("[data-fm-delete]");if(del)removePost(del.dataset.fmDelete);});
-  if(auth&&auth.currentUser)load();
- }
- const base=window.showPage;
- if(typeof base==="function")window.showPage=function(id){base(id);if(id==="fridayMarketPage")load();};
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install,{once:true});else install();
- if(auth&&typeof auth.onAuthStateChanged==="function")auth.onAuthStateChanged(user=>{if(user&&$("fridayMarketPage")&&$("fridayMarketPage").classList.contains("active"))load();});
+ function openHealthHub(){if(ensureHealthHub())window.showPage("alamHealthPage");}
+ window.addEventListener("kulshi:open-health-hub",openHealthHub);
+ window.addEventListener("kulshi:load-health",()=>window.dispatchEvent(new Event("kulshi:open-medical-requests")));
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ensureHealthHub,{once:true});
+ else ensureHealthHub();
+ const observer=new MutationObserver(()=>ensureHealthHub());
+ observer.observe(document.documentElement,{childList:true,subtree:true});
+ setTimeout(()=>observer.disconnect(),20000);
 })();
 </script>
 
@@ -8303,7 +8264,7 @@ window.loadStadiumsPage=loadStadiumsPage;
  const categories=[
   {id:"shopping",icon:"🛒",title:"تسوق ومنتجات",hint:"المنتجات والأصناف",subs:[["جميع المنتجات","products"],["الهواتف والإكسسوارات","cat:accessories"],["قطع الغيار","cat:spare_parts"],["البطاقات والأرصدة","cat:cards"],["الألعاب","cat:games"],["السيارات والدراجات","cat:vehicles"],["المواد الغذائية","cat:food"],["العقارات","cat:property"]]},
   {id:"taxi",icon:"🚕",title:"تكسي وتوصيل",hint:"تكسي ونقل وخدمات توصيل",subs:[["طلب تكسي","transport"],["خدمة التوصيل","transport"],["نقل الأشخاص والبضائع","transport"]]},
-  {id:"health",icon:"🏥",title:"القسم الطبي",hint:"الأطباء والصيدليات والملف الطبي والحجوزات",subs:[["دليل الأطباء","doctor"],["دليل الصيدليات","pharmacy"],["الملف الطبي","medical-profile"],["حجوزاتي ومراسلاتي","medical-requests"],["الحجوزات الطبية","health-bookings"]]},
+  {id:"health",icon:"🏥",title:"القسم الطبي",hint:"الأطباء والصيدليات والحجوزات الطبية",subs:[["دليل الأطباء","doctor"],["دليل الصيدليات","pharmacy"],["ملف الطبيب أو الصيدلية","medical-profile"],["حجوزاتي ومراسلاتي","medical-requests"],["الحجوزات الطبية","health-bookings"]]},
   {id:"traders",icon:"🏪",title:"تجار ومحلات",hint:"المتاجر ومنشورات التجار",subs:[["قائمة التجار","trader"],["منتجات وأسعار الجملة","trader"]]},
   {id:"offices",icon:"🏢",title:"مكاتب وخدمات",hint:"المكاتب والخدمات المحلية",subs:[["المكاتب","office"],["المحال والخدمات","office"]]},
   {id:"solar",icon:"☀️",title:"طاقة شمسية وكهربائيات",hint:"ألواح وبطاريات ومستلزمات",subs:[["ألواح الطاقة الشمسية","products"],["البطاريات والإنفرترات","products"],["الأدوات الكهربائية","products"]]},
@@ -8325,7 +8286,7 @@ window.loadStadiumsPage=loadStadiumsPage;
   if(action==="pharmacy"){window.dispatchEvent(new Event("kulshi:open-pharmacy-directory"));return;}
    if(action==="medical-profile"){window.dispatchEvent(new Event("kulshi:open-medical-profile"));return;}
    if(action==="medical-requests"){window.dispatchEvent(new Event("kulshi:open-medical-requests"));return;}
-   if(action==="health-bookings"){window.showPage("alamHealthPage");window.dispatchEvent(new Event("kulshi:load-health"));return;}
+   if(action==="health-bookings"){window.dispatchEvent(new Event("kulshi:open-medical-requests"));return;}
   if(action==="trader"){if(typeof window.openCommunityListings==="function")window.openCommunityListings("trader");else window.showPage("communityListingsPage");return;}
   if(action==="office"){if(typeof window.openCommunityListings==="function")window.openCommunityListings("office");else window.showPage("officeCommunityListingsPage");return;}
   if(action==="work:jobs"||action==="work:construction"){
