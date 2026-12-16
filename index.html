@@ -8399,7 +8399,7 @@ window.loadStadiumsPage=loadStadiumsPage;
  }
  function renderGrid(){
   const grid=$("kulshiHomeCategoryGrid");if(!grid)return;
-  grid.innerHTML=order.map((id,index)=>{const c=categories.find(x=>x.id===id);return '<button type="button" class="kulshi-home-category-card" data-kulshi-category="'+c.id+'" aria-expanded="false" draggable="'+(editing?"true":"false")+'"><span class="kulshi-category-icon">'+c.icon+'</span><span class="kulshi-category-title"><strong>'+c.title+'</strong><small>'+c.hint+'</small></span>'+(editing?'<span class="kulshi-order-controls"><button type="button" data-kulshi-move="-1" data-kulshi-id="'+c.id+'" aria-label="تحريك '+c.title+' للأعلى" '+(index===0?"disabled":"")+'>↑</button><button type="button" data-kulshi-move="1" data-kulshi-id="'+c.id+'" aria-label="تحريك '+c.title+' للأسفل" '+(index===order.length-1?"disabled":"")+'>↓</button></span>':"")+'</button>';}).join("");
+  grid.innerHTML=order.map((id,index)=>{const c=categories.find(x=>x.id===id);return '<div class="kulshi-home-category-card" role="button" tabindex="0" data-kulshi-category="'+c.id+'" aria-expanded="false" draggable="'+(editing?"true":"false")+'"><span class="kulshi-category-icon">'+c.icon+'</span><span class="kulshi-category-title"><strong>'+c.title+'</strong><small>'+c.hint+'</small></span>'+(editing?'<span class="kulshi-order-controls"><button type="button" data-kulshi-move="-1" data-kulshi-id="'+c.id+'" aria-label="تحريك '+c.title+' للأعلى" '+(index===0?"disabled":"")+'>↑</button><button type="button" data-kulshi-move="1" data-kulshi-id="'+c.id+'" aria-label="تحريك '+c.title+' للأسفل" '+(index===order.length-1?"disabled":"")+'>↓</button></span>':"")+'</div>';}).join("");
   grid.classList.toggle("is-editing",editing);
   const toggle=$("kulshiHomeArrangeToggle");if(toggle){toggle.textContent=editing?"✓ إنهاء الترتيب":"↕ ترتيب الأقسام";toggle.setAttribute("aria-pressed",editing?"true":"false");}
  }
@@ -8426,7 +8426,7 @@ window.loadStadiumsPage=loadStadiumsPage;
   if(ad&&details.nextElementSibling!==ad)details.insertAdjacentElement("afterend",ad);
   let feed=$("kulshiUnifiedFeed");
   if(!feed){feed=document.createElement("section");feed.id="kulshiUnifiedFeed";}
-  feed.innerHTML='<div class="kulshi-feed-heading"><strong>📰 المنشورات العامة</strong><small>كل المنشورات والمنتجات المعتمدة لجميع المستخدمين</small></div><div class="kulshi-feed-subheading">🛍️ المتجر المشترك — جميع المنتجات</div><div id="kulshiHomeSharedStore"></div><div class="kulshi-feed-subheading">👥 منشورات سوق الجمعة</div><div id="kulshiHomeFridayPosts"></div>';
+  if(!$("kulshiHomeSharedStore"))feed.innerHTML='<div class="kulshi-feed-heading"><strong>📰 المنشورات العامة</strong><small>كل المنشورات والمنتجات المعتمدة لجميع المستخدمين</small></div><div class="kulshi-feed-subheading">🛍️ المتجر المشترك — جميع المنتجات</div><div id="kulshiHomeSharedStore"></div><div class="kulshi-feed-subheading">👥 منشورات سوق الجمعة</div><div id="kulshiHomeFridayPosts"></div>';
   if(ad){if(ad.nextElementSibling!==feed)ad.insertAdjacentElement("afterend",feed);}else if(details.nextElementSibling!==feed)details.insertAdjacentElement("afterend",feed);
   const preview=$("homeCustomerListingsPreview"),products=$("kulshiHomeSharedStore");
   if(preview&&products&&preview.parentElement!==products)products.appendChild(preview);
