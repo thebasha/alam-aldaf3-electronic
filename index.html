@@ -10550,3 +10550,91 @@ body:has(#loginView:not(.hidden)) #loginView :is(.entry-skyline,.entry-dome,.ent
  else start();
 })();
 </script>
+
+
+<!-- Fix pinned category strip position and horizontal navigation v10 -->
+<style id="kulshi-pinned-strip-scroll-v10">
+/* Keep pinned categories at the top of the homepage and make the strip swipe/scroll horizontally. */
+#appView #home #alamHomeUnifiedCategories{
+ display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+ align-items:stretch!important;justify-content:flex-start!important;
+ direction:rtl!important;width:100%!important;max-width:100%!important;
+ height:auto!important;min-height:48px!important;max-height:58px!important;
+ gap:0!important;margin:0!important;padding:0!important;
+ overflow-x:auto!important;overflow-y:hidden!important;
+ white-space:nowrap!important;overscroll-behavior-x:contain!important;
+ -webkit-overflow-scrolling:touch!important;touch-action:pan-x pan-y!important;
+ scrollbar-width:thin!important;scrollbar-color:#9bb8cf transparent!important;
+}
+#appView #home #alamHomeUnifiedCategories>button{
+ display:flex!important;flex:0 0 auto!important;flex-direction:column!important;
+ align-items:center!important;justify-content:center!important;
+ width:auto!important;min-width:76px!important;max-width:112px!important;
+ height:48px!important;min-height:48px!important;aspect-ratio:auto!important;
+ margin:0!important;padding:4px 9px!important;gap:2px!important;
+ white-space:nowrap!important;overflow:visible!important;
+ border-radius:0!important;cursor:pointer!important;touch-action:pan-x pan-y!important;
+}
+#appView #home #alamHomeUnifiedCategories>button>span{
+ width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;
+ flex:0 0 auto!important;font-size:17px!important;line-height:19px!important;
+}
+#appView #home #alamHomeUnifiedCategories>button>b,
+#appView #home #alamHomeUnifiedCategories>button>strong{
+ display:block!important;max-width:none!important;font-size:10px!important;
+ line-height:1.2!important;white-space:nowrap!important;overflow:visible!important;
+}
+#appView #home #alamHomeUnifiedCategories>button.active,
+#appView #home #alamHomeUnifiedCategories>button[aria-pressed="true"]{
+ background:#d8ebfa!important;color:#082f50!important;
+ box-shadow:inset 0 -3px #d9a52b!important;
+}
+</style>
+<script id="kulshi-pinned-strip-top-and-scroll-v10">
+(function(){
+ "use strict";
+ function arrange(){
+  const home=document.getElementById("home");
+  if(!home)return;
+  const strip=home.querySelector("#alamHomeUnifiedCategories");
+  if(!strip)return;
+  const adWrap=home.querySelector("#alamHomeCleanAd");
+  const ad=adWrap||home.querySelector(".alam-ad-banner");
+  if(ad&&strip.previousElementSibling!==ad)ad.insertAdjacentElement("afterend",strip);
+  strip.hidden=false;
+  strip.style.setProperty("display","flex","important");
+  strip.style.setProperty("overflow-x","auto","important");
+  strip.style.setProperty("touch-action","pan-x pan-y","important");
+  if(!strip.dataset.kulshiDragScroll){
+   strip.dataset.kulshiDragScroll="1";
+   let down=false,startX=0,startScroll=0,moved=false;
+   strip.addEventListener("pointerdown",e=>{
+    if(e.pointerType!=="mouse")return;
+    down=true;moved=false;startX=e.clientX;startScroll=strip.scrollLeft;
+   });
+   strip.addEventListener("pointermove",e=>{
+    if(!down)return;
+    const dx=e.clientX-startX;
+    if(Math.abs(dx)>5)moved=true;
+    if(moved){strip.scrollLeft=startScroll-dx;e.preventDefault();}
+   });
+   const finish=()=>{down=false;};
+   strip.addEventListener("pointerup",finish);
+   strip.addEventListener("pointercancel",finish);
+   strip.addEventListener("pointerleave",finish);
+  }
+ }
+ function start(){
+  arrange();
+  const home=document.getElementById("home");
+  if(home&&!home.dataset.kulshiPinnedTopObserver){
+   home.dataset.kulshiPinnedTopObserver="1";
+   new MutationObserver(()=>requestAnimationFrame(arrange)).observe(home,{childList:true,subtree:true});
+  }
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});
+ else start();
+ window.addEventListener("load",start);
+ setTimeout(start,250);setTimeout(start,800);setTimeout(start,1600);setTimeout(start,2600);
+})();
+</script>
