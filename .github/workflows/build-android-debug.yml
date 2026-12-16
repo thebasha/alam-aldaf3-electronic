@@ -62,8 +62,11 @@ jobs:
             npx cap add android
           fi
 
-      - name: Sync Capacitor assets
-        run: npm run build:android
+      - name: Run OTA compatibility tests
+        run: npm run test:ota
+
+      - name: Build OTA-compatible Android assets
+        run: npm run build:ota
 
       - name: Configure AdMob application ID
         run: |
@@ -85,6 +88,42 @@ jobs:
           NODE
       - name: Apply the canonical Kulshi logo to Android
         run: node scripts/apply-android-branding.js
+
+      - name: Set Android in-place update version
+        run: |
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const p = 'android/app/build.gradle';
+          let gradle = fs.readFileSync(p, 'utf8');
+          if (!/applicationId\\s+["']com\\.alamaldaf3\\.electronic["']/.test(gradle)) {
+            throw new Error('Unexpected Android applicationId; refusing to publish an incompatible update.');
+          }
+          if (!/versionCode\\s+\\d+/.test(gradle)) throw new Error('Android versionCode was not found.');
+          gradle = gradle.replace(/versionCode\\s+\\d+/, 'versionCode 2');
+          gradle = gradle.replace(/versionName\\s+["'][^"']+["']/, 'versionName "1.0.1"');
+          fs.writeFileSync(p, gradle);
+          if (!/versionCode\\s+2/.test(gradle)) throw new Error('Android versionCode 2 was not applied.');
+          NODE
+
+      - name: Create debug signing key before caching it
+        run: |
+          mkdir -p "$HOME/.android"
+          if [ ! -s "$HOME/.android/debug.keystore" ]; then
+            keytool -genkeypair -v \\
+              -keystore "$HOME/.android/debug.keystore" \\
+              -storepass android \\
+              -alias androiddebugkey \\
+              -keypass android \\
+              -keyalg RSA -keysize 2048 -validity 10000 \\
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+          test -s "$HOME/.android/debug.keystore"
+
+      - name: Restore stable Android debug signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: alam-android-debug-signing-key-v1
 
       - name: Build debug APK
         run: |
