@@ -8248,8 +8248,13 @@ window.loadStadiumsPage=loadStadiumsPage;
   if(action==="products"){window.showPage("customer-ads");return;}
   if(action.startsWith("cat:")){
    const category=action.slice(4);
-   window.showPage("customer-ads");
-   setTimeout(()=>{const b=document.querySelector('#homeListingTabs [data-home-cat="'+category+'"],#homeMainTabs [data-home-main-cat="'+category+'"]');if(b)b.click();},80);
+   if(category==="solar_energy"||category==="electrical"){
+    window.showPage("services");
+    setTimeout(()=>document.querySelector('#serviceListingCategories [data-service-listing-cat="'+category+'"]')?.click(),100);
+   }else{
+    window.showPage("customer-ads");
+    setTimeout(()=>{const b=document.querySelector('#homeListingTabs [data-home-cat="'+category+'"],#homeMainTabs [data-home-main-cat="'+category+'"]');if(b)b.click();},80);
+   }
    return;
   }
   if(action.startsWith("cat:")){
