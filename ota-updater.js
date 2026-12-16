@@ -73,7 +73,15 @@ async function startSafeUpdater() {
     }
 
     await LiveUpdate.setNextBundle({ bundleId: validation.bundleId });
-    showUpdateReadyNotice();
+    try {
+      // Apply the verified web bundle immediately at startup rather than
+      // waiting for the user to force-close and reopen the app.
+      await LiveUpdate.reload();
+    } catch (reloadError) {
+      // Keep the verified bundle queued; it will apply on the next app launch.
+      console.warn("[OTA] Immediate reload was unavailable; update remains queued.", reloadError);
+      showUpdateReadyNotice();
+    }
   } catch (error) {
     // OTA is optional: a network or bundle error must never block the
     // currently installed application or touch user data.
