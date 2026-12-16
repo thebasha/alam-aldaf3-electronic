@@ -10036,3 +10036,121 @@ body:has(#loginView:not(.hidden)) #loginView :is(.entry-skyline,.entry-dome,.ent
   outline:2px solid #cbbbe2!important;
 }
 </style>
+
+
+<style id="kulshi-home-only-launcher-and-compact-market-v6">
+/* Keep the main category launcher on the homepage only. */
+#appView #kulshiHomeCategoryGrid{display:none!important}
+#appView #home #kulshiHomeCategoryGrid{display:grid!important}
+/* Alibaba-style compact four-across product browsing, without changing service/category tiles. */
+#appView .store-grid,
+#appView #homeCustomerListings .store-grid,
+#appView #homeCustomerListingsPreview .store-grid,
+#appView #serviceListingProducts .store-grid{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:6px!important;
+  align-items:stretch!important;
+}
+#appView .store-item,
+#appView #homeCustomerListings .store-item,
+#appView #homeCustomerListingsPreview .store-item,
+#appView #serviceListingProducts .store-item{
+  min-width:0!important;
+  min-height:0!important;
+  height:100%!important;
+  padding:5px 4px!important;
+  margin:0!important;
+  gap:4px!important;
+  border:1px solid #dce5ed!important;
+  border-radius:9px!important;
+  background:linear-gradient(160deg,#fff 0%,#f5f8fb 100%)!important;
+  box-shadow:0 2px 6px rgba(20,48,75,.07)!important;
+  overflow:hidden!important;
+}
+#appView .store-item img,
+#appView #homeCustomerListings .store-item img,
+#appView #homeCustomerListingsPreview .store-item img,
+#appView #serviceListingProducts .store-item img{
+  display:block!important;
+  width:100%!important;
+  height:auto!important;
+  aspect-ratio:1/1!important;
+  object-fit:cover!important;
+  border-radius:6px!important;
+  background:#edf2f6!important;
+}
+#appView .store-item strong,
+#appView #homeCustomerListings .store-item strong,
+#appView #homeCustomerListingsPreview .store-item strong,
+#appView #serviceListingProducts .store-item strong{
+  display:-webkit-box!important;
+  -webkit-line-clamp:2!important;
+  -webkit-box-orient:vertical!important;
+  overflow:hidden!important;
+  min-height:2.35em!important;
+  font-size:9px!important;
+  line-height:1.2!important;
+  font-weight:800!important;
+  text-align:center!important;
+  overflow-wrap:anywhere!important;
+}
+#appView .store-item small,
+#appView #homeCustomerListings .store-item small,
+#appView #homeCustomerListingsPreview .store-item small,
+#appView #serviceListingProducts .store-item small{
+  display:block!important;
+  max-width:100%!important;
+  margin:0!important;
+  font-size:8px!important;
+  line-height:1.25!important;
+  font-weight:650!important;
+  text-align:center!important;
+  overflow-wrap:anywhere!important;
+}
+#appView .home-category-panel{padding:7px!important;margin:0 0 7px!important;border-radius:10px!important}
+#appView .home-category-panel>.rowitem{margin:0 0 5px!important;padding:0 2px!important}
+#appView #homeCustomerListings,
+#appView #homeCustomerListingsPreview,
+#appView #communityListingsResults,
+#appView #officeCommunityListingsResults,
+#appView #serviceListingProducts{gap:6px!important;margin-top:5px!important;padding:0!important}
+/* Reduce unused whitespace in product details and make the detail sheet compact. */
+#productDetailModal{padding:8px!important}
+#productDetailModal>.formbox{
+  width:min(460px,96vw)!important;
+  max-height:94vh!important;
+  padding:11px!important;
+  border-radius:13px!important;
+  overflow:auto!important;
+}
+#productDetailModal .rowitem{gap:7px!important;margin:0 0 5px!important}
+#productDetailModal h3{margin:0!important;font-size:15px!important;line-height:1.35!important}
+#productDetailImage{display:block!important;max-height:180px!important;width:100%!important;margin:5px auto!important;object-fit:contain!important}
+#productDetailModal p{margin:4px 0!important;font-size:11px!important;line-height:1.45!important}
+#productDetailModal .rowitem[style*="margin-top"]{margin-top:5px!important}
+#productDetailModal .field{margin:6px 0!important;gap:3px!important}
+#productDetailModal .field label{font-size:10px!important;margin:0 0 2px!important}
+#productDetailModal .field input,
+#productDetailModal .field textarea{min-height:34px!important;padding:7px 9px!important;font-size:12px!important}
+#productDetailModal .notice{margin:6px 0!important;padding:8px!important;font-size:10px!important;line-height:1.4!important}
+#productDetailModal button.full{min-height:36px!important;padding:7px 10px!important;margin-top:6px!important;font-size:11px!important}
+@media(max-width:360px){
+ #appView .store-grid,
+ #appView #homeCustomerListings .store-grid,
+ #appView #homeCustomerListingsPreview .store-grid,
+ #appView #serviceListingProducts .store-grid{gap:4px!important}
+ #appView .store-item,
+ #appView #homeCustomerListings .store-item,
+ #appView #homeCustomerListingsPreview .store-item,
+ #appView #serviceListingProducts .store-item{padding:4px 3px!important;border-radius:7px!important}
+ #appView .store-item strong,
+ #appView #homeCustomerListings .store-item strong,
+ #appView #homeCustomerListingsPreview .store-item strong,
+ #appView #serviceListingProducts .store-item strong{font-size:8px!important}
+ #appView .store-item small,
+ #appView #homeCustomerListings .store-item small,
+ #appView #homeCustomerListingsPreview .store-item small,
+ #appView #serviceListingProducts .store-item small{font-size:7px!important}
+}
+</style>
