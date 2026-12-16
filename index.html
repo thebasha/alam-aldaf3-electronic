@@ -8707,6 +8707,43 @@ window.addEventListener("load",arrange);
 #appView #home #homeMainTabs>button{flex:0 0 auto!important;white-space:nowrap!important}
 #appView #home #kulshiUnifiedFeed{order:4!important}
 </style>
+
+<style id="kulshi-pinned-12-under-navigation-v9">
+/* Place the 12 pinned category shortcuts directly below the horizontal navigation strip. */
+#appView #home #homeMainTabs{order:3!important}
+#appView #home #alamHomeUnifiedCategories{
+ display:flex!important;order:4!important;position:relative!important;
+ flex-flow:row nowrap!important;align-items:stretch!important;gap:0!important;
+ width:100%!important;max-width:100%!important;min-height:54px!important;
+ margin:0!important;padding:0!important;overflow-x:auto!important;overflow-y:hidden!important;
+ white-space:nowrap!important;direction:rtl!important;background:#edf6fc!important;
+ border-top:1px solid #b8d4e8!important;border-bottom:1px solid #b8d4e8!important;
+}
+#appView #home #kulshiUnifiedFeed{order:5!important}
+</style>
+<script id="kulshi-place-pinned-12-under-navigation-v9">
+(function(){
+ "use strict";
+ function place(){
+  const home=document.getElementById("home");
+  if(!home||!home.classList.contains("active"))return;
+  const nav=home.querySelector("#homeMainTabs");
+  const pinned=home.querySelector("#alamHomeUnifiedCategories");
+  const feed=home.querySelector("#kulshiUnifiedFeed");
+  if(nav&&pinned&&(pinned.parentElement!==home||pinned.previousElementSibling!==nav))nav.insertAdjacentElement("afterend",pinned);
+  if(pinned&&feed&&feed.previousElementSibling!==pinned)pinned.insertAdjacentElement("afterend",feed);
+  if(pinned){pinned.hidden=false;pinned.style.setProperty("display","flex","important");}
+ }
+ let scheduled=false;
+ function schedule(){if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;place();});}
+ document.addEventListener("DOMContentLoaded",place);
+ window.addEventListener("load",place);
+ document.addEventListener("click",e=>{if(e.target.closest("#homeMainTabs,[data-page='home'],.nav")){schedule();setTimeout(place,120);setTimeout(place,500);}});
+ const root=document.getElementById("home")||document.body;
+ new MutationObserver(schedule).observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:["class","hidden"]});
+ setTimeout(place,300);setTimeout(place,1000);setTimeout(place,2200);
+})();
+</script>
 </body>
 
 <style id="alam-home-main-sections-unified-v4">
