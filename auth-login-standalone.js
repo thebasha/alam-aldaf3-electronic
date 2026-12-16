@@ -49,6 +49,14 @@
     };
     if (!firebase.apps || !firebase.apps.length) firebase.initializeApp(config);
     authInstance = firebase.auth();
+    function openSignedInApp(user) {
+      if (user && typeof showApp === "function" && !window.__kulshiAppReady) {
+        Promise.resolve().then(function () { return showApp(); }).catch(function (error) {
+          console.error("Standalone auth startup:", error);
+          status("تم تسجيل الدخول، لكن تعذر فتح التطبيق. أعد المحاولة.", "error");
+        });
+      }
+    }
     authInstance.onAuthStateChanged(function (user) {
       if (!user) {
         const loginView = byId("loginView");
@@ -57,13 +65,12 @@
         }
         return;
       }
-      if (typeof showApp === "function" && !window.__kulshiAppReady) {
-        Promise.resolve().then(function () { return showApp(); }).catch(function (error) {
-          console.error("Standalone auth startup:", error);
-          status("تم تسجيل الدخول، لكن تعذر فتح التطبيق. أعد المحاولة.", "error");
-        });
-      }
+      openSignedInApp(user);
     });
+    // If this async file runs before the large application script, retry after parsing.
+    document.addEventListener("DOMContentLoaded", function () {
+      if (authInstance && authInstance.currentUser) openSignedInApp(authInstance.currentUser);
+    }, { once: true });
     return authInstance;
   }
 
