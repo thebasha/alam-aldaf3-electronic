@@ -10498,3 +10498,14 @@ body:has(#loginView:not(.hidden)) #loginView :is(.entry-skyline,.entry-dome,.ent
 #appView #home #kulshiUnifiedFeed{order:5!important}
 </style>
 
+
+
+<style id="kulshi-hide-repeated-home-sections-v13">
+/* Hide only the four repeated homepage launcher tiles; their destination pages and menu entries remain available. */
+#appView #home #kulshiHomeCategoryGrid > [data-kulshi-category="doctors"],
+#appView #home #kulshiHomeCategoryGrid > [data-kulshi-category="offices"],
+#appView #home #kulshiHomeCategoryGrid > [data-kulshi-category="jobs"],
+#appView #home #kulshiHomeCategoryGrid > [data-kulshi-category="taxi"] {
+  display: none !important;
+}
+</style>
