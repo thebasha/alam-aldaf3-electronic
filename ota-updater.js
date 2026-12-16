@@ -72,16 +72,11 @@ async function startSafeUpdater() {
       });
     }
 
+    // Stage the verified bundle for the next natural app launch.
+    // Do not reload the WebView during startup: Firebase/IndexedDB and other
+    // active resources can make an in-process reload appear stuck at the logo.
     await LiveUpdate.setNextBundle({ bundleId: validation.bundleId });
-    try {
-      // Apply the verified web bundle immediately at startup rather than
-      // waiting for the user to force-close and reopen the app.
-      await LiveUpdate.reload();
-    } catch (reloadError) {
-      // Keep the verified bundle queued; it will apply on the next app launch.
-      console.warn("[OTA] Immediate reload was unavailable; update remains queued.", reloadError);
-      showUpdateReadyNotice();
-    }
+    console.info("[OTA] Verified update staged for the next app launch.");
   } catch (error) {
     // OTA is optional: a network or bundle error must never block the
     // currently installed application or touch user data.
