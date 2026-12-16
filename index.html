@@ -8811,19 +8811,15 @@ window.addEventListener("load",arrange);
   const mainButtons=[...hub.querySelectorAll(".community-grid>button")];
   const categoryButtons=[...oldTabs.querySelectorAll("[data-home-main-cat]")];
   const all=categoryButtons.find(b=>b.dataset.homeMainCat==="all");
-  if(all&&all.parentElement!==strip)strip.appendChild(all);
   mainButtons.forEach(b=>{
    b.classList.add("alam-unified-main-category");
    if(b.parentElement!==strip)strip.appendChild(b);
   });
    let healthButton=strip.querySelector('[data-kulshi-category="health"]');
    if(!healthButton){healthButton=document.createElement("button");healthButton.type="button";healthButton.className="alam-unified-main-category";healthButton.dataset.kulshiCategory="health";healthButton.setAttribute("aria-expanded","false");healthButton.innerHTML='<span>🏥</span><b>القسم الطبي</b>';strip.appendChild(healthButton);}
-  categoryButtons.filter(b=>b!==all).forEach(b=>{
-   if(b.parentElement!==strip)strip.appendChild(b);
-  });
-  if(all){all.classList.add("alam-unified-all-category");all.textContent="الكل";all.setAttribute("aria-label","عرض جميع المنشورات والمنتجات");}
+  if(all){all.classList.add("alam-unified-all-category");all.textContent="الكل";all.setAttribute("aria-label","عرض جميع المنتجات حسب التصنيف");}
   hub.style.display="none";
-  oldTabs.style.display="none";
+  oldTabs.style.setProperty("display","flex","important");
   const sections=document.getElementById("alamHomeCleanSections");
   if(sections)sections.style.display="none";
   const navWrap=document.getElementById("alamHomeCleanNav");
@@ -10636,5 +10632,64 @@ body:has(#loginView:not(.hidden)) #loginView :is(.entry-skyline,.entry-dome,.ent
  else start();
  window.addEventListener("load",start);
  setTimeout(start,250);setTimeout(start,800);setTimeout(start,1600);setTimeout(start,2600);
+})();
+</script>
+
+<!-- Separate pinned categories from the product navigation strip; restore reliable scrolling v11 -->
+<style id="kulshi-two-category-bars-v11">
+/* 12 fixed home shortcuts first; product/category navigation below them. */
+#appView #home #alamHomeUnifiedCategories{
+ display:flex!important;order:3!important;position:relative!important;
+ flex-flow:row nowrap!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;
+ width:100%!important;max-width:100%!important;min-height:50px!important;max-height:58px!important;
+ margin:0!important;padding:0 2px!important;gap:2px!important;touch-action:pan-x pan-y!important;
+ -webkit-overflow-scrolling:touch!important;overscroll-behavior-x:contain!important;
+ scrollbar-width:none!important;direction:rtl!important;
+}
+#appView #home #alamHomeUnifiedCategories::-webkit-scrollbar,
+#appView #home #homeMainTabs::-webkit-scrollbar{display:none!important}
+#appView #home #alamHomeUnifiedCategories>button{flex:0 0 auto!important;min-width:74px!important;height:48px!important;max-height:48px!important}
+#appView #home #homeMainTabs{
+ display:flex!important;order:4!important;position:relative!important;
+ flex-flow:row nowrap!important;flex-wrap:nowrap!important;align-items:center!important;
+ width:100%!important;max-width:100%!important;min-height:42px!important;max-height:48px!important;
+ overflow-x:auto!important;overflow-y:hidden!important;white-space:nowrap!important;
+ direction:rtl!important;gap:5px!important;margin:0!important;padding:4px 5px!important;
+ background:#fff!important;touch-action:pan-x pan-y!important;
+ -webkit-overflow-scrolling:touch!important;overscroll-behavior-x:contain!important;scrollbar-width:none!important;
+}
+#appView #home #homeMainTabs>button{
+ display:inline-flex!important;flex:0 0 auto!important;width:auto!important;min-width:max-content!important;
+ min-height:34px!important;height:34px!important;padding:6px 12px!important;margin:0!important;
+ white-space:nowrap!important;touch-action:pan-x pan-y!important;cursor:pointer!important;
+}
+#appView #home #kulshiUnifiedFeed{order:5!important}
+</style>
+<script id="kulshi-two-category-bars-v11-script">
+(function(){
+ "use strict";
+ function place(){
+  const home=document.getElementById("home");if(!home)return;
+  const pinned=home.querySelector("#alamHomeUnifiedCategories");
+  const nav=home.querySelector("#homeMainTabs");
+  if(!pinned||!nav)return;
+  /* Put the pinned 12 directly above the separate product navigation strip. */
+  if(nav.previousElementSibling!==pinned)pinned.insertAdjacentElement("afterend",nav);
+  pinned.hidden=false;nav.hidden=false;
+  pinned.style.setProperty("display","flex","important");
+  nav.style.setProperty("display","flex","important");
+  nav.style.setProperty("visibility","visible","important");
+  nav.style.setProperty("pointer-events","auto","important");
+ }
+ function start(){
+  place();const home=document.getElementById("home");if(!home||home.dataset.kulshiTwoBarsV11)return;
+  home.dataset.kulshiTwoBarsV11="1";
+  new MutationObserver(()=>requestAnimationFrame(place)).observe(home,{childList:true,subtree:true,attributes:true,attributeFilter:["class","hidden"]});
+  home.addEventListener("click",e=>{
+   if(e.target.closest("#alamHomeUnifiedCategories,#homeMainTabs"))setTimeout(place,0);
+  },true);
+  window.addEventListener("load",place);setTimeout(place,250);setTimeout(place,800);setTimeout(place,1600);setTimeout(place,2800);
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
 })();
 </script>
