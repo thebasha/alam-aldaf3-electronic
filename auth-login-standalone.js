@@ -90,8 +90,23 @@
     status("جارٍ الاتصال والتحقق من بيانات الدخول…", "loading");
     try {
       const auth = getAuth();
-      await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
-      await auth.signInWithEmailAndPassword(email, password);
+      // Do not block sign-in on browser storage persistence: some Android WebViews
+      // leave setPersistence pending when IndexedDB is unavailable or restricted.
+      // Sign in first; Firebase's configured default persistence remains in effect.
+      const signInTask = auth.signInWithEmailAndPassword(email, password);
+      let timeoutId;
+      const timeoutTask = new Promise((_, reject) => {
+        timeoutId = setTimeout(() => {
+          const timeout = new Error("انتهت مهلة الاتصال بخدمة الدخول. تحقق من الإنترنت ثم حاول مجدداً.");
+          timeout.code = "auth/timeout";
+          reject(timeout);
+        }, 15000);
+      });
+      try {
+        await Promise.race([signInTask, timeoutTask]);
+      } finally {
+        clearTimeout(timeoutId);
+      }
       status("تم التحقق من الحساب. جارٍ فتح التطبيق…", "success");
       if (typeof showApp === "function") await showApp();
     } catch (error) {
