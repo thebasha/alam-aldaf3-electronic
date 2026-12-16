@@ -1753,8 +1753,10 @@ try {
  auth = firebase.auth();
  db = firebase.firestore();
  walletFunctions = firebase.functions();
- // Keep Firebase sign-in across app restarts.
- authPersistenceReady = auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(error => { console.error("Firebase local auth persistence:", error); });
+ // Firebase Auth uses LOCAL persistence by default in supported browser/WebView
+ // environments. Do not await setPersistence() during startup: on some Android
+ // WebViews its IndexedDB initialization can remain pending and block login/signup.
+ authPersistenceReady = Promise.resolve();
 } catch (firebaseInitError) {
  console.error("Firebase initialization failed:", firebaseInitError);
  const authStatus = document.getElementById("authMessage");
