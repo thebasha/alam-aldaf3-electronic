@@ -8659,6 +8659,33 @@ window.addEventListener("load",arrange);
   #appView #home #kulshiHomeCategoryGrid{grid-template-columns:repeat(6,minmax(0,1fr))!important;max-width:980px!important;margin-inline:auto!important}
 }
 </style>
+
+<style id="kulshi-home-tabs-visible-order-v6">
+/* ترتيب الصفحة: الإعلان ثم الأقسام ثم الشريط المتنقل ثم المنشورات العامة. */
+#appView #home #homeMainTabs{
+  display:flex!important;
+  order:3!important;
+  position:relative!important;
+  width:100%!important;
+  max-width:100%!important;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  flex-wrap:nowrap!important;
+  white-space:nowrap!important;
+  direction:rtl!important;
+  gap:0!important;
+  margin:0!important;
+  padding:5px 0!important;
+  background:#fff!important;
+  scrollbar-width:thin;
+}
+#appView #home #homeMainTabs>button{
+  flex:0 0 auto!important;
+  white-space:nowrap!important;
+}
+#appView #home #kulshiHomeCategoryGrid{order:2!important}
+#appView #home #kulshiUnifiedFeed{order:4!important}
+</style>
 </body>
 
 <style id="alam-home-main-sections-unified-v4">
