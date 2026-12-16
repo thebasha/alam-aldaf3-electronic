@@ -9751,3 +9751,36 @@ body:has(#loginView:not(.hidden)) #loginView :is(.entry-skyline,.entry-dome,.ent
   pointer-events: none !important;
 }
 </style>
+
+<style id="kulshi-login-touch-layer-final-v1">
+/* Use direct selectors: older Android WebView builds may not support :has(). */
+#loginView:not(.hidden){
+  position:relative!important;
+  z-index:2147483000!important;
+  isolation:isolate!important;
+  pointer-events:auto!important;
+  touch-action:pan-y!important;
+}
+#loginView:not(.hidden) .loginbox,
+#loginView:not(.hidden) #signInPanel,
+#loginView:not(.hidden) #phoneLoginPanel,
+#loginView:not(.hidden) #signUpPanel,
+#loginView:not(.hidden) .field{
+  position:relative!important;
+  z-index:2147483001!important;
+  pointer-events:auto!important;
+}
+#loginView:not(.hidden) :is(input,textarea,select,button,a){
+  position:relative!important;
+  z-index:2147483002!important;
+  pointer-events:auto!important;
+  touch-action:manipulation!important;
+}
+#loginView:not(.hidden) :is(input,textarea,select){
+  -webkit-user-select:text!important;
+  user-select:text!important;
+}
+#loginView:not(.hidden) :is(.entry-skyline,.entry-dome,.entry-minaret,.entry-clock,.entry-palm,.entry-shortcuts){
+  pointer-events:none!important;
+}
+</style>
