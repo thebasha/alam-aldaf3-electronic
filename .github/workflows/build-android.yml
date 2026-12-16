@@ -72,15 +72,18 @@ jobs:
             throw new Error('Unexpected Android applicationId; refusing to publish an incompatible update.');
           }
           if (!/versionCode\s+\d+/.test(gradle)) throw new Error('Android versionCode was not found.');
-          const versionCode = Number(process.env.GITHUB_RUN_NUMBER);
-          if (!Number.isSafeInteger(versionCode) || versionCode < 3 || versionCode > 2100000000) {
-            throw new Error('Invalid GitHub run number for Android versionCode; refusing to build an in-place update.');
+          const version = JSON.parse(fs.readFileSync('android-version.json', 'utf8'));
+          const versionCode = Number(version.versionCode);
+          const versionName = String(version.versionName || '');
+          if (!Number.isSafeInteger(versionCode) || versionCode < 3 || versionCode > 2100000000 ||
+              !/^\\d+(?:\\.\\d+){1,3}$/.test(versionName)) {
+            throw new Error('Invalid shared Android version; refusing to build an in-place update.');
           }
-          gradle = gradle.replace(/versionCode\s+\d+/, 'versionCode ' + versionCode);
-          gradle = gradle.replace(/versionName\s+["'][^"']+["']/, 'versionName "1.0.' + versionCode + '"');
+          gradle = gradle.replace(/versionCode\\s+\\d+/, 'versionCode ' + versionCode);
+          gradle = gradle.replace(/versionName\\s+["'][^"']+["']/, 'versionName "' + versionName + '"');
           fs.writeFileSync(p, gradle);
           if (!new RegExp('versionCode\\s+' + versionCode + '(?:\\s|$)').test(gradle)) throw new Error('Android versionCode was not applied.');
-          console.log('Android application identity preserved; versionCode advanced to ' + versionCode + '.');
+          console.log('Android application identity preserved; shared versionCode ' + versionCode + '.');
           NODE
       - name: Add Android camera permission
         run: |
