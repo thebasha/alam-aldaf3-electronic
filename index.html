@@ -10154,3 +10154,83 @@ body:has(#loginView:not(.hidden)) #loginView :is(.entry-skyline,.entry-dome,.ent
  #appView #serviceListingProducts .store-item small{font-size:7px!important}
 }
 </style>
+
+
+<style id="kulshi-home-only-category-bar-and-compact-feed-v1">
+/* The pinned category bar is visible only while the main home screen is active. */
+#appView #alamHomeUnifiedCategories{display:none!important}
+#appView #home.active #alamHomeUnifiedCategories{display:grid!important}
+#appView #home.active #alamHomeUnifiedCategories{
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:5px!important;width:100%!important;margin:7px 0 9px!important;
+  padding:5px!important;overflow:visible!important;white-space:normal!important;
+  background:transparent!important;border:0!important;
+}
+#appView #home.active #alamHomeUnifiedCategories>button{
+  min-width:0!important;height:auto!important;min-height:62px!important;
+  padding:5px 3px!important;gap:3px!important;border:1px solid #d9e5ef!important;
+  border-radius:10px!important;background:#f3f7fb!important;color:#173653!important;
+  white-space:normal!important;
+}
+#appView #home.active #alamHomeUnifiedCategories>button>span{font-size:18px!important;line-height:20px!important}
+#appView #home.active #alamHomeUnifiedCategories>button>b,
+#appView #home.active #alamHomeUnifiedCategories>button>strong{font-size:9px!important;line-height:1.3!important}
+#appView #home.active #alamHomeUnifiedCategories>button.active,
+#appView #home.active #alamHomeUnifiedCategories>button[aria-pressed="true"]{
+  background:#e6defb!important;border-color:#a991e6!important;color:#38236c!important;
+}
+@media(min-width:650px){
+ #appView #home.active #alamHomeUnifiedCategories{grid-template-columns:repeat(6,minmax(0,1fr))!important;max-width:980px!important;margin-inline:auto!important}
+}
+/* Slightly smaller public-post cards, with tighter spacing and media. */
+#appView #home #alamHomeAllPosts #fmPosts{gap:7px!important}
+#appView #home #alamHomeAllPosts #fmPosts .fm-card{
+  padding:10px!important;margin:0!important;border-radius:12px!important;
+}
+#appView #home #alamHomeAllPosts #fmPosts .fm-post-head{gap:7px!important;margin-bottom:7px!important}
+#appView #home #alamHomeAllPosts #fmPosts .fm-avatar{width:32px!important;height:32px!important}
+#appView #home #alamHomeAllPosts #fmPosts .fm-caption{
+  font-size:12px!important;line-height:1.55!important;margin:5px 0 2px!important;
+}
+#appView #home #alamHomeAllPosts #fmPosts .fm-media{
+  max-height:46dvh!important;min-height:120px!important;margin-top:8px!important;border-radius:10px!important;
+}
+#appView #home #homeCustomerListingsPreview{gap:7px!important}
+#appView #home #homeCustomerListingsPreview .listing-card,
+#appView #home #homeCustomerListingsPreview .product-card,
+#appView #home #homeCustomerListingsPreview .post-card,
+#appView #home #homeCustomerListingsPreview>.panel{
+  padding:9px!important;margin:0!important;border-radius:10px!important;
+}
+</style>
+<script id="kulshi-home-only-category-bar-visibility-v1">
+(function(){
+  "use strict";
+  function sync(){
+    var home=document.getElementById("home");
+    var bar=document.getElementById("alamHomeUnifiedCategories");
+    if(!home||!bar)return;
+    bar.style.removeProperty("display");
+    if(home.classList.contains("active")){
+      bar.style.setProperty("display","grid","important");
+    }else{
+      bar.style.setProperty("display","none","important");
+    }
+  }
+  function start(){
+    sync();
+    var home=document.getElementById("home");
+    if(home&&window.MutationObserver){
+      new MutationObserver(sync).observe(home,{attributes:true,attributeFilter:["class","style"]});
+    }
+    if(window.MutationObserver){
+      new MutationObserver(sync).observe(document.getElementById("appView")||document.body,{childList:true,subtree:true});
+    }
+    document.addEventListener("click",function(){setTimeout(sync,0);setTimeout(sync,120);});
+    window.addEventListener("hashchange",sync);
+    window.addEventListener("popstate",sync);
+    setTimeout(sync,300);setTimeout(sync,900);setTimeout(sync,1800);
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
+})();
+</script>
