@@ -951,6 +951,67 @@ body:has(#loginView:not(.hidden)) .auth-message{color:#45658d}
 @media(max-width:390px){.kulshi-entry-v3{padding:20px 12px 16px;min-height:330px}.entry-k-logo{width:74px;height:74px}.entry-brand-copy strong{font-size:29px}.entry-tagline{font-size:15px;padding:10px 16px}.entry-shortcuts{gap:6px}.entry-shortcuts>div{min-height:84px;border-radius:16px}.entry-shortcuts span{font-size:25px}.entry-shortcuts b{font-size:10px}}
 </style>
 <link rel="stylesheet" href="friday-market-reels.css?v=1">
+
+<style id="kulshi-home-feed-layout-v2">
+/* Homepage: compact category navigation, ad strips, then live posts. */
+#home .alam-home-shortcuts-top{display:none!important}
+#home .community-hub{display:block!important;margin:0!important;padding:0!important}
+#home .community-grid.community-grid-six{
+ display:flex!important;flex-wrap:nowrap!important;gap:0!important;
+ overflow-x:auto!important;overflow-y:hidden!important;white-space:nowrap;
+ margin:0!important;padding:5px 0!important;border:0!important;
+ scrollbar-width:thin;scroll-snap-type:x proximity;
+}
+#home .community-grid.community-grid-six>button{
+ flex:0 0 auto!important;min-width:88px!important;width:auto!important;
+ min-height:54px!important;height:54px!important;margin:0!important;
+ padding:5px 9px!important;gap:3px!important;border:0!important;
+ border-inline-end:1px solid rgba(100,116,139,.18)!important;
+ border-radius:0!important;box-shadow:none!important;background:transparent!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;
+ justify-content:center!important;scroll-snap-align:start;
+}
+#home .community-grid.community-grid-six>button>span{font-size:19px!important;line-height:1.1!important}
+#home .community-grid.community-grid-six>button>b{font-size:11px!important;line-height:1.2!important;white-space:nowrap}
+#home .community-grid.community-grid-six>button>small{display:none!important}
+#home .alam-unified-ad-zone{
+ display:flex!important;flex-direction:column!important;gap:0!important;
+ width:100%!important;max-width:100%!important;margin:0!important;padding:0!important;
+ border-radius:0!important;box-shadow:none!important;
+}
+#home .alam-ad-google-slot,#home .alam-revenue-ad-bar{
+ min-height:34px!important;margin:0!important;padding:6px 10px!important;
+ border-radius:0!important;display:flex!important;align-items:center!important;
+ justify-content:space-between!important;gap:8px!important;
+}
+#home .alam-unified-ticker-mount:empty{display:none!important}
+#home .alam-unified-ad-row{display:flex!important;gap:0!important;margin:0!important;padding:0!important}
+#home .alam-unified-ad-row>*{border-radius:0!important;margin:0!important;min-width:0!important}
+#home .alam-home-products-head{margin:8px 0 4px!important;padding:0 8px!important}
+#home .alam-publish-cta{margin:0!important;border-radius:0!important;min-height:38px!important}
+#home #marketplaceTypeTabs,#home #homeMainTabs{gap:0!important;margin:0!important;padding:4px 0!important;border-radius:0!important}
+#home #marketplaceTypeTabs button,#home #homeMainTabs button{margin:0!important;border-radius:0!important}
+#home .store-search{margin:0!important;padding:4px 0!important}
+#home #homeCustomerListingsPreview,
+#home #homeCustomerListingsPreview.list,
+#home .home-friday-preview{margin:0!important;padding:0!important;gap:0!important}
+#home #homeCustomerListingsPreview>.panel,
+#home #homeCustomerListingsPreview>.listing-card,
+#home #homeCustomerListingsPreview>.product-card,
+#home #homeCustomerListingsPreview>.post-card,
+#home #homeCustomerListingsPreview>.card{
+ margin:0!important;border-radius:0!important;
+}
+#home #homeCustomerListingsPreview .listing-card,
+#home #homeCustomerListingsPreview .product-card,
+#home #homeCustomerListingsPreview .post-card{border-inline:0!important;border-radius:0!important}
+#home .alam-home-search{margin:0!important;padding:4px 0!important}
+#home .home-friday-preview{border-radius:0!important;margin:0!important}
+@media(min-width:700px){
+ #home .community-grid.community-grid-six{justify-content:flex-start}
+ #home .community-grid.community-grid-six>button{min-width:104px!important}
+}
+</style>
 </head>
 <body>
 <style id="sadaqa-shortcut-style">
@@ -1081,14 +1142,7 @@ body:has(#loginView:not(.hidden)) .auth-message{color:#45658d}
 <button type="button" onclick="showPage('transport')"><span>🚕</span><b>التكسي والنقل</b><small>تكسي وتوصيل ونقل الأحمال</small></button>
 <button type="button" onclick="showPage('customer-ads')"><span>🛍️</span><b>المتجر المختلط</b><small>منتجات وإعلانات ومنشورات الجميع</small></button>
 <button type="button" onclick="showPage('stadiumsPage');window.loadStadiumsPage&&window.loadStadiumsPage()"><span>⚽</span><b>الملاعب والحجوزات</b><small>ملاعب سباعية وسداسية وحجز المواعيد</small></button>
-</div></section><div class="alam-home-products-head" dir="rtl"><h3>🛒 أحدث المنتجات</h3><button type="button" onclick="showPage('customer-ads')">المزيد ❮</button></div>
-  <button class="primary full alam-publish-cta" type="button" onclick="openPublishPage()">＋ نشر منتج جديد</button>
-  <div class="store-tabs" id="marketplaceTypeTabs" aria-label="قوائم السوق" style="display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap"><button type="button" class="active" data-market-type="all">🛍️ الكل</button><button type="button" data-market-type="trader">📦 قائمة التاجر · جملة</button><button type="button" data-market-type="office">🏢 قائمة المكتب · مفرد</button></div>
-  <div class="store-search"><input id="homeListingSearchSecondary" type="search" placeholder="ابحث عن منتج أو وصف..." autocomplete="off" aria-label="ابحث في منتجات المستخدمين"></div>
-  <div class="store-tabs home-listing-tabs" id="homeMainTabs" aria-label="أقسام المنتجات">
-   <button class="active" type="button" data-home-main-cat="all">الكل</button><button type="button" data-home-main-cat="accessories">الهواتف والإكسسوارات</button><button type="button" data-home-main-cat="spare_parts">قطع الغيار</button><button type="button" data-home-main-cat="cards">البطاقات والأرصدة</button><button type="button" data-home-main-cat="games">الألعاب</button><button type="button" data-home-main-cat="property">العقارات</button><button type="button" data-home-main-cat="vehicles">السيارات والدراجات</button><button type="button" data-home-main-cat="pets">الطيور والحيوانات</button><button type="button" data-home-main-cat="food">المواد الغذائية</button><button type="button" data-home-main-cat="cosmetics">💄 الكوزمتك</button><button type="button" data-home-main-cat="construction">المواد الإنشائية</button><button type="button" data-home-main-cat="other">متنوع</button>
-  </div>
-  <div id="homeCustomerListingsPreview" class="list"><div class="panel empty">جارٍ تحميل منتجات المستخدمين…</div></div>
+</div></section>
   <section class="alam-ad-banner alam-unified-ad-zone" dir="rtl" aria-label="أشرطة الإعلانات">
    <div class="alam-ad-google-slot"><span>📢 شريط إعلانات التطبيق والعروض</span></div>
    <div class="alam-unified-ticker-mount" id="alamUnifiedTickerMount" aria-live="polite"></div>
@@ -1100,7 +1154,15 @@ body:has(#loginView:not(.hidden)) .auth-message{color:#45658d}
     <section class="home-wallet-shortcut home-wallet-in-ad" aria-label="ملخص المحفظة"><div><small>💳 محفظتك الرقمية</small><strong><span id="homeWalletBalance">0</span> د.ع</strong><span class="home-wallet-number" id="homeWalletNumber">رصيدك داخل التطبيق</span></div><button type="button" onclick="showPage('wallet')">فتح المحفظة ←</button></section>
     <button type="button" class="alam-home-offers-card" onclick="showPage('customer-ads')"><span class="alam-home-offers-icon">🔥</span><span class="alam-home-offers-copy"><b>عروضك وإعلاناتك</b><small>شاهد عروض المشتركين والمنتجات</small></span><span class="alam-home-offers-arrow">‹</span></button>
    </div>
-  </section>
+  </section><div class="alam-home-products-head" dir="rtl"><h3>🛒 أحدث المنتجات</h3><button type="button" onclick="showPage('customer-ads')">المزيد ❮</button></div>
+  <button class="primary full alam-publish-cta" type="button" onclick="openPublishPage()">＋ نشر منتج جديد</button>
+  <div class="store-tabs" id="marketplaceTypeTabs" aria-label="قوائم السوق" style="display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap"><button type="button" class="active" data-market-type="all">🛍️ الكل</button><button type="button" data-market-type="trader">📦 قائمة التاجر · جملة</button><button type="button" data-market-type="office">🏢 قائمة المكتب · مفرد</button></div>
+  <div class="store-search"><input id="homeListingSearchSecondary" type="search" placeholder="ابحث عن منتج أو وصف..." autocomplete="off" aria-label="ابحث في منتجات المستخدمين"></div>
+  <div class="store-tabs home-listing-tabs" id="homeMainTabs" aria-label="أقسام المنتجات">
+   <button class="active" type="button" data-home-main-cat="all">الكل</button><button type="button" data-home-main-cat="accessories">الهواتف والإكسسوارات</button><button type="button" data-home-main-cat="spare_parts">قطع الغيار</button><button type="button" data-home-main-cat="cards">البطاقات والأرصدة</button><button type="button" data-home-main-cat="games">الألعاب</button><button type="button" data-home-main-cat="property">العقارات</button><button type="button" data-home-main-cat="vehicles">السيارات والدراجات</button><button type="button" data-home-main-cat="pets">الطيور والحيوانات</button><button type="button" data-home-main-cat="food">المواد الغذائية</button><button type="button" data-home-main-cat="cosmetics">💄 الكوزمتك</button><button type="button" data-home-main-cat="construction">المواد الإنشائية</button><button type="button" data-home-main-cat="other">متنوع</button>
+  </div>
+  <div id="homeCustomerListingsPreview" class="list"><div class="panel empty">جارٍ تحميل منتجات المستخدمين…</div></div>
+
   <div class="alam-home-search store-search"><input id="homeListingSearch" type="search" placeholder="ابحث عن منتج أو خدمة..." autocomplete="off" aria-label="ابحث عن منتج أو خدمة"></div>
   <div class="hidden" aria-hidden="true"><div id="homeServices"></div><div id="homePayments"></div><div id="recentList"></div></div>
   <section class="home-friday-preview" dir="rtl"><div class="rowitem"><div><h3>🟣 سوق الجمعة</h3><p>منشورات وأخبار المشتركين — تصفح المجتمع في مكان واحد.</p></div><button type="button" onclick="showPage('fridayMarketPage')">فتح السوق ←</button></div><div class="home-friday-cats"><span>🚗 سيارات</span><span>🏠 عقارات</span><span>📱 هواتف</span><span>🛋️ أثاث</span><span>👕 ملابس</span><span>🧰 خدمات</span><span>🛍️ متنوع</span></div></section>
