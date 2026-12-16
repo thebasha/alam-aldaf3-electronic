@@ -8371,17 +8371,17 @@ window.loadStadiumsPage=loadStadiumsPage;
   const oldStrip=$("alamHomeUnifiedCategories");if(oldStrip)oldStrip.style.setProperty("display","none","important");
   let details=$("kulshiHomeCategoryDetails");
   if(!details){details=document.createElement("section");details.id="kulshiHomeCategoryDetails";details.hidden=true;}
-  if(grid.parentElement!==ad.parentElement||grid.previousElementSibling!==ad)ad.insertAdjacentElement("afterend",grid);
-  const mobileStrip=$("homeMainTabs");
-   if(mobileStrip){
-    mobileStrip.style.removeProperty("display");
-    mobileStrip.hidden=false;
-    if(mobileStrip.parentElement!==home||mobileStrip.previousElementSibling!==grid)grid.insertAdjacentElement("afterend",mobileStrip);
-   }
-   if(details.previousElementSibling!==(mobileStrip||grid)) (mobileStrip||grid).insertAdjacentElement("afterend",details);
   let feed=$("kulshiUnifiedFeed");
   if(!feed){feed=document.createElement("section");feed.id="kulshiUnifiedFeed";feed.innerHTML='<div class="kulshi-feed-heading"><strong>📰 المنشورات العامة</strong><small>منشورات وإعلانات ومنتجات المشتركين</small></div>';}
-  if(details.nextElementSibling!==feed)details.insertAdjacentElement("afterend",feed);
+  if(ad.nextElementSibling!==feed)ad.insertAdjacentElement("afterend",feed);
+  const mobileStrip=$("homeMainTabs");
+  if(mobileStrip){
+    mobileStrip.style.removeProperty("display");
+    mobileStrip.hidden=false;
+    if(mobileStrip.parentElement!==home||mobileStrip.previousElementSibling!==feed)feed.insertAdjacentElement("afterend",mobileStrip);
+  }
+  if(grid.previousElementSibling!==(mobileStrip||feed)) (mobileStrip||feed).insertAdjacentElement("afterend",grid);
+  if(details.previousElementSibling!==grid)grid.insertAdjacentElement("afterend",details);
   const products=$("homeCustomerListingsPreview");if(products&&products.parentElement!==feed)feed.appendChild(products);
   const posts=$("fmPosts");if(posts&&posts.parentElement!==feed)feed.appendChild(posts);
   const oldAll=$("alamHomeAllPosts");if(oldAll&&oldAll!==feed)oldAll.style.setProperty("display","none","important");
@@ -8685,6 +8685,16 @@ window.addEventListener("load",arrange);
 }
 #appView #home #kulshiHomeCategoryGrid{order:2!important}
 #appView #home #kulshiUnifiedFeed{order:4!important}
+</style>
+
+<style id="kulshi-home-tabs-after-feed-v7">
+/* الترتيب المطلوب: الإعلان ثم المنشورات العامة ثم الشريط المتنقل ثم قائمة الأقسام. */
+#appView #home .alam-ad-banner{order:1!important}
+#appView #home #kulshiUnifiedFeed{order:2!important}
+#appView #home #homeMainTabs{display:flex!important;order:3!important;position:relative!important;width:100%!important;max-width:100%!important;overflow-x:auto!important;overflow-y:hidden!important;flex-wrap:nowrap!important;white-space:nowrap!important;direction:rtl!important;gap:0!important;margin:0!important;padding:5px 0!important;background:#fff!important;scrollbar-width:thin}
+#appView #home #homeMainTabs>button{flex:0 0 auto!important;white-space:nowrap!important}
+#appView #home #kulshiHomeCategoryGrid{order:4!important}
+#appView #home #kulshiHomeCategoryDetails{order:5!important}
 </style>
 </body>
 
