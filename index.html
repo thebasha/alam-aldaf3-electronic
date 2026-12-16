@@ -8430,6 +8430,43 @@ window.addEventListener("load",arrange);
 })();
 </script>
 <style id="kulshi-medical-unified-nav-v1">#bashaDrawer [data-alam-health-open]{display:none!important}#home #medicalHomeShortcuts{display:none!important}#appView #alamHomeUnifiedCategories [data-kulshi-category="health"]{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;min-width:72px!important;height:54px!important;gap:2px!important;border:0!important;background:transparent!important;color:#123b5b!important;font-weight:900!important;font-size:10px!important}#appView #alamHomeUnifiedCategories [data-kulshi-category="health"]>span{font-size:19px!important;line-height:21px!important}</style>
+
+<!-- Ensure the main category launcher is actually mounted and visible. -->
+<script id="kulshi-home-launcher-visible-v4">
+(function(){
+ "use strict";
+ function reveal(){
+  const home=document.getElementById("home");
+  const grid=document.getElementById("kulshiHomeCategoryGrid");
+  if(!home||!grid)return;
+  grid.hidden=false;
+  grid.removeAttribute("hidden");
+  grid.style.removeProperty("display");
+  grid.style.setProperty("display","grid","important");
+  const ad=home.querySelector(".alam-ad-banner")||document.querySelector("#alamHomeCleanAd .alam-ad-banner");
+  const brand=home.querySelector(".alam-home-brand");
+  const search=home.querySelector(".alam-home-search");
+  if(ad&&ad.parentElement&&grid.parentElement!==ad.parentElement)ad.parentElement.insertBefore(grid,ad);
+  else if(ad&&grid.parentElement===ad.parentElement&&grid.nextElementSibling!==ad)ad.parentElement.insertBefore(grid,ad);
+  else if(search&&search.parentElement===home&&grid.previousElementSibling!==search)search.insertAdjacentElement("afterend",grid);
+  else if(brand&&brand.parentElement===home&&grid.parentElement!==home)brand.insertAdjacentElement("afterend",grid);
+  const details=document.getElementById("kulshiHomeCategoryDetails");
+  if(details&&grid.parentElement===details.parentElement&&grid.nextElementSibling!==details)grid.insertAdjacentElement("afterend",details);
+ }
+ function start(){
+  reveal();
+  const home=document.getElementById("home");
+  if(home&&!home.dataset.kulshiLauncherObserver){
+   home.dataset.kulshiLauncherObserver="1";
+   new MutationObserver(reveal).observe(home,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden","style"]});
+  }
+  [200,600,1200,2200,3500].forEach(ms=>setTimeout(reveal,ms));
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
+ window.addEventListener("load",start);
+})();
+</script>
+
 </body>
 
 <style id="alam-home-main-sections-unified-v4">
