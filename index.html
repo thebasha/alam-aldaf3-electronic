@@ -1037,6 +1037,37 @@ body:has(#loginView:not(.hidden)) .auth-message{color:#45658d}
 }
 </style>
 
+
+<style id="kulshi-bottom-nav-and-home-only-pinned-final-v16">
+/* Six independent bottom-navigation destinations; Back remains a history action. */
+#appView #mainSectionsPage.page.active{display:block!important}
+#appView #mainSectionsPage.page:not(.active){display:none!important}
+/* Pinned homepage shortcuts must not leak into other destinations. */
+#appView .page:not(#home):not(#mainSectionsPage) #kulshiHomeCategoryGrid,
+#appView .page:not(#home):not(#mainSectionsPage) #alamHomeUnifiedCategories,
+#appView .page:not(#home):not(#mainSectionsPage) #alamHomeSubcategories,
+#appView .page:not(#home):not(#mainSectionsPage) #alamHomeCleanSections,
+#appView .page:not(#home):not(#mainSectionsPage) #homeMainTabs,
+#appView .page:not(#home):not(#mainSectionsPage) #kulshiMainCategoryNavigation,
+#appView .page:not(#home):not(#mainSectionsPage) .community-hub,
+#appView .page:not(#home):not(#mainSectionsPage) .community-grid-six,
+#appView .page:not(#home):not(#mainSectionsPage) .kulshi-main-category-grid,
+#appView .page:not(#home):not(#mainSectionsPage) .kulshi-category-details,
+#appView .page:not(#home):not(#mainSectionsPage) .main-sections-grid{
+  display:none!important;
+}
+/* If a script mounts a pinned-category container outside a page, keep it hidden
+   unless the Home page itself is active. The Categories destination keeps its own
+   independent directory grid, not the 12 pinned Home shortcuts. */
+#appView:not(:has(#home.active)) #kulshiHomeCategoryGrid,
+#appView:not(:has(#home.active)) #alamHomeUnifiedCategories,
+#appView:not(:has(#home.active)) #alamHomeSubcategories,
+#appView:not(:has(#home.active)) #alamHomeCleanSections,
+#appView:not(:has(#home.active)) #homeMainTabs,
+#appView:not(:has(#home.active)) #kulshiMainCategoryNavigation{
+  display:none!important;
+}
+</style>
 </head>
 <body>
 <style id="sadaqa-shortcut-style">
@@ -1706,7 +1737,7 @@ body:has(#loginView:not(.hidden)) .auth-message{color:#45658d}
 <nav id="nav" class="nav hidden" aria-label="التنقل الرئيسي"><div class="navinner">
   <button id="alamBottomBackButton" type="button" aria-label="رجوع" title="رجوع" onclick="goBackPage()"><span aria-hidden="true">→</span><b>رجوع</b></button>
   <button class="active" data-go="home" type="button"><span aria-hidden="true">⌂</span><b>الرئيسية</b></button>
-  <button data-go="home" type="button"><span aria-hidden="true">▦</span><b>الأقسام</b></button>
+  <button data-go="mainSectionsPage" type="button" aria-label="صفحة الأقسام"><span aria-hidden="true">▦</span><b>الأقسام</b></button>
   <button data-go="customer-ads" type="button"><span aria-hidden="true">🛍️</span><b>المتجر</b></button>
   <button data-go="fridayMarketPage" type="button"><span aria-hidden="true">📰</span><b>المنشورات</b></button>
   <button data-go="profile" type="button"><span aria-hidden="true">👤</span><b>حسابي</b></button>
