@@ -8272,8 +8272,10 @@ window.loadStadiumsPage=loadStadiumsPage;
 <style id="kulshi-home-exact-order-v5">
 #appView #home{display:flex!important;flex-direction:column!important;gap:0!important;padding:0!important}
 #appView #home .alam-home-brand{margin:0!important}
-#appView #home .alam-ad-banner{order:1!important;width:100%!important;margin:0!important;padding:0!important}
-#appView #home #kulshiHomeCategoryGrid{order:2!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#fff!important}
+#appView #home #kulshiHomeCategoryGrid{order:1!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#fff!important}
+#appView #home .alam-ad-banner{order:2!important;width:100%!important;margin:0!important;padding:0!important}
+/* Sections begin the homepage content, before the ad and earnings strip. */
+#appView #home #kulshiHomeCategoryGrid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#fff!important}
 #appView #home #kulshiHomeCategoryGrid>.kulshi-home-category-card{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;aspect-ratio:1/1!important;min-height:0!important;margin:0!important;padding:7px 3px!important;border:1px solid #e0e8f2!important;border-radius:0!important;box-shadow:none!important;background:#fff!important}
 #appView #home #kulshiHomeCategoryGrid .kulshi-category-icon{display:grid!important;place-items:center!important;width:42px!important;height:42px!important;min-width:42px!important;border-radius:12px!important;background:#eaf3ff!important;color:#0755a8!important;font-size:25px!important}
 #appView #home #kulshiHomeCategoryGrid strong{font-size:11px!important;font-weight:900!important;line-height:1.35!important;color:#123b68!important}
@@ -8358,7 +8360,7 @@ window.loadStadiumsPage=loadStadiumsPage;
   const oldStrip=$("alamHomeUnifiedCategories");if(oldStrip)oldStrip.style.setProperty("display","none","important");
   let details=$("kulshiHomeCategoryDetails");
   if(!details){details=document.createElement("section");details.id="kulshiHomeCategoryDetails";details.hidden=true;}
-  if(grid.parentElement!==ad.parentElement||grid.previousElementSibling!==ad)ad.insertAdjacentElement("afterend",grid);
+  if(grid.parentElement!==ad.parentElement||grid.nextElementSibling!==ad)ad.insertAdjacentElement("beforebegin",grid);
   if(details.previousElementSibling!==grid)grid.insertAdjacentElement("afterend",details);
   let feed=$("kulshiUnifiedFeed");
   if(!feed){feed=document.createElement("section");feed.id="kulshiUnifiedFeed";feed.innerHTML='<div class="kulshi-feed-heading"><strong>📰 المنشورات العامة</strong><small>منشورات وإعلانات ومنتجات المشتركين</small></div>';}
