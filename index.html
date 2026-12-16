@@ -8304,6 +8304,8 @@ window.loadStadiumsPage=loadStadiumsPage;
   {id:"ai",icon:"🤖",title:"مساعد ذكي",hint:"المساعد الذكي",subs:[["فتح المساعد الذكي","ai"]]},
   {id:"teachers",icon:"🎓",title:"مدرسين ودورات",hint:"المدرسون والغرف التعليمية والطلاب",subs:[["غرف المدرسين والطلاب","teachers"]]}
  ];
+ // Personal drag ordering is restricted to the homepage launcher; keep side-menu order fixed.
+ const fixedSideCategories=categories.slice();
  function go(action){
   if(action==="teachers"){window.showPage("profile");setTimeout(()=>{const p=document.getElementById("teacherClassroomPanel");if(p){p.classList.remove("hidden");p.scrollIntoView({behavior:"smooth",block:"start"});}},350);return;}
   if(action==="products"){window.showPage("customer-ads");return;}
@@ -8376,7 +8378,7 @@ window.loadStadiumsPage=loadStadiumsPage;
  function installSideMenu(){
   const nav=$("bashaDrawer")?.querySelector("nav");if(!nav||$("kulshiSideCategories"))return;
   const group=document.createElement("section");group.id="kulshiSideCategories";group.className="alam-menu-group";
-  group.innerHTML='<button type="button" class="alam-menu-toggle"><span>🗂️</span><span>الأقسام والخدمات</span><span class="alam-chevron">⌄</span></button><div class="alam-menu-items">'+categories.map(c=>'<button type="button" data-kulshi-side="'+c.id+'">'+c.icon+' '+c.title+'</button>').join("")+'</div>';
+  group.innerHTML='<button type="button" class="alam-menu-toggle"><span>🗂️</span><span>الأقسام والخدمات</span><span class="alam-chevron">⌄</span></button><div class="alam-menu-items">'+fixedSideCategories.map(c=>'<button type="button" data-kulshi-side="'+c.id+'">'+c.icon+' '+c.title+'</button>').join("")+'</div>';
   group.querySelector(".alam-menu-toggle").addEventListener("click",()=>group.classList.toggle("open"));
   nav.appendChild(group);
  }
@@ -9884,23 +9886,6 @@ body:has(#loginView:not(.hidden)) #loginView :is(.entry-skyline,.entry-dome,.ent
 }
 #appView #home #kulshiHomeCategoryGrid .kulshi-home-category-card strong{
   color:inherit!important;
-}
-#appView #home #kulshiHomeCategoryDetails .kulshi-category-subitems{
-  display:grid!important;
-  grid-template-columns:repeat(3,minmax(0,1fr))!important;
-  grid-auto-flow:row!important;
-  gap:5px!important;
-}
-#appView #home #kulshiHomeCategoryDetails .kulshi-category-subitems button{
-  min-width:0!important;
-  border-radius:20%!important;
-  overflow-wrap:anywhere!important;
-}
-#appView #home{
-  overflow-x:hidden!important;
-  overflow-y:auto!important;
-  scroll-behavior:smooth!important;
-  overscroll-behavior-y:contain;
 }
 @media(min-width:650px){
   #appView #home #kulshiHomeCategoryGrid{
