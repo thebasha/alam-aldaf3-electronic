@@ -2278,8 +2278,9 @@ $("productListingForm").addEventListener("submit",async function(e){
  e.preventDefault();
  if(!(await canTraderPublish()))return;
  const btn=$("publishListingBtn"),state=$("listingSaveState");
- if(!auth.currentUser){state.textContent="سجّل الدخول إلى حسابك أولاً ثم أعد نشر الإعلان.";return;}
- btn.disabled=true;state.textContent="جارٍ تجهيز الصورة وإرسال الإعلان…";
+ if(btn.disabled)return;btn.disabled=true;
+ if(!auth.currentUser){btn.disabled=false;{state.textContent="سجّل الدخول إلى حسابك أولاً ثم أعد نشر الإعلان.";return;}
+ state.textContent="جارٍ تجهيز الصورة وإرسال الإعلان…";
  try{
   const image=selectedListingImageData||await compressListingImage(selectedListingImageFile||$("listingImage").files[0]||$("listingCamera").files[0]);
   const sellerProfile=await db.collection("users").doc(auth.currentUser.uid).get(),sellerData=sellerProfile.exists?sellerProfile.data():{},sellerRole=sellerData.accountType==="office"?"office":"trader";
@@ -5486,8 +5487,8 @@ const observer=new MutationObserver(install);observer.observe(document.body,{chi
    const data={uid:u.uid,userName:name,text:value,mediaPath:"",mediaUrl:"",mediaType:"",replyTo:"",replyPreview:"",createdAt:firebase.firestore.FieldValue.serverTimestamp()};
    if(file){mediaPath="market-comments/"+u.uid+"/"+Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(-80);const ref=firebase.storage().ref().child(mediaPath);await ref.put(file,{contentType:file.type});data.mediaPath=mediaPath;data.mediaUrl=await ref.getDownloadURL();data.mediaType=file.type;}
    await db.collection("feedPosts").doc(id).collection("comments").add(data);
-   msg("");
-  }catch(e){if(mediaPath)try{await firebase.storage().ref().child(mediaPath).delete();}catch(_){}console.error(e);msg("تعذر إرسال التعليق أو رفع المرفق. تحقق من قواعد Firestore وStorage.",true);}
+   msg("تم إرسال تعليقك بنجاح.");return true;
+  }catch(e){if(mediaPath)try{await firebase.storage().ref().child(mediaPath).delete();}catch(_){}console.error(e);msg("تعذر إرسال التعليق أو رفع المرفق. لم يتم تأكيد النشر؛ يمكنك المحاولة مجدداً.",true);return false;}
  }
  function start(){
   if(!auth||!db)return;
@@ -5497,7 +5498,7 @@ const observer=new MutationObserver(install);observer.observe(document.body,{chi
   postsStop=db.collection("feedPosts").orderBy("createdAt","desc").limit(60).onSnapshot(s=>{rows=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.kind==="post"&&x.status==="active").sort((a,b)=>stamp(b.createdAt)-stamp(a.createdAt));if(!enabled&&!admin)return;watchChildren();render();},e=>{console.error("Friday live feed",e);msg("تعذر تحديث المنشورات مباشرة. تحقق من قواعد Firestore.",true);});
  }
  document.addEventListener("click",e=>{const b=e.target.closest("[data-fm-like]");if(b){toggleLike(b.dataset.fmLike);}});
- document.addEventListener("submit",e=>{const f=e.target.closest("[data-fm-comment]");if(f){e.preventDefault();const input=f.querySelector('[name="comment"]'),fileInput=f.querySelector(".fm-comment-file"),value=input.value,file=fileInput&&fileInput.files&&fileInput.files[0];if(!value.trim()&&!file){msg("اكتب تعليقاً أو أرفق صورة أو فيديو أو تسجيلاً صوتياً.",true);return;}const submit=f.querySelector('[type="submit"]');if(submit)submit.disabled=true;addComment(f.dataset.fmComment,value,file).finally(()=>{input.value="";if(fileInput)fileInput.value="";if(submit)submit.disabled=false;});}});
+ document.addEventListener("submit",e=>{const f=e.target.closest("[data-fm-comment]");if(f){e.preventDefault();const input=f.querySelector('[name="comment"]'),fileInput=f.querySelector(".fm-comment-file"),value=input.value,file=fileInput&&fileInput.files&&fileInput.files[0];if(!value.trim()&&!file){msg("اكتب تعليقاً أو أرفق صورة أو فيديو أو تسجيلاً صوتياً.",true);return;}const submit=f.querySelector('[type="submit"]');if(f.dataset.sending==="1")return;f.dataset.sending="1";if(submit){submit.disabled=true;submit.textContent="جارٍ الإرسال…";}addComment(f.dataset.fmComment,value,file).then(ok=>{if(ok){input.value="";if(fileInput)fileInput.value="";}}).finally(()=>{f.dataset.sending="0";if(submit){submit.disabled=false;submit.textContent="إرسال";}});}});
  document.addEventListener("click",e=>{const attach=e.target.closest("[data-fm-attach]");if(attach){const f=attach.closest("[data-fm-comment]");f&&f.querySelector(".fm-comment-file").click();return;}const record=e.target.closest("[data-fm-record]");if(record){const f=record.closest("[data-fm-comment]");if(f)toggleVoiceRecording(f,record);}});
  async function toggleVoiceRecording(form,button){
   if(button.dataset.recording==="yes"){if(button._recorder&&button._recorder.state!=="inactive")button._recorder.stop();return;}
@@ -8848,6 +8849,41 @@ window.addEventListener("load",arrange);
 </style>
 
 <script src="./kulshi-visual-editor.js?v=20261217-1" defer></script>
+<script id="kulshi-publish-feedback-v1">
+(function(){
+ "use strict";
+ const $=id=>document.getElementById(id);
+ let toastTimer=null;
+ function toast(message,ok){
+  let el=$("kulshiPublishToast");
+  if(!el){el=document.createElement("div");el.id="kulshiPublishToast";el.setAttribute("role","status");el.setAttribute("aria-live","polite");el.dir="rtl";el.style.cssText="position:fixed;z-index:100500;top:14px;left:14px;right:14px;max-width:520px;margin:auto;padding:14px 16px;border-radius:14px;color:#fff;font-weight:800;font-size:14px;text-align:center;box-shadow:0 8px 26px #0005;";document.body.appendChild(el);}
+  el.style.background=ok?"#137547":"#a52b2b";el.textContent=(ok?"✓ ":"⚠ ")+message;el.hidden=false;
+  if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(()=>{el.hidden=true;},5000);
+ }
+ function watch(id){
+  const el=$(id);if(!el||el.dataset.feedbackWatched)return;el.dataset.feedbackWatched="1";
+  const check=()=>{const t=(el.textContent||"").trim();if(!t)return;
+   if(/^(تم|نجح|اكتمل|تمت|تم إرسال|تم نشر|تم حفظ)/.test(t))toast(t,true);
+   else if(/^(تعذر|فشل|لم يتم|خطأ)/.test(t))toast(t,false);
+  };
+  new MutationObserver(check).observe(el,{childList:true,subtree:true,characterData:true});
+ }
+ function init(){watch("listingSaveState");watch("fmStatus");
+  document.addEventListener("submit",e=>{
+   const f=e.target;if(!f||!f.matches("form"))return;
+   if(f.dataset.kulshiSubmitBusy==="1"){e.preventDefault();e.stopImmediatePropagation();return;}
+   if(f.id==="productListingForm"){
+    f.dataset.kulshiSubmitBusy="1";
+    const b=$("publishListingBtn");if(b)b.disabled=true;
+    const observer=new MutationObserver(()=>{const t=$("listingSaveState")?.textContent||"";if(/^(تم|تعذر|لم تتم|خطأ)/.test(t)){f.dataset.kulshiSubmitBusy="0";observer.disconnect();}});
+    if($("listingSaveState"))observer.observe($("listingSaveState"),{childList:true,subtree:true,characterData:true});
+    setTimeout(()=>{f.dataset.kulshiSubmitBusy="0";observer.disconnect();},120000);
+   }
+  },true);
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+})();
+</script>
 </body>
 
 <style id="alam-home-main-sections-unified-v4">
