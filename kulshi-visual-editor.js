@@ -30,7 +30,7 @@ function apply(c){
 function renderCategoryEditor(){
  const root=$("kulshiVisualCategories"),rows=categories();if(!root)return;
  if(!rows.length){root.innerHTML='<p class="muted">تعذر قراءة الأقسام المثبتة حالياً.</p>';return;}
- let order=[...(current.categoryOrder||[])];rows.forEach(x=>{if(!order.includes(x.id))order.push(x.id)});
+ let order=[...(current.categoryOrder||[])];rows.forEach(x=>{if(!order.includes(x.id))order.push(x.id)});current.categoryOrder=order;
  root.innerHTML=order.map((id,i)=>{const x=rows.find(y=>y.id===id);if(!x)return "";return '<div class="rowitem" style="border-bottom:1px solid #e2e8f0;padding:7px 0"><label style="display:flex;gap:8px;align-items:center;flex:1"><input type="checkbox" data-cat-visible="'+esc(id)+'" '+((current.hiddenCategories||[]).includes(id)?"":"checked")+'><span>'+esc(x.label)+'</span></label><button type="button" class="secondary" data-move="'+esc(id)+'" data-dir="-1" '+(i===0?"disabled":"")+'>↑</button><button type="button" class="secondary" data-move="'+esc(id)+'" data-dir="1" '+(i===order.length-1?"disabled":"")+'>↓</button></div>';}).join("");
 }
 function readForm(){
@@ -65,7 +65,7 @@ async function save(){
 function bind(){
  ["kvePrimary","kveBackground","kveSurface","kveText","kveFont","kveFontSize","kveBackgroundImage"].forEach(id=>$(id)?.addEventListener("input",preview));
  $("kulshiVisualCategories")?.addEventListener("change",e=>{if(e.target.matches("[data-cat-visible]")){const id=e.target.dataset.catVisible;current.hiddenCategories=current.hiddenCategories||[];current.hiddenCategories=e.target.checked?current.hiddenCategories.filter(x=>x!==id):[...current.hiddenCategories,id];preview();}});
- $("kulshiVisualCategories")?.addEventListener("click",e=>{const b=e.target.closest("[data-move]");if(!b)return;const order=[...(current.categoryOrder||categories().map(x=>x.id))],i=order.indexOf(b.dataset.move),j=i+Number(b.dataset.dir);if(i<0||j<0||j>=order.length)return;[order[i],order[j]]=[order[j],order[i]];current.categoryOrder=order;apply(current);renderCategoryEditor();preview();});
+ $("kulshiVisualCategories")?.addEventListener("click",e=>{const b=e.target.closest("[data-move]");if(!b)return;const order=[...(current.categoryOrder&&current.categoryOrder.length?current.categoryOrder:categories().map(x=>x.id))],i=order.indexOf(b.dataset.move),j=i+Number(b.dataset.dir);if(i<0||j<0||j>=order.length)return;[order[i],order[j]]=[order[j],order[i]];current.categoryOrder=order;apply(current);renderCategoryEditor();preview();});
  $("kveSave")?.addEventListener("click",async()=>{const b=$("kveSave");b.disabled=true;try{await save();}catch(e){status(e.message||"تعذر الحفظ؛ تحقق من صلاحية المدير وقواعد Firestore.",true);}finally{b.disabled=false;}});
  $("kveReload")?.addEventListener("click",()=>load().catch(e=>status(e.message,true)));
 }
