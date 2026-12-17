@@ -57,7 +57,7 @@ function collect(){
  return [...$("kulshiSocialAccounts").children].map(r=>({platform:r.querySelector(".ks-platform").value,label:r.querySelector(".ks-label").value.trim(),address:r.querySelector(".ks-address").value.trim()})).filter(x=>x.label&&x.address).slice(0,30);
 }
 async function load(){
- if(loaded||!window.db||!window.auth||!auth.currentUser)return;
+ if(loaded||typeof db==="undefined"||typeof auth==="undefined"||!auth.currentUser)return;
  try{
   const token=await auth.currentUser.getIdTokenResult(true);admin=token.claims.admin===true;
   if(!admin){status("هذه الصفحة متاحة للمدير المعتمد فقط.",true);return;}
@@ -95,7 +95,7 @@ async function share(){
    if(navigator.share){await navigator.share({title:title||"كلشي يمك",text,url:url||undefined});}
    else{await navigator.clipboard.writeText(text);window.open("https://www.instagram.com/","_blank","noopener");}
   }
-  state.textContent="تم فتح المشاركة. أكمل الإرسال من التطبيق الاجتماعي وتأكد من الحساب المختار.";
+  state.textContent="تم فتح نافذة المشاركة. اختر الصفحة أو الحساب داخل المنصة ثم أكمل الإرسال بنفسك.";
  }catch(e){if(e.name!=="AbortError")state.textContent="تعذرت المشاركة: "+e.message;}
 }
 function boot(){
