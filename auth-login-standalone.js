@@ -49,12 +49,43 @@
     };
     if (!firebase.apps || !firebase.apps.length) firebase.initializeApp(config);
     authInstance = firebase.auth();
-    function openSignedInApp(user) {
-      if (user && typeof showApp === "function" && !window.__kulshiAppReady) {
-        Promise.resolve().then(function () { return showApp(); }).catch(function (error) {
-          console.error("Standalone auth startup:", error);
-          status("تم تسجيل الدخول، لكن تعذر فتح التطبيق. أعد المحاولة.", "error");
-        });
+    async function openSignedInApp(user) {
+      if (!user || window.__kulshiAppReady) return;
+      // The login screen can become interactive before the large application
+      // script has finished parsing. Wait for its global entry point instead
+      // of leaving the user on the success message forever.
+      let attempts = 0;
+      while (typeof window.showApp !== "function" && attempts < 100) {
+        await new Promise(function (resolve) { setTimeout(resolve, 100); });
+        attempts++;
+      }
+      try {
+        if (typeof window.showApp === "function") {
+          await Promise.race([
+            Promise.resolve().then(function () { return window.showApp(); }),
+            new Promise(function (_, reject) {
+              setTimeout(function () { reject(new Error("انتهت مهلة تهيئة واجهة التطبيق.")); }, 12000);
+            })
+          ]);
+        } else {
+          throw new Error("لم تجهز واجهة التطبيق بعد تحميل الصفحة.");
+        }
+        // Keep the authenticated user from being stranded on the login panel
+        // if a non-critical startup task fails after Firebase accepts the login.
+        byId("loginView")?.classList.add("hidden");
+        byId("appView")?.classList.remove("hidden");
+        byId("nav")?.classList.remove("hidden");
+        status("تم تسجيل الدخول بنجاح.", "success");
+      } catch (error) {
+        console.error("Standalone auth startup:", error);
+        if (authInstance && authInstance.currentUser) {
+          byId("loginView")?.classList.add("hidden");
+          byId("appView")?.classList.remove("hidden");
+          byId("nav")?.classList.remove("hidden");
+          status("تم تسجيل الدخول. بعض خدمات التطبيق لم تكتمل؛ أعد تحميل الصفحة إذا لم تظهر الأقسام.", "error");
+        } else {
+          status("تعذر فتح التطبيق بعد التحقق. أعد المحاولة.", "error");
+        }
       }
     }
     authInstance.onAuthStateChanged(function (user) {
