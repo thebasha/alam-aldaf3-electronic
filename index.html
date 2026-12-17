@@ -8868,7 +8868,7 @@ window.addEventListener("load",arrange);
   };
   new MutationObserver(check).observe(el,{childList:true,subtree:true,characterData:true});
  }
- function init(){watch("listingSaveState");watch("fmStatus");
+ function init(){watch("listingSaveState");watch("fmStatus");const seen=new WeakMap();new MutationObserver(records=>{for(const r of records){const n=r.target.nodeType===1?r.target:r.target.parentElement;if(!n||!n.matches||!n.matches("[aria-live]"))continue;const t=(n.textContent||"").trim();if(!t||seen.get(n)===t)continue;seen.set(n,t);if(/^(تم|نجح|اكتمل|تمت|تم إرسال|تم نشر|تم حفظ)/.test(t))toast(t,true);else if(/^(تعذر|فشل|لم يتم|خطأ)/.test(t))toast(t,false);}}).observe(document.body,{childList:true,subtree:true,characterData:true});
   document.addEventListener("submit",e=>{
    const f=e.target;if(!f||!f.matches("form"))return;
    if(f.dataset.kulshiSubmitBusy==="1"){e.preventDefault();e.stopImmediatePropagation();return;}
