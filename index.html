@@ -10827,3 +10827,73 @@ body:has(#loginView:not(.hidden)) #loginView :is(.entry-skyline,.entry-dome,.ent
 }
 </style>
 
+
+
+<!-- KULSHI HOME CATEGORY DEDUPLICATION + DIRECT OPEN v1 -->
+<style id="kulshi-home-category-dedup-v1">
+/* The pinned 12-card category grid is the single homepage section navigator.
+   Hide the older horizontal copy that repeated shopping/doctors/offices/etc. */
+#appView #home #alamHomeUnifiedCategories,
+#appView #home #alamHomeCleanNav,
+#appView #home #homeMainTabs {
+  display: none !important;
+}
+</style>
+<script id="kulshi-home-category-direct-open-v1">
+(function () {
+  "use strict";
+  function openCategory(id) {
+    var page = window.showPage;
+    if (typeof page !== "function") return;
+    if (id === "shopping") { page("customer-ads"); return; }
+    if (id === "taxi") { page("transport"); return; }
+    if (id === "doctors") {
+      window.dispatchEvent(new Event("kulshi:open-doctor-directory"));
+      return;
+    }
+    if (id === "traders") {
+      if (typeof window.openCommunityListings === "function") window.openCommunityListings("trader");
+      else page("communityListingsPage");
+      return;
+    }
+    if (id === "offices") {
+      if (typeof window.openCommunityListings === "function") window.openCommunityListings("office");
+      else page("officeCommunityListingsPage");
+      return;
+    }
+    if (id === "solar" || id === "property") {
+      page("customer-ads");
+      var key = id === "solar" ? "electrical" : "property";
+      var tab = document.querySelector('#homeListingTabs [data-home-cat="' + key + '"]');
+      if (tab) tab.click();
+      return;
+    }
+    if (id === "jobs") { page("alamWorkTransportPage"); return; }
+    if (id === "stadiums") {
+      page("stadiumsPage");
+      if (typeof window.loadStadiumsPage === "function") window.loadStadiumsPage();
+      return;
+    }
+    if (id === "friday") { page("fridayMarketPage"); return; }
+    if (id === "teachers") {
+      page("profile");
+      var panel = document.getElementById("teacherClassroomPanel");
+      if (panel) {
+        panel.classList.remove("hidden");
+        panel.scrollIntoView({behavior:"auto",block:"start"});
+      }
+      return;
+    }
+    if (id === "ai") {
+      window.alert("قسم المساعد الذكي غير متاح في هذه النسخة حالياً.");
+    }
+  }
+  document.addEventListener("click", function (event) {
+    var card = event.target.closest("#kulshiHomeCategoryGrid [data-kulshi-category]");
+    if (!card) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    openCategory(card.dataset.kulshiCategory);
+  }, true);
+})();
+</script>
