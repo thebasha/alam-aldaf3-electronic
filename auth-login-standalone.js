@@ -175,13 +175,42 @@
     status("خدمة هذه الخطوة لم تجهز بعد. أعد تحميل الصفحة.", "error");
   }
 
+  // Facebook OAuth uses Firebase's redirect flow, which is preferred on mobile devices.
+  async function signInWithFacebook() {
+    if (busy) return;
+    busy = true;
+    const button = byId("facebookLoginBtn");
+    if (button) { button.disabled = true; button.setAttribute("aria-busy", "true"); }
+    status("جارٍ تحويلك إلى Facebook لإكمال تسجيل الدخول بأمان…", "loading");
+    try {
+      const auth = getAuth();
+      const provider = new firebase.auth.FacebookAuthProvider();
+      provider.addScope("email");
+      await auth.signInWithRedirect(provider);
+    } catch (error) {
+      console.error("Facebook sign-in:", error);
+      const messages = {
+        "auth/operation-not-allowed": "تسجيل Facebook غير مفعّل بعد في Firebase Authentication.",
+        "auth/unauthorized-domain": "أضف نطاق التطبيق إلى Authorized domains في Firebase Authentication.",
+        "auth/account-exists-with-different-credential": "هذا البريد مرتبط بطريقة دخول أخرى. سجّل بالطريقة الأصلية أولاً ثم اربط Facebook من إعدادات الحساب.",
+        "auth/network-request-failed": "تعذر الاتصال. تحقق من الإنترنت ثم حاول مجدداً."
+      };
+      status(messages[error && error.code] || ("تعذر تسجيل الدخول عبر Facebook: " + (error && error.message ? error.message : "خطأ غير معروف")), "error");
+      busy = false;
+      if (button) { button.disabled = false; button.removeAttribute("aria-busy"); }
+    }
+  }
+
   // Capture phase intentionally takes ownership before any legacy click handlers.
   document.addEventListener("click", function (event) {
     const button = event.target && event.target.closest ? event.target.closest(
-      "#loginBtn,#showSignupBtn,#showLoginBtn,#showPhoneLoginBtn,#backToEmailLoginBtn,#forgotPasswordBtn,#sendLoginCodeBtn,#confirmLoginCodeBtn"
+      "#loginBtn,#showSignupBtn,#showLoginBtn,#showPhoneLoginBtn,#backToEmailLoginBtn,#forgotPasswordBtn,#sendLoginCodeBtn,#confirmLoginCodeBtn,#facebookLoginBtn"
     ) : null;
     if (!button) return;
     const id = button.id;
+    if (id === "facebookLoginBtn") {
+      event.preventDefault(); event.stopImmediatePropagation(); signInWithFacebook(); return;
+    }
     if (id === "loginBtn") {
       event.preventDefault(); event.stopImmediatePropagation(); signIn(); return;
     }
