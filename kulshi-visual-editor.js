@@ -16,7 +16,6 @@ function apply(c){
  const font=String(current.font).replace(/["<>;]/g,"");
  const bgImage=current.backgroundImage?"background-image:url('"+String(current.backgroundImage).replace(/['()\\]/g,"")+"')!important;background-size:cover!important;background-position:center!important;background-attachment:fixed!important;":"";
  style.textContent=`
- @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800;900&display=swap');
  html,body,#appView,#loginView,#appView .page,#appView .content{font-family:${font}!important;color:${current.text}!important}
  body,#appView{background-color:${current.background}!important;${bgImage}}
  #appView .top,#appView .auth-hero,#loginView .auth-hero{background:linear-gradient(135deg,${current.primary},${current.secondary})!important;color:#fff!important}
@@ -86,9 +85,23 @@ function bind(){
  $("kveReload")?.addEventListener("click",()=>load().catch(e=>status(e.message,true)));
 }
 function init(){
- mount();if(!$("kulshiVisualEditorPanel")||typeof auth==="undefined"||typeof db==="undefined")return;
+ apply(defaults);
+ mount();if(typeof auth==="undefined"||typeof db==="undefined")return;
  bind();
- auth.onAuthStateChanged(async u=>{if(stop){stop();stop=null;}isAdmin=false;if(!u){status("سجّل الدخول بحساب المدير.");return;}try{const t=await u.getIdTokenResult(true);isAdmin=t.claims.admin===true;if(!isAdmin){status("هذه الميزة للمدير المعتمد فقط.",true);return;}await load();stop=db.collection("appSettings").doc(DOC).onSnapshot(s=>{if(s.exists){current={...defaults,...s.data()};apply(current);if(!document.activeElement||!$("kulshiVisualEditorPanel").contains(document.activeElement)){fill();renderCategoryEditor();preview();}}},e=>status("تعذر مزامنة التصميم: "+e.message,true));}catch(e){status(e.message||"تعذر التحقق من صلاحية المدير.",true);}});
+ auth.onAuthStateChanged(async u=>{
+  if(stop){stop();stop=null;}isAdmin=false;
+  if(!u){apply(defaults);return;}
+  try{
+   const token=await u.getIdTokenResult(true);isAdmin=token.claims.admin===true;
+   stop=db.collection("appSettings").doc(DOC).onSnapshot(s=>{
+    current={...defaults,...(s.exists?s.data():{})};apply(current);
+    if(isAdmin&&$("kulshiVisualEditorPanel")){
+     if(!document.activeElement||!$("kulshiVisualEditorPanel").contains(document.activeElement)){fill();renderCategoryEditor();preview();}
+    }
+   },err=>{if(isAdmin)status("تعذر مزامنة التصميم: "+err.message,true);});
+   if(isAdmin){await load();}else{status("تم تطبيق تصميم التطبيق المعتمد.");}
+  }catch(err){if(isAdmin)status(err.message||"تعذر تحميل إعدادات التصميم.",true);}
+ });
  document.addEventListener("click",e=>{const b=e.target.closest('[data-admin-tab="kulshiVisualEditorPanel"]');if(b){setTimeout(()=>{renderCategoryEditor();preview();},0);}});
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
