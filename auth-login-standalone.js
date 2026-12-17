@@ -88,6 +88,7 @@
         }
       }
     }
+    window.openSignedInApp = openSignedInApp;
     authInstance.onAuthStateChanged(function (user) {
       if (!user) {
         const loginView = byId("loginView");
@@ -139,7 +140,7 @@
         clearTimeout(timeoutId);
       }
       status("تم التحقق من الحساب. جارٍ فتح التطبيق…", "success");
-      await openSignedInApp(auth.currentUser);
+      await window.openSignedInApp(auth.currentUser);
     } catch (error) {
       console.error("Standalone email sign-in:", error);
       const messages = {
