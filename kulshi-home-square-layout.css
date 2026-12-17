@@ -357,3 +357,83 @@
  #appView #home #kulshiHomeCategoryGrid .kulshi-category-icon{width:32px!important;height:32px!important;min-width:32px!important;font-size:19px!important}
  #appView #home #kulshiHomeCategoryGrid strong{font-size:9px!important}
 }
+
+
+/* Mobile product catalog: compact square cards instead of a vertical list.
+   Apply to store, category, service, profile and homepage product grids. */
+#appView .page .store-grid {
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-auto-flow:row!important;
+  align-items:stretch!important;
+  gap:8px!important;
+  width:100%!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:0!important;
+}
+#appView .page .store-grid > .store-item,
+#appView .page .store-grid > .product-card,
+#appView .page .store-grid > .listing-card,
+#appView .page .store-grid > article {
+  box-sizing:border-box!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  justify-content:flex-start!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  height:auto!important;
+  margin:0!important;
+  padding:7px!important;
+  gap:5px!important;
+  overflow:hidden!important;
+  border-radius:12px!important;
+}
+#appView .page .store-grid > .store-item img,
+#appView .page .store-grid > .product-card img,
+#appView .page .store-grid > .listing-card img,
+#appView .page .store-grid > article img {
+  display:block!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  aspect-ratio:1/1!important;
+  object-fit:cover!important;
+  border-radius:9px!important;
+}
+#appView .page .store-grid > .store-item > strong,
+#appView .page .store-grid > .product-card > strong,
+#appView .page .store-grid > .listing-card > strong,
+#appView .page .store-grid > article h4 {
+  display:-webkit-box!important;
+  -webkit-box-orient:vertical!important;
+  -webkit-line-clamp:2!important;
+  overflow:hidden!important;
+  font-size:11px!important;
+  line-height:1.35!important;
+  margin:0!important;
+}
+#appView .page .store-grid > .store-item > small,
+#appView .page .store-grid > .product-card > small,
+#appView .page .store-grid > .listing-card > small {
+  display:block!important;
+  max-width:100%!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  white-space:nowrap!important;
+  font-size:9px!important;
+  line-height:1.3!important;
+  margin:0!important;
+}
+@media(min-width:650px) {
+  #appView .page .store-grid {grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px!important}
+}
+@media(max-width:360px) {
+  #appView .page .store-grid {gap:6px!important}
+  #appView .page .store-grid > .store-item,
+  #appView .page .store-grid > .product-card,
+  #appView .page .store-grid > .listing-card {padding:5px!important}
+}
