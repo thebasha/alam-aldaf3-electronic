@@ -105,5 +105,5 @@ function boot(){
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 new MutationObserver(boot).observe(document.body,{childList:true,subtree:true});
-if(window.auth&&auth.onAuthStateChanged)auth.onAuthStateChanged(()=>{loaded=false;});
+if(typeof auth!=="undefined"&&auth.onAuthStateChanged)auth.onAuthStateChanged(()=>{loaded=false;});
 })();
