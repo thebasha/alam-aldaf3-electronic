@@ -139,7 +139,7 @@
         clearTimeout(timeoutId);
       }
       status("تم التحقق من الحساب. جارٍ فتح التطبيق…", "success");
-      if (typeof showApp === "function") await showApp();
+      await openSignedInApp(auth.currentUser);
     } catch (error) {
       console.error("Standalone email sign-in:", error);
       const messages = {
