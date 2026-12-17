@@ -705,3 +705,6 @@ exports.aiGenerateImage = onCall({ secrets: [OPENAI_API_KEY], timeoutSeconds: 12
   return { imageDataUrl: "data:image/png;base64," + encoded };
 });
 
+
+// WhatsApp Cloud API webhook endpoint (secrets configured before deployment).
+exports.whatsappWebhook = require("./whatsapp-webhook").whatsappWebhook;
