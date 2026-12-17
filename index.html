@@ -10608,3 +10608,92 @@ body:has(#loginView:not(.hidden)) #loginView :is(.entry-skyline,.entry-dome,.ent
   display: none !important;
 }
 </style>
+
+
+<!-- Final enforcement: the 12 pinned homepage categories must never appear on other pages. -->
+<style id="kulshi-pinned-categories-home-only-enforcement">
+#appView .page:not(#home) #kulshiHomeCategoryGrid,
+#appView .page:not(#home) #kulshiHomeCategoryDetails,
+#appView .page:not(#home) #alamHomeUnifiedCategories,
+#appView .page:not(#home) #alamHomeSubcategories,
+#appView .page:not(#home) #alamHomeCleanSections,
+#appView .page:not(#home) #homeMainTabs,
+#appView .page:not(#home) #kulshiMainCategoryNavigation,
+#appView .page:not(#home) .kulshi-main-category-grid,
+#appView .page:not(#home) .kulshi-category-details,
+#appView:not(:has(#home.active)) > #kulshiHomeCategoryGrid,
+#appView:not(:has(#home.active)) > #kulshiHomeCategoryDetails,
+#appView:not(:has(#home.active)) > #alamHomeUnifiedCategories,
+#appView:not(:has(#home.active)) > #alamHomeSubcategories,
+#appView:not(:has(#home.active)) > #alamHomeCleanSections,
+#appView:not(:has(#home.active)) > #homeMainTabs,
+#appView:not(:has(#home.active)) > #kulshiMainCategoryNavigation {
+  display: none !important;
+}
+</style>
+<script id="kulshi-pinned-categories-home-only-enforcement-script">
+(function () {
+  "use strict";
+  var selectors = [
+    "#kulshiHomeCategoryGrid",
+    "#kulshiHomeCategoryDetails",
+    "#alamHomeUnifiedCategories",
+    "#alamHomeSubcategories",
+    "#alamHomeCleanSections",
+    "#homeMainTabs",
+    "#kulshiMainCategoryNavigation",
+    ".kulshi-main-category-grid",
+    ".kulshi-category-details"
+  ].join(",");
+  function enforce() {
+    var root = document.getElementById("appView");
+    if (!root) return;
+    root.querySelectorAll(".page").forEach(function (page) {
+      var isHome = page.id === "home" && page.classList.contains("active");
+      page.querySelectorAll(selectors).forEach(function (node) {
+        if (isHome) {
+          if (node.getAttribute("data-kulshi-hidden-outside-home") === "1") {
+            node.style.removeProperty("display");
+            node.removeAttribute("data-kulshi-hidden-outside-home");
+          }
+        } else {
+          node.setAttribute("data-kulshi-hidden-outside-home", "1");
+          node.style.setProperty("display", "none", "important");
+        }
+      });
+    });
+    root.querySelectorAll(selectors).forEach(function (node) {
+      if (node.closest(".page")) return;
+      if (root.querySelector("#home.active")) {
+        if (node.getAttribute("data-kulshi-hidden-outside-home") === "1") {
+          node.style.removeProperty("display");
+          node.removeAttribute("data-kulshi-hidden-outside-home");
+        }
+      } else {
+        node.setAttribute("data-kulshi-hidden-outside-home", "1");
+        node.style.setProperty("display", "none", "important");
+      }
+    });
+  }
+  var originalShowPage = window.showPage;
+  if (typeof originalShowPage === "function" && !originalShowPage.__kulshiHomeOnlyWrapped) {
+    var wrappedShowPage = function () {
+      var result = originalShowPage.apply(this, arguments);
+      enforce();
+      return result;
+    };
+    wrappedShowPage.__kulshiHomeOnlyWrapped = true;
+    window.showPage = wrappedShowPage;
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", enforce, { once: true });
+  } else {
+    enforce();
+  }
+  var root = document.getElementById("appView");
+  if (root && window.MutationObserver) {
+    new MutationObserver(enforce).observe(root, { childList: true, subtree: true });
+  }
+  window.addEventListener("pageshow", enforce);
+})();
+</script>
