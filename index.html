@@ -8462,7 +8462,13 @@ window.loadStadiumsPage=loadStadiumsPage;
  }
  document.addEventListener("click",e=>{
   const main=e.target.closest("[data-kulshi-category]");
-  if(main){const id=main.dataset.kulshiCategory,box=$("kulshiHomeCategoryDetails");if(main.getAttribute("aria-expanded")==="true"){box.hidden=true;main.setAttribute("aria-expanded","false");}else showDetails(id);return;}
+  if(main){
+   const id=main.dataset.kulshiCategory;
+   const category=categories.find(x=>x.id===id);
+   // Homepage category cards open their destination immediately.
+   if(category&&category.subs&&category.subs.length)go(category.subs[0][1]);
+   return;
+  }
   if(e.target.closest("[data-kulshi-close]")){$("kulshiHomeCategoryDetails").hidden=true;document.querySelectorAll("#kulshiHomeCategoryGrid [data-kulshi-category]").forEach(b=>b.setAttribute("aria-expanded","false"));return;}
   const sub=e.target.closest("[data-kulshi-action]");if(sub){go(sub.dataset.kulshiAction);return;}
   const side=e.target.closest("[data-kulshi-side]");if(side){const c=categories.find(x=>x.id===side.dataset.kulshiSide);if(c){if(c.subs.length===1)go(c.subs[0][1]);else{window.showPage("home");showDetails(c.id);}}$("bashaDrawer")?.classList.remove("open");$("bashaDrawerBackdrop")?.classList.remove("open");}
