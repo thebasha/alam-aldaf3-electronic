@@ -49,7 +49,7 @@ function renderCategoryEditor(){
  root.innerHTML=order.map((id,i)=>{const x=rows.find(y=>y.id===id);if(!x)return "";return '<div class="rowitem" style="border-bottom:1px solid #e2e8f0;padding:7px 0"><label style="display:flex;gap:8px;align-items:center;flex:1"><input type="checkbox" data-cat-visible="'+esc(id)+'" '+((current.hiddenCategories||[]).includes(id)?"":"checked")+'><span>'+esc(x.label)+'</span></label><button type="button" class="secondary" data-move="'+esc(id)+'" data-dir="-1" '+(i===0?"disabled":"")+'>↑</button><button type="button" class="secondary" data-move="'+esc(id)+'" data-dir="1" '+(i===order.length-1?"disabled":"")+'>↓</button></div>';}).join("");
 }
 function readForm(){
- return {...current,primary:$("kvePrimary").value,background:$("kveBackground").value,surface:$("kveSurface").value,text:$("kveText").value,font:$("kveFont").value,fontSize:Number($("kveFontSize").value),backgroundImage:$("kveBackgroundImage").value.trim()};
+ return {...current,primary:$("#kvePrimary").value,secondary:$("#kveSecondary").value,accent:$("#kveAccent").value,background:$("#kveBackground").value,surface:$("#kveSurface").value,text:$("#kveText").value,font:$("#kveFont").value,fontSize:Number($("#kveFontSize").value),backgroundImage:$("#kveBackgroundImage").value.trim()};
 }
 function preview(){
  const c=readForm();apply(c);
