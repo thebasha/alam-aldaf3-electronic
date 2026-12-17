@@ -2371,8 +2371,10 @@ async function login(){
  try{
   await authPersistenceReady;
   await auth.signInWithEmailAndPassword(u,p);
+  // Open the app directly after Firebase confirms credentials; do not depend
+  // on the asynchronous auth-state observer to complete the visible transition.
+  await showApp();
   setLoginStatus("تم التحقق من الحساب. جارٍ فتح التطبيق…","success");
-  // The auth-state listener below is the single owner of opening the app.
  }catch(error){
   console.error("Firebase sign-in:",error);
   const messages={
