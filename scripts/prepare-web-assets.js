@@ -5,6 +5,7 @@ const root = process.cwd();
 const target = path.join(root, "www");
 const files = [
   "index.html",
+  "auth-login-standalone.js",
   "firebase.bundle.js",
   "admob.bundle.js",
   "ota-updater.bundle.js",
