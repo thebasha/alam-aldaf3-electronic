@@ -2585,7 +2585,7 @@ async function checkAdminAccess(){
  if(!user){if(btn)btn.classList.add("hidden");return false;}
  try{
   let token=await user.getIdTokenResult(true);
-  if(token.claims.admin!==true && String(user.email||"").trim().toLowerCase()==="oskarbash86@gmail.com" && user.emailVerified===true){
+  if(token.claims.admin!==true && user.uid==="Aigy7fJ5lsa4p4PCcmdAG76jGx63" && user.emailVerified===true){
    if(state){state.textContent="جارٍ اعتماد المدير الرئيسي…";state.className="badge";}
    await walletFunctions.httpsCallable("bootstrapPrimaryAdmin")({});
    await user.getIdToken(true);
