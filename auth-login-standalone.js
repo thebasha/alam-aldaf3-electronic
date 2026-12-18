@@ -161,18 +161,28 @@
     }
   }
 
-  function invokeExisting(name, event) {
-    try {
-      if (typeof window[name] === "function") return window[name](event);
-      // Top-level function declarations in classic scripts are global bindings.
-      if (name === "registerAccount" && typeof registerAccount === "function") return registerAccount(event);
-      if (name === "sendLoginPhoneCode" && typeof sendLoginPhoneCode === "function") return sendLoginPhoneCode();
-      if (name === "confirmLoginPhoneCode" && typeof confirmLoginPhoneCode === "function") return confirmLoginPhoneCode();
-    } catch (error) {
-      console.error("Authentication action " + name + ":", error);
-      status("تعذر تنفيذ هذه الخطوة. أعد تحميل الصفحة وحاول مرة أخرى.", "error");
+  async function invokeExisting(name, event) {
+    // The standalone controller can load before the main application bundle.
+    // Wait briefly for the real registration function instead of showing a
+    // misleading "not ready" message on the first submit.
+    for (let attempt = 0; attempt < 80; attempt++) {
+      const fn = window[name] ||
+        (name === "registerAccount" && typeof registerAccount === "function" ? registerAccount : null) ||
+        (name === "sendLoginPhoneCode" && typeof sendLoginPhoneCode === "function" ? sendLoginPhoneCode : null) ||
+        (name === "confirmLoginPhoneCode" && typeof confirmLoginPhoneCode === "function" ? confirmLoginPhoneCode : null);
+      if (typeof fn === "function") {
+        try {
+          await Promise.resolve(fn(name === "registerAccount" ? event : undefined));
+          return;
+        } catch (error) {
+          console.error("Authentication action " + name + ":", error);
+          status("تعذر إكمال التسجيل: " + (error && error.message ? error.message : "خطأ غير معروف"), "error");
+          return;
+        }
+      }
+      await new Promise(resolve => setTimeout(resolve, 100));
     }
-    status("خدمة هذه الخطوة لم تجهز بعد. أعد تحميل الصفحة.", "error");
+    status("تعذر تحميل خدمة إنشاء الحساب. تحقق من اتصال الإنترنت ثم أعد تحميل الصفحة.", "error");
   }
 
   // Facebook OAuth uses Firebase's redirect flow, which is preferred on mobile devices.
@@ -244,7 +254,6 @@
     if (!event.target || event.target.id !== "signUpPanel") return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    getAuth();
     invokeExisting("registerAccount", event);
   }, true);
 
