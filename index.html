@@ -3119,7 +3119,7 @@ $("adminWalletRefresh").addEventListener("click",loadWalletAdminPanel);
 
 applyLang();
 if(auth && typeof auth.onAuthStateChanged === "function"){
- auth.onAuthStateChanged(async user=>{if(user){if(accountRegistrationInProgress)return;let studentProfile=null;try{studentProfile=await Promise.race([db.collection("studentProfiles").doc(user.uid).get(),new Promise(resolve=>setTimeout(()=>resolve(null),2500))]);}catch(e){console.warn("Student profile check:",e);}if(studentProfile&&studentProfile.exists){console.info("[KULSHI] Student profile found; continuing to the app shell.");}if(!studentProfile)console.warn("[KULSHI] Student profile check timed out; opening the app without blocking startup.");sessionStorage.setItem("alam_demo_user",user.uid);showApp().catch(error=>{console.error("Open app after sign-in:",error);setLoginStatus("تعذر فتح التطبيق. تحقق من الاتصال ثم أعد المحاولة.","error");});ensureUserProfile(user).catch(error=>{console.error("User profile initialization:",error);});}else{sessionStorage.removeItem("alam_demo_user");presentLoginScreen();$("year").textContent=new Date().getFullYear();$("langBtn").textContent=lang==="ar"?"English":"العربية";}});
+ auth.onAuthStateChanged(user=>{if(user){if(accountRegistrationInProgress)return;sessionStorage.setItem("alam_demo_user",user.uid);showApp().catch(error=>{console.error("Open app after sign-in:",error);setLoginStatus("تعذر فتح التطبيق. تحقق من الاتصال ثم أعد المحاولة.","error");});ensureUserProfile(user).catch(error=>{console.error("User profile initialization:",error);});}else{sessionStorage.removeItem("alam_demo_user");presentLoginScreen();$("year").textContent=new Date().getFullYear();$("langBtn").textContent=lang==="ar"?"English":"العربية";}});
 }else{
  const authStatus=$("authMessage");
  if(authStatus)authStatus.textContent="خدمة تسجيل الدخول غير متاحة حالياً. تحقق من الاتصال بالإنترنت ثم أعد تحميل الصفحة.";
@@ -4273,7 +4273,8 @@ button{font-size:14px;line-height:1.4}
   status("جارٍ الاتصال بخدمة تسجيل الدخول…","loading");
   try{
    var a=authService();
-   await a.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+   // Firebase web Auth uses LOCAL persistence by default. Avoid awaiting setPersistence here:
+   // it can remain pending in Android WebViews with restricted IndexedDB/storage.
    await a.signInWithEmailAndPassword(email,password);
    status("تم تسجيل الدخول. جارٍ فتح التطبيق…","success");
    if(typeof window.showApp==="function")await window.showApp();
