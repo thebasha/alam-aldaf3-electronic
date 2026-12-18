@@ -25,19 +25,19 @@ function requireAdmin(request) {
   if (request.auth.token.admin !== true) throw new HttpsError("permission-denied", "هذه العملية للمدير فقط.");
   return uid;
 }
-// Identity-verified bootstrap for the designated primary owner account only.
+// UID allowlist bootstrap for the designated primary owner account only.
+const PRIMARY_ADMIN_UID = "Aigy7fJ5lsa4p4PCcmdAG76jGx63";
 exports.bootstrapPrimaryAdmin = onCall(async (request) => {
   if (!request.auth) throw new HttpsError("unauthenticated", "يجب تسجيل الدخول أولاً.");
-  const email = String(request.auth.token.email || "").trim().toLowerCase();
-  if (email !== "oskarbash86@gmail.com" || request.auth.token.email_verified !== true) {
-    throw new HttpsError("permission-denied", "يجب استخدام بريد المدير الرئيسي الموثّق.");
+  if (request.auth.uid !== PRIMARY_ADMIN_UID || request.auth.token.email_verified !== true) {
+    throw new HttpsError("permission-denied", "هذا الحساب غير مخوّل لاعتماد المدير الرئيسي.");
   }
   const auth = getAuth();
-  const user = await auth.getUser(request.auth.uid);
-  if (!user.emailVerified || String(user.email || "").trim().toLowerCase() !== "oskarbash86@gmail.com") {
-    throw new HttpsError("permission-denied", "تعذر التحقق من ملكية بريد المدير.");
+  const user = await auth.getUser(PRIMARY_ADMIN_UID);
+  if (!user.emailVerified) {
+    throw new HttpsError("permission-denied", "يجب توثيق البريد الإلكتروني للحساب أولاً.");
   }
-  await auth.setCustomUserClaims(user.uid, { ...(user.customClaims || {}), admin: true, superAdmin: true });
+  await auth.setCustomUserClaims(PRIMARY_ADMIN_UID, { ...(user.customClaims || {}), admin: true, superAdmin: true });
   return { success: true, message: "تم اعتماد صلاحية المدير الرئيسي." };
 });
 
