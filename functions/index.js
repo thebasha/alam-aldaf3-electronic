@@ -8,6 +8,7 @@ const { initializeApp } = require("firebase-admin/app");
 const { getFirestore, FieldValue } = require("firebase-admin/firestore");
 const { getStorage } = require("firebase-admin/storage");
 const { getMessaging } = require("firebase-admin/messaging");
+const { getAuth } = require("firebase-admin/auth");
 const crypto = require("node:crypto");
 
 initializeApp();
@@ -24,6 +25,22 @@ function requireAdmin(request) {
   if (request.auth.token.admin !== true) throw new HttpsError("permission-denied", "هذه العملية للمدير فقط.");
   return uid;
 }
+// Identity-verified bootstrap for the designated primary owner account only.
+exports.bootstrapPrimaryAdmin = onCall(async (request) => {
+  if (!request.auth) throw new HttpsError("unauthenticated", "يجب تسجيل الدخول أولاً.");
+  const email = String(request.auth.token.email || "").trim().toLowerCase();
+  if (email !== "oskarbash86@gmail.com" || request.auth.token.email_verified !== true) {
+    throw new HttpsError("permission-denied", "يجب استخدام بريد المدير الرئيسي الموثّق.");
+  }
+  const auth = getAuth();
+  const user = await auth.getUser(request.auth.uid);
+  if (!user.emailVerified || String(user.email || "").trim().toLowerCase() !== "oskarbash86@gmail.com") {
+    throw new HttpsError("permission-denied", "تعذر التحقق من ملكية بريد المدير.");
+  }
+  await auth.setCustomUserClaims(user.uid, { ...(user.customClaims || {}), admin: true, superAdmin: true });
+  return { success: true, message: "تم اعتماد صلاحية المدير الرئيسي." };
+});
+
 function validAmount(value) {
   return Number.isSafeInteger(value) && value > 0 && value <= 50000000;
 }
