@@ -2581,15 +2581,21 @@ async function showApp(){if(window.__kulshiAppReady)return;if(window.__kulshiApp
 
 applyLang();const startupTasks=[["المنشورات",loadApprovedListings],["المحفظة الرقمية",loadWalletAccount],["الملف الشخصي",loadProfileEditor],["الرسائل والشكاوى",loadMyFeedback],["صلاحيات المدير",checkAdminAccess],["طلب معلومات التحقق",loadMemberVerificationRequest],["اشتراك التاجر",loadTraderSubscription]];Promise.allSettled(startupTasks.map(async([label,task])=>{try{await task();}catch(error){console.error("App startup task failed ("+label+"):",error);}}));if(window.startAdMob)try{window.startAdMob();}catch(error){console.error("AdMob startup:",error);}window.__kulshiAppReady=true;}catch(error){console.error("Application startup failed:",error);window.__kulshiAppReady=false;document.getElementById("appView")?.classList.add("hidden");document.getElementById("nav")?.classList.add("hidden");document.getElementById("loginView")?.classList.remove("hidden");const message=document.getElementById("authMessage");if(message){message.textContent="تعذر إكمال تشغيل التطبيق. تحقق من اتصال الإنترنت ثم أعد المحاولة.";message.dataset.state="error";}throw error;}finally{window.__kulshiAppPromise=null;}})();return window.__kulshiAppPromise;}
 async function checkAdminAccess(){
- const btn=$("openAdminBtn"),state=$("adminAccessState");
- if(!auth.currentUser){if(btn)btn.classList.add("hidden");return false;}
+ const btn=$("openAdminBtn"),state=$("adminAccessState"),user=auth&&auth.currentUser;
+ if(!user){if(btn)btn.classList.add("hidden");return false;}
  try{
-  const token=await auth.currentUser.getIdTokenResult(true);
+  let token=await user.getIdTokenResult(true);
+  if(token.claims.admin!==true && String(user.email||"").trim().toLowerCase()==="oskarbash86@gmail.com" && user.emailVerified===true){
+   if(state){state.textContent="جارٍ اعتماد المدير الرئيسي…";state.className="badge";}
+   await walletFunctions.httpsCallable("bootstrapPrimaryAdmin")({});
+   await user.getIdToken(true);
+   token=await user.getIdTokenResult(true);
+  }
   const ok=token.claims.admin===true;
   if(btn)btn.classList.toggle("hidden",!ok);
-  if(state){state.textContent=ok?"مدير معتمد":"حساب عميل";state.className=ok?"badge ok":"badge no";}
+  if(state){state.textContent=ok?"مدير رئيسي معتمد":"حساب غير مخوّل";state.className=ok?"badge ok":"badge no";}
   return ok;
- }catch(e){console.error("Admin claim check:",e);if(btn)btn.classList.add("hidden");if(state){state.textContent="تعذر التحقق";state.className="badge no";}return false;}
+ }catch(e){console.error("Admin claim check:",e);if(btn)btn.classList.add("hidden");if(state){state.textContent=e.code==="functions/not-found"?"ميزة اعتماد المدير بانتظار نشر وظائف Firebase":"تعذر اعتماد المدير: "+(e.message||"تحقق من البريد");state.className="badge no";}return false;}
 }
 function formatAdminDate(value){try{const d=value&&typeof value.toDate==="function"?value.toDate():null;return d?d.toLocaleString("ar-IQ"):"—";}catch{return "—";}}
 
