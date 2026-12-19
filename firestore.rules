@@ -27,7 +27,7 @@ service cloud.firestore {
     function validUserProfile(uid) {
       return request.resource.data.keys().hasOnly([
         'uid', 'displayName', 'email', 'phone', 'createdAt', 'verificationMethod', 'phoneVerified', 'emailVerified', 'teacherSubject', 'teacherStage', 'teacherInstitution', 'stadiumName', 'stadiumType', 'stadiumGovernorate', 'stadiumCity', 'stadiumAddress', 'stadiumPhone', 'stadiumPricePerHourIQD', 'stadiumDescription',
-        'nickname', 'username', 'about', 'hideEmail', 'hidePhone', 'photoData', 'locationSharingEnabled', 'locationPrecision', 'accountType', 'requestedRole', 'shopName', 'governorate', 'city', 'businessActivity', 'taxiVehicle', 'taxiPlate', 'taxiGovernorate', 'taxiCity', 'subscriptionStatus', 'capabilities', 'updatedAt'
+        'nickname', 'username', 'about', 'hideEmail', 'hidePhone', 'photoData', 'locationSharingEnabled', 'locationPrecision', 'accountType', 'requestedRole', 'shopName', 'governorate', 'city', 'businessActivity', 'taxiVehicle', 'taxiPlate', 'taxiGovernorate', 'taxiCity', 'subscriptionStatus', 'capabilities', 'roleSpecificDetail', 'updatedAt'
       ])
       && request.resource.data.uid == uid
       && request.resource.data.displayName is string
@@ -71,6 +71,7 @@ service cloud.firestore {
       && (!('governorate' in request.resource.data) || (request.resource.data.governorate is string && request.resource.data.governorate.size() <= 50))
       && (!('city' in request.resource.data) || (request.resource.data.city is string && request.resource.data.city.size() <= 80))
       && (!('businessActivity' in request.resource.data) || (request.resource.data.businessActivity is string && request.resource.data.businessActivity.size() <= 80))
+      && (!('roleSpecificDetail' in request.resource.data) || (request.resource.data.roleSpecificDetail is string && request.resource.data.roleSpecificDetail.size() <= 800))
       && request.resource.data.capabilities is list
       && request.resource.data.capabilities.hasOnly(['request', 'purchase', 'delivery', 'taxi_delivery'])
       && request.resource.data.createdAt == request.time;
@@ -302,7 +303,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['uid', 'currentRole', 'requestedRole', 'note', 'status', 'createdAt', 'updatedAt'])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.requestedRole in ['consumer', 'trader', 'office', 'doctor', 'pharmacy', 'teacher', 'taxi', 'stadium']
-        && request.resource.data.currentRole in ['consumer', 'trader_pending', 'office_pending', 'doctor_pending', 'pharmacy_pending', 'teacher_pending', 'taxi_pending', 'stadium_pending']
+        && request.resource.data.currentRole in ['consumer', 'trader', 'office', 'doctor', 'pharmacy', 'teacher', 'taxi', 'stadium', 'trader_pending', 'office_pending', 'doctor_pending', 'pharmacy_pending', 'teacher_pending', 'taxi_pending', 'stadium_pending']
         && request.resource.data.note is string
         && request.resource.data.note.size() <= 400
         && request.resource.data.status == 'pending'
