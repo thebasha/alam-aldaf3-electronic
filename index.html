@@ -1718,7 +1718,7 @@ body:has(#loginView:not(.hidden)) #loginView .entry-ad-arrow{color:#ffda68!impor
  async function sendMessage(e){e.preventDefault();const u=auth&&auth.currentUser;if(!u){chatStatus("سجّل الدخول أولاً.");return;}const text=$("fmChatText").value.trim(),file=voiceFile||$("fmChatFile").files[0];if(!text&&!file)return;if(text.length>1000||/(https?:\/\/|www\.)/i.test(text)){chatStatus("تأكد من النص؛ الروابط الخارجية غير مسموحة.");return;}if(file&&(!/^(image\/(jpeg|png|webp)|video\/(mp4|webm|quicktime)|audio\/[a-z0-9.+-]+(?:;[a-z0-9=.+-]+)*)$/i.test(file.type)||file.size>50*1024*1024)){chatStatus("الملف غير مدعوم أو أكبر من 50 ميغابايت.");return;}const b=$("fmChatSend");b.disabled=true;let path="";try{const p=await db.collection("users").doc(u.uid).get(),d=p.exists?p.data():{},name=String(d.nickname||d.shopName||d.displayName||u.displayName||"مستخدم").slice(0,80);let url="",type="";if(file){const clean=(file.name||"attachment").replace(/[^a-zA-Z0-9._-]/g,"_").slice(-80);path="market-group-media/"+groupId+"/"+u.uid+"/"+Date.now()+"-"+clean;const task=firebase.storage().ref().child(path).put(file,{contentType:file.type});task.on("state_changed",snap=>chatStatus("جارٍ الرفع "+Math.round(snap.bytesTransferred/snap.totalBytes*100)+"%"));await task;url=await firebase.storage().ref().child(path).getDownloadURL();type=file.type;}const preview=replyTarget?replyTarget.preview:"";await db.collection("marketGroups").doc(groupId).collection("messages").add({uid:u.uid,userName:name,text:text,mediaPath:path,mediaUrl:url,mediaType:type,replyTo:replyTarget?replyTarget.id:"",replyPreview:preview,createdAt:firebase.firestore.FieldValue.serverTimestamp()});$("fmChatText").value="";$("fmChatFile").value="";voiceFile=null;setReply(null);chatStatus("");}catch(err){console.error("send group message",err);if(path)try{await firebase.storage().ref().child(path).delete();}catch(_){}chatStatus("تعذر الإرسال. افحص اتصال الإنترنت وصلاحيات Firebase.");}finally{b.disabled=false;}}
  async function toggleReaction(id){const u=auth&&auth.currentUser;if(!u)return;const r=db.collection("marketGroups").doc(groupId).collection("messages").doc(id).collection("reactions").doc(u.uid);try{const s=await r.get();if(s.exists)await r.delete();else await r.set({uid:u.uid,reaction:"❤️",createdAt:firebase.firestore.FieldValue.serverTimestamp()});}catch(e){console.error(e);chatStatus("تعذر تسجيل الإعجاب.");}}
  function startVoice(){if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==="undefined"){chatStatus("التسجيل الصوتي غير مدعوم في هذا المتصفح.");return;}if(voiceRecorder&&voiceRecorder.state==="recording"){voiceRecorder.stop();return;}navigator.mediaDevices.getUserMedia({audio:true}).then(stream=>{voiceStream=stream;const mime=["audio/webm;codecs=opus","audio/webm","audio/mp4"].find(t=>MediaRecorder.isTypeSupported(t))||"";voiceRecorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);const chunks=[];voiceRecorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};voiceRecorder.onstop=()=>{stream.getTracks().forEach(t=>t.stop());voiceStream=null;const blob=new Blob(chunks,{type:voiceRecorder.mimeType||"audio/webm"});voiceFile=new File([blob],"voice-message."+(blob.type.includes("mp4")?"m4a":"webm"),{type:blob.type});$("fmChatFile").value="";chatStatus("تم تجهيز البصمة الصوتية. اضغط إرسال.");$("fmChatRecord").textContent="🎙 تسجيل من جديد";};voiceRecorder.start();$("fmChatRecord").textContent="■ إيقاف التسجيل";chatStatus("جارٍ التسجيل الصوتي...");}).catch(e=>{console.error(e);chatStatus("اسمح باستخدام الميكروفون لتسجيل الصوت.");});}
- function start(){if(!auth||!db||!auth.currentUser)return;if(groupsOff)groupsOff();groupsOff=db.collection("marketGroups").orderBy("createdAt","asc").limit(80).onSnapshot(s=>{window.__fmGroupRows=s.docs.map(d=>({id:d.id,...d.data()}));renderGroups(window.__fmGroupRows);},e=>console.warn("group list",e));if(!msgOff)switchGroup(groupId,groupName);}
+ function start(){if(!auth||!db||!auth.currentUser||!$("fridayMarketPage")?.classList.contains("active"))return;if(groupsOff)groupsOff();groupsOff=db.collection("marketGroups").orderBy("createdAt","asc").limit(80).onSnapshot(s=>{window.__fmGroupRows=s.docs.map(d=>({id:d.id,...d.data()}));renderGroups(window.__fmGroupRows);},e=>console.warn("group list",e));if(!msgOff)switchGroup(groupId,groupName);}
  function install(){const root=$("friday-group-chat-v1");if(!root||root.dataset.ready)return;root.dataset.ready="1";$("fmGroupCreateForm").addEventListener("submit",createGroup);$("fmChatForm").addEventListener("submit",sendMessage);$("fmChatAttach").addEventListener("click",()=>$("fmChatFile").click());$("fmChatFile").addEventListener("change",()=>{voiceFile=null;const f=$("fmChatFile").files[0];chatStatus(f?"مرفق جاهز: "+f.name:"");});$("fmChatRecord").addEventListener("click",startVoice);$("fmChatCancelReply").addEventListener("click",()=>setReply(null));root.addEventListener("click",e=>{const g=e.target.closest("[data-fm-group]");if(g){const id=g.dataset.fmGroup,name=id==="general"?general.name:(window.__fmGroupRows||[]).find(x=>x.id===id)?.name||"المجموعة";if(id!==groupId)switchGroup(id,name);return;}const like=e.target.closest("[data-fm-chat-like]");if(like){toggleReaction(like.dataset.fmChatLike);return;}const reply=e.target.closest("[data-fm-chat-reply]");if(reply){const m=messages.find(x=>x.id===reply.dataset.fmChatReply);if(m)setReply(m);}});if(auth&&auth.currentUser)start();}
  const prev=window.showPage;if(typeof prev==="function")window.showPage=function(id){prev(id);if(id==="fridayMarketPage")start();};
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install,{once:true});else install();
@@ -5605,7 +5605,7 @@ const observer=new MutationObserver(install);observer.observe(document.body,{chi
   }catch(e){if(mediaPath)try{await firebase.storage().ref().child(mediaPath).delete();}catch(_){}console.error(e);msg("تعذر إرسال التعليق أو رفع المرفق. لم يتم تأكيد النشر؛ يمكنك المحاولة مجدداً.",true);return false;}
  }
  function start(){
-  if(!auth||!db)return;
+  if(!auth||!db||!$("fridayMarketPage")?.classList.contains("active"))return;
   if(settingStop)settingStop();if(postsStop)postsStop();
   auth.currentUser&&auth.currentUser.getIdTokenResult(true).then(t=>{admin=t.claims.admin===true||auth.currentUser.uid==="Aigy7fJ5lsa4p4PCcmdAG76jGx63";}).catch(()=>{admin=false;});
   settingStop=db.collection("appSettings").doc("fridayMarket").onSnapshot(s=>{enabled=s.exists?s.data().enabled===true:false;const toggle=$("fmAdminToggle");if(toggle){toggle.textContent=enabled?"إيقاف السوق":"إعادة تفعيل السوق";toggle.classList.toggle("hidden",!admin);}if(!enabled&&!admin){stopChildren();$("fmStories").innerHTML="";$("fmPosts").innerHTML='<div class="fm-alert">سوق الجمعة متوقف مؤقتاً من المدير.</div>';$("fmPublishForm").classList.add("hidden");}else{$("fmPublishForm").classList.remove("hidden");}});
@@ -11439,3 +11439,91 @@ body:has(#loginView.loginwrap:not(.hidden)){
 #appView .badge.warning,#appView .tag.warning{background:#FFF6E5;color:var(--warning)}
 #appView .badge.error,#appView .tag.error{background:#FDECEC;color:var(--error)}
 </style>
+
+<!-- Final UX pass: flat Facebook-style sidebar, WhatsApp-style Friday Market, and lighter rendering. -->
+<style id="kulshi-flat-sidebar-whatsapp-performance-v1">
+#bashaDrawer{background:#fff!important;color:#172033!important;border-left:1px solid #dce3eb!important;box-shadow:-10px 0 32px #0f172a20!important}
+#bashaDrawer .basha-drawer-head{border-bottom:1px solid #e5eaf0!important}
+#bashaDrawer .basha-drawer-head strong{color:#172033!important;font-size:19px!important}
+#bashaDrawer .basha-drawer-head button{background:#eef2f6!important;color:#334155!important}
+#bashaDrawer nav{display:grid!important;gap:5px!important}
+#bashaDrawer nav .kulshi-side-link,#bashaDrawer nav .kulshi-side-extra{display:flex!important;align-items:center!important;gap:12px!important;width:100%!important;min-height:48px!important;padding:9px 12px!important;border:0!important;border-radius:11px!important;background:transparent!important;color:#172033!important;text-align:right!important;font-size:14px!important;font-weight:700!important}
+#bashaDrawer nav .kulshi-side-link:active,#bashaDrawer nav .kulshi-side-extra:active{background:#e8f0fe!important}
+#bashaDrawer nav .kulshi-side-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:50%;background:#edf2f7;font-size:18px}
+#bashaDrawer nav .kulshi-side-more{display:flex;align-items:center;justify-content:center;width:100%;min-height:42px;margin:5px 0;padding:9px;border:0;border-radius:10px;background:#edf2f7;color:#334155;font-weight:800}
+#bashaDrawer .basha-drawer-tools{display:none!important}
+#bashaDrawer #bashaDrawerLogout{width:100%;margin-top:12px;padding:12px;border-radius:11px}
+#fridayMarketPage #friday-group-chat-v1{display:grid!important;grid-template-columns:1fr!important;gap:8px!important;margin:8px 0 12px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;color:#172033!important}
+#fridayMarketPage #friday-group-chat-v1 .fm-groups-head{display:flex!important;align-items:center!important;justify-content:space-between!important;padding:12px 14px!important;border:1px solid #dce4eb!important;border-radius:14px 14px 0 0!important;background:#f8fafc!important}
+#fridayMarketPage #friday-group-chat-v1 .fm-groups-head h3{margin:0!important;color:#172033!important;font-size:16px!important}
+#fridayMarketPage #friday-group-chat-v1 .fm-group-create{display:none!important}
+#fridayMarketPage #friday-group-chat-v1 .fm-group-list{display:flex!important;gap:7px!important;max-height:none!important;overflow-x:auto!important;padding:7px 9px!important;border:1px solid #dce4eb!important;border-top:0!important;background:#fff!important;scrollbar-width:none!important}
+#fridayMarketPage #friday-group-chat-v1 .fm-group-list button{flex:0 0 auto!important;min-width:max-content!important;padding:8px 12px!important;border:1px solid #dce4eb!important;border-radius:20px!important;background:#f1f5f9!important;color:#334155!important;font-size:12px!important}
+#fridayMarketPage #friday-group-chat-v1 .fm-group-list button.active{background:#dbeafe!important;border-color:#93c5fd!important;color:#1d4ed8!important}
+#fridayMarketPage #friday-group-chat-v1 .fm-chat{min-height:calc(100dvh - 260px)!important;border:1px solid #dce4eb!important;border-radius:0 0 16px 16px!important;background:#0b141a!important;overflow:hidden!important}
+#fridayMarketPage #friday-group-chat-v1 .fm-chat-head{padding:13px 15px!important;background:#202c33!important;border-bottom:1px solid #34434b!important;color:#f1f5f9!important;font-size:14px!important}
+#fridayMarketPage #friday-group-chat-v1 .fm-chat-messages{height:calc(100dvh - 390px)!important;min-height:300px!important;max-height:620px!important;padding:14px 11px!important;gap:10px!important;overflow-y:auto!important;background-color:#0b141a!important;background-image:radial-gradient(#26343b 0.7px,transparent 0.7px)!important;background-size:18px 18px!important}
+#fridayMarketPage #friday-group-chat-v1 .fm-chat-message{max-width:min(86%,440px)!important;align-self:flex-start!important;padding:9px 11px!important;border:0!important;border-radius:12px 12px 12px 3px!important;background:#202c33!important;color:#e9edef!important;box-shadow:0 1px 1px #0003!important}
+#fridayMarketPage #friday-group-chat-v1 .fm-chat-message.mine{align-self:flex-end!important;background:#005c4b!important;color:#e9edef!important;border-radius:12px 12px 3px 12px!important}
+#fridayMarketPage #friday-group-chat-v1 .fm-chat-message-head{color:#80c7b3!important;font-size:11px!important}
+#fridayMarketPage #friday-group-chat-v1 .fm-chat-message p{color:#e9edef!important;font-size:14px!important;line-height:1.6!important}
+#fridayMarketPage #friday-group-chat-v1 .fm-chat-message time{color:#aebac1!important}
+#fridayMarketPage #friday-group-chat-v1 .fm-chat-reply-preview{background:#142c32!important;color:#c8d7d9!important;border-color:#53bdeb!important}
+#fridayMarketPage #friday-group-chat-v1 .fm-chat-actions button{color:#b8c8ce!important}
+#fridayMarketPage #friday-group-chat-v1 .fm-chat-actions button.liked{color:#ff8fa3!important}
+#fridayMarketPage #friday-group-chat-v1 .fm-chat-composer{padding:9px!important;background:#202c33!important;border-top:1px solid #34434b!important}
+#fridayMarketPage #friday-group-chat-v1 .fm-chat-composer textarea{min-height:43px!important;max-height:110px!important;border:1px solid #40515a!important;border-radius:12px!important;background:#2a3942!important;color:#f1f5f9!important}
+#fridayMarketPage #friday-group-chat-v1 .fm-chat-composer textarea::placeholder{color:#b2bec5!important}
+#fridayMarketPage #friday-group-chat-v1 .fm-chat-composer-tools{gap:6px!important}
+#fridayMarketPage #friday-group-chat-v1 .fm-chat-composer-tools button{min-height:38px!important;padding:8px 10px!important;border:0!important;border-radius:10px!important;background:#34454f!important;color:#e9edef!important;font-size:12px!important}
+#fridayMarketPage #friday-group-chat-v1 .fm-chat-composer-tools button.send{background:#008f75!important;color:#fff!important}
+#fridayMarketPage .fm-feed{display:none!important}
+#fridayMarketPage .fm-head h2{color:#172033!important}
+#fridayMarketPage .fm-head .fm-hint{color:#64748b!important}
+#fridayMarketPage #fmStatus{color:#475569!important}
+#appView .fm-post,#appView .fm-chat-message,#appView .service,#appView .store-item{content-visibility:auto;contain-intrinsic-size:auto 150px}
+@media(max-width:640px){#fridayMarketPage #friday-group-chat-v1 .fm-chat{min-height:calc(100dvh - 225px)!important}#fridayMarketPage #friday-group-chat-v1 .fm-chat-messages{height:calc(100dvh - 355px)!important;min-height:260px!important}#fridayMarketPage #friday-group-chat-v1 .fm-chat-message{max-width:90%!important}}
+@media(prefers-reduced-motion:reduce){#bashaDrawer,#bashaDrawer *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style>
+<script id="kulshi-flat-sidebar-whatsapp-performance-v1">
+(function(){
+ "use strict";
+ const $=id=>document.getElementById(id);
+ function installFlatMenu(){
+  const drawer=$("bashaDrawer"),nav=drawer&&drawer.querySelector("nav");
+  if(!drawer||!nav||nav.dataset.flatMenu==="1")return;
+  nav.dataset.flatMenu="1";nav.innerHTML="";
+  const close=()=>{$("bashaDrawer")?.classList.remove("open");$("bashaDrawerBackdrop")?.classList.remove("open");};
+  const add=(icon,label,fn,extra=false)=>{const b=document.createElement("button");b.type="button";b.className=extra?"kulshi-side-extra":"kulshi-side-link";b.innerHTML='<span class="kulshi-side-icon" aria-hidden="true">'+icon+'</span><span>'+label+'</span>';b.addEventListener("click",()=>{close();fn();});nav.appendChild(b);return b;};
+  const go=id=>{if(typeof window.showPage==="function")window.showPage(id);};
+  add("👤","ملفي الشخصي",()=>go("profile"));
+  add("💳","محفظتي",()=>go("wallet"));
+  add("👥","الأصدقاء",()=>go("alamFriendsPage"));
+  add("🚕","التكسي والتوصيل",()=>go("transport"));
+  add("🟣","سوق الجمعة",()=>go("fridayMarketPage"));
+  add("🛍️","نشر منتج أو إعلان",()=>go("publish"));
+  add("🛡️","لوحة الإدارة",()=>{if($("openAdminBtn"))$("openAdminBtn").click();else if(typeof window.loadAdminDashboard==="function")Promise.resolve(window.loadAdminDashboard()).then(()=>go("adminDashboard"));});
+  const more=document.createElement("button");more.type="button";more.className="kulshi-side-more";more.textContent="⌄ عرض المزيد";nav.appendChild(more);
+  const extra=document.createElement("div");extra.hidden=true;extra.style.cssText="display:none;gap:5px";nav.appendChild(extra);
+  const addExtra=(icon,label,fn)=>{const b=document.createElement("button");b.type="button";b.className="kulshi-side-extra";b.innerHTML='<span class="kulshi-side-icon" aria-hidden="true">'+icon+'</span><span>'+label+'</span>';b.addEventListener("click",()=>{close();fn();});extra.appendChild(b);};
+  addExtra("✉️","الاقتراحات والشكاوى",()=>go("alamFeedbackPage"));
+  addExtra("💬","رسائلي",()=>go("alamMessagesPage"));
+  addExtra("🧾","مشترياتي والفواتير",()=>{go("profile");setTimeout(()=>$("bashaPurchaseHistory")?.scrollIntoView({behavior:"smooth",block:"start"}),160);});
+  addExtra("📦","البيع والمخزون",()=>{go("adminDashboard");setTimeout(()=>$("adminInventoryPanel")?.scrollIntoView({behavior:"smooth",block:"start"}),160);});
+  const tools=$("bashaDrawerTools");
+  if(tools){
+   const invite=$("bashaInviteFriends");if(invite){const b=invite.cloneNode(true);b.className="kulshi-side-extra";b.innerHTML='<span class="kulshi-side-icon">👥</span><span>دعوة الأصدقاء</span>';b.addEventListener("click",()=>{close();invite.click();});extra.appendChild(b);}
+   const settings=tools.querySelector('[data-basha-action="settings"]');if(settings){const b=settings.cloneNode(true);b.className="kulshi-side-extra";b.innerHTML='<span class="kulshi-side-icon">⚙️</span><span>الإعدادات</span>';b.addEventListener("click",()=>{close();settings.click();});extra.appendChild(b);}
+   const about=tools.querySelector('[data-basha-action="about"]');if(about){const b=about.cloneNode(true);b.className="kulshi-side-extra";b.innerHTML='<span class="kulshi-side-icon">ℹ️</span><span>حول التطبيق</span>';b.addEventListener("click",()=>{close();about.click();});extra.appendChild(b);}
+  }
+  more.addEventListener("click",()=>{extra.hidden=!extra.hidden;extra.style.display=extra.hidden?"none":"grid";more.textContent=extra.hidden?"⌄ عرض المزيد":"⌃ عرض أقل";});
+ }
+ function installMediaHints(){
+  const root=$("appView");if(!root||root.dataset.mediaHints==="1")return;root.dataset.mediaHints="1";
+  const apply=node=>{if(!node||node.nodeType!==1)return;if(node.matches("img")){if(!node.hasAttribute("loading"))node.loading="lazy";if(!node.hasAttribute("decoding"))node.decoding="async";}node.querySelectorAll?.("img").forEach(img=>{if(!img.hasAttribute("loading"))img.loading="lazy";if(!img.hasAttribute("decoding"))img.decoding="async";});node.querySelectorAll?.("video").forEach(v=>{if(!v.hasAttribute("preload"))v.preload="metadata";});};
+  apply(root);new MutationObserver(records=>records.forEach(r=>r.addedNodes.forEach(apply))).observe(root,{childList:true,subtree:true});
+ }
+ function init(){installFlatMenu();installMediaHints();}
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+})();
+</script>
