@@ -3437,7 +3437,7 @@ body:has(#appView:not(.hidden)) .basha-side-tools{display:flex}
      if(target.startsWith("action:")){
       const action=target.slice(7);
       if(action==="invite"){document.getElementById("bashaInviteFriends")?.click();return;}
-      if(action==="admin"){if(typeof window.loadAdminDashboard==="function")await window.loadAdminDashboard();else document.getElementById("openAdminBtn")?.click();}
+      if(action==="admin"){const adminEntry=document.getElementById("openAdminBtn");if(!adminEntry)throw new Error("تعذر العثور على مدخل لوحة المدير.");adminEntry.click();}
       else document.querySelector('[data-basha-action="'+action+'"]')?.click();
      }else{
       const el=document.getElementById(target);
@@ -5969,7 +5969,7 @@ body:has(#appView:not(.hidden)) .top .welcome{display:none!important}
  const close=()=>{drawer.classList.remove("open");backdrop?.classList.remove("open");};
  function openPage(id,target){
   close();
-  if(id==="admin"){if(typeof window.loadAdminDashboard==="function")Promise.resolve(window.loadAdminDashboard()).then(()=>window.showPage("adminDashboard")).catch(()=>alert("منطقة الإدارة متاحة لحساب المدير المعتمد فقط."));else $("openAdminBtn")?.click();return;}
+  if(id==="admin"){const adminEntry=$("openAdminBtn");if(adminEntry)adminEntry.click();else alert("تعذر العثور على مدخل لوحة المدير.");return;}
   if(id==="logout"){close();$("logoutBtn")?.click();return;}
   window.showPage(id);
   if(id==="profile"&&target){setTimeout(()=>$(target)?.scrollIntoView({behavior:"smooth",block:"start"}),180);}
