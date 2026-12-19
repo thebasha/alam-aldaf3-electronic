@@ -305,7 +305,7 @@ service cloud.firestore {
         && request.resource.data.requestedRole in ['consumer', 'trader', 'office', 'doctor', 'pharmacy', 'teacher', 'taxi', 'stadium']
         && request.resource.data.currentRole in ['consumer', 'trader', 'office', 'doctor', 'pharmacy', 'teacher', 'taxi', 'stadium', 'trader_pending', 'office_pending', 'doctor_pending', 'pharmacy_pending', 'teacher_pending', 'taxi_pending', 'stadium_pending']
         && request.resource.data.note is string
-        && request.resource.data.note.size() <= 400
+        && request.resource.data.note.size() <= 800
         && request.resource.data.status == 'pending'
         && request.resource.data.createdAt == request.time
         && request.resource.data.updatedAt == request.time
@@ -324,7 +324,7 @@ service cloud.firestore {
           && request.resource.data.requestedRole in ['trader', 'office']
           && request.resource.data.currentRole in ['consumer', 'trader_pending', 'office_pending']
           && request.resource.data.note is string
-          && request.resource.data.note.size() <= 400
+          && request.resource.data.note.size() <= 800
           && request.resource.data.status == 'pending'
           && request.resource.data.createdAt == request.time
           && request.resource.data.updatedAt == request.time
