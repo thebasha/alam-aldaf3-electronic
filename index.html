@@ -5982,7 +5982,7 @@ body:has(#appView:not(.hidden)) .top .welcome{display:none!important}
  if(!nav)return;
  const backdrop=$("bashaDrawerBackdrop");
  const close=()=>{drawer.classList.remove("open");backdrop?.classList.remove("open");};
- function openPage(id,target){
+ async function openPage(id,target){
   close();
   if(id==="admin"){if(typeof window.loadAdminDashboard==="function"){try{await window.loadAdminDashboard();}catch(error){console.error(error);alert(error?.message||"تعذر فتح لوحة الإدارة.");}}else alert("تعذر تحميل لوحة الإدارة. أعد تحميل التطبيق ثم حاول مجدداً.");return;}
   if(id==="logout"){close();$("logoutBtn")?.click();return;}
