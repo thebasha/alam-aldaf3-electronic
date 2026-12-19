@@ -1987,7 +1987,7 @@ function loadApprovedListings(){
   if(!user){window.__approvedListings=[];renderStore();renderHomeCustomerListings();return;}
   const rows=new Map(),statuses=["approved","sold_out","sold"];
   const homeListingsRoot=$("homeCustomerListings");if(homeListingsRoot)homeListingsRoot.innerHTML='<div class="panel empty">جارٍ تحميل المنشورات والمنتجات…</div>';
-  let firstListingsSnapshot=false;const firstListingsTimer=setTimeout(()=>{if(!firstListingsSnapshot&&homeListingsRoot)homeListingsRoot.innerHTML='<div class="panel empty">ما زال تحميل المنشورات متأخراً. تحقق من الاتصال ثم أعد المحاولة.<br><button type="button" class="secondary" id="retryHomeListings">إعادة تحميل المنشورات</button></div>';const retry=$("retryHomeListings");if(retry)retry.addEventListener("click",loadApprovedListings);},12000);
+  let firstListingsSnapshot=false;const firstListingsTimer=setTimeout(()=>{if(!firstListingsSnapshot&&homeListingsRoot)homeListingsRoot.innerHTML='<div class="panel empty">لم يصل رد Firebase بعد. قد يكون الاتصال محجوباً أو صلاحية قراءة listings غير متاحة. أعد المحاولة بعد إعادة الاتصال.<br><button type="button" class="secondary" id="retryHomeListings">إعادة تحميل المنشورات</button></div>';const retry=$("retryHomeListings");if(retry)retry.addEventListener("click",async()=>{retry.disabled=true;retry.textContent="جارٍ إعادة الاتصال…";try{if(db&&db.enableNetwork)await db.enableNetwork();}catch(networkError){console.warn("Firestore network re-enable:",networkError);}loadApprovedListings();});},8000);
   const watch=db.collection("listings").where("status","in",statuses).limit(150).onSnapshot(snap=>{
    firstListingsSnapshot=true;clearTimeout(firstListingsTimer);rows.clear();
    snap.docs.forEach(d=>{
@@ -1999,7 +1999,7 @@ function loadApprovedListings(){
    if(typeof renderCommunityListings==="function")renderCommunityListings();
    document.dispatchEvent(new CustomEvent("alam:listings-live-updated"));
    const stamp=$("listingsLastUpdated");if(stamp)stamp.textContent="آخر تحديث مباشر: "+new Date().toLocaleTimeString("ar-IQ");
-  },error=>{console.error("Public listings live listener failed:",error);clearTimeout(firstListingsTimer);if(homeListingsRoot)homeListingsRoot.innerHTML='<div class="panel empty">تعذر تحميل المنشورات من Firebase. قد تكون المشكلة في الاتصال أو صلاحيات قراءة الإعلانات.<br><button type="button" class="secondary" id="retryHomeListings">إعادة المحاولة</button></div>';const retry=$("retryHomeListings");if(retry)retry.addEventListener("click",loadApprovedListings);});
+  },error=>{console.error("Public listings live listener failed:",error);clearTimeout(firstListingsTimer);if(homeListingsRoot)homeListingsRoot.innerHTML='<div class="panel empty">تعذر تحميل المنشورات من Firebase ('+escapeHtml(error?.code||"unknown")+'). '+escapeHtml(error?.message||"تحقق من صلاحية قراءة listings وقواعد Firestore والاتصال.")+'<br><button type="button" class="secondary" id="retryHomeListings">إعادة تحميل المنشورات</button></div>';const retry=$("retryHomeListings");if(retry)retry.addEventListener("click",async()=>{retry.disabled=true;retry.textContent="جارٍ إعادة الاتصال…";try{if(db&&db.enableNetwork)await db.enableNetwork();}catch(networkError){console.warn("Firestore network re-enable:",networkError);}loadApprovedListings();});});
   approvedListingsUnsubscribe.push(watch);
  }catch(e){console.error("Public listings unavailable:",e);const root=$("homeCustomerListings");if(root)root.innerHTML='<div class="panel empty">تعذر تشغيل تحميل المنشورات. أعد المحاولة بعد التأكد من اتصال الإنترنت.</div>';}
 }
@@ -2816,13 +2816,17 @@ async function loadAdminDashboard(){
  $("adminOrdersList").innerHTML='<div class="panel empty">جارٍ تحميل الطلبات…</div>';
  $("adminListingsList").innerHTML='<div class="panel empty">جارٍ تحميل الإعلانات…</div>';
  try{
-  const [ordersSnap,listingsSnap,usersSnap,feedbackSnap,productOrdersSnap]=await Promise.all([
+  const adminReads=await Promise.allSettled([
    db.collection("orders").orderBy("createdAt","desc").limit(100).get(),
    db.collection("listings").orderBy("createdAt","desc").limit(100).get(),
    db.collection("users").orderBy("createdAt","desc").limit(300).get(),
    db.collection("feedback").orderBy("createdAt","desc").limit(100).get(),
    db.collection("productOrders").orderBy("createdAt","desc").limit(100).get()
   ]);
+  const adminReadNames=["الطلبات","الإعلانات","الأعضاء","الرسائل","طلبات شراء المنتجات"];
+  const adminReadErrors=adminReads.map((r,i)=>r.status==="rejected"?adminReadNames[i]+": "+(r.reason?.code||r.reason?.message||"تعذر التحميل"):null).filter(Boolean);
+  const emptySnap={docs:[],size:0};
+  const [ordersSnap,listingsSnap,usersSnap,feedbackSnap,productOrdersSnap]=adminReads.map(r=>r.status==="fulfilled"?r.value:emptySnap);
   const isRemovedAdminRequest=o=>Boolean(o&&(o.isDeleted===true||o.deleted===true||o.deletedAt||["deleted","removed","archived","cancelled","canceled"].includes(String(o.status||"").toLowerCase())));
   const orders=ordersSnap.docs.map(d=>({id:d.id,...d.data()})).filter(o=>!isRemovedAdminRequest(o));
   const listings=listingsSnap.docs.map(d=>({id:d.id,...d.data()}));
@@ -2844,7 +2848,11 @@ async function loadAdminDashboard(){
   await loadAdminSubscriptions();
   await loadVerificationSettings();
   await loadVerificationSubmissions();
- }catch(e){console.error("Admin dashboard:",e);$("adminOrdersList").innerHTML='<div class="panel empty">تعذر تحميل البيانات. تحقق من نشر قواعد Firestore وصلاحية المدير.</div>'; $("adminListingsList").innerHTML="";$("adminUsersList").innerHTML="";}
+  if(adminReadErrors.length){
+   const notice=document.createElement("div");notice.className="panel empty";notice.style.border="1px solid #d97706";notice.textContent="بعض أقسام الإدارة لم تُحمّل: "+adminReadErrors.join(" | ")+" . بقيت الأقسام الأخرى متاحة؛ افحص قواعد Firestore والاتصال.";
+   $("adminDashboard").prepend(notice);
+  }
+ }catch(e){console.error("Admin dashboard:",e);$("adminOrdersList").innerHTML='<div class="panel empty">تعذر تحميل بيانات الإدارة: '+escapeHtml(e?.code||e?.message||"خطأ غير معروف")+'. تحقق من صلاحية المدير وقواعد Firestore.</div>';}
 }
 
 document.addEventListener("click",async e=>{const t=e.target.closest("[data-taxi-subscription]");if(t){if(!(await checkAdminAccess()))return;const uid=t.dataset.taxiSubscription,active=t.dataset.active==="true";if(!confirm(active?"إيقاف اشتراك صاحب التكسي مؤقتاً؟":"تفعيل اشتراك صاحب التكسي؟"))return;t.disabled=true;try{await db.collection("users").doc(uid).update({subscriptionStatus:active?"inactive":"active",subscriptionStatusUpdatedAt:firebase.firestore.FieldValue.serverTimestamp(),subscriptionStatusUpdatedBy:auth.currentUser.uid});await loadAdminDashboard();}catch(err){console.error(err);alert("تعذر تحديث اشتراك التكسي. تحقق من صلاحية المدير وقواعد Firestore.");}finally{t.disabled=false;}return;}const b=e.target.closest("[data-user-ban]");if(!b)return;if(!(await checkAdminAccess()))return;const uid=b.dataset.userBan,wasBanned=b.dataset.banned==="true";if(!confirm(wasBanned?"رفع الحظر عن هذا المستخدم؟":"إيقاف / حظر هذا المستخدم ومنعه من استخدام التطبيق؟"))return;b.disabled=true;try{await db.collection("users").doc(uid).update({accountStatus:wasBanned?"active":"banned",accountStatusUpdatedAt:firebase.firestore.FieldValue.serverTimestamp(),accountStatusUpdatedBy:auth.currentUser.uid});await loadAdminDashboard();}catch(err){console.error(err);alert("تعذر تغيير حالة المستخدم. تحقق من صلاحيات المدير وقواعد Firestore.");}finally{b.disabled=false;}});
