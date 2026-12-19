@@ -2965,7 +2965,8 @@ async function loadVerificationSubmissions(){
 }
 document.addEventListener("click",async e=>{const btn=e.target.closest("[data-verification-status]");if(!btn)return;if(!(await checkAdminAccess()))return;btn.disabled=true;try{await db.collection("verificationSubmissions").doc(btn.dataset.verificationUid).update({status:btn.dataset.verificationStatus,reviewedBy:auth.currentUser.uid,reviewedAt:firebase.firestore.FieldValue.serverTimestamp()});await loadVerificationSubmissions();}catch(err){console.error(err);alert("تعذر تحديث حالة المراجعة.");btn.disabled=false;}});
 
-$("openAdminBtn").addEventListener("click",loadAdminDashboard);
+window.loadAdminDashboard=loadAdminDashboard;
+$("openAdminBtn").addEventListener("click",async e=>{e.preventDefault();try{await loadAdminDashboard();}catch(error){console.error("Open admin dashboard:",error);alert(error?.message||"تعذر فتح لوحة الإدارة. تحقق من صلاحية المدير واتصال Firebase.");}});
 $("adminBackBtn").addEventListener("click",()=>{$("nav")?.classList.remove("hidden");showPage("home");});
 $("refreshAdminBtn").addEventListener("click",loadAdminDashboard);
 $("closeAdminEditListing").addEventListener("click",()=>$("adminEditListingModal").classList.add("hidden"));
@@ -3698,7 +3699,7 @@ body:has(#loginView:not(.hidden)) .auth-message{margin:10px 0 0;padding-top:10px
    if(action==="feedback"){const f=$("feedbackShortcut");if(f)f.click();else alert("يمكنك إرسال الشكوى من قسم الدعم.");}
    if(action==="admin"||action==="editapp"){
     if(typeof window.loadAdminDashboard==="function")await window.loadAdminDashboard();
-    else {const b=$("openAdminBtn");if(b)b.click();else alert("لوحة المدير متاحة لحساب المدير المعتمد فقط.");}
+    else alert("تعذر تحميل لوحة الإدارة. أعد تحميل التطبيق ثم حاول مجدداً.");
    }
    drawer.classList.remove("open");$("bashaDrawerBackdrop").classList.remove("open");
   }));
@@ -5983,7 +5984,7 @@ body:has(#appView:not(.hidden)) .top .welcome{display:none!important}
  const close=()=>{drawer.classList.remove("open");backdrop?.classList.remove("open");};
  function openPage(id,target){
   close();
-  if(id==="admin"){const adminEntry=$("openAdminBtn");if(adminEntry)adminEntry.click();else alert("تعذر العثور على مدخل لوحة المدير.");return;}
+  if(id==="admin"){if(typeof window.loadAdminDashboard==="function"){try{await window.loadAdminDashboard();}catch(error){console.error(error);alert(error?.message||"تعذر فتح لوحة الإدارة.");}}else alert("تعذر تحميل لوحة الإدارة. أعد تحميل التطبيق ثم حاول مجدداً.");return;}
   if(id==="logout"){close();$("logoutBtn")?.click();return;}
   window.showPage(id);
   if(id==="profile"&&target){setTimeout(()=>$(target)?.scrollIntoView({behavior:"smooth",block:"start"}),180);}
