@@ -9480,13 +9480,15 @@ window.addEventListener("load",arrange);
   });
  }
  function isolateAdminFromProfile(){
+  // Keep the manager entry visible; checkAdminAccess hides the action button
+  // for every account except the explicitly allowlisted primary administrator.
   const profile=$("profile");if(!profile)return;
   profile.querySelectorAll(".section-head").forEach(head=>{
    const title=head.querySelector("h3");
    if(title&&/منطقة الإدارة/.test(title.textContent||"")){
-    head.classList.add("kulshi-admin-entry-hidden");
+    head.classList.remove("kulshi-admin-entry-hidden");
     const next=head.nextElementSibling;
-    if(next&&next.querySelector("#openAdminBtn"))next.classList.add("kulshi-admin-entry-hidden");
+    if(next&&next.querySelector("#openAdminBtn"))next.classList.remove("kulshi-admin-entry-hidden");
    }
   });
  }
