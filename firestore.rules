@@ -1259,10 +1259,10 @@ service cloud.firestore {
       // Admins can review all content; members only read active content for their audience.
       allow read: if isAdmin() || (signedIn() && resource.data.active == true
         && (resource.data.target == 'all'
-          || (resource.data.target == 'customers' && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.requestedRole == 'consumer')
-          || (resource.data.target == 'traders' && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.requestedRole in ['trader','trader_pending'])
-          || (resource.data.target == 'offices' && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.requestedRole in ['office','office_pending'])
-          || (resource.data.target == 'doctors' && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.requestedRole in ['doctor','doctor_pending'])));
+          || (resource.data.target == 'customers' && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('requestedRole', get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('accountType', 'consumer')) == 'consumer')
+          || (resource.data.target == 'traders' && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('requestedRole', get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('accountType', '')) in ['trader','trader_pending'])
+          || (resource.data.target == 'offices' && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('requestedRole', get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('accountType', '')) in ['office','office_pending'])
+          || (resource.data.target == 'doctors' && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('requestedRole', get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('accountType', '')) in ['doctor','doctor_pending'])));
       allow write: if false;
     }
     match /pushTokens/{tokenId} {
