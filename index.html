@@ -11313,10 +11313,14 @@ body:has(#loginView.loginwrap:not(.hidden)){
   const children=Array.from(profile.children);
   const header=children.find(n=>n.classList.contains("profile"));
   if(!header)return;
-  let adminPanel=$("kulshiAdminEntry");
+  let adminPanel=$("kulshiAdminEntry"),existingAdminButton=$("openAdminBtn"),existingAdminState=$("adminAccessState");
   if(!adminPanel){
    adminPanel=document.createElement("section");adminPanel.id="kulshiAdminEntry";adminPanel.className="panel hidden";
-   adminPanel.innerHTML='<div class="rowitem"><strong>🛡️ إدارة التطبيق</strong><span id="adminAccessState" class="badge">جارٍ التحقق…</span></div><button type="button" class="primary full" id="openAdminBtn">فتح لوحة تحكم المدير</button>';
+   const row=document.createElement("div");row.className="rowitem";row.innerHTML='<strong>🛡️ إدارة التطبيق</strong>';
+   if(existingAdminState)row.appendChild(existingAdminState);else{const state=document.createElement("span");state.id="adminAccessState";state.className="badge";state.textContent="جارٍ التحقق…";row.appendChild(state);}
+   adminPanel.appendChild(row);
+   if(existingAdminButton)adminPanel.appendChild(existingAdminButton);
+   else{const button=document.createElement("button");button.id="openAdminBtn";button.type="button";button.className="primary full";button.textContent="فتح لوحة تحكم المدير";adminPanel.appendChild(button);}
    header.insertAdjacentElement("afterend",adminPanel);
   }
   const nodes=Array.from(profile.children).filter(n=>n!==header&&n!==adminPanel);
@@ -11345,19 +11349,22 @@ body:has(#loginView.loginwrap:not(.hidden)){
  }
  function installAdminEntry(){
   const btn=$("openAdminBtn"),panel=$("kulshiAdminEntry");
-  if(!btn||btn.dataset.kulshiBound==="1")return;
-  btn.dataset.kulshiBound="1";
-  btn.addEventListener("click",async e=>{
-   e.preventDefault();btn.disabled=true;
-   try{
-    if(typeof window.checkAdminAccess==="function"&&!await window.checkAdminAccess())throw new Error("هذا الحساب لا يملك صلاحية المدير المعتمدة.");
-    if(typeof window.loadAdminDashboard!=="function")throw new Error("لوحة الإدارة لم تجهز بعد. أعد تحميل التطبيق.");
-    await window.loadAdminDashboard();
-    window.showPage&&window.showPage("adminDashboard");
-    $("nav")?.classList.add("hidden");
-   }catch(err){console.error("Admin dashboard open:",err);const state=$("adminAccessState");if(state)state.textContent=err.message||"تعذر فتح لوحة الإدارة.";else alert(err.message||"تعذر فتح لوحة الإدارة.");}
-   finally{btn.disabled=false;}
-  });
+  if(!btn)return;
+  /* The original admin button already has its trusted click handler. Bind a fallback only when this patch created it. */
+  if(!btn.dataset.kulshiBound&&!btn.hasAttribute("data-existing-admin-handler")){
+   btn.dataset.kulshiBound="1";
+   btn.addEventListener("click",async e=>{
+    e.preventDefault();btn.disabled=true;
+    try{
+     if(typeof window.checkAdminAccess==="function"&&!await window.checkAdminAccess())throw new Error("هذا الحساب لا يملك صلاحية المدير المعتمدة.");
+     if(typeof window.loadAdminDashboard!=="function")throw new Error("لوحة الإدارة لم تجهز بعد. أعد تحميل التطبيق.");
+     await window.loadAdminDashboard();
+     window.showPage&&window.showPage("adminDashboard");
+     $("nav")?.classList.add("hidden");
+    }catch(err){console.error("Admin dashboard open:",err);const state=$("adminAccessState");if(state)state.textContent=err.message||"تعذر فتح لوحة الإدارة.";else alert(err.message||"تعذر فتح لوحة الإدارة.");}
+    finally{btn.disabled=false;}
+   });
+  }
   if(panel)panel.classList.remove("hidden");
  }
  const oldCheck=window.checkAdminAccess;
