@@ -2003,7 +2003,7 @@ function loadApprovedListings(){
   approvedListingsUnsubscribe.push(watch);
  }catch(e){console.error("Public listings unavailable:",e);const root=$("homeCustomerListings");if(root)root.innerHTML='<div class="panel empty">تعذر تشغيل تحميل المنشورات. أعد المحاولة بعد التأكد من اتصال الإنترنت.</div>';}
 }
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&auth.currentUser)loadApprovedListings();});
+// Firestore onSnapshot يبقى متصلاً ويحدّث البيانات تلقائياً عند العودة؛ لا نعيد إنشاء المستمع عند كل تبديل للتبويب.
  $("retryPendingListings").addEventListener("click",retryPendingListings);
  refreshPendingListingsButton();
 
