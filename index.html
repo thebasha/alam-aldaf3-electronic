@@ -11319,7 +11319,7 @@ body:has(#loginView.loginwrap:not(.hidden)){
    const row=document.createElement("div");row.className="rowitem";row.innerHTML='<strong>🛡️ إدارة التطبيق</strong>';
    if(existingAdminState)row.appendChild(existingAdminState);else{const state=document.createElement("span");state.id="adminAccessState";state.className="badge";state.textContent="جارٍ التحقق…";row.appendChild(state);}
    adminPanel.appendChild(row);
-   if(existingAdminButton)adminPanel.appendChild(existingAdminButton);
+   if(existingAdminButton){existingAdminButton.setAttribute("data-existing-admin-handler","1");adminPanel.appendChild(existingAdminButton);}
    else{const button=document.createElement("button");button.id="openAdminBtn";button.type="button";button.className="primary full";button.textContent="فتح لوحة تحكم المدير";adminPanel.appendChild(button);}
    header.insertAdjacentElement("afterend",adminPanel);
   }
