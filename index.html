@@ -1149,11 +1149,13 @@ body:has(#loginView:not(.hidden)) #loginView .entry-ad-arrow{color:#ffda68!impor
  </section>
  <div class="loginbox auth-card">
   <div id="signInPanel">
-   <div class="auth-title"><h2>مرحباً بك</h2><p>سجّل دخولك للاستمتاع بجميع خدماتنا</p></div>
+   <div class="auth-title"><h2>مرحباً بك في كلشي يمك</h2><p>اختر نوع الدخول ثم أدخل بيانات حسابك</p></div>
+   <div class="auth-role-switch" role="group" aria-label="نوع الدخول"><button type="button" id="memberModeBtn" class="active" aria-pressed="true">👥 عضو <small>جميع الأقسام</small></button><button type="button" id="adminModeBtn" aria-pressed="false">👑 مدير <small>صاحب التطبيق فقط</small></button></div>
    <div class="field"><label for="username">البريد الإلكتروني</label><input id="username" type="email" autocomplete="username" maxlength="120" placeholder="أدخل بريدك الإلكتروني"></div>
-   <div class="field"><label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password" maxlength="128" placeholder="أدخل كلمة المرور"></div>
-   <button class="primary full auth-login" id="loginBtn" type="button">تسجيل الدخول　➜</button>
-   <button class="secondary full" id="adminLoginBtn" type="button" style="margin-top:9px;border:1px solid #d9ae45;background:#fff8e5;color:#173b70;font-weight:800">🛡️ دخول المدير</button>
+   <div class="field password-field"><label for="password">كلمة المرور</label><div class="password-control"><input id="password" type="password" autocomplete="current-password" maxlength="128" placeholder="أدخل كلمة المرور"><button type="button" id="togglePasswordBtn" aria-label="إظهار كلمة المرور" aria-pressed="false">◉</button></div></div>
+   <div class="auth-options"><label class="auth-remember"><input id="rememberLogin" type="checkbox" checked> <span>حفظ معلومات الدخول حتى تسجيل الخروج</span></label><button class="smalllink auth-link" id="forgotPasswordBtn" type="button">نسيت كلمة المرور؟</button></div>
+   <button class="primary full auth-login" id="loginBtn" type="button">دخول　➜</button>
+   <button class="secondary full" id="adminLoginBtn" type="button" hidden aria-hidden="true">دخول المدير</button>
    <button class="smalllink auth-link" id="forgotPasswordBtn" type="button">نسيت كلمة المرور؟</button>
    <div class="auth-provider-list kulshi-social-icons" role="group" aria-label="تسجيل الدخول عبر الشبكات الاجتماعية">
     <button class="auth-provider facebook" id="facebookLoginBtn" type="button" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-8.2h2.8l.4-3.2h-3.2V7.5c0-.9.3-1.5 1.6-1.5h1.7V3.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H7.3v3.2h2.8V21z"/></svg></button>
@@ -3147,6 +3149,10 @@ $("linkProfilePhoneBtn").addEventListener("click",startProfilePhoneLink);
 $("confirmProfilePhoneBtn").addEventListener("click",confirmProfilePhoneLink);
 $("forgotPasswordBtn").addEventListener("click",async()=>{const email=$("username").value.trim();if(!email){$("authMessage").textContent="اكتب بريدك الإلكتروني أولاً ثم اضغط نسيت كلمة المرور.";return;}try{await auth.sendPasswordResetEmail(email);$("authMessage").textContent="تم إرسال رابط استعادة كلمة المرور إلى بريدك إذا كان مسجلاً.";}catch(e){$("authMessage").textContent="تعذر إرسال رابط الاستعادة. تحقق من البريد وإعدادات Firebase.";console.error(e);}});
 $("loginBtn").addEventListener("click",login);
+$("memberModeBtn").addEventListener("click",()=>{adminLoginRequested=false;$("memberModeBtn").classList.add("active");$("adminModeBtn").classList.remove("active");$("memberModeBtn").setAttribute("aria-pressed","true");$("adminModeBtn").setAttribute("aria-pressed","false");});
+$("adminModeBtn").addEventListener("click",()=>{adminLoginRequested=true;$("adminModeBtn").classList.add("active");$("memberModeBtn").classList.remove("active");$("adminModeBtn").setAttribute("aria-pressed","true");$("memberModeBtn").setAttribute("aria-pressed","false");});
+$("togglePasswordBtn").addEventListener("click",()=>{const p=$("password"),b=$("togglePasswordBtn");const show=p.type==="password";p.type=show?"text":"password";b.textContent=show?"◎":"◉";b.setAttribute("aria-label",show?"إخفاء كلمة المرور":"إظهار كلمة المرور");b.setAttribute("aria-pressed",String(show));});
+
 $("adminLoginBtn").addEventListener("click",async e=>{e.preventDefault();if(loginInProgress)return;const adminButton=$("adminLoginBtn");adminLoginRequested=true;if(adminButton){adminButton.disabled=true;adminButton.setAttribute("aria-busy","true");adminButton.textContent="جارٍ التحقق من حساب المدير…";}try{await login();}finally{if(adminButton){adminButton.disabled=false;adminButton.removeAttribute("aria-busy");adminButton.textContent="🛡️ دخول المدير";}}});$("password").addEventListener("keydown",e=>{if(e.key==="Enter")login()});const logoutButton=$("logoutBtn");if(logoutButton)logoutButton.addEventListener("click",logout);
 $("langBtn").addEventListener("click",()=>{lang=lang==="ar"?"en":"ar";localStorage.setItem("alam_lang",lang);applyLang();});
 document.addEventListener("click",e=>{const go=e.target.closest("[data-go]");if(go)showPage(go.dataset.go);const wa=e.target.closest("[data-wallet]");if(wa){walletAction=wa.dataset.wallet;$("walletModalTitle").textContent=walletAction==="deposit"?t("depositTitle"):t("withdrawTitle");$("walletModal").classList.remove("hidden");$("walletModal").style.display="grid";}});
@@ -9063,6 +9069,40 @@ body:has(#loginView:not(.hidden)) .auth-message{display:block}
  body:has(#loginView:not(.hidden)) .entry-shortcuts b{font-size:8px}
  body:has(#loginView:not(.hidden)) .loginbox.auth-card{padding:17px 14px}
 }
+
+/* Unified approved login screen: one continuous surface, no detached panels */
+body:has(#loginView:not(.hidden)){background:linear-gradient(180deg,#d9ecff 0%,#f7f9ff 46%,#e8efff 100%)!important;color:#102b67!important}
+body:has(#loginView:not(.hidden)) .shell{max-width:620px!important;padding-bottom:18px!important}
+body:has(#loginView:not(.hidden)) #loginView{max-width:620px!important;padding:12px!important;margin:0 auto!important}
+body:has(#loginView:not(.hidden)) .kulshi-entry-v3{margin:0!important;padding:22px 18px 14px!important;border:1px solid #d4def8!important;border-bottom:0!important;border-radius:26px 26px 0 0!important;background:linear-gradient(180deg,#e7f2ff,#f9fbff)!important;box-shadow:none!important}
+body:has(#loginView:not(.hidden)) .entry-brand-row{justify-content:center!important}
+body:has(#loginView:not(.hidden)) .entry-brand-copy strong{color:#0645ae!important;font-size:clamp(30px,7vw,42px)!important}
+body:has(#loginView:not(.hidden)) .entry-brand-copy em{color:#f3b900!important;font-style:normal}
+body:has(#loginView:not(.hidden)) .entry-tagline{color:#123f9b!important;font-weight:800!important}
+body:has(#loginView:not(.hidden)) .entry-shortcuts{margin-top:16px!important}
+body:has(#loginView:not(.hidden)) .loginbox.auth-card{margin:0!important;padding:16px 20px 22px!important;border:1px solid #d4def8!important;border-top:0!important;border-radius:0 0 26px 26px!important;background:linear-gradient(180deg,#f9fbff,#eef3ff)!important;color:#122d68!important;box-shadow:0 14px 32px #16458b18!important}
+body:has(#loginView:not(.hidden)) .auth-title h2{color:#0845ad!important;text-shadow:none!important}
+body:has(#loginView:not(.hidden)) .auth-title p{color:#52658f!important}
+body:has(#loginView:not(.hidden)) .auth-card .field label{color:#18366f!important}
+body:has(#loginView:not(.hidden)) .auth-card .field input{background:#fff!important;color:#152d61!important;border:1px solid #cbd6ee!important;box-shadow:none!important}
+.auth-role-switch{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:5px;margin:0 0 15px;border:1px solid #cbd6ee;border-radius:17px;background:#e8eefb}
+.auth-role-switch button{display:grid;gap:3px;align-content:center;min-height:58px;border-radius:13px;background:transparent;color:#153b85;font-weight:900;font-size:16px}
+.auth-role-switch button small{font-size:11px;font-weight:600;opacity:.8}
+.auth-role-switch button.active{background:linear-gradient(135deg,#0751c5,#087fe0);color:#fff;box-shadow:0 4px 12px #0751c533}
+.password-control{display:flex;align-items:center;gap:7px;padding:0 8px 0 0;border:1px solid #cbd6ee;border-radius:14px;background:#fff}
+.password-control input{flex:1;min-width:0;border:0!important;background:transparent!important;box-shadow:none!important}
+.password-control button{width:42px;min-width:42px;height:42px;border-radius:11px;background:#eaf1ff;color:#1048a8;font-size:20px;font-weight:900}
+.auth-options{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:5px 0 12px}
+.auth-remember{display:flex;align-items:center;gap:7px;color:#233e78;font-size:12px;font-weight:700}
+.auth-remember input{width:18px;height:18px;accent-color:#0757c9}
+body:has(#loginView:not(.hidden)) .auth-login{background:linear-gradient(90deg,#064bc0,#087de1)!important;color:#fff!important;border:0!important;box-shadow:0 5px 14px #0759c433!important}
+body:has(#loginView:not(.hidden)) .auth-register{background:#fff!important;color:#0748b8!important;border:2px solid #0754c5!important;box-shadow:none!important}
+body:has(#loginView:not(.hidden)) .auth-link{color:#0751bf!important}
+body:has(#loginView:not(.hidden)) .auth-separator{color:#24427e!important}
+body:has(#loginView:not(.hidden)) .auth-separator:before,body:has(#loginView:not(.hidden)) .auth-separator:after{background:#c7d4ed!important}
+body:has(#loginView:not(.hidden)) .auth-message{color:#53658d!important;border-color:#d7e0f3!important}
+body:has(#loginView:not(.hidden)) .kulshi-social-icons{margin:12px auto!important}
+@media(max-width:390px){body:has(#loginView:not(.hidden)) .kulshi-entry-v3{padding:16px 12px 12px!important}body:has(#loginView:not(.hidden)) .loginbox.auth-card{padding:14px 13px 18px!important}.auth-role-switch button{min-height:53px;font-size:14px}.auth-remember{font-size:11px}}
 </style>
 
 <style id="kulshi-login-social-icons-only">
