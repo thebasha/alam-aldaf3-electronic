@@ -11504,7 +11504,7 @@ body:has(#loginView.loginwrap:not(.hidden)){
   add("🛍️","نشر منتج أو إعلان",()=>go("publish"));
   add("🛡️","لوحة الإدارة",()=>{if($("openAdminBtn"))$("openAdminBtn").click();else if(typeof window.loadAdminDashboard==="function")Promise.resolve(window.loadAdminDashboard()).then(()=>go("adminDashboard"));});
   const more=document.createElement("button");more.type="button";more.className="kulshi-side-more";more.textContent="⌄ عرض المزيد";nav.appendChild(more);
-  const extra=document.createElement("div");extra.hidden=true;extra.style.cssText="display:grid;gap:5px";nav.appendChild(extra);
+  const extra=document.createElement("div");extra.hidden=true;extra.style.cssText="display:none;gap:5px";nav.appendChild(extra);
   const addExtra=(icon,label,fn)=>{const b=document.createElement("button");b.type="button";b.className="kulshi-side-extra";b.innerHTML='<span class="kulshi-side-icon" aria-hidden="true">'+icon+'</span><span>'+label+'</span>';b.addEventListener("click",()=>{close();fn();});extra.appendChild(b);};
   addExtra("✉️","الاقتراحات والشكاوى",()=>go("alamFeedbackPage"));
   addExtra("💬","رسائلي",()=>go("alamMessagesPage"));
@@ -11516,7 +11516,7 @@ body:has(#loginView.loginwrap:not(.hidden)){
    const settings=tools.querySelector('[data-basha-action="settings"]');if(settings){const b=settings.cloneNode(true);b.className="kulshi-side-extra";b.innerHTML='<span class="kulshi-side-icon">⚙️</span><span>الإعدادات</span>';b.addEventListener("click",()=>{close();settings.click();});extra.appendChild(b);}
    const about=tools.querySelector('[data-basha-action="about"]');if(about){const b=about.cloneNode(true);b.className="kulshi-side-extra";b.innerHTML='<span class="kulshi-side-icon">ℹ️</span><span>حول التطبيق</span>';b.addEventListener("click",()=>{close();about.click();});extra.appendChild(b);}
   }
-  more.addEventListener("click",()=>{extra.hidden=!extra.hidden;more.textContent=extra.hidden?"⌄ عرض المزيد":"⌃ عرض أقل";});
+  more.addEventListener("click",()=>{extra.hidden=!extra.hidden;extra.style.display=extra.hidden?"none":"grid";more.textContent=extra.hidden?"⌄ عرض المزيد":"⌃ عرض أقل";});
  }
  function installMediaHints(){
   const root=$("appView");if(!root||root.dataset.mediaHints==="1")return;root.dataset.mediaHints="1";
