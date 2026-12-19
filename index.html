@@ -2670,21 +2670,21 @@ async function checkAdminAccess(){
   return false;
  }
  if(state){state.textContent="جارٍ التحقق من صلاحية المدير عبر Firebase…";state.className="badge";}
- // Bootstrap the single designated owner account so privileged callable functions
- // receive the server-issued admin claim after the owner's email is verified.
- // The callable independently enforces the primary UID and verified email.
- if(user.uid==="Aigy7fJ5lsa4p4PCcmdAG76jGx63" && user.emailVerified && walletFunctions){
-  try{
-   await walletFunctions.httpsCallable("bootstrapPrimaryAdmin")({});
-   await user.getIdToken(true);
-  }catch(bootstrapError){
-   console.warn("Primary admin claim bootstrap:",bootstrapError);
-  }
- }
  let claims={};
  try{
-  const token=await user.getIdTokenResult(true);
+  let token=await user.getIdTokenResult(true);
   claims=token.claims||{};
+  // Bootstrap only the designated owner, and only when the server-issued
+  // admin claim is missing. The callable independently verifies UID and email.
+  if(user.uid==="Aigy7fJ5lsa4p4PCcmdAG76jGx63" && user.emailVerified && claims.admin!==true && walletFunctions){
+   try{
+    await walletFunctions.httpsCallable("bootstrapPrimaryAdmin")({});
+    token=await user.getIdTokenResult(true);
+    claims=token.claims||{};
+   }catch(bootstrapError){
+    console.warn("Primary admin claim bootstrap:",bootstrapError);
+   }
+  }
  }catch(error){
   console.warn("Admin claim check:",error);
   if(btn)btn.classList.add("hidden");
