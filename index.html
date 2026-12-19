@@ -1131,6 +1131,7 @@ body:has(#loginView:not(.hidden)) .auth-message{color:#45658d}
    <div class="field"><label for="username">البريد الإلكتروني</label><input id="username" type="email" autocomplete="username" maxlength="120" placeholder="أدخل بريدك الإلكتروني"></div>
    <div class="field"><label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password" maxlength="128" placeholder="أدخل كلمة المرور"></div>
    <button class="primary full auth-login" id="loginBtn" type="button">تسجيل الدخول　➜</button>
+   <button class="secondary full" id="adminLoginBtn" type="button" style="margin-top:9px;border:1px solid #d9ae45;background:#fff8e5;color:#173b70;font-weight:800">🛡️ دخول المدير</button>
    <button class="smalllink auth-link" id="forgotPasswordBtn" type="button">نسيت كلمة المرور؟</button>
    <div class="auth-separator">أو المتابعة بطريقة أخرى</div>
    <div class="auth-provider-list" aria-label="خيارات التسجيل الاجتماعي">
@@ -2351,6 +2352,7 @@ async function saveOrder(o,serviceIdOverride){
 function renderOrders(){const orders=getOrders();const html=orders.length?orders.map(o=>'<div class="order"><div class="rowitem"><strong>'+escapeHtml(o.title)+'</strong><span class="badge">'+t("pending")+'</span></div><p class="muted">'+escapeHtml(o.date)+' · '+escapeHtml(o.amount||"—")+' '+t("iqd")+'</p><p>'+escapeHtml(o.info)+'</p><small class="muted">'+escapeHtml(o.id)+'</small></div>').join(""):'<div class="panel empty">'+t("emptyOrders")+'</div>';$("ordersList").innerHTML=html;$("recentList").innerHTML=orders.slice(0,2).map(o=>'<div class="panel rowitem"><span>'+escapeHtml(o.title)+'</span><span class="badge">'+t("pending")+'</span></div>').join("")||'<div class="panel empty">'+t("emptyOrders")+'</div>';}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 let loginInProgress = false;
+let adminLoginRequested = false;
 function setLoginStatus(text,type){
  const message=$("authMessage");
  if(!message)return;
@@ -2371,10 +2373,18 @@ async function login(){
  try{
   await authPersistenceReady;
   await auth.signInWithEmailAndPassword(u,p);
+  if(adminLoginRequested && auth.currentUser.uid!=="Aigy7fJ5lsa4p4PCcmdAG76jGx63"){
+   await auth.signOut();
+   throw new Error("هذا الحساب غير معتمد كمدير رئيسي. تحقق من حساب المدير المسجل.");
+  }
   // Open the app directly after Firebase confirms credentials; do not depend
   // on the asynchronous auth-state observer to complete the visible transition.
   await showApp();
-  setLoginStatus("تم التحقق من الحساب. جارٍ فتح التطبيق…","success");
+  if(adminLoginRequested){
+   if(!(await checkAdminAccess()))throw new Error("تعذر التحقق من صلاحية المدير.");
+   await loadAdminDashboard();
+   setLoginStatus("تم التحقق من صلاحية المدير وفتح لوحة الإدارة.","success");
+  }else setLoginStatus("تم التحقق من الحساب. جارٍ فتح التطبيق…","success");
  }catch(error){
   console.error("Firebase sign-in:",error);
   const messages={
@@ -2393,6 +2403,7 @@ async function login(){
   const msg=messages[code]||("تعذر تسجيل الدخول"+(code?" ("+code+")":"")+": "+(error&&error.message?error.message:"خطأ غير معروف"));
   setLoginStatus(msg,"error");
  }finally{
+  adminLoginRequested=false;
   loginInProgress=false;
   if(button){button.disabled=false;button.removeAttribute("aria-busy");}
  }
@@ -3064,7 +3075,8 @@ $("signUpPanel").addEventListener("submit",registerAccount);
 $("linkProfilePhoneBtn").addEventListener("click",startProfilePhoneLink);
 $("confirmProfilePhoneBtn").addEventListener("click",confirmProfilePhoneLink);
 $("forgotPasswordBtn").addEventListener("click",async()=>{const email=$("username").value.trim();if(!email){$("authMessage").textContent="اكتب بريدك الإلكتروني أولاً ثم اضغط نسيت كلمة المرور.";return;}try{await auth.sendPasswordResetEmail(email);$("authMessage").textContent="تم إرسال رابط استعادة كلمة المرور إلى بريدك إذا كان مسجلاً.";}catch(e){$("authMessage").textContent="تعذر إرسال رابط الاستعادة. تحقق من البريد وإعدادات Firebase.";console.error(e);}});
-$("loginBtn").addEventListener("click",login);$("password").addEventListener("keydown",e=>{if(e.key==="Enter")login()});const logoutButton=$("logoutBtn");if(logoutButton)logoutButton.addEventListener("click",logout);
+$("loginBtn").addEventListener("click",login);
+$("adminLoginBtn").addEventListener("click",()=>{adminLoginRequested=true;login();});$("password").addEventListener("keydown",e=>{if(e.key==="Enter")login()});const logoutButton=$("logoutBtn");if(logoutButton)logoutButton.addEventListener("click",logout);
 $("langBtn").addEventListener("click",()=>{lang=lang==="ar"?"en":"ar";localStorage.setItem("alam_lang",lang);applyLang();});
 document.addEventListener("click",e=>{const go=e.target.closest("[data-go]");if(go)showPage(go.dataset.go);const wa=e.target.closest("[data-wallet]");if(wa){walletAction=wa.dataset.wallet;$("walletModalTitle").textContent=walletAction==="deposit"?t("depositTitle"):t("withdrawTitle");$("walletModal").classList.remove("hidden");$("walletModal").style.display="grid";}});
 $("closeModal").addEventListener("click",()=>{$("walletModal").classList.add("hidden");$("walletModal").style.display="none"});
