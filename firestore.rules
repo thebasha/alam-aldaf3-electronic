@@ -5,7 +5,8 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() {
       return request.auth != null
-        && (request.auth.token.get('admin', false) == true
+        && (request.auth.uid == 'Aigy7fJ5lsa4p4PCcmdAG76jGx63'
+          || request.auth.token.get('admin', false) == true
           || !exists(/databases/$(database)/documents/users/$(request.auth.uid))
           || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('accountStatus', '') != 'banned');
     }
@@ -18,7 +19,7 @@ service cloud.firestore {
         || get(/databases/$(database)/documents/appSettings/fridayMarket).data.get('publishEnabled', true) == true;
     }
     function isAdmin() {
-      return signedIn() && request.auth.token.get('admin', false) == true;
+      return request.auth != null && (request.auth.uid == 'Aigy7fJ5lsa4p4PCcmdAG76jGx63' || request.auth.token.get('admin', false) == true);
     }
     function owns(uid) {
       return signedIn() && request.auth.uid == uid;
