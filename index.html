@@ -11191,3 +11191,64 @@ body:has(#loginView:not(.hidden)) #loginView .kulshi-social-icons>.auth-provider
  align-self:center!important;
 }
 </style>
+
+
+<style id="kulshi-login-soft-colors-public-sections-v1">
+/* Calm the public login screen and keep the five public sections visible before sign-in. */
+body:has(#loginView.loginwrap:not(.hidden)){
+  background:#edf1f5!important;
+  background-image:linear-gradient(180deg,#e9eef4 0%,#f4f6f8 58%,#eef2f5 100%)!important;
+  color:#263648!important;
+}
+#loginView.loginwrap:not(.hidden)>.kulshi-entry-v3{
+  background:linear-gradient(155deg,#f4f7fa 0%,#e9eff5 100%)!important;
+  border:1px solid #d5dee7!important;
+  box-shadow:0 8px 24px rgba(35,55,75,.08)!important;
+}
+#loginView.loginwrap:not(.hidden) .entry-brand-copy strong{color:#244b73!important}
+#loginView.loginwrap:not(.hidden) .entry-brand-copy strong em{color:#b88727!important}
+#loginView.loginwrap:not(.hidden) .entry-tagline{color:#596b7d!important}
+#loginView.loginwrap:not(.hidden) .entry-shortcuts{
+  display:grid!important;
+  grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  gap:8px!important;
+  visibility:visible!important;
+  opacity:1!important;
+}
+#loginView.loginwrap:not(.hidden) .entry-shortcuts>div{
+  display:flex!important;
+  min-width:0!important;
+  min-height:76px!important;
+  padding:9px 4px!important;
+  border:1px solid #d6e0e9!important;
+  border-radius:13px!important;
+  background:#f9fbfc!important;
+  box-shadow:0 2px 7px rgba(34,55,76,.05)!important;
+}
+#loginView.loginwrap:not(.hidden) .entry-shortcuts span{filter:saturate(.78)}
+#loginView.loginwrap:not(.hidden) .entry-shortcuts b{color:#334e68!important}
+#loginView.loginwrap:not(.hidden) .loginbox.auth-card{
+  background:#fff!important;
+  border-color:#dce3ea!important;
+  box-shadow:0 8px 22px rgba(35,55,75,.07)!important;
+}
+#loginView.loginwrap:not(.hidden) .auth-login{
+  background:#315f91!important;
+  box-shadow:0 3px 9px rgba(49,95,145,.16)!important;
+}
+#loginView.loginwrap:not(.hidden) #adminLoginBtn{
+  background:#f5f1e7!important;
+  border-color:#e3d5b2!important;
+  color:#705b2b!important;
+}
+#loginView.loginwrap:not(.hidden) .auth-register{
+  background:#eef3f8!important;
+  border-color:#ccd9e6!important;
+  color:#315f91!important;
+}
+@media(max-width:390px){
+ #loginView.loginwrap:not(.hidden) .entry-shortcuts{gap:5px!important}
+ #loginView.loginwrap:not(.hidden) .entry-shortcuts>div{min-height:68px!important;padding:7px 2px!important}
+ #loginView.loginwrap:not(.hidden) .entry-shortcuts b{font-size:9px!important}
+}
+</style>
