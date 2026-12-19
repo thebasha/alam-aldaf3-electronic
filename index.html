@@ -2655,7 +2655,7 @@ async function showApp(){if(window.__kulshiAppReady)return;if(window.__kulshiApp
  document.getElementById("sendDirectPushBtn").addEventListener("click",async()=>{const b=document.getElementById("sendDirectPushBtn"),state=document.getElementById("directPushState");b.disabled=true;state.textContent="جارٍ الإرسال…";try{const audience=document.getElementById("directPushAudience").value;const result=await walletFunctions.httpsCallable("sendAppPushNotification")({title:document.getElementById("directPushTitle").value,body:document.getElementById("directPushBody").value,audience,targetUid:document.getElementById("directPushUid").value.trim()});state.textContent="اكتمل الإرسال إلى "+result.data.sent+" جهاز، وتعذر الإرسال إلى "+result.data.failed+". الأجهزة المسجلة: "+result.data.registeredDevices+".";}catch(e){state.textContent=e.message||"تعذر إرسال الإشعار.";}finally{b.disabled=false;}});
 })();
 
-applyLang();const startupTasks=[["المنشورات",loadApprovedListings],["المحفظة الرقمية",loadWalletAccount],["الملف الشخصي",loadProfileEditor],["الرسائل والشكاوى",loadMyFeedback],["صلاحيات المدير",checkAdminAccess],["طلب معلومات التحقق",loadMemberVerificationRequest],["اشتراك التاجر",loadTraderSubscription]];await Promise.allSettled(startupTasks.map(async([label,task])=>{try{await task();}catch(error){console.error("App startup task failed ("+label+"):",error);}}));await loadAppContentFeed();if(window.startAdMob)try{window.startAdMob();}catch(error){console.error("AdMob startup:",error);}window.__kulshiAppReady=true;}catch(error){console.error("Application startup failed:",error);window.__kulshiAppReady=false;document.getElementById("appView")?.classList.add("hidden");document.getElementById("nav")?.classList.add("hidden");document.getElementById("loginView")?.classList.remove("hidden");const message=document.getElementById("authMessage");if(message){message.textContent="تعذر إكمال تشغيل التطبيق. تحقق من اتصال الإنترنت ثم أعد المحاولة.";message.dataset.state="error";}throw error;}finally{window.__kulshiAppPromise=null;}})();return window.__kulshiAppPromise;}
+applyLang();const startupTasks=[["المنشورات",loadApprovedListings],["المحفظة الرقمية",loadWalletAccount],["الملف الشخصي",loadProfileEditor],["الرسائل والشكاوى",loadMyFeedback],["صلاحيات المدير",checkAdminAccess],["طلب معلومات التحقق",loadMemberVerificationRequest],["اشتراك التاجر",loadTraderSubscription]];startupTasks.forEach(([label,task])=>{Promise.resolve().then(task).catch(error=>console.error("App startup task failed ("+label+"):",error));});Promise.resolve().then(loadAppContentFeed).catch(error=>console.error("App content feed startup:",error));if(window.startAdMob)try{window.startAdMob();}catch(error){console.error("AdMob startup:",error);}window.__kulshiAppReady=true;}catch(error){console.error("Application startup failed:",error);window.__kulshiAppReady=false;document.getElementById("appView")?.classList.add("hidden");document.getElementById("nav")?.classList.add("hidden");document.getElementById("loginView")?.classList.remove("hidden");const message=document.getElementById("authMessage");if(message){message.textContent="تعذر إكمال تشغيل التطبيق. تحقق من اتصال الإنترنت ثم أعد المحاولة.";message.dataset.state="error";}throw error;}finally{window.__kulshiAppPromise=null;}})();return window.__kulshiAppPromise;}
 async function checkAdminAccess(){
  const btn=$("openAdminBtn"),state=$("adminAccessState"),user=auth&&auth.currentUser;
  if(!user){
@@ -11275,3 +11275,98 @@ body:has(#loginView.loginwrap:not(.hidden)){
  #loginView.loginwrap:not(.hidden) .entry-shortcuts b{font-size:9px!important}
 }
 </style>
+
+
+<style id="kulshi-profile-market-final-v1">
+/* Profile sections behave like expandable navigation groups. */
+#profile .kulshi-profile-group{margin:10px 0;border:1px solid #d9e3ed;border-radius:14px;background:#fff;overflow:hidden;box-shadow:0 3px 12px #173b6410}
+#profile .kulshi-profile-group>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 15px;color:#173f70;font-weight:900;cursor:pointer;background:#f5f8fc}
+#profile .kulshi-profile-group>summary::-webkit-details-marker{display:none}
+#profile .kulshi-profile-group>summary:after{content:"＋";color:#315f91;font-size:18px}
+#profile .kulshi-profile-group[open]>summary:after{content:"−"}
+#profile .kulshi-profile-group>.kulshi-profile-content{padding:10px;border-top:1px solid #e5ebf2}
+#profile .kulshi-profile-group>.kulshi-profile-content>*{margin-top:0!important}
+#profile .kulshi-profile-group .panel,#profile .kulshi-profile-group form{box-shadow:none}
+#profile .kulshi-profile-group .section-head{margin:8px 2px}
+#profile #kulshiAdminEntry{margin:12px 0;border:1px solid #d9ae45;background:#fffaf0}
+#profile #kulshiAdminEntry button{font-weight:900}
+#fridayMarketPage #friday-group-chat-v1,
+#fridayMarketPage #fmStories,
+#fridayMarketPage .fm-feed>.fm-card:first-child{display:none!important}
+#fridayMarketPage #fmKind,
+#fridayMarketPage label[for="fmKind"]{display:none!important}
+#fridayMarketPage .fm-form{display:grid;gap:9px}
+#fridayMarketPage .fm-form>strong{font-size:16px;color:#173f70}
+#fridayMarketPage .fm-form textarea{min-height:76px}
+#fridayMarketPage #fmPosts{max-height:none!important;overflow:visible!important;scroll-snap-type:none!important}
+#fridayMarketPage .fm-post .fm-media{max-height:480px;min-height:0;object-fit:contain}
+#fridayMarketPage .fm-card{border-radius:14px}
+#adminDashboard.page.active{display:block!important;visibility:visible!important;opacity:1!important}
+</style>
+<script id="kulshi-profile-market-admin-final-v1">
+(function(){
+ "use strict";
+ const $=id=>document.getElementById(id);
+ function buildProfileGroups(){
+  const profile=$("profile");if(!profile||profile.dataset.kulshiGroups==="1")return;
+  profile.dataset.kulshiGroups="1";
+  const children=Array.from(profile.children);
+  const header=children.find(n=>n.classList.contains("profile"));
+  if(!header)return;
+  let adminPanel=$("kulshiAdminEntry");
+  if(!adminPanel){
+   adminPanel=document.createElement("section");adminPanel.id="kulshiAdminEntry";adminPanel.className="panel hidden";
+   adminPanel.innerHTML='<div class="rowitem"><strong>🛡️ إدارة التطبيق</strong><span id="adminAccessState" class="badge">جارٍ التحقق…</span></div><button type="button" class="primary full" id="openAdminBtn">فتح لوحة تحكم المدير</button>';
+   header.insertAdjacentElement("afterend",adminPanel);
+  }
+  const nodes=Array.from(profile.children).filter(n=>n!==header&&n!==adminPanel);
+  let group=null,content=null,title="";
+  const flush=()=>{group=null;content=null;title="";};
+  nodes.forEach(node=>{
+   if(node.id==="logoutBtn"){flush();node.classList.add("full");return;}
+   if(node.classList.contains("section-head")){
+    const h=node.querySelector("h3,h2,strong");title=(h&&h.textContent.trim())||"إعدادات الحساب";
+    group=document.createElement("details");group.className="kulshi-profile-group";
+    const summary=document.createElement("summary");summary.textContent=title;
+    content=document.createElement("div");content.className="kulshi-profile-content";
+    group.append(summary,content);node.before(group);content.appendChild(node);return;
+   }
+   if(!group){
+    const h=node.querySelector("h3,h2,h4,strong,label");
+    title=(h&&h.textContent.trim())||({myStoreProducts:"📦 منتجاتي وإعلاناتي",traderSubscriptionCard:"📋 الاشتراك",accountCapabilities:"✨ ميزات الحساب",alamFriendsPanel:"👥 الأصدقاء"}[node.id]||"تفاصيل الحساب");
+    group=document.createElement("details");group.className="kulshi-profile-group";
+    const summary=document.createElement("summary");summary.textContent=title;
+    content=document.createElement("div");content.className="kulshi-profile-content";
+    group.append(summary,content);node.before(group);
+   }
+   content.appendChild(node);
+   if(node.id==="profileForm"||node.id==="alamFriendsPanel"||node.id==="myStoreProducts"||node.id==="traderSubscriptionCard"||node.id==="accountCapabilities")flush();
+  });
+ }
+ function installAdminEntry(){
+  const btn=$("openAdminBtn"),panel=$("kulshiAdminEntry");
+  if(!btn||btn.dataset.kulshiBound==="1")return;
+  btn.dataset.kulshiBound="1";
+  btn.addEventListener("click",async e=>{
+   e.preventDefault();btn.disabled=true;
+   try{
+    if(typeof window.checkAdminAccess==="function"&&!await window.checkAdminAccess())throw new Error("هذا الحساب لا يملك صلاحية المدير المعتمدة.");
+    if(typeof window.loadAdminDashboard!=="function")throw new Error("لوحة الإدارة لم تجهز بعد. أعد تحميل التطبيق.");
+    await window.loadAdminDashboard();
+    window.showPage&&window.showPage("adminDashboard");
+    $("nav")?.classList.add("hidden");
+   }catch(err){console.error("Admin dashboard open:",err);const state=$("adminAccessState");if(state)state.textContent=err.message||"تعذر فتح لوحة الإدارة.";else alert(err.message||"تعذر فتح لوحة الإدارة.");}
+   finally{btn.disabled=false;}
+  });
+  if(panel)panel.classList.remove("hidden");
+ }
+ const oldCheck=window.checkAdminAccess;
+ if(typeof oldCheck==="function"&&!oldCheck.__kulshiEntryWrapped){
+  const wrapped=async function(){const ok=await oldCheck.apply(this,arguments);const panel=$("kulshiAdminEntry");if(panel)panel.classList.toggle("hidden",!ok);return ok;};
+  wrapped.__kulshiEntryWrapped=true;window.checkAdminAccess=wrapped;
+ }
+ function init(){buildProfileGroups();installAdminEntry();if(window.auth&&auth.currentUser&&typeof window.checkAdminAccess==="function")window.checkAdminAccess().catch(console.warn);}
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+ document.addEventListener("click",e=>{const entry=e.target.closest('[data-basha-action="admin"]');if(entry){e.preventDefault();const b=$("openAdminBtn");if(b)b.click();}});
+})();
+</script>
