@@ -1508,7 +1508,7 @@ body:has(#loginView:not(.hidden)) .auth-message{color:#45658d}
     <h4>كلشي</h4>
     <p class="muted">منصة للخدمات الإلكترونية والطلبات وخدمات العملاء.</p>
    </div>
-   <div class="section-head"><h3>منطقة الإدارة</h3></div><div class="panel"><p>لوحة الإدارة محمية بصلاحية المدير من Firebase.</p><button class="primary" id="openAdminBtn" type="button">فتح لوحة المدير</button><span id="adminAccessState" class="badge">جارٍ التحقق من الصلاحية</span></div>
+   
  </section>
 <section id="adminDashboard" class="page">
  <div class="rowitem"><h2>لوحة تحكم المدير</h2><button class="smalllink" id="adminBackBtn" type="button">رجوع</button></div>
@@ -3403,7 +3403,7 @@ body:has(#appView:not(.hidden)) .basha-side-tools{display:flex}
 <script id="compact-navigation-script">
 (function(){
  const groups=[
-  {title:"الإدارة",icon:"🛡️",items:[["لوحة المدير","action:admin"],["تعديل ترتيب الأقسام","services"],["إدارة الإعلانات","alam-ad-manager"],["إدارة الاشتراكات","adminSubscriptionPricingPanel"]],admin:true},
+  {title:"الإدارة",icon:"🛡️",items:[["لوحة تحكم المدير","action:admin"],["تعديل ترتيب الأقسام","services"],["إدارة الإعلانات","alam-ad-manager"],["إدارة الاشتراكات","adminSubscriptionPricingPanel"]],admin:true},
   {title:"التجارة والبيع",icon:"🛍️",items:[["نشر منتج","publish"],["المتجر","store"],["قطع الغيار","spareParts"]]},
   {title:"الطلبات والمشتريات",icon:"📦",items:[["الطلبات","orders"],["سلة المشتريات","cart"],["مشترياتي والفواتير","bashaPurchaseHistory"]]},
   {title:"الخدمات والتنقل",icon:"🚕",items:[["الخدمات","services"],["النقل والتوصيل","transport"]]},
@@ -3427,7 +3427,7 @@ body:has(#appView:not(.hidden)) .basha-side-tools{display:flex}
   const sorted=readOrder();
   sorted.forEach((name,index)=>{
    const g=groups.find(x=>x.title===name);if(!g)return;
-   const wrap=document.createElement("section");wrap.className="basha-accordion";wrap.dataset.group=g.title;wrap.draggable=true;
+   const wrap=document.createElement("section");wrap.className="basha-accordion";wrap.dataset.group=g.title;wrap.draggable=true;if(g.admin){wrap.dataset.adminOnly="true";wrap.hidden=true;}
    const toggle=document.createElement("button");toggle.type="button";toggle.className="basha-accordion-toggle";toggle.setAttribute("aria-expanded","false");
    toggle.innerHTML="<span>"+g.icon+"</span><span>"+g.title+"</span><span class='basha-chevron'>⌄</span><span class='menu-drag-hint' aria-hidden='true'>⠿</span>";
    const panel=document.createElement("div");panel.className="basha-accordion-panel";
@@ -3455,7 +3455,7 @@ body:has(#appView:not(.hidden)) .basha-side-tools{display:flex}
     host.querySelectorAll(".basha-accordion").forEach(x=>{x.classList.remove("open");x.querySelector(".basha-accordion-toggle")?.setAttribute("aria-expanded","false");});
     if(opening){wrap.classList.add("open");toggle.setAttribute("aria-expanded","true");}
    });
-   wrap.append(toggle,panel);host.appendChild(wrap);
+   wrap.append(toggle,panel);host.appendChild(wrap);if(g.admin){const refreshAdminMenu=async()=>{try{wrap.hidden=!(typeof window.checkAdminAccess==="function"&&await window.checkAdminAccess());}catch(_){wrap.hidden=true;}};refreshAdminMenu();document.getElementById("bashaMenuToggle")?.addEventListener("click",refreshAdminMenu);document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshAdminMenu();});}
   });
   let draggedGroup=null,draggedItem=null;
   host.addEventListener("dragstart",e=>{
