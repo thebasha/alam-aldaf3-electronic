@@ -2296,7 +2296,7 @@ $("productListingForm").addEventListener("submit",async function(e){
     catch(categoryProfileError){console.warn("تعذر تحديث قائمة أقسام التاجر، مع بقاء نشر المنتج محفوظاً:",categoryProfileError);}
    }
    window.__approvedListings=window.__approvedListings||[];
-   window.__approvedListings=[{id:listingRef.id,uid:auth.currentUser.uid,sellerName:seller.sellerName,sellerUsername:seller.sellerUsername,sellerRole:item.sellerRole,priceKind:item.priceKind,category:normalizeListingCategory(item.category),listingCategories:[normalizeListingCategory(item.category)],listingSubcategory:item.listingSubcategory||"",title:item.title,description:item.description,price:item.price,quantity:item.quantity,image:item.image,location:item.location||null,status:"approved",createdAtMs:Date.now(),city:""},...window.__approvedListings.filter(x=>x.id!==listingRef.id)];
+   window.__approvedListings=[{id:listingRef.id,uid:auth.currentUser.uid,sellerName:seller.sellerName,sellerUsername:seller.sellerUsername,sellerRole:item.sellerRole,priceKind:item.priceKind,category:normalizeListingCategory(item.category),listingCategories:[normalizeListingCategory(item.category)],listingSubcategory:item.listingSubcategory||"",title:item.title,description:item.description,price:item.price,quantity:item.quantity,image:item.image,images:item.images||[item.image],location:item.location||null,status:"approved",createdAtMs:Date.now(),city:""},...window.__approvedListings.filter(x=>x.id!==listingRef.id)];
    renderStore();renderHomeCustomerListings();
   }catch(err){cloudError=err;console.error("Listing Firestore error:",err);}
   try{
