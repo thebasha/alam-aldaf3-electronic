@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://unpkg.com" crossorigin>
 <link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com">
 <link rel="dns-prefetch" href="https://firestore.googleapis.com">
-<meta name="theme-color" content="#5142b8">
+<meta name="theme-color" content="#1E40AF">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; frame-src 'self' https://www.google.com https://www.recaptcha.net https://router.project-osrm.org; img-src 'self' data: https://firebasestorage.googleapis.com https://*.tile.openstreetmap.org https://server.arcgisonline.com; media-src 'self' blob: https://firebasestorage.googleapis.com; style-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net https://fonts.googleapis.com; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://www.google.com https://www.recaptcha.net https://unpkg.com https://cdn.jsdelivr.net; connect-src 'self' https://alam-aldaf3-electronic-922f5.web.app https://www.google.com https://www.recaptcha.net https://router.project-osrm.org https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://world.openfoodfacts.org; font-src 'self' data: https://fonts.gstatic.com; upgrade-insecure-requests">
 <title>كلشي يمك | سوق وخدمات العراق</title>
@@ -11377,3 +11377,65 @@ body:has(#loginView.loginwrap:not(.hidden)){
  document.addEventListener("click",e=>{const entry=e.target.closest('[data-basha-action="admin"]');if(entry){e.preventDefault();const b=$("openAdminBtn");if(b)b.click();}});
 })();
 </script>
+
+<style id="kulshi-unified-color-order-v1">
+/* Unified Kulshi palette: blue for navigation, teal for secondary actions,
+   orange for offers, green/red/amber for status only. */
+:root{
+  --bg:#FFFFFF;--surface:#F4F6FA;--surface-2:#FFFFFF;
+  --text:#0F172A;--text-muted:#475569;
+  --primary:#1E40AF;--primary-contrast:#FFFFFF;--secondary:#0F766E;
+  --offer:#C2410C;--success:#15803D;--error:#B91C1C;--warning:#B45309;
+  --border:#E2E8F0;
+  --navy:var(--primary);--navy2:#1E3A8A;--blue:var(--primary);
+  --cyan:var(--secondary);--gold:#D6A52D;--bg-app:var(--bg);
+  --ink:var(--text);--muted:var(--text-muted);--line:var(--border);
+  --white:#fff;--green:var(--success);--red:var(--error);
+  --panel:var(--surface);--shadow:0 4px 16px rgb(15 23 42 / 7%);
+}
+#appView{background:var(--bg)!important;color:var(--text)!important}
+#appView .page{color:var(--text)}
+#appView .panel,#appView .card,#appView .listing-card,
+#appView .store-card,#appView .post-card,#appView .fm-card,
+#appView .section-card,#appView .profile-card{
+  background:var(--surface-2);border-color:var(--border);
+  box-shadow:var(--shadow);
+}
+#appView .section-head,#appView .page-title,#appView .page h2,
+#appView .page h3{color:var(--text)}
+#appView .muted,#appView small,.help-text,.hint{color:var(--text-muted)}
+#appView input:not([type=checkbox]):not([type=radio]),
+#appView select,#appView textarea{
+  color:var(--text);background:#fff;border:1px solid var(--border);
+}
+#appView input:focus,#appView select:focus,#appView textarea:focus{
+  outline:2px solid rgb(30 64 175 / 18%);border-color:var(--primary);
+}
+#appView button.primary,#appView .primary,
+#appView button[type=submit],#appView .auth-login{
+  background:var(--primary);border-color:var(--primary);color:#fff;
+}
+#appView button.secondary,.secondary-action{background:var(--secondary);border-color:var(--secondary);color:#fff}
+#appView .offer,#appView .promo,#appView .price-offer{color:var(--offer)}
+#appView .success,#appView .status-approved{color:var(--success)}
+#appView .error,#appView .status-rejected{color:var(--error)}
+#appView .warning,#appView .status-pending{color:var(--warning)}
+#appView .bottom-nav,#appView .main-nav{
+  background:#fff;border-color:var(--border);box-shadow:0 -4px 18px rgb(15 23 42 / 6%);
+}
+#appView .bottom-nav button.active,#appView .main-nav button.active{
+  color:var(--primary);background:rgb(30 64 175 / 8%);
+}
+#appView #profile .kulshi-profile-group{border-color:var(--border);background:#fff}
+#appView #profile .kulshi-profile-group>summary{
+  color:var(--primary);background:var(--surface);
+}
+#appView #profile .kulshi-profile-content{border-color:var(--border)}
+#appView #fridayMarketPage .fm-form,
+#appView #fridayMarketPage .fm-post{background:#fff;border-color:var(--border)}
+#appView #fridayMarketPage .fm-form>strong{color:var(--primary)}
+#appView .badge.offer,#appView .tag.offer{background:#FFF1E8;color:var(--offer)}
+#appView .badge.success,#appView .tag.success{background:#EAF6EE;color:var(--success)}
+#appView .badge.warning,#appView .tag.warning{background:#FFF6E5;color:var(--warning)}
+#appView .badge.error,#appView .tag.error{background:#FDECEC;color:var(--error)}
+</style>
