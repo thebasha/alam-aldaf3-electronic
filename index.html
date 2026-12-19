@@ -1085,6 +1085,27 @@ body:has(#loginView:not(.hidden)) .auth-message{color:#45658d}
 .auth-provider.pending{background:#102b48;color:#c2d4e7;border-color:#45627f;opacity:.72;cursor:not-allowed}
 .auth-provider:disabled{pointer-events:none}
 </style>
+<style id="login-welcome-ad-contrast">
+body:has(#loginView:not(.hidden)) #loginView .entry-ad,
+body:has(#loginView:not(.hidden)) #loginView .login-ad,
+body:has(#loginView:not(.hidden)) #loginView .advertisement,
+body:has(#loginView:not(.hidden)) #loginView [data-ad]{
+ background:linear-gradient(115deg,#082b50 0%,#0b4773 58%,#07304f 100%)!important;
+ color:#fff!important;border:1px solid #d7ad3e!important;
+ box-shadow:0 5px 16px rgba(3,20,42,.28),inset 0 1px 0 rgba(255,255,255,.08)!important;
+}
+body:has(#loginView:not(.hidden)) #loginView .entry-ad b,
+body:has(#loginView:not(.hidden)) #loginView .login-ad b,
+body:has(#loginView:not(.hidden)) #loginView .advertisement b{color:#fff!important}
+body:has(#loginView:not(.hidden)) #loginView .entry-ad small,
+body:has(#loginView:not(.hidden)) #loginView .login-ad small,
+body:has(#loginView:not(.hidden)) #loginView .advertisement small{color:#e2edf8!important}
+body:has(#loginView:not(.hidden)) #loginView .entry-ad-icon{
+ background:linear-gradient(145deg,#ffdf75,#d7a52c)!important;color:#102b49!important;
+ border:1px solid #ffe69a!important;box-shadow:0 2px 8px #0003!important;
+}
+body:has(#loginView:not(.hidden)) #loginView .entry-ad-arrow{color:#ffda68!important}
+</style>
 </head>
 <body>
 <style id="sadaqa-shortcut-style">
