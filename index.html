@@ -8299,7 +8299,7 @@ async function loadStadiumsPage(){
   renderStadiums();
   const token=await u.getIdTokenResult();
   const adminQueue=$("stadiumAdminQueue"),adminList=$("stadiumAdminQueueList");
-  if(token.claims&&token.claims.admin===true||auth.currentUser.uid==="Aigy7fJ5lsa4p4PCcmdAG76jGx63"){if(adminQueue&&adminList){
+  if((token.claims&&token.claims.admin===true||u.uid==="Aigy7fJ5lsa4p4PCcmdAG76jGx63")&&adminQueue&&adminList){
    adminQueue.hidden=false;
    const pending=await db.collection("stadiums").where("published","==",false).limit(80).get();
    adminList.innerHTML=pending.empty?'<p class="muted">لا توجد ملاعب بانتظار المراجعة.</p>':pending.docs.map(d=>{const x=d.data();return '<article class="panel"><strong>'+esc(x.name)+'</strong><p>'+typeName(x.fieldType)+' · '+esc(x.governorate)+' / '+esc(x.city)+' · '+money(x.pricePerHourIQD)+' د.ع للساعة</p><button class="primary full" type="button" data-stadium-publish="'+esc(d.id)+'">اعتماد ونشر الملعب</button></article>';}).join("");
