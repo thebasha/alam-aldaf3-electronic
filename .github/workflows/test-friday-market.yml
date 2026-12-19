@@ -16,6 +16,7 @@ on:
     paths:
       - 'firestore.rules'
       - 'storage.rules'
+      - 'index.html'
       - 'tests/**'
       - 'firebase.json'
       - 'package.json'
