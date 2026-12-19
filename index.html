@@ -2670,6 +2670,17 @@ async function checkAdminAccess(){
   return false;
  }
  if(state){state.textContent="جارٍ التحقق من صلاحية المدير عبر Firebase…";state.className="badge";}
+ // Bootstrap the single designated owner account so privileged callable functions
+ // receive the server-issued admin claim after the owner's email is verified.
+ // The callable independently enforces the primary UID and verified email.
+ if(user.uid==="Aigy7fJ5lsa4p4PCcmdAG76jGx63" && user.emailVerified && walletFunctions){
+  try{
+   await walletFunctions.httpsCallable("bootstrapPrimaryAdmin")({});
+   await user.getIdToken(true);
+  }catch(bootstrapError){
+   console.warn("Primary admin claim bootstrap:",bootstrapError);
+  }
+ }
  let claims={};
  try{
   const token=await user.getIdTokenResult(true);
