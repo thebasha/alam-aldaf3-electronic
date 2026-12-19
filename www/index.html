@@ -1718,7 +1718,7 @@ const services=[
 let lang=localStorage.getItem("alam_lang")||"ar", currentService=0, walletAction="deposit";
 const $=id=>document.getElementById(id);
 const t=key=>translations[lang][key]||key;
-function applyLang(){document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";$("langBtn").textContent=lang==="ar"?"English":"العربية";document.querySelectorAll("[data-i]").forEach(el=>{const k=el.dataset.i;if(translations[lang][k])el.textContent=t(k)});renderServices();renderStore();loadApprovedListings();renderOrders();$("year").textContent=new Date().getFullYear();$("username").placeholder=t("username");$("password").placeholder=t("password");}
+function applyLang(){document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";$("langBtn").textContent=lang==="ar"?"English":"العربية";document.querySelectorAll("[data-i]").forEach(el=>{const k=el.dataset.i;if(translations[lang][k])el.textContent=t(k)});renderServices();renderStore();renderHomeCustomerListings();renderCustomerCart();renderOrders();$("year").textContent=new Date().getFullYear();$("username").placeholder=t("username");$("password").placeholder=t("password");}
 function serviceName(i){return translations[lang].serviceNames[i]}
 function serviceDesc(i){return translations[lang].serviceDescs[i]}
 let activeStoreCategory="all";
@@ -1826,40 +1826,50 @@ function loadApprovedListings(){
   approvedListingsUnsubscribe=[];
   const user=auth&&auth.currentUser;
   if(!user){window.__approvedListings=[];renderStore();renderHomeCustomerListings();return;}
-  db.collection("users").doc(user.uid).get().then(profile=>{
-   const p=profile.exists?profile.data():{},role=p.accountType||p.requestedRole||"consumer",rows=new Map();
-   // Each account sees the marketplace inventory intended for its role.
-   // Consumers browse both trader and office listings; business accounts see their own business type.
-   // المتجر المختلط يعرض القوائم المعتمدة لجميع فئات الحسابات.
-   const visibleSellerRoles=["trader","office","consumer","legacy"];
-   activeMarketplaceType="all";
-   const finish=()=>{
-    pending--;if(pending>0)return;
-    window.__approvedListings=[...rows.values()].filter(x=>x.image).sort((a,b)=>b.createdAtMs-a.createdAtMs);
-    renderStore();renderHomeCustomerListings();renderCustomerCart();
-    if(typeof renderCommunityListings==="function")renderCommunityListings();
-    document.dispatchEvent(new CustomEvent("alam:listings-live-updated"));
-    const stamp=$("listingsLastUpdated");if(stamp)stamp.textContent="آخر تحديث مباشر: "+new Date().toLocaleTimeString("ar-IQ");
-   };
-   const take=snap=>snap.docs.forEach(d=>{
-    const x=d.data(),ts=x.createdAt&&typeof x.createdAt.toMillis==="function"?x.createdAt.toMillis():0;
-    rows.set(d.id,{id:d.id,uid:x.ownerUid||"",sellerName:String(x.sellerName||"صاحب متجر"),sellerUsername:String(x.sellerUsername||""),sellerRole:x.sellerRole==="office"?"office":x.sellerRole==="trader"?"trader":x.sellerRole==="consumer"?"consumer":"legacy",priceKind:x.priceKind||"",category:normalizeListingCategory(x.section||x.category||"other"),listingSubcategory:x.listingSubcategory||"",sparePartCategory:x.sparePartCategory||"",phoneModel:x.phoneModel||"",title:x.title||"",description:x.description||"",price:Number(x.priceIQD||0),quantity:Number(x.quantity??0),image:x.imageData||"",location:x.location||null,status:x.status,createdAtMs:ts,city:x.city||""});
+  const rows=new Map(),statuses=["approved","sold_out","sold"];
+  const homeListingsRoot=$("homeCustomerListings");
+  if(homeListingsRoot)homeListingsRoot.innerHTML='<div class="panel empty">جارٍ تحميل المنشورات والمنتجات…</div>';
+  let firstListingsSnapshot=false;
+  const firstListingsTimer=setTimeout(()=>{
+   if(!firstListingsSnapshot&&homeListingsRoot){
+    homeListingsRoot.innerHTML='<div class="panel empty">لم يصل رد Firebase بعد. تحقق من الاتصال وصلاحية قراءة المنشورات، ثم أعد المحاولة.<br><button type="button" class="secondary" id="retryHomeListings">إعادة تحميل المنشورات</button></div>';
+    const retry=$("retryHomeListings");
+    if(retry)retry.addEventListener("click",async()=>{
+     retry.disabled=true;retry.textContent="جارٍ إعادة الاتصال…";
+     try{if(db&&db.enableNetwork)await db.enableNetwork();}catch(networkError){console.warn("Firestore network re-enable:",networkError);}
+     loadApprovedListings();
+    });
+   }
+  },8000);
+  const watch=db.collection("listings").where("status","in",statuses).limit(500).onSnapshot(snap=>{
+   firstListingsSnapshot=true;clearTimeout(firstListingsTimer);rows.clear();
+   snap.docs.forEach(d=>{
+    const x=d.data()||{},created=x.createdAt&&typeof x.createdAt.toMillis==="function"?x.createdAt.toMillis():Number(x.createdAtMs||0);
+    const image=x.imageData||((Array.isArray(x.imageDataList)?x.imageDataList.find(Boolean):"")||"");
+    rows.set(d.id,{id:d.id,uid:x.ownerUid||"",sellerName:String(x.sellerName||"صاحب متجر"),sellerUsername:String(x.sellerUsername||""),sellerRole:x.sellerRole==="office"?"office":x.sellerRole==="trader"?"trader":x.sellerRole==="consumer"?"consumer":"legacy",priceKind:x.priceKind||"",category:normalizeListingCategory(x.section||x.category||"other"),listingSubcategory:x.listingSubcategory||"",sparePartCategory:x.sparePartCategory||"",phoneModel:x.phoneModel||"",title:x.title||"",description:x.description||"",price:Number(x.priceIQD||0),quantity:Number(x.quantity??0),image,location:x.location||null,status:x.status,createdAtMs:created,city:x.city||""});
    });
-   const statuses=["approved","sold_out","sold"];
-   let pending=visibleSellerRoles.length+1;
-   const watch=(label,query)=>approvedListingsUnsubscribe.push(query.onSnapshot(s=>{take(s);finish();},e=>{console.error(label,e);finish();}));
-   visibleSellerRoles.forEach(sellerRole=>{
-    watch(sellerRole+" listings",db.collection("listings").where("sellerRole","==",sellerRole).where("status","in",statuses).limit(sellerRole==="trader"?200:150));
+   window.__approvedListings=[...rows.values()].filter(x=>x.image).sort((a,b)=>b.createdAtMs-a.createdAtMs);
+   renderStore();renderHomeCustomerListings();renderCustomerCart();
+   if(typeof renderCommunityListings==="function")renderCommunityListings();
+   document.dispatchEvent(new CustomEvent("alam:listings-live-updated"));
+   const stamp=$("listingsLastUpdated");if(stamp)stamp.textContent="آخر تحديث مباشر: "+new Date().toLocaleTimeString("ar-IQ");
+  },error=>{
+   console.error("Public listings live listener failed:",error);clearTimeout(firstListingsTimer);
+   if(homeListingsRoot)homeListingsRoot.innerHTML='<div class="panel empty">تعذر تحميل المنشورات من Firebase ('+escapeHtml(error?.code||"unknown")+'). '+escapeHtml(error?.message||"تحقق من قواعد Firestore والاتصال.")+'<br><button type="button" class="secondary" id="retryHomeListings">إعادة تحميل المنشورات</button></div>';
+   const retry=$("retryHomeListings");
+   if(retry)retry.addEventListener("click",async()=>{
+    retry.disabled=true;retry.textContent="جارٍ إعادة الاتصال…";
+    try{if(db&&db.enableNetwork)await db.enableNetwork();}catch(networkError){console.warn("Firestore network re-enable:",networkError);}
+    loadApprovedListings();
    });
-   // Always include the signed-in user's own listings, without duplicating records.
-   watch("Own listings",db.collection("listings").where("ownerUid","==",user.uid).where("status","in",statuses).limit(150));
-  }).catch(e=>console.error("Listing profile:",e));
- }catch(e){console.error("Public listings unavailable:",e);}
+  });
+  approvedListingsUnsubscribe.push(watch);
+ }catch(e){
+  console.error("Public listings unavailable:",e);
+  const root=$("homeCustomerListings");
+  if(root)root.innerHTML='<div class="panel empty">تعذر تشغيل تحميل المنشورات. أعد المحاولة بعد التأكد من اتصال الإنترنت.</div>';
+ }
 }
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&auth.currentUser)loadApprovedListings();});
- $("retryPendingListings").addEventListener("click",retryPendingListings);
- refreshPendingListingsButton();
-
 function renderStore(){
  const all=(window.__approvedListings||[]).filter(x=>x.status==="approved");
  $("providerGrid").innerHTML='<div class="store-empty">منتجات العملاء المعتمدة تظهر هنا مباشرة.</div>';
@@ -6410,7 +6420,7 @@ document.addEventListener("click",async e=>{const a=e.target.closest("[data-appt
 if(auth&&auth.onAuthStateChanged)auth.onAuthStateChanged(u=>{if(u)setTimeout(()=>{const p=document.querySelector(".page.active")?.id;if(p==="doctorDirectoryPage")directory("doctor");if(p==="pharmacyDirectoryPage")directory("pharmacy");},400);});
 })();
 function openCommunityListings(role){window.__communityRole=role;window.__communityCategory="all";const prefix=role==="office"?"officeCommunityListings":"communityListings",t=$(prefix+"Title"),d=$(prefix+"Intro"),q=$(prefix+"Search");if(t)t.textContent=role==="trader"?"🏪 قسم التجار":"🏢 قسم المحال والمكاتب";if(d)d.textContent=role==="trader"?"قائمة موحدة لمنشورات التجار والمنتجات وأسعار الجملة.":"قائمة موحدة للمحال والمكاتب والخدمات والأسعار المعروضة.";if(q)q.value="";showPage(role==="office"?"officeCommunityListingsPage":"communityListingsPage");renderCommunityListings();}
-function renderCommunityListings(){const role=window.__communityRole||"trader",prefix=role==="office"?"officeCommunityListings":"communityListings",root=$(prefix+"Results"),tabs=$(prefix+"CategoryTabs"),search=$(prefix+"Search");if(!root)return;const q=(search?.value||"").trim().toLocaleLowerCase("ar"),cat=window.__communityCategory||"all",all=(window.__approvedListings||[]).filter(x=>x.sellerRole===role&&x.image),cats=[...new Set(all.map(x=>x.category).filter(Boolean))];if(tabs)tabs.innerHTML='<button type="button" class="'+(cat==="all"?"active":"")+'" data-community-cat="all">الكل</button>'+cats.map(c=>'<button type="button" class="'+(cat===c?"active":"")+'" data-community-cat="'+escapeHtml(c)+'">'+escapeHtml(listingCategoryName(c))+'</button>').join("");const rows=all.filter(x=>(cat==="all"||x.category===cat)&&(!q||[x.title,x.description,x.category,x.city,x.sellerName].join(" ").toLocaleLowerCase("ar").includes(q))).sort((a,b)=>(b.createdAtMs||0)-(a.createdAtMs||0));if(!rows.length){root.innerHTML='<div class="panel empty">لا توجد منشورات معتمدة في هذا القسم حالياً.</div>';return;}root.innerHTML='<div class="store-grid">'+rows.map(x=>'<article class="panel"><img src="'+escapeHtml(x.image)+'" alt="" style="width:100%;max-height:190px;object-fit:contain;border-radius:10px"><h4>'+escapeHtml(x.title||"منتج")+'</h4><p class="muted">'+escapeHtml(x.description||"")+'</p><b>'+formatIQD(x.price)+'</b>'+sellerLabelHtml(x)+'</article>').join("")+'</div>';}
+function renderCommunityListings(){const role=window.__communityRole||"trader",prefix=role==="office"?"officeCommunityListings":"communityListings",root=$(prefix+"Results"),tabs=$(prefix+"CategoryTabs"),search=$(prefix+"Search");if(!root)return;const q=(search?.value||"").trim().toLocaleLowerCase("ar"),cat=window.__communityCategory||"all",all=(window.__approvedListings||[]).filter(x=>(x.sellerRole===role||(role==="trader"&&x.sellerRole==="legacy"))&&x.image),cats=[...new Set(all.map(x=>x.category).filter(Boolean))];if(tabs)tabs.innerHTML='<button type="button" class="'+(cat==="all"?"active":"")+'" data-community-cat="all">الكل</button>'+cats.map(c=>'<button type="button" class="'+(cat===c?"active":"")+'" data-community-cat="'+escapeHtml(c)+'">'+escapeHtml(listingCategoryName(c))+'</button>').join("");const rows=all.filter(x=>(cat==="all"||x.category===cat)&&(!q||[x.title,x.description,x.category,x.city,x.sellerName].join(" ").toLocaleLowerCase("ar").includes(q))).sort((a,b)=>(b.createdAtMs||0)-(a.createdAtMs||0));if(!rows.length){root.innerHTML='<div class="panel empty">لا توجد منشورات معتمدة في هذا القسم حالياً.</div>';return;}root.innerHTML='<div class="store-grid">'+rows.map(x=>'<article class="panel"><img src="'+escapeHtml(x.image)+'" alt="" style="width:100%;max-height:190px;object-fit:contain;border-radius:10px"><h4>'+escapeHtml(x.title||"منتج")+'</h4><p class="muted">'+escapeHtml(x.description||"")+'</p><b>'+formatIQD(x.price)+'</b>'+sellerLabelHtml(x)+'</article>').join("")+'</div>';}
 document.addEventListener("input",function(e){if(e.target&&["communityListingsSearch","officeCommunityListingsSearch"].includes(e.target.id))renderCommunityListings();});
 document.addEventListener("click",function(e){const b=e.target.closest("[data-community-cat]");if(b){window.__communityCategory=b.dataset.communityCat;renderCommunityListings();}});</script>
 <style id="alam-home-shortcuts-compact-v2">
