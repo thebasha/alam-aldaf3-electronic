@@ -1277,7 +1277,7 @@ body:has(#loginView:not(.hidden)) .auth-message{color:#45658d}
  <section id="publish" class="page">
   <div class="store-head" dir="rtl" lang="ar"><h2>📦 نشر منتج جديد</h2><p>أدخل بيانات المنتج باللغة العربية وأضف صورته. بعد نجاح النشر سيظهر مباشرة في الصفحة الرئيسية وفي قائمة منتجاتك داخل ملفك الشخصي.</p></div>
   <div class="panel" style="margin-top:12px" dir="rtl" lang="ar"><form id="productListingForm" dir="rtl" lang="ar"><div class="notice" style="margin-bottom:12px">تعليمات النشر: اختر قسم البضاعة لهذا المنتج عند كل عملية نشر. يستطيع التاجر النشر في عدة أقسام مختلفة؛ مثل الهواتف والمواد الغذائية والملابس والكهربائيات، ويُضاف كل قسم تلقائياً إلى تخصصات نشاطه. عند نجاح الحفظ سيظهر المنتج في قسمه والصفحة الرئيسية وملفك الشخصي.</div>
-   <div class="field"><label>1) صورة المنتج *</label><small class="muted">اختر إحدى الطريقتين لإضافة صورة واضحة (JPG أو PNG أو WEBP).</small><div style="display:flex;gap:6px;align-items:center"><button id="chooseListingCamera" class="secondary" type="button" aria-label="التقاط صورة بالكاميرا" title="الكاميرا" style="padding:5px;min-height:30px;min-width:30px;width:30px;height:30px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:16px;line-height:1">📷</button><button id="chooseListingGallery" class="secondary" type="button" aria-label="اختيار صورة المنتج من الاستوديو" title="صورة المنتج" style="padding:5px;min-height:30px;min-width:30px;width:30px;height:30px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:16px;line-height:1">🖼️</button></div><input id="listingImage" type="file" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" aria-label="اختيار صورة من الاستوديو"><input id="listingCamera" type="file" accept="image/*" capture="environment" class="hidden" aria-label="التقاط صورة بالكاميرا"><div id="listingImagePreviewWrap" style="display:none!important;margin-top:10px;padding:8px;border:2px solid #16a34a;border-radius:14px;background:#f8fafc"><div style="font-size:13px;font-weight:700;color:#166534;margin-bottom:6px">معاينة صورة المنتج</div><img id="listingImagePreview" alt="معاينة صورة المنتج" style="display:block;width:100%;height:auto;max-height:280px;min-height:120px;object-fit:contain;border-radius:10px;background:#e2e8f0"></div></div>
+   <div class="field"><label>1) صورة المنتج *</label><small class="muted">اختر إحدى الطريقتين لإضافة صورة واضحة (JPG أو PNG أو WEBP).</small><div style="display:flex;gap:6px;align-items:center"><button id="chooseListingCamera" class="secondary" type="button" aria-label="التقاط صورة بالكاميرا" title="الكاميرا" style="padding:5px;min-height:30px;min-width:30px;width:30px;height:30px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:16px;line-height:1">📷</button><button id="chooseListingGallery" class="secondary" type="button" aria-label="اختيار صورة المنتج من الاستوديو" title="صورة المنتج" style="padding:5px;min-height:30px;min-width:30px;width:30px;height:30px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:16px;line-height:1">🖼️</button></div><input id="listingImage" type="file" accept="image/*" multiple style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" aria-label="اختيار صورة من الاستوديو"><input id="listingCamera" type="file" accept="image/*" capture="environment" class="hidden" aria-label="التقاط صورة بالكاميرا"><div id="listingImagePreviewWrap" style="display:none!important;margin-top:10px;padding:8px;border:2px solid #16a34a;border-radius:14px;background:#f8fafc"><div style="font-size:13px;font-weight:700;color:#166534;margin-bottom:6px">معاينة صورة المنتج</div><img id="listingImagePreview" alt="معاينة صورة المنتج" style="display:block;width:100%;height:auto;max-height:280px;min-height:120px;object-fit:contain;border-radius:10px;background:#e2e8f0"></div></div>
    <div class="field"><label for="listingTitle">2) اسم المنتج *</label><input id="listingTitle" maxlength="90" required placeholder="مثال: هاتف سامسونغ أو بطاقة شحن"></div>
    <div class="field" id="listingQuantityField"><label for="listingQuantity">الكمية المتوفرة *</label><input id="listingQuantity" type="number" inputmode="numeric" min="1" max="999999" step="1" value="1" required placeholder="أدخل عدد القطع المتوفرة"></div>
    <div class="field"><label for="listingCategory">3) اختر قسم هذه البضاعة *</label><select id="listingCategory" required><option value="accessories">الهواتف والإكسسوارات</option><option value="spare_parts">قطع غيار الهواتف ومستلزمات الصيانة</option><option value="property">العقارات والمنازل</option><option value="vehicles">السيارات والدراجات</option><option value="pets">الطيور والحيوانات</option><option value="food">المواد الغذائية</option><option value="construction">المواد الإنشائية</option><option value="electrical">الكهربائيات</option><option value="cosmetics">💄 مستحضرات التجميل</option><option value="cards">البطاقات الإلكترونية والأرصدة</option><option value="games">الألعاب</option><option value="other">منتجات متنوعة</option></select></div>
@@ -1735,7 +1735,7 @@ body:has(#loginView:not(.hidden)) .auth-message{color:#45658d}
 <div id="productDetailModal" class="hidden" style="position:fixed;inset:0;background:#07182de8;z-index:12;display:grid;place-items:center;padding:18px">
  <div class="formbox" style="width:min(480px,100%);max-height:90vh;overflow:auto">
   <div class="rowitem"><h3 id="productDetailTitle">تفاصيل المنتج</h3><button class="smalllink" id="closeProductDetail" type="button">✕</button></div>
-  <img id="productDetailImage" alt="صورة المنتج" style="width:100%;max-height:260px;object-fit:contain;border-radius:14px;background:#061a35">
+  <img id="productDetailImage" alt="صورة المنتج" style="width:100%;max-height:260px;object-fit:contain;border-radius:14px;background:#061a35"><div id="productDetailGallery" style="display:flex;gap:7px;overflow:auto;margin:8px 0"></div>
   <p id="productDetailCategory" class="muted"></p><p id="productDetailSeller" class="muted" style="font-weight:700;color:#765c00"></p><p id="productDetailDescription"></p><div class="rowitem"><strong>السعر</strong><strong id="productDetailPrice"></strong></div>
   <div class="rowitem" style="margin-top:10px"><strong>الكمية المتوفرة</strong><strong id="productDetailQuantity"></strong></div>
   <p id="productDetailLocation" class="muted"></p>
@@ -1917,8 +1917,8 @@ async function retryPendingListings(){
    if(!pending||item.uid!==auth.currentUser.uid){remaining.push(item);continue;}
    try{
     const seller=await getSellerPublicInfo(auth.currentUser);
-    const ref=await db.collection("listings").add({ownerUid:auth.currentUser.uid,sellerName:seller.sellerName,sellerUsername:seller.sellerUsername,sellerRole:seller.sellerRole,priceKind:seller.sellerRole==="trader"?"wholesale":"retail",section:normalizeListingCategory(item.category),category:normalizeListingCategory(item.category),sparePartCategory:String(item.sparePartCategory||""),phoneModel:String(item.phoneModel||"").slice(0,90),title:String(item.title||"").slice(0,100),description:String(item.description||"").slice(0,1500),barcode:String(item.barcode||"").slice(0,32),priceIQD:Math.trunc(Number(item.price)),quantity:Math.min(999999,Math.max(1,Math.trunc(Number(item.quantity ?? 1)))),imageData:String(item.image||""),location:item.location||null,city:"",contact:"",imagePaths:[],status:Number(item.quantity||0)===0?"sold_out":"approved",createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
-    window.__approvedListings=window.__approvedListings||[];window.__approvedListings.unshift({id:ref.id,uid:auth.currentUser.uid,sellerName:seller.sellerName,sellerUsername:seller.sellerUsername,sellerRole:seller.sellerRole,priceKind:seller.sellerRole==="trader"?"wholesale":"retail",category:normalizeListingCategory(item.category),listingSubcategory:String(item.listingSubcategory||""),sparePartCategory:item.sparePartCategory||"",phoneModel:item.phoneModel||"",title:item.title,description:item.description,price:Number(item.price),quantity:Number(item.quantity ?? 0),image:item.image,location:item.location||null,status:"approved",createdAtMs:Date.now(),city:""});synced++;
+    const ref=await db.collection("listings").add({ownerUid:auth.currentUser.uid,sellerName:seller.sellerName,sellerUsername:seller.sellerUsername,sellerRole:seller.sellerRole,priceKind:seller.sellerRole==="trader"?"wholesale":"retail",section:normalizeListingCategory(item.category),category:normalizeListingCategory(item.category),sparePartCategory:String(item.sparePartCategory||""),phoneModel:String(item.phoneModel||"").slice(0,90),title:String(item.title||"").slice(0,100),description:String(item.description||"").slice(0,1500),barcode:String(item.barcode||"").slice(0,32),priceIQD:Math.trunc(Number(item.price)),quantity:Math.min(999999,Math.max(1,Math.trunc(Number(item.quantity ?? 1)))),imageData:String(item.image||""),imageDataList:Array.isArray(item.images)&&item.images.length?item.images:[String(item.image||"")],location:item.location||null,city:"",contact:"",imagePaths:[],status:Number(item.quantity||0)===0?"sold_out":"approved",createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+    window.__approvedListings=window.__approvedListings||[];window.__approvedListings.unshift({id:ref.id,uid:auth.currentUser.uid,sellerName:seller.sellerName,sellerUsername:seller.sellerUsername,sellerRole:seller.sellerRole,priceKind:seller.sellerRole==="trader"?"wholesale":"retail",category:normalizeListingCategory(item.category),listingSubcategory:String(item.listingSubcategory||""),sparePartCategory:item.sparePartCategory||"",phoneModel:item.phoneModel||"",title:item.title,description:item.description,price:Number(item.price),quantity:Number(item.quantity ?? 0),image:item.image,images:item.images||[item.image],location:item.location||null,status:"approved",createdAtMs:Date.now(),city:""});synced++;
    }catch(err){lastError=err;remaining.push(item);console.error("Retry pending listing:",err);}
   }
   localStorage.setItem("alam_product_listings",JSON.stringify(remaining.slice(0,30)));refreshPendingListingsButton();
@@ -1967,11 +1967,11 @@ function loadApprovedListings(){
   const rows=new Map(),statuses=["approved","sold_out","sold"];
   const homeListingsRoot=$("homeCustomerListings");if(homeListingsRoot)homeListingsRoot.innerHTML='<div class="panel empty">جارٍ تحميل المنشورات والمنتجات…</div>';
   let firstListingsSnapshot=false;const firstListingsTimer=setTimeout(()=>{if(!firstListingsSnapshot&&homeListingsRoot)homeListingsRoot.innerHTML='<div class="panel empty">ما زال تحميل المنشورات متأخراً. تحقق من الاتصال ثم أعد المحاولة.<br><button type="button" class="secondary" id="retryHomeListings">إعادة تحميل المنشورات</button></div>';const retry=$("retryHomeListings");if(retry)retry.addEventListener("click",loadApprovedListings);},12000);
-  const watch=db.collection("listings").where("status","in",statuses).onSnapshot(snap=>{
+  const watch=db.collection("listings").where("status","in",statuses).limit(150).onSnapshot(snap=>{
    firstListingsSnapshot=true;clearTimeout(firstListingsTimer);rows.clear();
    snap.docs.forEach(d=>{
     const x=d.data()||{},created=x.createdAt&&typeof x.createdAt.toMillis==="function"?x.createdAt.toMillis():Number(x.createdAtMs||0);
-    rows.set(d.id,{id:d.id,uid:x.ownerUid||"",sellerName:String(x.sellerName||"صاحب متجر"),sellerUsername:String(x.sellerUsername||""),sellerRole:x.sellerRole==="office"?"office":x.sellerRole==="trader"?"trader":x.sellerRole==="consumer"?"consumer":"legacy",priceKind:x.priceKind||"",category:normalizeListingCategory(x.section||x.category||"other"),listingSubcategory:x.listingSubcategory||"",sparePartCategory:x.sparePartCategory||"",phoneModel:x.phoneModel||"",title:x.title||"",description:x.description||"",price:Number(x.priceIQD||0),quantity:Number(x.quantity??0),image:x.imageData||"",location:x.location||null,status:x.status,createdAtMs:created,city:x.city||""});
+    rows.set(d.id,{id:d.id,uid:x.ownerUid||"",sellerName:String(x.sellerName||"صاحب متجر"),sellerUsername:String(x.sellerUsername||""),sellerRole:x.sellerRole==="office"?"office":x.sellerRole==="trader"?"trader":x.sellerRole==="consumer"?"consumer":"legacy",priceKind:x.priceKind||"",category:normalizeListingCategory(x.section||x.category||"other"),listingSubcategory:x.listingSubcategory||"",sparePartCategory:x.sparePartCategory||"",phoneModel:x.phoneModel||"",title:x.title||"",description:x.description||"",price:Number(x.priceIQD||0),quantity:Number(x.quantity??0),image:x.imageData||"",images:Array.isArray(x.imageDataList)&&x.imageDataList.length?x.imageDataList:[x.imageData||""],location:x.location||null,status:x.status,createdAtMs:created,city:x.city||""});
    });
    window.__approvedListings=[...rows.values()].sort((a,b)=>b.createdAtMs-a.createdAtMs);
    renderStore();renderHomeCustomerListings();renderCustomerCart();
@@ -2045,7 +2045,7 @@ function showProductDetails(id){
  purchaseBtn.textContent=!isCloudProduct?"الشراء غير متاح لهذا الإعلان":x.status==="sold_out"?"نفذت الكمية":"تأكيد طلب الشراء";
  purchaseQty.value="1";purchaseQty.max=String(Math.max(1,Number(x.quantity)||1));
  $("buyProductContact").value="";$("buyProductNote").value="";$("productPurchaseState").textContent=isCloudProduct?"يمكنك إرسال طلب الشراء. الدفع عبر QR سيُفعّل بعد إضافة رمز التاجر الرسمي.":"هذا المنتج محفوظ محلياً فقط، ولا يمكن إرسال طلب شراء إلكتروني له.";
- $("productDetailTitle").textContent=x.title;$("productDetailCategory").textContent=listingCategoryName(x.category);$("productDetailSeller").textContent="👤 التاجر: "+(x.sellerName||"تاجر غير محدد")+(x.sellerUsername?" · @"+x.sellerUsername:"");$("productDetailImage").src=x.image;
+ $("productDetailTitle").textContent=x.title;$("productDetailCategory").textContent=listingCategoryName(x.category);$("productDetailSeller").textContent="👤 التاجر: "+(x.sellerName||"تاجر غير محدد")+(x.sellerUsername?" · @"+x.sellerUsername:"");$("productDetailImage").src=x.image;const gallery=$("productDetailGallery"),galleryImages=Array.isArray(x.images)&&x.images.length?x.images:[x.image];gallery.innerHTML=galleryImages.filter(Boolean).map((src,i)=>'<button type="button" data-product-gallery-image="'+i+'" style="padding:2px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;flex:0 0 64px"><img src="'+escapeHtml(src)+'" alt="صورة '+(i+1)+'" style="width:58px;height:54px;object-fit:cover;border-radius:6px"></button>').join("");gallery.querySelectorAll("[data-product-gallery-image]").forEach(b=>b.addEventListener("click",()=>{$("productDetailImage").src=galleryImages[Number(b.dataset.productGalleryImage)];}));
  $("productDetailDescription").textContent=x.description;
  $("productDetailPrice").textContent=formatIQD(x.price);
  $("productDetailQuantity").textContent=String(x.quantity);
@@ -2156,7 +2156,7 @@ async function compressListingImage(file){
   if(!width||!height)throw new Error("تعذر تحديد أبعاد الصورة؛ اختر صورة JPG أو PNG.");
   const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");
   if(!ctx)throw new Error("تعذر تجهيز الصورة على هذا الجهاز.");
-  const scale=Math.min(1,1200/Math.max(width,height));
+  const scale=Math.min(1,1000/Math.max(width,height));
   canvas.width=Math.max(1,Math.round(width*scale));
   canvas.height=Math.max(1,Math.round(height*scale));
   ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);
@@ -2164,7 +2164,7 @@ async function compressListingImage(file){
   let quality=.82,out="";
   for(let attempt=0;attempt<10;attempt++){
    out=canvas.toDataURL("image/jpeg",quality);
-   if(out&&out.startsWith("data:image/jpeg")&&out.length<=420000)return out;
+   if(out&&out.startsWith("data:image/jpeg")&&out.length<=200000)return out;
    quality=Math.max(.42,quality-.06);
   }
   throw new Error("تعذر تقليل حجم الصورة بما يكفي. اختر صورة أصغر.");
@@ -2253,27 +2253,21 @@ $("startBarcodeScan")?.addEventListener("click",async()=>{
  }catch(err){stopBarcodeScanner();console.error("Camera scanner:",err);state.textContent="تعذر تشغيل الكاميرا: "+(err.message||"تحقق من أذونات الكاميرا.")+" — يمكنك إدخال رقم الباركود يدوياً.";}
 });
 $("stopBarcodeScan")?.addEventListener("click",stopBarcodeScanner);
- let selectedListingImageFile=null,selectedListingImageData="",listingPreviewRequest=0;
+ let selectedListingImageFile=null,selectedListingImageData="",selectedListingImageFiles=[],selectedListingImageDataList=[],listingPreviewRequest=0;
  async function handleListingImageChange(input){
-  const file=input&&input.files&&input.files[0];
-  const preview=$("listingImagePreview"),wrap=$("listingImagePreviewWrap"),state=$("listingSaveState");
-  if(!file)return;
-  const request=++listingPreviewRequest;
-  if(!file.type||!file.type.toLowerCase().startsWith("image/")){state.textContent="الملف المختار ليس صورة. اختر صورة JPG أو PNG أو WEBP.";input.value="";selectedListingImageFile=null;selectedListingImageData="";return;}
-  if(file.size>20*1024*1024){state.textContent="حجم الصورة كبير جداً؛ اختر صورة أقل من 20 ميغابايت.";input.value="";selectedListingImageFile=null;selectedListingImageData="";return;}
-  selectedListingImageFile=file;selectedListingImageData="";
-  wrap.style.setProperty("display","block","important");wrap.style.setProperty("visibility","visible","important");wrap.style.setProperty("width","100%","important");
-  preview.style.setProperty("display","block","important");preview.style.setProperty("visibility","visible","important");preview.style.setProperty("width","100%","important");preview.style.setProperty("height","auto","important");preview.style.setProperty("min-height","120px","important");preview.style.setProperty("max-height","320px","important");preview.style.setProperty("object-fit","contain","important");
-  preview.alt="معاينة صورة المنتج";state.textContent="جارٍ تجهيز الصورة وعرض المعاينة…";
-  try{
-   const normalized=await compressListingImage(file);
-   if(request!==listingPreviewRequest)return;
-   selectedListingImageData=normalized;
-   preview.onload=function(){if(request===listingPreviewRequest)state.textContent="✓ ظهرت صورة المنتج. أكمل المعلومات ثم انشر المنتج.";};
-   preview.onerror=function(){if(request===listingPreviewRequest)state.textContent="تعذر عرض الصورة بعد تجهيزها. اختر صورة أخرى.";};
-   preview.src=normalized;
-   if(preview.complete&&preview.naturalWidth>0)state.textContent="✓ ظهرت صورة المنتج. أكمل المعلومات ثم انشر المنتج.";
-  }catch(err){if(request!==listingPreviewRequest)return;selectedListingImageFile=null;selectedListingImageData="";preview.removeAttribute("src");state.textContent=(err&&err.message?err.message:"تعذر تجهيز الصورة للمعاينة.")+" — جرّب صورة أخرى بصيغة JPG أو PNG.";console.error("Listing image preview:",err);}
+  const files=Array.from(input&&input.files||[]),preview=$("listingImagePreview"),wrap=$("listingImagePreviewWrap"),state=$("listingSaveState");
+  if(!files.length)return;const request=++listingPreviewRequest;
+  if(files.length>3){state.textContent="يمكن إضافة 3 صور كحد أقصى للمنشور الواحد.";input.value="";return;}
+  if(files.some(f=>!f.type||!f.type.toLowerCase().startsWith("image/"))){state.textContent="اختر صوراً فقط بصيغة JPG أو PNG أو WEBP.";input.value="";return;}
+  if(files.some(f=>f.size>20*1024*1024)){state.textContent="حجم إحدى الصور أكبر من 20 ميغابايت.";input.value="";return;}
+  selectedListingImageFiles=files;selectedListingImageFile=files[0];selectedListingImageData="";selectedListingImageDataList=[];
+  wrap.style.setProperty("display","block","important");wrap.style.setProperty("visibility","visible","important");preview.style.setProperty("display","block","important");preview.style.setProperty("visibility","visible","important");preview.style.setProperty("width","100%","important");preview.style.setProperty("height","auto","important");preview.style.setProperty("max-height","320px","important");preview.style.setProperty("object-fit","contain","important");
+  state.textContent="جارٍ تجهيز "+files.length+" صورة…";
+  try{const images=[];for(const f of files){images.push(await compressListingImage(f));if(request!==listingPreviewRequest)return;}
+   if(images.reduce((n,x)=>n+x.length,0)>720000)throw Error("حجم الصور بعد الضغط كبير؛ اختر صوراً أقل أو أصغر.");
+   selectedListingImageDataList=images;selectedListingImageData=images[0];preview.onload=()=>{if(request===listingPreviewRequest)state.textContent="✓ تمت معاينة "+images.length+" صورة. أكمل البيانات ثم انشر.";};preview.onerror=()=>{if(request===listingPreviewRequest)state.textContent="تعذر عرض الصورة. اختر صوراً أخرى.";};preview.src=images[0];
+   if(preview.complete&&preview.naturalWidth>0)state.textContent="✓ تمت معاينة "+images.length+" صورة. أكمل البيانات ثم انشر.";
+  }catch(err){if(request!==listingPreviewRequest)return;selectedListingImageFile=null;selectedListingImageFiles=[];selectedListingImageData="";selectedListingImageDataList=[];preview.removeAttribute("src");state.textContent=(err.message||"تعذر تجهيز الصور.")+" — جرّب صوراً أصغر.";console.error("Listing image preview:",err);}
  }
  $("chooseListingGallery")?.addEventListener("click",()=> $("listingImage")?.click());
  $("chooseListingCamera")?.addEventListener("click",()=> $("listingCamera")?.click());
@@ -2284,17 +2278,17 @@ $("productListingForm").addEventListener("submit",async function(e){
  if(!(await canTraderPublish()))return;
  const btn=$("publishListingBtn"),state=$("listingSaveState");
  if(btn.disabled)return;btn.disabled=true;
- if(!auth.currentUser){btn.disabled=false;{state.textContent="سجّل الدخول إلى حسابك أولاً ثم أعد نشر الإعلان.";return;}
+ if(!auth.currentUser){btn.disabled=false;state.textContent="سجّل الدخول إلى حسابك أولاً ثم أعد نشر الإعلان.";return;}
  state.textContent="جارٍ تجهيز الصورة وإرسال الإعلان…";
  try{
-  const image=selectedListingImageData||await compressListingImage(selectedListingImageFile||$("listingImage").files[0]||$("listingCamera").files[0]);
+  const images=selectedListingImageDataList.length?selectedListingImageDataList:[selectedListingImageData||await compressListingImage(selectedListingImageFile||$("listingImage").files[0]||$("listingCamera").files[0])];const image=images[0];
   const sellerProfile=await db.collection("users").doc(auth.currentUser.uid).get(),sellerData=sellerProfile.exists?sellerProfile.data():{},sellerRole=sellerData.accountType==="office"?"office":"trader";
-  const item={id:"PRD-"+Date.now(),uid:auth.currentUser.uid,sellerRole,priceKind:sellerRole==="trader"?"wholesale":"retail",location:null,barcode:($("listingBarcode")?.value||"").trim(),category:$("listingCategory").value,listingSubcategory:window.__alamSelectedListingSubcategory||"",sparePartCategory:$("listingCategory").value==="spare_parts"?$("sparePartCategory").value:"",phoneModel:$("listingCategory").value==="spare_parts"?$("sparePhoneModel").value.trim():"",title:$("listingTitle").value.trim(),description:$("listingDescription").value.trim(),price:Math.trunc(Number($("listingPrice").value)),quantity:Math.trunc(Number($("listingQuantity").value)),image,status:"approved",createdAt:new Date().toISOString()};
+  const item={id:"PRD-"+Date.now(),uid:auth.currentUser.uid,sellerRole,priceKind:sellerRole==="trader"?"wholesale":"retail",images,location:null,barcode:($("listingBarcode")?.value||"").trim(),category:$("listingCategory").value,listingSubcategory:window.__alamSelectedListingSubcategory||"",sparePartCategory:$("listingCategory").value==="spare_parts"?$("sparePartCategory").value:"",phoneModel:$("listingCategory").value==="spare_parts"?$("sparePhoneModel").value.trim():"",title:$("listingTitle").value.trim(),description:$("listingDescription").value.trim(),price:Math.trunc(Number($("listingPrice").value)),quantity:Math.trunc(Number($("listingQuantity").value)),image,status:"approved",createdAt:new Date().toISOString()};
   if(!item.title||!item.description||!Number.isInteger(item.price)||item.price<1||item.price>50000000||!Number.isInteger(item.quantity)||item.quantity<1||item.quantity>999999)throw new Error("تحقق من العنوان والسعر والكمية؛ أدخل كمية من 1 إلى 999,999 والسعر من 1 إلى 50,000,000 دينار.");
   let cloudSaved=false,cloudError=null;
   try{
    const seller=await getSellerPublicInfo(auth.currentUser);
-   const listingRef=await db.collection("listings").add({ownerUid:auth.currentUser.uid,sellerName:seller.sellerName,sellerUsername:seller.sellerUsername,sellerRole:seller.sellerRole,priceKind:seller.sellerRole==="trader"?"wholesale":"retail",section:normalizeListingCategory(item.category),category:normalizeListingCategory(item.category),listingSubcategory:String(item.listingSubcategory||""),sparePartCategory:item.sparePartCategory||"",phoneModel:item.phoneModel||"",title:item.title,description:item.description,barcode:item.barcode||"",priceIQD:item.price,quantity:item.quantity,imageData:item.image,location:item.location||null,city:"",contact:"",imagePaths:[],status:item.quantity===0?"sold_out":"approved",createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+   const listingRef=await db.collection("listings").add({ownerUid:auth.currentUser.uid,sellerName:seller.sellerName,sellerUsername:seller.sellerUsername,sellerRole:seller.sellerRole,priceKind:seller.sellerRole==="trader"?"wholesale":"retail",section:normalizeListingCategory(item.category),category:normalizeListingCategory(item.category),listingSubcategory:String(item.listingSubcategory||""),sparePartCategory:item.sparePartCategory||"",phoneModel:item.phoneModel||"",title:item.title,description:item.description,barcode:item.barcode||"",priceIQD:item.price,quantity:item.quantity,imageData:item.image,imageDataList:Array.isArray(item.images)&&item.images.length?item.images:[item.image],location:item.location||null,city:"",contact:"",imagePaths:[],status:item.quantity===0?"sold_out":"approved",createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
    item.id=listingRef.id;
    cloudSaved=true;
    if(seller.sellerRole==="trader"){
@@ -2310,7 +2304,7 @@ $("productListingForm").addEventListener("submit",async function(e){
   }catch(storageError){console.warn("Local listing cache:",storageError);}
   if(cloudSaved){
    state.textContent="تم نشر منتجك بنجاح، وأصبح ظاهراً الآن في الصفحة الرئيسية وقائمة منتجاتك في الملف الشخصي."; window.dispatchEvent(new Event("alam:listing-published")); refreshPendingListingsButton()
-   $("productListingForm").reset();stopBarcodeScanner();$("barcodeScanState").textContent="";pendingListingLocation=null;$("listingQuantity").value="1";$("listingImagePreview").removeAttribute("src");$("listingImagePreview").classList.add("hidden");$("listingImagePreviewWrap").style.setProperty("display","none","important");listingPreviewRequest++;selectedListingImageFile=null;selectedListingImageData="";
+   $("productListingForm").reset();stopBarcodeScanner();$("barcodeScanState").textContent="";pendingListingLocation=null;$("listingQuantity").value="1";$("listingImagePreview").removeAttribute("src");$("listingImagePreview").classList.add("hidden");$("listingImagePreviewWrap").style.setProperty("display","none","important");listingPreviewRequest++;selectedListingImageFile=null;selectedListingImageData="";selectedListingImageFiles=[];selectedListingImageDataList=[];$("listingImage").value="";$("listingCamera").value="";
   }else{
    const code=cloudError&&cloudError.code?cloudError.code:"unknown";
    const detail=cloudError&&cloudError.message?cloudError.message:"تعذر الاتصال بالخادم.";
@@ -2322,7 +2316,7 @@ $("productListingForm").addEventListener("submit",async function(e){
  }finally{btn.disabled=false;}
 });
 function renderServices(){
- const categoryIndices=services.map((_,i)=>i);
+ const categoryIndices=[14,16,15,17,0,1,2,3,4,5,6,7,8,9,10,11,12,13];
  const categoryTitle=i=>({14:"هواتف وإكسسوارات",16:"عقارات ومنازل",15:"دراجات وسيارات",17:"طيور الزينة والحيوانات الأليفة"})[i]||serviceName(i);
  const cards=categoryIndices.map(i=>'<button class="service" data-service="'+i+'"><div class="service-icon">'+services[i].icon+'</div><strong>'+categoryTitle(i)+'</strong><small>'+serviceDesc(i)+'</small></button>').join("");
  $("homeServices").innerHTML=cards;
@@ -2797,14 +2791,14 @@ document.addEventListener("click",async e=>{
 });
 async function loadAdminDashboard(){
  const ok=await checkAdminAccess();if(!ok){alert("ليس لديك صلاحية المدير.");showPage("profile");return;}
- showPage("adminDashboard");
+ showPage("adminDashboard");$("nav")?.classList.add("hidden");$("adminBackBtn").textContent="العودة إلى التطبيق";
  $("adminOrdersList").innerHTML='<div class="panel empty">جارٍ تحميل الطلبات…</div>';
  $("adminListingsList").innerHTML='<div class="panel empty">جارٍ تحميل الإعلانات…</div>';
  try{
   const [ordersSnap,listingsSnap,usersSnap,feedbackSnap,productOrdersSnap]=await Promise.all([
    db.collection("orders").orderBy("createdAt","desc").limit(100).get(),
    db.collection("listings").orderBy("createdAt","desc").limit(100).get(),
-   db.collection("users").orderBy("createdAt","desc").get(),
+   db.collection("users").orderBy("createdAt","desc").limit(300).get(),
    db.collection("feedback").orderBy("createdAt","desc").limit(100).get(),
    db.collection("productOrders").orderBy("createdAt","desc").limit(100).get()
   ]);
@@ -2847,9 +2841,8 @@ function presentLoginScreen(){
  window.scrollTo(0,0);
 }
 async function logout(){
- // Switch to the sign-in screen immediately; Firebase sign-out completes in the background.
- presentLoginScreen();
- try{await auth.signOut();}
+ // Sign out from Firebase before showing the login screen.
+ try{await auth.signOut();presentLoginScreen();}
  catch(error){
   console.error("Sign out:",error);
   if(auth&&auth.currentUser){
@@ -2952,7 +2945,7 @@ async function loadVerificationSubmissions(){
 document.addEventListener("click",async e=>{const btn=e.target.closest("[data-verification-status]");if(!btn)return;if(!(await checkAdminAccess()))return;btn.disabled=true;try{await db.collection("verificationSubmissions").doc(btn.dataset.verificationUid).update({status:btn.dataset.verificationStatus,reviewedBy:auth.currentUser.uid,reviewedAt:firebase.firestore.FieldValue.serverTimestamp()});await loadVerificationSubmissions();}catch(err){console.error(err);alert("تعذر تحديث حالة المراجعة.");btn.disabled=false;}});
 
 $("openAdminBtn").addEventListener("click",loadAdminDashboard);
-$("adminBackBtn").addEventListener("click",()=>showPage("profile"));
+$("adminBackBtn").addEventListener("click",()=>{$("nav")?.classList.remove("hidden");showPage("home");});
 $("refreshAdminBtn").addEventListener("click",loadAdminDashboard);
 $("closeAdminEditListing").addEventListener("click",()=>$("adminEditListingModal").classList.add("hidden"));
 $("adminEditListingForm").addEventListener("submit",async e=>{e.preventDefault();const id=$("adminEditListingId").value,state=$("adminEditListingState"),btn=$("saveAdminEditListing");const title=$("adminEditListingTitle").value.trim(),description=$("adminEditListingDescription").value.trim(),price=Math.trunc(Number($("adminEditListingPrice").value)),quantity=Math.trunc(Number($("adminEditListingQuantity").value));if(!title||!description||!Number.isInteger(price)||price<1||price>50000000||!Number.isInteger(quantity)||quantity<1||quantity>999999){state.textContent="تحقق من الاسم والتفاصيل؛ يجب أن يكون السعر من 1 إلى 50,000,000 دينار والكمية من 1 إلى 999,999.";return;}btn.disabled=true;state.textContent="جارٍ حفظ التعديلات…";try{await db.collection("listings").doc(id).update({section:$("adminEditListingCategory").value,category:$("adminEditListingCategory").value,title,description,priceIQD:price,quantity,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});$("adminEditListingModal").classList.add("hidden");await loadAdminDashboard();await loadApprovedListings();}catch(err){console.error(err);state.textContent="تعذر حفظ التعديلات. تحقق من صلاحية المدير وقواعد Firestore.";}finally{btn.disabled=false;}});
