@@ -109,18 +109,18 @@ service cloud.firestore {
     function subscriptionGateEnabled(role) {
       return role == 'office'
         ? exists(/databases/$(database)/documents/appSettings/officeSubscriptions)
-          && get(/databases/$(database)/documents/appSettings/officeSubscriptions).data.enabled == true
+          && get(/databases/$(database)/documents/appSettings/officeSubscriptions).data.get('requirePaidSubscription', false) == true
         : role == 'doctor'
           ? exists(/databases/$(database)/documents/appSettings/doctorSubscriptions)
-            && get(/databases/$(database)/documents/appSettings/doctorSubscriptions).data.enabled == true
+            && get(/databases/$(database)/documents/appSettings/doctorSubscriptions).data.get('requirePaidSubscription', false) == true
           : role == 'pharmacy'
             ? exists(/databases/$(database)/documents/appSettings/pharmacySubscriptions)
-              && get(/databases/$(database)/documents/appSettings/pharmacySubscriptions).data.enabled == true
+              && get(/databases/$(database)/documents/appSettings/pharmacySubscriptions).data.get('requirePaidSubscription', false) == true
             : role == 'taxi'
               ? exists(/databases/$(database)/documents/appSettings/taxiSubscriptions)
-                && get(/databases/$(database)/documents/appSettings/taxiSubscriptions).data.enabled == true
+                && get(/databases/$(database)/documents/appSettings/taxiSubscriptions).data.get('requirePaidSubscription', false) == true
               : exists(/databases/$(database)/documents/appSettings/traderSubscriptions)
-                && get(/databases/$(database)/documents/appSettings/traderSubscriptions).data.enabled == true;
+                && get(/databases/$(database)/documents/appSettings/traderSubscriptions).data.get('requirePaidSubscription', false) == true;
     }
     function hasValidTraderSubscription(uid) {
       let profile = get(/databases/$(database)/documents/users/$(uid)).data;
@@ -223,18 +223,18 @@ service cloud.firestore {
       function subscriptionGateEnabled(role) {
         return role == 'taxi'
           ? exists(/databases/$(database)/documents/appSettings/taxiSubscriptions)
-            && get(/databases/$(database)/documents/appSettings/taxiSubscriptions).data.enabled == true
+            && get(/databases/$(database)/documents/appSettings/taxiSubscriptions).data.get('requirePaidSubscription', false) == true
           : role == 'office'
             ? exists(/databases/$(database)/documents/appSettings/officeSubscriptions)
-              && get(/databases/$(database)/documents/appSettings/officeSubscriptions).data.enabled == true
+              && get(/databases/$(database)/documents/appSettings/officeSubscriptions).data.get('requirePaidSubscription', false) == true
             : role == 'doctor'
               ? exists(/databases/$(database)/documents/appSettings/doctorSubscriptions)
-                && get(/databases/$(database)/documents/appSettings/doctorSubscriptions).data.enabled == true
+                && get(/databases/$(database)/documents/appSettings/doctorSubscriptions).data.get('requirePaidSubscription', false) == true
               : role == 'pharmacy'
                 ? exists(/databases/$(database)/documents/appSettings/pharmacySubscriptions)
-                  && get(/databases/$(database)/documents/appSettings/pharmacySubscriptions).data.enabled == true
+                  && get(/databases/$(database)/documents/appSettings/pharmacySubscriptions).data.get('requirePaidSubscription', false) == true
                 : exists(/databases/$(database)/documents/appSettings/traderSubscriptions)
-                  && get(/databases/$(database)/documents/appSettings/traderSubscriptions).data.enabled == true;
+                  && get(/databases/$(database)/documents/appSettings/traderSubscriptions).data.get('requirePaidSubscription', false) == true;
       }
       allow create: if owns(uid)
         && request.resource.data.keys().hasOnly([
@@ -613,7 +613,7 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountType == 'taxi'
         && (
           !exists(/databases/$(database)/documents/appSettings/taxiSubscriptions)
-          || get(/databases/$(database)/documents/appSettings/taxiSubscriptions).data.enabled != true
+          || get(/databases/$(database)/documents/appSettings/taxiSubscriptions).data.get('requirePaidSubscription', false) != true
           || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.subscriptionStatus == 'active'
         );
     }
