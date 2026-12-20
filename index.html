@@ -1624,6 +1624,16 @@ body:has(#loginView:not(.hidden)) #loginView .entry-ad-arrow{color:#ffda68!impor
    <div class="rowitem" style="flex-wrap:wrap"><button type="button" class="primary" id="enableAllSubscriptionsBtn">تفعيل اشتراط الاشتراك المدفوع لجميع الفئات</button><button type="button" class="danger" id="disableAllSubscriptionsBtn">إيقاف الاشتراكات المدفوعة وإتاحة جميع الفئات مجاناً</button></div>
    <p id="globalControlsState" class="muted" aria-live="polite"></p>
   </section>
+  <section class="panel" id="adminBookingControls">
+   <h3>📅 تفعيل الحجوزات</h3>
+   <p class="muted">الحجوزات مفعّلة ومجانية افتراضياً. يستطيع المدير إيقاف استقبال الحجوزات أو إعادة تشغيله دون حذف الحجوزات السابقة.</p>
+   <div class="rowitem"><strong>حجوزات الملاعب</strong><span id="stadiumBookingsState" class="badge ok">مفعّلة</span></div>
+   <button type="button" class="danger" id="toggleStadiumBookingsBtn">إيقاف حجوزات الملاعب</button>
+   <hr>
+   <div class="rowitem"><strong>حجوزات الطب والأطباء</strong><span id="medicalBookingsState" class="badge ok">مفعّلة</span></div>
+   <button type="button" class="danger" id="toggleMedicalBookingsBtn">إيقاف الحجوزات الطبية</button>
+   <p id="bookingControlsState" class="muted" aria-live="polite"></p>
+  </section>
   <section class="panel"><h3>🧩 إدارة المنتجات والأسعار</h3><p class="muted">تعديل المنتجات الفردية من إدارة المنتجات، وتغيير أسعار الباقات والعروض من قسم الاشتراكات.</p><button type="button" class="primary" data-admin-tab="adminListingsPanel">إدارة المنتجات</button><button type="button" class="secondary" data-admin-tab="adminSubscriptionsPanel">إدارة الأسعار والعروض</button></section>
 <section class="panel" id="remoteAppConfigPanel">
   <h3>🔄 التحديثات الفورية لجميع المستخدمين</h3>
@@ -5840,12 +5850,12 @@ body:has(#appView:not(.hidden)) .top .welcome{display:none!important}
 (function(){
  "use strict";
  const $=id=>document.getElementById(id),roles=["trader","office","taxi","doctor","pharmacy"];
- let publishing=true,friday=true;
+ let publishing=true,friday=true,stadiumBookings=true,medicalBookings=true;
  async function admin(){if(!auth||!auth.currentUser)throw Error("سجّل الدخول بحساب المدير.");const t=await auth.currentUser.getIdTokenResult(true);if(t.claims.admin!==true&&auth.currentUser.uid!=="Aigy7fJ5lsa4p4PCcmdAG76jGx63")throw Error("هذه الغرفة للمدير المعتمد فقط.");}
  async function save(id,data){await admin();await db.collection("appSettings").doc(id).set({...data,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:auth.currentUser.uid},{merge:true});}
  async function refresh(){
   await admin();
-  const docs=await Promise.all([db.collection("appSettings").doc("platformControls").get(),db.collection("appSettings").doc("fridayMarket").get(),...roles.map(r=>db.collection("appSettings").doc(r+"Subscriptions").get())]);
+  const docs=await Promise.all([db.collection("appSettings").doc("platformControls").get(),db.collection("appSettings").doc("fridayMarket").get(),db.collection("appSettings").doc("stadiumBookingControls").get(),db.collection("appSettings").doc("medicalBookingControls").get(),...roles.map(r=>db.collection("appSettings").doc(r+"Subscriptions").get())]);
   publishing=!docs[0].exists||docs[0].data().publishingEnabled!==false;
   friday=!docs[1].exists||docs[1].data().publishEnabled!==false;
   $("globalPublishingState").textContent=publishing?"النشر مفتوح":"النشر متوقف";
@@ -5855,7 +5865,17 @@ body:has(#appView:not(.hidden)) .top .welcome{display:none!important}
   $("fridayPublishingState").textContent=friday?"النشر مفتوح":"النشر متوقف";
   $("fridayPublishingState").className="badge "+(friday?"ok":"no");
   $("toggleFridayPublishingBtn").textContent=friday?"إيقاف النشر في سوق الجمعة":"تشغيل النشر في سوق الجمعة";
-  const count=docs.slice(2).filter(d=>d.exists&&d.data().enabled===true).length;
+  stadiumBookings=!docs[2].exists||docs[2].data().enabled!==false;
+  medicalBookings=!docs[3].exists||docs[3].data().enabled!==false;
+  $("stadiumBookingsState").textContent=stadiumBookings?"الحجوزات مفتوحة":"الحجوزات متوقفة";
+  $("stadiumBookingsState").className="badge "+(stadiumBookings?"ok":"no");
+  $("toggleStadiumBookingsBtn").textContent=stadiumBookings?"إيقاف حجوزات الملاعب":"تشغيل حجوزات الملاعب";
+  $("toggleStadiumBookingsBtn").className=stadiumBookings?"danger":"primary";
+  $("medicalBookingsState").textContent=medicalBookings?"الحجوزات مفتوحة":"الحجوزات متوقفة";
+  $("medicalBookingsState").className="badge "+(medicalBookings?"ok":"no");
+  $("toggleMedicalBookingsBtn").textContent=medicalBookings?"إيقاف الحجوزات الطبية":"تشغيل الحجوزات الطبية";
+  $("toggleMedicalBookingsBtn").className=medicalBookings?"danger":"primary";
+  const count=docs.slice(4).filter(d=>d.exists&&d.data().enabled===true).length;
   $("allSubscriptionsState").textContent=count===5?"الاشتراك مطلوب في الفئات الخمس":count===0?"جميع الفئات مجانية حالياً":count+" من 5 فئات تتطلب اشتراكاً";
  }
  async function allSubs(enabled){await admin();const batch=db.batch();roles.forEach(r=>batch.set(db.collection("appSettings").doc(r+"Subscriptions"),{enabled,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:auth.currentUser.uid},{merge:true}));await batch.commit();await refresh();$("globalControlsState").textContent=enabled?"تم تفعيل اشتراكات جميع الفئات.":"تم إيقاف اشتراكات جميع الفئات.";}
@@ -5863,6 +5883,8 @@ body:has(#appView:not(.hidden)) .top .welcome{display:none!important}
  function install(){const panel=$("adminGlobalControlsPanel");if(!panel||panel.dataset.bound)return;panel.dataset.bound="1";
   $("toggleGlobalPublishingBtn").addEventListener("click",e=>action(e.currentTarget,async()=>{publishing=!publishing;await save("platformControls",{publishingEnabled:publishing});await refresh();$("globalControlsState").textContent=publishing?"تم تشغيل النشر للجميع.":"تم إيقاف النشر للجميع؛ المحتوى السابق باقٍ.";}));
   $("toggleFridayPublishingBtn").addEventListener("click",e=>action(e.currentTarget,async()=>{friday=!friday;await save("fridayMarket",{publishEnabled:friday});await refresh();$("globalControlsState").textContent=friday?"تم السماح بالنشر في سوق الجمعة.":"تم إيقاف النشر في سوق الجمعة.";}));
+  $("toggleStadiumBookingsBtn").addEventListener("click",e=>action(e.currentTarget,async()=>{stadiumBookings=!stadiumBookings;await save("stadiumBookingControls",{enabled:stadiumBookings});await refresh();$("bookingControlsState").textContent=stadiumBookings?"تم تشغيل حجوزات الملاعب.":"تم إيقاف الحجوزات الجديدة للملاعب؛ الحجوزات السابقة محفوظة.";}));
+  $("toggleMedicalBookingsBtn").addEventListener("click",e=>action(e.currentTarget,async()=>{medicalBookings=!medicalBookings;await save("medicalBookingControls",{enabled:medicalBookings});await refresh();$("bookingControlsState").textContent=medicalBookings?"تم تشغيل الحجوزات الطبية.":"تم إيقاف الحجوزات الطبية الجديدة؛ السجلات السابقة محفوظة.";}));
   $("enableAllSubscriptionsBtn").addEventListener("click",e=>action(e.currentTarget,()=>allSubs(true)));
   $("disableAllSubscriptionsBtn").addEventListener("click",e=>action(e.currentTarget,()=>allSubs(false)));
   const tab=document.querySelector('[data-admin-tab="adminGlobalControlsPanel"]');if(tab)tab.addEventListener("click",()=>refresh().catch(e=>{$("globalControlsState").textContent=e.message;}));
