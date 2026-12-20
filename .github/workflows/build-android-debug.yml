@@ -6,6 +6,7 @@ on:
     branches: [ main ]
     paths:
       - 'index.html'
+      - 'kulshi-home-square-layout.css'
       - 'www/**'
       - 'android/**'
       - 'android-version.json'
