@@ -951,6 +951,73 @@ body:has(#loginView:not(.hidden)) .auth-message{color:#45658d}
 @media(max-width:390px){.kulshi-entry-v3{padding:20px 12px 16px;min-height:330px}.entry-k-logo{width:74px;height:74px}.entry-brand-copy strong{font-size:29px}.entry-tagline{font-size:15px;padding:10px 16px}.entry-shortcuts{gap:6px}.entry-shortcuts>div{min-height:84px;border-radius:16px}.entry-shortcuts span{font-size:25px}.entry-shortcuts b{font-size:10px}}
 </style>
 <link rel="stylesheet" href="friday-market-reels.css?v=1">
+
+<style id="kulshi-unified-layout-2026">
+/* One consistent Kulshi visual system for web and Android */
+:root{--navy:#071a34;--navy2:#0b2d50;--blue:#1767c5;--cyan:#16a6c7;--gold:#f2c34d;--bg:#f3f6fb;--ink:#17263c;--muted:#718096;--line:#dfe7f0}
+#loginView .kulshi-entry-v3,#loginView .auth-hero{border-color:#1c9bd6}
+#loginView .entry-k-logo{filter:drop-shadow(0 5px 12px #0005)}
+#loginView .entry-shortcuts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+#loginView .entry-shortcuts>div{min-width:0;display:grid;justify-items:center;align-content:center;gap:5px;padding:8px 3px;border-radius:12px;background:#ffffff16;border:1px solid #ffffff35;color:#fff;text-align:center}
+#loginView .entry-shortcuts>div span{font-size:21px}
+#loginView .entry-shortcuts>div b{font-size:10px;line-height:1.35}
+#loginView .auth-card{border-radius:20px}
+#loginView .auth-role-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#loginView .auth-role-switch button{border:1px solid #4c739a;border-radius:12px;background:#102e50;color:#fff;padding:10px}
+#loginView .auth-role-switch button.active{border-color:#f2c34d;background:#174c76;box-shadow:inset 0 0 0 1px #f2c34d}
+#loginView .password-control{display:flex;align-items:stretch;gap:6px}
+#loginView .password-control input{flex:1;min-width:0}
+#loginView .password-control button{min-width:46px;border:1px solid #6685aa;border-radius:12px;background:#123657;color:#fff}
+#loginView .kulshi-social-icons{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+#loginView .kulshi-social-icons button{min-width:46px;min-height:42px;border-radius:12px}
+#home.page.active{display:flex;flex-direction:column;gap:0}
+#home.page:not(.active){display:none}
+#home>.alam-home-brand{order:1}
+#home>.home-icon-shortcuts-top{order:2}
+#home>.alam-ad-banner{order:3}
+#home>.community-hub{order:4}
+#home>#appContentFeed{order:5}
+#home>.alam-home-products-head{order:6}
+#home>.alam-publish-cta{order:7}
+#home>#marketplaceTypeTabs{order:8}
+#home>#homeMainTabs{order:9}
+#home>.alam-home-search{order:10}
+#home>#homeCustomerListingsPreview{order:11}
+#home>.home-friday-preview{order:12}
+#home .community-hub{margin:8px 0 12px}
+#home .community-grid-five,#home .community-grid-six{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+#home .community-grid-five>button,#home .community-grid-six>button{min-width:0;min-height:88px;padding:9px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border-radius:14px;background:linear-gradient(150deg,#0b2d50,#071a34);border:1px solid #176eaa;color:#fff;text-align:center;box-shadow:0 5px 14px #071a3420}
+#home .community-grid-five>button>span,#home .community-grid-six>button>span{font-size:23px}
+#home .community-grid-five>button>b,#home .community-grid-six>button>b{font-size:10px;line-height:1.3;color:#fff}
+#home .community-grid-five>button>small,#home .community-grid-six>button>small{font-size:9px;line-height:1.3;color:#c7d9e9}
+#home .alam-ad-banner{margin:8px 0 12px}
+#home .alam-home-products-head{margin-top:14px}
+#home #homeMainTabs{display:flex;gap:7px;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+#home #homeMainTabs button{flex:0 0 auto;border-radius:22px;padding:8px 13px;background:#fff;border:1px solid var(--line);color:#21344b}
+#home #homeMainTabs button.active{background:#0b2d50;color:#fff;border-color:#0b2d50}
+#home #homeCustomerListingsPreview{width:100%}
+#bashaDrawer{background:linear-gradient(180deg,#071a34,#0b2d50)!important;border-left:1px solid #2479b2!important;color:#f5f8fc!important}
+#bashaDrawer .basha-drawer-head{border-bottom:1px solid #2b4d6e!important}
+#bashaDrawer .basha-drawer-head strong{color:#ffd56b!important}
+#bashaDrawer nav{display:grid!important;grid-template-columns:1fr;gap:7px!important}
+#bashaDrawer .alam-menu-group{display:contents!important;border:0!important;background:transparent!important}
+#bashaDrawer .alam-menu-toggle{display:none!important}
+#bashaDrawer .alam-menu-items{display:contents!important;padding:0!important;background:transparent!important}
+#bashaDrawer nav button,#bashaDrawer .basha-drawer-tools button{width:100%;min-height:44px;padding:10px 13px;border-radius:11px;background:#123657!important;border:1px solid #285b80!important;color:#f5f8fc!important;text-align:right;font-weight:700}
+#bashaDrawer nav button:active,#bashaDrawer .basha-drawer-tools button:active{background:#1767a0!important}
+#bashaDrawer .basha-drawer-tools{display:grid!important;grid-template-columns:1fr 1fr;gap:7px!important}
+#bashaDrawer #bashaDrawerLogout{background:#a92330!important;border-color:#e45b63!important;color:#fff!important}
+@media(max-width:390px){
+ #loginView .entry-shortcuts>div{padding:7px 2px}
+ #loginView .entry-shortcuts>div b{font-size:9px}
+ #home .community-grid-five>button,#home .community-grid-six>button{min-height:78px}
+ #home .community-grid-five>button>small,#home .community-grid-six>button>small{display:none}
+}
+@media(min-width:760px){
+ #home .community-grid-five,#home .community-grid-six{grid-template-columns:repeat(5,minmax(0,1fr))}
+ #home .community-grid-five>button,#home .community-grid-six>button{min-height:105px}
+}
+</style>
 </head>
 <body>
 <style id="sadaqa-shortcut-style">
@@ -8581,6 +8648,18 @@ window.loadStadiumsPage=loadStadiumsPage;
 </script>
 
 <script defer src="friday-market-reels.js?v=1"></script>
+
+<script id="kulshi-five-login-sections-2026">
+(function(){
+ const root=document.getElementById("loginView");
+ const strip=root&&root.querySelector(".entry-shortcuts");
+ if(!strip)return;
+ const current=strip.querySelectorAll(":scope > div");
+ if(current.length===5)return;
+ strip.setAttribute("aria-label","الأقسام الرئيسية");
+ strip.innerHTML='<div><span>🩺</span><b>الأطباء</b></div><div><span>🏪</span><b>التجار</b></div><div><span>🏢</span><b>المكاتب</b></div><div><span>🚕</span><b>العمل والتاكسي</b></div><div><span>🛍️</span><b>المختلط</b></div>';
+})();
+</script>
 </body>
 
 <style id="alam-home-main-sections-unified-v4">
