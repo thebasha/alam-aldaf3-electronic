@@ -127,3 +127,81 @@
   #appView #home .store-grid>.product-card,
   #appView #home .store-grid>.listing-card {padding:4px!important}
 }
+
+
+/* Official Kulshi visual system — approved December 2026 */
+:root{
+ --kulshi-blue:#1e40af;
+ --kulshi-blue-dark:#16358f;
+ --kulshi-yellow:#f5bd32;
+ --kulshi-surface:#f4f6fa;
+ --kulshi-text:#0f172a;
+ --kulshi-muted:#475569;
+ --kulshi-border:#e2e8f0;
+}
+#appView{background:#fff;color:var(--kulshi-text)}
+#appView .top{
+ background:linear-gradient(115deg,#16358f 0%,#1e40af 62%,#2563eb 100%);
+ color:#fff;border-radius:0 0 20px 20px;
+}
+#appView .brand .logo{background:var(--kulshi-yellow);color:#16358f;box-shadow:none}
+#appView .content{background:#fff}
+#appView .section-head h3,#appView .page h2,#appView .page h3{color:var(--kulshi-text)}
+#appView .muted,#appView .page small{color:var(--kulshi-muted)}
+#appView .panel,#appView .profile,#appView .formbox,
+#appView .listing-card,#appView .post-card,#appView .store-item{
+ background:#fff;border:1px solid var(--kulshi-border);
+ box-shadow:0 3px 14px rgb(15 23 42 / 6%);
+}
+#appView .primary,#appView button.primary,#appView button[type=submit]{
+ background:var(--kulshi-blue);border:1px solid var(--kulshi-blue);color:#fff;
+}
+#appView .secondary{background:#eaf0ff;border:1px solid #c9d7ff;color:var(--kulshi-blue)}
+#appView .nav{background:#fff;border-top:1px solid var(--kulshi-border);box-shadow:0 -4px 18px rgb(15 23 42 / 6%)}
+#appView .nav button{color:#64748b}
+#appView .nav button.active{color:var(--kulshi-blue)}
+#appView #home #kulshiHomeCategoryGrid,
+#appView #home #alamHomeUnifiedCategories{
+ grid-template-columns:repeat(5,minmax(0,1fr))!important;
+ gap:7px!important;padding:8px!important;background:#fff!important;
+ border:1px solid var(--kulshi-border)!important;border-radius:16px!important;
+}
+#appView #home #kulshiHomeCategoryGrid>.kulshi-home-category-card,
+#appView #home #alamHomeUnifiedCategories>button{
+ aspect-ratio:1/1!important;border:1px solid #dbe5f5!important;
+ border-radius:13px!important;background:#f7f9fd!important;color:#16358f!important;
+ box-shadow:0 2px 8px rgb(30 64 175 / 6%)!important;
+}
+#appView #home #kulshiHomeCategoryGrid .kulshi-category-icon,
+#appView #home #alamHomeUnifiedCategories>button>span{
+ background:#e8efff!important;color:var(--kulshi-blue)!important;
+}
+#appView #home #kulshiHomeCategoryGrid strong,
+#appView #home #alamHomeUnifiedCategories>button b,
+#appView #home #alamHomeUnifiedCategories>button strong{
+ color:#16358f!important;font-size:clamp(8px,2.2vw,11px)!important;
+}
+#appView #home #kulshiHomeCategoryGrid>.kulshi-home-category-card[aria-expanded=true],
+#appView #home #alamHomeUnifiedCategories>button.active,
+#appView #home #alamHomeUnifiedCategories>button[aria-expanded=true]{
+ background:#eaf0ff!important;border-color:#7da5f5!important;
+}
+#appView #home .alam-ad-banner,
+#appView #home #alamHomeNavAdBar,
+#appView #home .alam-home-offers-card{
+ border-radius:14px!important;overflow:hidden!important;
+}
+#appView #home .alam-home-offers-card{border:1px solid #f1d58b!important}
+#appView .store-grid{gap:8px!important}
+#appView .store-item{border-radius:13px!important}
+#appView .badge.offer,#appView .tag.offer{background:#fff4d6;color:#9a5b00}
+@media(max-width:380px){
+ #appView #home #kulshiHomeCategoryGrid,
+ #appView #home #alamHomeUnifiedCategories{gap:4px!important;padding:5px!important}
+ #appView #home #kulshiHomeCategoryGrid .kulshi-category-icon,
+ #appView #home #alamHomeUnifiedCategories>button>span{width:27px!important;height:27px!important;min-width:27px!important;flex-basis:27px!important;font-size:16px!important}
+}
+@media(min-width:650px){
+ #appView #home #kulshiHomeCategoryGrid,
+ #appView #home #alamHomeUnifiedCategories{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+}
