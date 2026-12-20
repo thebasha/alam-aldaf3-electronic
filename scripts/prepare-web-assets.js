@@ -14,6 +14,7 @@ const files = [
   "taxi-delivery.js",
   "kulshi-refresh.js",
   "kulshi-refresh.css",
+  "kulshi-home-square-layout.css",
   "kulshi-personal-features.js",
   "kulshi-personal-features.css",
   "friday-market-reels.js",
@@ -35,4 +36,12 @@ if (!fs.existsSync(assets) || !fs.statSync(assets).isDirectory()) {
   throw new Error("Required assets directory is missing.");
 }
 fs.cpSync(assets, path.join(target, "assets"), { recursive: true, force: true });
-console.log("Prepared web assets for Android and OTA bundles.");
+const homeLayout = path.join(target, "kulshi-home-square-layout.css");
+if (!fs.existsSync(homeLayout) || fs.statSync(homeLayout).size === 0) {
+  throw new Error("Android home layout stylesheet was not copied.");
+}
+const html = fs.readFileSync(path.join(target, "index.html"), "utf8");
+if (!html.includes("kulshi-home-square-layout.css")) {
+  throw new Error("Android entry point does not reference the home layout stylesheet.");
+}
+console.log("Prepared web assets for Android and OTA bundles, including the home layout stylesheet.");
