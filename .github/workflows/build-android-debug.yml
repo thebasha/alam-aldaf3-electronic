@@ -8,6 +8,7 @@ on:
       - 'index.html'
       - 'www/**'
       - 'android/**'
+      - 'android-version.json'
       - 'package.json'
       - 'firebase-runtime.js'
       - 'capacitor.config.json'
