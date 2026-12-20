@@ -22,6 +22,7 @@ on:
       - 'index.html'
       - 'www/**'
       - 'android/**'
+      - 'android-version.json'
       - 'package.json'
       - 'firebase-runtime.js'
       - 'package-lock.json'
