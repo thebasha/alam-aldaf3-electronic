@@ -97,30 +97,39 @@ service cloud.firestore {
       && request.resource.data.status == 'pending'
       && request.resource.data.createdAt == request.time;
     }
+    // Subscription gates are OFF by default: app features remain free until the owner explicitly enables a role's gate.
+    function subscriptionGateEnabled(role) {
+      return role == 'office'
+        ? exists(/databases/$(database)/documents/appSettings/officeSubscriptions)
+          && get(/databases/$(database)/documents/appSettings/officeSubscriptions).data.enabled == true
+        : role == 'doctor'
+          ? exists(/databases/$(database)/documents/appSettings/doctorSubscriptions)
+            && get(/databases/$(database)/documents/appSettings/doctorSubscriptions).data.enabled == true
+          : role == 'pharmacy'
+            ? exists(/databases/$(database)/documents/appSettings/pharmacySubscriptions)
+              && get(/databases/$(database)/documents/appSettings/pharmacySubscriptions).data.enabled == true
+            : role == 'taxi'
+              ? exists(/databases/$(database)/documents/appSettings/taxiSubscriptions)
+                && get(/databases/$(database)/documents/appSettings/taxiSubscriptions).data.enabled == true
+              : exists(/databases/$(database)/documents/appSettings/traderSubscriptions)
+                && get(/databases/$(database)/documents/appSettings/traderSubscriptions).data.enabled == true;
+    }
     function hasValidTraderSubscription(uid) {
-      return exists(/databases/$(database)/documents/subscriptions/$(uid))
-        && (
-          (get(/databases/$(database)/documents/subscriptions/$(uid)).data.role == 'office'
-            && exists(/databases/$(database)/documents/appSettings/officeSubscriptions)
-            && get(/databases/$(database)/documents/appSettings/officeSubscriptions).data.enabled == true)
-          || (get(/databases/$(database)/documents/subscriptions/$(uid)).data.role == 'doctor'
-            && exists(/databases/$(database)/documents/appSettings/doctorSubscriptions)
-            && get(/databases/$(database)/documents/appSettings/doctorSubscriptions).data.enabled == true)
-          || (get(/databases/$(database)/documents/subscriptions/$(uid)).data.role == 'pharmacy'
-            && exists(/databases/$(database)/documents/appSettings/pharmacySubscriptions)
-            && get(/databases/$(database)/documents/appSettings/pharmacySubscriptions).data.enabled == true)
-          || ((get(/databases/$(database)/documents/subscriptions/$(uid)).data.role == 'trader'
-            || get(/databases/$(database)/documents/subscriptions/$(uid)).data.role == 'taxi')
-            && exists(/databases/$(database)/documents/appSettings/traderSubscriptions)
-            && get(/databases/$(database)/documents/appSettings/traderSubscriptions).data.enabled == true)
-        )
-        && (
-          (get(/databases/$(database)/documents/subscriptions/$(uid)).data.status == 'trial'
-            && get(/databases/$(database)/documents/subscriptions/$(uid)).data.trialEndsAt > request.time)
-          ||
-          (get(/databases/$(database)/documents/subscriptions/$(uid)).data.status == 'active'
-            && get(/databases/$(database)/documents/subscriptions/$(uid)).data.expiresAt > request.time)
-        );
+      let profile = get(/databases/$(database)/documents/users/$(uid)).data;
+      let hasSubscription = exists(/databases/$(database)/documents/subscriptions/$(uid));
+      let role = hasSubscription
+        ? get(/databases/$(database)/documents/subscriptions/$(uid)).data.role
+        : profile.get('requestedRole', profile.get('accountType', ''));
+      return !subscriptionGateEnabled(role)
+        || (hasSubscription
+          && get(/databases/$(database)/documents/subscriptions/$(uid)).data.role == role
+          && (
+            (get(/databases/$(database)/documents/subscriptions/$(uid)).data.status == 'trial'
+              && get(/databases/$(database)/documents/subscriptions/$(uid)).data.trialEndsAt > request.time)
+            ||
+            (get(/databases/$(database)/documents/subscriptions/$(uid)).data.status == 'active'
+              && get(/databases/$(database)/documents/subscriptions/$(uid)).data.expiresAt > request.time)
+          ));
     }
 
     function validListing() {
@@ -593,10 +602,12 @@ service cloud.firestore {
 
     function activeTaxi() {
       return signedIn()
-        && exists(/databases/$(database)/documents/appSettings/taxiSubscriptions)
-        && get(/databases/$(database)/documents/appSettings/taxiSubscriptions).data.enabled == true
         && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountType == 'taxi'
-        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.subscriptionStatus == 'active';
+        && (
+          !exists(/databases/$(database)/documents/appSettings/taxiSubscriptions)
+          || get(/databases/$(database)/documents/appSettings/taxiSubscriptions).data.enabled != true
+          || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.subscriptionStatus == 'active'
+        );
     }
 
     function validTaxiRequest() {
