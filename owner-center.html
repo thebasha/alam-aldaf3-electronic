@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b2d50">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>مركز إدارة كلشي يمك</title>
+<link rel="stylesheet" href="./owner-center.css?v=1">
+<script src="./firebase.bundle.js"></script>
+<script defer src="./owner-center.js?v=1"></script>
+</head>
+<body>
+<main class="wrap">
+  <header class="brand">
+    <div class="mark" aria-hidden="true">ك</div>
+    <div><p class="eyebrow">KULSHI · OWNER ACCESS</p><h1>مركز إدارة كلشي يمك</h1><p class="sub">بوابة دخول مستقلة وآمنة للمالك</p></div>
+  </header>
+  <section class="card" aria-labelledby="loginTitle">
+    <div class="shield" aria-hidden="true">◆</div>
+    <h2 id="loginTitle">دخول المالك</h2>
+    <p class="intro">هذه البوابة مخصصة لحساب المالك المعتمد فقط. لا يمكن إنشاء صلاحية مالك من صفحة التسجيل.</p>
+    <form id="ownerLoginForm" autocomplete="on">
+      <label for="ownerEmail">البريد الإلكتروني</label>
+      <input id="ownerEmail" name="email" type="email" autocomplete="username" required maxlength="254" placeholder="أدخل بريد حساب المالك">
+      <label for="ownerPassword">كلمة المرور</label>
+      <input id="ownerPassword" name="password" type="password" autocomplete="current-password" required minlength="6" maxlength="128" placeholder="كلمة مرور الحساب">
+      <button id="ownerLoginButton" type="submit">التحقق والدخول</button>
+    </form>
+    <p id="ownerStatus" class="status" role="status" aria-live="polite">سجّل الدخول بحساب المالك المرتبط بالتطبيق.</p>
+    <section id="ownerVerified" class="verified" hidden>
+      <strong>تم التحقق من هوية المالك</strong>
+      <p>حسابك يحمل معرّف المالك المعتمد في قواعد Firestore الحالية.</p>
+      <a href="./index.html">الانتقال إلى التطبيق ولوحة الإدارة الحالية</a>
+      <button id="ownerLogoutButton" class="secondary" type="button">تسجيل الخروج</button>
+    </section>
+  </section>
+  <footer>كلشي يمك · لا تشارك كلمة المرور أو رموز التحقق مع أي شخص.</footer>
+</main>
+</body>
+</html>
