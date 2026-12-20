@@ -18,6 +18,14 @@ service cloud.firestore {
       return !exists(/databases/$(database)/documents/appSettings/fridayMarket)
         || get(/databases/$(database)/documents/appSettings/fridayMarket).data.get('publishEnabled', true) == true;
     }
+    function stadiumBookingsEnabled() {
+      return !exists(/databases/$(database)/documents/appSettings/stadiumBookingControls)
+        || get(/databases/$(database)/documents/appSettings/stadiumBookingControls).data.get('enabled', true) == true;
+    }
+    function medicalBookingsEnabled() {
+      return !exists(/databases/$(database)/documents/appSettings/medicalBookingControls)
+        || get(/databases/$(database)/documents/appSettings/medicalBookingControls).data.get('enabled', true) == true;
+    }
     function isAdmin() {
       return request.auth != null && (request.auth.uid == 'Aigy7fJ5lsa4p4PCcmdAG76jGx63' || request.auth.token.get('admin', false) == true);
     }
@@ -654,7 +662,8 @@ service cloud.firestore {
         'subscriptionPricing', 'traderSubscriptions', 'officeSubscriptions',
         'taxiSubscriptions', 'doctorSubscriptions', 'pharmacySubscriptions',
         'verificationSettings', 'publicAds', 'fridayMarket', 'platformControls',
-        'branchInfo', 'remoteAppConfig', 'taxiDelivery'
+        'branchInfo', 'remoteAppConfig', 'taxiDelivery',
+        'stadiumBookingControls', 'medicalBookingControls'
       ]);
       allow list: if isAdmin();
       allow create, update, delete: if isAdmin();
@@ -1072,7 +1081,7 @@ service cloud.firestore {
     }
     match /stadiumBookings/{bookingId} {
       allow read: if isAdmin() || (signedIn() && (resource.data.customerUid == request.auth.uid || resource.data.ownerUid == request.auth.uid));
-      allow create: if signedIn()
+      allow create: if signedIn() && stadiumBookingsEnabled()
         && request.resource.data.keys().hasOnly(['customerUid','ownerUid','stadiumId','stadiumName','date','time','durationHours','totalIQD','status','paymentStatus','createdAt','updatedAt'])
         && request.resource.data.customerUid == request.auth.uid
         && request.resource.data.stadiumId is string
@@ -1187,7 +1196,7 @@ service cloud.firestore {
     }
     match /doctorAppointments/{id} {
       allow read: if isAdmin() || (signedIn() && (resource.data.patientUid == request.auth.uid || resource.data.doctorUid == request.auth.uid));
-      allow create: if signedIn() && request.resource.data.keys().hasOnly(['patientUid','patientName','patientPhone','doctorUid','doctorName','date','time','companions','notes','queueNumber','peopleAhead','status','createdAt'])
+      allow create: if signedIn() && medicalBookingsEnabled() && request.resource.data.keys().hasOnly(['patientUid','patientName','patientPhone','doctorUid','doctorName','date','time','companions','notes','queueNumber','peopleAhead','status','createdAt'])
         && request.resource.data.patientUid == request.auth.uid
         && exists(/databases/$(database)/documents/providerProfiles/$(request.resource.data.doctorUid))
         && get(/databases/$(database)/documents/providerProfiles/$(request.resource.data.doctorUid)).data.role == 'doctor'
@@ -1220,7 +1229,7 @@ service cloud.firestore {
           && getAfter(/databases/$(database)/documents/doctorAppointments/$(request.resource.data.lastAppointmentId)).data.queueNumber == request.resource.data.count
           && getAfter(/databases/$(database)/documents/doctorAppointments/$(request.resource.data.lastAppointmentId)).data.peopleAhead == request.resource.data.count - 1;
       }
-      allow create: if signedIn()
+      allow create: if signedIn() && medicalBookingsEnabled()
         && request.resource.data.keys().hasOnly(['doctorUid','date','count','updatedAt','lastAppointmentId'])
         && request.resource.data.doctorUid is string
         && exists(/databases/$(database)/documents/providerProfiles/$(request.resource.data.doctorUid))
@@ -1231,7 +1240,7 @@ service cloud.firestore {
         && request.resource.data.count == 1
         && request.resource.data.updatedAt == request.time
         && validLinkedAppointment();
-      allow update: if signedIn()
+      allow update: if signedIn() && medicalBookingsEnabled()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['count','updatedAt','lastAppointmentId'])
         && request.resource.data.doctorUid == resource.data.doctorUid
         && request.resource.data.date == resource.data.date
@@ -1320,7 +1329,7 @@ service cloud.firestore {
     }
 
     match /healthAppointments/{appointmentId} {
-      allow create: if signedIn()
+      allow create: if signedIn() && medicalBookingsEnabled()
         && request.resource.data.keys().hasOnly(['customerUid','customerName','providerId','providerOwnerUid','providerName','providerType','date','time','visitType','note','status','queueNumber','waitMinutes','createdAt','updatedAt'])
         && request.resource.data.customerUid == request.auth.uid
         && request.resource.data.customerName is string && request.resource.data.customerName.size() <= 100
