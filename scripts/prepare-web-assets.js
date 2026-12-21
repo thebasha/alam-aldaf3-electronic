@@ -20,6 +20,7 @@ const files = [
   "kulshi-refresh.css",
   "kulshi-reference-design.css",
   "kulshi-home-square-layout.css",
+  "kulshi-canonical-ui.css",
   "kulshi-personal-features.js",
   "kulshi-personal-features.css",
   "friday-market-reels.js",
@@ -46,7 +47,7 @@ if (!fs.existsSync(homeLayout) || fs.statSync(homeLayout).size === 0) {
   throw new Error("Android home layout stylesheet was not copied.");
 }
 const html = fs.readFileSync(path.join(target, "index.html"), "utf8");
-if (!html.includes("kulshi-home-square-layout.css")) {
+if (!html.includes("kulshi-home-square-layout.css") || !html.includes("kulshi-personal-features.js")) {
   throw new Error("Android entry point does not reference the home layout stylesheet.");
 }
 for (const file of ["owner-center.html", "owner-center.css", "owner-center.js"]) {
