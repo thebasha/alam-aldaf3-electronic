@@ -7,15 +7,19 @@ const launcher = readFileSync("index.html", "utf8");
 const personal = readFileSync("kulshi-personal-features.js", "utf8");
 const prepare = readFileSync("scripts/prepare-web-assets.js", "utf8");
 
-test("homepage has one fixed ten-category launcher in two rows of five", () => {
-  const start = launcher.indexOf('const categories=[', launcher.indexOf('id="kulshi-home-category-order-v1"'));
-  assert.notEqual(start, -1, "canonical homepage category data must exist");
-  const end = launcher.indexOf("\n ];", start);
-  assert.notEqual(end, -1, "homepage category array must be closed");
-  const entries = launcher.slice(start, end).match(/\{id:"[^"]+"/g) || [];
-  assert.equal(entries.length, 10, "the approved launcher must contain exactly ten categories");
-  assert.match(css, /grid-template-columns:\s*repeat\(5,minmax\(0,1fr\)\)!important/);
-  assert.match(css, /grid-template-rows:\s*repeat\(2,minmax\(0,1fr\)\)!important/);
+test("homepage has the approved fourteen-category horizontal launcher", () => {
+  const marker = launcher.indexOf('<!-- KULSHI HOME 14-CATEGORY HORIZONTAL STRIP v1 -->');
+  assert.notEqual(marker, -1, "the approved fourteen-category launcher must exist");
+  const scriptStart = launcher.indexOf('const categories=[', marker);
+  const scriptEnd = launcher.indexOf('];', scriptStart);
+  assert.notEqual(scriptStart, -1);
+  assert.notEqual(scriptEnd, -1);
+  const entries = launcher.slice(scriptStart, scriptEnd).match(/\\{id:"[^"]+"/g) || [];
+  assert.equal(entries.length, 14, "the homepage must contain exactly fourteen approved categories");
+  assert.match(launcher.slice(marker), /flex-flow:row nowrap!important/);
+  assert.match(launcher.slice(marker), /overflow-x:auto!important/);
+  assert.match(launcher.slice(marker), /font-size:12px!important/);
+  assert.match(launcher.slice(marker), /display:none!important/);
 });
 
 test("canonical stylesheet loads after legacy styles and is packaged for web and Android", () => {
