@@ -1,0 +1,31 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const css = readFileSync("kulshi-canonical-ui.css", "utf8");
+const launcher = readFileSync("index.html", "utf8");
+const personal = readFileSync("kulshi-personal-features.js", "utf8");
+const prepare = readFileSync("scripts/prepare-web-assets.js", "utf8");
+
+test("homepage has one fixed ten-category launcher in two rows of five", () => {
+  const start = launcher.indexOf('const categories=[', launcher.indexOf('id="kulshi-home-category-order-v1"'));
+  assert.notEqual(start, -1, "canonical homepage category data must exist");
+  const end = launcher.indexOf("\n ];", start);
+  assert.notEqual(end, -1, "homepage category array must be closed");
+  const entries = launcher.slice(start, end).match(/\{id:"[^"]+"/g) || [];
+  assert.equal(entries.length, 10, "the approved launcher must contain exactly ten categories");
+  assert.match(css, /grid-template-columns:\s*repeat\(5,minmax\(0,1fr\)\)!important/);
+  assert.match(css, /grid-template-rows:\s*repeat\(2,minmax\(0,1fr\)\)!important/);
+});
+
+test("canonical stylesheet loads after legacy styles and is packaged for web and Android", () => {
+  assert.match(personal, /kulshi-canonical-ui\.css/);
+  assert.match(personal, /appendChild\(link\)/);
+  assert.match(prepare, /"kulshi-canonical-ui\.css"/);
+});
+
+test("legacy homepage launchers are suppressed without disabling the canonical launcher", () => {
+  assert.match(css, /#appView #home #alamHomeUnifiedCategories,\s*#appView #home \.community-hub\s*\{\s*display:none!important/);
+  assert.match(css, /#appView #home #kulshiHomeCategoryGrid\s*\{[\s\S]*?display:grid!important/);
+  assert.doesNotMatch(css, /#appView\s+\.page:not\(#home\)[\s\S]*?display:none/);
+});
