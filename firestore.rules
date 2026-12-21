@@ -133,9 +133,7 @@ service cloud.firestore {
     function hasValidTraderSubscription(uid) {
       let profile = get(/databases/$(database)/documents/users/$(uid)).data;
       let hasSubscription = exists(/databases/$(database)/documents/subscriptions/$(uid));
-      let rawRole = hasSubscription
-        ? get(/databases/$(database)/documents/subscriptions/$(uid)).data.role
-        : profile.get('requestedRole', profile.get('accountType', ''));
+      let rawRole = profile.get('requestedRole', profile.get('accountType', ''));
       let role = rawRole == 'teacher_pending' ? 'teacher'
         : rawRole == 'stadium_pending' ? 'stadium'
         : rawRole == 'trader_pending' ? 'trader'
