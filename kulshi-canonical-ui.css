@@ -145,3 +145,15 @@ body:has(#appView:not(.hidden)) #bashaSideTools.basha-side-tools{
   box-shadow:0 5px 16px #00172b44!important;
 }
 
+
+
+/* User-requested global cleanup: hide the services dashboard and promotional/account
+   shortcuts from every app section (home, categories, store, messages, profile).
+   This is presentation-only: wallet, balances, services, and their data remain intact. */
+#appView #kulshiHomeDashboard,
+#appView .home-wallet-shortcut,
+#appView .alam-home-offers-card,
+#appView #appContentFeed,
+#appView [aria-label="ملخص المحفظة"] {
+  display: none !important;
+}
