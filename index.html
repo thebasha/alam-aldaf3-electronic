@@ -1202,7 +1202,7 @@ body:has(#loginView:not(.hidden)) #loginView .entry-ad-arrow{color:#ffda68!impor
  <div class="loginbox auth-card">
   <div id="signInPanel">
    <div class="auth-title"><h2>تسجيل الدخول</h2><p>أدخل بيانات حسابك للمتابعة</p></div>
-   <div class="auth-role-switch" role="group" aria-label="نوع الدخول"><button type="button" id="memberModeBtn" class="active" aria-pressed="true">👥 عضو <small>جميع الأقسام</small></button><button type="button" id="adminModeBtn" aria-label="فتح صفحة دخول المالك">🛡️ مدير <small>مركز إدارة المالك</small></button></div>
+   <div class="auth-role-switch" role="group" aria-label="نوع الدخول"><button type="button" id="memberModeBtn" class="active" aria-pressed="true">👥 عضو <small>جميع الأقسام</small></button><button type="button" id="adminModeBtn" aria-label="فتح صفحة دخول المالك" onclick="window.location.href=new URL('./owner-center.html?v=4',document.baseURI).href">🛡️ مدير <small>مركز إدارة المالك</small></button></div>
    <div class="field"><label for="username">البريد الإلكتروني</label><input id="username" type="email" autocomplete="username" maxlength="120" placeholder="أدخل بريدك الإلكتروني"></div>
    <div class="field password-field"><label for="password">كلمة المرور</label><div class="password-control"><input id="password" type="password" autocomplete="current-password" maxlength="128" placeholder="أدخل كلمة المرور"><button type="button" id="togglePasswordBtn" aria-label="إظهار كلمة المرور" aria-pressed="false">◉</button></div></div>
    <div class="auth-options"><label class="auth-remember"><input id="rememberLogin" type="checkbox" checked> <span>حفظ معلومات الدخول حتى تسجيل الخروج</span></label><button class="smalllink auth-link" id="forgotPasswordBtn" type="button">نسيت كلمة المرور؟</button></div>
