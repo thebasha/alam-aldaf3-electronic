@@ -112,3 +112,36 @@
     margin-inline:auto!important;
   }
 }
+
+/* Requested cleanup: remove the centered duplicate brand rectangle on Home.
+   Keep the drawer action alive and place its three-line trigger at the upper-right. */
+#appView #home>.alam-home-brand,
+#appView #home .alam-home-brand.alam-home-brand-centered{
+  display:none!important;
+}
+#bashaSideTools.basha-side-tools{
+  position:fixed!important;
+  top:max(10px,env(safe-area-inset-top))!important;
+  right:max(10px,env(safe-area-inset-right))!important;
+  left:auto!important;
+  z-index:10060!important;
+  display:none;
+}
+body:has(#appView:not(.hidden)) #bashaSideTools.basha-side-tools{
+  display:flex!important;
+}
+#bashaSideTools #bashaMenuToggle{
+  width:44px!important;
+  height:44px!important;
+  min-width:44px!important;
+  border-radius:12px!important;
+  display:grid!important;
+  place-items:center!important;
+  font-size:25px!important;
+  line-height:1!important;
+  background:linear-gradient(145deg,#0a3153,#087eaa)!important;
+  border:1px solid #ffffff65!important;
+  color:#fff!important;
+  box-shadow:0 5px 16px #00172b44!important;
+}
+
