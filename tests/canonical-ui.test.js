@@ -41,7 +41,7 @@ test("all approved product posts load without a fixed 500-item cap and unknown c
 test("the ten pinned main sections are hidden from every secondary page", () => {
   assert.match(launcher, /id="kulshi-categories-page-grid-restore-v17"[\\s\\S]*?#appView #mainSectionsPage\\.page\\.active \\.main-sections-grid,[\\s\\S]*?display:none!important/);
   assert.match(launcher, /#appView \\.page:not\\(#home\\) \\.main-section-card\\s*\\{\\s*display:none!important/);
-  assert.match(css, /#appView \\.page:not\\(#home\\) \\.main-sections-grid/);
+  assert.match(launcher, /#appView \\.page:not\\(#home\\) \\.main-sections-grid/);
 });
 
 test("legacy homepage launchers are suppressed without disabling the canonical launcher", () => {
