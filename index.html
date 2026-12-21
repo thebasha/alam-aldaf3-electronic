@@ -9404,44 +9404,41 @@ body:has(#loginView:not(.hidden)) .auth-separator{display:none!important}
 /* The obsolete panel is removed from all app surfaces, including drawers and profile menus. */
 [data-kulshi-legacy-panel-hidden="true"]{display:none!important;visibility:hidden!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;overflow:hidden!important}
 </style>
-<script id="kulshi-hide-legacy-services-panel-runtime-v22">
+<script id="kulshi-hide-legacy-services-panel-runtime-v23">
 (function(){
  "use strict";
  const title="كل خدماتك في مكان واحد";
  const labels=["استخدام الأقسام","الإعلانات والعروض","البرامج والألعاب","الأكثر مبيعاً","الرصيد","الإنترنت","خدمات","ألعاب","الترفيه","التبرعات"];
- let timer=0;
- function norm(el){return (el.innerText||el.textContent||"").replace(/\s+/g," ").trim();}
- function score(txt){return labels.reduce((n,x)=>n+(txt.includes(x)?1:0),0);}
- function hide(){
-  timer=0;
-  const all=document.body?document.body.querySelectorAll("*"):[];
-  for(const node of all){
-   if(node.tagName==="SCRIPT"||node.tagName==="STYLE"||node.tagName==="NOSCRIPT")continue;
-   if(node.children.length>24)continue;
-   const txt=norm(node);
-   if(!txt.includes(title)||score(txt)<2)continue;
-   let target=node;
-   let parent=node.parentElement;
-   while(parent && parent!==document.body && parent!==document.documentElement){
-    if(parent.tagName==="SCRIPT"||parent.tagName==="STYLE")break;
-    const ptxt=norm(parent);
-    if(!ptxt.includes(title)||score(ptxt)<2)break;
-    if(parent.children.length>24)break;
-    target=parent;
-    parent=parent.parentElement;
+ let scheduled=false;
+ function score(txt){let n=0;for(const label of labels)if(txt.includes(label))n++;return n;}
+ function hideLegacyPanel(){
+  scheduled=false;
+  const roots=[document.body,document.getElementById("appView"),document.getElementById("bashaSideDrawer"),document.getElementById("profile")].filter(Boolean);
+  const seen=new Set();
+  for(const root of roots){
+   const nodes=root.querySelectorAll("div,section,article,aside,nav,header");
+   let best=null,bestLength=Infinity;
+   for(const node of nodes){
+    if(seen.has(node)||node.id==="appView"||node.id==="loginView"||node.hasAttribute("data-kulshi-legacy-panel-hidden"))continue;
+    seen.add(node);
+    const txt=(node.textContent||"").replace(/\s+/g," ").trim();
+    if(!txt.includes(title)||score(txt)<2||txt.length>6000)continue;
+    if(txt.length<bestLength){best=node;bestLength=txt.length;}
    }
-   if(target!==document.body && target!==document.documentElement && target.id!=="appView"){
-    target.setAttribute("data-kulshi-legacy-panel-hidden","true");
-    target.setAttribute("aria-hidden","true");
-    target.style.setProperty("display","none","important");
+   if(best){
+    best.setAttribute("data-kulshi-legacy-panel-hidden","true");
+    best.setAttribute("aria-hidden","true");
+    best.style.setProperty("display","none","important");
    }
   }
  }
- function schedule(){if(timer)return;timer=setTimeout(hide,80);}
- hide();
+ function schedule(){if(scheduled)return;scheduled=true;window.setTimeout(hideLegacyPanel,180);}
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",schedule,{once:true});
- const observer=new MutationObserver(schedule);
- observer.observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+ else schedule();
+ window.addEventListener("load",schedule,{once:true});
+ document.addEventListener("click",function(e){
+  if(e.target&&e.target.closest("#nav button,.nav button,#bashaMenuToggle,[data-go],.alam-menu-toggle"))schedule();
+ },true);
 })();
 </script>
 
