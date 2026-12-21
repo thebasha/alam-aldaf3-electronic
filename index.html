@@ -1260,6 +1260,17 @@ body:has(#loginView:not(.hidden)) .auth-message{color:#e4d6b8}
 @media(max-width:560px){#appView .community-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px!important}#appView .community-grid>button{padding:7px 2px;min-height:92px}#appView .community-grid>button>span{width:36px;height:36px;font-size:19px}#appView .community-grid>button b{font-size:9px}#appView .community-grid>button small{font-size:8px}#appView #homeCustomerListingsPreview{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(min-width:700px){#appView .community-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important}}
 </style>
+
+<style id="kulshi-approved-home-sections-4x2-v1">
+/* Exactly eight approved homepage sections: two full-width rows, four tiles each. */
+#appView #home #kulshi-approved-home-sections{display:block!important;width:100%;max-width:none;margin:10px 0;padding:0;box-sizing:border-box}
+#appView #home #kulshi-approved-home-sections .kulshi-approved-sections-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(112px,auto));gap:8px;width:100%;margin:0;padding:0;box-sizing:border-box}
+#appView #home #kulshi-approved-home-sections .kulshi-approved-sections-grid>button{min-width:0;min-height:112px;margin:0;padding:10px 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid #dbe5f2;border-radius:13px;background:#fff;color:#17345c;box-shadow:0 2px 8px #17345c0d;text-align:center;white-space:normal}
+#appView #home #kulshi-approved-home-sections .kulshi-approved-sections-grid>button>span{font-size:27px;line-height:1.1}
+#appView #home #kulshi-approved-home-sections .kulshi-approved-sections-grid>button>b{font-size:clamp(10px,2.8vw,13px);line-height:1.35;font-weight:800}
+#appView #home #kulshi-approved-home-sections .kulshi-approved-sections-grid>button>small{font-size:clamp(8px,2.25vw,10px);line-height:1.35;color:#64748b}
+@media(max-width:360px){#appView #home #kulshi-approved-home-sections .kulshi-approved-sections-grid{gap:5px;grid-template-rows:repeat(2,minmax(104px,auto))}#appView #home #kulshi-approved-home-sections .kulshi-approved-sections-grid>button{min-height:104px;padding:7px 3px}}
+</style>
 </head>
 <body>
 <style id="sadaqa-shortcut-style">
@@ -1379,18 +1390,18 @@ body:has(#loginView:not(.hidden)) .auth-message{color:#e4d6b8}
     <section class="home-wallet-shortcut home-wallet-in-ad" aria-label="ملخص المحفظة"><div><small>💳 محفظتك الرقمية</small><strong><span id="homeWalletBalance">0</span> د.ع</strong><span class="home-wallet-number" id="homeWalletNumber">رصيدك داخل التطبيق</span></div><button type="button" onclick="showPage('wallet')">فتح المحفظة ←</button></section>
     <button type="button" class="alam-home-offers-card" onclick="showPage('customer-ads')"><span class="alam-home-offers-icon">🔥</span><span class="alam-home-offers-copy"><b>عروضك وإعلاناتك</b><small>شاهد عروض المشتركين والمنتجات</small></span><span class="alam-home-offers-arrow">‹</span></button>
    </div>
-  </section><section class="community-hub" dir="rtl" aria-label="الأقسام الرئيسية المعتمدة"><div class="community-grid community-grid-rail">
-<button type="button" onclick="showPage('transport')"><span>🚕</span><b>التكسي والتوصيل</b><small>النقل وطلبات التوصيل</small></button>
-<button type="button" onclick="showPage('customer-ads');setTimeout(()=>document.querySelector('[data-home-cat=food]')?.click(),120)"><span>🍽️</span><b>المطاعم والأطعمة</b><small>المنتجات الغذائية والعروض</small></button>
-<button type="button" onclick="showPage('customer-ads')"><span>🛍️</span><b>التسوق والمنتجات</b><small>تصفح المنتجات والإعلانات العامة</small></button>
-<button type="button" onclick="showPage('fridayMarketPage')"><span>📰</span><b>المنشورات العامة</b><small>منشورات المجتمع والتعليقات والتفاعل</small></button>
-<button type="button" onclick="showPage('doctorDirectoryPage');directory('doctor')"><span>🩺</span><b>الأطباء والصيدليات</b><small>الاختصاصات والعيادات والصيدليات والحجوزات</small></button>
-<button type="button" onclick="openCommunityListings('trader')"><span>🏪</span><b>التجار والمحلات</b><small>المتاجر والمنتجات والبيع والشراء</small></button>
-<button type="button" onclick="openCommunityListings('office')"><span>🏢</span><b>المكاتب والخدمات</b><small>المكاتب والمحال والخدمات المحلية</small></button>
-<button type="button" onclick="showPage('profile');setTimeout(()=>{const p=document.getElementById('teacherClassroomPanel');if(p){p.classList.remove('hidden');p.scrollIntoView({behavior:'smooth',block:'start'});}},350)"><span>🎓</span><b>المدرسون والطلاب</b><small>الغرف التعليمية والدورات وإدارة الطلاب</small></button>
-<button type="button" onclick="showPage('stadiumsPage');window.loadStadiumsPage&&window.loadStadiumsPage()"><span>⚽</span><b>الملاعب والحجوزات</b><small>استعراض الملاعب ومواعيد الحجز</small></button>
-<button type="button" onclick="showPage('alamWorkTransportPage');setTimeout(()=>document.querySelector('[data-aw-mode=jobs]')?.click(),120)"><span>💼</span><b>العمل والوظائف</b><small>فرص العمل وطلبات التوظيف</small></button>
-</div></section>
+  </section><section id="kulshi-approved-home-sections" class="community-hub kulshi-approved-home-sections" dir="rtl" aria-label="الأقسام الرئيسية المعتمدة">
+ <div class="kulshi-approved-sections-grid">
+  <button type="button" onclick="showPage('doctorDirectoryPage');directory('doctor')"><span>🩺</span><b>الطب والصحة</b><small>الأطباء والصيدليات والحجوزات</small></button>
+  <button type="button" onclick="showPage('profile');setTimeout(()=>{const p=document.getElementById('teacherClassroomPanel');if(p){p.classList.remove('hidden');p.scrollIntoView({behavior:'smooth',block:'start'});}},350)"><span>📚</span><b>التعليم والتدريس</b><small>المدرسون والدروس والدورات</small></button>
+  <button type="button" onclick="openCommunityListings('trader')"><span>🏪</span><b>التجارة والأسواق</b><small>التجار والمحلات والمنتجات</small></button>
+  <button type="button" onclick="openCommunityListings('office')"><span>🏢</span><b>المكاتب والخدمات</b><small>المكاتب والخدمات العامة</small></button>
+  <button type="button" onclick="showPage('transport')"><span>🚕</span><b>النقل والتوصيل</b><small>التكسي وطلبات التوصيل</small></button>
+  <button type="button" onclick="showPage('stadiumsPage');window.loadStadiumsPage&&window.loadStadiumsPage()"><span>⚽</span><b>الرياضة والملاعب</b><small>الملاعب والحجوزات الرياضية</small></button>
+  <button type="button" onclick="showPage('customer-ads');setTimeout(()=>document.querySelector('[data-home-cat=food]')?.click(),120)"><span>🍽️</span><b>المطاعم والأطعمة</b><small>المطاعم والوجبات والطلبات</small></button>
+  <button type="button" onclick="showPage('fridayMarketPage')"><span>📢</span><b>الإعلانات والمنشورات</b><small>البيع والشراء والإعلانات العامة</small></button>
+ </div>
+</section>
   <section id="appContentFeed" class="panel" dir="rtl" aria-live="polite" style="display:none;margin:10px 0;padding:12px;border:1px solid #dce7f1;border-radius:14px;background:#fff"><div class="rowitem" style="margin-bottom:8px"><strong>📣 إعلانات وأخبار الإدارة</strong><span class="muted" id="appContentFeedCount"></span></div><div id="appContentFeedItems"></div></section><div class="alam-home-products-head" dir="rtl"><h3>🛒 أحدث المنتجات</h3><button type="button" onclick="showPage('customer-ads')">المزيد ❮</button></div>
   <button class="primary full alam-publish-cta" type="button" onclick="openPublishPage()">＋ نشر منتج جديد</button>
   <div class="store-tabs" id="marketplaceTypeTabs" aria-label="قوائم السوق" style="display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap"><button type="button" class="active" data-market-type="all">🛍️ الكل</button><button type="button" data-market-type="trader">📦 قائمة التاجر · جملة</button><button type="button" data-market-type="office">🏢 قائمة المكتب · مفرد</button></div>
