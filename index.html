@@ -1078,9 +1078,15 @@ body:has(#loginView:not(.hidden)) .auth-message{color:#45658d}
 </style>
 
 <style id="kulshi-categories-page-grid-restore-v17">
-/* The legacy home-only rule also matched the dedicated Categories directory. */
-#appView #mainSectionsPage.page.active .main-sections-grid{display:grid!important}
-#appView #mainSectionsPage.page.active .main-section-card{display:flex!important}
+/* The ten pinned homepage sections appear only on Home, never in secondary lists. */
+#appView #mainSectionsPage.page.active .main-sections-grid,
+#appView #mainSectionsPage.page.active .main-section-card{
+  display:none!important;
+}
+#appView .page:not(#home) .main-sections-grid,
+#appView .page:not(#home) .main-section-card{
+  display:none!important;
+}
 </style>
 <style id="kulshi-social-auth-options">
 .auth-provider-list{display:grid;gap:9px;margin:10px 0 14px}
