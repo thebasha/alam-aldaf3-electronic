@@ -1278,19 +1278,19 @@ body:has(#loginView:not(.hidden)) #loginView .entry-ad-arrow{color:#ffda68!impor
    <div class="alam-home-brand-name"><strong>كلشي</strong><b>KULSHI</b></div>
    <div class="alam-home-brand-actions"><span class="alam-home-brand-mark" aria-label="شعار كلشي"><img src="assets/kulshi-icon.svg" alt="كلشي"></span><button class="alam-home-notice" type="button" onclick="showPage('orders')" aria-label="الطلبات والإشعارات">🔔</button></div>
   </div>
-  <div class="alam-home-shortcuts alam-home-shortcuts-modern home-icon-shortcuts home-icon-shortcuts-top" dir="rtl" aria-label="أقسام التطبيق">
-   <button type="button" data-home-shortcut="wallet" aria-label="المحفظة والبطاقات" aria-expanded="false" title="المحفظة والبطاقات"><span>💳</span></button>
-   <button type="button" data-home-shortcut="market" aria-label="السوق والإعلانات" aria-expanded="false" title="السوق والإعلانات"><span>🛍️</span></button>
-   <button type="button" data-home-shortcut="apps" aria-label="التطبيقات والألعاب" aria-expanded="false" title="التطبيقات والألعاب"><span>📲</span></button>
-   <button type="button" data-home-shortcut="services" aria-label="خدمات المكاتب" aria-expanded="false" title="خدمات المكاتب"><span>🏢</span></button>
-   <button type="button" data-home-shortcut="transport" aria-label="التكسي والنقل" aria-expanded="false" title="التكسي والنقل"><span>🚕</span></button>
-   <button type="button" data-home-shortcut="publish" aria-label="انشر إعلانك" aria-expanded="false" title="انشر إعلانك"><span>📢</span></button>
-   <button type="button" data-home-shortcut="orders" aria-label="طلباتي" aria-expanded="false" title="طلباتي"><span>🧾</span></button>
-   
-   <button type="button" data-home-shortcut="friday" aria-label="سوق الجمعة" aria-expanded="false" title="سوق الجمعة"><span>🏪</span></button>
-  </div>
-  <section id="homeShortcutDetails" class="home-shortcut-details" dir="rtl" aria-live="polite" hidden></section>
-<section class="community-hub" dir="rtl" aria-label="الأقسام الرئيسية المعتمدة"><div class="community-grid community-grid-rail">
+  
+<section class="alam-ad-banner alam-unified-ad-zone" dir="rtl" aria-label="أشرطة الإعلانات">
+   <div class="alam-ad-google-slot"><span>📢 شريط إعلانات التطبيق والعروض</span></div>
+   <div class="alam-unified-ticker-mount" id="alamUnifiedTickerMount" aria-live="polite"></div>
+   <div class="alam-revenue-ad-bar" aria-label="إعلانات الأرباح">
+    <span class="alam-revenue-ad-label">💰 إعلانات الأرباح</span>
+    <span class="alam-revenue-ad-slot">مساحة الإعلانات الربحية</span>
+   </div>
+   <div class="alam-unified-ad-row">
+    <section class="home-wallet-shortcut home-wallet-in-ad" aria-label="ملخص المحفظة"><div><small>💳 محفظتك الرقمية</small><strong><span id="homeWalletBalance">0</span> د.ع</strong><span class="home-wallet-number" id="homeWalletNumber">رصيدك داخل التطبيق</span></div><button type="button" onclick="showPage('wallet')">فتح المحفظة ←</button></section>
+    <button type="button" class="alam-home-offers-card" onclick="showPage('customer-ads')"><span class="alam-home-offers-icon">🔥</span><span class="alam-home-offers-copy"><b>عروضك وإعلاناتك</b><small>شاهد عروض المشتركين والمنتجات</small></span><span class="alam-home-offers-arrow">‹</span></button>
+   </div>
+  </section><section class="community-hub" dir="rtl" aria-label="الأقسام الرئيسية المعتمدة"><div class="community-grid community-grid-rail">
 <button type="button" onclick="showPage('transport')"><span>🚕</span><b>التكسي والتوصيل</b><small>النقل وطلبات التوصيل</small></button>
 <button type="button" onclick="showPage('customer-ads');setTimeout(()=>document.querySelector('[data-home-cat=food]')?.click(),120)"><span>🍽️</span><b>المطاعم والأطعمة</b><small>المنتجات الغذائية والعروض</small></button>
 <button type="button" onclick="showPage('customer-ads')"><span>🛍️</span><b>التسوق والمنتجات</b><small>تصفح المنتجات والإعلانات العامة</small></button>
@@ -1302,18 +1302,7 @@ body:has(#loginView:not(.hidden)) #loginView .entry-ad-arrow{color:#ffda68!impor
 <button type="button" onclick="showPage('stadiumsPage');window.loadStadiumsPage&&window.loadStadiumsPage()"><span>⚽</span><b>الملاعب والحجوزات</b><small>استعراض الملاعب ومواعيد الحجز</small></button>
 <button type="button" onclick="showPage('alamWorkTransportPage');setTimeout(()=>document.querySelector('[data-aw-mode=jobs]')?.click(),120)"><span>💼</span><b>العمل والوظائف</b><small>فرص العمل وطلبات التوظيف</small></button>
 </div></section>
-  <section class="alam-ad-banner alam-unified-ad-zone" dir="rtl" aria-label="أشرطة الإعلانات">
-   <div class="alam-ad-google-slot"><span>📢 شريط إعلانات التطبيق والعروض</span></div>
-   <div class="alam-unified-ticker-mount" id="alamUnifiedTickerMount" aria-live="polite"></div>
-   <div class="alam-revenue-ad-bar" aria-label="إعلانات الأرباح">
-    <span class="alam-revenue-ad-label">💰 إعلانات الأرباح</span>
-    <span class="alam-revenue-ad-slot">مساحة الإعلانات الربحية</span>
-   </div>
-   <div class="alam-unified-ad-row">
-    <section class="home-wallet-shortcut home-wallet-in-ad" aria-label="ملخص المحفظة"><div><small>💳 محفظتك الرقمية</small><strong><span id="homeWalletBalance">0</span> د.ع</strong><span class="home-wallet-number" id="homeWalletNumber">رصيدك داخل التطبيق</span></div><button type="button" onclick="showPage('wallet')">فتح المحفظة ←</button></section>
-    <button type="button" class="alam-home-offers-card" onclick="showPage('customer-ads')"><span class="alam-home-offers-icon">🔥</span><span class="alam-home-offers-copy"><b>عروضك وإعلاناتك</b><small>شاهد عروض المشتركين والمنتجات</small></span><span class="alam-home-offers-arrow">‹</span></button>
-   </div>
-  </section><section id="appContentFeed" class="panel" dir="rtl" aria-live="polite" style="display:none;margin:10px 0;padding:12px;border:1px solid #dce7f1;border-radius:14px;background:#fff"><div class="rowitem" style="margin-bottom:8px"><strong>📣 إعلانات وأخبار الإدارة</strong><span class="muted" id="appContentFeedCount"></span></div><div id="appContentFeedItems"></div></section><div class="alam-home-products-head" dir="rtl"><h3>🛒 أحدث المنتجات</h3><button type="button" onclick="showPage('customer-ads')">المزيد ❮</button></div>
+  <section id="appContentFeed" class="panel" dir="rtl" aria-live="polite" style="display:none;margin:10px 0;padding:12px;border:1px solid #dce7f1;border-radius:14px;background:#fff"><div class="rowitem" style="margin-bottom:8px"><strong>📣 إعلانات وأخبار الإدارة</strong><span class="muted" id="appContentFeedCount"></span></div><div id="appContentFeedItems"></div></section><div class="alam-home-products-head" dir="rtl"><h3>🛒 أحدث المنتجات</h3><button type="button" onclick="showPage('customer-ads')">المزيد ❮</button></div>
   <button class="primary full alam-publish-cta" type="button" onclick="openPublishPage()">＋ نشر منتج جديد</button>
   <div class="store-tabs" id="marketplaceTypeTabs" aria-label="قوائم السوق" style="display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap"><button type="button" class="active" data-market-type="all">🛍️ الكل</button><button type="button" data-market-type="trader">📦 قائمة التاجر · جملة</button><button type="button" data-market-type="office">🏢 قائمة المكتب · مفرد</button></div>
   <div class="store-search"><input id="homeListingSearchSecondary" type="search" placeholder="ابحث عن منتج أو وصف..." autocomplete="off" aria-label="ابحث في منتجات المستخدمين"></div>
