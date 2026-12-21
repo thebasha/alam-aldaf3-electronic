@@ -11739,3 +11739,28 @@ body{min-height:100dvh}
  #appView .navinner button:hover,#bashaDrawer nav button:hover{filter:brightness(.96)}
 }
 </style>
+
+<style id="kulshi-top-header-sidebar-language-v1">
+body:has(#appView:not(.hidden)) .toprow{display:flex!important;align-items:center!important;justify-content:space-between!important;direction:rtl!important;gap:10px!important;min-height:54px!important;width:100%!important}
+body:has(#appView:not(.hidden)) .toprow #bashaSideTools{position:static!important;inset:auto!important;order:0!important;flex:0 0 46px!important;width:46px!important;height:46px!important;display:flex!important;align-items:center!important;justify-content:center!important;margin:0!important;z-index:10!important}
+body:has(#appView:not(.hidden)) .toprow #bashaMenuToggle{width:44px!important;height:44px!important;border-radius:12px!important;box-shadow:0 3px 12px #102b4a20!important}
+body:has(#appView:not(.hidden)) .toprow .brand{order:1!important;margin-inline-start:auto!important;margin-inline-end:0!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;text-align:right!important;min-width:0!important}
+body:has(#appView:not(.hidden)) .toprow .brand .logo{display:grid!important;place-items:center!important;flex:0 0 38px!important;width:38px!important;height:38px!important;border-radius:11px!important;background:#e8f1ff!important;color:#1e40af!important;font-size:22px!important}
+#bashaDrawer nav .kulshi-language-entry{display:flex!important;align-items:center!important;gap:12px!important;width:100%!important;min-height:48px!important;padding:9px 12px!important;border:0!important;border-radius:11px!important;background:transparent!important;color:#172033!important;font-weight:700!important;text-align:right!important}
+#bashaDrawer nav .kulshi-language-entry .kulshi-side-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:50%;background:#edf2f7;font-size:18px}
+</style>
+<script id="kulshi-top-header-sidebar-language-v1-script">
+(function(){
+"use strict";const $=id=>document.getElementById(id);
+function arrange(){
+ const top=$("appView")?.closest(".shell")?.querySelector(".toprow"),brand=top?.querySelector(".brand"),tools=$("bashaSideTools");
+ if(top&&brand&&tools){if(tools.parentElement!==top||tools.nextElementSibling!==brand)top.insertBefore(tools,brand);if(!brand.querySelector(".logo")){const mark=document.createElement("span");mark.className="logo";mark.setAttribute("aria-hidden","true");mark.textContent="🛍️";brand.insertBefore(mark,brand.firstChild);}}
+ const nav=$("bashaDrawer")?.querySelector("nav");if(!nav)return;
+ const lang=document.querySelector(".top .lang,.toprow .lang,.lang");
+ if(lang&&!lang.dataset.movedToSidebar){const entry=document.createElement("div");entry.className="kulshi-language-entry";const icon=document.createElement("span");icon.className="kulshi-side-icon";icon.textContent="🌐";const label=document.createElement("span");label.textContent="اللغة";entry.append(icon,label,lang);nav.appendChild(entry);lang.dataset.movedToSidebar="1";lang.style.display="inline-flex";lang.style.marginInlineStart="auto";}
+ const profile=Array.from(nav.children).find(el=>/ملفي الشخصي|حسابي/.test(el.textContent||""));if(profile&&nav.firstElementChild!==profile)nav.insertBefore(profile,nav.firstElementChild);
+}
+function start(){arrange();const obs=new MutationObserver(arrange);obs.observe(document.body,{childList:true,subtree:true});setTimeout(()=>obs.disconnect(),8000);}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(start,80),{once:true});else setTimeout(start,80);
+})();
+</script>
