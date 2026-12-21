@@ -12547,3 +12547,88 @@ body:has(#loginView:not(.hidden)) #loginView .entry-ad-arrow{color:#ffe08a!impor
 }
 </style>
 
+
+
+<!-- KULSHI HOME ADS + EARNINGS ONLY v1 -->
+<style id="kulshi-home-ads-earnings-only-v1">
+/* The advertising banner and earnings strip are visible on the home page only. */
+#appView #home .alam-unified-ad-zone,
+#appView #home .alam-ad-banner{
+ display:flex!important;
+ visibility:visible!important;
+ position:relative!important;
+ inset:auto!important;
+ width:100%!important;
+ max-width:100%!important;
+ height:auto!important;
+ max-height:none!important;
+ overflow:visible!important;
+ opacity:1!important;
+ transform:none!important;
+ margin:0 0 8px!important;
+ box-sizing:border-box!important;
+}
+#appView #home .alam-unified-ad-zone[hidden],
+#appView #home .alam-unified-ad-zone.hidden,
+#appView #home .alam-ad-banner[hidden],
+#appView #home .alam-ad-banner.hidden{
+ display:flex!important;
+ visibility:visible!important;
+}
+#appView #home .alam-unified-ad-zone .alam-ad-google-slot,
+#appView #home .alam-unified-ad-zone .alam-revenue-ad-bar{
+ display:flex!important;
+ visibility:visible!important;
+ opacity:1!important;
+}
+#appView #home .alam-unified-ad-zone .alam-revenue-ad-bar{
+ min-height:36px!important;
+ width:100%!important;
+ box-sizing:border-box!important;
+}
+#appView .page:not(#home) .alam-unified-ad-zone,
+#appView .page:not(#home) .alam-ad-banner,
+#appView .page:not(#home) .alam-revenue-ad-bar{
+ display:none!important;
+ visibility:hidden!important;
+}
+</style>
+<script id="kulshi-home-ads-earnings-only-v1-script">
+(function(){
+ "use strict";
+ let busy=false,queued=false;
+ function place(){
+  if(busy)return;
+  const home=document.querySelector("#appView #home");
+  if(!home)return;
+  const ad=home.querySelector(".alam-unified-ad-zone")||home.querySelector(".alam-ad-banner");
+  if(!ad)return;
+  busy=true;
+  ad.hidden=false;
+  ad.removeAttribute("hidden");
+  ad.classList.remove("hidden");
+  ad.style.removeProperty("display");
+  ad.style.setProperty("display","flex","important");
+  ad.style.setProperty("visibility","visible","important");
+  ad.style.setProperty("position","relative","important");
+  ad.style.setProperty("inset","auto","important");
+  ad.style.setProperty("width","100%","important");
+  ad.style.setProperty("max-height","none","important");
+  const brand=home.querySelector(".alam-home-brand");
+  if(brand&&ad.parentElement===home&&brand.nextElementSibling!==ad)brand.insertAdjacentElement("afterend",ad);
+  const revenue=ad.querySelector(".alam-revenue-ad-bar");
+  if(revenue){revenue.hidden=false;revenue.removeAttribute("hidden");revenue.classList.remove("hidden");revenue.style.setProperty("display","flex","important");}
+  busy=false;
+ }
+ function schedule(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;place();});}
+ function start(){
+  place();
+  const home=document.querySelector("#appView #home");
+  if(home&&window.MutationObserver)new MutationObserver(schedule).observe(home,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden","class","style"]});
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
+ window.addEventListener("load",place);
+ [250,700,1400,2400,4000].forEach(ms=>setTimeout(place,ms));
+})();
+</script>
+
