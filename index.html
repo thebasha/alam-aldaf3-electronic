@@ -11849,3 +11849,92 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   #appView #home #kulshiHomeCategoryGrid>.kulshi-home-category-card strong{font-size:8px!important}
 }
 </style>
+
+
+<style id="kulshi-home-final-layout-v2">
+/* Final approved home order: ad banner, ten categories (5 x 2), then every public post and published product. */
+#appView #home #kulshiHomeCategoryGrid{
+ display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
+ grid-template-rows:repeat(2,minmax(68px,auto))!important;grid-auto-flow:row!important;
+ gap:4px!important;width:100%!important;max-width:none!important;margin:0!important;
+ padding:5px!important;order:2!important;box-sizing:border-box!important;
+}
+#appView #home #kulshiHomeCategoryGrid>.kulshi-home-category-card{
+ display:flex!important;min-width:0!important;min-height:68px!important;height:auto!important;
+ aspect-ratio:auto!important;align-items:center!important;justify-content:center!important;
+ flex-direction:column!important;gap:4px!important;margin:0!important;padding:5px 2px!important;
+ border:1px solid #d8e3ed!important;border-radius:9px!important;background:#fff!important;
+ color:#173754!important;box-shadow:0 2px 7px #173a5710!important;overflow:hidden!important;
+}
+#appView #home #kulshiHomeCategoryGrid .kulshi-category-icon{
+ display:grid!important;place-items:center!important;width:27px!important;height:27px!important;
+ min-width:27px!important;margin:0!important;border-radius:8px!important;
+ background:#eaf3ff!important;color:#0755a8!important;font-size:19px!important;
+}
+#appView #home #kulshiHomeCategoryGrid .kulshi-home-category-card strong{
+ display:block!important;width:100%!important;text-align:center!important;
+ white-space:normal!important;overflow-wrap:anywhere!important;font-size:clamp(8px,2.15vw,10px)!important;
+ line-height:1.3!important;color:#123b68!important;
+}
+#appView #home #kulshiHomeCategoryGrid .kulshi-home-category-card small{display:none!important}
+#appView #home .alam-ad-banner{order:1!important;width:100%!important;margin:0!important}
+#appView #home #kulshiUnifiedFeed{display:block!important;order:3!important;width:100%!important;max-width:none!important;margin:6px 0 20px!important;padding:0!important}
+#appView #home #kulshiUnifiedFeed .kulshi-feed-heading{display:flex!important}
+#appView #home #kulshiUnifiedFeed #fmPosts,
+#appView #home #kulshiUnifiedFeed #homeCustomerListingsPreview{display:grid!important;visibility:visible!important;max-height:none!important;height:auto!important;overflow:visible!important;gap:8px!important}
+#appView #home #kulshiUnifiedFeed #fmPosts{grid-template-columns:1fr!important}
+#appView #home #kulshiUnifiedFeed #homeCustomerListingsPreview{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#appView #home #kulshiUnifiedFeed #fmPosts>*,
+#appView #home #kulshiUnifiedFeed #homeCustomerListingsPreview>*{display:block!important;visibility:visible!important;max-height:none!important;opacity:1!important}
+#appView #home #kulshiUnifiedFeed .fm-post{display:block!important}
+@media(max-width:360px){
+ #appView #home #kulshiHomeCategoryGrid{gap:3px!important;padding:3px!important}
+ #appView #home #kulshiHomeCategoryGrid>.kulshi-home-category-card{min-height:64px!important;padding:4px 1px!important}
+ #appView #home #kulshiHomeCategoryGrid .kulshi-home-category-card strong{font-size:8px!important}
+}
+</style>
+<script id="kulshi-home-final-layout-v2-script">
+(function(){
+ "use strict";
+ const $=id=>document.getElementById(id);
+ function arrangeApprovedHome(){
+  const home=$("home");if(!home)return;
+  const ad=home.querySelector(".alam-ad-banner");if(!ad)return;
+  const grid=$("kulshiHomeCategoryGrid");if(!grid)return;
+  /* Remove the obsolete category strips and duplicated category panels marked for removal. */
+  [".community-hub","#alamHomeUnifiedCategories","#alamHomeCleanSections","#alamHomeCleanNav",
+   "#homeMainTabs","#homeListingTabs","#marketplaceTypeTabs","#alamAlibabaCategoryBrowse",
+   ".alam-home-shortcuts","#homeShortcutDetails",".home-friday-preview",
+   ".alam-home-products-head",".alam-publish-cta",".alam-home-search",
+   "#homeListingSearchSecondary"].forEach(sel=>home.querySelectorAll(sel).forEach(el=>{
+    const target=el.matches("input")?el.closest(".store-search"):el;
+    if(target&&target!==grid&&target!==ad)target.style.setProperty("display","none","important");
+   }));
+  /* Place the ten approved category buttons immediately after the advertising banner. */
+  if(grid.parentElement!==ad.parentElement||grid.previousElementSibling!==ad)ad.insertAdjacentElement("afterend",grid);
+  grid.hidden=false;grid.removeAttribute("hidden");grid.style.setProperty("display","grid","important");
+  let feed=$("kulshiUnifiedFeed");
+  if(!feed){feed=document.createElement("section");feed.id="kulshiUnifiedFeed";feed.innerHTML='<div class="kulshi-feed-heading"><strong>📰 المنشورات العامة والمنتجات المنشورة</strong></div>';}
+  if(grid.nextElementSibling!==feed)grid.insertAdjacentElement("afterend",feed);
+  feed.hidden=false;feed.removeAttribute("hidden");feed.style.setProperty("display","block","important");
+  const preview=$("homeCustomerListingsPreview"),posts=$("fmPosts");
+  if(preview&&preview.parentElement!==feed)feed.appendChild(preview);
+  if(posts&&posts.parentElement!==feed)feed.appendChild(posts);
+  [preview,posts].forEach(el=>{if(el){el.hidden=false;el.removeAttribute("hidden");el.style.removeProperty("display");el.style.removeProperty("visibility");}});
+  if(preview){preview.style.setProperty("display","grid","important");preview.style.setProperty("visibility","visible","important");}
+  if(posts){posts.style.setProperty("display","grid","important");posts.style.setProperty("visibility","visible","important");posts.style.setProperty("max-height","none","important");posts.style.setProperty("overflow","visible","important");}
+  const heading=feed.querySelector(".kulshi-feed-heading");
+  if(heading)heading.innerHTML="<strong>📰 جميع المنشورات العامة والمنتجات المنشورة</strong><small>تظهر المنشورات والمنتجات المضافة من المشتركين هنا</small>";
+ }
+ function start(){
+  arrangeApprovedHome();
+  const home=$("home");if(!home)return;
+  const observer=new MutationObserver(()=>arrangeApprovedHome());
+  observer.observe(home,{childList:true,subtree:true});
+  setTimeout(()=>{arrangeApprovedHome();observer.disconnect();},6500);
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(start,500),{once:true});
+ else setTimeout(start,500);
+ window.addEventListener("load",()=>setTimeout(arrangeApprovedHome,500),{once:true});
+})();
+</script>
