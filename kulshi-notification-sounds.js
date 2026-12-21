@@ -1,0 +1,15 @@
+(function(){
+"use strict";
+const KEY="kulshi_notification_sounds_enabled";let enabled=true,ctx=null,last=Object.create(null),observer=null;
+try{enabled=localStorage.getItem(KEY)!=="0"}catch(_){}
+function context(){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;if(!ctx)ctx=new C();if(ctx.state==="suspended")ctx.resume().catch(()=>{});return ctx}
+function play(kind){if(!enabled)return;const now=Date.now();if(now-(last[kind]||0)<650)return;last[kind]=now;try{const c=context();if(c){const notes=kind==="taxi"?[740,988,1175]:kind==="message"?[660,880]:kind==="like"?[880]:[784,1046];notes.forEach((f,i)=>{const t=c.currentTime+i*.105,o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.075,t+.018);g.gain.exponentialRampToValueAtTime(.0001,t+.095);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.105)})}}catch(_){}try{navigator.vibrate&&navigator.vibrate(kind==="taxi"?[35,30,45]:kind==="message"?[22,18,22]:18)}catch(_){}}
+window.addEventListener("kulshi:notification",e=>play(e.detail&&e.detail.kind||"success"));
+window.addEventListener("alam:listing-published",()=>play("publish"));
+document.addEventListener("pointerdown",()=>{if(enabled)context()},{passive:true});
+function installToggle(){const tools=document.getElementById("bashaDrawerTools");if(!tools)return;let b=document.getElementById("kulshiSoundToggle");if(!b){b=document.createElement("button");b.type="button";b.id="kulshiSoundToggle";b.className="basha-drawer-mini";b.addEventListener("click",()=>{enabled=!enabled;try{localStorage.setItem(KEY,enabled?"1":"0")}catch(_){};update(b);if(enabled)play("success")});tools.appendChild(b)}update(b)}
+function update(b){b.textContent=enabled?"🔊 الأصوات مفعّلة":"🔇 الأصوات مكتومة";b.setAttribute("aria-pressed",String(enabled));b.title=enabled?"اضغط لكتم أصوات الإشعارات":"اضغط لتشغيل أصوات الإشعارات"}
+function observe(){if(observer||!document.body)return;const seen=new WeakMap();observer=new MutationObserver(rs=>rs.forEach(r=>{const n=r.target.nodeType===1?r.target:r.target.parentElement;if(!n||!n.matches||!n.matches("[aria-live]"))return;const t=(n.textContent||"").trim();if(!t||seen.get(n)===t)return;seen.set(n,t);if(!/^(تم|نجح|اكتمل|تمت|تم إرسال|تم نشر|تم حفظ)/.test(t))return;if(n.id==="taxiRequestState")play("taxi");else if(n.id==="listingSaveState")play("publish");else if(n.id==="fmStatus")play(/إعجاب/.test(t)?"like":/تعليق|رد/.test(t)?"message":"publish");else if(n.id==="authMessage")play("success")}));observer.observe(document.body,{childList:true,subtree:true,characterData:true})}
+function init(){installToggle();observe()}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+const ui=new MutationObserver(installToggle);if(document.body)ui.observe(document.body,{childList:true,subtree:true});window.addEventListener("pagehide",()=>{observer&&observer.disconnect();ui.disconnect()});
+})();
