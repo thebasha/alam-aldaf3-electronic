@@ -9399,6 +9399,50 @@ body:has(#loginView:not(.hidden)) .auth-separator{display:none!important}
 #home .community-grid-rail>button>small{display:block;color:#c7d9e9!important;font-size:9px!important;line-height:1.45;white-space:normal}
 @media(min-width:700px){#home .community-grid-rail>button{flex-basis:104px!important;width:104px;min-width:104px!important}#home .community-grid-rail>button>span{width:60px;height:60px;flex-basis:60px}}
 </style>
+
+<style id="kulshi-hide-legacy-services-panel-v20">
+/* Fallback selectors for the legacy services card if it has a stable wrapper. */
+#appView .legacy-services-panel,
+#appView .all-services-panel,
+#appView [data-panel="legacy-services"]{display:none!important}
+</style>
+<script id="kulshi-hide-legacy-services-panel-runtime-v20">
+(function(){
+ "use strict";
+ const title="كل خدماتك في مكان واحد";
+ const labels=["استخدام الأقسام","الإعلانات والعروض","البرامج والألعاب","الأكثر مبيعاً","الرصيد","الإنترنت","خدمات","ألعاب","الترفيه","التبرعات"];
+ function hideLegacyPanel(){
+  const root=document.getElementById("appView")||document;
+  const nodes=root.querySelectorAll("body *");
+  for(const node of nodes){
+   if(node.children.length>18) continue;
+   const txt=(node.innerText||node.textContent||"").replace(/\\s+/g," ").trim();
+   if(!txt.includes(title)) continue;
+   const count=labels.reduce((n,label)=>n+(txt.includes(label)?1:0),0);
+   if(count<5) continue;
+   let target=node;
+   while(target.parentElement && target.parentElement!==root){
+    const parent=target.parentElement;
+    const ptxt=(parent.innerText||parent.textContent||"").replace(/\\s+/g," ").trim();
+    const pc=labels.reduce((n,label)=>n+(ptxt.includes(label)?1:0),0);
+    if(!ptxt.includes(title)||pc<5) break;
+    target=parent;
+   }
+   if(target!==root && target.id!=="home" && !target.closest("#nav")){
+    target.style.setProperty("display","none","important");
+    target.style.setProperty("visibility","hidden","important");
+    target.setAttribute("data-kulshi-legacy-panel-hidden","true");
+   }
+  }
+ }
+ hideLegacyPanel();
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",hideLegacyPanel);
+ const observer=new MutationObserver(hideLegacyPanel);
+ observer.observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+ setTimeout(()=>observer.disconnect(),20000);
+})();
+</script>
+
 </body>
 
 <style id="alam-home-main-sections-unified-v4">
