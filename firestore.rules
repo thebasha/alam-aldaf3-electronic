@@ -1096,6 +1096,7 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time;
       allow update: if isAdmin()
         || (owns(resource.data.ownerUid)
+          && hasValidTraderSubscription(request.auth.uid)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','fieldType','governorate','city','address','phone','pricePerHourIQD','description','updatedAt'])
           && request.resource.data.ownerUid == resource.data.ownerUid
           && request.resource.data.published == resource.data.published
@@ -1558,11 +1559,15 @@ service cloud.firestore {
         && request.resource.data.name.size() <= 80;
       allow get, list: if (signedIn() && resource.data.teacherUid == request.auth.uid)
         || (isClassroomStudent(roomId) && resource.data.teacherUid == get(/databases/$(database)/documents/studentProfiles/$(request.auth.uid)).data.teacherUid);
-      allow update, delete: if signedIn() && notStudentAccount()
+      allow update: if signedIn() && notStudentAccount()
+        && resource.data.teacherUid == request.auth.uid
+        && hasValidTraderSubscription(request.auth.uid);
+      allow delete: if signedIn() && notStudentAccount()
         && resource.data.teacherUid == request.auth.uid;
       match /courses/{courseId} {
         function ownsClassroom() {
           return signedIn() && notStudentAccount()
+            && hasValidTraderSubscription(request.auth.uid)
             && get(/databases/$(database)/documents/teacherRooms/$(roomId)).data.teacherUid == request.auth.uid;
         }
         allow read: if ownsClassroom() || isClassroomStudent(roomId);
@@ -1577,6 +1582,7 @@ service cloud.firestore {
             || isClassroomStudent(roomId);
           allow create, update, delete: if signedIn()
             && notStudentAccount()
+            && hasValidTraderSubscription(request.auth.uid)
             && get(/databases/$(database)/documents/teacherRooms/$(roomId)).data.teacherUid == request.auth.uid
             && request.resource.data.title is string
             && request.resource.data.title.size() <= 120
