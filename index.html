@@ -8615,7 +8615,20 @@ window.loadStadiumsPage=loadStadiumsPage;
   {id:"jobs",icon:"💼",title:"العمل والوظائف",hint:"فرص العمل وطلبات التوظيف",subs:[["الوظائف وفرص العمل","work:jobs"]]}
  ];
  // Personal drag ordering is restricted to the homepage launcher; keep side-menu order fixed.
- const fixedSideCategories=categories.slice();
+ const fixedSideCategories=[
+  {id:"shopping",icon:"🛒",title:"تسوق ومنتجات"},
+  {id:"taxi",icon:"🚕",title:"تكسي وتوصيل"},
+  {id:"doctors",icon:"👨‍⚕️",title:"أطباء وصيدليات"},
+  {id:"traders",icon:"🏪",title:"تجار ومحلات"},
+  {id:"offices",icon:"🏢",title:"مكاتب وخدمات"},
+  {id:"solar",icon:"☀️",title:"طاقة شمسية وكهربائيات"},
+  {id:"property",icon:"🏡",title:"عقارات وبناء"},
+  {id:"jobs",icon:"💼",title:"وظائف وفرص عمل"},
+  {id:"stadiums",icon:"⚽",title:"ملاعب وحجوزات"},
+  {id:"friday",icon:"👥",title:"سوق جمعة"},
+  {id:"ai",icon:"🤖",title:"مساعد ذكي"},
+  {id:"teachers",icon:"🎓",title:"مدرسين ودورات"}
+ ];
  function go(action){
   if(action==="teachers"){window.showPage("profile");setTimeout(()=>{const p=document.getElementById("teacherClassroomPanel");if(p){p.classList.remove("hidden");p.scrollIntoView({behavior:"smooth",block:"start"});}},350);return;}
   if(action==="products"){window.showPage("customer-ads");return;}
