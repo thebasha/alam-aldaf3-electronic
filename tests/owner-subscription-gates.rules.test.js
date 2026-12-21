@@ -26,6 +26,7 @@ test("المدرسون: الغرف مجانية افتراضياً ويستطي�
   await assertSucceeds(setDoc(doc(teacher, "teacherRooms/free-room"), {
     roomId: "free-room", teacherUid: "teacher-1", name: "غرفة مجانية"
   }));
+  await assertSucceeds(setDoc(doc(teacher, "teacherRooms/free-room/courses/old-course"), { title: "دورة محفوظة" }));
   await assertSucceeds(setDoc(doc(owner, "appSettings/teacherSubscriptions"), {
     requirePaidSubscription: true
   }));
