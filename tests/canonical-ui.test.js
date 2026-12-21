@@ -7,19 +7,21 @@ const launcher = readFileSync("index.html", "utf8");
 const personal = readFileSync("kulshi-personal-features.js", "utf8");
 const prepare = readFileSync("scripts/prepare-web-assets.js", "utf8");
 
-test("homepage has the approved fourteen-category horizontal launcher", () => {
-  const marker = launcher.indexOf('<!-- KULSHI HOME 14-CATEGORY HORIZONTAL STRIP v1 -->');
-  assert.notEqual(marker, -1, "the approved fourteen-category launcher must exist");
-  const scriptStart = launcher.indexOf('const categories=[', marker);
+test("homepage has the approved fourteen-category grid in exactly two rows of seven", () => {
+  const marker = launcher.indexOf('<!-- KULSHI HOME 14-CATEGORY GRID 7x2 OVERRIDE v1 -->');
+  assert.notEqual(marker, -1, "the approved seven-by-two grid must exist");
+  const scriptMarker = launcher.indexOf('<!-- KULSHI HOME 14-CATEGORY HORIZONTAL STRIP v1 -->');
+  const scriptStart = launcher.indexOf('const categories=[', scriptMarker);
   const scriptEnd = launcher.indexOf('];', scriptStart);
   assert.notEqual(scriptStart, -1);
   assert.notEqual(scriptEnd, -1);
   const entries = launcher.slice(scriptStart, scriptEnd).match(/\\{id:"[^"]+"/g) || [];
   assert.equal(entries.length, 14, "the homepage must contain exactly fourteen approved categories");
-  assert.match(launcher.slice(marker), /flex-flow:row nowrap!important/);
-  assert.match(launcher.slice(marker), /overflow-x:auto!important/);
-  assert.match(launcher.slice(marker), /font-size:12px!important/);
-  assert.match(launcher.slice(marker), /display:none!important/);
+  const gridCss = launcher.slice(marker);
+  assert.match(gridCss, /grid-template-columns:repeat\\(7,minmax\\(0,1fr\\)\\)!important/);
+  assert.match(gridCss, /grid-template-rows:repeat\\(2,minmax\\(/);
+  assert.match(gridCss, /overflow-x:visible!important/);
+  assert.match(gridCss, /flex-direction:column!important/);
 });
 
 test("canonical stylesheet loads after legacy styles and is packaged for web and Android", () => {
