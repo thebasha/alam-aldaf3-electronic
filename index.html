@@ -502,7 +502,7 @@ button:focus-visible{outline:2px solid #d9a92e!important;outline-offset:2px}
 
 </style>
 <script src="./firebase.bundle.js?v=20261208-1"></script>
-<script async src="./auth-login-standalone.js?v=20261218-1"></script>
+<script async src="./auth-login-standalone.js?v=20261221-2"></script>
 <script defer src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 
@@ -1202,7 +1202,7 @@ body:has(#loginView:not(.hidden)) #loginView .entry-ad-arrow{color:#ffda68!impor
  <div class="loginbox auth-card">
   <div id="signInPanel">
    <div class="auth-title"><h2>تسجيل الدخول</h2><p>أدخل بيانات حسابك للمتابعة</p></div>
-   <div class="auth-role-switch" role="group" aria-label="نوع الدخول"><button type="button" id="memberModeBtn" class="active" aria-pressed="true">👥 عضو <small>جميع الأقسام</small></button><button type="button" id="adminModeBtn" aria-pressed="false">👑 مدير <small>صاحب التطبيق فقط</small></button></div>
+   <div class="auth-role-switch" role="group" aria-label="نوع الدخول"><button type="button" id="memberModeBtn" class="active" aria-pressed="true">👥 عضو <small>جميع الأقسام</small></button><button type="button" id="adminModeBtn" aria-label="فتح صفحة دخول المالك">🛡️ مدير <small>مركز إدارة المالك</small></button></div>
    <div class="field"><label for="username">البريد الإلكتروني</label><input id="username" type="email" autocomplete="username" maxlength="120" placeholder="أدخل بريدك الإلكتروني"></div>
    <div class="field password-field"><label for="password">كلمة المرور</label><div class="password-control"><input id="password" type="password" autocomplete="current-password" maxlength="128" placeholder="أدخل كلمة المرور"><button type="button" id="togglePasswordBtn" aria-label="إظهار كلمة المرور" aria-pressed="false">◉</button></div></div>
    <div class="auth-options"><label class="auth-remember"><input id="rememberLogin" type="checkbox" checked> <span>حفظ معلومات الدخول حتى تسجيل الخروج</span></label><button class="smalllink auth-link" id="forgotPasswordBtn" type="button">نسيت كلمة المرور؟</button></div>
@@ -1332,16 +1332,20 @@ body:has(#loginView:not(.hidden)) #loginView .entry-ad-arrow{color:#ffda68!impor
 
  </section>
 <section id="mainSectionsPage" class="page" dir="rtl">
- <div class="section-head"><h3>📚 الأقسام الرئيسية</h3><span class="muted">اختر القسم لفتح صفحته</span></div>
+ <div class="section-head"><h3>📚 الأقسام الرئيسية</h3><span class="muted">الأقسام المعتمدة · اختر القسم لفتح خدماته</span></div>
  <div class="main-sections-grid">
-  <button class="main-section-card" type="button" onclick="showPage('doctorDirectoryPage');directory('doctor')"><span>🩺</span><strong>قسم الأطباء</strong><small>اختصاصات الأطباء والعيادات والحجوزات</small></button>
-  <button class="main-section-card" type="button" onclick="openCommunityListings('trader')"><span>🏪</span><strong>قسم التجار</strong><small>متاجر ومنتجات وعروض التجار</small></button>
-  <button class="main-section-card" type="button" onclick="openCommunityListings('office')"><span>🏢</span><strong>قسم المكاتب والمحال</strong><small>المكاتب والخدمات والمحلات</small></button>
-  <button class="main-section-card" type="button" onclick="showPage('alamWorkTransportPage');setTimeout(()=>document.querySelector('[data-aw-mode=jobs]')?.click(),100)"><span>💼</span><strong>قسم العمل</strong><small>وظائف وفرص عمل وطلبات توظيف</small></button>
-  <button class="main-section-card" type="button" onclick="showPage('transport')"><span>🚕</span><strong>قسم التكسي والنقل</strong><small>تكسي وتوصيل ونقل أشخاص وبضائع</small></button>
-  <button class="main-section-card" type="button" onclick="showPage('customer-ads')"><span>🛍️</span><strong>المتجر المختلط</strong><small>مساحة موحدة للمنتجات والإعلانات</small></button>
+  <button class="main-section-card" type="button" onclick="showPage('doctorDirectoryPage');directory('doctor')"><span>🩺</span><strong>الأطباء والصيدليات</strong><small>الاختصاصات والعيادات والصيدليات والحجوزات</small></button>
+  <button class="main-section-card" type="button" onclick="openCommunityListings('trader')"><span>🏪</span><strong>التجار والمحلات</strong><small>المتاجر والمنتجات والبيع والشراء</small></button>
+  <button class="main-section-card" type="button" onclick="openCommunityListings('office')"><span>🏢</span><strong>المكاتب والخدمات</strong><small>المكاتب والمحال والخدمات المحلية</small></button>
+  <button class="main-section-card" type="button" onclick="showPage('profile');setTimeout(()=>{const p=document.getElementById('teacherClassroomPanel');if(p){p.classList.remove('hidden');p.scrollIntoView({behavior:'smooth',block:'start'});}},350)"><span>🎓</span><strong>المدرسون والطلاب</strong><small>الغرف التعليمية والدورات وإدارة الطلاب</small></button>
+  <button class="main-section-card" type="button" onclick="showPage('stadiumsPage');window.loadStadiumsPage&&window.loadStadiumsPage()"><span>⚽</span><strong>الملاعب والحجوزات</strong><small>استعراض الملاعب ومواعيد الحجز</small></button>
+  <button class="main-section-card" type="button" onclick="showPage('alamWorkTransportPage');setTimeout(()=>document.querySelector('[data-aw-mode=jobs]')?.click(),120)"><span>💼</span><strong>العمل والوظائف</strong><small>فرص العمل وطلبات التوظيف</small></button>
+  <button class="main-section-card" type="button" onclick="showPage('transport')"><span>🚕</span><strong>التكسي والتوصيل</strong><small>النقل وطلبات التوصيل</small></button>
+  <button class="main-section-card" type="button" onclick="showPage('customer-ads');setTimeout(()=>document.querySelector('[data-home-cat=food]')?.click(),120)"><span>🍽️</span><strong>المطاعم والأطعمة</strong><small>المنتجات الغذائية والعروض</small></button>
+  <button class="main-section-card" type="button" onclick="showPage('customer-ads')"><span>🛍️</span><strong>التسوق والمنتجات</strong><small>تصفح المنتجات والإعلانات العامة</small></button>
+  <button class="main-section-card" type="button" onclick="showPage('fridayMarketPage')"><span>📰</span><strong>المنشورات العامة</strong><small>منشورات المجتمع والتعليقات والتفاعل</small></button>
  </div>
- <div class="notice" style="margin-top:14px">لكل قسم صفحة مستقلة، ويمكن الرجوع إلى الأقسام من هذا المكان في أي وقت.</div>
+ <div class="notice" style="margin-top:14px">تظهر الأقسام هنا بترتيب موحد، وتبقى الحسابات والمنشورات والحجوزات السابقة محفوظة.</div>
 </section>
 <section id="communityListingsPage" class="page"><div class="section-head"><h3 id="communityListingsTitle">قسم التجار</h3><button class="secondary" type="button" onclick="showPage('home')">الرئيسية</button></div><p id="communityListingsIntro" class="muted"></p><div class="store-search"><input id="communityListingsSearch" type="search" placeholder="ابحث بالاسم أو المنتج أو المنطقة"></div><div id="communityCategoryTabs" class="store-tabs"></div><div id="communityListingsResults" class="list"></div></section><section id="officeCommunityListingsPage" class="page"><div class="section-head"><h3 id="officeCommunityListingsTitle">قسم المحال والمكاتب</h3><button class="secondary" type="button" onclick="showPage('home')">الرئيسية</button></div><p id="officeCommunityListingsIntro" class="muted"></p><div class="store-search"><input id="officeCommunityListingsSearch" type="search" placeholder="ابحث باسم المحل أو الخدمة أو المنطقة"></div><div id="officeCommunityCategoryTabs" class="store-tabs"></div><div id="officeCommunityListingsResults" class="list"></div></section><section id="store" class="page" aria-hidden="true">
   <div class="hidden" aria-hidden="true">
@@ -2445,6 +2449,7 @@ function setLoginStatus(text,type){
  message.setAttribute("aria-live","polite");
 }
 async function login(){
+ adminLoginRequested=!!(window.__kulshiRequestedAdminLogin||$("adminModeBtn")?.classList.contains("active"));window.__kulshiRequestedAdminLogin=false;
  const u=$("username").value.trim().toLowerCase(),p=$("password").value;
  const button=$("loginBtn");
  if(loginInProgress)return;
@@ -3224,7 +3229,7 @@ $("confirmProfilePhoneBtn").addEventListener("click",confirmProfilePhoneLink);
 $("forgotPasswordBtn").addEventListener("click",async()=>{const email=$("username").value.trim();if(!email){$("authMessage").textContent="اكتب بريدك الإلكتروني أولاً ثم اضغط نسيت كلمة المرور.";return;}try{await auth.sendPasswordResetEmail(email);$("authMessage").textContent="تم إرسال رابط استعادة كلمة المرور إلى بريدك إذا كان مسجلاً.";}catch(e){$("authMessage").textContent="تعذر إرسال رابط الاستعادة. تحقق من البريد وإعدادات Firebase.";console.error(e);}});
 $("loginBtn").addEventListener("click",()=>{adminLoginRequested=$("adminModeBtn").classList.contains("active");login();});
 $("memberModeBtn").addEventListener("click",()=>{adminLoginRequested=false;$("memberModeBtn").classList.add("active");$("adminModeBtn").classList.remove("active");$("memberModeBtn").setAttribute("aria-pressed","true");$("adminModeBtn").setAttribute("aria-pressed","false");});
-$("adminModeBtn").addEventListener("click",()=>{adminLoginRequested=true;$("adminModeBtn").classList.add("active");$("memberModeBtn").classList.remove("active");$("adminModeBtn").setAttribute("aria-pressed","true");$("memberModeBtn").setAttribute("aria-pressed","false");});
+$("adminModeBtn").addEventListener("click",e=>{e.preventDefault();window.location.href="./owner-center.html?v=2";});
 $("togglePasswordBtn").addEventListener("click",()=>{const p=$("password"),b=$("togglePasswordBtn");const show=p.type==="password";p.type=show?"text":"password";b.textContent=show?"◎":"◉";b.setAttribute("aria-label",show?"إخفاء كلمة المرور":"إظهار كلمة المرور");b.setAttribute("aria-pressed",String(show));});
 
 $("adminLoginBtn").addEventListener("click",async e=>{e.preventDefault();if(loginInProgress)return;const adminButton=$("adminLoginBtn");adminLoginRequested=true;if(adminButton){adminButton.disabled=true;adminButton.setAttribute("aria-busy","true");adminButton.textContent="جارٍ التحقق من حساب المدير…";}try{await login();}finally{if(adminButton){adminButton.disabled=false;adminButton.removeAttribute("aria-busy");adminButton.textContent="🛡️ دخول المدير";}}});$("password").addEventListener("keydown",e=>{if(e.key==="Enter"){adminLoginRequested=$("adminModeBtn").classList.contains("active");login();}});const logoutButton=$("logoutBtn");if(logoutButton)logoutButton.addEventListener("click",logout);
@@ -5713,11 +5718,11 @@ const observer=new MutationObserver(install);observer.observe(document.body,{chi
   }catch(e){if(mediaPath)try{await firebase.storage().ref().child(mediaPath).delete();}catch(_){}console.error(e);msg("تعذر إرسال التعليق أو رفع المرفق. لم يتم تأكيد النشر؛ يمكنك المحاولة مجدداً.",true);return false;}
  }
  function start(){
-  if(!auth||!db||!$("fridayMarketPage")?.classList.contains("active"))return;
+  if(!auth||!db||!($("fridayMarketPage")?.classList.contains("active")||$("home")?.classList.contains("active")))return;
   if(settingStop)settingStop();if(postsStop)postsStop();
   auth.currentUser&&auth.currentUser.getIdTokenResult(true).then(t=>{admin=t.claims.admin===true||auth.currentUser.uid==="Aigy7fJ5lsa4p4PCcmdAG76jGx63";}).catch(()=>{admin=false;});
-  settingStop=db.collection("appSettings").doc("fridayMarket").onSnapshot(s=>{enabled=s.exists?s.data().enabled===true:false;const toggle=$("fmAdminToggle");if(toggle){toggle.textContent=enabled?"إيقاف السوق":"إعادة تفعيل السوق";toggle.classList.toggle("hidden",!admin);}if(!enabled&&!admin){stopChildren();$("fmStories").innerHTML="";$("fmPosts").innerHTML='<div class="fm-alert">سوق الجمعة متوقف مؤقتاً من المدير.</div>';$("fmPublishForm").classList.add("hidden");}else{$("fmPublishForm").classList.remove("hidden");}});
-  postsStop=db.collection("feedPosts").orderBy("createdAt","desc").limit(60).onSnapshot(s=>{rows=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.kind==="post"&&x.status==="active").sort((a,b)=>stamp(b.createdAt)-stamp(a.createdAt));if(!enabled&&!admin)return;watchChildren();render();},e=>{console.error("Friday live feed",e);const feed=$("fmPosts");if(feed){feed.innerHTML='<div class="fm-alert">تعذر تحميل منشورات سوق الجمعة. تحقق من الاتصال أو صلاحيات Firebase.<br><button type="button" class="fm-btn" id="fmRetryPosts">إعادة المحاولة</button></div>';const retry=$("fmRetryPosts");if(retry)retry.addEventListener("click",start);}msg("تعذر تحديث المنشورات مباشرة. تحقق من قواعد Firebase.",true);});
+  settingStop=db.collection("appSettings").doc("fridayMarket").onSnapshot(s=>{enabled=s.exists?s.data().enabled!==false:true;const toggle=$("fmAdminToggle");if(toggle){toggle.textContent=enabled?"إيقاف السوق":"إعادة تفعيل السوق";toggle.classList.toggle("hidden",!admin);}if(!enabled&&!admin){$("fmStories").innerHTML="";$("fmPublishForm").classList.add("hidden");}else{$("fmPublishForm").classList.remove("hidden");}});
+  postsStop=db.collection("feedPosts").orderBy("createdAt","desc").limit(60).onSnapshot(s=>{rows=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>(!x.kind||x.kind==="post")&&(!x.status||["active","published","approved"].includes(x.status))).sort((a,b)=>stamp(b.createdAt)-stamp(a.createdAt));watchChildren();render();},e=>{console.error("Friday live feed",e);const feed=$("fmPosts");if(feed){feed.innerHTML='<div class="fm-alert">تعذر تحميل منشورات سوق الجمعة. تحقق من الاتصال أو صلاحيات Firebase.<br><button type="button" class="fm-btn" id="fmRetryPosts">إعادة المحاولة</button></div>';const retry=$("fmRetryPosts");if(retry)retry.addEventListener("click",start);}msg("تعذر تحديث المنشورات مباشرة. تحقق من قواعد Firebase.",true);});
  }
  document.addEventListener("click",e=>{const b=e.target.closest("[data-fm-like]");if(b){toggleLike(b.dataset.fmLike);}});
  document.addEventListener("submit",e=>{const f=e.target.closest("[data-fm-comment]");if(f){e.preventDefault();const input=f.querySelector('[name="comment"]'),fileInput=f.querySelector(".fm-comment-file"),value=input.value,file=fileInput&&fileInput.files&&fileInput.files[0];if(!value.trim()&&!file){msg("اكتب تعليقاً أو أرفق صورة أو فيديو أو تسجيلاً صوتياً.",true);return;}const submit=f.querySelector('[type="submit"]');if(f.dataset.sending==="1")return;f.dataset.sending="1";if(submit){submit.disabled=true;submit.textContent="جارٍ الإرسال…";}addComment(f.dataset.fmComment,value,file).then(ok=>{if(ok){input.value="";if(fileInput)fileInput.value="";}}).finally(()=>{f.dataset.sending="0";if(submit){submit.disabled=false;submit.textContent="إرسال";}});}});
@@ -5735,7 +5740,7 @@ const observer=new MutationObserver(install);observer.observe(document.body,{chi
    button._recorder=recorder;button.dataset.recording="yes";button.textContent="■";button.setAttribute("aria-label","إيقاف التسجيل الصوتي");recorder.start();
   }catch(err){console.error(err);msg("اسمح باستخدام الميكروفون لتسجيل التعليق الصوتي.",true);}
  }
- const oldShow=window.showPage;if(typeof oldShow==="function")window.showPage=function(id){oldShow(id);if(id==="fridayMarketPage"&&auth&&auth.currentUser)start();};
+ const oldShow=window.showPage;if(typeof oldShow==="function")window.showPage=function(id){oldShow(id);if((id==="fridayMarketPage"||id==="home")&&auth&&auth.currentUser)start();};
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>{if(auth&&auth.currentUser)start();},{once:true});else if(auth&&auth.currentUser)start();
  auth&&auth.onAuthStateChanged&&auth.onAuthStateChanged(u=>{if(u)start();else{if(postsStop)postsStop();if(settingStop)settingStop();stopChildren();}});
 })();
