@@ -2,7 +2,7 @@ import test, { before, after } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { initializeTestEnvironment, assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
-import { doc, setDoc, serverTimestamp } from "firebase/firestore";
+import { doc, setDoc, updateDoc, getDoc, serverTimestamp } from "firebase/firestore";
 
 const projectId = "demo-alam-owner-subscription-gates";
 let env;
@@ -32,6 +32,9 @@ test("المدرسون: الغرف مجانية افتراضياً ويستطي�
   await assertFails(setDoc(doc(teacher, "teacherRooms/paid-room"), {
     roomId: "paid-room", teacherUid: "teacher-1", name: "غرفة تتطلب اشتراكاً"
   }));
+  await assertFails(updateDoc(doc(teacher, "teacherRooms/free-room"), { name: "تعديل بعد تفعيل الاشتراك" }));
+  await assertFails(setDoc(doc(teacher, "teacherRooms/free-room/courses/new-course"), { title: "دورة جديدة" }));
+  await assertSucceeds(getDoc(doc(teacher, "teacherRooms/free-room/courses/old-course")));
 });
 
 test("الملاعب: إنشاء إعلان ملعب مجاني افتراضياً ويُمنع عند تفعيل اشتراك الملاعب", async () => {
@@ -54,4 +57,5 @@ test("الملاعب: إنشاء إعلان ملعب مجاني افتراضيا
     requirePaidSubscription: true
   }));
   await assertFails(setDoc(doc(stadiumOwner, "stadiums/paid-stadium"), listing()));
+  await assertFails(updateDoc(doc(stadiumOwner, "stadiums/free-stadium"), { description: "تعديل بعد تفعيل الاشتراك" }));
 });
