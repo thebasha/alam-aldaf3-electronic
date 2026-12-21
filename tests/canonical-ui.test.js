@@ -29,3 +29,10 @@ test("legacy homepage launchers are suppressed without disabling the canonical l
   assert.match(css, /#appView #home #kulshiHomeCategoryGrid\s*\{[\s\S]*?display:grid!important/);
   assert.doesNotMatch(css, /#appView\s+\.page:not\(#home\)[\s\S]*?display:none/);
 });
+
+
+test("centered duplicate brand panel is hidden and the drawer menu stays at the upper-right", () => {
+  assert.match(css, /#appView #home>\\.alam-home-brand[\\s\\S]*?display:none!important/);
+  assert.match(css, /#bashaSideTools\\.basha-side-tools[\\s\\S]*?position:fixed!important/);
+  assert.match(css, /right:max\\(10px,env\\(safe-area-inset-right\\)\\)!important/);
+});
