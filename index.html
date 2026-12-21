@@ -1290,12 +1290,17 @@ body:has(#loginView:not(.hidden)) #loginView .entry-ad-arrow{color:#ffda68!impor
    <button type="button" data-home-shortcut="friday" aria-label="سوق الجمعة" aria-expanded="false" title="سوق الجمعة"><span>🏪</span></button>
   </div>
   <section id="homeShortcutDetails" class="home-shortcut-details" dir="rtl" aria-live="polite" hidden></section>
-<section class="community-hub" dir="rtl" aria-label="الأقسام الرئيسية"><div class="community-grid community-grid-five">
-<button type="button" onclick="showPage('doctorDirectoryPage');directory('doctor')"><span>🩺</span><b>الأطباء</b><small>الأطباء والصيدليات</small></button>
-<button type="button" onclick="openCommunityListings('trader')"><span>🏪</span><b>التجار</b><small>المتاجر وأسعار الجملة</small></button>
-<button type="button" onclick="openCommunityListings('office')"><span>🏬</span><b>المكاتب والمحال</b><small>الخدمات والمحلات</small></button>
-<button type="button" onclick="showPage('alamWorkTransportPage');setTimeout(()=>document.querySelector('[data-aw-mode=jobs]')?.click(),100)"><span>💼</span><b>العمل</b><small>الوظائف وفرص العمل</small></button>
-<button type="button" onclick="showPage('transport')"><span>🚕</span><b>التكسي والتوصيل</b><small>النقل وخدمات التوصيل</small></button>
+<section class="community-hub" dir="rtl" aria-label="الأقسام الرئيسية المعتمدة"><div class="community-grid community-grid-rail">
+<button type="button" onclick="showPage('transport')"><span>🚕</span><b>التكسي والتوصيل</b><small>النقل وطلبات التوصيل</small></button>
+<button type="button" onclick="showPage('customer-ads');setTimeout(()=>document.querySelector('[data-home-cat=food]')?.click(),120)"><span>🍽️</span><b>المطاعم والأطعمة</b><small>المنتجات الغذائية والعروض</small></button>
+<button type="button" onclick="showPage('customer-ads')"><span>🛍️</span><b>التسوق والمنتجات</b><small>تصفح المنتجات والإعلانات العامة</small></button>
+<button type="button" onclick="showPage('fridayMarketPage')"><span>📰</span><b>المنشورات العامة</b><small>منشورات المجتمع والتعليقات والتفاعل</small></button>
+<button type="button" onclick="showPage('doctorDirectoryPage');directory('doctor')"><span>🩺</span><b>الأطباء والصيدليات</b><small>الاختصاصات والعيادات والصيدليات والحجوزات</small></button>
+<button type="button" onclick="openCommunityListings('trader')"><span>🏪</span><b>التجار والمحلات</b><small>المتاجر والمنتجات والبيع والشراء</small></button>
+<button type="button" onclick="openCommunityListings('office')"><span>🏢</span><b>المكاتب والخدمات</b><small>المكاتب والمحال والخدمات المحلية</small></button>
+<button type="button" onclick="showPage('profile');setTimeout(()=>{const p=document.getElementById('teacherClassroomPanel');if(p){p.classList.remove('hidden');p.scrollIntoView({behavior:'smooth',block:'start'});}},350)"><span>🎓</span><b>المدرسون والطلاب</b><small>الغرف التعليمية والدورات وإدارة الطلاب</small></button>
+<button type="button" onclick="showPage('stadiumsPage');window.loadStadiumsPage&&window.loadStadiumsPage()"><span>⚽</span><b>الملاعب والحجوزات</b><small>استعراض الملاعب ومواعيد الحجز</small></button>
+<button type="button" onclick="showPage('alamWorkTransportPage');setTimeout(()=>document.querySelector('[data-aw-mode=jobs]')?.click(),120)"><span>💼</span><b>العمل والوظائف</b><small>فرص العمل وطلبات التوظيف</small></button>
 </div></section>
   <section class="alam-ad-banner alam-unified-ad-zone" dir="rtl" aria-label="أشرطة الإعلانات">
    <div class="alam-ad-google-slot"><span>📢 شريط إعلانات التطبيق والعروض</span></div>
@@ -9208,6 +9213,17 @@ body:has(#loginView:not(.hidden)) .kulshi-social-icons .auth-provider{display:fl
 .kulshi-social-icons .auth-provider:disabled{opacity:.62!important;cursor:not-allowed!important}
 #loginView.loginwrap:not(.hidden) .auth-separator,
 body:has(#loginView:not(.hidden)) .auth-separator{display:none!important}
+</style>
+
+<style id="kulshi-home-ten-section-rail-v1">
+#home .community-hub{width:100%;margin:8px 0 12px;overflow:hidden}
+#home .community-grid-rail{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:stretch;gap:9px!important;width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:3px 2px 8px;scroll-snap-type:x proximity}
+#home .community-grid-rail::-webkit-scrollbar{display:none}
+#home .community-grid-rail>button{flex:0 0 88px!important;width:88px;min-width:88px!important;min-height:unset!important;height:auto;padding:8px 5px 7px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:5px!important;text-align:center!important;border:1px solid #176eaa!important;border-radius:15px!important;background:linear-gradient(150deg,#0b2d50,#071a34)!important;color:#fff!important;box-shadow:0 4px 11px #071a3420!important;scroll-snap-align:start}
+#home .community-grid-rail>button>span{display:flex;align-items:center;justify-content:center;width:54px;height:54px;flex:0 0 54px;border-radius:14px;background:#ffffff16;font-size:29px!important;line-height:1}
+#home .community-grid-rail>button>b{display:block;color:#fff!important;font-size:11px!important;font-weight:800;line-height:1.45;white-space:normal}
+#home .community-grid-rail>button>small{display:block;color:#c7d9e9!important;font-size:9px!important;line-height:1.45;white-space:normal}
+@media(min-width:700px){#home .community-grid-rail>button{flex-basis:104px!important;width:104px;min-width:104px!important}#home .community-grid-rail>button>span{width:60px;height:60px;flex-basis:60px}}
 </style>
 </body>
 
