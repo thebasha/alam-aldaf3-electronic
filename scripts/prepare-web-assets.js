@@ -17,6 +17,7 @@ const files = [
   "taxi-delivery.js",
   "kulshi-refresh.js",
   "kulshi-refresh.css",
+  "kulshi-reference-design.css",
   "kulshi-home-square-layout.css",
   "kulshi-personal-features.js",
   "kulshi-personal-features.css",
