@@ -300,10 +300,19 @@
   // Capture phase intentionally takes ownership before any legacy click handlers.
   document.addEventListener("click", function (event) {
     const button = event.target && event.target.closest ? event.target.closest(
-      "#loginBtn,#showSignupBtn,#showLoginBtn,#showPhoneLoginBtn,#backToEmailLoginBtn,#forgotPasswordBtn,#sendLoginCodeBtn,#confirmLoginCodeBtn,#facebookLoginBtn"
+      "#loginBtn,#showSignupBtn,#showLoginBtn,#showPhoneLoginBtn,#backToEmailLoginBtn,#forgotPasswordBtn,#sendLoginCodeBtn,#confirmLoginCodeBtn,#facebookLoginBtn,#adminModeBtn"
     ) : null;
     if (!button) return;
     const id = button.id;
+    if (id === "adminModeBtn") {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      // Navigate explicitly to the standalone owner portal on both GitHub Pages
+      // project paths and Firebase Hosting root paths.
+      const ownerUrl = new URL("./owner-center.html?v=3", document.baseURI);
+      window.location.assign(ownerUrl.href);
+      return;
+    }
     if (id === "facebookLoginBtn") {
       event.preventDefault(); event.stopImmediatePropagation(); signInWithFacebook(); return;
     }
