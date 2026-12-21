@@ -401,3 +401,21 @@
   window.addEventListener("pageshow", install);
   window.setTimeout(install, 700);
 })();
+
+
+/* Load the single authoritative home-layout layer after legacy inline styles. */
+(function installCanonicalKulshiStyles(){
+  "use strict";
+  function load(){
+    if(!document.head || document.querySelector('link[data-kulshi-canonical-ui="1"]')) return;
+    const link=document.createElement("link");
+    link.rel="stylesheet";
+    link.href=new URL("./kulshi-canonical-ui.css?v=20261221-1",document.baseURI).href;
+    link.dataset.kulshiCanonicalUi="1";
+    link.addEventListener("error",()=>console.error("Kulshi canonical UI stylesheet failed to load."),{once:true});
+    document.head.appendChild(link);
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",load,{once:true});
+  else load();
+  window.addEventListener("pageshow",load);
+})();
