@@ -1933,13 +1933,13 @@ body:has(#loginView:not(.hidden)) .auth-message{color:#e4d6b8}
  <div class="field"><label data-i="phoneRef">رقم الهاتف أو مرجع العملية</label><input id="walletReference" maxlength="120"></div>
  <button class="primary full" id="sendWalletRequest" data-i="sendRequest">إرسال الطلب</button></div>
 </div>
-<nav id="nav" class="nav hidden" aria-label="التنقل الرئيسي"><div class="navinner">
-  <button id="alamBottomBackButton" type="button" aria-label="رجوع" title="رجوع" onclick="goBackPage()"><span aria-hidden="true">→</span><b>رجوع</b></button>
+<nav id="nav" class="nav hidden" aria-label="التنقل الرئيسي"><div class="navinner" dir="rtl">
+  <button id="alamBottomBackButton" type="button" aria-label="رجوع" title="رجوع" onclick="goBackPage()"><span aria-hidden="true">↩</span><b>رجوع</b></button>
   <button class="active" data-go="home" type="button"><span aria-hidden="true">⌂</span><b>الرئيسية</b></button>
-  <button data-go="mainSectionsPage" type="button" aria-label="صفحة الأقسام"><span aria-hidden="true">▦</span><b>الأقسام</b></button>
-  <button data-go="customer-ads" type="button"><span aria-hidden="true">🛍️</span><b>المتجر</b></button>
-  <button data-go="fridayMarketPage" type="button"><span aria-hidden="true">📰</span><b>المنشورات</b></button>
-  <button data-go="profile" type="button"><span aria-hidden="true">👤</span><b>حسابي</b></button>
+  <button data-go="customer-ads" type="button" aria-label="المتجر"><span aria-hidden="true">🛍️</span><b>المتجر</b></button>
+  <button id="alamBottomPublishButton" type="button" aria-label="نشر أونلاين وبيع" title="نشر أونلاين وبيع" onclick="openPublishPage()"><span aria-hidden="true">＋</span><b>نشر أونلاين</b></button>
+  <button data-go="mainSectionsPage" type="button" aria-label="الأقسام"><span aria-hidden="true">▦</span><b>الأقسام</b></button>
+  <button data-go="orders" type="button" aria-label="الطلبات والتفاصيل"><span aria-hidden="true">📦</span><b>الطلبات والتفاصيل</b></button>
  </div></nav>
 
 <div class="quick-tools" aria-label="أدوات مساعدة">
