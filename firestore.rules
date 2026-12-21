@@ -248,8 +248,16 @@ service cloud.firestore {
               : role == 'pharmacy'
                 ? exists(/databases/$(database)/documents/appSettings/pharmacySubscriptions)
                   && get(/databases/$(database)/documents/appSettings/pharmacySubscriptions).data.get('requirePaidSubscription', false) == true
-                : exists(/databases/$(database)/documents/appSettings/traderSubscriptions)
-                  && get(/databases/$(database)/documents/appSettings/traderSubscriptions).data.get('requirePaidSubscription', false) == true;
+                : role == 'teacher'
+                  ? exists(/databases/$(database)/documents/appSettings/teacherSubscriptions)
+                    && get(/databases/$(database)/documents/appSettings/teacherSubscriptions).data.get('requirePaidSubscription', false) == true
+                  : role == 'stadium'
+                    ? exists(/databases/$(database)/documents/appSettings/stadiumSubscriptions)
+                      && get(/databases/$(database)/documents/appSettings/stadiumSubscriptions).data.get('requirePaidSubscription', false) == true
+                    : role == 'trader'
+                      ? exists(/databases/$(database)/documents/appSettings/traderSubscriptions)
+                        && get(/databases/$(database)/documents/appSettings/traderSubscriptions).data.get('requirePaidSubscription', false) == true
+                      : false;
       }
       allow create: if owns(uid)
         && request.resource.data.keys().hasOnly([
@@ -259,7 +267,7 @@ service cloud.firestore {
           'trialStartedAt', 'trialEndsAt', 'createdAt', 'updatedAt'
         ])
         && request.resource.data.uid == uid
-        && request.resource.data.role in ['trader', 'office', 'doctor', 'pharmacy', 'taxi']
+        && request.resource.data.role in ['trader', 'office', 'doctor', 'pharmacy', 'taxi', 'teacher', 'stadium']
         && subscriptionGateEnabled(request.resource.data.role)
         && exists(/databases/$(database)/documents/users/$(uid))
         && get(/databases/$(database)/documents/users/$(uid)).data.requestedRole == request.resource.data.role
