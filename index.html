@@ -9400,69 +9400,47 @@ body:has(#loginView:not(.hidden)) .auth-separator{display:none!important}
 @media(min-width:700px){#home .community-grid-rail>button{flex-basis:104px!important;width:104px;min-width:104px!important}#home .community-grid-rail>button>span{width:60px;height:60px;flex-basis:60px}}
 </style>
 
-<style id="kulshi-hide-legacy-services-panel-v21">
-/* Hide the obsolete ten-shortcut panel wherever it is rendered in menus.
-   The homepage's approved category area is intentionally excluded. */
-#appView .legacy-services-panel,
-#appView .all-services-panel,
-#appView [data-panel="legacy-services"],
-#appView [data-kulshi-legacy-panel-hidden="true"]{
-  display:none!important;
-  visibility:hidden!important;
-  height:0!important;
-  min-height:0!important;
-  margin:0!important;
-  padding:0!important;
-  border:0!important;
-}
+<style id="kulshi-hide-legacy-services-panel-v22">
+/* The obsolete panel is removed from all app surfaces, including drawers and profile menus. */
+[data-kulshi-legacy-panel-hidden="true"]{display:none!important;visibility:hidden!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;overflow:hidden!important}
 </style>
-<script id="kulshi-hide-legacy-services-panel-runtime-v21">
+<script id="kulshi-hide-legacy-services-panel-runtime-v22">
 (function(){
  "use strict";
  const title="كل خدماتك في مكان واحد";
  const labels=["استخدام الأقسام","الإعلانات والعروض","البرامج والألعاب","الأكثر مبيعاً","الرصيد","الإنترنت","خدمات","ألعاب","الترفيه","التبرعات"];
- let queued=false;
- function textOf(el){
-  return (el.innerText||el.textContent||"").replace(/\s+/g," ").trim();
- }
- function hideLegacyPanel(){
-  queued=false;
-  const root=document.getElementById("appView")||document;
-  const nodes=root.querySelectorAll("*");
-  for(const node of nodes){
-   if(node.id==="home" || node.closest("#home") || node.closest("#nav")) continue;
-   if(node.children.length>18) continue;
-   const txt=textOf(node);
-   if(!txt.includes(title)) continue;
-   const count=labels.reduce((n,label)=>n+(txt.includes(label)?1:0),0);
-   if(count<5) continue;
+ let timer=0;
+ function norm(el){return (el.innerText||el.textContent||"").replace(/\s+/g," ").trim();}
+ function score(txt){return labels.reduce((n,x)=>n+(txt.includes(x)?1:0),0);}
+ function hide(){
+  timer=0;
+  const all=document.body?document.body.querySelectorAll("*"):[];
+  for(const node of all){
+   if(node.tagName==="SCRIPT"||node.tagName==="STYLE"||node.tagName==="NOSCRIPT")continue;
+   if(node.children.length>24)continue;
+   const txt=norm(node);
+   if(!txt.includes(title)||score(txt)<2)continue;
    let target=node;
-   while(target.parentElement && target.parentElement!==root){
-    const parent=target.parentElement;
-    if(parent.id==="home" || parent.closest("#home") || parent.closest("#nav")) break;
-    const ptxt=textOf(parent);
-    const pc=labels.reduce((n,label)=>n+(ptxt.includes(label)?1:0),0);
-    if(!ptxt.includes(title)||pc<5) break;
+   let parent=node.parentElement;
+   while(parent && parent!==document.body && parent!==document.documentElement){
+    if(parent.tagName==="SCRIPT"||parent.tagName==="STYLE")break;
+    const ptxt=norm(parent);
+    if(!ptxt.includes(title)||score(ptxt)<2)break;
+    if(parent.children.length>24)break;
     target=parent;
+    parent=parent.parentElement;
    }
-   if(target!==root){
+   if(target!==document.body && target!==document.documentElement && target.id!=="appView"){
     target.setAttribute("data-kulshi-legacy-panel-hidden","true");
+    target.setAttribute("aria-hidden","true");
     target.style.setProperty("display","none","important");
-    target.style.setProperty("visibility","hidden","important");
-    target.style.setProperty("height","0","important");
-    target.style.setProperty("margin","0","important");
-    target.style.setProperty("padding","0","important");
    }
   }
  }
- function scheduleHide(){
-  if(queued) return;
-  queued=true;
-  setTimeout(hideLegacyPanel,60);
- }
- hideLegacyPanel();
- if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",scheduleHide,{once:true});
- const observer=new MutationObserver(scheduleHide);
+ function schedule(){if(timer)return;timer=setTimeout(hide,80);}
+ hide();
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",schedule,{once:true});
+ const observer=new MutationObserver(schedule);
  observer.observe(document.documentElement,{childList:true,subtree:true,characterData:true});
 })();
 </script>
