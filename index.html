@@ -3848,6 +3848,49 @@ body:has(#loginView:not(.hidden)) .auth-message{margin:10px 0 0;padding-top:10px
 })();
 </script>
 
+<style id="kulshi-single-hamburger-trigger-v1">
+/* Keep one large three-line menu trigger; suppress compact/overlay duplicates. */
+#bashaSideTools #bashaMenuToggle{
+  display:grid!important;visibility:visible!important;opacity:1!important;
+  width:48px!important;height:48px!important;min-width:48px!important;
+  place-items:center!important;font-size:29px!important;
+}
+#appView button:not(#bashaMenuToggle)[aria-label*="القائمة"],
+#appView button:not(#bashaMenuToggle)[title*="القائمة"],
+#appView button:not(#bashaMenuToggle)[aria-label*="menu" i],
+#appView button:not(#bashaMenuToggle)[title*="menu" i]{
+  display:none!important;
+}
+</style>
+<script id="kulshi-single-hamburger-trigger-v1-script">
+(function(){
+ "use strict";
+ function keepOne(){
+  const keep=document.getElementById("bashaMenuToggle");
+  if(!keep)return;
+  document.querySelectorAll("button,[role=button],a").forEach(el=>{
+   if(el===keep||keep.contains(el))return;
+   const label=(el.getAttribute("aria-label")||"")+" "+(el.getAttribute("title")||"");
+   const icon=(el.textContent||"").replace(/\\s+/g,"").trim();
+   const iconOnly=/^[☰≡☷三]{1,2}$/.test(icon);
+   const namedMenu=/قائمة|menu|drawer/i.test(label);
+   if(iconOnly||namedMenu){
+    el.hidden=true;
+    el.setAttribute("aria-hidden","true");
+    el.style.setProperty("display","none","important");
+   }
+  });
+  keep.hidden=false;
+  keep.removeAttribute("aria-hidden");
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",keepOne,{once:true});else keepOne();
+ if(typeof MutationObserver!=="undefined"){
+  const observer=new MutationObserver(keepOne);
+  observer.observe(document.documentElement,{childList:true,subtree:true});
+ }
+})();
+</script>
+
 <style id="basha-side-menu-visibility-fix">
 /* إظهار زر القائمة دون الاعتماد على دعم CSS :has في WebView */
 #bashaSideTools{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
