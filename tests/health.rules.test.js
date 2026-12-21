@@ -69,6 +69,11 @@ test("دليل الجهات الطبية والحجوزات: المالك وال
 
 test("الملاعب السباعية والسداسية: النشر والحجز الخاص", async (t) => {
   await env.clearFirestore();
+  await env.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(), "users/stadium-owner"), {
+      uid: "stadium-owner", requestedRole: "stadium", accountType: "stadium_pending"
+    });
+  });
   const owner = env.authenticatedContext("stadium-owner").firestore();
   const customer = env.authenticatedContext("stadium-customer").firestore();
   const stranger = env.authenticatedContext("stadium-stranger").firestore();

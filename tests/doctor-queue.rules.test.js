@@ -13,6 +13,9 @@ before(async () => {
   });
   await env.withSecurityRulesDisabled(async (ctx) => {
     const db = ctx.firestore();
+    await setDoc(doc(db, "users/doctor-uid-0001"), {
+      uid: "doctor-uid-0001", requestedRole: "doctor", accountType: "doctor"
+    });
     await setDoc(doc(db, "providerProfiles/doctor-uid-0001"), {
       uid: "doctor-uid-0001", role: "doctor", published: true
     });
@@ -30,6 +33,9 @@ test("لا يمكن زيادة طابور الطبيب دون حجز حقيقي 
   // Restore only the trusted provider/subscription setup.
   await env.withSecurityRulesDisabled(async (ctx) => {
     const db = ctx.firestore();
+    await setDoc(doc(db, "users/doctor-uid-0001"), {
+      uid: "doctor-uid-0001", requestedRole: "doctor", accountType: "doctor"
+    });
     await setDoc(doc(db, "providerProfiles/doctor-uid-0001"), {
       uid: "doctor-uid-0001", role: "doctor", published: true
     });

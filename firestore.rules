@@ -105,7 +105,7 @@ service cloud.firestore {
       && request.resource.data.status == 'pending'
       && request.resource.data.createdAt == request.time;
     }
-    // Subscription gates are OFF by default: app features remain free until the owner explicitly enables a role's gate.
+    // Paid subscriptions are OFF by default. Each professional section has an independent owner-controlled gate.
     function subscriptionGateEnabled(role) {
       return role == 'office'
         ? exists(/databases/$(database)/documents/appSettings/officeSubscriptions)
@@ -119,15 +119,28 @@ service cloud.firestore {
             : role == 'taxi'
               ? exists(/databases/$(database)/documents/appSettings/taxiSubscriptions)
                 && get(/databases/$(database)/documents/appSettings/taxiSubscriptions).data.get('requirePaidSubscription', false) == true
-              : exists(/databases/$(database)/documents/appSettings/traderSubscriptions)
-                && get(/databases/$(database)/documents/appSettings/traderSubscriptions).data.get('requirePaidSubscription', false) == true;
+              : role == 'teacher'
+                ? exists(/databases/$(database)/documents/appSettings/teacherSubscriptions)
+                  && get(/databases/$(database)/documents/appSettings/teacherSubscriptions).data.get('requirePaidSubscription', false) == true
+                : role == 'stadium'
+                  ? exists(/databases/$(database)/documents/appSettings/stadiumSubscriptions)
+                    && get(/databases/$(database)/documents/appSettings/stadiumSubscriptions).data.get('requirePaidSubscription', false) == true
+                  : role == 'trader'
+                    ? exists(/databases/$(database)/documents/appSettings/traderSubscriptions)
+                      && get(/databases/$(database)/documents/appSettings/traderSubscriptions).data.get('requirePaidSubscription', false) == true
+                    : false;
     }
     function hasValidTraderSubscription(uid) {
       let profile = get(/databases/$(database)/documents/users/$(uid)).data;
       let hasSubscription = exists(/databases/$(database)/documents/subscriptions/$(uid));
-      let role = hasSubscription
-        ? get(/databases/$(database)/documents/subscriptions/$(uid)).data.role
-        : profile.get('requestedRole', profile.get('accountType', ''));
+      let rawRole = profile.get('requestedRole', profile.get('accountType', ''));
+      let role = rawRole == 'teacher_pending' ? 'teacher'
+        : rawRole == 'stadium_pending' ? 'stadium'
+        : rawRole == 'trader_pending' ? 'trader'
+        : rawRole == 'office_pending' ? 'office'
+        : rawRole == 'doctor_pending' ? 'doctor'
+        : rawRole == 'pharmacy_pending' ? 'pharmacy'
+        : rawRole == 'taxi_pending' ? 'taxi' : rawRole;
       return !subscriptionGateEnabled(role)
         || (hasSubscription
           && get(/databases/$(database)/documents/subscriptions/$(uid)).data.role == role
@@ -233,8 +246,16 @@ service cloud.firestore {
               : role == 'pharmacy'
                 ? exists(/databases/$(database)/documents/appSettings/pharmacySubscriptions)
                   && get(/databases/$(database)/documents/appSettings/pharmacySubscriptions).data.get('requirePaidSubscription', false) == true
-                : exists(/databases/$(database)/documents/appSettings/traderSubscriptions)
-                  && get(/databases/$(database)/documents/appSettings/traderSubscriptions).data.get('requirePaidSubscription', false) == true;
+                : role == 'teacher'
+                  ? exists(/databases/$(database)/documents/appSettings/teacherSubscriptions)
+                    && get(/databases/$(database)/documents/appSettings/teacherSubscriptions).data.get('requirePaidSubscription', false) == true
+                  : role == 'stadium'
+                    ? exists(/databases/$(database)/documents/appSettings/stadiumSubscriptions)
+                      && get(/databases/$(database)/documents/appSettings/stadiumSubscriptions).data.get('requirePaidSubscription', false) == true
+                    : role == 'trader'
+                      ? exists(/databases/$(database)/documents/appSettings/traderSubscriptions)
+                        && get(/databases/$(database)/documents/appSettings/traderSubscriptions).data.get('requirePaidSubscription', false) == true
+                      : false;
       }
       allow create: if owns(uid)
         && request.resource.data.keys().hasOnly([
@@ -244,7 +265,7 @@ service cloud.firestore {
           'trialStartedAt', 'trialEndsAt', 'createdAt', 'updatedAt'
         ])
         && request.resource.data.uid == uid
-        && request.resource.data.role in ['trader', 'office', 'doctor', 'pharmacy', 'taxi']
+        && request.resource.data.role in ['trader', 'office', 'doctor', 'pharmacy', 'taxi', 'teacher', 'stadium']
         && subscriptionGateEnabled(request.resource.data.role)
         && exists(/databases/$(database)/documents/users/$(uid))
         && get(/databases/$(database)/documents/users/$(uid)).data.requestedRole == request.resource.data.role
@@ -1058,7 +1079,7 @@ service cloud.firestore {
     // Stadium listings and booking requests. Wallet debits are server-only.
     match /stadiums/{stadiumId} {
       allow read: if isAdmin() || (signedIn() && (resource.data.published == true || resource.data.ownerUid == request.auth.uid));
-      allow create: if signedIn()
+      allow create: if signedIn() && hasValidTraderSubscription(request.auth.uid)
         && request.resource.data.keys().hasOnly(['ownerUid','name','fieldType','governorate','city','address','phone','pricePerHourIQD','description','published','createdAt','updatedAt'])
         && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100
@@ -1073,6 +1094,7 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time;
       allow update: if isAdmin()
         || (owns(resource.data.ownerUid)
+          && hasValidTraderSubscription(request.auth.uid)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','fieldType','governorate','city','address','phone','pricePerHourIQD','description','updatedAt'])
           && request.resource.data.ownerUid == resource.data.ownerUid
           && request.resource.data.published == resource.data.published
@@ -1527,7 +1549,7 @@ service cloud.firestore {
     }
 
     match /teacherRooms/{roomId} {
-      allow create: if signedIn() && notStudentAccount()
+      allow create: if signedIn() && notStudentAccount() && hasValidTraderSubscription(request.auth.uid)
         && request.resource.data.teacherUid == request.auth.uid
         && request.resource.data.roomId == roomId
         && request.resource.data.name is string
@@ -1535,15 +1557,21 @@ service cloud.firestore {
         && request.resource.data.name.size() <= 80;
       allow get, list: if (signedIn() && resource.data.teacherUid == request.auth.uid)
         || (isClassroomStudent(roomId) && resource.data.teacherUid == get(/databases/$(database)/documents/studentProfiles/$(request.auth.uid)).data.teacherUid);
-      allow update, delete: if signedIn() && notStudentAccount()
+      allow update: if signedIn() && notStudentAccount()
+        && resource.data.teacherUid == request.auth.uid
+        && hasValidTraderSubscription(request.auth.uid);
+      allow delete: if signedIn() && notStudentAccount()
         && resource.data.teacherUid == request.auth.uid;
       match /courses/{courseId} {
         function ownsClassroom() {
           return signedIn() && notStudentAccount()
             && get(/databases/$(database)/documents/teacherRooms/$(roomId)).data.teacherUid == request.auth.uid;
         }
+        function canManageClassroom() {
+          return ownsClassroom() && hasValidTraderSubscription(request.auth.uid);
+        }
         allow read: if ownsClassroom() || isClassroomStudent(roomId);
-        allow create, update: if ownsClassroom()
+        allow create, update: if canManageClassroom()
           && request.resource.data.title is string
           && request.resource.data.title.size() >= 2
           && request.resource.data.title.size() <= 120;
@@ -1554,6 +1582,7 @@ service cloud.firestore {
             || isClassroomStudent(roomId);
           allow create, update, delete: if signedIn()
             && notStudentAccount()
+            && hasValidTraderSubscription(request.auth.uid)
             && get(/databases/$(database)/documents/teacherRooms/$(roomId)).data.teacherUid == request.auth.uid
             && request.resource.data.title is string
             && request.resource.data.title.size() <= 120
