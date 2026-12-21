@@ -1017,6 +1017,11 @@ body:has(#loginView:not(.hidden)) .auth-message{color:#45658d}
 }
 </style>
 
+<style id="kulshi-home-listing-sort-style">
+#appView #home .home-listing-sortbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 10px;margin:4px 0;background:#f4f8fc;border:1px solid #dce7f2;border-radius:10px;color:#173b60}
+#appView #home .home-listing-sortbar label{font-size:11px;font-weight:800}
+#appView #home .home-listing-sortbar select{min-width:135px;max-width:58%;padding:7px 9px;border:1px solid #c7d8e8;border-radius:8px;background:#fff;color:#173b60;font:inherit;font-size:11px;font-weight:700}
+</style>
 <link rel="stylesheet" href="./kulshi-home-square-layout.css?v=3">
 
 <style id="kulshi-home-only-pinned-categories">
@@ -1309,6 +1314,7 @@ body:has(#loginView:not(.hidden)) #loginView .entry-ad-arrow{color:#ffda68!impor
   <div class="store-tabs home-listing-tabs" id="homeMainTabs" aria-label="أقسام المنتجات">
    <button class="active" type="button" data-home-main-cat="all">الكل</button><button type="button" data-home-main-cat="accessories">الهواتف والإكسسوارات</button><button type="button" data-home-main-cat="spare_parts">قطع الغيار</button><button type="button" data-home-main-cat="cards">البطاقات والأرصدة</button><button type="button" data-home-main-cat="games">الألعاب</button><button type="button" data-home-main-cat="property">العقارات</button><button type="button" data-home-main-cat="vehicles">السيارات والدراجات</button><button type="button" data-home-main-cat="pets">الطيور والحيوانات</button><button type="button" data-home-main-cat="food">المواد الغذائية</button><button type="button" data-home-main-cat="cosmetics">💄 الكوزمتك</button><button type="button" data-home-main-cat="construction">المواد الإنشائية</button><button type="button" data-home-main-cat="other">متنوع</button>
   </div>
+  <div class="home-listing-sortbar" dir="rtl"><label for="homeListingSort">ترتيب المنشورات</label><select id="homeListingSort" aria-label="ترتيب المنشورات"><option value="latest">الأحدث أولاً</option><option value="price-desc">السعر الأعلى</option><option value="price-asc">السعر الأقل</option><option value="category">حسب القسم</option></select></div>
   <div id="homeCustomerListingsPreview" class="list"><div class="panel empty">جارٍ تحميل منتجات المستخدمين…</div></div>
 
   <div class="alam-home-search store-search"><input id="homeListingSearch" type="search" placeholder="ابحث عن منتج أو خدمة..." autocomplete="off" aria-label="ابحث عن منتج أو خدمة"></div>
@@ -2107,7 +2113,8 @@ function sellerLabelHtml(x){const name=String(x.sellerName||"تاجر غير م�
 function renderHomeCustomerListings(){
  const root=$("homeCustomerListings"),preview=$("homeCustomerListingsPreview");
  const q=(($("homeListingSearch")&&$("homeListingSearch").value)||"").trim().toLocaleLowerCase("ar");
- const all=(window.__approvedListings||[]).filter(x=>activeMarketplaceType==="all"||x.sellerRole===activeMarketplaceType).slice().sort((a,b)=>(b.createdAtMs||0)-(a.createdAtMs||0));
+ const sortMode=($("homeListingSort")&&$("homeListingSort").value)||"latest";
+ const all=(window.__approvedListings||[]).filter(x=>activeMarketplaceType==="all"||x.sellerRole===activeMarketplaceType).slice().sort((a,b)=>sortMode==="price-desc"?(Number(b.price||0)-Number(a.price||0)):sortMode==="price-asc"?(Number(a.price||0)-Number(b.price||0)):sortMode==="category"?(String(listingCategoryName(a.category)).localeCompare(String(listingCategoryName(b.category)),"ar")||((b.createdAtMs||0)-(a.createdAtMs||0))):((b.createdAtMs||0)-(a.createdAtMs||0)));
  const listings=all.filter(x=>(activeHomeListingCategory==="all"||normalizeListingCategory(x.category)===normalizeListingCategory(activeHomeListingCategory))&&(!q||[x.title,x.description,x.category,x.city].join(" ").toLocaleLowerCase("ar").includes(q)));
  if(root){
   if(!listings.length){root.innerHTML='<div class="panel empty">لا توجد منتجات مطابقة لبحثك حالياً.</div>';}
@@ -2266,6 +2273,7 @@ document.addEventListener("click",function(e){
  const cat=e.target.closest("[data-store-cat]");if(cat){activeStoreCategory=cat.dataset.storeCat;document.querySelectorAll("[data-store-cat]").forEach(b=>b.classList.toggle("active",b===cat));renderStore();return;}
  const item=e.target.closest("[data-product-id]");if(item){showProductDetails(item.dataset.productId);return;}
 });
+document.addEventListener("change",function(e){if(e.target&&e.target.id==="homeListingSort")renderHomeCustomerListings();});
 document.addEventListener("input",function(e){if(e.target&&e.target.id==="storeSearch")renderStore();if(e.target&&(e.target.id==="homeListingSearch"||e.target.id==="homeListingSearchSecondary")){const other=$(e.target.id==="homeListingSearch"?"homeListingSearchSecondary":"homeListingSearch");if(other)other.value=e.target.value;renderHomeCustomerListings();}});
 document.addEventListener("click",function(e){const marketType=e.target.closest("[data-market-type]");if(marketType){activeMarketplaceType=marketType.dataset.marketType;document.querySelectorAll("[data-market-type]").forEach(x=>x.classList.toggle("active",x===marketType));renderHomeCustomerListings();return;}const mainCat=e.target.closest("[data-home-main-cat]");if(mainCat){activeHomeListingCategory=mainCat.dataset.homeMainCat;document.querySelectorAll("[data-home-main-cat]").forEach(x=>x.classList.toggle("active",x===mainCat));document.querySelectorAll("[data-home-cat]").forEach(x=>x.classList.toggle("active",x.dataset.homeCat===activeHomeListingCategory));renderHomeCustomerListings();return;}const add=e.target.closest("[data-home-add-cat]");if(add){if(!auth.currentUser){alert("سجّل الدخول أولاً لإضافة منتج.");return;}const category=add.dataset.homeAddCat;$("listingCategory").value=category;openPublishPage();return;}const shop=e.target.closest("[data-home-shop-cat]");if(shop){activeHomeListingCategory=shop.dataset.homeShopCat;document.querySelectorAll("[data-home-cat]").forEach(x=>x.classList.toggle("active",x.dataset.homeCat===activeHomeListingCategory));renderHomeCustomerListings();showPage("customer-ads");return;}const b=e.target.closest("[data-home-cat]");if(b){activeHomeListingCategory=b.dataset.homeCat;document.querySelectorAll("[data-home-cat]").forEach(x=>x.classList.toggle("active",x===b));renderHomeCustomerListings();}});
 // Barcode scanner: native BarcodeDetector with ZXing fallback for Android WebView.
