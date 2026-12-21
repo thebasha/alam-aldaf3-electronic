@@ -33,6 +33,15 @@ test("المدرسون: الغرف مجانية افتراضياً ويستطي�
   await assertFails(setDoc(doc(teacher, "teacherRooms/paid-room"), {
     roomId: "paid-room", teacherUid: "teacher-1", name: "غرفة تتطلب اشتراكاً"
   }));
+  await env.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(), "subscriptions/teacher-1"), {
+      uid: "teacher-1", role: "trader", status: "active",
+      expiresAt: new Date(Date.now() + 86400000)
+    });
+  });
+  await assertFails(setDoc(doc(teacher, "teacherRooms/cross-role-room"), {
+    roomId: "cross-role-room", teacherUid: "teacher-1", name: "اشتراك فئة أخرى لا يكفي"
+  }));
   await assertFails(updateDoc(doc(teacher, "teacherRooms/free-room"), { name: "تعديل بعد تفعيل الاشتراك" }));
   await assertFails(setDoc(doc(teacher, "teacherRooms/free-room/courses/new-course"), { title: "دورة جديدة" }));
   await assertSucceeds(getDoc(doc(teacher, "teacherRooms/free-room/courses/old-course")));
