@@ -3,7 +3,7 @@
   if (window.KulshiFeedback) return;
 
   const STORAGE_KEY = "kulshi_feedback_enabled_v1";
-  const SUCCESS_RE = /(تم\s*(النشر|نشر|الإرسال|الإرسال|الإضافة|الحفظ|الشراء|البيع|إرسال|إضافة|حفظ|التسجيل|إنشاء)|نجح|بنجاح|published|sent successfully|saved successfully|successfully|تمت العملية)/i;
+  const SUCCESS_RE = /(تم\s*(النشر|نشر|الإرسال|الارسال|الإضافة|الاضافة|الحفظ|الشراء|البيع|إرسال|ارسال|إضافة|اضافة|حفظ|التسجيل|تسجيل|إنشاء|انشاء|الإعجاب|اعجاب|قبول|استلام|تأكيد|تاكيد|العملية|الطلب)|تمت\s*(إضافة|اضافة|نشر|إرسال|ارسال|حفظ|إنشاء|انشاء|تسجيل|إعجاب|اعجاب|قبول|استلام|تأكيد|تاكيد)|نجح|بنجاح|published|sent successfully|saved successfully|successfully)/i;
   const LABELS = {
     publish: /نشر|منشور|publish|post/i,
     taxi: /تكسي|تاكسي|توصيل|نقل|ride|taxi|delivery/i,
@@ -196,6 +196,7 @@
     if (!target) return;
     if (target.id === "kulshiFeedbackToggle") return;
     const kind = classify(describeAction(target));
+    if (kind === "like") { play("like"); showMark("like"); return; }
     if (kind) setPending(kind);
   }, true);
   document.addEventListener("submit", function (event) {
