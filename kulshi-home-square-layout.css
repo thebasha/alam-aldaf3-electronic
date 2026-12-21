@@ -437,3 +437,39 @@
   #appView .page .store-grid > .product-card,
   #appView .page .store-grid > .listing-card {padding:5px!important}
 }
+
+
+/* Approved 10-category launcher: horizontal rail; suppress legacy shortcut row. */
+#appView #home .community-hub{display:block!important;width:100%!important;margin:10px 0 12px!important;overflow:hidden!important}
+#appView #home .community-grid.community-grid-rail{
+ display:flex!important;flex-flow:row nowrap!important;direction:rtl!important;align-items:flex-start!important;
+ justify-content:flex-start!important;gap:10px!important;width:100%!important;max-width:100%!important;
+ margin:0!important;padding:5px 3px 9px!important;overflow-x:auto!important;overflow-y:hidden!important;
+ overscroll-behavior-inline:contain!important;scroll-snap-type:x mandatory!important;
+ scrollbar-width:none!important;border:0!important;border-radius:0!important;background:transparent!important;
+}
+#appView #home .community-grid.community-grid-rail::-webkit-scrollbar{display:none!important}
+#appView #home .community-grid.community-grid-rail>button{
+ display:flex!important;flex:0 0 82px!important;flex-direction:column!important;align-items:center!important;
+ justify-content:flex-start!important;gap:6px!important;width:82px!important;min-width:82px!important;
+ max-width:82px!important;min-height:0!important;height:auto!important;aspect-ratio:auto!important;
+ margin:0!important;padding:0 2px!important;border:0!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;text-align:center!important;scroll-snap-align:start!important;
+}
+#appView #home .community-grid.community-grid-rail>button>span{
+ display:grid!important;place-items:center!important;width:58px!important;height:58px!important;min-width:58px!important;
+ flex:0 0 58px!important;border:1px solid #d7e5f3!important;border-radius:15px!important;
+ background:linear-gradient(145deg,#fff,#eaf3fc)!important;color:#123b68!important;font-size:29px!important;
+ line-height:1!important;box-shadow:0 3px 9px rgba(18,59,104,.09)!important;
+}
+#appView #home .community-grid.community-grid-rail>button>b{
+ display:block!important;width:100%!important;max-width:100%!important;margin:0!important;
+ color:#123b68!important;font-size:10px!important;font-weight:900!important;line-height:1.35!important;
+ text-align:center!important;white-space:normal!important;overflow-wrap:anywhere!important;
+}
+#appView #home .community-grid.community-grid-rail>button>small{display:none!important}
+#appView #home .alam-home-shortcuts-top,#appView #home #homeShortcutDetails{display:none!important}
+@media(min-width:650px){
+ #appView #home .community-grid.community-grid-rail{justify-content:center!important;overflow-x:auto!important}
+ #appView #home .community-grid.community-grid-rail>button{flex-basis:90px!important;width:90px!important;min-width:90px!important}
+}
