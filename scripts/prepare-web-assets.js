@@ -5,6 +5,7 @@ const root = process.cwd();
 const target = path.join(root, "www");
 const files = [
   "index.html",
+  "kulshi-feedback.js",
   "owner-center.html",
   "owner-center.css",
   "owner-center.js",
