@@ -1,0 +1,143 @@
+/* Kulshi reference redesign: royal navy, antique gold and ivory */
+:root{
+  --kr-navy:#061a38;--kr-navy2:#0a2a52;--kr-gold:#e8b64d;--kr-gold2:#ffd978;
+  --kr-ivory:#fffaf0;--kr-paper:#f8f3e8;--kr-ink:#10264a;--kr-line:#d9b45e;
+}
+html,body{font-family:'Tajawal',Tahoma,Arial,sans-serif}
+body:has(#loginView:not(.hidden)),body:has(#appView:not(.hidden)){
+ background:#04152e!important;
+ background-image:radial-gradient(ellipse at 50% 0%,#173d68 0,transparent 48%),linear-gradient(145deg,#061a38,#020b1b)!important;
+}
+body:has(#loginView:not(.hidden)) .shell{max-width:560px!important;padding-bottom:22px!important}
+body:has(#loginView:not(.hidden)) #loginView{max-width:560px!important;margin:0 auto!important;padding:10px 14px 28px!important}
+body:has(#loginView:not(.hidden)) .loginbox.auth-card{
+ position:relative;margin:0;padding:22px 20px 20px!important;border-radius:24px!important;
+ background:linear-gradient(155deg,#fffdf7,#f3e8d1)!important;color:var(--kr-ink)!important;
+ border:2px solid var(--kr-gold)!important;box-shadow:0 0 0 4px #d7a43b22,0 18px 42px #0009!important;
+}
+.kulshi-reference-login-brand{position:relative;text-align:center;padding:18px 10px 16px;margin:0 0 12px;color:#fff}
+.kulshi-reference-login-brand .kr-emblem{width:76px;height:76px;margin:0 auto 5px;display:grid;place-items:center;border:2px solid var(--kr-gold);border-radius:50%;background:radial-gradient(circle,#173b68,#06152d);box-shadow:0 0 20px #e8b64d55,inset 0 0 14px #e8b64d33}
+.kulshi-reference-login-brand img{width:57px;height:57px;object-fit:contain}
+.kulshi-reference-login-brand h1{margin:0;color:var(--kr-gold2);font-size:clamp(32px,8vw,43px);font-weight:900;line-height:1.2;text-shadow:0 2px 0 #714b10,0 0 18px #f2c65a55}
+.kulshi-reference-login-brand b{display:block;letter-spacing:5px;color:#f4d28a;font:700 13px Georgia,serif;margin-top:2px}
+.kulshi-reference-login-brand p{margin:8px 0 0;color:#f5e8cf;font-size:13px}
+.kulshi-reference-login-brand:after{content:"";display:block;width:64%;height:1px;margin:13px auto 0;background:linear-gradient(90deg,transparent,var(--kr-gold),transparent)}
+body:has(#loginView:not(.hidden)) .auth-title h2{color:var(--kr-ink)!important;font-size:25px!important;font-weight:900}
+body:has(#loginView:not(.hidden)) .auth-title p{color:#6c6252!important}
+body:has(#loginView:not(.hidden)) .auth-role-switch{display:grid!important;grid-template-columns:1fr 1fr;gap:0!important;padding:4px!important;margin:0 0 18px!important;border:1px solid #c99b3f!important;border-radius:40px!important;background:#09264a!important;overflow:hidden}
+body:has(#loginView:not(.hidden)) .auth-role-switch button{min-height:48px!important;border-radius:30px!important;background:transparent!important;color:#fff!important;font-weight:800!important}
+body:has(#loginView:not(.hidden)) .auth-role-switch button.active{background:linear-gradient(180deg,#ffe18a,#d99b24)!important;color:#10264a!important;box-shadow:0 2px 10px #b47c1b55}
+body:has(#loginView:not(.hidden)) .auth-role-switch button small{display:block;font-size:10px;opacity:.8}
+body:has(#loginView:not(.hidden)) .loginbox .field{margin:13px 0!important;gap:6px}
+body:has(#loginView:not(.hidden)) .loginbox .field label{color:#35415a!important;font-weight:800}
+body:has(#loginView:not(.hidden)) .loginbox .field input,
+body:has(#loginView:not(.hidden)) .loginbox .field select,
+body:has(#loginView:not(.hidden)) .loginbox .field textarea{
+ min-height:52px!important;padding:13px 15px!important;border-radius:14px!important;
+ color:#152b4b!important;background:#fff!important;border:1px solid #d6b15e!important;
+ box-shadow:inset 0 1px 4px #152b4b12!important;
+}
+body:has(#loginView:not(.hidden)) .loginbox .field input::placeholder{color:#8a8990}
+body:has(#loginView:not(.hidden)) .password-control{display:flex;gap:6px}
+body:has(#loginView:not(.hidden)) .password-control input{flex:1;min-width:0}
+body:has(#loginView:not(.hidden)) .password-control button{width:48px;border:1px solid #d6b15e;border-radius:13px;background:#fff;color:#9a6a12}
+body:has(#loginView:not(.hidden)) .auth-login{
+ min-height:56px!important;border-radius:40px!important;color:#10264a!important;font-size:19px!important;font-weight:900!important;
+ background:linear-gradient(180deg,#ffe58f,#f4bd42 58%,#d89418)!important;border:1px solid #fff0b4!important;
+ box-shadow:0 4px 0 #96610f,0 8px 18px #c28b2d55!important;
+}
+body:has(#loginView:not(.hidden)) .auth-register{
+ min-height:49px!important;border-radius:14px!important;background:#0a2b52!important;color:#ffe3a0!important;
+ border:1px solid var(--kr-gold)!important;font-weight:800!important;
+}
+body:has(#loginView:not(.hidden)) .auth-link{color:#9a6a12!important;font-weight:800}
+body:has(#loginView:not(.hidden)) .auth-separator{color:#8d6b2c}
+body:has(#loginView:not(.hidden)) .auth-separator:before,
+body:has(#loginView:not(.hidden)) .auth-separator:after{background:#d7b96f}
+body:has(#loginView:not(.hidden)) .kulshi-social-icons{display:flex!important;flex-direction:row!important;justify-content:center!important;gap:16px!important;margin:15px 0!important}
+body:has(#loginView:not(.hidden)) .kulshi-social-icons .auth-provider{
+ width:54px!important;height:54px!important;min-width:54px!important;border-radius:50%!important;
+ display:grid!important;place-items:center!important;background:#08264b!important;color:#f7d27b!important;
+ border:2px solid var(--kr-gold)!important;box-shadow:0 0 0 3px #d7a43b22,0 4px 12px #071a35!important;
+}
+body:has(#loginView:not(.hidden)) .kulshi-social-icons .auth-provider svg{width:26px;height:26px}
+body:has(#loginView:not(.hidden)) .kulshi-social-icons .auth-provider:disabled{opacity:.78!important}
+body:has(#loginView:not(.hidden)) .auth-remember{color:#625b50!important}
+body:has(#loginView:not(.hidden)) .auth-message{color:#6e6047!important;border-color:#dfc98e}
+body:has(#loginView:not(.hidden)) .footer{color:#e7ce94!important}
+
+/* Main app shell: the second approved reference */
+body:has(#appView:not(.hidden)) .shell{max-width:1100px!important}
+body:has(#appView:not(.hidden)) #appView{background:transparent!important;color:#fff!important;padding:0 0 88px!important}
+body:has(#appView:not(.hidden)) .top{
+ background:linear-gradient(110deg,#03132b,#092a50 65%,#04162f)!important;
+ border-bottom:1px solid #d9ae51!important;border-radius:0!important;box-shadow:0 5px 20px #0008!important;
+}
+body:has(#appView:not(.hidden)) .top .brand .logo{background:linear-gradient(145deg,#ffe8a0,#d99d2b)!important;border:1px solid #fff0bd;box-shadow:0 0 16px #d9ae5166}
+body:has(#appView:not(.hidden)) .top .brand .logo img{width:100%;height:100%;object-fit:contain}
+#appView .alam-home-brand{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;
+ padding:12px 15px!important;margin:0!important;background:linear-gradient(110deg,#04152e,#0a2b50)!important;
+ border-bottom:1px solid #d8ad51!important;color:#ffe2a0!important;
+}
+#appView .alam-home-brand-name{display:flex!important;flex-direction:column!important;align-items:center!important;flex:1}
+#appView .alam-home-brand-name strong{font-size:28px!important;color:#ffda83!important;font-weight:900!important;text-shadow:0 2px 0 #68450b}
+#appView .alam-home-brand-name b{font:700 11px Georgia,serif!important;letter-spacing:4px!important;color:#f2d28d!important}
+#appView .alam-home-brand-actions{display:flex!important;align-items:center!important;gap:10px!important}
+#appView .alam-home-brand-mark{width:48px!important;height:48px!important;border:1px solid var(--kr-gold)!important;border-radius:50%!important;background:#061b39!important;display:grid!important;place-items:center!important;box-shadow:0 0 12px #e8b64d55}
+#appView .alam-home-brand-mark img{width:39px!important;height:39px!important;object-fit:contain}
+#appView .alam-home-notice{width:42px!important;height:42px!important;border-radius:50%!important;background:linear-gradient(#ffe18a,#d99b24)!important;border:1px solid #fff0b4!important;color:#10264a!important}
+#appView .content{background:transparent!important}
+#appView .alam-ad-banner,#appView .alam-unified-ad-zone{margin:8px 10px!important;border:1px solid #d6ad55!important;border-radius:13px!important;background:var(--kr-paper)!important;color:#182b48!important;overflow:hidden!important;box-shadow:0 4px 15px #0004!important}
+#appView .alam-ad-google-slot,#appView .alam-revenue-ad-bar{color:#263d5b!important}
+#appView .alam-home-offers-card,#appView .home-wallet-shortcut{border:1px solid #d6ad55!important;border-radius:10px!important;background:linear-gradient(120deg,#fffdf7,#f3e8d1)!important;color:#10264a!important}
+#appView .community-hub{margin:8px 10px 12px!important;padding:9px!important;border:1px solid #d6ad55!important;border-radius:15px!important;background:linear-gradient(150deg,#fffdf7,#f3ead8)!important;box-shadow:0 5px 16px #0004!important}
+#appView .community-grid{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:7px!important;direction:rtl!important}
+#appView .community-grid button{
+ min-width:0!important;min-height:86px!important;padding:8px 3px!important;border:1px solid #e0bd6d!important;
+ border-radius:13px!important;background:linear-gradient(155deg,#fff,#f6ecd7)!important;color:#12294c!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;
+ box-shadow:0 2px 7px #7e5b1b18!important;text-align:center!important;
+}
+#appView .community-grid button>span{width:38px!important;height:38px!important;display:grid!important;place-items:center!important;border-radius:50%!important;background:linear-gradient(145deg,#fff,#f0dcae)!important;border:1px solid #d5a942!important;color:#12345b!important;font-size:22px!important}
+#appView .community-grid button>b{font-size:clamp(8px,2.2vw,11px)!important;font-weight:900!important;line-height:1.25!important;color:#10264a!important}
+#appView .community-grid button>small{display:none!important}
+#appView .alam-home-products-head{margin:12px 12px 8px!important;color:#ffe2a0!important}
+#appView .alam-home-products-head h3{color:#ffe2a0!important}
+#appView .alam-publish-cta{margin:0 10px 10px!important;width:calc(100% - 20px)!important;background:linear-gradient(#ffe18a,#d99b24)!important;color:#10264a!important;border:1px solid #fff0b4!important;border-radius:30px!important;font-weight:900!important}
+#appView .store-tabs{padding-inline:10px!important}
+#appView .store-tabs button{border:1px solid #d6ad55!important;border-radius:20px!important;background:#fff8e9!important;color:#183253!important}
+#appView .store-tabs button.active{background:linear-gradient(#ffe18a,#d99b24)!important;color:#10264a!important}
+#appView .store-search{margin:8px 10px!important}
+#appView .store-search input{border:1px solid #d6ad55!important;border-radius:22px!important;background:#fffaf0!important;color:#10264a!important}
+#appView #homeCustomerListingsPreview .store-grid{gap:8px!important}
+#appView #homeCustomerListingsPreview .store-item,
+#appView #homeCustomerListingsPreview .listing-card,
+#appView #homeCustomerListingsPreview .product-card{
+ background:#fffaf0!important;border:1px solid #d6ad55!important;border-radius:12px!important;color:#10264a!important;overflow:hidden!important;
+}
+#appView #homeCustomerListingsPreview .store-item img,
+#appView #homeCustomerListingsPreview .listing-card img,
+#appView #homeCustomerListingsPreview .product-card img{border-radius:8px!important;object-fit:cover!important}
+#appView .nav{background:linear-gradient(100deg,#03132b,#092a50)!important;border-top:1px solid #d8ad51!important;box-shadow:0 -5px 20px #0008!important}
+#appView .navinner{padding:8px 4px calc(8px + env(safe-area-inset-bottom))!important}
+#appView .nav button{color:#d8c49a!important}
+#appView .nav button.active{color:#ffdb80!important}
+#appView .nav button span{font-size:21px!important}
+@media(max-width:430px){
+ body:has(#loginView:not(.hidden)) #loginView{padding:8px 9px 20px!important}
+ body:has(#loginView:not(.hidden)) .loginbox.auth-card{padding:17px 14px!important}
+ .kulshi-reference-login-brand{padding:12px 8px!important}
+ .kulshi-reference-login-brand .kr-emblem{width:66px;height:66px}
+ .kulshi-reference-login-brand img{width:49px;height:49px}
+ #appView .community-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px!important}
+ #appView .community-hub{margin-inline:6px!important;padding:6px!important}
+ #appView .community-grid button{min-height:76px!important;padding:5px 2px!important}
+ #appView .community-grid button>span{width:32px!important;height:32px!important;font-size:19px!important}
+ #appView .alam-ad-banner,#appView .alam-unified-ad-zone{margin-inline:6px!important}
+}
+@media(max-width:340px){#appView .community-grid button>b{font-size:7px!important}}
+@media(min-width:700px){
+ #appView .community-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+ #appView #homeCustomerListingsPreview .store-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
