@@ -27,6 +27,7 @@
   let pendingTimer = null;
   let button = null;
   let toastNode = null;
+  const seenNotifications = new WeakSet();
 
   function getAudio() {
     const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -162,7 +163,16 @@
   }
 
   function inspectAdded(node) {
+    if (!node) return;
+    if (node.nodeType === 3) node = node.parentElement;
     if (!node || node.nodeType !== 1) return;
+    const notification = node.matches && node.matches(".notification-item,.notification-card,.app-notification,[data-notification-id],[data-notification]") ? node : (node.closest && node.closest(".notification-item,.notification-card,.app-notification,[data-notification-id],[data-notification]"));
+    if (notification && !seenNotifications.has(notification)) {
+      seenNotifications.add(notification);
+      play("admin");
+      showMark("admin");
+      return;
+    }
     const candidates = [node];
     if (node.querySelectorAll) {
       node.querySelectorAll('[role="status"],[role="alert"],[aria-live],.toast,.notification-toast,.success-message,.alert-success').forEach(function (el) {
