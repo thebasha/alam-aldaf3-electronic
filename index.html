@@ -1198,9 +1198,10 @@ body:has(#loginView:not(.hidden)) #loginView .entry-ad-arrow{color:#ffda68!impor
 <div class="shell">
 <header class="top">
  <div class="toprow">
-  <div class="brand"><div class="logo"><img src="assets/kulshi-icon.svg" alt="كلشي"></div><div><h1 data-i="brand">كلشي يمك</h1><small>عالم الدفع الإلكتروني</small></div></div>
-  <button class="lang" id="langBtn" type="button">English</button>
+  <div class="brand"><div class="logo"><img src="assets/kulshi-icon.svg" alt="شعار كلشي يمك"></div></div>
+  <button class="kulshi-social-menu-toggle" id="kulshiSocialMenuToggle" type="button" aria-label="روابط التواصل الاجتماعي" aria-expanded="false" title="التواصل الاجتماعي">✦</button>
  </div>
+ <div class="kulshi-home-heading"><h1>كلشي يمك الرئيسي</h1><small>عالم الدفع الالكتروني</small></div>
 
 </header>
 <div id="loginView" class="loginwrap">
@@ -3409,7 +3410,7 @@ body:has(#appView:not(.hidden)) .basha-side-tools{display:flex}
   tools.innerHTML='<button type="button" id="bashaMenuToggle" aria-label="فتح القائمة" title="القائمة">☰</button>';
   const brand=$id("appView").closest(".shell")?.querySelector(".toprow .brand");
   const brandLogo=brand?.querySelector(".logo");
-  if(brand&&brandLogo)brandLogo.replaceWith(tools);else document.body.appendChild(tools);
+  if(brand)brand.parentElement.insertBefore(tools,brand);else document.body.appendChild(tools);
   const backdrop=document.createElement("div");backdrop.id="bashaDrawerBackdrop";backdrop.className="basha-drawer-backdrop";
   const drawer=document.createElement("aside");drawer.id="bashaDrawer";drawer.className="basha-drawer";drawer.setAttribute("aria-label","القائمة الجانبية");
   drawer.innerHTML='<div class="basha-drawer-head"><strong>القائمة الرئيسية</strong><button type="button" id="bashaDrawerClose" aria-label="إغلاق">✕</button></div><nav class="basha-main-menu basha-user-wallet-menu"><button type="button" class="basha-wallet-primary" data-basha-go="profile"><span>👤</span><strong>ملفي الشخصي</strong><small>بيانات الحساب · معلوماتي · مشترياتي</small></button><button type="button" class="basha-wallet-primary" data-basha-go="wallet"><span>💳</span><strong>محفظتي</strong><small>الرصيد · شحن المحفظة · السحب · التحويل · سجل العمليات</small></button></nav><div class="basha-drawer-tools" id="bashaDrawerTools"><button type="button" class="basha-drawer-mini" data-basha-action="support">🎧 دعم</button><button type="button" class="basha-drawer-mini" data-basha-action="feedback">✉️ شكاوى</button><button type="button" class="basha-drawer-mini" id="bashaInviteFriends">👥 دعوة</button><button type="button" class="basha-drawer-mini" data-basha-action="about">ℹ️ عنا</button><button type="button" class="basha-drawer-mini" data-basha-action="settings">⚙️ الإعدادات</button></div><p style="font-size:13px;color:#c9d9e8;margin-top:20px">كلشي</p>';
@@ -11741,11 +11742,22 @@ body{min-height:100dvh}
 </style>
 
 <style id="kulshi-top-header-sidebar-language-v1">
-body:has(#appView:not(.hidden)) .toprow{display:flex!important;align-items:center!important;justify-content:space-between!important;direction:rtl!important;gap:10px!important;min-height:54px!important;width:100%!important}
-body:has(#appView:not(.hidden)) .toprow #bashaSideTools{position:static!important;inset:auto!important;order:0!important;flex:0 0 46px!important;width:46px!important;height:46px!important;display:flex!important;align-items:center!important;justify-content:center!important;margin:0!important;z-index:10!important}
+body:has(#appView:not(.hidden)) .toprow{display:grid!important;grid-template-columns:46px minmax(0,1fr) 46px!important;align-items:center!important;direction:rtl!important;gap:8px!important;min-height:58px!important;width:100%!important}
+body:has(#appView:not(.hidden)) .toprow #bashaSideTools{grid-column:1;position:static!important;inset:auto!important;order:0!important;flex:0 0 46px!important;width:46px!important;height:46px!important;display:flex!important;align-items:center!important;justify-content:center!important;margin:0!important;z-index:10!important}
 body:has(#appView:not(.hidden)) .toprow #bashaMenuToggle{width:44px!important;height:44px!important;border-radius:12px!important;box-shadow:0 3px 12px #102b4a20!important}
-body:has(#appView:not(.hidden)) .toprow .brand{order:1!important;margin-inline-start:auto!important;margin-inline-end:0!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;text-align:right!important;min-width:0!important}
-body:has(#appView:not(.hidden)) .toprow .brand .logo{display:grid!important;place-items:center!important;flex:0 0 38px!important;width:38px!important;height:38px!important;border-radius:11px!important;background:#e8f1ff!important;color:#1e40af!important;font-size:22px!important}
+body:has(#appView:not(.hidden)) .toprow .brand{grid-column:2;grid-row:1;justify-self:center!important;margin:0!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;min-width:0!important}
+body:has(#appView:not(.hidden)) .toprow .brand .logo{display:grid!important;place-items:center!important;width:46px!important;height:46px!important;border-radius:12px!important;background:#e8f1ff!important;overflow:hidden!important}
+body:has(#appView:not(.hidden)) .toprow .brand .logo img{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important}
+body:has(#appView:not(.hidden)) .kulshi-social-menu-toggle{grid-column:3;grid-row:1;width:44px;height:44px;border:1px solid #d8e3f0;border-radius:12px;background:#fff;color:#1767c5;font-size:25px;font-weight:900;box-shadow:0 3px 12px #102b4a20;cursor:pointer}
+body:has(#appView:not(.hidden)) .kulshi-home-heading{text-align:center!important;padding:2px 8px 10px!important;color:#102b49!important}
+body:has(#appView:not(.hidden)) .kulshi-home-heading h1{margin:0!important;font-size:21px!important;font-weight:900!important;line-height:1.35!important}
+body:has(#appView:not(.hidden)) .kulshi-home-heading small{display:block!important;margin-top:2px!important;font-size:13px!important;font-weight:700!important;color:#52657d!important}
+.kulshi-social-popover{position:absolute;z-index:10050;left:10px;top:58px;width:190px;padding:8px;background:#fff;border:1px solid #dce6f1;border-radius:14px;box-shadow:0 10px 30px #102b4930}
+.kulshi-social-popover[hidden]{display:none!important}
+.kulshi-social-popover a{display:flex;align-items:center;gap:10px;padding:11px 10px;border-radius:9px;color:#142b46;text-decoration:none;font-weight:800}
+.kulshi-social-popover a:hover{background:#eef4fb}
+.kulshi-social-popover .social-dot{width:28px;height:28px;display:grid;place-items:center;border-radius:50%;color:#fff;font-size:15px}
+.kulsi-fb{background:#1877f2}.kulsi-wa{background:#20a464}.kulsi-ig{background:#c13584}
 #bashaDrawer nav .kulshi-language-entry{display:flex!important;align-items:center!important;gap:12px!important;width:100%!important;min-height:48px!important;padding:9px 12px!important;border:0!important;border-radius:11px!important;background:transparent!important;color:#172033!important;font-weight:700!important;text-align:right!important}
 #bashaDrawer nav .kulshi-language-entry .kulshi-side-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:50%;background:#edf2f7;font-size:18px}
 </style>
@@ -11753,12 +11765,20 @@ body:has(#appView:not(.hidden)) .toprow .brand .logo{display:grid!important;plac
 (function(){
 "use strict";const $=id=>document.getElementById(id);
 function arrange(){
- const top=$("appView")?.closest(".shell")?.querySelector(".toprow"),brand=top?.querySelector(".brand"),tools=$("bashaSideTools");
- if(top&&brand&&tools){if(tools.parentElement!==top||tools.nextElementSibling!==brand)top.insertBefore(tools,brand);if(!brand.querySelector(".logo")){const mark=document.createElement("span");mark.className="logo";mark.setAttribute("aria-hidden","true");mark.textContent="🛍️";brand.insertBefore(mark,brand.firstChild);}}
- const nav=$("bashaDrawer")?.querySelector("nav");if(!nav)return;
+ const shell=$("appView")?.closest(".shell"),top=shell?.querySelector(".toprow"),brand=top?.querySelector(".brand"),tools=$("bashaSideTools");
+ if(top&&brand&&tools&&tools.parentElement!==top)top.insertBefore(tools,top.firstChild);
+ const nav=$("bashaDrawer")?.querySelector("nav");
  const lang=document.querySelector(".top .lang,.toprow .lang,.lang");
- if(lang&&!lang.dataset.movedToSidebar){const entry=document.createElement("div");entry.className="kulshi-language-entry";const icon=document.createElement("span");icon.className="kulshi-side-icon";icon.textContent="🌐";const label=document.createElement("span");label.textContent="اللغة";entry.append(icon,label,lang);nav.appendChild(entry);lang.dataset.movedToSidebar="1";lang.style.display="inline-flex";lang.style.marginInlineStart="auto";}
- const profile=Array.from(nav.children).find(el=>/ملفي الشخصي|حسابي/.test(el.textContent||""));if(profile&&nav.firstElementChild!==profile)nav.insertBefore(profile,nav.firstElementChild);
+ if(nav&&lang&&!lang.dataset.movedToSidebar){const entry=document.createElement("div");entry.className="kulshi-language-entry";const icon=document.createElement("span");icon.className="kulshi-side-icon";icon.textContent="🌐";const label=document.createElement("span");label.textContent="اللغة";entry.append(icon,label,lang);nav.appendChild(entry);lang.dataset.movedToSidebar="1";lang.style.display="inline-flex";lang.style.marginInlineStart="auto";}
+ if(nav){const profile=Array.from(nav.children).find(el=>/ملفي الشخصي|حسابي/.test(el.textContent||""));if(profile&&nav.firstElementChild!==profile)nav.insertBefore(profile,nav.firstElementChild);}
+ const toggle=$("kulshiSocialMenuToggle");
+ if(toggle&&!$("kulshiSocialPopover")){
+  const pop=document.createElement("div");pop.id="kulshiSocialPopover";pop.className="kulshi-social-popover";pop.hidden=true;
+  pop.innerHTML='<a href="https://www.facebook.com/share/1KUSvyqZHv/" target="_blank" rel="noopener noreferrer"><span class="social-dot kulsi-fb">f</span> Facebook</a><a href="https://wa.me/qr/AQ667FF66V7HF1" target="_blank" rel="noopener noreferrer"><span class="social-dot kulsi-wa">◉</span> WhatsApp</a><a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer"><span class="social-dot kulsi-ig">◎</span> Instagram</a>';
+  shell?.querySelector(".top")?.appendChild(pop);
+  toggle.addEventListener("click",()=>{pop.hidden=!pop.hidden;toggle.setAttribute("aria-expanded",String(!pop.hidden));});
+  document.addEventListener("click",e=>{if(!pop.contains(e.target)&&!toggle.contains(e.target)){pop.hidden=true;toggle.setAttribute("aria-expanded","false");}});
+ }
 }
 function start(){arrange();const obs=new MutationObserver(arrange);obs.observe(document.body,{childList:true,subtree:true});setTimeout(()=>obs.disconnect(),8000);}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(start,80),{once:true});else setTimeout(start,80);
