@@ -1567,11 +1567,13 @@ service cloud.firestore {
       match /courses/{courseId} {
         function ownsClassroom() {
           return signedIn() && notStudentAccount()
-            && hasValidTraderSubscription(request.auth.uid)
             && get(/databases/$(database)/documents/teacherRooms/$(roomId)).data.teacherUid == request.auth.uid;
         }
+        function canManageClassroom() {
+          return ownsClassroom() && hasValidTraderSubscription(request.auth.uid);
+        }
         allow read: if ownsClassroom() || isClassroomStudent(roomId);
-        allow create, update: if ownsClassroom()
+        allow create, update: if canManageClassroom()
           && request.resource.data.title is string
           && request.resource.data.title.size() >= 2
           && request.resource.data.title.size() <= 120;
