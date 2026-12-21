@@ -1284,6 +1284,32 @@ body:has(#loginView:not(.hidden)) .auth-message{color:#e4d6b8}
 /* Prevent this exact homepage grid from appearing on any other screen. */
 #appView .page:not(#home) #kulshi-approved-home-sections{display:none!important}
 </style>
+
+<style id="kulshi-remove-legacy-home-service-panels-v19">
+/* Hide the obsolete all-services promo panel and old home shortcuts everywhere. */
+#kulshiReferencePromo,
+#appView #home .home-wallet-shortcut,
+#appView #home .home-listing-sortbar,
+#appView #home .alam-home-shortcuts,
+#appView #home #kulshiHomeCategoryGrid,
+#appView #home #kulshiHomeCategoryDetails,
+#appView #home #alamHomeUnifiedCategories,
+#appView #home #alamHomeSubcategories,
+#appView #home #alamHomeCleanSections,
+#appView #home #homeMainTabs,
+#appView #home .home-listing-tabs,
+#appView #home #marketplaceTypeTabs {
+  display:none!important;
+  visibility:hidden!important;
+  max-height:0!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  overflow:hidden!important;
+}
+/* The approved eight-category grid remains the only category launcher on Home. */
+#appView #home #kulshi-approved-home-sections{display:block!important;visibility:visible!important}
+</style>
 </head>
 <body>
 <style id="sadaqa-shortcut-style">
