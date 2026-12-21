@@ -1179,6 +1179,81 @@ body:has(#loginView:not(.hidden)) #loginView .entry-ad-arrow{color:#ffda68!impor
 }
 </style>
   <link rel="stylesheet" href="kulshi-reference-design.css?v=1">
+<style id="kulshi-gold-navy-reference-theme">
+/* KULSHI gold + midnight reference redesign — 2026-12-21 */
+:root{--navy:#061a36;--navy2:#0b2b50;--blue:#0b315d;--cyan:#c99a38;--gold:#e8b64e;--bg:#f6f1e7;--ink:#142744;--muted:#737b88;--line:#e6d6b5;--white:#fffdf8;--green:#13865b;--red:#bd4545;--shadow:0 7px 22px #102b4818}
+body{background:var(--bg);color:var(--ink)}
+/* Sign-in screen */
+body:has(#loginView:not(.hidden)){background:#04152f;background-image:radial-gradient(ellipse at 50% 0%,#123c68 0,transparent 58%),linear-gradient(180deg,#061a36,#020b1b);color:#fff}
+body:has(#loginView:not(.hidden)) .shell{max-width:600px}
+body:has(#loginView:not(.hidden)) #loginView{max-width:560px;padding:14px 14px 26px;margin:0 auto}
+body:has(#loginView:not(.hidden)) .kulshi-reference-login-brand{color:#f6d58b;text-align:center;padding:12px 10px 18px}
+body:has(#loginView:not(.hidden)) .kulshi-reference-login-brand .kr-emblem img{filter:drop-shadow(0 0 10px #d9a43e);width:58px;height:58px}
+body:has(#loginView:not(.hidden)) .kulshi-reference-login-brand h1{font-size:42px;line-height:1.1;margin:3px 0;color:#f4c76c;text-shadow:0 2px 12px #b17b2d55}
+body:has(#loginView:not(.hidden)) .kulshi-reference-login-brand b{letter-spacing:7px;color:#e6b75a}
+body:has(#loginView:not(.hidden)) .kulshi-reference-login-brand p{color:#e5dfd4}
+body:has(#loginView:not(.hidden)) .auth-card{background:linear-gradient(155deg,#061a36,#0b2b50);border:1px solid #d6a344;border-radius:28px;padding:22px;box-shadow:0 15px 42px #0008,inset 0 0 28px #d8a94a12}
+body:has(#loginView:not(.hidden)) .auth-title h2{font-size:22px;color:#f7d58b}
+body:has(#loginView:not(.hidden)) .auth-title p{color:#e1e8f1}
+body:has(#loginView:not(.hidden)) .auth-role-switch{display:flex;overflow:hidden;border:1px solid #d7a747;border-radius:40px;background:#071b36;margin:16px 0 20px}
+body:has(#loginView:not(.hidden)) .auth-role-switch button{flex:1;border:0;border-radius:0;background:transparent;color:#f8e7c1;padding:12px 8px;font-weight:800}
+body:has(#loginView:not(.hidden)) .auth-role-switch button.active{background:linear-gradient(100deg,#f5d88e,#d99b2f);color:#092345}
+body:has(#loginView:not(.hidden)) .auth-role-switch button small{display:none}
+body:has(#loginView:not(.hidden)) .auth-card .field{margin:13px 0}
+body:has(#loginView:not(.hidden)) .auth-card .field label{color:#f4dfb4}
+body:has(#loginView:not(.hidden)) .auth-card .field input{background:#fffdf8;color:#172b47;border:1px solid #d4a74f;border-radius:15px;min-height:54px;padding:14px}
+body:has(#loginView:not(.hidden)) .auth-card .field input::placeholder{color:#8a8d93}
+body:has(#loginView:not(.hidden)) .password-control{background:#fffdf8;border:1px solid #d4a74f;border-radius:15px}
+body:has(#loginView:not(.hidden)) .password-control input{border:0!important;background:transparent!important}
+body:has(#loginView:not(.hidden)) .password-control button{color:#bd8624}
+body:has(#loginView:not(.hidden)) .auth-remember{color:#e8d8b7}
+body:has(#loginView:not(.hidden)) .auth-link{color:#f2c76c}
+body:has(#loginView:not(.hidden)) .auth-login{background:linear-gradient(100deg,#f9df9c,#d99b2f);color:#082143;border:1px solid #ffdf8a;border-radius:40px;min-height:58px;font-size:19px;font-weight:900;box-shadow:0 5px 20px #d99b2f55}
+body:has(#loginView:not(.hidden)) .auth-register{background:linear-gradient(100deg,#f9df9c,#d99b2f);color:#082143;border:1px solid #ffdf8a;border-radius:40px}
+body:has(#loginView:not(.hidden)) .auth-separator{color:#e9d4a7}
+body:has(#loginView:not(.hidden)) .auth-separator:before,body:has(#loginView:not(.hidden)) .auth-separator:after{background:#b68c43}
+body:has(#loginView:not(.hidden)) .kulshi-social-icons{display:flex;justify-content:center;gap:18px;margin:18px auto 8px}
+body:has(#loginView:not(.hidden)) .kulshi-social-icons .auth-provider{width:54px;height:54px;border-radius:50%;border:2px solid #e5b653;background:#071c39;color:#f7cf75;box-shadow:0 0 0 3px #e5b65322}
+body:has(#loginView:not(.hidden)) .kulshi-social-icons .auth-provider svg{width:27px;height:27px}
+body:has(#loginView:not(.hidden)) .auth-message{color:#e4d6b8}
+/* Home screen */
+#appView{background:var(--bg)}
+#appView #home{padding:0 0 14px}
+#appView .alam-home-brand{background:linear-gradient(115deg,#061a36,#0c3159);color:#f4c76c;border:1px solid #bd8d37;border-radius:0 0 20px 20px;padding:12px 16px;margin:-16px -16px 12px;box-shadow:0 5px 18px #061a3626}
+#appView .alam-home-brand-name strong{color:#f6d58b;font-size:28px}
+#appView .alam-home-brand-name b{color:#e6b75a;letter-spacing:4px}
+#appView .alam-home-brand-mark{border:1px solid #d7a747;border-radius:50%;background:#08264a;box-shadow:0 0 12px #d7a74744}
+#appView .alam-home-brand-mark img{filter:drop-shadow(0 0 5px #d7a747)}
+#appView .alam-home-notice{background:linear-gradient(140deg,#ffe4a0,#d89b2e);color:#082143;border:1px solid #fff0c4;border-radius:50%;width:46px;height:46px}
+#appView .alam-ad-banner{background:#fffdf8;border:1px solid #d8b66f;border-radius:16px;overflow:hidden;box-shadow:0 5px 16px #152d4b12;margin:10px 0 12px}
+#appView .alam-ad-google-slot{background:#fff3d6;color:#183253;border-bottom:1px solid #e3cf9f}
+#appView .alam-revenue-ad-bar{background:#102c50;color:#f6d58b}
+#appView .alam-unified-ticker-mount{color:#142744}
+#appView .home-wallet-shortcut,#appView .alam-home-offers-card{border:1px solid #d8b66f;border-radius:13px;background:#fffaf0;color:#17304e}
+#appView .home-wallet-shortcut button{background:linear-gradient(100deg,#f6d58b,#d89b2e);color:#092143;border-radius:20px}
+#appView .community-hub{background:#fffdf8;border:1px solid #dfc78f;border-radius:18px;padding:9px;margin:10px 0 14px;box-shadow:0 5px 16px #152d4b10}
+#appView .community-grid{gap:8px}
+#appView .community-grid>button{min-width:0;border:1px solid #e2c98e;border-radius:15px;background:linear-gradient(160deg,#fffefb,#f8f0df);color:#142c4c;padding:10px 5px;box-shadow:0 3px 9px #1c35500c;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;gap:5px}
+#appView .community-grid>button>span{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#fff;border:2px solid #e2b653;box-shadow:0 2px 8px #d3a64b30;font-size:23px}
+#appView .community-grid>button b{font-size:12px;color:#142c4c}
+#appView .community-grid>button small{font-size:9px;color:#78818c;line-height:1.3}
+#appView .alam-home-products-head{margin:14px 2px 8px;color:#122b4a}
+#appView #homeCustomerListingsPreview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#appView #homeCustomerListingsPreview>.order,#appView #homeCustomerListingsPreview>.panel{min-width:0;border:1px solid #e2cfaa;border-radius:15px;background:#fffdf8;box-shadow:0 4px 13px #102b4810;overflow:hidden}
+#appView .store-tabs{border-color:#e2cfaa}
+#appView .store-tabs button{border:1px solid #dfc58b;border-radius:18px;background:#fffaf0;color:#17304e}
+#appView .store-tabs button.active{background:linear-gradient(100deg,#f6d58b,#d89b2e);color:#092143}
+#appView .home-friday-preview{background:#fffdf8;border:1px solid #dfc78f;border-radius:16px;color:#142c4c}
+#nav{background:#061a36;border-top:1px solid #c99a38;box-shadow:0 -5px 18px #071a3630}
+#nav .navinner{background:#061a36}
+#nav button{color:#d5dceb}
+#nav button.active{color:#f5cc72}
+#nav button span{font-size:20px}
+#nav button b{font-size:10px}
+#appView .section-head h3,#appView h2,#appView h3{color:#142c4c}
+@media(max-width:560px){#appView .community-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px!important}#appView .community-grid>button{padding:7px 2px;min-height:92px}#appView .community-grid>button>span{width:36px;height:36px;font-size:19px}#appView .community-grid>button b{font-size:9px}#appView .community-grid>button small{font-size:8px}#appView #homeCustomerListingsPreview{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:700px){#appView .community-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important}}
+</style>
 </head>
 <body>
 <style id="sadaqa-shortcut-style">
