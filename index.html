@@ -8603,18 +8603,16 @@ window.loadStadiumsPage=loadStadiumsPage;
  "use strict";
  const $=id=>document.getElementById(id);
  const categories=[
-  {id:"shopping",icon:"🛒",title:"تسوق ومنتجات",hint:"المتجر والمنشورات العامة",subs:[["تصفح المنتجات","products"]]},
-  {id:"taxi",icon:"🚕",title:"تكسي وتوصيل",hint:"طلب تكسي ونقل وتوصيل",subs:[["طلب تكسي أو توصيل","transport"]]},
-  {id:"doctors",icon:"👨‍⚕️",title:"أطباء وصيدليات",hint:"دليل الأطباء والصيدليات والحجوزات",subs:[["دليل الأطباء","doctor"],["دليل الصيدليات","pharmacy"],["الحجوزات الطبية","medical-requests"]]},
-  {id:"traders",icon:"🏪",title:"تجار ومحلات",hint:"المتاجر ومنشورات التجار",subs:[["قائمة التجار","trader"]]},
-  {id:"offices",icon:"🏢",title:"مكاتب وخدمات",hint:"المكاتب والخدمات المحلية",subs:[["المكاتب والخدمات","office"]]},
-  {id:"solar",icon:"☀️",title:"طاقة شمسية وكهربائيات",hint:"الألواح والبطاريات والكهربائيات",subs:[["منتجات الطاقة والكهرباء","cat:electrical"]]},
-  {id:"property",icon:"🏡",title:"عقارات وبناء",hint:"العقارات ومواد البناء",subs:[["العقارات","cat:property"],["خدمات البناء","work:construction"]]},
-  {id:"jobs",icon:"💼",title:"وظائف وفرص عمل",hint:"الوظائف وطلبات التوظيف",subs:[["الوظائف وفرص العمل","work:jobs"]]},
-  {id:"stadiums",icon:"⚽",title:"ملاعب وحجوزات",hint:"الملاعب ومواعيد الحجز",subs:[["استعراض الملاعب والحجز","stadiums"]]},
-  {id:"friday",icon:"👥",title:"سوق جمعة",hint:"منشورات وتفاعل المجتمع",subs:[["دخول سوق الجمعة","friday"]]},
-  {id:"ai",icon:"🤖",title:"مساعد ذكي",hint:"المساعد الذكي",subs:[["فتح المساعد الذكي","ai"]]},
-  {id:"teachers",icon:"🎓",title:"مدرسين ودورات",hint:"المدرسون والغرف التعليمية والطلاب",subs:[["غرف المدرسين والطلاب","teachers"]]}
+  {id:"taxi",icon:"🚕",title:"التكسي والتوصيل",hint:"النقل وطلبات التوصيل",subs:[["النقل وطلبات التوصيل","transport"]]},
+  {id:"restaurants",icon:"🍽️",title:"المطاعم والأطعمة",hint:"المنتجات الغذائية والعروض",subs:[["المنتجات الغذائية والعروض","cat:food"]]},
+  {id:"shopping",icon:"🛍️",title:"التسوق والمنتجات",hint:"تصفح المنتجات والإعلانات العامة",subs:[["تصفح المنتجات","products"]]},
+  {id:"friday",icon:"📰",title:"المنشورات العامة",hint:"منشورات المجتمع والتعليقات والتفاعل",subs:[["المنشورات العامة","friday"]]},
+  {id:"doctors",icon:"🩺",title:"الأطباء والصيدليات",hint:"الاختصاصات والعيادات والصيدليات والحجوزات",subs:[["دليل الأطباء","doctor"],["دليل الصيدليات","pharmacy"],["الحجوزات الطبية","medical-requests"]]},
+  {id:"traders",icon:"🏪",title:"التجار والمحلات",hint:"المتاجر والمنتجات والبيع والشراء",subs:[["قائمة التجار","trader"]]},
+  {id:"offices",icon:"🏢",title:"المكاتب والخدمات",hint:"المكاتب والمحال والخدمات المحلية",subs:[["المكاتب والخدمات","office"]]},
+  {id:"teachers",icon:"🎓",title:"المدرسون والطلاب",hint:"الغرف التعليمية والدورات وإدارة الطلاب",subs:[["غرف المدرسين والطلاب","teachers"]]},
+  {id:"stadiums",icon:"⚽",title:"الملاعب والحجوزات",hint:"استعراض الملاعب ومواعيد الحجز",subs:[["استعراض الملاعب والحجز","stadiums"]]},
+  {id:"jobs",icon:"💼",title:"العمل والوظائف",hint:"فرص العمل وطلبات التوظيف",subs:[["الوظائف وفرص العمل","work:jobs"]]}
  ];
  // Personal drag ordering is restricted to the homepage launcher; keep side-menu order fixed.
  const fixedSideCategories=categories.slice();
@@ -8651,19 +8649,8 @@ window.loadStadiumsPage=loadStadiumsPage;
   if(ad.parentElement===home && home.firstElementChild!==ad)home.insertBefore(ad,home.firstElementChild);
   let grid=$("kulshiHomeCategoryGrid");
   if(!grid){grid=document.createElement("section");grid.id="kulshiHomeCategoryGrid";grid.setAttribute("aria-label","الأقسام الرئيسية");grid.innerHTML=categories.map(c=>'<button type="button" class="kulshi-home-category-card" data-kulshi-category="'+c.id+'" aria-expanded="false"><span class="kulshi-category-icon">'+c.icon+'</span><span><strong>'+c.title+'</strong><small>'+c.hint+'</small></span></button>').join("");}
-  // Persist each signed-in user's preferred section order independently.
-  const orderKey="kulshi_home_sections_order_v1_"+((window.auth&&window.auth.currentUser&&window.auth.currentUser.uid)||"guest");
-  const savedOrder=(()=>{try{return JSON.parse(localStorage.getItem(orderKey)||"[]")}catch(_){return []}})();
-  if(savedOrder.length){categories.sort((x,y)=>{const a=savedOrder.indexOf(x.id),b=savedOrder.indexOf(y.id);return (a<0?999:a)-(b<0?999:b);});}
-  const paintGrid=()=>{grid.innerHTML=categories.map(c=>'<button type="button" class="kulshi-home-category-card" draggable="true" data-kulshi-category="'+c.id+'" aria-expanded="false"><span class="kulshi-category-icon">'+c.icon+'</span><span><strong>'+c.title+'</strong><small>'+c.hint+'</small></span></button>').join("");};
+  // Approved homepage order is fixed and identical for every user.\n  const paintGrid=()=>{grid.innerHTML=categories.map(c=>'<button type="button" class="kulshi-home-category-card" data-kulshi-category="'+c.id+'" aria-expanded="false"><span class="kulshi-category-icon">'+c.icon+'</span><span><strong>'+c.title+'</strong><small>'+c.hint+'</small></span></button>').join("");};
   if(!grid.dataset.orderReady){grid.dataset.orderReady="1";paintGrid();
-   let dragging=null;
-   grid.addEventListener("dragstart",e=>{const card=e.target.closest("[data-kulshi-category]");if(!card)return;dragging=card.dataset.kulshiCategory;e.dataTransfer.effectAllowed="move";});
-   grid.addEventListener("dragover",e=>{if(e.target.closest("[data-kulshi-category]"))e.preventDefault();});
-   grid.addEventListener("drop",e=>{const target=e.target.closest("[data-kulshi-category]");if(!target||!dragging)return;e.preventDefault();const from=categories.findIndex(x=>x.id===dragging),to=categories.findIndex(x=>x.id===target.dataset.kulshiCategory);if(from<0||to<0||from===to)return;const moved=categories.splice(from,1)[0];categories.splice(to,0,moved);try{localStorage.setItem(orderKey,JSON.stringify(categories.map(x=>x.id)));}catch(_){}paintGrid();dragging=null;});
-   let touchCard=null;
-   grid.addEventListener("pointerdown",e=>{const card=e.target.closest("[data-kulshi-category]");if(card&&e.pointerType!=="mouse")touchCard=card.dataset.kulshiCategory;});
-   grid.addEventListener("pointerup",e=>{if(!touchCard)return;const target=document.elementFromPoint(e.clientX,e.clientY)?.closest?.("[data-kulshi-category]");if(target&&target.dataset.kulshiCategory!==touchCard){const from=categories.findIndex(x=>x.id===touchCard),to=categories.findIndex(x=>x.id===target.dataset.kulshiCategory);if(from>=0&&to>=0){const moved=categories.splice(from,1)[0];categories.splice(to,0,moved);try{localStorage.setItem(orderKey,JSON.stringify(categories.map(x=>x.id)));}catch(_){}paintGrid();}}touchCard=null;});
   }
   grid.hidden=false;grid.removeAttribute("hidden");grid.style.removeProperty("display");grid.style.setProperty("display","grid","important");
   const shortcuts=home.querySelector(".alam-home-shortcuts");if(shortcuts)shortcuts.style.setProperty("display","none","important");
