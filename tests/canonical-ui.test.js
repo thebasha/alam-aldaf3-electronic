@@ -24,6 +24,13 @@ test("canonical stylesheet loads after legacy styles and is packaged for web and
   assert.match(prepare, /"kulshi-canonical-ui\.css"/);
 });
 
+test("centered home brand bar is hidden and the three-line menu stays in the upper-right tools area", () => {
+  assert.match(css, /#appView #home>\\.alam-home-brand,[\\s\\S]*?display:none!important/);
+  assert.match(css, /#bashaSideTools\\.basha-side-tools[\\s\\S]*?position:fixed!important/);
+  assert.match(launcher, /sideTools\\.appendChild\\(menu\\)/);
+  assert.doesNotMatch(launcher, /brand\\.insertBefore\\(menu,brand\\.firstChild\\)/);
+});
+
 test("legacy homepage launchers are suppressed without disabling the canonical launcher", () => {
   assert.match(css, /#appView #home #alamHomeUnifiedCategories,\s*#appView #home \.community-hub\s*\{\s*display:none!important/);
   assert.match(css, /#appView #home #kulshiHomeCategoryGrid\s*\{[\s\S]*?display:grid!important/);
