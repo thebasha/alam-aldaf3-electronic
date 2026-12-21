@@ -2137,7 +2137,7 @@ function loadApprovedListings(){
   const rows=new Map(),statuses=["approved","sold_out","sold"];
   const homeListingsRoot=$("homeCustomerListings");if(homeListingsRoot)homeListingsRoot.innerHTML='<div class="panel empty">جارٍ تحميل المنشورات والمنتجات…</div>';
   let firstListingsSnapshot=false;const firstListingsTimer=setTimeout(()=>{if(!firstListingsSnapshot&&homeListingsRoot)homeListingsRoot.innerHTML='<div class="panel empty">لم يصل رد Firebase بعد. قد يكون الاتصال محجوباً أو صلاحية قراءة listings غير متاحة. أعد المحاولة بعد إعادة الاتصال.<br><button type="button" class="secondary" id="retryHomeListings">إعادة تحميل المنشورات</button></div>';const retry=$("retryHomeListings");if(retry)retry.addEventListener("click",async()=>{retry.disabled=true;retry.textContent="جارٍ إعادة الاتصال…";try{if(db&&db.enableNetwork)await db.enableNetwork();}catch(networkError){console.warn("Firestore network re-enable:",networkError);}loadApprovedListings();});},8000);
-  const watch=db.collection("listings").where("status","in",statuses).limit(500).onSnapshot(snap=>{
+  const watch=db.collection("listings").where("status","in",statuses).onSnapshot(snap=>{
    firstListingsSnapshot=true;clearTimeout(firstListingsTimer);rows.clear();
    snap.docs.forEach(d=>{
     const x=d.data()||{},created=x.createdAt&&typeof x.createdAt.toMillis==="function"?x.createdAt.toMillis():Number(x.createdAtMs||0);
@@ -2197,7 +2197,7 @@ function renderHomeCustomerListings(){
  if(root){
   if(!listings.length){root.innerHTML='<div class="panel empty">لا توجد منتجات مطابقة لبحثك حالياً.</div>';}
   else{
-   const groups=activeHomeListingCategory==="all"?marketplaceOrderedCategories():[normalizeListingCategory(activeHomeListingCategory)];
+   const groups=activeHomeListingCategory==="all"?marketplaceOrderedCategories():[normalizeListingCategory(activeHomeListingCategory)];if(activeHomeListingCategory==="all"){const present=[...new Set(listings.map(x=>normalizeListingCategory(x.category)))];present.forEach(key=>{if(!groups.includes(key))groups.push(key);});}
    root.innerHTML=groups.map(key=>{const items=listings.filter(x=>x.category===key);return '<div class="panel home-category-panel"><div class="rowitem"><strong>'+listingCategoryName(key)+'</strong><span class="muted">'+items.length+' منتج</span></div><button class="smalllink home-add-product" type="button" data-home-add-cat="'+key+'">＋ إضافة منتج لهذا القسم</button><div class="store-grid" style="margin-top:10px">'+(items.length?items.map(x=>'<button class="store-item" type="button" data-product-id="'+escapeHtml(x.id)+'"><img src="'+escapeHtml(x.image)+'" alt="" style="width:100%;height:105px;object-fit:cover;border-radius:12px"><strong>'+escapeHtml(x.title)+'</strong>'+sellerLabelHtml(x)+'<small>'+(x.priceKind==="wholesale"?"سعر جملة · ":x.priceKind==="retail"?"سعر مفرد · ":"السعر المعلن · ")+formatIQD(x.price)+' · '+(x.status==="sold_out"?"نفذت الكمية":x.status==="sold"?"مباع":"متوفر")+'</small></button>').join(""):'<div class="store-empty">لا توجد منتجات في هذا القسم بعد.</div>')+'</div></div>';}).join("");
   }
  }
