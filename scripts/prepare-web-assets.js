@@ -5,6 +5,9 @@ const root = process.cwd();
 const target = path.join(root, "www");
 const files = [
   "index.html",
+  "owner-center.html",
+  "owner-center.css",
+  "owner-center.js",
   "auth-login-standalone.js",
   "firebase.bundle.js",
   "admob.bundle.js",
@@ -44,4 +47,8 @@ const html = fs.readFileSync(path.join(target, "index.html"), "utf8");
 if (!html.includes("kulshi-home-square-layout.css")) {
   throw new Error("Android entry point does not reference the home layout stylesheet.");
 }
-console.log("Prepared web assets for Android and OTA bundles, including the home layout stylesheet.");
+for (const file of ["owner-center.html", "owner-center.css", "owner-center.js"]) {
+  const copied = path.join(target, file);
+  if (!fs.existsSync(copied) || fs.statSync(copied).size === 0) throw new Error(`Owner portal asset was not copied: ${file}`);
+}
+console.log("Prepared web assets for Android and OTA bundles, including the protected owner portal.");
