@@ -8860,7 +8860,7 @@ function arrange(){
  if(name){const s=name.querySelector("strong"),b=name.querySelector("b");if(s)s.textContent="كلشي يمك";if(b)b.textContent="KULSHI";}
  let menu=document.getElementById("bashaMenuToggle");
  if(!menu){menu=document.createElement("button");menu.id="bashaMenuToggle";menu.type="button";menu.textContent="☰";menu.addEventListener("click",()=>{document.getElementById("bashaDrawer")?.classList.add("open");document.getElementById("bashaDrawerBackdrop")?.classList.add("open");});}
- menu.title="القائمة الرئيسية";menu.setAttribute("aria-label","القائمة الرئيسية");brand.insertBefore(menu,brand.firstChild);const sideTools=document.getElementById("bashaSideTools");if(sideTools)sideTools.style.display="none";
+ menu.title="القائمة الرئيسية";menu.setAttribute("aria-label","القائمة الرئيسية");const sideTools=document.getElementById("bashaSideTools");if(sideTools){sideTools.appendChild(menu);sideTools.style.removeProperty("display");}else{menu.style.position="fixed";menu.style.top="max(10px,env(safe-area-inset-top))";menu.style.right="max(10px,env(safe-area-inset-right))";menu.style.zIndex="10060";document.body.appendChild(menu);}
  if(actions){
   const notice=brand.querySelector(".alam-home-notice");if(notice)actions.appendChild(notice);
   let lang=document.getElementById("kulshiHeaderLanguage");if(!lang){lang=document.createElement("button");lang.id="kulshiHeaderLanguage";lang.type="button";lang.textContent="🌐 العربية";lang.title="تغيير اللغة";lang.addEventListener("click",()=>document.getElementById("langBtn")?.click());}actions.appendChild(lang);
