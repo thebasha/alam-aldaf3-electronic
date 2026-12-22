@@ -11310,22 +11310,19 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   {id:"cosmetics",icon:"💄",title:"مستحضرات التجميل",filter:"beauty"},
   {id:"construction",icon:"🧱",title:"المواد الإنشائية والكهربائية",filter:"construction"}
  ];
- const $=id=>document.getElementById(id), defaults=categories.map(c=>c.id);
- let order=defaults.slice(), arranging=false, saveChain=Promise.resolve();
+ const $=id=>document.getElementById(id),defaults=categories.map(c=>c.id);
+ let order=defaults.slice(),saveChain=Promise.resolve(),drag=null,suppressClick=false;
  const validOrder=v=>Array.isArray(v)&&v.length===14&&new Set(v).size===14&&v.every(id=>defaults.includes(id));
  const userNow=()=>typeof auth!=="undefined"&&auth&&auth.currentUser?auth.currentUser:null;
  const ordered=()=>order.map(id=>categories.find(c=>c.id===id)).filter(Boolean);
  function paint(){
   const home=$("home"),grid=$("kulshiHomeCategoryGrid");if(!home||!grid)return;
-  const markup=ordered().map(c=>'<div role="group" tabindex="0" class="kulshi-home-category-card" data-kulshi-v2="'+c.id+'" aria-label="'+c.title+'"><span class="kulshi-category-icon" aria-hidden="true">'+c.icon+'</span><strong>'+c.title+'</strong><span class="kulshi-category-move"><button type="button" data-kulshi-move="-1" aria-label="تحريك إلى اليمين">◀</button><button type="button" data-kulshi-move="1" aria-label="تحريك إلى اليسار">▶</button></span></div>').join("");
+  const markup=ordered().map(c=>'<div role="button" tabindex="0" draggable="false" class="kulshi-home-category-card" data-kulshi-v2="'+c.id+'" aria-label="'+c.title+'"><span class="kulshi-category-icon" aria-hidden="true">'+c.icon+'</span><strong>'+c.title+'</strong></div>').join("");
   if(grid.dataset.kulshiV2!=="1"||grid.innerHTML!==markup){grid.innerHTML=markup;grid.dataset.kulshiV2="1";}
-  grid.classList.toggle("is-arranging",arranging);grid.hidden=false;grid.removeAttribute("hidden");grid.style.setProperty("display","flex","important");
+  grid.hidden=false;grid.removeAttribute("hidden");grid.style.setProperty("display","grid","important");
   const ad=home.querySelector(".alam-ad-banner")||home.querySelector(".alam-unified-ad-zone");
   if(ad&&grid.parentElement===home&&grid.previousElementSibling!==ad)ad.insertAdjacentElement("afterend",grid);
-  const actions=home.querySelector(".alam-home-brand-actions");
-  if(actions&&!$("kulshiHomeArrangeButton")){const btn=document.createElement("button");btn.id="kulshiHomeArrangeButton";btn.type="button";btn.className="kulshi-home-arrange-button";btn.textContent="ترتيب";btn.title="إعادة ترتيب أقسام صفحتك الرئيسية";actions.appendChild(btn);}
-  const control=$("kulshiHomeArrangeButton"),user=userNow();
-  if(control){control.hidden=!user;control.textContent=arranging?"إنهاء":"ترتيب";control.setAttribute("aria-pressed",arranging?"true":"false");}
+  const oldControl=$("kulshiHomeArrangeButton");if(oldControl)oldControl.remove();
  }
  async function saveOrder(){
   const user=userNow();if(!user)return;
@@ -11335,7 +11332,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   await saveChain;
  }
  async function loadOrder(user){
-  arranging=false;order=defaults.slice();
+  order=defaults.slice();
   if(user){try{
    const snap=await db.collection("users").doc(user.uid).get(),cloud=snap.exists?snap.data().homeCategoryOrder:null;
    if(validOrder(cloud)){order=cloud.slice();try{localStorage.setItem("kulshi_home_category_order_"+user.uid,JSON.stringify(order));}catch(_){}}
@@ -11354,16 +11351,41 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   if(typeof window.showPage==="function")window.showPage("customer-ads");
   if(c.filter){const tab=document.querySelector('#homeListingTabs [data-home-cat="'+c.filter+'"],#homeMainTabs [data-home-main-cat="'+c.filter+'"],[data-home-cat="'+c.filter+'"]');if(tab)tab.click();}
  }
+ function moveCard(fromId,toId){
+  const from=order.indexOf(fromId),to=order.indexOf(toId);if(from<0||to<0||from===to)return false;
+  const [item]=order.splice(from,1);order.splice(to,0,item);paint();return true;
+ }
+ document.addEventListener("pointerdown",e=>{
+  const card=e.target.closest("#kulshiHomeCategoryGrid [data-kulshi-v2]");
+  if(!card||e.button!==0)return;
+  drag={id:card.dataset.kulshiV2,x:e.clientX,y:e.clientY,moved:false,lastTarget:card.dataset.kulshiV2};
+ },{passive:true});
+ document.addEventListener("pointermove",e=>{
+  if(!drag)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!drag.moved&&Math.hypot(dx,dy)<8)return;
+  drag.moved=true;
+  const target=document.elementFromPoint(e.clientX,e.clientY)?.closest("#kulshiHomeCategoryGrid [data-kulshi-v2]");
+  if(target&&target.dataset.kulshiV2!==drag.lastTarget){
+   if(moveCard(drag.id,target.dataset.kulshiV2)){drag.id=target.dataset.kulshiV2;drag.lastTarget=target.dataset.kulshiV2;}
+  }
+  e.preventDefault();
+ },{passive:false});
+ function finishDrag(){
+  if(!drag)return;
+  if(drag.moved){suppressClick=true;saveOrder();setTimeout(()=>{suppressClick=false;},350);}
+  drag=null;
+ }
+ document.addEventListener("pointerup",finishDrag,{passive:true});
+ document.addEventListener("pointercancel",finishDrag,{passive:true});
  document.addEventListener("click",e=>{
-  const move=e.target.closest("[data-kulshi-move]");
-  if(move){e.preventDefault();e.stopPropagation();if(!arranging)return;const card=move.closest("[data-kulshi-v2]"),from=order.indexOf(card&&card.dataset.kulshiV2),to=from+Number(move.dataset.kulshiMove);if(from<0||to<0||to>=order.length)return;[order[from],order[to]]=[order[to],order[from]];paint();saveOrder();return;}
-  if(e.target.closest("#kulshiHomeArrangeButton")){arranging=!arranging;paint();if(!arranging)saveOrder();return;}
-  if(e.target.closest("[data-kulshi-all]")){if(!arranging&&typeof window.showPage==="function")window.showPage("customer-ads");return;}
-  const card=e.target.closest("[data-kulshi-v2]");if(!card||arranging)return;
+  const card=e.target.closest("#kulshiHomeCategoryGrid [data-kulshi-v2]");if(!card)return;
+  if(suppressClick){e.preventDefault();e.stopImmediatePropagation();return;}
   const c=categories.find(x=>x.id===card.dataset.kulshiV2);if(c)runAction(c);
- });
+ },true);
  function start(){
-  paint();const home=$("home");if(home&&window.MutationObserver){let queued=false;new MutationObserver(()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;paint();});}).observe(home,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden"]});}
+  paint();
+  const home=$("home");if(home&&window.MutationObserver){let queued=false;new MutationObserver(()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;paint();});}).observe(home,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden"]});}
   if(typeof auth!=="undefined"&&auth&&typeof auth.onAuthStateChanged==="function"&&!window.__kulshiHomeOrderAuthBound){window.__kulshiHomeOrderAuthBound=true;auth.onAuthStateChanged(user=>loadOrder(user));}
   else loadOrder(userNow());
  }
@@ -11852,5 +11874,63 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 #appView #home.page.active>#kulshi-approved-home-sections{display:none!important}
 #appView #home.page.active>*:not(.alam-home-brand):not(.alam-ad-banner):not(.alam-unified-ad-zone):not(#kulshiHomeCategoryGrid):not(#kulshiUnifiedFeed){
   order:4!important;
+}
+</style>
+
+
+<!-- KULSHI HOME-ONLY ADS + DRAG ORDER + SQUARE FEED -->
+<style id="kulshi-home-only-ads-drag-square-v1">
+/* Remove the old separate sorting control and arrow buttons. */
+#appView #home .kulshi-home-arrange-button,
+#appView #home #kulshiHomeArrangeButton,
+#appView #home .kulshi-category-move{display:none!important}
+#appView #home #kulshiHomeCategoryGrid>.kulshi-home-category-card{
+ touch-action:none!important;user-select:none!important;-webkit-user-select:none!important;
+ cursor:grab!important;transition:transform .12s ease,box-shadow .12s ease!important;
+}
+#appView #home #kulshiHomeCategoryGrid>.kulshi-home-category-card:active{cursor:grabbing!important}
+#appView #home #kulshiHomeCategoryGrid>.kulshi-home-category-card:focus-visible{outline:2px solid #1687d9!important;outline-offset:2px!important}
+/* Advertising and revenue units are allowed only inside the main home page. */
+#appView :is(.alam-ad-banner,.alam-unified-ad-zone,.alam-revenue-ad-bar):not(#home *){
+ display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important;
+}
+#appView .page:not(#home) :is(.alam-ad-banner,.alam-unified-ad-zone,.alam-revenue-ad-bar),
+#appView .page:not(#home) .home-promo,
+#appView .page:not(#home) .home-showcase{display:none!important;visibility:hidden!important}
+/* Main-page public posts: responsive square cards with square media. */
+#appView #home #kulshiUnifiedFeed #fmPosts,
+#appView #home #kulshiUnifiedFeed #homeCustomerListingsPreview,
+#appView #home #kulshiUnifiedFeed #alamPublicMixedFeedList{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:7px!important;align-items:stretch!important;width:100%!important;min-width:0!important;
+}
+#appView #home #kulshiUnifiedFeed #fmPosts>.post-card,
+#appView #home #kulshiUnifiedFeed #fmPosts>article,
+#appView #home #kulshiUnifiedFeed #homeCustomerListingsPreview>.store-item,
+#appView #home #kulshiUnifiedFeed #alamPublicMixedFeedList>.order{
+ display:flex!important;flex-direction:column!important;min-width:0!important;
+ width:100%!important;min-height:0!important;aspect-ratio:1/1!important;
+ height:auto!important;max-height:none!important;overflow:hidden!important;
+ margin:0!important;padding:7px!important;border-radius:11px!important;
+ box-sizing:border-box!important;
+}
+#appView #home #kulshiUnifiedFeed #fmPosts :is(img,video),
+#appView #home #kulshiUnifiedFeed #alamPublicMixedFeedList :is(img,video),
+#appView #home #kulshiUnifiedFeed #homeCustomerListingsPreview img{
+ display:block!important;width:100%!important;min-width:0!important;
+ aspect-ratio:1/1!important;height:auto!important;max-height:none!important;
+ object-fit:cover!important;border-radius:8px!important;
+}
+#appView #home #kulshiUnifiedFeed #fmPosts .post-card :is(p,.post-text),
+#appView #home #kulshiUnifiedFeed #alamPublicMixedFeedList>.order p{
+ display:-webkit-box!important;-webkit-box-orient:vertical!important;
+ -webkit-line-clamp:2!important;overflow:hidden!important;
+ margin:4px 0!important;font-size:10px!important;line-height:1.35!important;
+}
+#appView #home #kulshiUnifiedFeed #alamPublicMixedFeedList>.order>strong{font-size:11px!important}
+@media(min-width:700px){
+ #appView #home #kulshiUnifiedFeed #fmPosts,
+ #appView #home #kulshiUnifiedFeed #homeCustomerListingsPreview,
+ #appView #home #kulshiUnifiedFeed #alamPublicMixedFeedList{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 }
 </style>
