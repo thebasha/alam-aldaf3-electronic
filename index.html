@@ -11391,17 +11391,18 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   return snap.docs.map(d=>{
    const x=d.data()||{},created=x.createdAt,ms=created&&created.toMillis?created.toMillis():0;
    const base={id:d.id,kind,sourceUid:uid,ms,date:dateLabel(created),status:x.status||x.paymentStatus};
-   if(kind==="taxi-mine"||kind==="taxi-driver"||kind==="taxi-open"){
+   if(kind==="taxi-mine"||kind==="taxi-driver"||kind==="taxi-open"||kind==="taxi-admin"){
     const type=String(x.serviceType||"taxi").toLowerCase();
     return {...base,icon:type==="delivery"?"📦":"🚕",title:type==="delivery"?"طلب توصيل":type==="transport"?"طلب نقل حمولة":"طلب تكسي",direction:kind==="taxi-mine"?"طلب أرسلته":kind==="taxi-driver"?"طلب قبلته":"طلب وارد للسائقين",details:["الاستلام: "+(x.pickupText||""),"الوجهة: "+(x.destinationText||""),x.customerPhone?"هاتف العميل: "+x.customerPhone:""].filter(Boolean).join(" · "),amount:Number(x.fareIQD||0)?Number(x.fareIQD).toLocaleString("en-US")+" د.ع":""};
    }
-   if(kind==="transport-mine"||kind==="transport-driver"){
+   if(kind==="transport-mine"||kind==="transport-open"||kind==="transport-admin"){
     const type=String(x.kind||"taxi").toLowerCase();
-    return {...base,icon:type==="delivery"?"📦":"🚕",title:type==="delivery"?"طلب توصيل":type==="cargo"?"طلب نقل حمولة":"طلب تكسي / نقل",direction:kind==="transport-driver"?"طلب وارد للسائق":"طلب أرسلته",details:[x.destination?"الوجهة: "+x.destination:"",x.notes||""].filter(Boolean).join(" · ")};
+    return {...base,icon:type==="delivery"?"📦":"🚕",title:type==="delivery"?"طلب توصيل":type==="cargo"?"طلب نقل حمولة":"طلب تكسي / نقل",direction:kind==="transport-open"?"طلب وارد للسائق":"طلب أرسلته",details:[x.destination?"الوجهة: "+x.destination:"",x.notes||""].filter(Boolean).join(" · ")};
    }
    if(kind==="service")return {...base,icon:"📋",title:x.title||x.serviceId||"طلب خدمة",direction:"طلب خدمة أرسلته",details:[x.info||"",x.notes||""].filter(Boolean).join(" · "),amount:Number(x.amount||0)?Number(x.amount).toLocaleString("en-US")+" د.ع":""};
-   const seller=kind==="product-seller";
-   return {...base,icon:"🛒",title:"طلب بضاعة: "+(x.productTitle||"منتج"),direction:seller?"طلب وارد من مشتري":"طلب شراء أرسلته",details:(seller?"المشتري: "+(x.buyerName||"مستخدم"):"البائع: "+(x.sellerName||"تاجر"))+" · الكمية: "+Number(x.quantity||0),amount:Number(x.totalIQD||0).toLocaleString("en-US")+" د.ع"};
+   const seller=kind==="product-seller"||(kind==="product-all"&&x.sellerUid===uid);
+   const buyer=kind==="product-all"&&x.buyerUid===uid;
+   return {...base,icon:"🛒",title:"طلب بضاعة: "+(x.productTitle||"منتج"),direction:seller?"طلب وارد من مشتري":buyer?"طلب شراء أرسلته":"طلب بضاعة مسجل بالنظام",details:(seller?"المشتري: "+(x.buyerName||"مستخدم"):"البائع: "+(x.sellerName||"تاجر"))+" · الكمية: "+Number(x.quantity||0),amount:Number(x.totalIQD||0).toLocaleString("en-US")+" د.ع"};
   });
  }
  function addQuery(query,kind,uid){
@@ -11415,16 +11416,25 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   if(busy)return;busy=true;stopAll();window.__alamUnifiedRequests=[];render();
   try{
    const u=window.auth&&window.auth.currentUser;if(!u)return;
-   const db=window.db;
+   const db=window.db,token=await u.getIdTokenResult(),isAdmin=token.claims.admin===true;
+   if(isAdmin){
+    addQuery(db.collection("orders").limit(300),"service",u.uid);
+    addQuery(db.collection("productOrders").limit(300),"product-all",u.uid);
+    addQuery(db.collection("taxiRequests").limit(300),"taxi-admin",u.uid);
+    addQuery(db.collection("transportRequests").limit(300),"transport-admin",u.uid);
+    return;
+   }
    addQuery(db.collection("orders").where("uid","==",u.uid).limit(100),"service",u.uid);
    addQuery(db.collection("productOrders").where("buyerUid","==",u.uid).limit(100),"product-buyer",u.uid);
    addQuery(db.collection("productOrders").where("sellerUid","==",u.uid).limit(100),"product-seller",u.uid);
    addQuery(db.collection("taxiRequests").where("customerUid","==",u.uid).limit(100),"taxi-mine",u.uid);
    addQuery(db.collection("taxiRequests").where("acceptedBy","==",u.uid).limit(100),"taxi-driver",u.uid);
    addQuery(db.collection("transportRequests").where("customerUid","==",u.uid).limit(100),"transport-mine",u.uid);
-   addQuery(db.collection("transportRequests").where("driverUid","==",u.uid).limit(100),"transport-driver",u.uid);
    const profile=await db.collection("users").doc(u.uid).get(),p=profile.exists?profile.data():{};
-   if(p.accountType==="taxi"&&p.subscriptionStatus==="active")addQuery(db.collection("taxiRequests").where("status","==","pending").limit(100),"taxi-open",u.uid);
+   if(p.accountType==="taxi"&&p.subscriptionStatus==="active"){
+    addQuery(db.collection("taxiRequests").where("status","==","pending").limit(100),"taxi-open",u.uid);
+    if(p.requestedRole==="taxi"&&p.driverOnline===true&&p.taxiGovernorate)addQuery(db.collection("transportRequests").where("governorate","==",p.taxiGovernorate).where("status","==","pending").limit(100),"transport-open",u.uid);
+   }
   }catch(e){console.warn("Unified requests load",e);}
   finally{busy=false;}
  }
