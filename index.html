@@ -11973,3 +11973,72 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   visibility: hidden !important;
 }
 </style>
+
+<style id="kulshi-product-grid-square-3x3-v1">
+/* Product listings: three equal square cards per row (3x3 view on mobile). */
+#appView .store-grid,
+#appView #homeCustomerListings .store-grid,
+#appView #homeCustomerListingsPreview .store-grid,
+#appView #serviceListingProducts .store-grid,
+#appView #storeGrid,
+#appView #customerProductsGrid{
+ display:grid!important;
+ grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ grid-auto-rows:auto!important;
+ gap:6px!important;
+ align-items:stretch!important;
+ width:100%!important;
+ min-width:0!important;
+}
+#appView .store-grid>.store-item,
+#appView #homeCustomerListings .store-item,
+#appView #homeCustomerListingsPreview .store-item,
+#appView #serviceListingProducts .store-item,
+#appView #storeGrid .store-item,
+#appView #customerProductsGrid .store-item{
+ display:flex!important;flex-direction:column!important;
+ width:100%!important;min-width:0!important;min-height:0!important;
+ aspect-ratio:1/1!important;height:auto!important;max-height:none!important;
+ overflow:hidden!important;margin:0!important;padding:5px!important;
+ box-sizing:border-box!important;gap:4px!important;
+}
+#appView .store-grid>.store-item>img,
+#appView #homeCustomerListings .store-item img,
+#appView #homeCustomerListingsPreview .store-item img,
+#appView #serviceListingProducts .store-item img,
+#appView #storeGrid .store-item img,
+#appView #customerProductsGrid .store-item img{
+ display:block!important;width:100%!important;min-width:0!important;
+ height:auto!important;aspect-ratio:1/1!important;max-height:none!important;
+ object-fit:cover!important;flex:0 0 auto!important;border-radius:7px!important;
+}
+#appView .store-grid>.store-item>strong,
+#appView #homeCustomerListings .store-item strong,
+#appView #homeCustomerListingsPreview .store-item strong,
+#appView #serviceListingProducts .store-item strong,
+#appView #storeGrid .store-item strong,
+#appView #customerProductsGrid .store-item strong{
+ display:-webkit-box!important;-webkit-box-orient:vertical!important;
+ -webkit-line-clamp:2!important;overflow:hidden!important;
+ font-size:clamp(8px,2.5vw,11px)!important;line-height:1.3!important;
+ min-height:0!important;margin:0!important;
+}
+#appView .store-grid>.store-item>small,
+#appView #homeCustomerListings .store-item small,
+#appView #homeCustomerListingsPreview .store-item small,
+#appView #serviceListingProducts .store-item small,
+#appView #storeGrid .store-item small,
+#appView #customerProductsGrid .store-item small{
+ font-size:clamp(7px,2vw,9px)!important;line-height:1.2!important;
+ overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+ margin:0!important;
+}
+@media(min-width:700px){
+ #appView .store-grid,
+ #appView #homeCustomerListings .store-grid,
+ #appView #homeCustomerListingsPreview .store-grid,
+ #appView #serviceListingProducts .store-grid,
+ #appView #storeGrid,
+ #appView #customerProductsGrid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px!important}
+}
+</style>
