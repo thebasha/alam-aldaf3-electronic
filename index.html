@@ -9276,6 +9276,38 @@ body:has(#appView:not(.hidden)) #appView #home.page.active>#kulshiHomeCategoryGr
 }
 </style>
 
+
+<style id="kulshi-home-stability-repair-v1">
+/* Restore the application header: it contains the social/menu launcher and app identity. */
+body:has(#appView:not(.hidden)) .shell>header.top{
+ display:block!important;visibility:visible!important;opacity:1!important;
+ position:relative!important;height:auto!important;max-height:none!important;
+ overflow:visible!important;pointer-events:auto!important;
+}
+/* Keep the main screen on the approved light palette; prevent transient black canvases. */
+html,body{background:#f3f6fa!important;color:#17263c!important}
+body:has(#appView:not(.hidden)),body:has(#appView:not(.hidden)) .shell,
+body:has(#appView:not(.hidden)) #appView{
+ background:#f3f6fa!important;color:#17263c!important;
+}
+body:has(#appView:not(.hidden)) #appView .page{
+ background:transparent!important;color:#17263c!important;
+}
+body:has(#appView:not(.hidden)) #appView #home.page.active{
+ min-height:60vh!important;visibility:visible!important;opacity:1!important;
+}
+body:has(#appView:not(.hidden)) #appView #home.page.active .alam-ad-banner,
+body:has(#appView:not(.hidden)) #appView #home.page.active #kulshiHomeCategoryGrid,
+body:has(#appView:not(.hidden)) #appView #home.page.active #kulshiUnifiedFeed{
+ visibility:visible!important;opacity:1!important;
+}
+/* Keep the top launcher controls above home content and clickable. */
+body:has(#appView:not(.hidden)) .shell>header.top .toprow,
+body:has(#appView:not(.hidden)) .shell>header.top .kulshi-social-menu-toggle{
+ position:relative!important;z-index:1300!important;pointer-events:auto!important;
+}
+</style>
+
 </body>
 
 <style id="alam-home-main-sections-unified-v4">
