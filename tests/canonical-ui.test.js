@@ -15,11 +15,11 @@ test("homepage has the approved fourteen-category grid in exactly two rows of se
   const scriptEnd = launcher.indexOf('];', scriptStart);
   assert.notEqual(scriptStart, -1);
   assert.notEqual(scriptEnd, -1);
-  const entries = launcher.slice(scriptStart, scriptEnd).match(/\\{id:"[^"]+"/g) || [];
+  const entries = launcher.slice(scriptStart, scriptEnd).match(/\{id:"[^"]+"/g) || [];
   assert.equal(entries.length, 14, "the homepage must contain exactly fourteen approved categories");
   const gridCss = launcher.slice(marker);
-  assert.match(gridCss, /grid-template-columns:repeat\\(7,minmax\\(0,1fr\\)\\)!important/);
-  assert.match(gridCss, /grid-template-rows:repeat\\(2,minmax\\(/);
+  assert.match(gridCss, /grid-template-columns:repeat\(7,minmax\(0,1fr\)\)!important/);
+  assert.match(gridCss, /grid-template-rows:repeat\(2,minmax\(/);
   assert.match(gridCss, /overflow-x:visible!important/);
   assert.match(gridCss, /flex-direction:column!important/);
 });
@@ -31,23 +31,23 @@ test("canonical stylesheet loads after legacy styles and is packaged for web and
 });
 
 test("centered home brand bar is hidden and the three-line menu stays in the upper-right tools area", () => {
-  assert.match(css, /#appView #home>\\.alam-home-brand,[\\s\\S]*?display:none!important/);
-  assert.match(css, /#bashaSideTools\\.basha-side-tools[\\s\\S]*?position:fixed!important/);
-  assert.match(launcher, /sideTools\\.appendChild\\(menu\\)/);
-  assert.doesNotMatch(launcher, /brand\\.insertBefore\\(menu,brand\\.firstChild\\)/);
+  assert.match(css, /#appView #home>\.alam-home-brand,[\s\S]*?display:none!important/);
+  assert.match(css, /#bashaSideTools\.basha-side-tools[\s\S]*?position:fixed!important/);
+  assert.match(launcher, /sideTools\.appendChild\(menu\)/);
+  assert.doesNotMatch(launcher, /brand\.insertBefore\(menu,brand\.firstChild\)/);
 });
 
 test("all approved product posts load without a fixed 500-item cap and unknown categories remain visible", () => {
-  assert.match(launcher, /db\\.collection\\("listings"\\)\\.where\\("status","in",statuses\\)\\.onSnapshot/);
-  assert.doesNotMatch(launcher, /collection\\("listings"\\)[^;]{0,180}\\.limit\\(500\\)/);
-  assert.match(launcher, /const present=\\[\\.\\.new Set\\(listings\\.map\\(x=>normalizeListingCategory\\(x\\.category\\)\\)\\)\\]/);
-  assert.match(launcher, /activeMarketplaceType==="all"\\|\\|x\\.sellerRole===activeMarketplaceType/);
+  assert.match(launcher, /db\.collection\("listings"\)\.where\("status","in",statuses\)\.onSnapshot/);
+  assert.doesNotMatch(launcher, /collection\("listings"\)[^;]{0,180}\.limit\(500\)/);
+  assert.match(launcher, /const present=\[\.\.new Set\(listings\.map\(x=>normalizeListingCategory\(x\.category\)\)\)\]/);
+  assert.match(launcher, /activeMarketplaceType==="all"\|\|x\.sellerRole===activeMarketplaceType/);
 });
 
 test("the ten pinned main sections are hidden from every secondary page", () => {
-  assert.match(launcher, /id="kulshi-categories-page-grid-restore-v17"[\\s\\S]*?#appView #mainSectionsPage\\.page\\.active \\.main-sections-grid,[\\s\\S]*?display:none!important/);
-  assert.match(launcher, /#appView \\.page:not\\(#home\\) \\.main-section-card\\s*\\{\\s*display:none!important/);
-  assert.match(launcher, /#appView \\.page:not\\(#home\\) \\.main-sections-grid/);
+  assert.match(launcher, /id="kulshi-categories-page-grid-restore-v17"[\s\S]*?#appView #mainSectionsPage\.page\.active \.main-sections-grid,[\s\S]*?display:none!important/);
+  assert.match(launcher, /#appView \.page:not\(#home\) \.main-section-card\s*\{\s*display:none!important/);
+  assert.match(launcher, /#appView \.page:not\(#home\) \.main-sections-grid/);
 });
 
 test("legacy homepage launchers are suppressed without disabling the canonical launcher", () => {
