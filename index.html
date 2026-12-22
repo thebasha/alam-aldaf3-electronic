@@ -1647,7 +1647,7 @@ body:has(#loginView:not(.hidden)) .auth-message{color:#e4d6b8}
 <section id="pharmacyDirectoryPage" class="page"><div class="section-head"><h3>💊 دليل الصيدليات</h3><button class="secondary" type="button" id="refreshPharmaciesBtn">تحديث</button></div><p class="muted">اختر الصيدلية لمراسلتها بشكل خاص وإرسال الوصفة وطلب تجهيزها وتوصيلها عبر تكسي.</p><div class="field"><label>بحث عن صيدلية أو منطقة</label><input id="pharmacySearchInput" placeholder="اسم الصيدلية أو المنطقة"></div><div id="pharmacyDirectoryList" class="list"></div></section>
 <section id="providerProfilePage" class="page"><div class="section-head"><h3 id="providerProfileHeading">ملف الطبيب أو الصيدلية</h3></div><div class="notice">يظهر الملف للعامة بعد اعتماد نشره. الخدمات مجانية افتراضياً ما لم يفعّل المدير الاشتراك. لا تضع معلومات طبية حساسة في الوصف العام.</div><form id="providerProfileForm" class="formbox"><div class="field"><label>اسم الطبيب أو الصيدلية</label><input id="providerDisplayName" maxlength="100" required></div><div id="doctorSpecialtyField" class="field"><label>اختصاص الطبيب</label><input id="providerSpecialty" maxlength="100" placeholder="مثال: طب الأطفال"></div><div class="field"><label>اسم العيادة / المركز / الصيدلية</label><input id="providerClinicName" maxlength="100"></div><div class="field"><label>رقم التواصل</label><input id="providerPhone" type="tel" maxlength="40" placeholder="07xxxxxxxxx" required></div><div class="field"><label>المحافظة</label><select id="providerGovernorate"><option value="">اختر المحافظة</option><option>الأنبار</option><option>بغداد</option><option>نينوى</option><option>البصرة</option><option>أربيل</option><option>السليمانية</option><option>دهوك</option><option>كركوك</option><option>صلاح الدين</option><option>ديالى</option><option>بابل</option><option>كربلاء</option><option>النجف</option><option>واسط</option><option>ميسان</option><option>ذي قار</option><option>المثنى</option><option>القادسية</option><option>حلبجة</option></select></div><div class="field"><label>المدينة / القضاء / المنطقة</label><input id="providerCity" maxlength="80" required></div><div class="field"><label>العنوان التفصيلي</label><textarea id="providerAddress" maxlength="300" placeholder="اسم الشارع، أقرب نقطة دالة"></textarea></div><div class="field"><label>نبذة ومعلومات إضافية</label><textarea id="providerAbout" maxlength="700"></textarea></div><div class="field"><label>أوقات الدوام</label><input id="providerHours" maxlength="120" placeholder="يومياً من 9 صباحاً إلى 9 مساءً"></div><div class="rowitem"><button type="button" class="secondary" id="providerCaptureLocationBtn">📍 تحديد موقعي</button><span id="providerLocationState" class="muted">لم يتم تحديد الموقع</span></div><label class="rowitem" style="justify-content:flex-start;gap:9px;margin:12px 0"><input id="providerPublishToggle" type="checkbox"> تفعيل ظهور الملف في الدليل واستقبال الطلبات</label><button class="primary full" type="submit" id="saveProviderProfileBtn">حفظ الملف</button><p id="providerProfileState" class="muted"></p></form><div class="panel"><strong>اشتراك الحساب</strong><p class="muted">فعّل اشتراك الطبيب أو الصيدلية من بطاقة الاشتراكات في صفحة حسابي. لن يظهر الملف قبل اعتماد الاشتراك وفعاليته.</p><button type="button" class="secondary" id="openProviderSubscriptionBtn">الانتقال إلى الاشتراك</button></div><section class="panel" id="providerInboxPanel"><div class="section-head"><h3>📥 طلبات ومراسلات الزبائن</h3><button type="button" class="secondary" id="refreshProviderInboxBtn">تحديث الوارد</button></div><h4>حجوزات المرضى</h4><div id="providerAppointmentInbox" class="list"></div><h4>رسائل ووصفات الصيدلية</h4><div id="providerPharmacyInbox" class="list"></div></section></section>
 <section id="medicalRequestsPage" class="page"><div class="section-head"><h3>📋 حجوزاتي ورسائل الصيدليات</h3><button class="secondary" type="button" id="refreshMedicalRequestsBtn">تحديث</button></div><h4>حجوزات الأطباء</h4><div id="myDoctorAppointments" class="list"></div><h4>مراسلات الصيدليات</h4><div id="myPharmacyMessages" class="list"></div></section>
-<div id="medicalActionModal" class="hidden" style="position:fixed;inset:0;z-index:10020;background:#07182de8;display:grid;place-items:center;padding:14px"><div class="formbox" style="width:min(520px,100%);max-height:90vh;overflow:auto"><div class="rowitem"><strong id="medicalModalTitle">تفاصيل الطلب</strong><button type="button" class="smalllink" id="closeMedicalModal">✕</button></div><div id="medicalModalBody"></div></div></div><section id="orders" class="page" aria-hidden="true"><div class="section-head"><h3 data-i="myOrders">طلباتي السابقة</h3></div><div id="ordersList" class="list"></div></section>
+<div id="medicalActionModal" class="hidden" style="position:fixed;inset:0;z-index:10020;background:#07182de8;display:grid;place-items:center;padding:14px"><div class="formbox" style="width:min(520px,100%);max-height:90vh;overflow:auto"><div class="rowitem"><strong id="medicalModalTitle">تفاصيل الطلب</strong><button type="button" class="smalllink" id="closeMedicalModal">✕</button></div><div id="medicalModalBody"></div></div></div><section id="orders" class="page" aria-hidden="true"><div class="section-head"><h3 data-i="myOrders">الطلبات</h3></div><p class="muted">طلبات التكسي والتوصيل وطلبات شراء البضائع والخدمات في مكان واحد.</p><div id="ordersList" class="list"></div><section class="panel" id="alamUnifiedRequestsCenterV1" style="margin-top:12px"><div class="section-head"><h3>🚕🛒 جميع طلباتي وطلبات الزبائن</h3><button class="secondary" type="button" id="alamUnifiedRequestsRefresh">تحديث</button></div><div id="alamUnifiedRequestsList" class="list"><div class="empty">جارٍ تحميل الطلبات…</div></div></section></section>
  <section id="profile" class="page">
   <div class="profile"><img id="profileAvatar" alt="الصورة الشخصية" src="" style="width:92px;height:92px;border-radius:50%;object-fit:cover;background:#dce5ed"><div><h3 id="profileName"></h3><p class="muted" id="profileAccountType">حساب مستهلك</p></div></div>
 <section class="panel" id="myStoreProducts" style="margin-top:12px"><div class="rowitem"><strong>📦 منتجاتي وإعلاناتي</strong><button type="button" class="smalllink" onclick="openPublishPage()">＋ نشر جديد</button></div><div id="myStoreProductsList" class="list"><div class="empty">تظهر هنا المنتجات التي نشرتها في المتجر.</div></div></section>
@@ -11372,5 +11372,52 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
  function start(){if(!window.db||!window.auth)return;if(stop)stop();stop=window.db.collection("feedPosts").orderBy("createdAt","desc").onSnapshot(render,e=>{console.warn("Public mixed feed:",e);const root=$("alamPublicMixedFeedList");if(root)root.innerHTML='<div class="notice">تعذر تحميل المنشورات العامة حالياً.</div>';});}
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
  const prev=window.showPage;if(typeof prev==="function")window.showPage=function(id){const out=prev.apply(this,arguments);if(id==="customer-ads")start();return out;};
+})();
+</script>
+
+<script id="alam-unified-requests-center-v1">
+(function(){
+ "use strict";
+ const $=id=>document.getElementById(id),safe=v=>String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+ let stops=[],busy=false;
+ const statusLabel=s=>({pending:"قيد الانتظار",accepted:"تم قبول الطلب",confirmed:"تم التأكيد",awaiting_delivery:"بانتظار التوصيل",completed:"مكتمل",rejected:"مرفوض",cancelled:"ملغي",canceled:"ملغي"}[String(s||"").toLowerCase()]||String(s||"غير محدد"));
+ const dateLabel=x=>{const d=x&&x.toDate?x.toDate():x instanceof Date?x:null;return d?d.toLocaleString("ar-IQ"):"";};
+ function stopAll(){stops.forEach(fn=>{try{fn()}catch(_){}});stops=[];}
+ function render(){
+  const root=$("alamUnifiedRequestsList");if(!root)return;
+  const data=window.__alamUnifiedRequests||[];
+  data.sort((a,b)=>(b.ms||0)-(a.ms||0));
+  root.innerHTML=data.length?data.map(x=>'<article class="order" style="margin:8px 0;padding:12px"><div class="rowitem"><strong>'+x.icon+' '+safe(x.title)+'</strong><span class="badge">'+safe(statusLabel(x.status))+'</span></div><p class="muted">'+safe(x.direction)+(x.date?' · '+safe(x.date):"")+'</p>'+(x.details?'<p>'+safe(x.details)+'</p>':"")+(x.amount?'<strong>'+safe(x.amount)+'</strong>':"")+'<small class="muted" style="display:block">رقم الطلب: '+safe(x.id)+'</small></article>').join(""):'<div class="empty">لا توجد طلبات مسجلة لهذا الحساب حالياً.</div>';
+ }
+ function addQuery(query,kind,uid){
+  const off=query.onSnapshot(s=>{
+   const other=(window.__alamUnifiedRequests||[]).filter(x=>!(x.kind===kind&&x.sourceUid===uid));
+   const rows=s.docs.map(d=>{const x=d.data()||{},created=x.createdAt,ms=created&&created.toMillis?created.toMillis():0;
+    if(kind==="transport-mine"||kind==="transport-driver")return {id:d.id,kind,sourceUid:uid,ms,date:dateLabel(created),icon:"🚕",title:x.kind==="delivery"?"طلب توصيل":x.kind==="cargo"?"طلب نقل حمولة":"طلب تكسي / نقل",direction:kind==="transport-driver"?"طلب وارد للسائق":"طلب أرسلته",status:x.status,details:[x.destination?"الوجهة: "+x.destination:"",x.notes||""].filter(Boolean).join(" · ")};
+    const isSeller=kind==="product-seller";
+    return {id:d.id,kind,sourceUid:uid,ms,date:dateLabel(created),icon:"🛒",title:"طلب بضاعة: "+(x.productTitle||"منتج"),direction:isSeller?"طلب وارد من مشتري":"طلب شراء أرسلته",status:x.status||x.paymentStatus,details:(isSeller?"المشتري: "+(x.buyerName||"مستخدم"):"البائع: "+(x.sellerName||"تاجر"))+" · الكمية: "+Number(x.quantity||0),amount:(Number(x.totalIQD||0)).toLocaleString("en-US")+" د.ع"};
+   });
+   window.__alamUnifiedRequests=other.concat(rows);render();
+  },e=>{console.warn("Unified requests "+kind,e);const root=$("alamUnifiedRequestsList");if(root)root.innerHTML='<div class="notice">تعذر تحميل بعض الطلبات بسبب صلاحيات القراءة أو الاتصال. '+safe(e.code||"")+'</div>';});
+  stops.push(off);
+ }
+ async function load(){
+  if(busy)return;busy=true;stopAll();window.__alamUnifiedRequests=[];render();
+  try{
+   const u=window.auth&&window.auth.currentUser;if(!u){render();return;}
+   addQuery(window.db.collection("orders").where("uid","==",u.uid).limit(100),"service",u.uid);
+   addQuery(window.db.collection("productOrders").where("buyerUid","==",u.uid).limit(100),"product-buyer",u.uid);
+   addQuery(window.db.collection("productOrders").where("sellerUid","==",u.uid).limit(100),"product-seller",u.uid);
+   addQuery(window.db.collection("transportRequests").where("customerUid","==",u.uid).limit(100),"transport-mine",u.uid);
+   addQuery(window.db.collection("transportRequests").where("driverUid","==",u.uid).limit(100),"transport-driver",u.uid);
+  }catch(e){console.warn("Unified requests load",e);}
+  finally{busy=false;}
+ }
+ function init(){
+  $("alamUnifiedRequestsRefresh")?.addEventListener("click",load);
+  if(window.auth&&window.auth.onAuthStateChanged)window.auth.onAuthStateChanged(u=>{if(u)load();else{stopAll();window.__alamUnifiedRequests=[];render();}});
+  document.addEventListener("click",e=>{if(e.target.closest('#nav button[data-go="orders"],[data-basha-go="orders"]'))setTimeout(load,150);});
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();
 </script>
