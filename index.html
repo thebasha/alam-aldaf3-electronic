@@ -1456,6 +1456,7 @@ body:has(#loginView:not(.hidden)) .auth-message{color:#e4d6b8}
   <div class="store-head"><h2>🛍️ المتجر المختلط</h2><p>سوق موحّد لمنتجات وعروض وإعلانات المشتركين، مع تصنيفات واضحة وتحديث مباشر.</p><button class="primary" type="button" onclick="openPublishPage()" style="margin-top:10px">＋ أضف إعلانك أو منتجك</button><small id="listingsLastUpdated">متصل بالتحديث المباشر</small></div>
   <div class="section-head"><h3>🛍️ إعلانات العملاء حسب الأقسام</h3><button class="smalllink" type="button" onclick="showPage('home')">عرض المنتجات الرئيسية</button></div>
   <p class="muted">استخدم البحث والتصنيفات من القائمة الرئيسية للوصول إلى المنتجات.</p>
+  <section class="panel" id="alamPublicMixedFeed" style="margin:12px 0"><div class="section-head"><h3>📝 المنشورات العامة السابقة</h3><span class="muted">كل المنشورات المنشورة</span></div><div id="alamPublicMixedFeedList" class="list"><div class="empty">جارٍ تحميل المنشورات العامة…</div></div></section>
   <div class="store-tabs home-listing-tabs" id="homeListingTabs" aria-label="أقسام إعلانات العملاء">
    <button class="active" type="button" data-home-cat="all">الكل</button><button type="button" data-home-cat="accessories">الإكسسوارات والهواتف</button><button type="button" data-home-cat="spare_parts">قطع الغيار</button><button type="button" data-home-cat="property">المنازل والعقارات</button><button type="button" data-home-cat="vehicles">الدراجات والسيارات</button><button type="button" data-home-cat="pets">الطيور والدواجن</button><button type="button" data-home-cat="food">المواد الغذائية</button><button type="button" data-home-cat="cosmetics">💄 الكوزمتك</button><button type="button" data-home-cat="construction">المواد الإنشائية</button><button type="button" data-home-cat="cards">البطاقات والأرصدة</button><button type="button" data-home-cat="games">الألعاب</button><button type="button" data-home-cat="other">متنوع ومختلط</button>
   </div>
@@ -5839,7 +5840,7 @@ const observer=new MutationObserver(install);observer.observe(document.body,{chi
   if(settingStop)settingStop();if(postsStop)postsStop();
   auth.currentUser&&auth.currentUser.getIdTokenResult(true).then(t=>{admin=t.claims.admin===true||auth.currentUser.uid==="Aigy7fJ5lsa4p4PCcmdAG76jGx63";}).catch(()=>{admin=false;});
   settingStop=db.collection("appSettings").doc("fridayMarket").onSnapshot(s=>{enabled=s.exists?s.data().enabled!==false:true;const toggle=$("fmAdminToggle");if(toggle){toggle.textContent=enabled?"إيقاف السوق":"إعادة تفعيل السوق";toggle.classList.toggle("hidden",!admin);}if(!enabled&&!admin){$("fmStories").innerHTML="";$("fmPublishForm").classList.add("hidden");}else{$("fmPublishForm").classList.remove("hidden");}});
-  postsStop=db.collection("feedPosts").orderBy("createdAt","desc").limit(60).onSnapshot(s=>{rows=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>(!x.kind||x.kind==="post")&&(!x.status||["active","published","approved"].includes(x.status))).sort((a,b)=>stamp(b.createdAt)-stamp(a.createdAt));watchChildren();render();},e=>{console.error("Friday live feed",e);const feed=$("fmPosts");if(feed){feed.innerHTML='<div class="fm-alert">تعذر تحميل منشورات سوق الجمعة. تحقق من الاتصال أو صلاحيات Firebase.<br><button type="button" class="fm-btn" id="fmRetryPosts">إعادة المحاولة</button></div>';const retry=$("fmRetryPosts");if(retry)retry.addEventListener("click",start);}msg("تعذر تحديث المنشورات مباشرة. تحقق من قواعد Firebase.",true);});
+  postsStop=db.collection("feedPosts").orderBy("createdAt","desc").onSnapshot(s=>{rows=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>(!x.kind||x.kind==="post")&&(!x.status||["active","published","approved"].includes(x.status))).sort((a,b)=>stamp(b.createdAt)-stamp(a.createdAt));watchChildren();render();},e=>{console.error("Friday live feed",e);const feed=$("fmPosts");if(feed){feed.innerHTML='<div class="fm-alert">تعذر تحميل منشورات سوق الجمعة. تحقق من الاتصال أو صلاحيات Firebase.<br><button type="button" class="fm-btn" id="fmRetryPosts">إعادة المحاولة</button></div>';const retry=$("fmRetryPosts");if(retry)retry.addEventListener("click",start);}msg("تعذر تحديث المنشورات مباشرة. تحقق من قواعد Firebase.",true);});
  }
  document.addEventListener("click",e=>{const b=e.target.closest("[data-fm-like]");if(b){toggleLike(b.dataset.fmLike);}});
  document.addEventListener("submit",e=>{const f=e.target.closest("[data-fm-comment]");if(f){e.preventDefault();const input=f.querySelector('[name="comment"]'),fileInput=f.querySelector(".fm-comment-file"),value=input.value,file=fileInput&&fileInput.files&&fileInput.files[0];if(!value.trim()&&!file){msg("اكتب تعليقاً أو أرفق صورة أو فيديو أو تسجيلاً صوتياً.",true);return;}const submit=f.querySelector('[type="submit"]');if(f.dataset.sending==="1")return;f.dataset.sending="1";if(submit){submit.disabled=true;submit.textContent="جارٍ الإرسال…";}addComment(f.dataset.fmComment,value,file).then(ok=>{if(ok){input.value="";if(fileInput)fileInput.value="";}}).finally(()=>{f.dataset.sending="0";if(submit){submit.disabled=false;submit.textContent="إرسال";}});}});
@@ -9166,7 +9167,7 @@ body:has(#loginView:not(.hidden)) .auth-separator{display:none!important}
  }
  function render(snap){
   const root=$("alamTraderSocialPostsList");if(!root)return;
-  const rows=snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.status==="active"&&x.kind==="post").sort((a,b)=>{
+  const rows=snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>(!x.kind||x.kind==="post")&&(!x.status||["active","published","approved"].includes(x.status))).sort((a,b)=>{
    const ts=x=>x.createdAt&&typeof x.createdAt.toMillis==="function"?x.createdAt.toMillis():0;
    return ts(b)-ts(a);
   });
@@ -9178,7 +9179,7 @@ body:has(#loginView:not(.hidden)) .auth-separator{display:none!important}
  function load(){
   const user=window.auth&&window.auth.currentUser;if(!user)return;
   install();if(off){off();off=null;}
-  off=window.db.collection("feedPosts").where("ownerUid","==",user.uid).limit(100).onSnapshot(render,e=>{
+  off=window.db.collection("feedPosts").where("ownerUid","==",user.uid).onSnapshot(render,e=>{
    console.warn("Trader profile posts:",e);const root=$("alamTraderSocialPostsList");if(root)root.innerHTML='<div class="notice">تعذر تحميل منشوراتك حالياً.</div>';
   });
  }
@@ -11356,3 +11357,20 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 }
 </style>
 
+
+<script id="alam-public-mixed-feed-all-posts-v1">
+(function(){
+ "use strict";
+ const $=id=>document.getElementById(id);
+ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ let stop=null;
+ function render(snap){
+  const root=$("alamPublicMixedFeedList");if(!root)return;
+  const rows=snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>(!x.kind||x.kind==="post")&&(!x.status||["active","published","approved"].includes(x.status))).sort((a,b)=>{const t=x=>x.createdAt&&typeof x.createdAt.toMillis==="function"?x.createdAt.toMillis():0;return t(b)-t(a);});
+  root.innerHTML=rows.length?rows.map(x=>{const media=typeof x.mediaUrl==="string"&&x.mediaUrl.startsWith("https://firebasestorage.googleapis.com/")?(String(x.mediaType||"").startsWith("video/")?'<video controls playsinline preload="metadata" style="width:100%;max-height:260px;border-radius:10px" src="'+esc(x.mediaUrl)+'"></video>':'<img loading="lazy" alt="" style="width:100%;max-height:260px;object-fit:cover;border-radius:10px" src="'+esc(x.mediaUrl)+'">'):"";const stamp=x.createdAt&&typeof x.createdAt.toDate==="function"?x.createdAt.toDate().toLocaleString("ar-IQ"):"";return '<article class="order" style="margin:8px 0;padding:12px"><strong>'+esc(x.ownerName||"مستخدم")+'</strong>'+(stamp?'<small class="muted"> · '+esc(stamp)+'</small>':"")+(x.caption?'<p>'+esc(x.caption)+'</p>':"")+media+'</article>';}).join(""):'<div class="empty">لا توجد منشورات عامة منشورة حالياً.</div>';
+ }
+ function start(){if(!window.db||!window.auth)return;if(stop)stop();stop=window.db.collection("feedPosts").orderBy("createdAt","desc").onSnapshot(render,e=>{console.warn("Public mixed feed:",e);const root=$("alamPublicMixedFeedList");if(root)root.innerHTML='<div class="notice">تعذر تحميل المنشورات العامة حالياً.</div>';});}
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
+ const prev=window.showPage;if(typeof prev==="function")window.showPage=function(id){const out=prev.apply(this,arguments);if(id==="customer-ads")start();return out;};
+})();
+</script>
