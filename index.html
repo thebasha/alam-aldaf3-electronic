@@ -12346,7 +12346,7 @@ body:has(#loginView:not(.hidden)) #loginView .entry-ad-arrow{color:#ffe08a!impor
 (function(){
  "use strict";
  const categories=[
-  {id:"doctors",icon:"🩺",title:"الأطباء والصحة",action:"doctor"},
+  {id:"doctors",icon:"🏥",title:"الأطباء والصحة",action:"doctor"},
   {id:"education",icon:"📚",title:"التعليم والتدريس",action:"teachers"},
   {id:"commerce",icon:"🛍️",title:"التجارة والأسواق",action:"trader"},
   {id:"offices",icon:"🏢",title:"المكاتب والخدمات",action:"office"},
@@ -12368,7 +12368,9 @@ body:has(#loginView:not(.hidden)) #loginView .entry-ad-arrow{color:#ffe08a!impor
   const html=categories.map(c=>'<button type="button" class="kulshi-home-category-card" data-kulshi-v2="'+c.id+'" aria-label="'+c.title+'"><span class="kulshi-category-icon" aria-hidden="true">'+c.icon+'</span><strong>'+c.title+'</strong></button>').join("");
   if(grid.dataset.kulshiV2!=="1"||grid.innerHTML!==html){grid.innerHTML=html;grid.dataset.kulshiV2="1";}
   grid.hidden=false;grid.removeAttribute("hidden");
-  grid.style.setProperty("display","flex","important");
+  grid.style.setProperty("display","grid","important");
+   grid.style.setProperty("grid-template-columns","repeat(7,minmax(0,1fr))","important");
+   grid.style.setProperty("grid-auto-flow","row","important");
   const ad=home.querySelector(".alam-ad-banner")||home.querySelector(".alam-unified-ad-zone");
   if(ad&&grid.parentElement===home&&grid.previousElementSibling!==ad)ad.insertAdjacentElement("afterend",grid);
  }
