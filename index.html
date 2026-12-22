@@ -877,6 +877,48 @@ body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-separator
 </style>
 <style id="show-home-approved-k-mark-v2">.alam-home-brand-mark{display:inline-flex!important;visibility:visible!important;opacity:1!important}.alam-home-brand-mark img{width:42px!important;height:42px!important;object-fit:contain!important}</style>
 
+<style id="kulshi-home-black-screen-recovery-v1">
+/* Keep the approved home content visible after auth recovery. The previous
+   direct-child rule hid the ad strip and the fixed dock could cover content. */
+#appView #home > .alam-ad-banner,
+#appView #home > #kulshi-approved-home-sections {
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+}
+#appView #home > .alam-ad-banner {
+  position:relative!important;
+  inset:auto!important;
+  width:100%!important;
+  margin:0 0 8px!important;
+  z-index:1!important;
+}
+#appView #home > #kulshi-approved-home-sections {
+  position:relative!important;
+  inset:auto!important;
+  transform:none!important;
+  width:100%!important;
+  max-width:none!important;
+  margin:8px 0!important;
+  padding:8px!important;
+  background:#f5f9fd!important;
+  border:1px solid #cbd9e8!important;
+  border-radius:12px!important;
+  z-index:1!important;
+}
+#appView #home .kulshi-approved-sections-grid {
+  display:grid!important;
+  visibility:visible!important;
+  opacity:1!important;
+}
+#appView #home .kulshi-approved-sections-grid>button {
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+}
+#appView #home {min-height:55vh!important;background:#f5f9fd!important;color:#102b49!important}
+#appView #home .alam-home-brand {display:flex!important;visibility:visible!important;opacity:1!important}
+</style>
 <style id="alam-community-dock-approved">
 /* Show only the four approved home sections; keep the brand header and dock. */
 #home > :not(.alam-home-brand):not(.community-hub) { display:none !important; }
@@ -2863,7 +2905,7 @@ async function showApp(){if(window.__kulshiAppReady)return;if(window.__kulshiApp
  document.getElementById("sendDirectPushBtn").addEventListener("click",async()=>{const b=document.getElementById("sendDirectPushBtn"),state=document.getElementById("directPushState");b.disabled=true;state.textContent="جارٍ الإرسال…";try{const audience=document.getElementById("directPushAudience").value;const result=await walletFunctions.httpsCallable("sendAppPushNotification")({title:document.getElementById("directPushTitle").value,body:document.getElementById("directPushBody").value,audience,targetUid:document.getElementById("directPushUid").value.trim()});state.textContent="اكتمل الإرسال إلى "+result.data.sent+" جهاز، وتعذر الإرسال إلى "+result.data.failed+". الأجهزة المسجلة: "+result.data.registeredDevices+".";}catch(e){state.textContent=e.message||"تعذر إرسال الإشعار.";}finally{b.disabled=false;}});
 })();
 
-applyLang();const startupTasks=[["المنشورات",loadApprovedListings],["المحفظة الرقمية",loadWalletAccount],["الملف الشخصي",loadProfileEditor],["الرسائل والشكاوى",loadMyFeedback],["صلاحيات المدير",checkAdminAccess],["طلب معلومات التحقق",loadMemberVerificationRequest],["اشتراك التاجر",loadTraderSubscription]];startupTasks.forEach(([label,task])=>{Promise.resolve().then(task).catch(error=>console.error("App startup task failed ("+label+"):",error));});Promise.resolve().then(loadAppContentFeed).catch(error=>console.error("App content feed startup:",error));if(new URLSearchParams(window.location.search).get("openAdmin")==="1"){setTimeout(async()=>{try{if(await checkAdminAccess()){await loadAdminDashboard();showPage("adminDashboard");$("nav")?.classList.add("hidden");setLoginStatus("مرحباً بك في مركز إدارة كلشي يمك.","success");}}catch(error){console.error("Owner dashboard auto-open:",error);setLoginStatus(error.message||"تعذر فتح مركز الإدارة.","error");}},450);}if(window.startAdMob)try{window.startAdMob();}catch(error){console.error("AdMob startup:",error);}window.__kulshiAppReady=true;}catch(error){console.error("Application startup failed:",error);const appNode=document.getElementById("appView"),loginNode=document.getElementById("loginView"),navNode=document.getElementById("nav"),homeNode=document.getElementById("home");if(appNode&&homeNode&&homeNode.classList.contains("page")){loginNode?.classList.add("hidden");appNode.classList.remove("hidden");navNode?.classList.remove("hidden");document.querySelectorAll("#appView .page").forEach(page=>page.classList.toggle("active",page.id==="home"));window.__kulshiAppReady=true;let warning=document.getElementById("kulshiStartupWarning");if(!warning){warning=document.createElement("div");warning.id="kulshiStartupWarning";warning.setAttribute("role","status");warning.style.cssText="position:fixed;z-index:99999;top:8px;left:8px;right:8px;padding:9px 12px;border-radius:10px;background:#fff3cd;color:#664d03;border:1px solid #ffecb5;font-size:13px;text-align:center";document.body.appendChild(warning);}warning.textContent="تم فتح الصفحة الرئيسية، لكن تعذر تحميل بعض الخدمات. يمكنك متابعة استخدام التطبيق.";console.error("App startup recovered to home after a non-fatal initialization error.");}else{window.__kulshiAppReady=false;appNode?.classList.add("hidden");navNode?.classList.add("hidden");loginNode?.classList.remove("hidden");const message=document.getElementById("authMessage");if(message){message.textContent="تعذر فتح واجهة التطبيق. تحقق من الاتصال ثم أعد المحاولة.";message.dataset.state="error";}}throw error;}finally{window.__kulshiAppPromise=null;}})();return window.__kulshiAppPromise;}
+applyLang();const startupTasks=[["المنشورات",loadApprovedListings],["المحفظة الرقمية",loadWalletAccount],["الملف الشخصي",loadProfileEditor],["الرسائل والشكاوى",loadMyFeedback],["صلاحيات المدير",checkAdminAccess],["طلب معلومات التحقق",loadMemberVerificationRequest],["اشتراك التاجر",loadTraderSubscription]];startupTasks.forEach(([label,task])=>{Promise.resolve().then(task).catch(error=>console.error("App startup task failed ("+label+"):",error));});Promise.resolve().then(loadAppContentFeed).catch(error=>console.error("App content feed startup:",error));if(new URLSearchParams(window.location.search).get("openAdmin")==="1"){setTimeout(async()=>{try{if(await checkAdminAccess()){await loadAdminDashboard();showPage("adminDashboard");$("nav")?.classList.add("hidden");setLoginStatus("مرحباً بك في مركز إدارة كلشي يمك.","success");}}catch(error){console.error("Owner dashboard auto-open:",error);setLoginStatus(error.message||"تعذر فتح مركز الإدارة.","error");}},450);}if(window.startAdMob)try{window.startAdMob();}catch(error){console.error("AdMob startup:",error);}window.__kulshiAppReady=true;}catch(error){console.error("Application startup failed:",error);const appNode=document.getElementById("appView"),loginNode=document.getElementById("loginView"),navNode=document.getElementById("nav"),homeNode=document.getElementById("home");if(appNode&&homeNode&&homeNode.classList.contains("page")){loginNode?.classList.add("hidden");appNode.classList.remove("hidden");navNode?.classList.remove("hidden");document.querySelectorAll("#appView .page").forEach(page=>page.classList.toggle("active",page.id==="home"));window.__kulshiAppReady=true;let warning=document.getElementById("kulshiStartupWarning");if(!warning){warning=document.createElement("div");warning.id="kulshiStartupWarning";warning.setAttribute("role","status");warning.style.cssText="position:fixed;z-index:99999;top:8px;left:8px;right:8px;padding:9px 12px;border-radius:10px;background:#fff3cd;color:#664d03;border:1px solid #ffecb5;font-size:13px;text-align:center";document.body.appendChild(warning);}warning.textContent="تم فتح الصفحة الرئيسية مع تعذر خطوة تهيئة: "+String(error?.message||error||"خطأ غير معروف").slice(0,220);console.error("App startup recovered to home after initialization error:",error);}else{window.__kulshiAppReady=false;appNode?.classList.add("hidden");navNode?.classList.add("hidden");loginNode?.classList.remove("hidden");const message=document.getElementById("authMessage");if(message){message.textContent="تعذر فتح واجهة التطبيق. تحقق من الاتصال ثم أعد المحاولة.";message.dataset.state="error";}}throw error;}finally{window.__kulshiAppPromise=null;}})();return window.__kulshiAppPromise;}
 async function checkAdminAccess(){
  const btn=$("openAdminBtn"),state=$("adminAccessState"),user=auth&&auth.currentUser;
  if(!user){
