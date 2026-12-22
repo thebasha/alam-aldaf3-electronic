@@ -6823,9 +6823,11 @@ document.addEventListener("click",function(e){const b=e.target.closest("[data-co
 #alamHomeNavAdBar .home-icon-shortcuts-top button{flex:0 0 58px!important;width:58px!important;min-width:58px!important;height:48px!important;min-height:48px!important;padding:3px 2px!important;display:flex!important;align-items:center!important;justify-content:center!important;border:1px solid #b5d1e5!important;border-radius:9px!important;background:linear-gradient(145deg,#fff,#eaf4fb)!important;color:#123b5b!important;box-shadow:none!important;gap:1px!important}
 #alamHomeNavAdBar .home-icon-shortcuts-top button>span{width:23px!important;height:23px!important;display:grid!important;place-items:center;font-size:16px!important}
 #alamHomeNavAdBar .home-icon-shortcuts-top button::after{content:attr(aria-label);display:block;max-width:54px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:8px;font-weight:800;line-height:1.1;color:#123b5b}
-#alamHomeNavAdBar .alam-ad-banner{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;overflow:hidden!important}
-#alamHomeNavAdBar .alam-ad-google-slot,#alamHomeNavAdBar .alam-revenue-ad-bar,#alamHomeNavAdBar .alam-unified-ad-row{display:none!important}
-#alamHomeNavAdBar #alamUnifiedTickerMount{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important}
+/* The navigation strip contains shortcuts only; ads and earnings are placed at the bottom of home. */
+#appView #home > .alam-ad-banner{order:5!important;display:flex!important;visibility:visible!important;opacity:1!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;padding:0!important;overflow:hidden!important}
+#appView #home > .alam-ad-banner .alam-ad-google-slot,
+#appView #home > .alam-ad-banner .alam-revenue-ad-bar{display:flex!important;visibility:visible!important;opacity:1!important}
+#appView #home > .alam-ad-banner #alamUnifiedTickerMount{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important}
 #alamHomeNavAdBar #bashaNewsTicker{width:100%!important;max-width:100%!important;margin:0!important;padding:5px 8px!important;border-radius:8px!important;min-height:30px!important;box-shadow:none!important}
 #alamHomeNavAdBar #bashaNewsTicker .ticker-label{font-size:10px!important;gap:4px!important}
 #alamHomeNavAdBar #bashaNewsTicker .ticker-item{font-size:11px!important}
@@ -6860,7 +6862,8 @@ document.addEventListener("click",function(e){const b=e.target.closest("[data-co
   head.appendChild(mark);bar.appendChild(head);
   sections.insertAdjacentElement("afterend",bar);
   bar.appendChild(root);
-  if(ad)bar.appendChild(ad);
+  /* Keep the complete ad + earnings block as the final homepage item. */
+  if(ad){home.appendChild(ad);ad.style.setProperty("order","5","important");}
   if(oldWrap){oldWrap.remove();}
   const details=document.getElementById("homeShortcutDetails");if(details)details.remove();
   if(brand)brand.remove();
@@ -8747,7 +8750,7 @@ window.loadStadiumsPage=loadStadiumsPage;
 #appView #home{display:flex!important;flex-direction:column!important;gap:0!important;padding:0!important}
 #appView #home .alam-home-brand{margin:0!important}
 #appView #home #kulshiHomeCategoryGrid{order:2!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#fff!important}
-#appView #home .alam-ad-banner{order:1!important;width:100%!important;margin:0!important;padding:0!important}
+#appView #home .alam-ad-banner{order:5!important;width:100%!important;margin:0!important;padding:0!important}
 /* Sections begin the homepage content, before the ad and earnings strip. */
 #appView #home #kulshiHomeCategoryGrid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#fff!important}
 #appView #home #kulshiHomeCategoryGrid>.kulshi-home-category-card{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;aspect-ratio:1/1!important;min-height:0!important;margin:0!important;padding:7px 3px!important;border:1px solid #e0e8f2!important;border-radius:0!important;box-shadow:none!important;background:#fff!important}
