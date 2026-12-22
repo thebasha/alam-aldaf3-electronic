@@ -919,6 +919,21 @@ body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-separator
 #appView #home {min-height:55vh!important;background:#f5f9fd!important;color:#102b49!important}
 #appView #home .alam-home-brand {display:flex!important;visibility:visible!important;opacity:1!important}
 </style>
+<style id="kulshi-home-single-owner-visibility-v1">
+/* Single homepage owner: keep the live ad zone, category grid, search and feed visible. */
+#appView #home > .alam-ad-banner,
+#appView #home #kulshiHomeCategoryGrid,
+#appView #home #kulshiHomeCategoryDetails,
+#appView #home #kulshiUnifiedFeed,
+#appView #home .alam-home-search,
+#appView #home .store-search,
+#appView #home .store-tabs {
+ display: revert!important;
+ visibility: visible!important;
+ opacity: 1!important;
+}
+#appView #home #kulshiHomeCategoryGrid {display:grid!important}
+</style>
 <style id="alam-community-dock-approved">
 /* Show only the four approved home sections; keep the brand header and dock. */
 #home > :not(.alam-home-brand):not(.community-hub) { display:none !important; }
@@ -8846,7 +8861,7 @@ window.loadStadiumsPage=loadStadiumsPage;
   const posts=$("fmPosts");if(posts&&posts.parentElement!==feed)feed.appendChild(posts);
   const oldAll=$("alamHomeAllPosts");if(oldAll&&oldAll!==feed)oldAll.style.setProperty("display","none","important");
   ["alamHomeCleanSections","alamHomeCleanNav","homeListingTabs","marketplaceTypeTabs","alamAlibabaCategoryBrowse"].forEach(id=>{const el=$(id);if(el)el.style.setProperty("display","none","important");});
-  home.querySelectorAll(".community-hub,.home-friday-preview,.alam-home-products-head,.alam-publish-cta,.alam-home-search,.store-search,.store-tabs").forEach(el=>el.style.setProperty("display","none","important"));
+  home.querySelectorAll(".community-hub,.home-friday-preview,.alam-home-products-head,.alam-publish-cta").forEach(el=>el.style.setProperty("display","none","important"));
  }
  function showDetails(id){
   const c=categories.find(x=>x.id===id),box=$("kulshiHomeCategoryDetails");if(!c||!box)return;
@@ -10999,53 +11014,8 @@ body:has(#loginView:not(.hidden)) #loginView :is(.entry-skyline,.entry-dome,.ent
 }
 </style>
 <script id="kulshi-home-layout-single-controller-v12">
-(function(){
- "use strict";
- function setDisplay(el,value){
-  if(!el)return;
-  if(el.style.getPropertyValue("display")!==value||el.style.getPropertyPriority("display")!=="important")
-   el.style.setProperty("display",value,"important");
- }
- function place(){
-  var home=document.getElementById("home");
-  var panel=document.getElementById("alamHomeCleanPanel");
-  if(!home||!panel)return;
-  var ad=document.getElementById("alamHomeCleanAd");
-  var pinned=document.getElementById("alamHomeUnifiedCategories");
-  var nav=document.getElementById("alamHomeCleanNav");
-  var posts=document.getElementById("alamHomeAllPosts");
-  if(ad&&ad.parentElement!==panel)panel.appendChild(ad);
-  if(pinned&&pinned.parentElement!==panel)panel.appendChild(pinned);
-  if(nav&&nav.parentElement!==panel)panel.appendChild(nav);
-  if(ad&&pinned&&pinned.previousElementSibling!==ad)ad.insertAdjacentElement("afterend",pinned);
-  if(pinned&&nav&&nav.previousElementSibling!==pinned)pinned.insertAdjacentElement("afterend",nav);
-  if(posts&&(posts.parentElement!==home||posts.previousElementSibling!==panel))panel.insertAdjacentElement("afterend",posts);
-  var active=home.classList.contains("active");
-  setDisplay(pinned,"none");
-  setDisplay(nav,"none");
-  var tabs=document.getElementById("homeMainTabs");
-  if(tabs&&nav&&tabs.parentElement!==nav)nav.appendChild(tabs);
-  if(tabs)setDisplay(tabs,"none");
- }
- function start(){
-  place();
-  var home=document.getElementById("home");
-  if(home&&!home.dataset.kulshiHomeLayoutV12){
-   home.dataset.kulshiHomeLayoutV12="1";
-   if(window.MutationObserver){
-    new MutationObserver(place).observe(home,{attributes:true,attributeFilter:["class"]});
-   }
-  }
-  window.addEventListener("pageshow",place);
-  window.addEventListener("hashchange",place);
-  window.addEventListener("popstate",place);
-  setTimeout(place,300);
-  setTimeout(place,1000);
- }
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});
- else start();
- window.addEventListener("load",start);
-})();
+/* Disabled: homepage placement and visibility are owned by kulshi-home-category-order-v1.
+   This legacy controller moved and hid the old category/nav elements after login. */
 </script>
 
 
