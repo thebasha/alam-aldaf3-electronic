@@ -25,6 +25,8 @@ const files = [
   "kulshi-personal-features.css",
   "friday-market-reels.js",
   "friday-market-reels.css",
+  "kulshi-visual-editor.js",
+  "kulshi-social-hub.js",
   "site.webmanifest"
 ];
 
