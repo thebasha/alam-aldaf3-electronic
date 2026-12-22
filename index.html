@@ -11422,3 +11422,79 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();
 </script>
+<style id="kulshi-sections-only-nav-v1">
+/* صفحة الأقسام: شريط أفقي واحد للأقسام، ثم منتجات القسم المختار مباشرة. */
+#appView #services #marketplaceCategoryManager{display:none!important}
+#appView #services #serviceListingCategories{
+ display:flex!important;flex-wrap:nowrap!important;align-items:stretch!important;
+ gap:6px!important;width:100%!important;max-width:100%!important;
+ margin:0!important;padding:5px 2px 9px!important;
+ overflow-x:auto!important;overflow-y:hidden!important;
+ white-space:nowrap!important;direction:rtl!important;
+ -webkit-overflow-scrolling:touch!important;scrollbar-width:thin!important;
+ overscroll-behavior-x:contain!important;
+}
+#appView #services #serviceListingCategories>.service{
+ display:flex!important;flex:0 0 auto!important;flex-direction:row!important;
+ align-items:center!important;justify-content:center!important;gap:6px!important;
+ width:auto!important;min-width:max-content!important;min-height:42px!important;
+ height:42px!important;margin:0!important;padding:7px 12px!important;
+ border:1px solid var(--line,#dce5ed)!important;border-radius:22px!important;
+ background:var(--white,#fff)!important;color:var(--ink,#17324d)!important;
+ box-shadow:none!important;
+}
+#appView #services #serviceListingCategories>.service .service-icon{
+ display:inline-flex!important;flex:0 0 auto!important;
+ width:22px!important;height:22px!important;min-width:22px!important;
+ margin:0!important;font-size:15px!important;border-radius:50%!important;
+}
+#appView #services #serviceListingCategories>.service strong{
+ display:inline!important;font-size:12px!important;font-weight:800!important;
+ white-space:nowrap!important;
+}
+#appView #services #serviceListingCategories>.service small{display:none!important}
+#appView #services #serviceListingCategories>.service.active{
+ background:var(--blue,#087f91)!important;color:#fff!important;
+ border-color:var(--blue,#087f91)!important;
+}
+#appView #services #serviceListingProducts{display:block!important;margin:4px 0 0!important;padding:0!important}
+#appView #services #serviceListingProducts .store-grid{
+ display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ gap:6px!important;
+}
+#appView #services #serviceListingProducts .store-item{min-width:0!important}
+#appView #services #serviceListingProducts .store-item img{
+ width:100%!important;aspect-ratio:1/1!important;height:auto!important;object-fit:cover!important;
+}
+#appView #services #serviceListingProducts>.panel.empty{margin:4px 0!important}
+#appView #services>#serviceListingProducts~button.service{display:none!important}
+@media(max-width:380px){
+ #appView #services #serviceListingProducts .store-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+</style>
+<script id="kulshi-sections-only-nav-v1">
+(function(){
+ "use strict";
+ function setup(){
+  const page=document.getElementById("services"),root=document.getElementById("serviceListingCategories");
+  if(!page||!root)return;
+  root.setAttribute("role","tablist");root.setAttribute("aria-label","أقسام المنتجات");
+  root.querySelectorAll("[data-service-listing-cat]").forEach(b=>{
+   b.setAttribute("role","tab");
+   b.setAttribute("aria-selected",b.classList.contains("active")?"true":"false");
+  });
+  if(root.dataset.kulshiNavReady==="1")return;
+  root.dataset.kulshiNavReady="1";
+  root.addEventListener("click",e=>{
+   const b=e.target.closest("[data-service-listing-cat]");if(!b)return;
+   root.querySelectorAll("[data-service-listing-cat]").forEach(x=>{
+    const active=x===b;x.classList.toggle("active",active);x.setAttribute("aria-selected",active?"true":"false");
+   });
+  });
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",setup,{once:true});else setup();
+ const old=window.showPage;
+ if(typeof old==="function")window.showPage=function(id){old(id);if(id==="services")setTimeout(setup,0);};
+ document.addEventListener("click",e=>{if(e.target.closest('#nav [data-go="services"]'))setTimeout(setup,0);});
+})();
+</script>
