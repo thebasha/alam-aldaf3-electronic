@@ -500,6 +500,70 @@ button:focus-visible{outline:2px solid #d9a92e!important;outline-offset:2px}
 .alam-home-brand-mark{display:inline-flex;align-items:center;justify-content:center}
 .alam-home-brand-mark img{width:42px;height:42px;object-fit:contain;display:block}
 
+
+
+/* Responsive login layout: phone, tablet and desktop */
+body:has(#loginView:not(.hidden)){min-height:100svh;overflow-x:hidden}
+body:has(#loginView:not(.hidden)) .shell{width:100%;max-width:100%;min-height:100svh;margin:0 auto;padding:clamp(8px,2.2vw,28px);display:flex;align-items:center;justify-content:center}
+body:has(#loginView:not(.hidden)) #loginView{width:100%;max-width:560px;min-width:0;margin:0 auto;padding:clamp(8px,2vw,18px);box-sizing:border-box}
+body:has(#loginView:not(.hidden)) .kulshi-reference-login-brand{width:100%;box-sizing:border-box}
+body:has(#loginView:not(.hidden)) .auth-card{width:100%;min-width:0;box-sizing:border-box}
+body:has(#loginView:not(.hidden)) .auth-card *{box-sizing:border-box}
+body:has(#loginView:not(.hidden)) .auth-card .field input,
+body:has(#loginView:not(.hidden)) .auth-card .password-control,
+body:has(#loginView:not(.hidden)) .auth-card select{width:100%;max-width:100%;min-width:0}
+body:has(#loginView:not(.hidden)) .auth-options{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+body:has(#loginView:not(.hidden)) .auth-remember{min-width:0;display:flex;align-items:center;gap:7px}
+body:has(#loginView:not(.hidden)) .auth-remember span{overflow-wrap:anywhere}
+body:has(#loginView:not(.hidden)) .kulshi-social-icons{display:flex;justify-content:center;align-items:center;gap:14px;margin:15px auto}
+body:has(#loginView:not(.hidden)) .kulshi-social-icons .auth-provider{width:46px;height:46px;min-width:46px;display:grid;place-items:center}
+body:has(#loginView:not(.hidden)) .kulshi-social-icons svg{width:23px;height:23px}
+body:has(#loginView:not(.hidden)) .auth-login,
+body:has(#loginView:not(.hidden)) .auth-register{width:100%;max-width:100%}
+@media(min-width:900px){
+ body:has(#loginView:not(.hidden)) .shell{max-width:1120px;padding:34px}
+ body:has(#loginView:not(.hidden)) #loginView{max-width:1020px;display:grid;grid-template-columns:minmax(280px,.82fr) minmax(420px,1.18fr);grid-template-areas:"brand form";align-items:center;gap:clamp(24px,4vw,56px)}
+ body:has(#loginView:not(.hidden)) .kulshi-reference-login-brand{grid-area:brand;padding:28px 18px}
+ body:has(#loginView:not(.hidden)) .kulshi-reference-login-brand .kr-emblem img{width:clamp(76px,9vw,112px);height:clamp(76px,9vw,112px)}
+ body:has(#loginView:not(.hidden)) .kulshi-reference-login-brand h1{font-size:clamp(42px,5vw,64px)}
+ body:has(#loginView:not(.hidden)) .auth-card{grid-area:form;padding:clamp(24px,3vw,36px)}
+ body:has(#loginView:not(.hidden)) .auth-card .field input{min-height:54px}
+}
+@media(min-width:600px) and (max-width:899px){
+ body:has(#loginView:not(.hidden)) #loginView{max-width:600px;padding:18px}
+ body:has(#loginView:not(.hidden)) .kulshi-reference-login-brand{padding:16px 10px 20px}
+}
+@media(max-width:599px){
+ body:has(#loginView:not(.hidden)) .shell{display:block;padding:0 0 max(14px,env(safe-area-inset-bottom))}
+ body:has(#loginView:not(.hidden)) #loginView{max-width:480px;padding:8px 12px 18px}
+ body:has(#loginView:not(.hidden)) .kulshi-reference-login-brand{padding:12px 8px 14px}
+ body:has(#loginView:not(.hidden)) .kulshi-reference-login-brand .kr-emblem img{width:48px;height:48px}
+ body:has(#loginView:not(.hidden)) .kulshi-reference-login-brand h1{font-size:clamp(27px,8vw,38px)}
+ body:has(#loginView:not(.hidden)) .kulshi-reference-login-brand b{letter-spacing:4px}
+ body:has(#loginView:not(.hidden)) .auth-card{padding:clamp(14px,4vw,20px);border-radius:20px}
+ body:has(#loginView:not(.hidden)) .auth-title{margin-bottom:12px}
+ body:has(#loginView:not(.hidden)) .auth-title h2{font-size:clamp(19px,5.5vw,23px)}
+ body:has(#loginView:not(.hidden)) .auth-role-switch{margin:12px 0 15px}
+ body:has(#loginView:not(.hidden)) .auth-role-switch button{padding:11px 5px;font-size:14px}
+ body:has(#loginView:not(.hidden)) .auth-card .field{margin:11px 0}
+ body:has(#loginView:not(.hidden)) .auth-card .field input{min-height:48px;padding:12px}
+ body:has(#loginView:not(.hidden)) .auth-options{align-items:flex-start}
+ body:has(#loginView:not(.hidden)) .auth-remember{font-size:12px}
+ body:has(#loginView:not(.hidden)) .auth-link{font-size:13px}
+}
+@media(max-width:360px){
+ body:has(#loginView:not(.hidden)) #loginView{padding-left:8px;padding-right:8px}
+ body:has(#loginView:not(.hidden)) .auth-card{padding:13px}
+ body:has(#loginView:not(.hidden)) .kulshi-reference-login-brand p{font-size:12px}
+ body:has(#loginView:not(.hidden)) .auth-role-switch button{font-size:12px}
+ body:has(#loginView:not(.hidden)) .auth-remember{font-size:11px}
+}
+@media(max-height:720px) and (min-width:600px){
+ body:has(#loginView:not(.hidden)) .shell{align-items:flex-start}
+ body:has(#loginView:not(.hidden)) #loginView{padding-top:8px;padding-bottom:12px}
+ body:has(#loginView:not(.hidden)) .kulshi-reference-login-brand{padding-top:8px;padding-bottom:10px}
+}
+
 </style>
 <script src="./firebase.bundle.js?v=20261208-1"></script>
 <script async src="./auth-login-standalone.js?v=20261221-3"></script>
