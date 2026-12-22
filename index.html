@@ -12368,7 +12368,7 @@ body:has(#loginView:not(.hidden)) #loginView .entry-ad-arrow{color:#ffe08a!impor
  const ordered=()=>order.map(id=>categories.find(c=>c.id===id)).filter(Boolean);
  function paint(){
   const home=$("home"),grid=$("kulshiHomeCategoryGrid");if(!home||!grid)return;
-  const markup=ordered().map(c=>'<button type="button" class="kulshi-home-category-card" data-kulshi-v2="'+c.id+'" aria-label="'+c.title+'"><span class="kulshi-category-icon" aria-hidden="true">'+c.icon+'</span><strong>'+c.title+'</strong><span class="kulshi-category-move"><button type="button" data-kulshi-move="-1" aria-label="تحريك إلى اليمين">◀</button><button type="button" data-kulshi-move="1" aria-label="تحريك إلى اليسار">▶</button></span></button>').join("");
+  const markup=ordered().map(c=>'<div role="group" tabindex="0" class="kulshi-home-category-card" data-kulshi-v2="'+c.id+'" aria-label="'+c.title+'"><span class="kulshi-category-icon" aria-hidden="true">'+c.icon+'</span><strong>'+c.title+'</strong><span class="kulshi-category-move"><button type="button" data-kulshi-move="-1" aria-label="تحريك إلى اليمين">◀</button><button type="button" data-kulshi-move="1" aria-label="تحريك إلى اليسار">▶</button></span></div>').join("");
   if(grid.dataset.kulshiV2!=="1"||grid.innerHTML!==markup){grid.innerHTML=markup;grid.dataset.kulshiV2="1";}
   grid.classList.toggle("is-arranging",arranging);grid.hidden=false;grid.removeAttribute("hidden");grid.style.setProperty("display","flex","important");
   const ad=home.querySelector(".alam-ad-banner")||home.querySelector(".alam-unified-ad-zone");
@@ -12409,8 +12409,8 @@ body:has(#loginView:not(.hidden)) #loginView .entry-ad-arrow{color:#ffe08a!impor
   const move=e.target.closest("[data-kulshi-move]");
   if(move){e.preventDefault();e.stopPropagation();if(!arranging)return;const card=move.closest("[data-kulshi-v2]"),from=order.indexOf(card&&card.dataset.kulshiV2),to=from+Number(move.dataset.kulshiMove);if(from<0||to<0||to>=order.length)return;[order[from],order[to]]=[order[to],order[from]];paint();saveOrder();return;}
   if(e.target.closest("#kulshiHomeArrangeButton")){arranging=!arranging;paint();if(!arranging)saveOrder();return;}
-  const button=e.target.closest("[data-kulshi-v2]");if(!button||arranging)return;
-  const c=categories.find(x=>x.id===button.dataset.kulshiV2);if(c)runAction(c);
+  const card=e.target.closest("[data-kulshi-v2]");if(!card||arranging)return;
+  const c=categories.find(x=>x.id===card.dataset.kulshiV2);if(c)runAction(c);
  });
  function start(){
   paint();const home=$("home");if(home&&window.MutationObserver){let queued=false;new MutationObserver(()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;paint();});}).observe(home,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden"]});}
