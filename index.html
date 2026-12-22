@@ -11367,7 +11367,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   drag.moved=true;
   const target=document.elementFromPoint(e.clientX,e.clientY)?.closest("#kulshiHomeCategoryGrid [data-kulshi-v2]");
   if(target&&target.dataset.kulshiV2!==drag.lastTarget){
-   if(moveCard(drag.id,target.dataset.kulshiV2)){drag.id=target.dataset.kulshiV2;drag.lastTarget=target.dataset.kulshiV2;}
+   if(moveCard(drag.id,target.dataset.kulshiV2)){drag.lastTarget=target.dataset.kulshiV2;}
   }
   e.preventDefault();
  },{passive:false});
