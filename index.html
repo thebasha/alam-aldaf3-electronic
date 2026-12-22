@@ -11394,6 +11394,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
    const other=(window.__alamUnifiedRequests||[]).filter(x=>!(x.kind===kind&&x.sourceUid===uid));
    const rows=s.docs.map(d=>{const x=d.data()||{},created=x.createdAt,ms=created&&created.toMillis?created.toMillis():0;
     if(kind==="transport-mine"||kind==="transport-driver")return {id:d.id,kind,sourceUid:uid,ms,date:dateLabel(created),icon:"🚕",title:x.kind==="delivery"?"طلب توصيل":x.kind==="cargo"?"طلب نقل حمولة":"طلب تكسي / نقل",direction:kind==="transport-driver"?"طلب وارد للسائق":"طلب أرسلته",status:x.status,details:[x.destination?"الوجهة: "+x.destination:"",x.notes||""].filter(Boolean).join(" · ")};
+    if(kind==="service")return {id:d.id,kind,sourceUid:uid,ms,date:dateLabel(created),icon:"📋",title:x.title||x.serviceId||"طلب خدمة",direction:"طلب خدمة أرسلته",status:x.status,details:[x.info||"",x.notes||""].filter(Boolean).join(" · "),amount:Number(x.amount||0)?Number(x.amount).toLocaleString("en-US")+" د.ع":""};
     const isSeller=kind==="product-seller";
     return {id:d.id,kind,sourceUid:uid,ms,date:dateLabel(created),icon:"🛒",title:"طلب بضاعة: "+(x.productTitle||"منتج"),direction:isSeller?"طلب وارد من مشتري":"طلب شراء أرسلته",status:x.status||x.paymentStatus,details:(isSeller?"المشتري: "+(x.buyerName||"مستخدم"):"البائع: "+(x.sellerName||"تاجر"))+" · الكمية: "+Number(x.quantity||0),amount:(Number(x.totalIQD||0)).toLocaleString("en-US")+" د.ع"};
    });
