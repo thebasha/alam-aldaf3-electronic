@@ -9244,6 +9244,38 @@ body:has(#loginView:not(.hidden)) .auth-separator{display:none!important}
 })();
 </script>
 
+
+
+<style id="kulshi-hide-brand-header-lift-home-v1">
+/* Remove the large bilingual Kulshi brand panel shown above the entry view. */
+body:has(#loginView:not(.hidden)) #loginView>.kulshi-reference-login-brand{
+ display:none!important;
+ visibility:hidden!important;
+ height:0!important;
+ min-height:0!important;
+ max-height:0!important;
+ margin:0!important;
+ padding:0!important;
+ overflow:hidden!important;
+}
+/* Once signed in, remove the oversized top brand/header block so Home starts higher. */
+body:has(#appView:not(.hidden)) .shell>header.top{
+ display:none!important;
+}
+/* Keep the home advertising strip and category launcher at the top edge. */
+body:has(#appView:not(.hidden)) #appView #home.page.active{
+ padding-top:0!important;
+ margin-top:0!important;
+}
+body:has(#appView:not(.hidden)) #appView #home.page.active>.alam-ad-banner,
+body:has(#appView:not(.hidden)) #appView #home.page.active>.alam-unified-ad-zone{
+ margin-top:0!important;
+}
+body:has(#appView:not(.hidden)) #appView #home.page.active>#kulshiHomeCategoryGrid{
+ margin-top:0!important;
+}
+</style>
+
 </body>
 
 <style id="alam-home-main-sections-unified-v4">
