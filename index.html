@@ -9119,6 +9119,51 @@ body:has(#loginView:not(.hidden)) .auth-separator{display:none!important}
 #appView #home.page.active>#kulshi-approved-home-sections{display:none!important}
 </style>
 
+
+<style id="kulshi-home-three-block-order-v2">
+/* Exact home-only order: advertising/revenue, 14 categories, public posts. */
+#appView #home.page.active{display:flex!important;flex-direction:column!important;gap:0!important}
+#appView #home.page.active>.alam-home-brand{order:0!important}
+#appView #home.page.active>.alam-ad-banner,
+#appView #home.page.active>.alam-unified-ad-zone{order:1!important;position:relative!important;inset:auto!important;transform:none!important;float:none!important;clear:both!important;display:flex!important;flex-direction:column!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;margin:0 0 10px!important;padding:0!important;z-index:1!important}
+#appView #home.page.active>#kulshiHomeCategoryGrid{order:2!important;position:relative!important;inset:auto!important;transform:none!important;float:none!important;clear:both!important;display:flex!important;flex-flow:row nowrap!important;direction:rtl!important;align-items:stretch!important;width:100%!important;min-height:82px!important;height:auto!important;margin:0 0 12px!important;padding:6px!important;gap:5px!important;overflow-x:auto!important;overflow-y:hidden!important;box-sizing:border-box!important}
+#appView #home.page.active>#kulshiHomeCategoryGrid>.kulshi-home-category-card{flex:0 0 clamp(76px,20%,142px)!important;min-width:76px!important;max-width:142px!important;min-height:78px!important;height:auto!important;margin:0!important;position:relative!important;transform:none!important}
+#appView #home.page.active>#kulshiUnifiedFeed{order:3!important;display:block!important;position:relative!important;inset:auto!important;transform:none!important;float:none!important;clear:both!important;width:100%!important;max-width:100%!important;height:auto!important;max-height:none!important;overflow:visible!important;margin:0 0 18px!important;padding:0!important}
+#appView #home.page.active>#kulshiUnifiedFeed #fmPosts{display:grid!important;visibility:visible!important;opacity:1!important;height:auto!important;max-height:none!important;overflow:visible!important}
+#appView #home.page.active>*:not(.alam-home-brand):not(.alam-ad-banner):not(.alam-unified-ad-zone):not(#kulshiHomeCategoryGrid):not(#kulshiUnifiedFeed){order:4!important}
+#appView #home.page.active>#kulshi-approved-home-sections{display:none!important}
+</style>
+<script id="kulshi-home-three-block-order-v2">
+(function(){
+ "use strict";
+ function arrange(){
+  var home=document.getElementById("home");
+  var cats=document.getElementById("kulshiHomeCategoryGrid");
+  var posts=document.getElementById("fmPosts");
+  if(!home||!cats||!posts)return;
+  var feed=document.getElementById("kulshiUnifiedFeed");
+  if(!feed){
+   feed=document.createElement("section");
+   feed.id="kulshiUnifiedFeed";feed.className="panel";
+   feed.dir="rtl";
+   feed.innerHTML='<div class="kulshi-feed-heading"><strong>📣 المنشورات العامة</strong><small>أحدث منشورات وتحديثات المشتركين</small></div>';
+  }
+  if(posts.parentElement!==feed)feed.appendChild(posts);
+  if(feed.parentElement!==home||cats.nextElementSibling!==feed)cats.insertAdjacentElement("afterend",feed);
+ }
+ function start(){
+  arrange();
+  [100,350,800,1600,3000].forEach(function(ms){setTimeout(arrange,ms)});
+  var home=document.getElementById("home");
+  if(home&&window.MutationObserver){
+   var queued=false;
+   new MutationObserver(function(){if(queued)return;queued=true;requestAnimationFrame(function(){queued=false;arrange()})}).observe(home,{childList:true,subtree:true});
+  }
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
+})();
+</script>
+
 </body>
 
 <style id="alam-home-main-sections-unified-v4">
