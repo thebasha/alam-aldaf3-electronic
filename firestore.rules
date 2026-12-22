@@ -206,11 +206,12 @@ service cloud.firestore {
       allow update: if (owns(uid)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'displayName', 'phone', 'phoneVerified', 'verificationMethod', 'governorate', 'nickname', 'username', 'about', 'hideEmail', 'emailVerified',
-          'hidePhone', 'photoData', 'locationSharingEnabled', 'locationPrecision', 'sectionOrder', 'driverOnline', 'driverLocation', 'driverLocationUpdatedAt', 'updatedAt'
+          'hidePhone', 'photoData', 'locationSharingEnabled', 'locationPrecision', 'sectionOrder', 'homeCategoryOrder', 'driverOnline', 'driverLocation', 'driverLocationUpdatedAt', 'updatedAt'
         ])
         && (!('verificationMethod' in request.resource.data) || request.resource.data.verificationMethod in ['email', 'phone'])
         && (!('phoneVerified' in request.resource.data) || request.resource.data.phoneVerified == false || (request.resource.data.phoneVerified == true && request.auth.token.get('phone_number', '') == request.resource.data.phone))
         && (!('sectionOrder' in request.resource.data) || (request.resource.data.sectionOrder is list && request.resource.data.sectionOrder.size() <= 7))
+         && (!('homeCategoryOrder' in request.resource.data) || (request.resource.data.homeCategoryOrder is list && request.resource.data.homeCategoryOrder.size() == 14 && request.resource.data.homeCategoryOrder.toSet().size() == 14 && request.resource.data.homeCategoryOrder.toSet().hasOnly(['doctors','education','commerce','offices','taxi','sports','restaurants','announcements','electronics','vehicles','realestate','solar','cosmetics','construction'])))
         && (!('driverOnline' in request.resource.data) || ((resource.data.requestedRole == 'taxi' || resource.data.accountType == 'taxi') && request.resource.data.driverOnline is bool))
         && (!('driverLocation' in request.resource.data) || ((resource.data.requestedRole == 'taxi' || resource.data.accountType == 'taxi') && request.resource.data.driverLocation is map && request.resource.data.driverLocation.lat is number && request.resource.data.driverLocation.lng is number && request.resource.data.driverLocation.lat >= -90 && request.resource.data.driverLocation.lat <= 90 && request.resource.data.driverLocation.lng >= -180 && request.resource.data.driverLocation.lng <= 180))
         && (!('driverLocationUpdatedAt' in request.resource.data.diff(resource.data).affectedKeys()) || request.resource.data.driverLocationUpdatedAt == request.time)
