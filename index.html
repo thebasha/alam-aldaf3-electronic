@@ -2530,6 +2530,8 @@ function openPublishPage(){if(!auth.currentUser){alert("سجّل الدخول أ
 const alamPageHistory=[];
 let alamSkipPageHistory=false;
 function showPage(id){if(!document.getElementById(id)?.classList.contains("page")){console.warn("Unknown app page; returning to home:",id);id="home";}const current=document.querySelector(".page.active");if(!alamSkipPageHistory&&current&&current.id!==id){alamPageHistory.push(current.id);if(alamPageHistory.length>40)alamPageHistory.shift();}document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.go===id));const backWrap=document.getElementById("alamSectionBackWrap");if(backWrap)backWrap.hidden=(id==="home");if(id==="cart"){try{renderCustomerCart();}catch(error){console.error("Cart rendering failed; keeping page available:",error);}}if(id==="home"){try{renderHomeCustomerListings();}catch(error){console.error("Homepage listings rendering failed; keeping home visible:",error);}}try{window.scrollTo({top:0,behavior:"smooth"});}catch(scrollError){console.warn("Page scroll unavailable:",scrollError);}}
+/* Keep every navigation entry point on the same page controller. */
+window.showPage=showPage;
 function goBackPage(){const current=document.querySelector(".page.active");let previous=null;while(alamPageHistory.length&&!previous){const candidate=alamPageHistory.pop();if(candidate!==current?.id&&document.getElementById(candidate)?.classList.contains("page"))previous=candidate;}alamSkipPageHistory=true;try{showPage(previous||"home");}finally{alamSkipPageHistory=false;}}
 function openService(i){currentService=i;$("detailIcon").textContent=services[i].icon;$("detailTitle").textContent=serviceName(i);$("detailDesc").textContent=serviceDesc(i);const sub=services[i].subs;const sf=$("subcategoryField");const sel=$("subcategory");if(sub){sf.classList.remove("hidden");sel.innerHTML=sub[lang].map(x=>'<option value="'+escapeHtml(x)+'">'+escapeHtml(x)+'</option>').join("");}else{sf.classList.add("hidden");sel.innerHTML="<option value=\\\"-\\\">-</option>";}$("accountInfo").value="";$("requestAmount").value="";$("notes").value="";showPage("serviceDetail");}
 function getOrders(){try{return JSON.parse(localStorage.getItem("alam_orders")||"[]")}catch{return []}}
@@ -11320,6 +11322,21 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 </script>
 
 
+
+<!-- KULSHI HOME VISIBILITY + NAVIGATION CONSISTENCY FIX -->
+<style id="kulshi-home-visibility-fix-v2">
+/* Keep the approved homepage readable and visible; scope the correction to home only. */
+#appView #home{display:block;min-height:55vh;background:#f5f9fd!important;color:#102b49!important;}
+#appView #home.active{display:block!important;visibility:visible!important;opacity:1!important;}
+#appView #home #kulshiHomeCategoryGrid,
+#appView #home #kulshi-approved-home-sections,
+#appView #home .alam-ad-banner,
+#appView #home .alam-unified-ad-zone{visibility:visible!important;opacity:1!important;}
+#appView #home #kulshi-approved-home-sections{background:#f5f9fd!important;color:#102b49!important;}
+#appView #home #kulshi-approved-home-sections :is(h1,h2,h3,h4,strong,b,p,span,small,label){color:#102b49;}
+#appView .page:not(.active){display:none!important;}
+#appView .page.active{display:block!important;visibility:visible!important;opacity:1!important;}
+</style>
 
 <!-- KULSHI HOME ADS ZERO GAP v1 -->
 <style id="kulshi-home-ads-zero-gap-v1">
