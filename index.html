@@ -11951,3 +11951,25 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
  #appView #alamPublicMixedFeedList{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 }
 </style>
+
+<style id="kulshi-home-only-sections-ads-brand-v20">
+<!-- HOME-ONLY VISIBILITY: keep category strip, ad banner and bilingual brand block on Home only. -->
+/* The 14-category strip and promotional banner belong to the Home screen only. */
+#appView .page:not(#home) #kulshiHomeCategoryGrid,
+#appView .page:not(#home) #kulshi-approved-home-sections,
+#appView .page:not(#home) .alam-ad-banner,
+#appView .page:not(#home) .alam-unified-ad-zone,
+#appView .page:not(#home) .alam-home-brand,
+#appView .page:not(#home) .alam-home-brand-name {
+  display: none !important;
+  visibility: hidden !important;
+}
+/* Also cover any legacy/global mounts while a secondary page is active. */
+#appView:not(:has(#home.active)) #kulshiHomeCategoryGrid,
+#appView:not(:has(#home.active)) #kulshi-approved-home-sections,
+#appView:not(:has(#home.active)) .alam-ad-banner,
+#appView:not(:has(#home.active)) .alam-unified-ad-zone {
+  display: none !important;
+  visibility: hidden !important;
+}
+</style>
