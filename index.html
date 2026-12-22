@@ -1426,7 +1426,7 @@ body:has(#loginView:not(.hidden)) .auth-message{color:#e4d6b8}
     <section class="home-wallet-shortcut home-wallet-in-ad" aria-label="ملخص المحفظة"><div><small>💳 محفظتك الرقمية</small><strong><span id="homeWalletBalance">0</span> د.ع</strong><span class="home-wallet-number" id="homeWalletNumber">رصيدك داخل التطبيق</span></div><button type="button" onclick="showPage('wallet')">فتح المحفظة ←</button></section>
     <button type="button" class="alam-home-offers-card" onclick="showPage('customer-ads')"><span class="alam-home-offers-icon">🔥</span><span class="alam-home-offers-copy"><b>عروضك وإعلاناتك</b><small>شاهد عروض المشتركين والمنتجات</small></span><span class="alam-home-offers-arrow">‹</span></button>
    </div>
-  </section><section id="kulshi-approved-home-sections" class="community-hub kulshi-approved-home-sections" dir="rtl" aria-label="الأقسام الرئيسية المعتمدة">
+  </section><div id="kulshiHomeCategoryGrid" dir="rtl" aria-label="الأقسام الرئيسية"></div><section id="kulshi-approved-home-sections" class="community-hub kulshi-approved-home-sections" dir="rtl" aria-label="الأقسام الرئيسية المعتمدة">
  <div class="kulshi-approved-sections-grid">
   <button type="button" onclick="showPage('doctorDirectoryPage');directory('doctor')"><span>🩺</span><b>الطب والصحة</b><small>الأطباء والصيدليات والحجوزات</small></button>
   <button type="button" onclick="showPage('profile');setTimeout(()=>{const p=document.getElementById('teacherClassroomPanel');if(p){p.classList.remove('hidden');p.scrollIntoView({behavior:'smooth',block:'start'});}},350)"><span>📚</span><b>التعليم والتدريس</b><small>المدرسون والدروس والدورات</small></button>
