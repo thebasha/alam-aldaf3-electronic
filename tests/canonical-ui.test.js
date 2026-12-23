@@ -32,14 +32,15 @@ test("canonical stylesheet loads after legacy styles and is packaged for web and
 test("centered home brand bar is hidden and the three-line menu stays in the upper-right tools area", () => {
   assert.match(css, /#appView #home>\.alam-home-brand,[\s\S]*?display:none!important/);
   assert.match(css, /#bashaSideTools\.basha-side-tools[\s\S]*?position:fixed!important/);
-  assert.match(launcher, /sideTools\.appendChild\(menu\)/);
+  assert.match(launcher, /brand\.parentElement\.insertBefore\(tools,brand\)/);
+  assert.match(launcher, /\$id\("bashaMenuToggle"\)\.addEventListener\("click",open\)/);
   assert.doesNotMatch(launcher, /brand\.insertBefore\(menu,brand\.firstChild\)/);
 });
 
 test("all approved product posts load without a fixed 500-item cap and unknown categories remain visible", () => {
   assert.match(launcher, /db\.collection\("listings"\)\.where\("status","in",statuses\)\.onSnapshot/);
   assert.doesNotMatch(launcher, /collection\("listings"\)[^;]{0,180}\.limit\(500\)/);
-  assert.match(launcher, /const present=\[\.\.new Set\(listings\.map\(x=>normalizeListingCategory\(x\.category\)\)\)\]/);
+  assert.match(launcher, /const present=\[\.\.\.new Set\(listings\.map\(x=>normalizeListingCategory\(x\.category\)\)\)\]/);
   assert.match(launcher, /activeMarketplaceType==="all"\|\|x\.sellerRole===activeMarketplaceType/);
 });
 
