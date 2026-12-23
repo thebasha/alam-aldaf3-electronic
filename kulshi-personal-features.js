@@ -387,7 +387,7 @@
 
   function install() {
     ensureAssistantPage();
-    installReorderControls();
+    /* Home categories now own long-press reordering; do not inject a second hidden reorder UI. */
     addAssistantMenuEntry();
     if (dbReady() && !window.__kulshiPersonalFeaturesAuthBound) {
       window.__kulshiPersonalFeaturesAuthBound = true;
