@@ -25,6 +25,10 @@ header{background:linear-gradient(115deg,#0639a9,#0874f9);color:white;padding:12
 .wallet{display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(110deg,#0642bb,#0874f5);color:#fff;border-radius:18px;padding:15px}.wallet strong{font-size:22px;color:#ffdc29}.wallet button{background:#fff;color:#0642bb;border-radius:22px;padding:10px 13px;font-weight:bold;font-size:12px}
 .search{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:13px;background:#fff;margin:5px 0 12px}
 .catgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.categorybar{display:flex;gap:9px;overflow-x:auto;overflow-y:hidden;padding:10px 1px 7px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.category-chip{flex:0 0 86px;scroll-snap-align:start;background:#f6f9ff;border:1px solid #dce7f7;border-radius:14px;padding:9px 5px;text-align:center;color:#14213d;min-height:84px}
+.category-chip .ico{width:40px;height:40px;margin:0 auto 5px;border-radius:12px;background:#e7f1ff;display:grid;place-items:center;font-size:23px}
+.category-chip b{font-size:10px;display:block;line-height:1.4;white-space:normal}
 .cat{min-width:0;background:#fff;border:1px solid #dce7f7;border-radius:16px;padding:13px 6px;text-align:center;box-shadow:0 3px 10px #0a3b7a0a;color:#14213d;min-height:103px}
 .cat .ico{width:48px;height:48px;margin:0 auto 7px;border-radius:15px;background:linear-gradient(145deg,#e7f1ff,#f7faff);display:grid;place-items:center;font-size:27px}
 .cat b{font-size:12px;display:block;line-height:1.5}
@@ -51,13 +55,12 @@ header{background:linear-gradient(115deg,#0639a9,#0874f9);color:white;padding:12
 <div class="banner delivery"><div><h3>خدمة التوصيل</h3><p>اطلب تكسي بسهولة<br>حدد الاستلام والوصول عبر GPS</p><button onclick="toast('خدمة التوصيل للمعاينة فقط')">اطلب الآن ←</button></div><div class="art">🚕</div></div>
 <div class="banner earning"><div><h3>إعلانات الأرباح</h3><p>مساحة الإعلانات الربحية</p><button onclick="toast('الإعلانات غير مفعّلة في المعاينة')">اعرف المزيد</button></div><div class="art">📣💰</div></div>
 <div class="banner offers"><div><h3>عروضك وإعلاناتك</h3><p>شاهد عروض المشتركين والمنتجات</p><button onclick="show('store')">تصفح الآن</button></div><div class="art">🎁🔥</div></div>
-<div class="sectionhead"><h3>📣 المنشورات العامة</h3><button class="link" onclick="show('publish')">المزيد ←</button></div>
-<div class="card"><div class="muted">أحدث منشورات وتحديثات المشتركين</div><div class="poststrip"><div class="post"><div class="photo">📱</div><b>أجهزة وهواتف</b></div><div class="post"><div class="photo">🏠</div><b>عقارات ومنازل</b></div><div class="post"><div class="photo">🚘</div><b>سيارات</b></div><div class="post"><div class="photo">🛍️</div><b>عروض المشتركين</b></div></div><div class="muted">صور توضيحية للواجهة — لا تمثل منشورات فعلية.</div></div>
+<div class="sectionhead"><h3>📣 أحدث منشورات وتحديثات المشتركين</h3><button class="link" onclick="show('publish')">المزيد ←</button></div>
+<div class="card"><div class="muted">تابع أحدث المنشورات، وتصفح جميع الأقسام من الشريط الأفقي</div><div class="poststrip"><div class="post"><div class="photo">📱</div><b>أجهزة وهواتف</b></div><div class="post"><div class="photo">🏠</div><b>عقارات ومنازل</b></div><div class="post"><div class="photo">🚘</div><b>سيارات</b></div><div class="post"><div class="photo">🛍️</div><b>عروض المشتركين</b></div></div><div class="muted">تصفح الأقسام</div><div class="categorybar" id="homeCategoryBar"></div><div class="muted">صور توضيحية للواجهة — لا تمثل منشورات فعلية.</div></div>
 <div class="wallet"><div><div style="font-size:13px">💳 محفظتك الرقمية</div><strong>0 د.ع</strong><div class="muted" style="color:#dceaff">رقم المحفظة غير متاح في المعاينة</div></div><button onclick="toast('المحفظة الحقيقية غير متصلة')">فتح المحفظة ←</button></div>
 <div class="sectionhead"><h3>🛒 أحدث المنتجات</h3><button class="link" onclick="show('store')">المزيد ←</button></div>
 <div class="card"><button class="primary" onclick="show('publish')">＋ نشر منتج جديد</button><div class="sort"><span class="muted">ترتيب المنتجات</span><select><option>الأحدث أولاً</option><option>السعر الأقل</option></select></div><div class="productstrip"><div class="product"><div class="photo">🎧</div><b>سماعات</b></div><div class="product"><div class="photo">📱</div><b>هواتف</b></div><div class="product"><div class="photo">👟</div><b>أحذية</b></div><div class="product"><div class="photo">⌚</div><b>ساعات</b></div></div></div>
 <div class="sectionhead"><h3>🟣 سوق الجمعة</h3><button class="link" onclick="toast('السوق في وضع المعاينة')">فتح السوق ←</button></div><div class="market"><h3>سوق الجمعة</h3><div class="muted">منشورات وأخبار المشتركين — تصفح المجتمع في مكان واحد.</div></div>
-<div class="sectionhead"><h3>▦ الأقسام</h3><button class="link" onclick="show('categoriesView')">عرض الكل ←</button></div><div class="catgrid" id="homeCats"></div>
 </section>
 <section id="categoriesView" class="view"><div class="pagehead"><h2>جميع الأقسام</h2><p>اختر القسم للوصول إلى الخدمات والمنتجات المرتبطة به</p></div><input class="search" id="catSearch" placeholder="ابحث عن قسم..."><div class="catgrid" id="allCats"></div></section>
 <section id="store" class="view"><div class="pagehead"><h2>🛍️ المتجر</h2><p>تصفح المنتجات والعروض</p></div><input class="search" placeholder="ابحث عن منتج أو خدمة..."><div class="empty">هذه معاينة شكلية — المنتجات الحقيقية محفوظة في التطبيق.</div></section>
@@ -80,7 +83,7 @@ header{background:linear-gradient(115deg,#0639a9,#0874f9);color:white;padding:12
 <script>
 const categories=[["🚗","سيارات"],["🏠","عقارات"],["📱","هواتف"],["🛋️","أثاث"],["👕","ملابس"],["🧰","خدمات"],["🛍️","متنوع"],["🖨️","مكاتب واستنساخ"],["🚕","التكسي والتوصيل"],["🍽️","مطاعم"],["🩺","الصحة"],["🎓","المدرسون"],["⚽","الملاعب"],["🏬","تجار الجملة"]];
 function drawCats(id,filter=""){const el=document.getElementById(id);el.innerHTML=categories.filter(c=>c[1].includes(filter)).map(c=>'<button class="cat" onclick="toast(\'القسم: '+c[1]+' — معاينة فقط\')"><span class="ico">'+c[0]+'</span><b>'+c[1]+'</b></button>').join("")}
-drawCats("homeCats");drawCats("allCats");
+document.getElementById("homeCategoryBar").innerHTML=categories.map(c=>'<button class="category-chip" onclick="show(\'categoriesView\')"><span class="ico">'+c[0]+'</span><b>'+c[1]+'</b></button>').join("");drawCats("allCats");
 document.getElementById("catSearch").addEventListener("input",e=>drawCats("allCats",e.target.value.trim()));
 function show(id){document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));document.getElementById(id).classList.add("active");document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===id));closeDrawer();window.scrollTo({top:0,behavior:"smooth"})}
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.view)));
