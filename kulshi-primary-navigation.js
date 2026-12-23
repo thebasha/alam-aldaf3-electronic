@@ -138,6 +138,7 @@
     }
 
     const orders = $("#orders");
+    if (orders) orders.setAttribute("aria-hidden", "false");
     if (orders && !$("#kulshiCartShortcut", orders)) {
       const shortcut = document.createElement("button");
       shortcut.id = "kulshiCartShortcut";
