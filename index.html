@@ -1475,50 +1475,36 @@ body:has(#loginView:not(.hidden)) #signUpPanel{max-height:none!important;overflo
 
 
 <style id="kulshi-phase1-approved-home-design">
-/* نقل شكل المعاينة المعتمدة إلى التطبيق الحقيقي مع إبقاء Firebase ووظائف الصفحات كما هي. */
-#appView #home.page.active{display:flex!important;flex-direction:column!important;gap:0!important;padding:10px 10px 24px!important;background:#f2f6fc!important;color:#14213d!important}
-#appView #home .alam-home-brand{order:1!important;margin:0 0 10px!important;padding:10px 12px!important;border-radius:16px!important;background:linear-gradient(115deg,#0639a9,#0874f9)!important;color:#fff!important;box-shadow:0 4px 14px #0639a922!important}
-#appView #home .alam-home-brand-name strong,#appView #home .alam-home-brand-name b{color:#fff!important}
-#appView #home .alam-home-brand-mark{background:#fff!important;border-radius:13px!important}
-#appView #home #kulshiPreviewDeliveryBanner{order:2!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;min-height:126px!important;margin:0 0 10px!important;padding:16px!important;border-radius:19px!important;background:linear-gradient(110deg,#e4f3ff 0%,#0754d5 72%)!important;color:#fff!important;box-shadow:0 4px 14px #0b3c7a18!important;overflow:hidden!important}
+/* اعتماد بطاقة التوصيل وألوان المعاينة مع احترام شبكة الأقسام الأربعة عشر المعتمدة في التطبيق. */
+#appView #home #kulshiPreviewDeliveryBanner{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;
+ min-height:126px!important;margin:0 0 10px!important;padding:16px!important;border-radius:19px!important;
+ background:linear-gradient(110deg,#e4f3ff 0%,#0754d5 72%)!important;color:#fff!important;
+ box-shadow:0 4px 14px #0b3c7a18!important;overflow:hidden!important;direction:rtl!important
+}
 #appView #home .kulshi-preview-delivery-copy{min-width:0;flex:1}
 #appView #home .kulshi-preview-kicker{display:inline-block;margin-bottom:5px;color:#e3efff;font-size:10px;font-weight:800}
 #appView #home .kulshi-preview-delivery h2{margin:0 0 5px!important;color:#ffdf27!important;font-size:22px!important;font-weight:900!important}
 #appView #home .kulshi-preview-delivery p{margin:0!important;color:#fff!important;font-size:12px!important;line-height:1.7!important}
 #appView #home .kulshi-preview-delivery button{margin-top:10px!important;padding:9px 17px!important;border-radius:22px!important;background:#ffcf19!important;color:#14213d!important;font-size:12px!important;font-weight:900!important}
 #appView #home .kulshi-preview-delivery-art{flex:0 0 66px;width:66px;height:66px;display:grid;place-items:center;border-radius:19px;background:#ffffff20;border:1px solid #ffffff50;font-size:39px}
-#appView #home>.alam-ad-banner{order:3!important;margin:0 0 10px!important;border-radius:16px!important;overflow:hidden!important}
-#appView #home #kulshiHomeCategoryGrid{order:4!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px!important;margin:0 0 11px!important;padding:9px!important;border:1px solid #dce7f5!important;border-radius:17px!important;background:#fff!important;box-shadow:0 4px 15px #102b4808!important}
-#appView #home #kulshiHomeCategoryGrid>.kulshi-home-category-card{min-height:100px!important;padding:10px 6px!important;border:1px solid #dce7f7!important;border-radius:15px!important;background:#fff!important;box-shadow:0 3px 10px #0a3b7a0a!important}
-#appView #home #kulshiHomeCategoryGrid .kulshi-category-icon{width:46px!important;height:46px!important;min-width:46px!important;flex-basis:46px!important;border-radius:14px!important;background:linear-gradient(145deg,#e7f1ff,#f7faff)!important;color:#0754d5!important;font-size:26px!important}
-#appView #home #kulshiHomeCategoryGrid .kulshi-home-category-card strong{font-size:clamp(10px,2.8vw,12px)!important;color:#14213d!important;line-height:1.45!important}
-#appView #home #appContentFeed{order:5!important}
-#appView #home .alam-home-products-head{order:6!important;margin:0 0 7px!important;padding:12px 14px!important;border-radius:15px!important;background:linear-gradient(110deg,#0639a9,#0874f9)!important}
+#appView #home .alam-ad-banner{margin-bottom:10px!important;border-radius:16px!important;overflow:hidden!important}
+#appView #home .alam-home-products-head{margin:8px 0 7px!important;padding:12px 14px!important;border-radius:15px!important;background:linear-gradient(110deg,#0639a9,#0874f9)!important}
 #appView #home .alam-home-products-head h3{color:#fff!important}
-#appView #home .alam-publish-cta{order:7!important;border-radius:12px!important}
-#appView #home #marketplaceTypeTabs,#appView #home #homeMainTabs{order:8!important}
-#appView #home #homeCustomerListingsPreview{order:9!important}
-#appView #home .home-friday-preview{order:10!important}
-#appView #home #homeCustomerListingsPreview .store-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
-#appView #home #homeCustomerListingsPreview .store-item{border-radius:14px!important;padding:8px!important;background:#fff!important}
+#appView #home #homeCustomerListingsPreview .store-grid{gap:9px!important}
+#appView #home #homeCustomerListingsPreview .store-item{border-radius:14px!important;background:#fff!important}
 #nav .navinner{max-width:1120px!important;gap:4px!important}
 #nav{background:#fff!important;border-top:1px solid #dce6f5!important;box-shadow:0 -5px 20px #102b4810!important}
 #nav .navinner button{color:#60718e!important;border-radius:12px!important}
 #nav .navinner button.active{background:#e8f0ff!important;color:#0754d5!important}
 @media(min-width:650px){
- #appView #home.page.active{max-width:1120px!important;margin-inline:auto!important;padding:18px 18px 28px!important}
- #appView #home #kulshiHomeCategoryGrid{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:11px!important}
- #appView #home #kulshiHomeCategoryGrid>.kulshi-home-category-card{min-height:112px!important}
- #appView #home #homeCustomerListingsPreview .store-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
  #appView #home #kulshiPreviewDeliveryBanner{min-height:145px!important;padding:22px!important}
+ #appView #home #homeCustomerListingsPreview .store-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 }
 @media(max-width:380px){
- #appView #home.page.active{padding:7px 7px 20px!important}
  #appView #home #kulshiPreviewDeliveryBanner{min-height:112px!important;padding:12px!important}
  #appView #home .kulshi-preview-delivery-art{width:52px;height:52px;flex-basis:52px;font-size:31px}
  #appView #home .kulshi-preview-delivery h2{font-size:19px!important}
- #appView #home #kulshiHomeCategoryGrid>.kulshi-home-category-card{min-height:91px!important;padding:7px 3px!important}
- #appView #home #kulshiHomeCategoryGrid .kulshi-category-icon{width:40px!important;height:40px!important;min-width:40px!important;flex-basis:40px!important;font-size:23px!important}
 }
 </style>
 </head>
