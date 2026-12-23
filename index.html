@@ -9420,6 +9420,54 @@ body:has(#appView:not(.hidden)) .shell>header.top .kulshi-social-menu-toggle{
 @media(min-width:700px){#appView #stadiumsPage #stadiumList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#appView #stadiumsPage #stadiumList>.panel{margin:0}}
 </style>
 <script src="./kulshi-refresh.js?v=official-nav-1"></script>
+
+<!-- KULSHI OFFICIAL BOTTOM NAV v1 -->
+<style id="kulshi-official-bottom-nav">
+:root{--kulshi-nav-h:68px}
+body:has(#appView:not(.hidden)){padding-bottom:calc(var(--kulshi-nav-h) + env(safe-area-inset-bottom) + 12px)!important}
+#kulshiOfficialNav{position:fixed;z-index:10050;inset:auto 0 0;width:100%;min-height:var(--kulshi-nav-h);padding:6px 5px calc(6px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;background:#fff;border-top:1px solid #dbe4ef;box-shadow:0 -5px 20px #102b4914;direction:rtl}
+#kulshiOfficialNav button{border:0;background:transparent;color:#64748b;display:flex;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:10px;padding:5px 1px;font:700 10px/1.2 inherit}
+#kulshiOfficialNav button .kn-icon{font-size:20px;line-height:1.2}
+#kulshiOfficialNav button.active{color:#1e40af;background:#eff6ff}
+#kulshiOfficialNav button[data-action="back"]{color:#475569}
+@media(min-width:700px){#kulshiOfficialNav{left:50%;right:auto;transform:translateX(-50%);max-width:720px;border:1px solid #dbe4ef;border-bottom:0;border-radius:16px 16px 0 0}}
+</style>
+<script id="kulshi-official-bottom-nav-script">
+(function(){
+ if(window.__kulshiOfficialNavReady)return;window.__kulshiOfficialNavReady=true;
+ function mount(){
+  if(!document.getElementById('appView')||document.getElementById('kulshiOfficialNav'))return;
+  var nav=document.createElement('nav');nav.id='kulshiOfficialNav';nav.setAttribute('aria-label','التنقل الرئيسي');
+  nav.innerHTML='<button type="button" data-action="back"><span class="kn-icon">↩</span><span>رجوع</span></button>'+
+   '<button type="button" data-go="home"><span class="kn-icon">⌂</span><span>الرئيسية</span></button>'+
+   '<button type="button" data-go="bookings"><span class="kn-icon">▦</span><span>الحجوزات</span></button>'+
+   '<button type="button" data-go="store"><span class="kn-icon">▣</span><span>المتجر</span></button>'+
+   '<button type="button" data-go="transport"><span class="kn-icon">🚕</span><span>التكسي</span></button>'+
+   '<button type="button" data-go="cart"><span class="kn-icon">🛒</span><span>السلة</span></button>';
+  document.body.appendChild(nav);
+  nav.addEventListener('click',function(e){
+   var b=e.target.closest('button');if(!b)return;
+   if(b.dataset.action==='back'){
+    var history=window.alamPageHistory;
+    if(Array.isArray(history)&&history.length){var previous=history.pop();window.alamSkipPageHistory=true;window.showPage(previous);window.alamSkipPageHistory=false;}
+    else if(document.querySelector('.page.active')?.id!=='home'){window.showPage('home');}
+    else if(window.history.length>1){window.history.back();}
+    return;
+   }
+   if(b.dataset.go&&typeof window.showPage==='function')window.showPage(b.dataset.go);
+  });
+  function sync(){
+   var id=document.querySelector('#appView .page.active')?.id||'home';
+   nav.querySelectorAll('[data-go]').forEach(function(b){b.classList.toggle('active',b.dataset.go===id||(id==='orders'&&b.dataset.go==='cart'));});
+   nav.style.display=document.getElementById('appView')?.classList.contains('hidden')?'none':'grid';
+  }
+  new MutationObserver(sync).observe(document.getElementById('appView'),{subtree:true,attributes:true,attributeFilter:['class']});
+  sync();window.addEventListener('pageshow',sync);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
+})();
+</script>
+
 </body>
 
 <style id="alam-home-main-sections-unified-v4">
