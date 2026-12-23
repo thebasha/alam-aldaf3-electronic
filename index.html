@@ -12686,3 +12686,40 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
  #appView #storeGrid .store-item,#appView #customerProductsGrid .store-item{padding:4px!important}
 }
 </style>
+
+
+<!-- KULSHI LOGIN TAP RECOVERY v1 -->
+<style id="kulshi-login-tap-recovery-v1">
+body:has(#loginView:not(.hidden)) #loginView #loginBtn{
+ position:relative!important;z-index:2147483646!important;display:block!important;
+ visibility:visible!important;opacity:1!important;pointer-events:auto!important;touch-action:manipulation!important;
+}
+body:has(#loginView:not(.hidden)) #loginView #signInPanel{position:relative!important;z-index:2147483645!important;pointer-events:auto!important}
+</style>
+<script id="kulshi-login-tap-recovery-v1-script">
+(function(){
+ "use strict";
+ if(window.__kulshiLoginTapRecoveryV1)return;
+ window.__kulshiLoginTapRecoveryV1=true;
+ document.addEventListener("click",function(e){
+  var button=e.target&&e.target.closest&&e.target.closest("#loginView #loginBtn");
+  if(!button)return;
+  e.preventDefault();e.stopPropagation();if(e.stopImmediatePropagation)e.stopImmediatePropagation();
+  if(typeof window.login==="function"){
+   Promise.resolve().then(function(){return window.login();}).catch(function(error){
+    console.error("Login button recovery:",error);
+    var status=document.getElementById("authMessage");
+    if(status){status.textContent="تعذر إكمال الدخول. تحقق من الاتصال ثم أعد المحاولة.";status.dataset.state="error";}
+   });
+  }else{
+   var status=document.getElementById("authMessage");
+   if(status){status.textContent="خدمة الدخول لم تكتمل. أعد تحميل الصفحة وحاول مجدداً.";status.dataset.state="error";}
+  }
+ },true);
+ document.addEventListener("keydown",function(e){
+  if(e.key!=="Enter")return;
+  if(e.target&&e.target.id==="username"){e.preventDefault();document.getElementById("password")?.focus();}
+  else if(e.target&&e.target.id==="password"){e.preventDefault();document.getElementById("loginBtn")?.click();}
+ },true);
+})();
+</script>
