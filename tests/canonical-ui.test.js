@@ -62,3 +62,24 @@ test("centered duplicate brand panel is hidden and the drawer menu stays at the 
   assert.match(css, /#bashaSideTools\.basha-side-tools[\s\S]*?position:fixed!important/);
   assert.match(css, /right:max\(10px,env\(safe-area-inset-right\)\)!important/);
 });
+
+
+const navigation = readFileSync("kulshi-primary-navigation.js", "utf8");
+
+test("the primary navigation contains the six approved destinations and a bookings hub", () => {
+  assert.match(launcher, /kulshi-primary-navigation\\.js/);
+  for (const label of ["الرئيسية", "الحجوزات", "المتجر", "التكسي والتنقلات", "سلة الطلبات"]) {
+    assert.ok(navigation.includes(label), `missing navigation item: ${label}`);
+  }
+  assert.match(navigation, /grid-template-columns: repeat\\(6, minmax\\(0, 1fr\\)\\)/);
+  assert.match(navigation, /data-booking="stadiums"/);
+  assert.match(navigation, /data-booking="doctors"/);
+  assert.match(navigation, /data-booking="pharmacies"/);
+  assert.match(navigation, /data-booking="restaurants"/);
+  assert.match(navigation, /data-booking="offices"/);
+  assert.match(navigation, /data-booking="teachers"/);
+});
+
+test("the new navigation module is included in Android and OTA web assets", () => {
+  assert.match(prepare, /"kulshi-primary-navigation\\.js"/);
+});
