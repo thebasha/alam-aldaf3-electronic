@@ -15,9 +15,9 @@ test("homepage has fourteen categories in one horizontally scrollable strip", ()
   const scriptEnd = launcher.indexOf('];', scriptStart);
   assert.notEqual(scriptStart, -1);
   assert.notEqual(scriptEnd, -1);
-  const entries = launcher.slice(scriptStart, scriptEnd).match(/\\{id:"[^"]+"/g) || [];
+  const entries = launcher.slice(scriptStart, scriptEnd).match(/\{id:"[^"]+"/g) || [];
   assert.equal(entries.length, 14, "the homepage must contain exactly fourteen approved categories");
-  assert.equal((launcher.match(/grid\\.style\\.setProperty\\("display","flex","important"\\)/g) || []).length, 3);
+  assert.equal((launcher.match(/grid\.style\.setProperty\("display","flex","important"\)/g) || []).length, 3);
   assert.match(css, /flex-flow:row nowrap!important/);
   assert.match(css, /overflow-x:auto!important/);
   assert.match(css, /scroll-snap-type:x proximity!important/);
