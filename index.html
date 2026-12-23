@@ -12965,3 +12965,66 @@ body:has(#loginView:not(.hidden)) #loginView #signInPanel{position:relative!impo
  #appView #home #homeCustomerListingsPreview .store-grid>.store-item>.kulshi-product-price{font-size:9px!important}
 }
 </style>
+
+
+<!-- KULSHI HOME STORE MATCH + SECONDARY PAGES TOP ALIGNMENT v1 -->
+<style id="kulshi-home-store-match-secondary-top-v1">
+/* Match the home product panel to the compact square storefront grid. */
+#appView #home #homeCustomerListingsPreview{
+ display:block!important;width:100%!important;min-width:0!important;
+ margin:0!important;padding:0!important;
+}
+#appView #home #homeCustomerListingsPreview .store-grid{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ grid-auto-rows:auto!important;gap:0!important;row-gap:0!important;column-gap:0!important;
+ width:100%!important;max-width:100%!important;min-width:0!important;
+ margin:0!important;padding:0!important;align-items:stretch!important;
+}
+#appView #home #homeCustomerListingsPreview .store-grid>.store-item{
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;
+ justify-content:flex-start!important;position:relative!important;
+ width:100%!important;min-width:0!important;max-width:none!important;
+ height:auto!important;min-height:0!important;max-height:none!important;
+ aspect-ratio:1/1!important;margin:0!important;padding:4px!important;gap:3px!important;
+ overflow:hidden!important;box-sizing:border-box!important;
+ border:1px solid #d6e2ef!important;border-radius:5px!important;
+ background:#fff!important;box-shadow:none!important;
+}
+#appView #home #homeCustomerListingsPreview .store-grid>.store-item>img{
+ display:block!important;flex:0 0 58%!important;width:100%!important;height:58%!important;
+ min-height:0!important;max-height:58%!important;aspect-ratio:auto!important;
+ object-fit:cover!important;margin:0!important;border-radius:3px!important;
+}
+#appView #home #homeCustomerListingsPreview .store-grid>.store-item>strong{
+ display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;
+ flex:0 1 auto!important;min-height:0!important;overflow:hidden!important;margin:0!important;
+ padding:0 1px!important;color:#173b5e!important;
+ font-size:clamp(9px,2.7vw,12px)!important;font-weight:900!important;
+ line-height:1.25!important;text-align:center!important;
+}
+#appView #home #homeCustomerListingsPreview .store-grid>.store-item>.kulshi-product-price{
+ display:block!important;flex:0 0 auto!important;margin:0!important;padding:0!important;
+ color:#0755a8!important;font-size:clamp(9px,2.8vw,12px)!important;
+ font-weight:900!important;line-height:1.2!important;text-align:center!important;
+ white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+}
+#appView #home #homeCustomerListingsPreview .store-grid>.store-item>small{display:none!important}
+
+/* Remove the unused top gap on every secondary section without hiding its controls. */
+#appView>.page:not(#home){
+ position:relative!important;top:-10px!important;
+ margin-top:0!important;padding-top:0!important;
+}
+#appView #alamSectionBackWrap:not([hidden]){
+ margin:0 0 2px!important;min-height:0!important;
+}
+#appView>.page:not(#home)>:first-child{
+ margin-top:0!important;
+}
+@media(max-width:360px){
+ #appView #home #homeCustomerListingsPreview .store-grid>.store-item{padding:3px!important;gap:2px!important}
+ #appView #home #homeCustomerListingsPreview .store-grid>.store-item>strong{font-size:9px!important}
+ #appView #home #homeCustomerListingsPreview .store-grid>.store-item>.kulshi-product-price{font-size:9px!important}
+ #appView>.page:not(#home){top:-12px!important}
+}
+</style>
