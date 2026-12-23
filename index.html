@@ -1501,10 +1501,10 @@ body:has(#loginView:not(.hidden)) #signUpPanel{max-height:none!important;overflo
 #appView #home .home-friday-preview{order:10!important}
 #appView #home #homeCustomerListingsPreview .store-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
 #appView #home #homeCustomerListingsPreview .store-item{border-radius:14px!important;padding:8px!important;background:#fff!important}
-#appView #nav .navinner{max-width:1120px!important;gap:4px!important}
-#appView #nav{background:#fff!important;border-top:1px solid #dce6f5!important;box-shadow:0 -5px 20px #102b4810!important}
-#appView #nav .navinner button{color:#60718e!important;border-radius:12px!important}
-#appView #nav .navinner button.active{background:#e8f0ff!important;color:#0754d5!important}
+#nav .navinner{max-width:1120px!important;gap:4px!important}
+#nav{background:#fff!important;border-top:1px solid #dce6f5!important;box-shadow:0 -5px 20px #102b4810!important}
+#nav .navinner button{color:#60718e!important;border-radius:12px!important}
+#nav .navinner button.active{background:#e8f0ff!important;color:#0754d5!important}
 @media(min-width:650px){
  #appView #home.page.active{max-width:1120px!important;margin-inline:auto!important;padding:18px 18px 28px!important}
  #appView #home #kulshiHomeCategoryGrid{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:11px!important}
@@ -7516,7 +7516,7 @@ body,button,input,select,textarea{font-family:"IBM Plex Sans Arabic","Tajawal",T
 #appView :is(.balance,.home-promo,.alam-home-hero,.alam-home-offers-card,.alam-publish-cta,.store-head) *{
  color:#FFFFFF!important;
 }
-#appView .nav,#appView #nav,#appView #nav .navinner,
+#appView .nav,#appView #nav,#nav .navinner,
 #appView .bottom-nav,#appView #bashaDrawer,#appView #bashaDrawer .alam-menu-items{
  background:var(--app-card-raised)!important;color:var(--app-text)!important;border-color:var(--app-border)!important;
 }
@@ -7780,7 +7780,7 @@ body:has(#appView:not(.hidden)){
  color:#FFFFFF!important;border:1px solid #168DE4!important;
 }
 #appView :is(.balance,.home-promo,.alam-home-hero,.alam-home-offers-card,.alam-publish-cta) *{color:#FFFFFF!important}
-#appView .nav,#appView #nav,#appView #nav .navinner,#appView .bottom-nav{
+#appView .nav,#appView #nav,#nav .navinner,#appView .bottom-nav{
  background:#061A36!important;color:#F4F8FF!important;border-color:#315477!important;
 }
 #appView .nav button,#appView #nav button,#appView #nav button b,#appView #nav button span{
@@ -7933,7 +7933,7 @@ html,body,#appView{
 #appView :is(.balance,.home-promo,.alam-home-hero,.alam-home-offers-card,.alam-publish-cta) *{
  color:#ffffff!important;
 }
-#appView .nav,#appView #nav,#appView #nav .navinner,#appView .bottom-nav{
+#appView .nav,#appView #nav,#nav .navinner,#appView .bottom-nav{
  background:#ffffff!important;color:#26344b!important;border-color:#dddddd!important;
  box-shadow:0 -3px 12px #0002!important;
 }
@@ -10116,13 +10116,13 @@ body:has(#loginView:not(.hidden)) #loginView .entry-ad small{font-size:9px!impor
 #appView #bashaDrawer .alam-menu-toggle :is(svg,img,i),#appView #bashaDrawer .alam-menu-direct :is(svg,img,i){width:18px!important;height:18px!important;max-width:18px!important;max-height:18px!important;font-size:17px!important}
 #appView #bashaDrawer .alam-menu-items button{min-height:35px!important;padding:6px 10px!important;font-size:12px!important}
 #appView #bashaDrawer .alam-menu-items button :is(svg,img,i){width:16px!important;height:16px!important;font-size:15px!important}
-#appView #nav{min-height:52px!important;padding:2px 4px calc(2px + env(safe-area-inset-bottom))!important}
-#appView #nav .navinner{min-height:46px!important;gap:1px!important;align-items:stretch!important}
-#appView #nav .navinner button{min-width:0!important;min-height:44px!important;padding:3px 1px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;overflow:hidden!important}
-#appView #nav .navinner button :is(svg,img,i){width:17px!important;height:17px!important;max-width:17px!important;max-height:17px!important;font-size:16px!important;line-height:17px!important;object-fit:contain!important}
-#appView #nav .navinner button>span{font-size:17px!important;line-height:18px!important;white-space:nowrap!important}
-#appView #nav .navinner button b{font-size:9px!important;line-height:1.15!important;white-space:nowrap!important}
-@media(max-width:380px){#appView #nav .navinner button b{font-size:8px!important}#appView #nav .navinner button>span{font-size:15px!important}#appView #nav .navinner button :is(svg,img,i){width:15px!important;height:15px!important;font-size:14px!important}}
+#nav{min-height:52px!important;padding:2px 4px calc(2px + env(safe-area-inset-bottom))!important}
+#nav .navinner{min-height:46px!important;gap:1px!important;align-items:stretch!important}
+#nav .navinner button{min-width:0!important;min-height:44px!important;padding:3px 1px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;overflow:hidden!important}
+#nav .navinner button :is(svg,img,i){width:17px!important;height:17px!important;max-width:17px!important;max-height:17px!important;font-size:16px!important;line-height:17px!important;object-fit:contain!important}
+#nav .navinner button>span{font-size:17px!important;line-height:18px!important;white-space:nowrap!important}
+#nav .navinner button b{font-size:9px!important;line-height:1.15!important;white-space:nowrap!important}
+@media(max-width:380px){#nav .navinner button b{font-size:8px!important}#nav .navinner button>span{font-size:15px!important}#nav .navinner button :is(svg,img,i){width:15px!important;height:15px!important;font-size:14px!important}}
 </style>
 <script id="kulshi-remove-exact-duplicate-menu-items-v1">
 (function(){
@@ -10159,7 +10159,7 @@ if(typeof MutationObserver!=="undefined"){
   border-radius:11px!important;font-size:19px!important;margin:0 auto 7px!important;
 }
 /* Keep the bottom navigation short without removing any destinations. */
-#appView #nav .navinner{
+#nav .navinner{
   min-height:48px!important;padding:3px 5px calc(3px + env(safe-area-inset-bottom))!important;
 }
 #appView #nav .nav button{gap:1px!important;padding:3px 2px!important;min-height:40px!important}
@@ -10283,20 +10283,20 @@ if(typeof MutationObserver!=="undefined"){
 
 /* Actual bottom navigation is #nav > .navinner (there is no nested .nav element). */
 #appView #nav.nav{min-height:46px!important;height:auto!important;padding:2px 4px calc(2px + env(safe-area-inset-bottom))!important}
-#appView #nav .navinner{min-height:42px!important;height:auto!important;gap:1px!important;align-items:stretch!important}
-#appView #nav .navinner button{
+#nav .navinner{min-height:42px!important;height:auto!important;gap:1px!important;align-items:stretch!important}
+#nav .navinner button{
  min-width:0!important;min-height:40px!important;height:40px!important;padding:2px 1px!important;
  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
  gap:1px!important;overflow:hidden!important;line-height:1!important;
 }
-#appView #nav .navinner button>span{font-size:14px!important;line-height:15px!important;width:auto!important;height:auto!important}
-#appView #nav .navinner button :is(svg,img,i){width:15px!important;height:15px!important;max-width:15px!important;max-height:15px!important;font-size:14px!important;object-fit:contain!important}
-#appView #nav .navinner button>b{font-size:9px!important;line-height:10px!important;white-space:nowrap!important}
+#nav .navinner button>span{font-size:14px!important;line-height:15px!important;width:auto!important;height:auto!important}
+#nav .navinner button :is(svg,img,i){width:15px!important;height:15px!important;max-width:15px!important;max-height:15px!important;font-size:14px!important;object-fit:contain!important}
+#nav .navinner button>b{font-size:9px!important;line-height:10px!important;white-space:nowrap!important}
 @media(max-width:380px){
  #appView #nav.nav{min-height:44px!important}
- #appView #nav .navinner button{min-height:38px!important;height:38px!important}
- #appView #nav .navinner button>span{font-size:13px!important;line-height:14px!important}
- #appView #nav .navinner button>b{font-size:8px!important}
+ #nav .navinner button{min-height:38px!important;height:38px!important}
+ #nav .navinner button>span{font-size:13px!important;line-height:14px!important}
+ #nav .navinner button>b{font-size:8px!important}
 }
 
 /* Reels feed: vertical scroll must remain inside the Friday Market page on phones too. */
@@ -11524,14 +11524,14 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 <style id="kulshi-six-item-bottom-navigation-v1">
 /* One continuous six-item bottom bar, ordered right-to-left as approved. */
 #appView #nav.nav{position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:1200!important;width:100%!important;display:block!important;padding:0 0 env(safe-area-inset-bottom)!important;background:#fff!important;border-top:1px solid #d8e3f0!important;box-shadow:0 -4px 18px rgba(8,35,75,.14)!important}
-#appView #nav .navinner{width:100%!important;max-width:none!important;margin:0!important;display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;grid-auto-flow:column!important;direction:rtl!important;flex-wrap:nowrap!important;gap:0!important;overflow:hidden!important;padding:4px 2px calc(4px + env(safe-area-inset-bottom))!important}
-#appView #nav .navinner>button{min-width:0!important;width:100%!important;min-height:49px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;padding:3px 1px!important;border:0!important;border-radius:8px!important;background:transparent!important;color:#536780!important;white-space:nowrap!important;overflow:hidden!important}
-#appView #nav .navinner>button>span{display:block!important;font-size:18px!important;line-height:20px!important}
-#appView #nav .navinner>button>b{display:block!important;max-width:100%!important;font-size:clamp(7px,2.1vw,10px)!important;line-height:1.2!important;font-weight:800!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important}
-#appView #nav .navinner>button.active{background:#edf4ff!important;color:#0755b8!important}
-#appView #nav .navinner>button:active{background:#e3efff!important}
-@media(min-width:700px){#appView #nav .navinner{max-width:100%!important}#appView #nav .navinner>button>b{font-size:10px!important}}
-@media(max-width:360px){#appView #nav .navinner>button{min-height:46px!important;gap:2px!important}#appView #nav .navinner>button>span{font-size:16px!important;line-height:18px!important}#appView #nav .navinner>button>b{font-size:7px!important}}
+#nav .navinner{width:100%!important;max-width:none!important;margin:0!important;display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;grid-auto-flow:column!important;direction:rtl!important;flex-wrap:nowrap!important;gap:0!important;overflow:hidden!important;padding:4px 2px calc(4px + env(safe-area-inset-bottom))!important}
+#nav .navinner>button{min-width:0!important;width:100%!important;min-height:49px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;padding:3px 1px!important;border:0!important;border-radius:8px!important;background:transparent!important;color:#536780!important;white-space:nowrap!important;overflow:hidden!important}
+#nav .navinner>button>span{display:block!important;font-size:18px!important;line-height:20px!important}
+#nav .navinner>button>b{display:block!important;max-width:100%!important;font-size:clamp(7px,2.1vw,10px)!important;line-height:1.2!important;font-weight:800!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important}
+#nav .navinner>button.active{background:#edf4ff!important;color:#0755b8!important}
+#nav .navinner>button:active{background:#e3efff!important}
+@media(min-width:700px){#nav .navinner{max-width:100%!important}#nav .navinner>button>b{font-size:10px!important}}
+@media(max-width:360px){#nav .navinner>button{min-height:46px!important;gap:2px!important}#nav .navinner>button>span{font-size:16px!important;line-height:18px!important}#nav .navinner>button>b{font-size:7px!important}}
 </style>
 
 
