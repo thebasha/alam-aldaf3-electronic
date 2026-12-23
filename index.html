@@ -1397,8 +1397,7 @@ body:has(#loginView:not(.hidden)) .auth-message{color:#e4d6b8}
  }
  body:has(#loginView:not(.hidden)) #loginView{
   width:100%!important;max-width:480px!important;margin:0 auto!important;padding:6px 10px 8px!important;
-  display:flex!important;flex-direction:column!important;gap:0!important;transform:none!important;
- }
+  display:flex!important;flex-direction:column!important;gap:0!important;transform:none!important; }
  #loginView .kulshi-reference-login-brand{
   display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
   gap:2px!important;margin:0 0 6px!important;padding:2px 0 4px!important;text-align:center!important;
@@ -2797,8 +2796,7 @@ async function loadProfileEditor(){
   $("accountCapabilities").innerHTML=effectiveRole==="stadium"?'<strong>⚽ لوحة صاحب الملعب</strong><div class="grid" style="margin-top:10px"><div>🏟️ بيانات الملعب وإعلانه</div><div>📅 متابعة الحجوزات</div><div>💳 متابعة مدفوعات الحجوزات</div><div>📍 عرض الموقع ومعلومات التواصل</div></div><button class="primary full" type="button" onclick="showPage(\'stadiumsPage\');window.loadStadiumsPage&&window.loadStadiumsPage()">فتح قسم الملاعب والحجوزات</button><p class="muted">يبقى إعلان الملعب قيد المراجعة حتى اعتماد الإدارة.</p>':effectiveRole==="teacher"?'<strong>🎓 لوحة المدرس</strong><div class="grid" style="margin-top:10px"><div>📚 إنشاء غرف ودورات</div><div>👨‍🎓 إدارة الطلاب ومعرفاتهم</div><div>🎥 رفع الدروس والمحاضرات</div><div>📋 متابعة المحتوى التعليمي</div></div><p class="muted">اختصاصك: '+escapeHtml(p.teacherSubject||"غير محدد")+' · المرحلة: '+escapeHtml(p.teacherStage||"غير محددة")+'</p><p class="muted">أدوات التدريس وإدارة الطلاب متاحة من هذه الصفحة.</p>':effectiveRole==="trader"?'<strong>📦 لوحة التاجر · بيع الجملة</strong><div class="grid" style="margin-top:10px"><div>🏷️ تسعير الجملة</div><div>📦 إدارة المخزون والكميات</div><div>🧾 طلبات المشترين</div><div>🏪 واجهة متجر عامة</div><div>📊 متابعة المبيعات</div><div>✏️ تعديل المنتجات</div></div><button class="primary full" type="button" onclick="openPublishPage()">＋ نشر منتج بسعر الجملة</button><p class="muted">صلاحيات النشر وإدارة المخزون مرتبطة باشتراك التاجر الفعّال.</p>':effectiveRole==="office"?'<strong>🏢 لوحة المكتب · بيع المفرد</strong><div class="grid" style="margin-top:10px"><div>💵 أسعار البيع الطبيعي</div><div>📦 إدارة المنتجات</div><div>🧾 فواتير الزبائن</div><div>📬 متابعة الطلبات</div></div><button class="primary full" type="button" onclick="openPublishPage()">＋ نشر منتج بسعر المفرد</button><p class="muted">تظهر منشورات المكتب في قائمة المكتب وبسعر البيع للزبون.</p>':(p.accountType==="trader"||p.accountType==="office")?
    '<strong>✨ صلاحيات التاجر / المكتب</strong><div class="grid" style="margin-top:10px"><div>📦 نشر المنتجات</div><div>🏷️ إدارة الأسعار والمخزون</div><div>📬 استقبال الطلبات</div><div>🛒 الشراء والتسوق</div></div><p class="muted">النشر والبيع متاحان مجاناً افتراضياً بعد اعتماد الحساب. يستطيع المدير تفعيل اشتراكات التاجر أو المكتب عند الحاجة.</p>':
    p.accountType==="trader_pending"?
-   '<strong>⏳ حساب المكتب / التاجر بانتظار الاشتراك</strong><p class="muted">بيانات النشاط مسجلة. اشترك بالعروض من قسم النشر، وبعد تفعيل الاشتراك يمكنك نشر المنتجات.</p>':
-   (p.accountType==="taxi"||p.accountType==="taxi_pending")?
+   '<strong>⏳ حساب المكتب / التاجر بانتظار الاشتراك</strong><p class="muted">بيانات النشاط مسجلة. اشترك بالعروض من قسم النشر، وبعد تفعيل الاشتراك يمكنك نشر المنتجات.</p>':   (p.accountType==="taxi"||p.accountType==="taxi_pending")?
    '<strong>🚕 حساب صاحب تكسي</strong><p class="muted">بيانات المركبة ومنطقة العمل محفوظة. استقبال طلبات التوصيل متاح بعد تفعيل اشتراك التكسي.</p>':
    '<strong>✨ حساب المستهلك</strong><div class="grid" style="margin-top:10px"><div>🛍️ تصفح المنتجات</div><div>🛒 الشراء وطلب المنتجات</div><div>🚚 متابعة التوصيل</div></div><p class="muted">حساب بسيط للتسوق والشراء دون الحاجة إلى إدخال بيانات متجر.</p>';
   $("locationSharingEnabled").checked=p.locationSharingEnabled===true;
@@ -4197,8 +4195,7 @@ body:has(#loginView:not(.hidden)) .auth-message{margin:10px 0 0;padding-top:10px
   if($("bashaUpdatesPage"))return;
   const p=document.createElement("section");p.id="bashaUpdatesPage";p.className="page";
   p.innerHTML='<div class="rowitem"><h2>🔔 التنبيهات والتحديثات</h2><button type="button" class="smalllink" id="bashaUpdatesBack">رجوع</button></div><p class="muted">تظهر هنا رسائل الإدارة والمنشورات وتحديثات البرنامج الجديدة.</p><div id="bashaUpdatesList" class="list"><div class="panel empty">جارٍ تحميل التنبيهات…</div></div>';
-  $("appView").appendChild(p);$("bashaUpdatesBack").addEventListener("click",()=>window.showPage("home"));
-  const drawer=$("bashaDrawer");if(drawer&&!drawer.querySelector('[data-basha-action="updates"]')){const b=document.createElement("button");b.type="button";b.dataset.bashaAction="updates";b.textContent="🔔　التنبيهات والتحديثات";const tools=drawer.querySelector(".basha-drawer-tools");if(tools)tools.before(b);else drawer.querySelector("nav")?.appendChild(b);b.addEventListener("click",()=>{window.showPage("bashaUpdatesPage");markRead();drawer.classList.remove("open");$("bashaDrawerBackdrop").classList.remove("open");});}
+  $("appView").appendChild(p);$("bashaUpdatesBack").addEventListener("click",()=>window.showPage("home"));  const drawer=$("bashaDrawer");if(drawer&&!drawer.querySelector('[data-basha-action="updates"]')){const b=document.createElement("button");b.type="button";b.dataset.bashaAction="updates";b.textContent="🔔　التنبيهات والتحديثات";const tools=drawer.querySelector(".basha-drawer-tools");if(tools)tools.before(b);else drawer.querySelector("nav")?.appendChild(b);b.addEventListener("click",()=>{window.showPage("bashaUpdatesPage");markRead();drawer.classList.remove("open");$("bashaDrawerBackdrop").classList.remove("open");});}
   const toggle=$("bashaMenuToggle");if(toggle&&!$("bashaUpdatesBadge")){const badge=document.createElement("b");badge.id="bashaUpdatesBadge";badge.textContent="";badge.hidden=true;badge.style.cssText="position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:1px 5px;border-radius:20px;background:#e33;color:#fff;font-size:11px;display:grid;place-items:center;border:2px solid #fff";toggle.style.position="relative";toggle.appendChild(badge);}
   if($("adminDashboard")&&!$("bashaPublishUpdatePanel")){
    const panel=document.createElement("div");panel.id="bashaPublishUpdatePanel";panel.className="panel";panel.style.marginTop="14px";
@@ -5597,8 +5594,7 @@ const TAX={
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function options(select,includeSolar){
- if(!select)return;
- if(!Array.from(select.options).some(o=>o.value==="electrical"))select.add(new Option("⚡ الكهربائيات","electrical"));
+ if(!select)return; if(!Array.from(select.options).some(o=>o.value==="electrical"))select.add(new Option("⚡ الكهربائيات","electrical"));
  if(includeSolar&&!Array.from(select.options).some(o=>o.value==="solar_energy"))select.add(new Option("الطاقة الشمسية","solar_energy"));
  if(!Array.from(select.options).some(o=>o.value==="computers"))select.add(new Option("🖥️ الحاسبات والكمبيوتر","computers"));
 }
@@ -6997,8 +6993,7 @@ document.addEventListener("click",function(e){const b=e.target.closest("[data-co
 
 <style id="alam-android-home-layout-sync-v1">
 /* Keep Android and browser home layouts identical; ads remain inline and never cover product cards. */
-#home #alamHomeNavAdBar,
-#home #alamHomeNavAdBar .alam-ad-banner,
+#home #alamHomeNavAdBar,#home #alamHomeNavAdBar .alam-ad-banner,
 #home #alamHomeNavAdBar #bashaNewsTicker,
 #home .alam-unified-ad-zone,
 #home .alam-unified-ad-zone #bashaNewsTicker{
@@ -8397,8 +8392,7 @@ html,body,#appView{
 #loginView .entry-refresh .auth-brand strong{color:#ffdc70!important;font-size:18px!important}
 #loginView .entry-refresh .auth-brand p{color:#e5effb!important}
 #loginView .entry-ad{background:#f0f5fb!important;border:1px solid #d5e2f0!important;color:#102b50!important}
-#loginView .entry-ad b,#loginView .entry-ad small{color:#102b50!important}
-#loginView .auth-card{background:#fff!important;color:#172b43!important;border:1px solid #d7e1ed!important;border-radius:22px!important;box-shadow:0 12px 30px #102b5018!important}
+#loginView .entry-ad b,#loginView .entry-ad small{color:#102b50!important}#loginView .auth-card{background:#fff!important;color:#172b43!important;border:1px solid #d7e1ed!important;border-radius:22px!important;box-shadow:0 12px 30px #102b5018!important}
 #loginView .auth-title h2,#loginView .auth-card .field label{color:#142b49!important}
 #loginView .auth-title p,#loginView .auth-message{color:#53677f!important}
 #loginView .auth-card .field input,#loginView .auth-card .field select{background:#f7f9fc!important;color:#142b49!important;border:1px solid #cbd7e5!important;min-height:49px!important}
@@ -9425,6 +9419,7 @@ body:has(#appView:not(.hidden)) .shell>header.top .kulshi-social-menu-toggle{
 #appView #stadiumsPage [data-stadium-book]{min-height:48px;font-weight:900}
 @media(min-width:700px){#appView #stadiumsPage #stadiumList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#appView #stadiumsPage #stadiumList>.panel{margin:0}}
 </style>
+<script src="./kulshi-refresh.js?v=official-nav-1"></script>
 </body>
 
 <style id="alam-home-main-sections-unified-v4">
@@ -9797,8 +9792,7 @@ body:has(#appView:not(.hidden)) .shell>header.top .kulshi-social-menu-toggle{
   ["construction","🧱","المواد الإنشائية"],["electrical","⚡","الكهربائيات"],["other","📦","منتجات متنوعة"]
  ];
  function build(){
-  const preview=$("homeCustomerListingsPreview");if(!preview)return;
-  let section=$("alamAlibabaCategoryBrowse");
+  const preview=$("homeCustomerListingsPreview");if(!preview)return;  let section=$("alamAlibabaCategoryBrowse");
   if(!section){section=document.createElement("section");section.id="alamAlibabaCategoryBrowse";section.dir="rtl";preview.parentNode.insertBefore(section,preview);}
   const rows=Array.isArray(window.__approvedListings)?window.__approvedListings:[];
   const current=(document.querySelector("#alamHomeUnifiedCategories [data-home-main-cat].active")||{}).dataset?.homeMainCat||"all";
@@ -11197,8 +11191,7 @@ body:has(#loginView.loginwrap:not(.hidden)){
   box-shadow:var(--shadow);
 }
 #appView .section-head,#appView .page-title,#appView .page h2,
-#appView .page h3{color:var(--text)}
-#appView .muted,#appView small,.help-text,.hint{color:var(--text-muted)}
+#appView .page h3{color:var(--text)}#appView .muted,#appView small,.help-text,.hint{color:var(--text-muted)}
 #appView input:not([type=checkbox]):not([type=radio]),
 #appView select,#appView textarea{
   color:var(--text);background:#fff;border:1px solid var(--border);
@@ -12597,8 +12590,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 }
 #appView #home.page.active > #kulshiHomeCategoryGrid > .kulshi-home-category-card {
   flex:0 0 calc((100% - 21px)/4)!important;
-  width:calc((100% - 21px)/4)!important;
-  min-width:calc((100% - 21px)/4)!important;
+  width:calc((100% - 21px)/4)!important;  min-width:calc((100% - 21px)/4)!important;
   max-width:calc((100% - 21px)/4)!important;
   scroll-snap-align:start!important;
 }
