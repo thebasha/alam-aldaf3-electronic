@@ -217,7 +217,7 @@ button:focus-visible{outline:2px solid #20b8c5;outline-offset:2px;}
 
 
 /* User marketplace navigation cleanup */
-#store,#orders{display:none!important}
+#store{display:none!important}
 #services #serviceListingCategories .service{min-height:108px}
 #publish .store-head p{line-height:1.8}
 #publish #listingImage{padding:12px;background:#f7fafc;border:1px dashed #9db4c8}
@@ -624,6 +624,19 @@ body:has(#loginView:not(.hidden)) #loginView{max-width:540px!important;padding:c
 .app-download-qr button{margin-top:5px;padding:9px 14px;font-size:12px}
 .app-download-qr small{display:block;margin-top:8px;color:#bcd2e8;font-size:10px}
 #productListingForm .barcode-card #barcodeVideo{max-height:160px!important;object-fit:cover}
+</style>
+<style id="kulshi-phone-navigation-v1">
+#nav .navinner{display:flex;align-items:stretch;justify-content:space-around;gap:3px;overflow-x:auto}
+#nav button{flex:1 0 auto;min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:12px}
+#nav button.active{background:#e8f1ff;color:#124b91}
+.phone-section-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}
+.phone-section-icon{min-width:0;min-height:106px;padding:10px 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line,#dbe3ec);border-radius:18px;background:linear-gradient(160deg,#fff,#f2f6fb);box-shadow:0 5px 14px #102b480d;color:var(--ink,#152238)}
+.phone-section-icon span{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:#e7f0ff;font-size:27px;box-shadow:inset 0 0 0 1px #d4e3fa}
+.phone-section-icon b{font-size:11px;line-height:1.4;text-align:center}
+#customer-ads .home-listing-tabs{position:sticky;top:0;z-index:5;background:var(--bg,#f5f7fa);padding:8px 2px}
+#store,#orders{display:block}
+@media(max-width:390px){.phone-section-grid{gap:8px}.phone-section-icon{min-height:94px;border-radius:15px}.phone-section-icon span{width:42px;height:42px;font-size:23px}.phone-section-icon b{font-size:10px}}
+@media(min-width:700px){.phone-section-grid{grid-template-columns:repeat(5,minmax(0,1fr));max-width:980px;margin-inline:auto}}
 </style>
 <style id="auth-status-visibility-fix">
 #authMessage.auth-message{display:block;min-height:44px;margin:16px 0 0;padding:13px 12px;border:1px solid #7894b5;border-radius:12px;background:#102d4e;color:#f4f8ff;font-size:14px;line-height:1.7;text-align:center;overflow-wrap:anywhere}
@@ -1575,8 +1588,18 @@ body:has(#loginView:not(.hidden)) #signUpPanel{max-height:none!important;overflo
 </div>
 <main id="appView" class="content hidden">
  <div id="alamSectionBackWrap" dir="rtl" hidden><button id="alamSectionBackButton" type="button" onclick="goBackPage()" aria-label="الرجوع إلى القسم السابق">→ رجوع</button></div>
- <section id="home" class="page active" aria-label="الصفحة الرئيسية الجديدة">
-  <!-- مساحة فارغة لإعادة بناء الصفحة الرئيسية لاحقاً. تبقى معرفات الربط مخفية للحفاظ على توافق وظائف التطبيق الحالية. -->
+ <section id="home" class="page active" aria-label="الصفحة الرئيسية">
+  <div class="store-head"><h2>كلشي يمك</h2><p>اختر القسم للوصول إلى خدماته ومنشوراته وملفات مقدمي الخدمة.</p></div>
+  <div class="phone-section-grid" aria-label="الأقسام الرئيسية">
+   <button class="phone-section-icon" type="button" onclick="showPage('doctorDirectoryPage');directory('doctor')"><span>🩺</span><b>الأطباء والصيدليات</b></button>
+   <button class="phone-section-icon" type="button" onclick="openCommunityListings('trader')"><span>🏪</span><b>التجار والمحلات</b></button>
+   <button class="phone-section-icon" type="button" onclick="openCommunityListings('office')"><span>🏢</span><b>المكاتب والخدمات</b></button>
+   <button class="phone-section-icon" type="button" onclick="showPage('profile')"><span>🎓</span><b>المدرسون والطلاب</b></button>
+   <button class="phone-section-icon" type="button" onclick="showPage('stadiumsPage');window.loadStadiumsPage&&window.loadStadiumsPage()"><span>⚽</span><b>الملاعب والحجوزات</b></button>
+   <button class="phone-section-icon" type="button" onclick="showPage('customer-ads')"><span>🍽️</span><b>المطاعم والأطعمة</b></button>
+   <button class="phone-section-icon" type="button" onclick="showPage('alamWorkTransportPage')"><span>💼</span><b>العمل والوظائف</b></button>
+   <button class="phone-section-icon" type="button" onclick="showPage('fridayMarketPage')"><span>📰</span><b>المنشورات العامة</b></button>
+  </div>
   <div hidden aria-hidden="true">
    <span id="homeWalletBalance">0</span><span id="homeWalletNumber"></span>
    <div id="kulshiHomeCategoryGrid"></div><div id="appContentFeed"><span id="appContentFeedCount"></span><div id="appContentFeedItems"></div></div>
@@ -1584,6 +1607,15 @@ body:has(#loginView:not(.hidden)) #signUpPanel{max-height:none!important;overflo
    <div id="homeCustomerListingsPreview"></div><div id="homeCustomerListings"></div>
    <input id="homeListingSearchSecondary"><input id="homeListingSearch">
    <div id="homeServices"></div><div id="homePayments"></div><div id="recentList"></div>
+  </div>
+ </section>
+ <section id="bookings" class="page" dir="rtl">
+  <div class="store-head"><h2>📅 الحجوزات</h2><p>اختر نوع الحجز ثم انتقل إلى الأقسام والتفاصيل الخاصة به.</p></div>
+  <div class="phone-section-grid">
+   <button class="phone-section-icon" type="button" onclick="showPage('stadiumsPage');window.loadStadiumsPage&&window.loadStadiumsPage()"><span>⚽</span><b>حجز الملاعب</b></button>
+   <button class="phone-section-icon" type="button" onclick="showPage('doctorDirectoryPage');directory('doctor')"><span>🩺</span><b>حجز الأطباء</b></button>
+   <button class="phone-section-icon" type="button" onclick="showPage('pharmacyDirectoryPage')"><span>💊</span><b>الصيدليات</b></button>
+   <button class="phone-section-icon" type="button" onclick="showPage('medicalRequestsPage')"><span>📋</span><b>حجوزاتي الطبية</b></button>
   </div>
  </section>
  <section id="customer-ads" class="page">
@@ -1642,6 +1674,7 @@ body:has(#loginView:not(.hidden)) #signUpPanel{max-height:none!important;overflo
  <section id="cart" class="page">
   <div class="store-head"><h2>🛒 طلباتي · سلة الشراء</h2><p>كل المنتجات التي أضفتها للشراء محفوظة في سلتك الخاصة بحسابك.</p></div>
   <div id="customerCartItems" class="list"><div class="panel empty">السلة فارغة.</div></div>
+  <div class="panel" style="margin-top:12px"><div class="rowitem"><strong>📦 متابعة الطلبات وحالاتها</strong><button class="secondary" type="button" onclick="showPage('orders')">عرض طلباتي وطلبات الزبائن</button></div><p class="muted">تفاصيل الطلبات السابقة والجديدة وحالاتها تظهر في صفحة الطلبات.</p></div>
   <div class="field"><label for="cartBuyerContact">رقم هاتفك للتواصل بشأن الطلب</label><input id="cartBuyerContact" type="tel" maxlength="40" placeholder="07xxxxxxxxx" required></div>
   <div class="panel" style="margin:12px 0"><strong>📍 موقع التوصيل داخل العراق</strong><p class="muted">اختر المحافظة والقضاء أو المنطقة، ثم حدّد موقعك على الخريطة. الموقع الدقيق لا يُرسل إلا مع طلبك.</p>
   <div class="field"><label for="deliveryGovernorate">المحافظة</label><select id="deliveryGovernorate"><option value="">اختر المحافظة</option><option value="بغداد">بغداد</option><option value="البصرة">البصرة</option><option value="نينوى">نينوى</option><option value="أربيل">أربيل</option><option value="السليمانية">السليمانية</option><option value="ذي قار">ذي قار</option><option value="الأنبار">الأنبار</option><option value="ديالى">ديالى</option><option value="كركوك">كركوك</option><option value="صلاح الدين">صلاح الدين</option><option value="بابل">بابل</option><option value="كربلاء">كربلاء</option><option value="النجف">النجف</option><option value="القادسية">القادسية</option><option value="المثنى">المثنى</option><option value="ميسان">ميسان</option><option value="واسط">واسط</option><option value="دهوك">دهوك</option><option value="حلبجة">حلبجة</option></select></div>
@@ -2091,6 +2124,11 @@ body:has(#loginView:not(.hidden)) #signUpPanel{max-height:none!important;overflo
 </div>
 <nav id="nav" class="nav hidden" aria-label="التنقل الرئيسي"><div class="navinner" dir="rtl">
   <button id="alamBottomBackButton" type="button" aria-label="رجوع" title="رجوع" onclick="goBackPage()"><span aria-hidden="true">↩</span><b>رجوع</b></button>
+  <button type="button" data-go="home"><span>⌂</span><b>الرئيسية</b></button>
+  <button type="button" data-go="bookings"><span>📅</span><b>الحجوزات</b></button>
+  <button type="button" data-go="customer-ads"><span>🛍️</span><b>المتجر</b></button>
+  <button type="button" data-go="transport"><span>🚕</span><b>التكسي والتنقلات</b></button>
+  <button type="button" data-go="cart"><span>🛒</span><b>سلة الطلبات</b></button>
  </div></nav>
 
 <div class="quick-tools" aria-label="أدوات مساعدة">
