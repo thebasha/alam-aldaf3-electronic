@@ -1588,17 +1588,19 @@ body:has(#loginView:not(.hidden)) #signUpPanel{max-height:none!important;overflo
 <main id="appView" class="content hidden">
  <div id="alamSectionBackWrap" dir="rtl" hidden><button id="alamSectionBackButton" type="button" onclick="goBackPage()" aria-label="الرجوع إلى القسم السابق">→ رجوع</button></div>
  <section id="home" class="page active" aria-label="الصفحة الرئيسية">
-  <div class="store-head"><h2>كلشي يمك</h2><p>اختر القسم للوصول إلى خدماته ومنشوراته وملفات مقدمي الخدمة.</p></div>
-  <div class="phone-section-grid" aria-label="الأقسام الرئيسية">
-   <button class="phone-section-icon" type="button" onclick="showPage('doctorDirectoryPage');directory('doctor')"><span>🩺</span><b>الأطباء والصيدليات</b></button>
-   <button class="phone-section-icon" type="button" onclick="openCommunityListings('trader')"><span>🏪</span><b>التجار والمحلات</b></button>
-   <button class="phone-section-icon" type="button" onclick="openCommunityListings('office')"><span>🏢</span><b>المكاتب والخدمات</b></button>
-   <button class="phone-section-icon" type="button" onclick="showPage('profile')"><span>🎓</span><b>المدرسون والطلاب</b></button>
-   <button class="phone-section-icon" type="button" onclick="showPage('stadiumsPage');window.loadStadiumsPage&&window.loadStadiumsPage()"><span>⚽</span><b>الملاعب والحجوزات</b></button>
-   <button class="phone-section-icon" type="button" onclick="showPage('customer-ads')"><span>🍽️</span><b>المطاعم والأطعمة</b></button>
-   <button class="phone-section-icon" type="button" onclick="showPage('alamWorkTransportPage')"><span>💼</span><b>العمل والوظائف</b></button>
-   <button class="phone-section-icon" type="button" onclick="showPage('fridayMarketPage')"><span>📰</span><b>المنشورات العامة</b></button>
-  </div>
+  <section class="kulshi-sections-box" aria-label="أقسام كلشي يمك">
+   <div class="store-head"><h2>كلشي يمك</h2><p>اختر القسم للوصول إلى خدماته ومنشوراته وملفات مقدمي الخدمة.</p></div>
+   <div class="phone-section-grid" aria-label="الأقسام الرئيسية">
+    <button class="phone-section-icon" type="button" onclick="showPage('doctorDirectoryPage');directory('doctor')"><span>🩺</span><b>الأطباء والصيدليات</b></button>
+    <button class="phone-section-icon" type="button" onclick="openCommunityListings('trader')"><span>🏪</span><b>التجار والمحلات</b></button>
+    <button class="phone-section-icon" type="button" onclick="openCommunityListings('office')"><span>🏢</span><b>المكاتب والخدمات</b></button>
+    <button class="phone-section-icon" type="button" onclick="showPage('profile')"><span>🎓</span><b>المدرسون والطلاب</b></button>
+    <button class="phone-section-icon" type="button" onclick="showPage('stadiumsPage');window.loadStadiumsPage&&window.loadStadiumsPage()"><span>⚽</span><b>الملاعب والحجوزات</b></button>
+    <button class="phone-section-icon" type="button" onclick="showPage('customer-ads')"><span>🍽️</span><b>المطاعم والأطعمة</b></button>
+    <button class="phone-section-icon" type="button" onclick="showPage('alamWorkTransportPage')"><span>💼</span><b>العمل والوظائف</b></button>
+    <button class="phone-section-icon" type="button" onclick="showPage('fridayMarketPage')"><span>📰</span><b>المنشورات العامة</b></button>
+   </div>
+  </section>
   <div hidden aria-hidden="true">
    <span id="homeWalletBalance">0</span><span id="homeWalletNumber"></span>
    <div id="kulshiHomeCategoryGrid"></div><div id="appContentFeed"><span id="appContentFeedCount"></span><div id="appContentFeedItems"></div></div>
