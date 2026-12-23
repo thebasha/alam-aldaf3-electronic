@@ -13371,3 +13371,52 @@ body:has(#loginView:not(.hidden)) #loginView #signInPanel{position:relative!impo
  #appView #home.page.active #homeCustomerListings .store-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px!important}
 }
 </style>
+
+
+<!-- KULSHI ZERO TOP GAP: PUBLISH / STORE / ORDERS -->
+<style id="kulshi-zero-top-gap-main-pages">
+/* Remove the empty band between the app header and these three destinations. */
+#appView.content{
+ padding-top:0!important;
+}
+#appView #publish.page.active,
+#appView #store.page.active,
+#appView #orders.page.active{
+ margin-block-start:0!important;
+ margin-top:0!important;
+ padding-block-start:0!important;
+ padding-top:0!important;
+ position:relative!important;
+ inset-block-start:0!important;
+ top:0!important;
+ transform:none!important;
+}
+#appView #publish.page.active>.store-head,
+#appView #store.page.active>.store-head,
+#appView #orders.page.active>.store-head,
+#appView #publish.page.active>.section-head,
+#appView #store.page.active>.section-head,
+#appView #orders.page.active>.section-head{
+ margin-top:0!important;
+}
+#appView #alamSectionBackWrap:not([hidden]){
+ margin:0!important;
+ min-height:0!important;
+ height:0!important;
+ padding:0!important;
+}
+#appView #alamSectionBackWrap #alamSectionBackButton{
+ position:fixed!important;
+ top:6px!important;
+ inset-inline-start:8px!important;
+ z-index:10080!important;
+}
+@media(max-width:600px){
+ #appView.content{padding-top:0!important}
+ #appView #publish.page.active,
+ #appView #store.page.active,
+ #appView #orders.page.active{
+  margin-top:0!important;padding-top:0!important;min-height:0!important;
+ }
+}
+</style>
