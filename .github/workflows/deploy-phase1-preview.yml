@@ -1,10 +1,11 @@
-name: Deploy Phase 1 Preview
+name: Deploy Phase 1 Design Preview Only
 
 on:
   push:
-    branches: [ rebuild/phase-1-foundation ]
+    branches:
+      - preview/phase-1-design-only
     paths:
-      - 'phase1-preview/**'
+      - 'index.html'
       - '.github/workflows/deploy-phase1-preview.yml'
   workflow_dispatch:
 
@@ -12,39 +13,71 @@ permissions:
   contents: read
 
 concurrency:
-  group: phase1-preview
+  group: phase1-design-preview-channel
   cancel-in-progress: true
 
 jobs:
   deploy-preview:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Phase 1 branch
+      - name: Checkout preview branch only
         uses: actions/checkout@v4
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
+      - name: Verify static demo isolation
+        shell: bash
+        run: |
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const required = ["connect-src 'none'", 'نسخة معاينة التصميم', 'بيانات وهمية', 'data-book'];
+          for (const value of required) if (!html.includes(value)) throw new Error('Missing preview safety marker: ' + value);
+          const forbidden = ['firebase.bundle.js', 'firebase.initializeApp', 'identitytoolkit.googleapis.com', 'firestore.googleapis.com', 'firebase.auth()', 'firebase.firestore()'];
+          for (const value of forbidden) if (html.includes(value)) throw new Error('Live Firebase reference detected: ' + value);
+          console.log('Verified: preview is static and does not initialize Firebase Auth or Firestore.');
+          NODE
 
       - name: Install Firebase CLI
-        run: npm install --global firebase-tools
+        run: npm install --global firebase-tools@14.22.0
 
       - name: Create isolated Hosting configuration
         run: |
           cat > firebase.phase1-preview.json <<'JSON'
           {
             "hosting": {
-              "public": "phase1-preview",
-              "ignore": ["firebase.json", "**/.*", "**/node_modules/**"]
+              "public": ".",
+              "ignore": [
+                "firebase.json",
+                "firebase.phase1-preview.json",
+                ".firebaserc",
+                "**/.*",
+                "**/node_modules/**",
+                "functions/**",
+                "tests/**",
+                "android/**",
+                ".github/**",
+                "*.rules",
+                "package.json",
+                "package-lock.json",
+                "README.md",
+                "SECURITY.md"
+              ],
+              "headers": [
+                {
+                  "source": "index.html",
+                  "headers": [
+                    { "key": "Cache-Control", "value": "no-store" },
+                    { "key": "Content-Security-Policy", "value": "default-src 'self' data:; base-uri 'self'; form-action 'self'; object-src 'none'; connect-src 'none'; img-src 'self' data:; media-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:" }
+                  ]
+                }
+              ]
             }
           }
           JSON
 
-      - name: Authenticate to the existing Firebase project
+      - name: Authenticate for Hosting preview deployment only
         uses: google-github-actions/auth@v2
         with:
           credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
 
-      - name: Deploy preview channel only
-        run: firebase hosting:channel:deploy phase-1 --project alam-aldaf3-electronic-922f5 --config firebase.phase1-preview.json --expires 7d --non-interactive
+      - name: Deploy to phase-1 preview channel only
+        run: firebase hosting:channel:deploy phase-1 --project alam-aldaf3-electronic-922f5 --config firebase.phase1-preview.json --expires 30d --non-interactive
