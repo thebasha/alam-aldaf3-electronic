@@ -13089,3 +13089,229 @@ body:has(#loginView:not(.hidden)) #loginView #signInPanel{position:relative!impo
 #appView #home.page.active{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;overflow-x:hidden!important}
 #appView #home.page.active>*{max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
 </style>
+
+
+<!-- KULSHI SUPERQI-INSPIRED HOME + SECTIONS DESIGN -->
+<style id="kulshi-superqi-home-sections-v1">
+:root{
+ --kulshi-sq-blue:#0875cf;--kulshi-sq-deep:#073b75;--kulshi-sq-cyan:#18b8d2;
+ --kulshi-sq-ink:#18344f;--kulshi-sq-muted:#71849a;--kulshi-sq-bg:#f2f7fc;
+ --kulshi-sq-line:#e0eaf3;--kulshi-sq-card:#fff;
+}
+/* Keep this visual refresh limited to the home screen and service/category pages. */
+#appView #home.page.active,
+#appView #mainSectionsPage.page.active,
+#appView #communityListingsPage.page.active,
+#appView #officeCommunityListingsPage.page.active,
+#appView #doctorDirectoryPage.page.active,
+#appView #pharmacyDirectoryPage.page.active,
+#appView #stadiumsPage.page.active,
+#appView #transport.page.active,
+#appView #spareParts.page.active{
+ background:var(--kulshi-sq-bg)!important;color:var(--kulshi-sq-ink)!important;
+ padding:10px 10px 16px!important;border-radius:18px 18px 0 0!important;
+ width:100%!important;max-width:100%!important;min-width:0!important;
+ box-sizing:border-box!important;overflow-x:hidden!important;
+}
+#appView #home.page.active>.alam-home-brand{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:10px!important;margin:0 0 10px!important;padding:10px 13px!important;
+ border:1px solid #dce9f5!important;border-radius:17px!important;
+ background:linear-gradient(115deg,#fff 0%,#edf7ff 58%,#e5f8fc 100%)!important;
+ box-shadow:0 4px 14px rgba(7,59,117,.07)!important;
+}
+#appView #home .alam-home-brand-name strong{color:var(--kulshi-sq-deep)!important}
+#appView #home .alam-home-brand-name b{color:var(--kulshi-sq-blue)!important}
+#appView #home .alam-home-brand-mark{background:#fff!important;border:1px solid #dce9f5!important;border-radius:13px!important}
+#appView #home .alam-home-notice{border-radius:12px!important;background:#e8f4ff!important;color:var(--kulshi-sq-blue)!important}
+#appView #home .alam-ad-banner{
+ display:flex!important;flex-direction:column!important;gap:8px!important;
+ margin:0 0 10px!important;padding:10px!important;border:1px solid #dce9f5!important;
+ border-radius:17px!important;background:#fff!important;
+ box-shadow:0 4px 14px rgba(7,59,117,.055)!important;
+}
+#appView #home .alam-ad-google-slot,
+#appView #home .alam-revenue-ad-bar{
+ min-height:36px!important;border-radius:11px!important;padding:8px 10px!important;
+ background:linear-gradient(100deg,#eaf5ff,#e9fbfd)!important;
+ color:var(--kulshi-sq-deep)!important;border:1px solid #d9ebf7!important;
+}
+#appView #home .alam-unified-ad-row{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+#appView #home .home-wallet-shortcut,
+#appView #home .alam-home-offers-card{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:7px!important;min-width:0!important;min-height:78px!important;
+ padding:10px!important;border-radius:14px!important;border:1px solid #dbe9f5!important;
+ background:linear-gradient(145deg,#fff,#f2f9ff)!important;
+ box-shadow:0 2px 8px rgba(7,59,117,.05)!important;color:var(--kulshi-sq-ink)!important;
+}
+#appView #home .home-wallet-shortcut strong{color:var(--kulshi-sq-blue)!important}
+#appView #home .home-wallet-shortcut button{background:var(--kulshi-sq-blue)!important;color:#fff!important;border-radius:10px!important}
+#appView #home .alam-home-offers-icon{background:#e2f7fb!important;color:#0875cf!important;border-radius:11px!important}
+#appView #home #kulshiHomeCategoryGrid{
+ display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ grid-auto-rows:minmax(82px,auto)!important;grid-auto-flow:row!important;
+ gap:7px!important;width:100%!important;max-width:100%!important;min-width:0!important;
+ margin:0 0 12px!important;padding:9px!important;box-sizing:border-box!important;
+ border:1px solid #dce9f5!important;border-radius:17px!important;
+ background:#fff!important;box-shadow:0 4px 14px rgba(7,59,117,.055)!important;
+ overflow:visible!important;direction:rtl!important;
+}
+#appView #home #kulshiHomeCategoryGrid>.kulshi-home-category-card{
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ gap:5px!important;width:100%!important;min-width:0!important;min-height:82px!important;
+ margin:0!important;padding:7px 3px!important;box-sizing:border-box!important;
+ border:1px solid #e3edf6!important;border-radius:13px!important;
+ background:linear-gradient(160deg,#fff,#f5faff)!important;color:var(--kulshi-sq-ink)!important;
+ box-shadow:0 2px 6px rgba(7,59,117,.04)!important;overflow:hidden!important;
+}
+#appView #home #kulshiHomeCategoryGrid .kulshi-category-icon{
+ display:grid!important;place-items:center!important;width:37px!important;height:37px!important;
+ min-width:37px!important;flex:0 0 37px!important;border-radius:12px!important;
+ background:linear-gradient(145deg,#e6f3ff,#e4fafd)!important;color:var(--kulshi-sq-blue)!important;
+ font-size:21px!important;
+}
+#appView #home #kulshiHomeCategoryGrid .kulshi-home-category-card strong{
+ display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;
+ width:100%!important;margin:0!important;color:var(--kulshi-sq-ink)!important;
+ font-size:clamp(9px,2.8vw,12px)!important;font-weight:900!important;line-height:1.3!important;
+ text-align:center!important;white-space:normal!important;overflow-wrap:anywhere!important;overflow:hidden!important;
+}
+#appView #home #kulshiHomeCategoryGrid .kulshi-home-category-card small{display:none!important}
+#appView #home .alam-home-products-head,
+#appView #home .section-head,
+#appView #mainSectionsPage .section-head,
+#appView #communityListingsPage .section-head,
+#appView #officeCommunityListingsPage .section-head,
+#appView #doctorDirectoryPage .section-head,
+#appView #pharmacyDirectoryPage .section-head,
+#appView #stadiumsPage .section-head{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:8px!important;margin:10px 0 9px!important;padding:11px 12px!important;
+ border:1px solid #dce9f5!important;border-radius:14px!important;
+ background:#fff!important;box-shadow:0 2px 8px rgba(7,59,117,.045)!important;
+}
+#appView #home .alam-home-products-head h3,
+#appView #mainSectionsPage .section-head h3,
+#appView #communityListingsPage .section-head h3,
+#appView #officeCommunityListingsPage .section-head h3,
+#appView #doctorDirectoryPage .section-head h3,
+#appView #pharmacyDirectoryPage .section-head h3,
+#appView #stadiumsPage .section-head h3{margin:0!important;color:var(--kulshi-sq-deep)!important;font-weight:900!important}
+#appView #home .alam-home-products-head button,
+#appView #mainSectionsPage .section-head button,
+#appView #communityListingsPage .section-head button,
+#appView #officeCommunityListingsPage .section-head button,
+#appView #doctorDirectoryPage .section-head button,
+#appView #pharmacyDirectoryPage .section-head button,
+#appView #stadiumsPage .section-head button{
+ border:0!important;border-radius:10px!important;background:#eaf5ff!important;color:var(--kulshi-sq-blue)!important;
+ padding:8px 11px!important;font-weight:800!important;
+}
+#appView #home .store-search,
+#appView #communityListingsPage .store-search,
+#appView #officeCommunityListingsPage .store-search,
+#appView #doctorDirectoryPage .field{
+ margin:8px 0!important;padding:0!important;
+}
+#appView #home .store-search input,
+#appView #communityListingsPage .store-search input,
+#appView #officeCommunityListingsPage .store-search input,
+#appView #doctorDirectoryPage .field input{
+ min-height:44px!important;border:1px solid #dce8f3!important;border-radius:13px!important;
+ background:#fff!important;box-shadow:0 2px 8px rgba(7,59,117,.04)!important;
+}
+#appView #home .store-tabs,
+#appView #communityListingsPage .store-tabs,
+#appView #officeCommunityListingsPage .store-tabs,
+#appView #doctorDirectoryPage .store-tabs{
+ display:flex!important;gap:7px!important;flex-wrap:nowrap!important;overflow-x:auto!important;
+ padding:5px 1px 9px!important;margin:7px 0!important;scrollbar-width:none!important;
+ -webkit-overflow-scrolling:touch!important;
+}
+#appView #home .store-tabs button,
+#appView #communityListingsPage .store-tabs button,
+#appView #officeCommunityListingsPage .store-tabs button,
+#appView #doctorDirectoryPage .store-tabs button{
+ flex:0 0 auto!important;min-height:36px!important;padding:7px 12px!important;
+ border:1px solid #dce8f3!important;border-radius:18px!important;
+ background:#fff!important;color:#31516e!important;font-weight:800!important;
+}
+#appView #home .store-tabs button.active,
+#appView #communityListingsPage .store-tabs button.active,
+#appView #officeCommunityListingsPage .store-tabs button.active,
+#appView #doctorDirectoryPage .store-tabs button.active{
+ background:var(--kulshi-sq-blue)!important;border-color:var(--kulshi-sq-blue)!important;color:#fff!important;
+}
+#appView #home .store-grid,
+#appView #home #homeCustomerListingsPreview .store-grid{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ gap:7px!important;width:100%!important;margin:0!important;padding:0!important;
+}
+#appView #home .store-item,
+#appView #home #homeCustomerListingsPreview .store-item{
+ min-width:0!important;border:1px solid #dce8f3!important;border-radius:13px!important;
+ background:#fff!important;box-shadow:0 3px 10px rgba(7,59,117,.055)!important;
+ overflow:hidden!important;
+}
+#appView #mainSectionsPage .main-sections-grid{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:9px!important;margin:10px 0!important;
+}
+#appView #mainSectionsPage .main-section-card{
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ gap:7px!important;min-width:0!important;min-height:124px!important;padding:12px 8px!important;
+ border:1px solid #dce9f5!important;border-radius:16px!important;
+ background:linear-gradient(150deg,#fff,#f2f9ff)!important;
+ color:var(--kulshi-sq-ink)!important;box-shadow:0 3px 11px rgba(7,59,117,.055)!important;
+ text-align:center!important;
+}
+#appView #mainSectionsPage .main-section-card>span{
+ display:grid!important;place-items:center!important;width:47px!important;height:47px!important;
+ border-radius:15px!important;background:linear-gradient(145deg,#e4f2ff,#e4fafd)!important;
+ color:var(--kulshi-sq-blue)!important;font-size:27px!important;
+}
+#appView #mainSectionsPage .main-section-card strong{font-size:13px!important;font-weight:900!important;color:var(--kulshi-sq-deep)!important}
+#appView #mainSectionsPage .main-section-card small{font-size:10px!important;line-height:1.4!important;color:var(--kulshi-sq-muted)!important}
+#appView #home #homeCustomerListingsPreview .store-item img{border-radius:10px!important;object-fit:cover!important}
+#appView #home .alam-publish-cta{
+ min-height:44px!important;border:0!important;border-radius:13px!important;
+ background:linear-gradient(100deg,var(--kulshi-sq-blue),#119bc9)!important;
+ box-shadow:0 4px 11px rgba(8,117,207,.18)!important;
+}
+#appView #home .home-listing-sortbar{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;
+ margin:8px 0!important;padding:9px 11px!important;border:1px solid #dce9f5!important;
+ border-radius:12px!important;background:#fff!important;
+}
+#appView #home .home-listing-sortbar select{
+ max-width:58%!important;min-height:38px!important;border:1px solid #dce8f3!important;
+ border-radius:10px!important;background:#f8fbff!important;color:var(--kulshi-sq-ink)!important;
+}
+#appView #home .home-friday-preview,
+#appView #home #appContentFeed,
+#appView #communityListingsPage .panel,
+#appView #officeCommunityListingsPage .panel,
+#appView #doctorDirectoryPage .panel,
+#appView #pharmacyDirectoryPage .panel,
+#appView #stadiumsPage .panel{
+ border:1px solid #dce9f5!important;border-radius:15px!important;background:#fff!important;
+ box-shadow:0 3px 10px rgba(7,59,117,.045)!important;
+}
+@media(max-width:380px){
+ #appView #home.page.active,#appView #mainSectionsPage.page.active,
+ #appView #communityListingsPage.page.active,#appView #officeCommunityListingsPage.page.active,
+ #appView #doctorDirectoryPage.page.active,#appView #pharmacyDirectoryPage.page.active,
+ #appView #stadiumsPage.page.active{padding:7px 7px 13px!important}
+ #appView #home #kulshiHomeCategoryGrid{gap:5px!important;padding:6px!important;grid-auto-rows:minmax(75px,auto)!important}
+ #appView #home #kulshiHomeCategoryGrid>.kulshi-home-category-card{min-height:75px!important;padding:5px 2px!important}
+ #appView #home #kulshiHomeCategoryGrid .kulshi-category-icon{width:32px!important;height:32px!important;min-width:32px!important;flex-basis:32px!important;font-size:19px!important}
+ #appView #mainSectionsPage .main-sections-grid{gap:7px!important}
+ #appView #mainSectionsPage .main-section-card{min-height:112px!important}
+}
+@media(min-width:700px){
+ #appView #home #kulshiHomeCategoryGrid{grid-template-columns:repeat(7,minmax(0,1fr))!important}
+ #appView #mainSectionsPage .main-sections-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ #appView #home #homeCustomerListingsPreview .store-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
+</style>
