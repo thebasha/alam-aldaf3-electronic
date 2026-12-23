@@ -12548,3 +12548,76 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
  cursor:grabbing!important;
 }
 </style>
+
+
+<!-- KULSHI HOME VISIBILITY GUARD v1: preserve the selected home page after delayed DOM updates. -->
+<style id="kulshi-home-visibility-guard-v1">
+#appView #home.page.active{
+ display:flex!important;visibility:visible!important;opacity:1!important;
+ min-height:60vh!important;flex-direction:column!important;
+}
+#appView #home.page.active > .alam-ad-banner,
+#appView #home.page.active > .alam-unified-ad-zone,
+#appView #home.page.active > #kulshiHomeCategoryGrid,
+#appView #home.page.active > #kulshiUnifiedFeed{
+ visibility:visible!important;opacity:1!important;pointer-events:auto!important;
+}
+#appView #home.page.active > #kulshiHomeCategoryGrid{display:flex!important}
+#appView #home.page.active > #kulshiUnifiedFeed{display:block!important}
+</style>
+<script id="kulshi-home-visibility-guard-v1-script">
+(function(){
+ "use strict";
+ var app=document.getElementById("appView");
+ var home=document.getElementById("home");
+ var nav=document.getElementById("nav");
+ if(!app||!home)return;
+ function visible(el){return !!el&&!el.classList.contains("hidden")&&getComputedStyle(el).display!=="none";}
+ function selectedHome(){
+  var b=nav&&nav.querySelector('button[data-go="home"]');
+  return !!(b&&b.classList.contains("active"));
+ }
+ function enforce(){
+  if(!visible(app))return;
+  var login=document.getElementById("loginView");
+  if(login&&visible(login))return;
+  var active=app.querySelector(":scope > .page.active");
+  if(selectedHome()||!active){
+   app.querySelectorAll(":scope > .page").forEach(function(p){p.classList.toggle("active",p===home);});
+   if(nav)nav.querySelectorAll("button[data-go]").forEach(function(b){b.classList.toggle("active",b.dataset.go==="home");});
+   var back=document.getElementById("alamSectionBackWrap");if(back)back.hidden=true;
+  }
+  if(home.classList.contains("active")){
+   home.hidden=false;home.removeAttribute("hidden");
+   home.style.removeProperty("display");home.style.removeProperty("visibility");home.style.removeProperty("opacity");
+   ["kulshiHomeCategoryGrid","kulshiUnifiedFeed"].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el&&el.parentElement===home){el.hidden=false;el.removeAttribute("hidden");el.style.removeProperty("visibility");el.style.removeProperty("opacity");}
+   });
+  }
+ }
+ var previous=window.showPage;
+ window.showPage=function(id){
+  var result;
+  try{if(typeof previous==="function")result=previous.apply(this,arguments);}
+  catch(error){console.warn("Previous page controller recovered:",error);}
+  if(id==="home")requestAnimationFrame(enforce);
+  return result;
+ };
+ document.addEventListener("click",function(e){
+  if(e.target.closest('#nav button[data-go="home"]'))requestAnimationFrame(enforce);
+ },true);
+ window.addEventListener("pageshow",enforce);
+ document.addEventListener("visibilitychange",function(){if(!document.hidden)enforce();});
+ if(window.MutationObserver){
+  var queued=false;
+  new MutationObserver(function(){
+   if(queued)return;queued=true;
+   requestAnimationFrame(function(){queued=false;if(selectedHome())enforce();});
+  }).observe(app,{subtree:true,childList:true,attributes:true,attributeFilter:["class","hidden","style"]});
+  if(nav)new MutationObserver(function(){if(selectedHome())requestAnimationFrame(enforce);})
+   .observe(nav,{subtree:true,attributes:true,attributeFilter:["class"]});
+ }
+ [250,1000,2500,5000].forEach(function(ms){setTimeout(enforce,ms);});
+})();
+</script>
