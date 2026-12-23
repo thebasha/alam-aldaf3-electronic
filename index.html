@@ -12447,3 +12447,49 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   scroll-snap-align:start!important;
 }
 </style>
+
+
+<style id="kulshi-home-category-app-drawer-v8">
+/* App-drawer style: four icon columns by two rows; swipe horizontally through all 14 sections. */
+#appView #home.page.active > #kulshiHomeCategoryGrid {
+  display:grid!important;
+  grid-template-columns:none!important;
+  grid-template-rows:repeat(2,minmax(76px,auto))!important;
+  grid-auto-flow:column!important;
+  grid-auto-columns:calc((100% - 21px)/4)!important;
+  align-items:stretch!important;
+  justify-items:stretch!important;
+  gap:7px!important;
+  direction:rtl!important;
+  width:100%!important;
+  max-width:100%!important;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  overscroll-behavior-x:contain!important;
+  -webkit-overflow-scrolling:touch!important;
+  touch-action:pan-x!important;
+  scroll-snap-type:x proximity!important;
+  scrollbar-width:none!important;
+  padding:7px 4px!important;
+  box-sizing:border-box!important;
+}
+#appView #home.page.active > #kulshiHomeCategoryGrid::-webkit-scrollbar {
+  display:none!important;
+}
+#appView #home.page.active > #kulshiHomeCategoryGrid > .kulshi-home-category-card {
+  display:flex!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+  min-height:76px!important;
+  height:auto!important;
+  flex:none!important;
+  scroll-snap-align:start!important;
+  touch-action:pan-x!important;
+  user-select:none!important;
+  -webkit-user-select:none!important;
+}
+#appView #home.page.active > #kulshiHomeCategoryGrid > .kulshi-home-category-card .kulshi-category-icon {
+  flex:0 0 36px!important;
+}
+</style>
