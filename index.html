@@ -11436,7 +11436,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   const home=$("home"),grid=$("kulshiHomeCategoryGrid");if(!home||!grid)return;
   const markup=ordered().map(c=>'<div role="button" tabindex="0" draggable="false" class="kulshi-home-category-card" data-kulshi-v2="'+c.id+'" aria-label="'+c.title+'"><span class="kulshi-category-icon" aria-hidden="true">'+c.icon+'</span><strong>'+c.title+'</strong></div>').join("");
   if(grid.dataset.kulshiV2!=="1"||grid.innerHTML!==markup){grid.innerHTML=markup;grid.dataset.kulshiV2="1";}
-  grid.hidden=false;grid.removeAttribute("hidden");grid.style.setProperty("display","grid","important");
+  grid.hidden=false;grid.removeAttribute("hidden");grid.style.setProperty("display","flex","important");
   const ad=home.querySelector(".alam-ad-banner")||home.querySelector(".alam-unified-ad-zone");
   if(ad&&grid.parentElement===home&&grid.previousElementSibling!==ad)ad.insertAdjacentElement("afterend",grid);
   const oldControl=$("kulshiHomeArrangeButton");if(oldControl)oldControl.remove();
@@ -12621,3 +12621,68 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
  [250,1000,2500,5000].forEach(function(ms){setTimeout(enforce,ms);});
 })();
 </script>
+
+
+<!-- KULSHI CATEGORY RAIL + PRODUCT IMAGE SIZE FIX v1 -->
+<style id="kulshi-category-rail-stable-v1">
+/* Keep all 14 categories in one true horizontal rail; no forced snap-back. */
+#appView #home #kulshiHomeCategoryGrid{
+ display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+ grid-template-columns:none!important;grid-template-rows:none!important;
+ align-items:stretch!important;justify-content:flex-start!important;
+ direction:rtl!important;overflow-x:auto!important;overflow-y:hidden!important;
+ overscroll-behavior-x:contain!important;-webkit-overflow-scrolling:touch!important;
+ touch-action:pan-x pan-y!important;scroll-snap-type:x proximity!important;
+ scroll-behavior:auto!important;scrollbar-width:thin!important;
+ width:100%!important;max-width:100%!important;min-width:0!important;
+ padding:8px 10px 12px!important;gap:9px!important;box-sizing:border-box!important;
+}
+#appView #home #kulshiHomeCategoryGrid>.kulshi-home-category-card{
+ display:flex!important;flex:0 0 116px!important;width:116px!important;min-width:116px!important;
+ max-width:116px!important;min-height:96px!important;height:auto!important;
+ border:1px solid #d8e5f5!important;border-radius:13px!important;
+ margin:0!important;padding:9px 6px!important;scroll-snap-align:start!important;
+}
+#appView #home #kulshiHomeCategoryGrid>.kulshi-home-category-card:nth-child(n){
+ border-inline-start:1px solid #d8e5f5!important;border-bottom:1px solid #d8e5f5!important;
+}
+#appView #home #kulshiHomeCategoryGrid .kulshi-category-icon{
+ width:44px!important;height:44px!important;flex-basis:44px!important;font-size:28px!important;
+}
+#appView #home #kulshiHomeCategoryGrid .kulshi-home-category-card strong{
+ font-size:12px!important;line-height:1.35!important;
+}
+</style>
+<style id="kulshi-products-three-wide-large-images-v1">
+/* Exactly three product cards across the available screen width, with larger photos. */
+#appView .store-grid,#appView #homeCustomerListings .store-grid,
+#appView #homeCustomerListingsPreview .store-grid,#appView #serviceListingProducts .store-grid,
+#appView #storeGrid,#appView #customerProductsGrid{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ gap:7px!important;width:100%!important;max-width:100%!important;min-width:0!important;
+ align-items:stretch!important;
+}
+#appView .store-grid>.store-item,#appView #homeCustomerListings .store-item,
+#appView #homeCustomerListingsPreview .store-item,#appView #serviceListingProducts .store-item,
+#appView #storeGrid .store-item,#appView #customerProductsGrid .store-item{
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;
+ width:100%!important;min-width:0!important;min-height:0!important;height:auto!important;
+ aspect-ratio:auto!important;max-height:none!important;overflow:hidden!important;
+ padding:5px!important;gap:5px!important;box-sizing:border-box!important;
+}
+#appView .store-grid>.store-item>img,#appView #homeCustomerListings .store-item img,
+#appView #homeCustomerListingsPreview .store-item img,#appView #serviceListingProducts .store-item img,
+#appView #storeGrid .store-item img,#appView #customerProductsGrid .store-item img{
+ display:block!important;width:100%!important;height:auto!important;min-height:0!important;
+ aspect-ratio:1/1!important;max-height:none!important;object-fit:cover!important;
+ flex:0 0 auto!important;border-radius:8px!important;
+}
+@media(max-width:380px){
+ #appView .store-grid,#appView #homeCustomerListings .store-grid,
+ #appView #homeCustomerListingsPreview .store-grid,#appView #serviceListingProducts .store-grid,
+ #appView #storeGrid,#appView #customerProductsGrid{gap:5px!important}
+ #appView .store-grid>.store-item,#appView #homeCustomerListings .store-item,
+ #appView #homeCustomerListingsPreview .store-item,#appView #serviceListingProducts .store-item,
+ #appView #storeGrid .store-item,#appView #customerProductsGrid .store-item{padding:4px!important}
+}
+</style>
