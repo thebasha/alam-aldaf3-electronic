@@ -1,91 +1,75 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#123f91">
-<title>كلشي يمك | معاينة المرحلة الأولى</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17479c"><title>كلشي يمك | معاينة إعادة الترتيب</title>
 <style>
-:root{font-family:Tahoma,Arial,sans-serif;color:#17243b;background:#f3f6fb;--blue:#17479c;--blue2:#0f3478;--gold:#f2c34b;--line:#e3e9f2;--muted:#718096;--white:#fff}
-*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button{cursor:pointer;border:0}.demo{background:#fff4d7;color:#74530a;text-align:center;padding:9px 12px;font-size:12px;font-weight:700}.top{background:linear-gradient(130deg,#0b2450,#1754a7);color:white;padding:20px max(16px,calc((100% - 1120px)/2));border-radius:0 0 24px 24px}.brand{display:flex;align-items:center;gap:12px}.logo{width:46px;height:46px;border-radius:15px;background:var(--gold);color:#14366f;display:grid;place-items:center;font-size:25px;font-weight:900}.brand h1{font-size:20px;margin:0}.brand small{display:block;color:#d4e2f8;margin-top:5px}.toprow{display:flex;justify-content:space-between;align-items:center;gap:10px}.top button{background:#ffffff1c;color:#fff;border:1px solid #ffffff45;border-radius:12px;padding:9px 13px}.wrap{max-width:1120px;margin:auto;padding:16px 14px 90px}.notice{background:#eaf2ff;border:1px solid #d4e3ff;border-radius:14px;padding:12px 14px;color:#234578;font-size:13px;line-height:1.7}.section-title{display:flex;justify-content:space-between;align-items:center;margin:22px 2px 12px}.section-title h2{font-size:18px;margin:0}.muted{color:var(--muted);font-size:12px}.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;min-height:110px;text-align:right;box-shadow:0 4px 14px #142d5010}.cat .ico{width:42px;height:42px;border-radius:13px;background:#eaf1ff;display:grid;place-items:center;font-size:22px;margin-bottom:9px}.cat b{display:block;font-size:14px}.cat small{display:block;color:var(--muted);margin-top:5px;font-size:11px;line-height:1.5}.cat.active{border-color:#4e79c7;background:#f2f6ff}.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:15px;box-shadow:0 5px 18px #142d500b}.businesses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.biz{border:1px solid var(--line);border-radius:15px;padding:13px;background:white}.biz .avatar{width:40px;height:40px;border-radius:12px;background:#edf3ff;display:grid;place-items:center;font-size:21px}.biz h3{font-size:14px;margin:10px 0 5px}.biz p{font-size:11px;color:var(--muted);margin:0 0 10px;line-height:1.6}.tag{display:inline-block;background:#edf5ff;color:#28518d;border-radius:30px;padding:5px 9px;font-size:10px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.primary,.secondary{border-radius:11px;padding:10px 13px;font-size:12px;font-weight:700}.primary{background:var(--blue);color:#fff}.secondary{background:#edf2fa;color:#23416f}.field{display:grid;gap:6px;margin:11px 0}.field label{font-size:12px;font-weight:700}.field input,.field select{width:100%;border:1px solid #d9e1ed;border-radius:11px;padding:11px;background:#fff;min-width:0}.tabs{display:flex;gap:7px;overflow:auto;padding:3px 0 9px}.tabs button{white-space:nowrap;background:#eaf0fa;color:#284875;border-radius:30px;padding:8px 12px;font-size:12px}.tabs button.active{background:var(--blue);color:#fff}.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5}.bottom nav{width:min(1120px,100%);display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom))}.bottom button{background:none;color:#65748b;font-size:11px;display:grid;gap:4px;justify-items:center}.bottom button span{font-size:19px}.bottom button.active{color:var(--blue);font-weight:700}.view{display:none}.view.active{display:block}.hidden{display:none!important}.status{font-size:11px;color:#916a10;background:#fff4d9;padding:5px 8px;border-radius:20px}.row{display:flex;align-items:center;justify-content:space-between;gap:8px}.list{display:grid;gap:9px}.listitem{border:1px solid var(--line);border-radius:12px;padding:12px}.empty{text-align:center;color:var(--muted);padding:20px;font-size:13px}.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#152d53;color:#fff;border-radius:12px;padding:11px 16px;font-size:12px;z-index:10;box-shadow:0 5px 20px #0003}.subcats{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.subcats button{border:1px solid var(--line);background:#fff;border-radius:30px;padding:7px 10px;font-size:11px;color:#425979}
-@media(min-width:650px){.cats{grid-template-columns:repeat(4,minmax(0,1fr))}.businesses{grid-template-columns:repeat(3,minmax(0,1fr))}.wrap{padding-top:22px}.top{padding-top:24px;padding-bottom:24px}}
-@media(max-width:360px){.cats{grid-template-columns:repeat(2,minmax(0,1fr))}.cat{padding:11px}.brand h1{font-size:18px}}
-</style>
-</head>
+:root{font-family:Tahoma,Arial,sans-serif;color:#17243b;background:#f3f6fb;--blue:#17479c;--navy:#102d61;--gold:#f2c34b;--line:#e2e8f0;--muted:#718096;--white:#fff}
+*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button{cursor:pointer;border:0}
+.preview{background:#fff2ce;color:#74530a;text-align:center;padding:8px 12px;font-size:12px;font-weight:bold}
+header{background:linear-gradient(130deg,#102d61,#1b58ae);color:#fff;padding:15px max(14px,calc((100% - 1120px)/2));}
+.headrow{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{display:flex;align-items:center;gap:11px}.logo{width:45px;height:45px;border-radius:14px;background:var(--gold);color:#17386f;display:grid;place-items:center;font-size:25px;font-weight:900}.brand h1{margin:0;font-size:19px}.brand small{display:block;color:#d7e4fa;margin-top:4px}.iconbtn{background:#ffffff20;color:white;border:1px solid #ffffff50;border-radius:12px;padding:10px 12px;font-size:20px}
+.wrap{max-width:1120px;margin:auto;padding:14px 13px 95px}.intro{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 2px 14px}.intro h2{margin:0;font-size:18px}.muted{color:var(--muted);font-size:12px;line-height:1.6}
+.card{background:#fff;border:1px solid var(--line);border-radius:17px;padding:14px;margin:0 0 12px;box-shadow:0 4px 15px #102b4809}
+.ad{background:#edf3ff;border:1px dashed #9bb5e5;color:#284b85;text-align:center;border-radius:15px;padding:14px;font-size:13px;line-height:1.7}.ad.gold{background:#fff7df;border-color:#e9ce7c;color:#765512}
+.delivery{background:linear-gradient(120deg,#12366f,#1b60b7);color:white;border-radius:18px;padding:17px}.delivery h3{margin:0 0 8px;font-size:17px}.delivery p{margin:0;color:#e1ebfc;font-size:12px;line-height:1.8}.delivery button{background:var(--gold);color:#17366c;font-weight:bold;border-radius:11px;padding:10px 14px;margin-top:12px}
+.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:20px 2px 10px}.sectionhead h3{font-size:16px;margin:0}.link{background:none;color:var(--blue);font-size:12px;font-weight:bold;padding:5px}
+.wallet{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:17px;padding:15px}.wallet strong{font-size:20px;color:#173f82}.wallet button{background:#eaf1ff;color:#17479c;border-radius:10px;padding:9px 12px;font-weight:bold}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tile{background:white;border:1px solid var(--line);border-radius:15px;padding:12px;text-align:right;min-width:0}.tile .emoji{font-size:23px}.tile b{display:block;margin-top:7px;font-size:13px}.tile small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.search{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;margin-top:10px}
+.empty{background:#fff;border:1px dashed #cbd5e1;border-radius:14px;text-align:center;padding:18px 12px;color:var(--muted);font-size:12px;line-height:1.8}
+.sort{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0}.sort select{border:1px solid var(--line);border-radius:9px;padding:7px;background:white;color:#334155;font-size:11px}
+.market{background:linear-gradient(120deg,#f4edff,#fff);border:1px solid #e4d8fb;border-radius:17px;padding:15px}.market h3{margin:0 0 5px;color:#6734a4}.market button{background:#7442ad;color:#fff;border-radius:10px;padding:9px 13px;margin-top:9px}
+.nav{position:fixed;z-index:5;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;box-shadow:0 -5px 20px #102b480d}.navinner{width:min(1120px,100%);display:flex;justify-content:space-around;padding:7px 2px calc(7px + env(safe-area-inset-bottom))}.nav button{background:none;color:#64748b;font-size:10px;display:grid;gap:4px;justify-items:center;padding:4px 5px}.nav button span{font-size:19px}.nav button.active{color:var(--blue);font-weight:bold}
+.view{display:none}.view.active{display:block}.drawerbg{position:fixed;inset:0;background:#07162b80;z-index:9;display:none}.drawerbg.open{display:block}.drawer{position:absolute;right:0;top:0;bottom:0;width:min(330px,86vw);background:#fff;padding:18px;overflow:auto}.drawerhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}.drawerhead h3{margin:0}.draweritem{width:100%;text-align:right;background:#f7f9fc;border:1px solid var(--line);border-radius:12px;padding:12px;margin:5px 0;color:#23344f}.draweritem b{display:block;font-size:13px}.draweritem small{display:block;color:var(--muted);margin-top:4px}.close{background:#eef2f8;border-radius:10px;padding:7px 10px}
+.login{max-width:470px;margin:20px auto}.login h3{margin-top:0}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:12px;font-weight:bold}.field input,.field select{border:1px solid var(--line);border-radius:10px;padding:12px;width:100%}.primary{width:100%;padding:12px;border-radius:11px;background:var(--blue);color:#fff;font-weight:bold}.tabs{display:flex;gap:7px;margin-bottom:14px}.tabs button{flex:1;background:#eef2f8;padding:9px;border-radius:10px}.tabs button.active{background:#dfeaff;color:#17479c;font-weight:bold}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.wrap{padding-top:20px}.homegrid{grid-template-columns:repeat(3,minmax(0,1fr))}.delivery{padding:21px}}
+</style></head>
 <body>
-<div class="demo">نسخة معاينة تجريبية — لا تنفّذ طلبات حقيقية ولا تحفظ بيانات حساسة</div>
-<header class="top"><div class="toprow"><div class="brand"><div class="logo">ك</div><div><h1>كلشي يمك</h1><small>سوق وخدمات في مكان واحد</small></div></div><button id="accountBtn">حسابي</button></div></header>
+<div class="preview">معاينة تصميم جديدة — لا تغيّر حساباتك أو بيانات التطبيق الرسمية</div>
+<header><div class="headrow"><button class="iconbtn" id="menuOpen" aria-label="فتح القائمة">☰</button><div class="brand"><div class="logo">✦</div><div><h1>كلشي يمك</h1><small>عالم الدفع الالكتروني</small></div></div><button class="iconbtn" id="loginOpen" aria-label="الحساب">👤</button></div></header>
 <main class="wrap">
-<div class="notice">هذه معاينة المرحلة الأولى: استعراض الأقسام وصفحات الأنشطة وتجربة واجهة الحسابات. البيانات المعروضة تجريبية، ولم يتم ربطها بحسابات Firebase أو قاعدة الإنتاج.</div>
-<section id="homeView" class="view active">
-<div class="section-title"><h2>الأقسام الرئيسية</h2><span class="muted">اختر القسم للتصفح</span></div>
-<div id="categories" class="cats"></div>
-<div class="section-title"><h2 id="businessTitle">أنشطة مقترحة</h2><span class="muted">بيانات تجريبية</span></div>
-<div id="businesses" class="businesses"></div>
+<section id="home" class="view active">
+<div class="intro"><div><h2>كلشي يمك الرئيسي</h2><div class="muted">كل الخدمات والمنتجات في مكان واحد</div></div></div>
+<div class="delivery"><h3>🚕 خدمة التوصيل</h3><p>اطلب تكسي بسهولة: حدد الاستلام والوصول عبر GPS، وراجع الأجرة والعمولة قبل إرسال الطلب.</p><button onclick="toast('خدمة التوصيل في المعاينة — لن يتم إرسال طلب حقيقي')">اطلب تكسي</button></div>
+<div class="sectionhead"><h3>💰 إعلانات الأرباح</h3></div><div class="ad gold">مساحة الإعلانات الربحية</div>
+<div class="sectionhead"><h3>🔥 عروضك وإعلاناتك</h3><span class="muted">شاهد عروض المشتركين والمنتجات</span></div><div class="ad">مساحة العروض والإعلانات</div>
+<div class="sectionhead"><h3>📣 المنشورات العامة</h3><button class="link" onclick="show('publish')">＋ نشر</button></div>
+<div class="card"><div class="muted">أحدث منشورات وتحديثات المشتركين</div><div class="sort"><span class="muted">ترتيب المنشورات</span><select><option>الأحدث أولاً</option><option>الأكثر تفاعلاً</option></select></div><div class="empty">لا توجد منشورات للعرض في بيانات المعاينة.<br>المنشورات الحقيقية محفوظة ولن تُحذف.</div></div>
+<div class="sectionhead"><h3>💳 محفظتك الرقمية</h3></div><div class="wallet"><div><strong>0 د.ع</strong><div class="muted">رقم المحفظة: غير متاح في المعاينة</div></div><button onclick="toast('المحفظة الحقيقية غير متصلة بالمعاينة')">فتح المحفظة ←</button></div>
+<div class="sectionhead"><h3>🛒 أحدث المنتجات</h3><button class="link" onclick="show('store')">المزيد ❮</button></div><div class="card"><button class="primary" onclick="show('publish')">＋ نشر منتج جديد</button><div class="sort"><span class="muted">ترتيب المنتجات</span><select><option>الأحدث أولاً</option><option>السعر الأقل</option></select></div><div class="empty">ستظهر المنتجات هنا بتصميم مربّع ومتجاوب.</div></div>
+<div class="sectionhead"><h3>🟣 سوق الجمعة</h3></div><div class="market"><h3>سوق الجمعة</h3><div class="muted">منشورات وأخبار المشتركين — تصفح المجتمع في مكان واحد.</div><button onclick="toast('سوق الجمعة في وضع المعاينة')">فتح السوق ←</button></div>
+<div class="sectionhead"><h3>الأقسام</h3><span class="muted">تصفح حسب الخدمة</span></div><div class="grid" id="categories"></div>
 </section>
-<section id="categoryView" class="view">
-<div class="row"><button class="secondary" id="backHome">رجوع</button><span class="muted">تصفح القسم</span></div>
-<div class="section-title"><h2 id="categoryTitle"></h2></div><div id="subcategories" class="subcats"></div><div id="categoryBusinesses" class="businesses"></div>
-</section>
-<section id="businessView" class="view">
-<button class="secondary" id="backCategory">رجوع للقسم</button><div class="section-title"><h2 id="businessName"></h2><span class="tag">صفحة نشاط تجريبية</span></div><div id="businessDetails" class="panel"></div>
-</section>
-<section id="accountView" class="view">
-<div class="section-title"><h2>الحسابات</h2><span class="muted">واجهة تجريبية</span></div>
-<div class="panel"><div class="tabs"><button class="active" data-tab="login">دخول</button><button data-tab="signup">إنشاء حساب</button><button data-tab="owner">صاحب نشاط</button></div>
-<div id="loginForm"><div class="field"><label>البريد الإلكتروني أو رقم الهاتف</label><input placeholder="example@email.com أو 07xxxxxxxxx"></div><div class="field"><label>كلمة المرور</label><input type="password" placeholder="كلمة المرور"></div><button class="primary" id="demoLogin">تجربة الدخول</button></div>
-<div id="signupForm" class="hidden"><div class="field"><label>الاسم</label><input id="signupName" placeholder="الاسم الكامل"></div><div class="field"><label>البريد أو الهاتف</label><input placeholder="بيانات تجريبية فقط"></div><div class="field"><label>نوع الحساب</label><select id="signupRole"><option value="consumer">زبون</option><option value="business">صاحب نشاط</option></select></div><button class="primary" id="demoSignup">إنشاء حساب تجريبي</button></div>
-<div id="ownerForm" class="hidden"><div class="field"><label>اسم النشاط</label><input id="ownerName" placeholder="اسم المحل أو المكتب"></div><div class="field"><label>القسم</label><select id="ownerCategory"></select></div><div class="field"><label>المدينة</label><input id="ownerCity" placeholder="مثال: الفلوجة"></div><button class="primary" id="submitOwner">إرسال طلب انضمام تجريبي</button></div>
-<p class="muted">لا تدخل كلمة مرور حقيقية أو معلومات شخصية في هذه المعاينة.</p></div>
-</section>
-<section id="managerView" class="view">
-<div class="section-title"><h2>إدارة المعاينة</h2><span class="status">بيانات غير حقيقية</span></div>
-<div class="panel"><p class="muted">نموذج يوضح مسار مراجعة طلبات أصحاب الأنشطة. لا يمنح صلاحيات مدير فعلية.</p><div id="pendingList" class="list"></div></div>
-</section>
+<section id="store" class="view"><div class="sectionhead"><h3>🛒 المتجر</h3></div><input class="search" placeholder="ابحث عن منتج أو خدمة..."><div class="empty" style="margin-top:12px">تظهر المنتجات المحفوظة في المتجر الحقيقي بعد ربط المعاينة الآمنة.</div></section>
+<section id="publish" class="view"><div class="sectionhead"><h3>＋ نشر أونلاين</h3></div><div class="card"><div class="field"><label>نوع النشر</label><select><option>منتج جديد</option><option>منشور عام</option><option>إعلان أو عرض</option></select></div><div class="field"><label>العنوان</label><input placeholder="اكتب عنوان المنتج أو المنشور"></div><div class="field"><label>التفاصيل</label><input placeholder="أضف وصفاً مختصراً"></div><div class="empty">النموذج للمعاينة فقط — لن يحفظ أو ينشر أي محتوى.</div></div></section>
+<section id="categoriesView" class="view"><div class="sectionhead"><h3>▦ الأقسام</h3></div><div class="grid" id="allCategories"></div></section>
+<section id="orders" class="view"><div class="sectionhead"><h3>📦 الطلبات والتفاصيل</h3></div><div class="empty">ستظهر طلباتك وتفاصيلها هنا بعد تسجيل الدخول في التطبيق الحقيقي.</div></section>
+<section id="login" class="view"><div class="login card"><h3>👤 تسجيل الدخول</h3><div class="tabs"><button class="active">دخول</button><button onclick="toast('إنشاء الحساب سيُربط في النسخة الفعلية')">إنشاء حساب</button></div><div class="field"><label>البريد الإلكتروني أو رقم الهاتف</label><input placeholder="البريد أو رقم الهاتف"></div><div class="field"><label>كلمة المرور</label><input type="password" placeholder="كلمة المرور"></div><button class="primary" onclick="toast('تسجيل الدخول غير متصل في المعاينة')">دخول</button><div class="muted" style="margin-top:10px">هذه شاشة تصميم فقط ولا تطلب بياناتك الحقيقية.</div></div></section>
 </main>
-<div class="bottom"><nav><button class="active" data-view="homeView"><span>⌂</span>الرئيسية</button><button data-view="categoryView"><span>▦</span>الأقسام</button><button data-view="accountView"><span>♙</span>حسابي</button><button data-view="managerView"><span>⚙</span>الإدارة</button></nav></div>
-<div id="toast" class="toast hidden"></div>
+<div class="nav"><nav class="navinner"><button class="active" data-view="home"><span>⌂</span>الرئيسية</button><button data-view="store"><span>🛍️</span>المتجر</button><button data-view="publish"><span>＋</span>نشر أونلاين</button><button data-view="categoriesView"><span>▦</span>الأقسام</button><button data-view="orders"><span>📦</span>الطلبات والتفاصيل</button></nav></div>
+<div class="drawerbg" id="drawer"><aside class="drawer"><div class="drawerhead"><h3>القائمة الرئيسية</h3><button class="close" id="menuClose">✕</button></div>
+<button class="draweritem" onclick="show('login');closeDrawer()"><b>👤 ملفي الشخصي</b><small>بيانات الحساب · معلوماتي · مشترياتي</small></button>
+<button class="draweritem" onclick="toast('إدارة الأعضاء من حساب المدير')"><b>👥 الأعضاء والمشتركون</b></button>
+<button class="draweritem" onclick="show('categoriesView');closeDrawer()"><b>🖨️ المكاتب والتصوير والاستنساخ</b></button>
+<button class="draweritem" onclick="toast('خدمة التوصيل — معاينة')"><b>🚕 التكسي والتوصيل والنقل</b></button>
+<button class="draweritem" onclick="toast('الأصوات مفعّلة في إعدادات التطبيق')"><b>🔔 الأصوات مفعّلة</b></button>
+<button class="draweritem" onclick="toast('المساعد الذكي — معاينة')"><b>✨ المساعد الذكي</b></button>
+<button class="draweritem" onclick="toast('لا توجد تنبيهات تجريبية')"><b>🔔 التنبيهات والتحديثات</b></button>
+<div class="muted" style="text-align:center;padding:12px">كلشي يمك · سياسة الخصوصية</div>
+<button class="draweritem" onclick="toast('تسجيل الخروج غير متصل في المعاينة')"><b>↪ تسجيل الخروج من الحساب</b></button>
+</aside></div>
+<div id="toast" style="display:none;position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#142e58;color:#fff;padding:11px 15px;border-radius:11px;font-size:12px;z-index:20;max-width:90%;text-align:center"></div>
 <script>
-const cats=[
-{id:"wholesale",name:"تجار الجملة",icon:"🏬",desc:"مواد غذائية وإنشائية وأجهزة وهواتف وملابس",subs:["مواد غذائية","مواد إنشائية","أجهزة كهربائية","هواتف وإكسسوارات","ملابس","أثاث","قطع غيار"]},
-{id:"shops",name:"المحال المفرد",icon:"🛍️",desc:"أسواق ومخابز وملابس وأدوات منزلية",subs:["أسواق","مخابز","ملابس وأحذية","هواتف","أدوات منزلية","تجميل","قرطاسية"]},
-{id:"offices",name:"المكاتب",icon:"🏢",desc:"طباعة وتصوير وعقارات وصيانة وسفر",subs:["استنساخ وطباعة","تصوير","عقارات","صيانة هواتف","سفر","خدمات إلكترونية"]},
-{id:"health",name:"الصحة",icon:"🩺",desc:"أطباء وصيدليات ودليل وحجوزات",subs:["أطباء","صيدليات","دليل الأطباء"]},
-{id:"teachers",name:"المدرسون",icon:"🎓",desc:"حسب المرحلة الدراسية والمادة",subs:["ابتدائي","متوسط","إعدادي","جامعي"]},
-{id:"stadiums",name:"الملاعب",icon:"⚽",desc:"ملاعب خماسي وسباعي وصالات",subs:["خماسي","سباعي","صالات مغلقة"]},
-{id:"delivery",name:"التوصيل والتكسي",icon:"🚕",desc:"توصيل طلبات ونقل بضائع وتكسي",subs:["توصيل طلبات","نقل بضائع","تكسي"]}
-];
-const businesses=[
-{id:1,name:"أسواق النخيل",cat:"shops",sub:"أسواق",city:"الفلوجة",icon:"🛒",desc:"مواد غذائية واحتياجات منزلية يومية.",items:["مواد غذائية","منظفات","مستلزمات منزلية"]},
-{id:2,name:"مركز الباشا للهواتف",cat:"wholesale",sub:"هواتف وإكسسوارات",city:"الفلوجة",icon:"📱",desc:"هواتف وإكسسوارات وخدمات خطوط.",items:["هواتف","شواحن","إكسسوارات"]},
-{id:3,name:"مكتب الطباعة الحديثة",cat:"offices",sub:"استنساخ وطباعة",city:"الفلوجة",icon:"🖨️",desc:"طباعة واستنساخ وتصوير مستندات.",items:["طباعة","استنساخ","تصوير"]},
-{id:4,name:"عيادة الرافدين",cat:"health",sub:"أطباء",city:"الأنبار",icon:"🩺",desc:"صفحة تعريفية تجريبية — لا يوجد حجز حقيقي.",items:["دليل الطبيب","أوقات الدوام"]},
-{id:5,name:"مدرسة التفوق",cat:"teachers",sub:"متوسط",city:"الفلوجة",icon:"📚",desc:"دروس تقوية للمرحلة المتوسطة.",items:["رياضيات","علوم","لغة عربية"]},
-{id:6,name:"ملعب الأبطال",cat:"stadiums",sub:"خماسي",city:"الفلوجة",icon:"⚽",desc:"معلومات ملعب تجريبية — الحجز غير مفعل.",items:["خماسي","حجز تجريبي"]},
-{id:7,name:"توصيل الأنبار",cat:"delivery",sub:"توصيل طلبات",city:"الفلوجة",icon:"🛵",desc:"خدمة توصيل تجريبية لا تستقبل طلبات فعلية.",items:["توصيل طلبات","نقل خفيف"]}
-];
-let selectedCat=null, pending=[], activeBiz=null;
-const $=id=>document.getElementById(id);
-function toast(s){$("toast").textContent=s;$("toast").classList.remove("hidden");setTimeout(()=>$("toast").classList.add("hidden"),2300)}
-function show(id){document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));$(id).classList.add("active");document.querySelectorAll(".bottom button").forEach(x=>x.classList.toggle("active",x.dataset.view===id))}
-function card(b){return '<article class="biz"><div class="avatar">'+b.icon+'</div><h3>'+b.name+'</h3><p>'+b.desc+'</p><span class="tag">'+b.sub+' · '+b.city+'</span><div class="actions"><button class="secondary" data-biz="'+b.id+'">فتح الصفحة</button></div></article>'}
-function renderCats(){$("categories").innerHTML=cats.map(c=>'<button class="cat" data-cat="'+c.id+'"><span class="ico">'+c.icon+'</span><b>'+c.name+'</b><small>'+c.desc+'</small></button>').join("");$("ownerCategory").innerHTML=cats.map(c=>'<option value="'+c.id+'">'+c.name+'</option>').join("")}
-function renderBusinesses(list,target){$(target).innerHTML=list.length?list.map(card).join(""):'<div class="empty">لا توجد أنشطة في هذا التصنيف حالياً.</div>'}
-function openCat(id){selectedCat=cats.find(c=>c.id===id);$("categoryTitle").textContent=selectedCat.name;$("subcategories").innerHTML=selectedCat.subs.map(s=>'<button data-sub="'+s+'">'+s+'</button>').join("");renderBusinesses(businesses.filter(b=>b.cat===id),"categoryBusinesses");show("categoryView")}
-function openBiz(id){activeBiz=businesses.find(b=>b.id===Number(id));$("businessName").textContent=activeBiz.name;$("businessDetails").innerHTML='<div class="row"><div class="avatar">'+activeBiz.icon+'</div><span class="tag">'+activeBiz.sub+'</span></div><p>'+activeBiz.desc+'</p><p class="muted">المدينة: '+activeBiz.city+'</p><h3>المنتجات والخدمات</h3><div class="subcats">'+activeBiz.items.map(i=>'<button>'+i+'</button>').join("")+'</div><div class="notice">الصفحة للعرض فقط. الطلبات والحجوزات غير متصلة بخدمة فعلية في هذه المرحلة.</div>';show("businessView")}
-renderCats();renderBusinesses(businesses,"businesses");
-document.addEventListener("click",e=>{
-const cat=e.target.closest("[data-cat]");if(cat)openCat(cat.dataset.cat);
-const biz=e.target.closest("[data-biz]");if(biz)openBiz(biz.dataset.biz);
-const view=e.target.closest("[data-view]");if(view)show(view.dataset.view);
-const tab=e.target.closest("[data-tab]");if(tab){document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===tab));["login","signup","owner"].forEach(k=>$(k+"Form").classList.toggle("hidden",k!==tab.dataset.tab))}
-const sub=e.target.closest("[data-sub]");if(sub){document.querySelectorAll("[data-sub]").forEach(x=>x.classList.toggle("active",x===sub));renderBusinesses(businesses.filter(b=>b.cat===selectedCat.id&&b.sub===sub.dataset.sub),"categoryBusinesses")}
-});
-$("backHome").onclick=()=>show("homeView");$("backCategory").onclick=()=>show("categoryView");$("accountBtn").onclick=()=>show("accountView");
-$("demoLogin").onclick=()=>toast("هذه معاينة واجهة فقط — تسجيل الدخول الحقيقي غير مربوط بعد.");
-$("demoSignup").onclick=()=>toast("تمت محاكاة إنشاء الحساب محلياً دون حفظ بيانات.");
-$("submitOwner").onclick=()=>{const name=$("ownerName").value.trim();if(!name){toast("أدخل اسم النشاط التجريبي");return}const c=cats.find(x=>x.id===$("ownerCategory").value);pending.push({name,cat:c.name,city:$("ownerCity").value||"غير محدد"});renderPending();toast("أضيف طلب تجريبي إلى قائمة المراجعة.");$("ownerName").value=""};
-function renderPending(){$("pendingList").innerHTML=pending.length?pending.map((p,i)=>'<div class="listitem row"><div><b>'+p.name+'</b><div class="muted">'+p.cat+' · '+p.city+'</div></div><span class="status">بانتظار المراجعة</span></div>').join(""):'<div class="empty">لا توجد طلبات تجريبية بعد.</div>'}
-renderPending();
-</script>
-</body></html>
+const categories=[["🚗","سيارات"],["🏠","عقارات"],["📱","هواتف"],["🛋️","أثاث"],["👕","ملابس"],["🧰","خدمات"],["🛍️","متنوع"],["🖨️","مكاتب واستنساخ"],["🚕","التكسي والتوصيل"],["🍽️","مطاعم"],["🩺","الصحة"],["🎓","المدرسون"],["⚽","الملاعب"],["🏬","تجار الجملة"]];
+function makeCats(id){document.getElementById(id).innerHTML=categories.map(c=>'<button class="tile" onclick="toast(\'القسم: '+c[1]+' — معاينة\')"><span class="emoji">'+c[0]+'</span><b>'+c[1]+'</b></button>').join("")}
+makeCats("categories");makeCats("allCategories");
+function show(id){document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));document.getElementById(id).classList.add("active");document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===id));window.scrollTo({top:0,behavior:"smooth"})}
+document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.view)));
+function closeDrawer(){document.getElementById("drawer").classList.remove("open")}
+document.getElementById("menuOpen").onclick=()=>document.getElementById("drawer").classList.add("open");
+document.getElementById("menuClose").onclick=closeDrawer;
+document.getElementById("drawer").addEventListener("click",e=>{if(e.target.id==="drawer")closeDrawer()});
+document.getElementById("loginOpen").onclick=()=>show("login");
+let timer;function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.style.display="block";clearTimeout(timer);timer=setTimeout(()=>t.style.display="none",2500)}
+</script></body></html>
