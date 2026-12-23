@@ -1625,9 +1625,9 @@ body:has(#loginView:not(.hidden)) #signUpPanel{max-height:none!important;overflo
   <button class="main-section-card" type="button" onclick="openCommunityListings('trader')"><span>🏪</span><strong>التجار والمحلات</strong><small>المتاجر والمنتجات والبيع والشراء</small></button>
   <button class="main-section-card" type="button" onclick="openCommunityListings('office')"><span>🏢</span><strong>المكاتب والخدمات</strong><small>المكاتب والمحال والخدمات المحلية</small></button>
   <button class="main-section-card" type="button" onclick="showPage('profile');setTimeout(()=>{const p=document.getElementById('teacherClassroomPanel');if(p){p.classList.remove('hidden');p.scrollIntoView({behavior:'smooth',block:'start'});}},350)"><span>🎓</span><strong>المدرسون والطلاب</strong><small>الغرف التعليمية والدورات وإدارة الطلاب</small></button>
-  <button class="main-section-card" type="button" onclick="showPage('stadiumsPage');window.loadStadiumsPage&&window.loadStadiumsPage()"><span>⚽</span><strong>الملاعب والحجوزات</strong><small>استعراض الملاعب ومواعيد الحجز</small></button>
+  <button class="main-section-card" type="button" onclick="showPage('transport')"><span>🚕</span><strong>التكسي والتوصيل</strong><small>طلب تكسي أو توصيل أو نقل حمولة</small></button>
+  <button class="main-section-card" type="button" onclick="showPage('stadiumsPage');window.loadStadiumsPage&&window.loadStadiumsPage()"><span>⚽</span><strong>الحجوزات والملاعب</strong><small>اختر الملعب والموعد وتابع طلبك مباشرة</small></button>
   <button class="main-section-card" type="button" onclick="showPage('alamWorkTransportPage');setTimeout(()=>document.querySelector('[data-aw-mode=jobs]')?.click(),120)"><span>💼</span><strong>العمل والوظائف</strong><small>فرص العمل وطلبات التوظيف</small></button>
-  <button class="main-section-card" type="button" onclick="showPage('transport')"><span>🚕</span><strong>التكسي والتوصيل</strong><small>النقل وطلبات التوصيل</small></button>
   <button class="main-section-card" type="button" onclick="showPage('customer-ads');setTimeout(()=>document.querySelector('[data-home-cat=food]')?.click(),120)"><span>🍽️</span><strong>المطاعم والأطعمة</strong><small>المنتجات الغذائية والعروض</small></button>
   <button class="main-section-card" type="button" onclick="showPage('customer-ads')"><span>🛍️</span><strong>التسوق والمنتجات</strong><small>تصفح المنتجات والإعلانات العامة</small></button>
   <button class="main-section-card" type="button" onclick="showPage('fridayMarketPage')"><span>📰</span><strong>المنشورات العامة</strong><small>منشورات المجتمع والتعليقات والتفاعل</small></button>
@@ -1751,7 +1751,7 @@ body:has(#loginView:not(.hidden)) #signUpPanel{max-height:none!important;overflo
  </section>
  <section id="stadiumsPage" class="page" dir="rtl">
  <div class="rowitem"><h2>⚽ الملاعب السباعية والسداسية</h2><button class="smalllink" type="button" onclick="showPage('home')">رجوع</button></div>
- <p class="muted">استعرض الملاعب المنشورة، أرسل طلب الحجز، ثم ادفع من محفظتك بعد موافقة صاحب الملعب.</p>
+ <p class="muted">اختر الملعب والموعد مباشرة، يصل الطلب إلى صاحب الملعب، وتتابع القبول والدفع من داخل التطبيق. الخدمات مجانية افتراضياً ما لم يفعّل المدير الاشتراك لاحقاً.</p>
  <div id="stadiumStatus" class="notice" aria-live="polite">اختر ملعباً أو أضف ملعبك.</div>
  <div class="panel">
   <h3>🔎 البحث عن ملعب</h3>
@@ -8625,7 +8625,7 @@ async function loadStadiumsPage(){
 function renderStadiums(){
  const area=($("stadiumSearchArea")?.value||"").trim().toLowerCase(),type=$("stadiumSearchType")?.value||"";
  const rows=stadiumRows.filter(x=>(!type||x.fieldType===type)&&(!area||[x.governorate,x.city,x.address].join(" ").toLowerCase().includes(area)));
- $("stadiumList").innerHTML=rows.length?rows.map(x=>'<article class="panel"><div class="rowitem"><strong>⚽ '+esc(x.name)+'</strong><span class="badge">'+typeName(x.fieldType)+'</span></div><p>'+esc(x.governorate)+' – '+esc(x.city)+' · '+esc(x.address)+'</p><p>سعر الساعة: <b>'+money(x.pricePerHourIQD)+' د.ع</b></p><p>'+esc(x.description||"")+'</p><p>للتواصل: '+esc(x.phone)+'</p><button class="primary full" type="button" data-stadium-book="'+esc(x.id)+'">احجز موعداً</button></article>').join(""):'<div class="panel empty">لا توجد ملاعب منشورة بهذه المواصفات حالياً.</div>';
+ $("stadiumList").innerHTML=rows.length?rows.map(x=>'<article class="panel" data-stadium-card data-hour-price="'+Number(x.pricePerHourIQD||0)+'"><div class="rowitem"><strong>⚽ '+esc(x.name)+'</strong><span class="badge">'+typeName(x.fieldType)+'</span></div><p>'+esc(x.governorate)+' – '+esc(x.city)+' · '+esc(x.address)+'</p><p>سعر الساعة: <b>'+money(x.pricePerHourIQD)+' د.ع</b></p><p>'+esc(x.description||"")+'</p><p>للتواصل: '+esc(x.phone)+'</p><div class="stadium-booking-fields"><div class="field"><label>تاريخ الحجز</label><input type="date" data-book-date required></div><div class="field"><label>وقت البداية</label><input type="time" data-book-time required></div><div class="field"><label>المدة</label><select data-book-duration><option value="1">ساعة واحدة</option><option value="2">ساعتان</option><option value="3">3 ساعات</option><option value="4">4 ساعات</option></select></div><p class="muted">المجموع التقديري: <strong data-book-total>'+money(x.pricePerHourIQD)+' د.ع</strong></p><button class="primary full" type="button" data-stadium-book="'+esc(x.id)+'">إرسال طلب الحجز</button></div></article>').join(""):'<div class="panel empty">لا توجد ملاعب منشورة بهذه المواصفات حالياً.</div>';
 }
 function renderBooking(x){
  const u=currentUser(),canManage=u&&x.ownerUid===u.uid&&x.status==="requested";
@@ -8633,6 +8633,7 @@ function renderBooking(x){
  return '<article class="panel"><strong>'+esc(x.stadiumName)+'</strong><p>'+esc(x.date)+' · '+esc(x.time)+' · '+Number(x.durationHours||1)+' ساعة</p><p>'+money(x.totalIQD)+' د.ع · '+statusName(x.status)+'</p>'+(canManage?'<button type="button" class="secondary" data-stadium-decision="accepted" data-booking="'+esc(x.id)+'">قبول الطلب</button> <button type="button" class="secondary" data-stadium-decision="rejected" data-booking="'+esc(x.id)+'">رفض</button>':'')+(canPay?'<button type="button" class="primary full" data-stadium-pay="'+esc(x.id)+'">الدفع من المحفظة الآن</button>':'')+'</article>';
 }
 $("stadiumSearchButton")?.addEventListener("click",renderStadiums);
+$("stadiumList")?.addEventListener("change",e=>{const card=e.target.closest("[data-stadium-card]");if(!card)return;const duration=Number(card.querySelector("[data-book-duration]")?.value||1),price=Number(card.dataset.hourPrice||0),out=card.querySelector("[data-book-total]");if(out)out.textContent=money(price*duration)+" د.ع";});
 $("stadiumCreateForm")?.addEventListener("submit",async e=>{
  e.preventDefault();const u=currentUser();if(!u){status("سجّل الدخول أولاً.");return;}
  const data={ownerUid:u.uid,name:$("stadiumName").value.trim(),fieldType:$("stadiumType").value,governorate:$("stadiumGovernorate").value.trim(),city:$("stadiumCity").value.trim(),address:$("stadiumAddress").value.trim(),phone:$("stadiumPhone").value.trim(),pricePerHourIQD:Number($("stadiumPrice").value),description:$("stadiumDescription").value.trim(),published:false,createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
@@ -8643,7 +8644,7 @@ $("stadiumsPage")?.addEventListener("click",async e=>{
  const publish=e.target.closest("[data-stadium-publish]");
  if(publish){publish.disabled=true;try{await db.collection("stadiums").doc(publish.dataset.stadiumPublish).update({published:true,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});status("تم اعتماد الملعب ونشره في الدليل.");await loadStadiumsPage();}catch(err){status(err.message||"تعذر اعتماد الملعب.");}finally{publish.disabled=false;}}
  const book=e.target.closest("[data-stadium-book]"),decision=e.target.closest("[data-stadium-decision]"),pay=e.target.closest("[data-stadium-pay]");
- if(book){const x=stadiumRows.find(v=>v.id===book.dataset.stadiumBook);if(!x)return;const date=prompt("تاريخ الحجز YYYY-MM-DD");if(!date||!/^20[2-9][0-9]-[0-9]{2}-[0-9]{2}$/.test(date)){status("أدخل تاريخاً صحيحاً.");return;}const time=prompt("وقت بداية الحجز بصيغة HH:MM");if(!time||!/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(time)){status("أدخل وقتاً صحيحاً.");return;}const durationHours=Number(prompt("عدد الساعات (1 إلى 4)","1"));if(!Number.isInteger(durationHours)||durationHours<1||durationHours>4){status("مدة الحجز غير صحيحة.");return;}const totalIQD=x.pricePerHourIQD*durationHours;try{await db.collection("stadiumBookings").add({customerUid:currentUser().uid,ownerUid:x.ownerUid,stadiumId:x.id,stadiumName:x.name,date,time,durationHours,totalIQD,status:"requested",paymentStatus:"unpaid",createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});status("تم إرسال طلب الحجز. انتظر موافقة صاحب الملعب قبل الدفع.");await loadStadiumsPage();}catch(err){status(err.message||"تعذر إرسال الحجز.");}}
+ if(book){const x=stadiumRows.find(v=>v.id===book.dataset.stadiumBook),card=book.closest("[data-stadium-card]");if(!x||!card)return;const date=card.querySelector("[data-book-date]")?.value||"",time=card.querySelector("[data-book-time]")?.value||"",durationHours=Number(card.querySelector("[data-book-duration]")?.value||0);if(!/^20[2-9][0-9]-[0-9]{2}-[0-9]{2}$/.test(date)||!/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(time)||!Number.isInteger(durationHours)||durationHours<1||durationHours>4){status("أكمل تاريخ الحجز ووقت البداية والمدة بشكل صحيح.");return;}const chosen=new Date(date+"T"+time);if(Number.isNaN(chosen.getTime())||chosen.getTime()<=Date.now()){status("اختر موعداً قادماً وصحيحاً.");return;}const totalIQD=x.pricePerHourIQD*durationHours;book.disabled=true;try{await db.collection("stadiumBookings").add({customerUid:currentUser().uid,ownerUid:x.ownerUid,stadiumId:x.id,stadiumName:x.name,date,time,durationHours,totalIQD,status:"requested",paymentStatus:"unpaid",createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});status("تم إرسال طلب الحجز مباشرة إلى صاحب الملعب. ستظهر حالة القبول والدفع في حجوزاتك.");await loadStadiumsPage();}catch(err){status(err.message||"تعذر إرسال الحجز.");book.disabled=false;}}
  if(decision){try{await db.collection("stadiumBookings").doc(decision.dataset.booking).update({status:decision.dataset.stadiumDecision,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});status("تم تحديث حالة طلب الحجز.");await loadStadiumsPage();}catch(err){status(err.message||"تعذر تحديث الحجز.");}}
  if(pay){if(!confirm("سيتم خصم قيمة الحجز من رصيد محفظتك بعد تأكيد العملية. متابعة؟"))return;pay.disabled=true;try{if(!walletFunctions)throw new Error("خدمة الدفع غير متاحة حالياً؛ يجب نشر وظائف Firebase أولاً.");await walletFunctions.httpsCallable("payStadiumBooking")({bookingId:pay.dataset.stadiumPay,requestId:"stadium_"+Date.now()+"_"+Math.random().toString(36).slice(2,10)});status("تم الدفع وتأكيد الحجز.");await loadStadiumsPage();}catch(err){status(err.message||"تعذر الدفع. تحقق من رصيد المحفظة.");}finally{pay.disabled=false;}}
 });
@@ -9399,6 +9400,20 @@ body:has(#appView:not(.hidden)) .shell>header.top .kulshi-social-menu-toggle{
 }
 </style>
 
+
+<style id="kulshi-taxi-bookings-refresh-v1">
+#appView #transport .store-head,#appView #stadiumsPage>.rowitem{margin:0 0 12px!important}
+#appView #transport .panel,#appView #stadiumsPage .panel{border-radius:17px!important}
+#appView #transport .field{margin:10px 0!important}
+#appView #transport #transportSubmit{min-height:50px;font-weight:900}
+#appView #transport #transportPickupState{padding:8px 10px;border-radius:10px;background:#f1f6ff}
+#appView #stadiumsPage .stadium-booking-fields{margin-top:12px;padding:12px;border-radius:14px;background:#f3f7ff;border:1px solid #dce8f8}
+#appView #stadiumsPage .stadium-booking-fields .field{margin:8px 0!important}
+#appView #stadiumsPage .stadium-booking-fields input,#appView #stadiumsPage .stadium-booking-fields select{min-height:44px}
+#appView #stadiumsPage .stadium-booking-fields [data-book-total]{color:#0755c8}
+#appView #stadiumsPage [data-stadium-book]{min-height:48px;font-weight:900}
+@media(min-width:700px){#appView #stadiumsPage #stadiumList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#appView #stadiumsPage #stadiumList>.panel{margin:0}}
+</style>
 </body>
 
 <style id="alam-home-main-sections-unified-v4">
@@ -11859,7 +11874,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
    addQuery(db.collection("taxiRequests").where("acceptedBy","==",u.uid).limit(100),"taxi-driver",u.uid);
    addQuery(db.collection("transportRequests").where("customerUid","==",u.uid).limit(100),"transport-mine",u.uid);
    const profile=await db.collection("users").doc(u.uid).get(),p=profile.exists?profile.data():{};
-   if(p.accountType==="taxi"&&p.subscriptionStatus==="active"){
+   if(p.accountType==="taxi"){
     addQuery(db.collection("taxiRequests").where("status","==","pending").limit(100),"taxi-open",u.uid);
     if(p.requestedRole==="taxi"&&p.driverOnline===true&&p.taxiGovernorate)addQuery(db.collection("transportRequests").where("governorate","==",p.taxiGovernorate).where("status","==","pending").limit(100),"transport-open",u.uid);
    }
