@@ -12159,3 +12159,97 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
  #appView #customerProductsGrid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px!important}
 }
 </style>
+
+
+<!-- KULSHI HOMEPAGE THREE VISIBLE BLOCKS + SEPARATORS v4 -->
+<style id="kulshi-home-three-visible-blocks-v4">
+#appView #home.page.active{
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;
+ gap:0!important;min-width:0!important;
+}
+#appView #home.page.active>.alam-home-brand{order:0!important;flex:0 0 auto!important}
+#appView #home.page.active>.alam-ad-banner,
+#appView #home.page.active>.alam-unified-ad-zone{
+ order:1!important;display:flex!important;visibility:visible!important;opacity:1!important;
+ position:relative!important;inset:auto!important;transform:none!important;float:none!important;
+ width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;
+ overflow:visible!important;margin:0!important;flex:0 0 auto!important;
+}
+#appView #home.page.active>.kulshi-home-block-divider{display:block!important;visibility:visible!important;
+ flex:0 0 1px!important;width:100%!important;height:1px!important;min-height:1px!important;
+ margin:9px 0!important;padding:0!important;border:0!important;background:#cbd5e1!important;
+ opacity:1!important;order:2!important}
+#appView #home.page.active>#kulshiHomeCategoryGrid{
+ order:3!important;display:grid!important;visibility:visible!important;opacity:1!important;
+ position:relative!important;inset:auto!important;transform:none!important;float:none!important;
+ grid-template-columns:repeat(7,minmax(0,1fr))!important;grid-template-rows:repeat(2,minmax(68px,auto))!important;
+ direction:rtl!important;gap:0!important;width:100%!important;height:auto!important;min-height:0!important;
+ max-height:none!important;overflow:visible!important;margin:0!important;padding:5px!important;
+ border:1px solid #dce7f1!important;border-radius:10px!important;background:#fff!important;
+ box-sizing:border-box!important;flex:0 0 auto!important;
+}
+#appView #home.page.active>#kulshiHomeCategoryGrid>.kulshi-home-category-card{
+ display:flex!important;visibility:visible!important;opacity:1!important;min-width:0!important;
+ width:100%!important;min-height:68px!important;height:auto!important;margin:0!important;
+ position:relative!important;flex-direction:column!important;align-items:center!important;
+ justify-content:center!important;padding:4px 1px!important;box-sizing:border-box!important;
+}
+#appView #home.page.active>#kulshiUnifiedFeed{
+ order:5!important;display:block!important;visibility:visible!important;opacity:1!important;
+ position:relative!important;inset:auto!important;transform:none!important;float:none!important;
+ width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;
+ overflow:visible!important;margin:0 0 14px!important;padding:0!important;flex:0 0 auto!important;
+}
+#appView #home.page.active>#kulshiUnifiedFeed #fmPosts{display:grid!important;visibility:visible!important;opacity:1!important;height:auto!important;max-height:none!important;overflow:visible!important}
+#appView #home.page.active>.kulshi-home-block-divider.kulshi-home-divider-after-categories{order:4!important}
+#appView .page:not(#home) #kulshiHomeCategoryGrid,
+#appView .page:not(#home) .alam-unified-ad-zone{display:none!important}
+@media(max-width:520px){
+ #appView #home.page.active>#kulshiHomeCategoryGrid{grid-template-rows:repeat(2,minmax(62px,auto))!important}
+ #appView #home.page.active>#kulshiHomeCategoryGrid>.kulshi-home-category-card{min-height:62px!important}
+}
+</style>
+<script id="kulshi-home-three-visible-blocks-v4-script">
+(function(){
+ "use strict";
+ var queued=false;
+ function arrange(){
+  var home=document.getElementById("home"),grid=document.getElementById("kulshiHomeCategoryGrid");
+  if(!home||!grid)return;
+  var ad=home.querySelector(":scope > .alam-ad-banner, :scope > .alam-unified-ad-zone");
+  if(!ad)ad=home.querySelector(".alam-ad-banner, .alam-unified-ad-zone");
+  if(!ad)return;
+  var posts=document.getElementById("fmPosts"),feed=document.getElementById("kulshiUnifiedFeed");
+  if(posts&&!feed){
+   feed=document.createElement("section");feed.id="kulshiUnifiedFeed";feed.className="panel";feed.dir="rtl";
+   feed.innerHTML='<div class="kulshi-feed-heading"><strong>📣 المنشورات العامة</strong><small>أحدث منشورات وتحديثات المشتركين</small></div>';
+  }
+  if(posts&&feed&&posts.parentElement!==feed)feed.appendChild(posts);
+  function divider(id,extra){
+   var el=document.getElementById(id);
+   if(!el){el=document.createElement("div");el.id=id;el.className="kulshi-home-block-divider "+extra;el.setAttribute("role","separator");el.setAttribute("aria-hidden","true");}
+   return el;
+  }
+  var d1=divider("kulshiHomeDividerAfterAds","");
+  var d2=divider("kulshiHomeDividerAfterCategories","kulshi-home-divider-after-categories");
+  if(ad.parentElement!==home)home.appendChild(ad);
+  if(grid.parentElement!==home)home.appendChild(grid);
+  if(feed&&feed.parentElement!==home)home.appendChild(feed);
+  if(ad.nextElementSibling!==d1)ad.insertAdjacentElement("afterend",d1);
+  if(d1.nextElementSibling!==grid)grid.parentElement.insertBefore(grid,d1.nextElementSibling);
+  if(grid.nextElementSibling!==d2)grid.insertAdjacentElement("afterend",d2);
+  if(feed&&d2.nextElementSibling!==feed)d2.insertAdjacentElement("afterend",feed);
+  grid.hidden=false;grid.removeAttribute("hidden");grid.style.setProperty("display","grid","important");
+  if(feed){feed.hidden=false;feed.removeAttribute("hidden");feed.style.setProperty("display","block","important");}
+  ad.hidden=false;ad.removeAttribute("hidden");ad.style.setProperty("display","flex","important");
+ }
+ function schedule(){if(queued)return;queued=true;requestAnimationFrame(function(){queued=false;arrange();});}
+ function start(){
+  arrange();[150,500,1000,1800,3000,5000].forEach(function(ms){setTimeout(arrange,ms);});
+  var root=document.getElementById("appView")||document.body;
+  if(root&&window.MutationObserver)new MutationObserver(schedule).observe(root,{childList:true,subtree:true});
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
+ window.addEventListener("load",arrange);
+})();
+</script>
