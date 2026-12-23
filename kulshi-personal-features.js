@@ -1,35 +1,11 @@
-/* KULSHI personal features: per-user section order, subscription badge, AI assistant shell. */
+/* KULSHI personal features: subscription badge and AI assistant shell. */
 (function () {
   "use strict";
   const $ = (id) => document.getElementById(id);
   const getAuth = () => (typeof auth !== "undefined" ? auth : window.auth);
   const getDb = () => (typeof db !== "undefined" ? db : window.db);
-  const DEFAULT_KEYS = ["doctors", "traders", "offices", "jobs", "transport", "market", "assistant"];
-  let currentUid = null;
-  let sectionCards = [];
-  let dragKey = null;
-  let reorderMode = false;
   let assistantBusy = false;
   let assistantHistoryUid = null;
-  const labels = {
-    doctors: "قسم الأطباء", traders: "قسم التجار", offices: "قسم المكاتب والمحال",
-    jobs: "قسم العمل", transport: "قسم التكسي والنقل", market: "المتجر المختلط",
-    assistant: "المساعد الذكي"
-  };
-
-  function toast(message) {
-    let node = $("kulshiPersonalToast");
-    if (!node) {
-      node = document.createElement("div");
-      node.id = "kulshiPersonalToast";
-      node.setAttribute("role", "status");
-      document.body.appendChild(node);
-    }
-    node.textContent = message;
-    node.classList.add("show");
-    window.setTimeout(() => node.classList.remove("show"), 2800);
-  }
-
   function dbReady() {
     return !!getDb() && !!getAuth();
   }
@@ -183,145 +159,6 @@
     }
   }
 
-  function addAssistantCard(grid) {
-    if (!grid || grid.querySelector('[data-section-key="assistant"]')) return;
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "main-section-card";
-    button.dataset.sectionKey = "assistant";
-    button.innerHTML = '<span>✨</span><strong>المساعد الذكي</strong><small>محادثة صوتية واستفسارات وأفكار وتصاميم</small>';
-    button.addEventListener("click", () => { if (window.showPage) window.showPage("kulshiAiAssistantPage");
-      loadAssistantHistory(); });
-    grid.appendChild(button);
-  }
-
-  function installReorderControls() {
-    const page = $("mainSectionsPage");
-    const grid = page && page.querySelector(".main-sections-grid");
-    if (!grid) return;
-    sectionCards = Array.from(grid.querySelectorAll(".main-section-card"));
-    const keys = ["doctors", "traders", "offices", "jobs", "transport", "market"];
-    sectionCards.forEach((card, index) => {
-      if (!card.dataset.sectionKey) card.dataset.sectionKey = keys[index] || ("section" + index);
-    });
-    addAssistantCard(grid);
-    sectionCards = Array.from(grid.querySelectorAll(".main-section-card"));
-    let controls = $("kulshiSectionOrderControls");
-    if (!controls) {
-      controls = document.createElement("div");
-      controls.id = "kulshiSectionOrderControls";
-      controls.className = "kulshi-order-controls";
-      controls.innerHTML = '<button type="button" id="kulshiToggleReorder" class="secondary">↕️ ترتيب أقسامي</button><label for="kulshiOrderSelect">القسم:</label><select id="kulshiOrderSelect"><option value="doctors">قسم الأطباء</option><option value="traders">قسم التجار</option><option value="offices">قسم المكاتب والمحال</option><option value="jobs">قسم العمل</option><option value="transport">قسم التكسي والنقل</option><option value="market">المتجر المختلط</option><option value="assistant">المساعد الذكي</option></select><button type="button" data-move-selected="-1" class="secondary">↑ للأعلى</button><button type="button" data-move-selected="1" class="secondary">↓ للأسفل</button><button type="button" id="kulshiResetOrder" class="secondary">استعادة الترتيب الأصلي</button><span id="kulshiOrderHint">ترتيب الأقسام خاص بحسابك فقط.</span>';
-      page.querySelector(".section-head").insertAdjacentElement("afterend", controls);
-      $("kulshiToggleReorder").addEventListener("click", toggleReorder);
-      $("kulshiResetOrder").addEventListener("click", resetOrder);
-      grid.addEventListener("dragstart", onDragStart);
-      grid.addEventListener("dragover", onDragOver);
-      grid.addEventListener("drop", onDrop);
-      grid.addEventListener("dragend", onDragEnd);
-      controls.querySelectorAll("[data-move-selected]").forEach((button) => button.addEventListener("click", moveSelected));
-    }
-    applyOrder(DEFAULT_KEYS);
-  }
-
-  function toggleReorder() {
-    reorderMode = !reorderMode;
-    const grid = document.querySelector("#mainSectionsPage .main-sections-grid");
-    if (!grid) return;
-    grid.querySelectorAll(".main-section-card").forEach((card) => {
-      card.draggable = reorderMode;
-      card.classList.toggle("kulshi-draggable", reorderMode);
-    });
-    $("kulshiToggleReorder").textContent = reorderMode ? "✓ إنهاء الترتيب" : "↕️ ترتيب أقسامي";
-    $("kulshiOrderHint").textContent = reorderMode ? "اسحب القسم أو استخدم السهمين لتغيير مكانه." : "تم حفظ ترتيب أقسامك في حسابك.";
-  }
-
-  async function moveSelected(event) {
-    if (!reorderMode) return;
-    const select = $("kulshiOrderSelect");
-    const grid = document.querySelector("#mainSectionsPage .main-sections-grid");
-    const card = grid && grid.querySelector('[data-section-key="' + select.value + '"]');
-    if (!card) return;
-    const direction = Number(event.currentTarget.dataset.moveSelected);
-    const sibling = direction < 0 ? card.previousElementSibling : card.nextElementSibling;
-    if (!sibling) return;
-    if (direction < 0) grid.insertBefore(card, sibling);
-    else grid.insertBefore(sibling, card);
-    await saveOrder();
-  }
-
-  function onDragStart(event) {
-    if (!reorderMode) { event.preventDefault(); return; }
-    const card = event.target.closest(".main-section-card");
-    if (!card) return;
-    dragKey = card.dataset.sectionKey;
-    card.classList.add("kulshi-dragging");
-    if (event.dataTransfer) event.dataTransfer.effectAllowed = "move";
-  }
-  function onDragOver(event) {
-    if (!reorderMode || !dragKey) return;
-    event.preventDefault();
-    const target = event.target.closest(".main-section-card");
-    if (!target || target.dataset.sectionKey === dragKey) return;
-    const grid = target.parentElement;
-    const rect = target.getBoundingClientRect();
-    const after = (event.clientY - rect.top) > rect.height / 2;
-    grid.insertBefore(document.querySelector('[data-section-key="' + dragKey + '"]'), after ? target.nextSibling : target);
-  }
-  async function onDrop(event) {
-    if (!reorderMode || !dragKey) return;
-    event.preventDefault();
-    dragKey = null;
-    await saveOrder();
-  }
-  function onDragEnd() {
-    document.querySelectorAll(".kulshi-dragging").forEach((card) => card.classList.remove("kulshi-dragging"));
-    dragKey = null;
-  }
-  function applyOrder(order) {
-    const grid = document.querySelector("#mainSectionsPage .main-sections-grid");
-    if (!grid) return;
-    const cards = new Map(Array.from(grid.querySelectorAll(".main-section-card")).map((card) => [card.dataset.sectionKey, card]));
-    const sequence = (Array.isArray(order) ? order : []).filter((key) => cards.has(key));
-    DEFAULT_KEYS.forEach((key) => { if (cards.has(key) && !sequence.includes(key)) sequence.push(key); });
-    sequence.forEach((key) => grid.appendChild(cards.get(key)));
-  }
-  async function saveOrder() {
-    const user = getAuth() && getAuth().currentUser;
-    if (!user || !getDb()) {
-      toast("سجّل الدخول لحفظ ترتيب أقسامك.");
-      return;
-    }
-    const grid = document.querySelector("#mainSectionsPage .main-sections-grid");
-    const order = Array.from(grid.querySelectorAll(".main-section-card")).map((card) => card.dataset.sectionKey);
-    try {
-      await getDb().collection("users").doc(user.uid).set({
-        sectionOrder: order,
-        updatedAt: window.firebase.firestore.FieldValue.serverTimestamp()
-      }, { merge: true });
-      toast("تم حفظ ترتيب الأقسام في حسابك فقط.");
-    } catch (error) {
-      console.error("Save personal section order:", error);
-      toast("تعذر حفظ الترتيب. تحقق من نشر قواعد قاعدة البيانات.");
-    }
-  }
-  async function loadOrder(user) {
-    if (!user || !getDb()) { applyOrder(DEFAULT_KEYS); return; }
-    try {
-      const snapshot = await getDb().collection("users").doc(user.uid).get();
-      const profile = snapshot.exists ? snapshot.data() : {};
-      applyOrder(Array.isArray(profile.sectionOrder) ? profile.sectionOrder : DEFAULT_KEYS);
-    } catch (error) {
-      console.warn("Load personal section order:", error);
-      applyOrder(DEFAULT_KEYS);
-    }
-  }
-  async function resetOrder() {
-    applyOrder(DEFAULT_KEYS);
-    await saveOrder();
-    toast("استعدت الترتيب الأصلي لأقسام حسابك.");
-  }
-
   async function updateSubscriberBadge(user) {
     const name = $("profileName");
     if (!name) return;
@@ -352,16 +189,13 @@
   }
 
   function onAuth(user) {
-    currentUid = user ? user.uid : null;
     if (!user || assistantHistoryUid !== user.uid) {
       assistantHistoryUid = null;
       const messages = $("kulshiAiMessages");
       if (messages) messages.innerHTML = '<div class="kulshi-ai-empty">محادثات كل حساب خاصة به.</div>';
     }
-    loadOrder(user);
     updateSubscriberBadge(user);
     if (!user) {
-      applyOrder(DEFAULT_KEYS);
       const badge = $("kulshiSubscriberBadge");
       if (badge) badge.hidden = true;
     }
