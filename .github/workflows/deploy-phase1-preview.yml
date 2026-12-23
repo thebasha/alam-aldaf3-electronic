@@ -1,0 +1,50 @@
+name: Deploy Phase 1 Preview
+
+on:
+  push:
+    branches: [ rebuild/phase-1-foundation ]
+    paths:
+      - 'phase1-preview/**'
+      - '.github/workflows/deploy-phase1-preview.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase1-preview
+  cancel-in-progress: true
+
+jobs:
+  deploy-preview:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Phase 1 branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Firebase CLI
+        run: npm install --global firebase-tools
+
+      - name: Create isolated Hosting configuration
+        run: |
+          cat > firebase.phase1-preview.json <<'JSON'
+          {
+            "hosting": {
+              "public": "phase1-preview",
+              "ignore": ["firebase.json", "**/.*", "**/node_modules/**"]
+            }
+          }
+          JSON
+
+      - name: Authenticate to the existing Firebase project
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+
+      - name: Deploy preview channel only
+        run: firebase hosting:channel:deploy phase-1 --project alam-aldaf3-electronic-922f5 --config firebase.phase1-preview.json --expires 7d --non-interactive
