@@ -2,74 +2,91 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#17479c"><title>كلشي يمك | معاينة إعادة الترتيب</title>
+<meta name="theme-color" content="#0649c8"><title>كلشي يمك | معاينة الواجهة الجديدة</title>
 <style>
-:root{font-family:Tahoma,Arial,sans-serif;color:#17243b;background:#f3f6fb;--blue:#17479c;--navy:#102d61;--gold:#f2c34b;--line:#e2e8f0;--muted:#718096;--white:#fff}
-*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button{cursor:pointer;border:0}
-.preview{background:#fff2ce;color:#74530a;text-align:center;padding:8px 12px;font-size:12px;font-weight:bold}
-header{background:linear-gradient(130deg,#102d61,#1b58ae);color:#fff;padding:15px max(14px,calc((100% - 1120px)/2));}
-.headrow{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{display:flex;align-items:center;gap:11px}.logo{width:45px;height:45px;border-radius:14px;background:var(--gold);color:#17386f;display:grid;place-items:center;font-size:25px;font-weight:900}.brand h1{margin:0;font-size:19px}.brand small{display:block;color:#d7e4fa;margin-top:4px}.iconbtn{background:#ffffff20;color:white;border:1px solid #ffffff50;border-radius:12px;padding:10px 12px;font-size:20px}
-.wrap{max-width:1120px;margin:auto;padding:14px 13px 95px}.intro{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 2px 14px}.intro h2{margin:0;font-size:18px}.muted{color:var(--muted);font-size:12px;line-height:1.6}
-.card{background:#fff;border:1px solid var(--line);border-radius:17px;padding:14px;margin:0 0 12px;box-shadow:0 4px 15px #102b4809}
-.ad{background:#edf3ff;border:1px dashed #9bb5e5;color:#284b85;text-align:center;border-radius:15px;padding:14px;font-size:13px;line-height:1.7}.ad.gold{background:#fff7df;border-color:#e9ce7c;color:#765512}
-.delivery{background:linear-gradient(120deg,#12366f,#1b60b7);color:white;border-radius:18px;padding:17px}.delivery h3{margin:0 0 8px;font-size:17px}.delivery p{margin:0;color:#e1ebfc;font-size:12px;line-height:1.8}.delivery button{background:var(--gold);color:#17366c;font-weight:bold;border-radius:11px;padding:10px 14px;margin-top:12px}
-.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:20px 2px 10px}.sectionhead h3{font-size:16px;margin:0}.link{background:none;color:var(--blue);font-size:12px;font-weight:bold;padding:5px}
-.wallet{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:17px;padding:15px}.wallet strong{font-size:20px;color:#173f82}.wallet button{background:#eaf1ff;color:#17479c;border-radius:10px;padding:9px 12px;font-weight:bold}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tile{background:white;border:1px solid var(--line);border-radius:15px;padding:12px;text-align:right;min-width:0}.tile .emoji{font-size:23px}.tile b{display:block;margin-top:7px;font-size:13px}.tile small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
-.search{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;margin-top:10px}
-.empty{background:#fff;border:1px dashed #cbd5e1;border-radius:14px;text-align:center;padding:18px 12px;color:var(--muted);font-size:12px;line-height:1.8}
-.sort{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0}.sort select{border:1px solid var(--line);border-radius:9px;padding:7px;background:white;color:#334155;font-size:11px}
-.market{background:linear-gradient(120deg,#f4edff,#fff);border:1px solid #e4d8fb;border-radius:17px;padding:15px}.market h3{margin:0 0 5px;color:#6734a4}.market button{background:#7442ad;color:#fff;border-radius:10px;padding:9px 13px;margin-top:9px}
-.nav{position:fixed;z-index:5;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;box-shadow:0 -5px 20px #102b480d}.navinner{width:min(1120px,100%);display:flex;justify-content:space-around;padding:7px 2px calc(7px + env(safe-area-inset-bottom))}.nav button{background:none;color:#64748b;font-size:10px;display:grid;gap:4px;justify-items:center;padding:4px 5px}.nav button span{font-size:19px}.nav button.active{color:var(--blue);font-weight:bold}
-.view{display:none}.view.active{display:block}.drawerbg{position:fixed;inset:0;background:#07162b80;z-index:9;display:none}.drawerbg.open{display:block}.drawer{position:absolute;right:0;top:0;bottom:0;width:min(330px,86vw);background:#fff;padding:18px;overflow:auto}.drawerhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}.drawerhead h3{margin:0}.draweritem{width:100%;text-align:right;background:#f7f9fc;border:1px solid var(--line);border-radius:12px;padding:12px;margin:5px 0;color:#23344f}.draweritem b{display:block;font-size:13px}.draweritem small{display:block;color:var(--muted);margin-top:4px}.close{background:#eef2f8;border-radius:10px;padding:7px 10px}
-.login{max-width:470px;margin:20px auto}.login h3{margin-top:0}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:12px;font-weight:bold}.field input,.field select{border:1px solid var(--line);border-radius:10px;padding:12px;width:100%}.primary{width:100%;padding:12px;border-radius:11px;background:var(--blue);color:#fff;font-weight:bold}.tabs{display:flex;gap:7px;margin-bottom:14px}.tabs button{flex:1;background:#eef2f8;padding:9px;border-radius:10px}.tabs button.active{background:#dfeaff;color:#17479c;font-weight:bold}
-@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.wrap{padding-top:20px}.homegrid{grid-template-columns:repeat(3,minmax(0,1fr))}.delivery{padding:21px}}
+:root{font-family:Tahoma,Arial,sans-serif;color:#14213d;background:#f2f6fc;--blue:#0754d5;--deep:#06379e;--yellow:#ffcf19;--line:#dce6f5;--muted:#718096}
+*{box-sizing:border-box}body{margin:0}button,input{font:inherit}button{cursor:pointer;border:0}
+.preview{background:#fff5cf;color:#745400;text-align:center;padding:7px 12px;font-size:11px;font-weight:bold}
+header{background:linear-gradient(115deg,#0639a9,#0874f9);color:white;padding:12px 14px;box-shadow:0 4px 16px #0639a933}
+.headrow{max-width:1120px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px}.logo{width:46px;height:46px;border-radius:15px;background:#fff;color:#0754d5;display:grid;place-items:center;font-size:27px;font-weight:900;box-shadow:0 3px 10px #001c6638}.brand h1{margin:0;font-size:20px}.brand small{display:block;color:#dbeafe;margin-top:4px;font-size:11px}
+.iconbtn{background:#ffffff20;color:white;border:1px solid #ffffff55;border-radius:13px;padding:9px 13px;font-size:21px}
+.wrap{max-width:1120px;margin:auto;padding:12px 12px 100px}.view{display:none}.view.active{display:block}
+.intro{display:flex;justify-content:space-between;align-items:center;margin:5px 2px 12px}.intro h2{font-size:17px;margin:0}.muted{color:var(--muted);font-size:11px;line-height:1.7}
+.banner{border-radius:19px;padding:17px 16px;margin:0 0 11px;min-height:105px;display:flex;align-items:center;justify-content:space-between;gap:12px;overflow:hidden;box-shadow:0 4px 12px #102b4810}
+.banner .art{font-size:42px;min-width:65px;text-align:center}.banner h3{font-size:20px;margin:0 0 5px}.banner p{font-size:12px;margin:0;line-height:1.7}.banner button{margin-top:9px;border-radius:20px;padding:8px 17px;background:var(--yellow);color:#14213d;font-size:12px;font-weight:bold}
+.delivery{background:linear-gradient(110deg,#e4f3ff,#0754d5 70%);color:white}.delivery h3,.earning h3{color:#ffdf27;font-size:23px}.earning{background:linear-gradient(110deg,#053aab,#0878f9);color:white}.offers{background:linear-gradient(110deg,#ff5c19,#c90019);color:white}
+.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:17px 2px 8px}.sectionhead h3{font-size:15px;margin:0}.link{background:none;color:var(--blue);font-weight:bold;font-size:12px;padding:5px}
+.card{background:#fff;border:1px solid var(--line);border-radius:17px;padding:12px;margin-bottom:11px;box-shadow:0 4px 15px #102b4808}
+.poststrip,.productstrip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(112px,1fr);grid-auto-columns: minmax(112px, 1fr);overflow-x:auto;gap:8px;padding:3px 0 7px;scroll-snap-type:x mandatory}
+.post,.product{scroll-snap-align:start;border:1px solid var(--line);border-radius:13px;overflow:hidden;background:#f8fbff;min-width:0}
+.post .photo{height:85px;display:grid;place-items:center;font-size:37px;background:linear-gradient(135deg,#d9eaff,#f4f8ff)}
+.post b,.product b{display:block;padding:7px;font-size:11px}
+.wallet{display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(110deg,#0642bb,#0874f5);color:#fff;border-radius:18px;padding:15px}.wallet strong{font-size:22px;color:#ffdc29}.wallet button{background:#fff;color:#0642bb;border-radius:22px;padding:10px 13px;font-weight:bold;font-size:12px}
+.search{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:13px;background:#fff;margin:5px 0 12px}
+.catgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.cat{min-width:0;background:#fff;border:1px solid #dce7f7;border-radius:16px;padding:13px 6px;text-align:center;box-shadow:0 3px 10px #0a3b7a0a;color:#14213d;min-height:103px}
+.cat .ico{width:48px;height:48px;margin:0 auto 7px;border-radius:15px;background:linear-gradient(145deg,#e7f1ff,#f7faff);display:grid;place-items:center;font-size:27px}
+.cat b{font-size:12px;display:block;line-height:1.5}
+.cat:active{transform:scale(.98)}
+.sort{display:flex;justify-content:space-between;align-items:center;margin:7px 0}.sort select{border:1px solid var(--line);border-radius:9px;padding:7px;background:#fff;font-size:11px}
+.empty{background:#f9fbff;border:1px dashed #c7d7ed;border-radius:13px;text-align:center;padding:15px;color:var(--muted);font-size:11px;line-height:1.8}
+.market{background:linear-gradient(120deg,#f2eaff,#fff);border:1px solid #e5d8ff;border-radius:17px;padding:15px}.market h3{margin:0 0 5px;color:#6734a4}.market button{background:#7040b2;color:#fff;border-radius:20px;padding:9px 15px;margin-top:8px}
+.nav{position:fixed;z-index:5;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);box-shadow:0 -5px 20px #102b4810}.navinner{max-width:1120px;margin:auto;display:flex;justify-content:space-around;padding:7px 2px calc(7px + env(safe-area-inset-bottom))}
+.nav button{background:none;color:#60718e;font-size:10px;display:grid;gap:4px;justify-items:center;padding:4px 5px;min-width:55px}.nav button span{font-size:21px}.nav button.active{color:var(--blue);font-weight:bold}
+.drawerbg{position:fixed;inset:0;background:#06152e99;z-index:10;display:none}.drawerbg.open{display:block}.drawer{position:absolute;right:0;top:0;bottom:0;width:min(360px,88vw);background:#fff;overflow:auto}
+.drawerhero{background:linear-gradient(135deg,#0639a9,#0874f9);color:#fff;text-align:center;padding:28px 18px 22px}.drawerlogo{font-size:43px}.drawerhero h2{margin:5px 0;font-size:24px}.drawerhero p{margin:0;color:#dbeafe;font-size:12px}
+.drawerbody{padding:12px}.draweritem{width:100%;display:flex;align-items:center;gap:12px;text-align:right;background:#fff;border-bottom:1px solid var(--line);padding:14px 8px;color:#18243c;font-size:14px;font-weight:bold}.draweritem span{font-size:23px;width:32px;text-align:center}.draweritem small{display:block;color:var(--muted);font-size:10px;font-weight:normal;margin-top:4px}.logout{width:100%;margin-top:12px;padding:13px;border-radius:13px;background:#ffe7e9;color:#c91d2b;font-weight:bold}
+.pagehead{background:linear-gradient(110deg,#073eaf,#0874f9);color:white;border-radius:17px;padding:17px;margin:4px 0 13px}.pagehead h2{margin:0 0 5px;font-size:19px}.pagehead p{margin:0;color:#dceaff;font-size:12px}
+.login{max-width:460px;margin:20px auto}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:12px;font-weight:bold}.field input{border:1px solid var(--line);border-radius:11px;padding:12px;width:100%}.primary{width:100%;padding:12px;border-radius:12px;background:var(--blue);color:#fff;font-weight:bold}
+@media(min-width:650px){.wrap{padding-top:20px}.catgrid{grid-template-columns:repeat(5,minmax(0,1fr))}.banner{min-height:130px;padding:22px}.banner h3{font-size:27px}.poststrip,.productstrip{grid-auto-columns:160px}.post .photo{height:110px}}
+@media(max-width:370px){.catgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.brand h1{font-size:17px}.banner h3{font-size:18px}}
 </style></head>
 <body>
-<div class="preview">معاينة تصميم جديدة — لا تغيّر حساباتك أو بيانات التطبيق الرسمية</div>
-<header><div class="headrow"><button class="iconbtn" id="menuOpen" aria-label="فتح القائمة">☰</button><div class="brand"><div class="logo">✦</div><div><h1>كلشي يمك</h1><small>عالم الدفع الالكتروني</small></div></div><button class="iconbtn" id="loginOpen" aria-label="الحساب">👤</button></div></header>
+<div class="preview">نسخة معاينة للتصميم فقط — لا تتصل بالحسابات أو البيانات الحقيقية ولا تغيّر النسخة الرسمية</div>
+<header><div class="headrow"><button class="iconbtn" id="menuOpen" aria-label="القائمة">☰</button><div class="brand"><div class="logo">🛍</div><div><h1>كلشي يمك</h1><small>عالم الدفع الالكتروني</small></div></div><button class="iconbtn" id="loginOpen" aria-label="الحساب">♙</button></div></header>
 <main class="wrap">
 <section id="home" class="view active">
-<div class="intro"><div><h2>كلشي يمك الرئيسي</h2><div class="muted">كل الخدمات والمنتجات في مكان واحد</div></div></div>
-<div class="delivery"><h3>🚕 خدمة التوصيل</h3><p>اطلب تكسي بسهولة: حدد الاستلام والوصول عبر GPS، وراجع الأجرة والعمولة قبل إرسال الطلب.</p><button onclick="toast('خدمة التوصيل في المعاينة — لن يتم إرسال طلب حقيقي')">اطلب تكسي</button></div>
-<div class="sectionhead"><h3>💰 إعلانات الأرباح</h3></div><div class="ad gold">مساحة الإعلانات الربحية</div>
-<div class="sectionhead"><h3>🔥 عروضك وإعلاناتك</h3><span class="muted">شاهد عروض المشتركين والمنتجات</span></div><div class="ad">مساحة العروض والإعلانات</div>
-<div class="sectionhead"><h3>📣 المنشورات العامة</h3><button class="link" onclick="show('publish')">＋ نشر</button></div>
-<div class="card"><div class="muted">أحدث منشورات وتحديثات المشتركين</div><div class="sort"><span class="muted">ترتيب المنشورات</span><select><option>الأحدث أولاً</option><option>الأكثر تفاعلاً</option></select></div><div class="empty">لا توجد منشورات للعرض في بيانات المعاينة.<br>المنشورات الحقيقية محفوظة ولن تُحذف.</div></div>
-<div class="sectionhead"><h3>💳 محفظتك الرقمية</h3></div><div class="wallet"><div><strong>0 د.ع</strong><div class="muted">رقم المحفظة: غير متاح في المعاينة</div></div><button onclick="toast('المحفظة الحقيقية غير متصلة بالمعاينة')">فتح المحفظة ←</button></div>
-<div class="sectionhead"><h3>🛒 أحدث المنتجات</h3><button class="link" onclick="show('store')">المزيد ❮</button></div><div class="card"><button class="primary" onclick="show('publish')">＋ نشر منتج جديد</button><div class="sort"><span class="muted">ترتيب المنتجات</span><select><option>الأحدث أولاً</option><option>السعر الأقل</option></select></div><div class="empty">ستظهر المنتجات هنا بتصميم مربّع ومتجاوب.</div></div>
-<div class="sectionhead"><h3>🟣 سوق الجمعة</h3></div><div class="market"><h3>سوق الجمعة</h3><div class="muted">منشورات وأخبار المشتركين — تصفح المجتمع في مكان واحد.</div><button onclick="toast('سوق الجمعة في وضع المعاينة')">فتح السوق ←</button></div>
-<div class="sectionhead"><h3>الأقسام</h3><span class="muted">تصفح حسب الخدمة</span></div><div class="grid" id="categories"></div>
+<div class="intro"><div><h2>كلشي يمك الرئيسي</h2><div class="muted">كل الخدمات والمنتجات في مكان واحد</div></div><span>🔔</span></div>
+<div class="banner delivery"><div><h3>خدمة التوصيل</h3><p>اطلب تكسي بسهولة<br>حدد الاستلام والوصول عبر GPS</p><button onclick="toast('خدمة التوصيل للمعاينة فقط')">اطلب الآن ←</button></div><div class="art">🚕</div></div>
+<div class="banner earning"><div><h3>إعلانات الأرباح</h3><p>مساحة الإعلانات الربحية</p><button onclick="toast('الإعلانات غير مفعّلة في المعاينة')">اعرف المزيد</button></div><div class="art">📣💰</div></div>
+<div class="banner offers"><div><h3>عروضك وإعلاناتك</h3><p>شاهد عروض المشتركين والمنتجات</p><button onclick="show('store')">تصفح الآن</button></div><div class="art">🎁🔥</div></div>
+<div class="sectionhead"><h3>📣 المنشورات العامة</h3><button class="link" onclick="show('publish')">المزيد ←</button></div>
+<div class="card"><div class="muted">أحدث منشورات وتحديثات المشتركين</div><div class="poststrip"><div class="post"><div class="photo">📱</div><b>أجهزة وهواتف</b></div><div class="post"><div class="photo">🏠</div><b>عقارات ومنازل</b></div><div class="post"><div class="photo">🚘</div><b>سيارات</b></div><div class="post"><div class="photo">🛍️</div><b>عروض المشتركين</b></div></div><div class="muted">صور توضيحية للواجهة — لا تمثل منشورات فعلية.</div></div>
+<div class="wallet"><div><div style="font-size:13px">💳 محفظتك الرقمية</div><strong>0 د.ع</strong><div class="muted" style="color:#dceaff">رقم المحفظة غير متاح في المعاينة</div></div><button onclick="toast('المحفظة الحقيقية غير متصلة')">فتح المحفظة ←</button></div>
+<div class="sectionhead"><h3>🛒 أحدث المنتجات</h3><button class="link" onclick="show('store')">المزيد ←</button></div>
+<div class="card"><button class="primary" onclick="show('publish')">＋ نشر منتج جديد</button><div class="sort"><span class="muted">ترتيب المنتجات</span><select><option>الأحدث أولاً</option><option>السعر الأقل</option></select></div><div class="productstrip"><div class="product"><div class="photo">🎧</div><b>سماعات</b></div><div class="product"><div class="photo">📱</div><b>هواتف</b></div><div class="product"><div class="photo">👟</div><b>أحذية</b></div><div class="product"><div class="photo">⌚</div><b>ساعات</b></div></div></div>
+<div class="sectionhead"><h3>🟣 سوق الجمعة</h3><button class="link" onclick="toast('السوق في وضع المعاينة')">فتح السوق ←</button></div><div class="market"><h3>سوق الجمعة</h3><div class="muted">منشورات وأخبار المشتركين — تصفح المجتمع في مكان واحد.</div></div>
+<div class="sectionhead"><h3>▦ الأقسام</h3><button class="link" onclick="show('categoriesView')">عرض الكل ←</button></div><div class="catgrid" id="homeCats"></div>
 </section>
-<section id="store" class="view"><div class="sectionhead"><h3>🛒 المتجر</h3></div><input class="search" placeholder="ابحث عن منتج أو خدمة..."><div class="empty" style="margin-top:12px">تظهر المنتجات المحفوظة في المتجر الحقيقي بعد ربط المعاينة الآمنة.</div></section>
-<section id="publish" class="view"><div class="sectionhead"><h3>＋ نشر أونلاين</h3></div><div class="card"><div class="field"><label>نوع النشر</label><select><option>منتج جديد</option><option>منشور عام</option><option>إعلان أو عرض</option></select></div><div class="field"><label>العنوان</label><input placeholder="اكتب عنوان المنتج أو المنشور"></div><div class="field"><label>التفاصيل</label><input placeholder="أضف وصفاً مختصراً"></div><div class="empty">النموذج للمعاينة فقط — لن يحفظ أو ينشر أي محتوى.</div></div></section>
-<section id="categoriesView" class="view"><div class="sectionhead"><h3>▦ الأقسام</h3></div><div class="grid" id="allCategories"></div></section>
-<section id="orders" class="view"><div class="sectionhead"><h3>📦 الطلبات والتفاصيل</h3></div><div class="empty">ستظهر طلباتك وتفاصيلها هنا بعد تسجيل الدخول في التطبيق الحقيقي.</div></section>
-<section id="login" class="view"><div class="login card"><h3>👤 تسجيل الدخول</h3><div class="tabs"><button class="active">دخول</button><button onclick="toast('إنشاء الحساب سيُربط في النسخة الفعلية')">إنشاء حساب</button></div><div class="field"><label>البريد الإلكتروني أو رقم الهاتف</label><input placeholder="البريد أو رقم الهاتف"></div><div class="field"><label>كلمة المرور</label><input type="password" placeholder="كلمة المرور"></div><button class="primary" onclick="toast('تسجيل الدخول غير متصل في المعاينة')">دخول</button><div class="muted" style="margin-top:10px">هذه شاشة تصميم فقط ولا تطلب بياناتك الحقيقية.</div></div></section>
+<section id="categoriesView" class="view"><div class="pagehead"><h2>جميع الأقسام</h2><p>اختر القسم للوصول إلى الخدمات والمنتجات المرتبطة به</p></div><input class="search" id="catSearch" placeholder="ابحث عن قسم..."><div class="catgrid" id="allCats"></div></section>
+<section id="store" class="view"><div class="pagehead"><h2>🛍️ المتجر</h2><p>تصفح المنتجات والعروض</p></div><input class="search" placeholder="ابحث عن منتج أو خدمة..."><div class="empty">هذه معاينة شكلية — المنتجات الحقيقية محفوظة في التطبيق.</div></section>
+<section id="publish" class="view"><div class="pagehead"><h2>＋ نشر أونلاين</h2><p>إضافة منتج أو منشور جديد</p></div><div class="card"><div class="field"><label>عنوان النشر</label><input placeholder="اكتب العنوان"></div><div class="field"><label>التفاصيل</label><input placeholder="اكتب التفاصيل"></div><div class="empty">نموذج توضيحي فقط، لا يحفظ أي بيانات.</div></div></section>
+<section id="orders" class="view"><div class="pagehead"><h2>📦 الطلبات والتفاصيل</h2><p>متابعة الطلبات</p></div><div class="empty">عرض توضيحي — لا توجد بيانات حقيقية في المعاينة.</div></section>
+<section id="login" class="view"><div class="card login"><h2>👤 ملفي الشخصي</h2><div class="field"><label>البريد الإلكتروني أو الهاتف</label><input placeholder="بيانات تجريبية فقط"></div><div class="field"><label>كلمة المرور</label><input type="password" placeholder="لا تدخل كلمة مرورك الحقيقية"></div><button class="primary" onclick="toast('تسجيل الدخول غير متصل في المعاينة')">دخول تجريبي</button></div></section>
 </main>
-<div class="nav"><nav class="navinner"><button class="active" data-view="home"><span>⌂</span>الرئيسية</button><button data-view="store"><span>🛍️</span>المتجر</button><button data-view="publish"><span>＋</span>نشر أونلاين</button><button data-view="categoriesView"><span>▦</span>الأقسام</button><button data-view="orders"><span>📦</span>الطلبات والتفاصيل</button></nav></div>
-<div class="drawerbg" id="drawer"><aside class="drawer"><div class="drawerhead"><h3>القائمة الرئيسية</h3><button class="close" id="menuClose">✕</button></div>
-<button class="draweritem" onclick="show('login');closeDrawer()"><b>👤 ملفي الشخصي</b><small>بيانات الحساب · معلوماتي · مشترياتي</small></button>
-<button class="draweritem" onclick="toast('إدارة الأعضاء من حساب المدير')"><b>👥 الأعضاء والمشتركون</b></button>
-<button class="draweritem" onclick="show('categoriesView');closeDrawer()"><b>🖨️ المكاتب والتصوير والاستنساخ</b></button>
-<button class="draweritem" onclick="toast('خدمة التوصيل — معاينة')"><b>🚕 التكسي والتوصيل والنقل</b></button>
-<button class="draweritem" onclick="toast('الأصوات مفعّلة في إعدادات التطبيق')"><b>🔔 الأصوات مفعّلة</b></button>
-<button class="draweritem" onclick="toast('المساعد الذكي — معاينة')"><b>✨ المساعد الذكي</b></button>
-<button class="draweritem" onclick="toast('لا توجد تنبيهات تجريبية')"><b>🔔 التنبيهات والتحديثات</b></button>
-<div class="muted" style="text-align:center;padding:12px">كلشي يمك · سياسة الخصوصية</div>
-<button class="draweritem" onclick="toast('تسجيل الخروج غير متصل في المعاينة')"><b>↪ تسجيل الخروج من الحساب</b></button>
-</aside></div>
-<div id="toast" style="display:none;position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#142e58;color:#fff;padding:11px 15px;border-radius:11px;font-size:12px;z-index:20;max-width:90%;text-align:center"></div>
+<div class="nav"><nav class="navinner"><button class="active" data-view="home"><span>⌂</span>الرئيسية</button><button data-view="store"><span>🛍</span>المتجر</button><button data-view="publish"><span>＋</span>نشر أونلاين</button><button data-view="categoriesView"><span>▦</span>الأقسام</button><button data-view="orders"><span>📦</span>الطلبات</button></nav></div>
+<div class="drawerbg" id="drawer"><aside class="drawer"><div class="drawerhero"><div class="drawerlogo">🛍️</div><h2>كلشي يمك</h2><p>عالم الدفع الالكتروني · أهلاً بك</p></div><div class="drawerbody">
+<button class="draweritem" onclick="show('login');closeDrawer()"><span>👤</span><div>ملفي الشخصي<small>بيانات الحساب · معلوماتي · مشترياتي</small></div></button>
+<button class="draweritem" onclick="toast('الأعضاء والمشتركون — معاينة')"><span>👥</span><div>الأعضاء والمشتركون</div></button>
+<button class="draweritem" onclick="show('categoriesView');closeDrawer()"><span>🖨️</span><div>المكاتب والتصوير والاستنساخ</div></button>
+<button class="draweritem" onclick="toast('التكسي والتوصيل — معاينة')"><span>🚕</span><div>التكسي والتوصيل والنقل</div></button>
+<button class="draweritem" onclick="toast('الأصوات مفعّلة في هذا النموذج')"><span>🔊</span><div>الأصوات مفعّلة</div></button>
+<button class="draweritem" onclick="toast('المساعد الذكي — معاينة')"><span>🤖</span><div>المساعد الذكي</div></button>
+<button class="draweritem" onclick="toast('التنبيهات — معاينة')"><span>🔔</span><div>التنبيهات والتحديثات</div></button>
+<button class="logout" onclick="toast('تسجيل الخروج غير متصل في المعاينة')">↪ تسجيل الخروج من الحساب</button>
+</div></aside></div>
+<div id="toast" style="display:none;position:fixed;bottom:82px;left:50%;transform:translateX(-50%);background:#102d61;color:white;padding:11px 15px;border-radius:12px;font-size:12px;z-index:20;max-width:90%;text-align:center"></div>
 <script>
 const categories=[["🚗","سيارات"],["🏠","عقارات"],["📱","هواتف"],["🛋️","أثاث"],["👕","ملابس"],["🧰","خدمات"],["🛍️","متنوع"],["🖨️","مكاتب واستنساخ"],["🚕","التكسي والتوصيل"],["🍽️","مطاعم"],["🩺","الصحة"],["🎓","المدرسون"],["⚽","الملاعب"],["🏬","تجار الجملة"]];
-function makeCats(id){document.getElementById(id).innerHTML=categories.map(c=>'<button class="tile" onclick="toast(\'القسم: '+c[1]+' — معاينة\')"><span class="emoji">'+c[0]+'</span><b>'+c[1]+'</b></button>').join("")}
-makeCats("categories");makeCats("allCategories");
-function show(id){document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));document.getElementById(id).classList.add("active");document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===id));window.scrollTo({top:0,behavior:"smooth"})}
+function drawCats(id,filter=""){const el=document.getElementById(id);el.innerHTML=categories.filter(c=>c[1].includes(filter)).map(c=>'<button class="cat" onclick="toast(\'القسم: '+c[1]+' — معاينة فقط\')"><span class="ico">'+c[0]+'</span><b>'+c[1]+'</b></button>').join("")}
+drawCats("homeCats");drawCats("allCats");
+document.getElementById("catSearch").addEventListener("input",e=>drawCats("allCats",e.target.value.trim()));
+function show(id){document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));document.getElementById(id).classList.add("active");document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===id));closeDrawer();window.scrollTo({top:0,behavior:"smooth"})}
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.view)));
 function closeDrawer(){document.getElementById("drawer").classList.remove("open")}
 document.getElementById("menuOpen").onclick=()=>document.getElementById("drawer").classList.add("open");
-document.getElementById("menuClose").onclick=closeDrawer;
 document.getElementById("drawer").addEventListener("click",e=>{if(e.target.id==="drawer")closeDrawer()});
 document.getElementById("loginOpen").onclick=()=>show("login");
-let timer;function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.style.display="block";clearTimeout(timer);timer=setTimeout(()=>t.style.display="none",2500)}
+let toastTimer;function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.style.display="block";clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display="none",2300)}
 </script></body></html>
