@@ -7,21 +7,20 @@ const launcher = readFileSync("index.html", "utf8");
 const personal = readFileSync("kulshi-personal-features.js", "utf8");
 const prepare = readFileSync("scripts/prepare-web-assets.js", "utf8");
 
-test("homepage has the approved fourteen-category grid in exactly two rows of seven", () => {
-  const marker = launcher.indexOf('<!-- KULSHI HOME 14-CATEGORY GRID 7x2 OVERRIDE v1 -->');
-  assert.notEqual(marker, -1, "the approved seven-by-two grid must exist");
-  const scriptMarker = launcher.indexOf('<!-- KULSHI HOME 14-CATEGORY HORIZONTAL STRIP v1 -->');
+test("homepage has fourteen categories in one horizontally scrollable strip", () => {
+  const marker = launcher.indexOf('<!-- KULSHI HOME 14-CATEGORY HORIZONTAL STRIP v1 -->');
+  assert.notEqual(marker, -1, "the approved horizontal category strip must exist");
+  const scriptMarker = marker;
   const scriptStart = launcher.indexOf('const categories=[', scriptMarker);
   const scriptEnd = launcher.indexOf('];', scriptStart);
   assert.notEqual(scriptStart, -1);
   assert.notEqual(scriptEnd, -1);
-  const entries = launcher.slice(scriptStart, scriptEnd).match(/\{id:"[^"]+"/g) || [];
+  const entries = launcher.slice(scriptStart, scriptEnd).match(/\\{id:"[^"]+"/g) || [];
   assert.equal(entries.length, 14, "the homepage must contain exactly fourteen approved categories");
-  const gridCss = launcher.slice(marker);
-  assert.match(gridCss, /grid-template-columns:repeat\(7,minmax\(0,1fr\)\)!important/);
-  assert.match(gridCss, /grid-template-rows:repeat\(2,minmax\(/);
-  assert.match(gridCss, /overflow-x:visible!important/);
-  assert.match(gridCss, /flex-direction:column!important/);
+  assert.equal((launcher.match(/grid\\.style\\.setProperty\\("display","flex","important"\\)/g) || []).length, 3);
+  assert.match(css, /flex-flow:row nowrap!important/);
+  assert.match(css, /overflow-x:auto!important/);
+  assert.match(css, /scroll-snap-type:x proximity!important/);
 });
 
 test("canonical stylesheet loads after legacy styles and is packaged for web and Android", () => {
