@@ -2123,12 +2123,11 @@ body:has(#loginView:not(.hidden)) #signUpPanel{max-height:none!important;overflo
  <button class="primary full" id="sendWalletRequest" data-i="sendRequest">إرسال الطلب</button></div>
 </div>
 <nav id="nav" class="nav hidden" aria-label="التنقل الرئيسي"><div class="navinner" dir="rtl">
-  <button id="alamBottomBackButton" type="button" aria-label="رجوع" title="رجوع" onclick="goBackPage()"><span aria-hidden="true">↩</span><b>رجوع</b></button>
   <button type="button" data-go="home"><span>⌂</span><b>الرئيسية</b></button>
-  <button type="button" data-go="bookings"><span>📅</span><b>الحجوزات</b></button>
   <button type="button" data-go="customer-ads"><span>🛍️</span><b>المتجر</b></button>
-  <button type="button" data-go="transport"><span>🚕</span><b>التكسي والتنقلات</b></button>
-  <button type="button" data-go="cart"><span>🛒</span><b>سلة الطلبات</b></button>
+  <button type="button" id="alamBottomPublishButton" onclick="openPublishPage()"><span>＋</span><b>نشر أونلاين</b></button>
+  <button type="button" data-go="mainSectionsPage"><span>▦</span><b>الأقسام</b></button>
+  <button type="button" data-go="orders"><span>📋</span><b>الطلبات والتفاصيل</b></button>
  </div></nav>
 
 <div class="quick-tools" aria-label="أدوات مساعدة">
