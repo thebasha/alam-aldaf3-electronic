@@ -12253,3 +12253,17 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
  window.addEventListener("load",arrange);
 })();
 </script>
+
+
+<style id="kulshi-strict-home-only-v5">
+/* These three homepage blocks and their separators must never appear on other screens. */
+#appView .page:not(#home) :is(#kulshiHomeCategoryGrid,#kulshiUnifiedFeed,#kulshiHomeDividerAfterAds,#kulshiHomeDividerAfterCategories),
+#appView .page:not(#home) :is(.alam-ad-banner,.alam-unified-ad-zone,.alam-home-block-divider),
+#appView:not(:has(#home.active)) :is(#kulshiHomeCategoryGrid,#kulshiUnifiedFeed,#kulshiHomeDividerAfterAds,#kulshiHomeDividerAfterCategories),
+#appView:not(:has(#home.active)) :is(.alam-ad-banner,.alam-unified-ad-zone,.alam-home-block-divider){
+ display:none!important;visibility:hidden!important;opacity:0!important;
+}
+#appView #home.page.active :is(#kulshiHomeCategoryGrid,#kulshiUnifiedFeed,#kulshiHomeDividerAfterAds,#kulshiHomeDividerAfterCategories){
+ visibility:visible!important;opacity:1!important;
+}
+</style>
