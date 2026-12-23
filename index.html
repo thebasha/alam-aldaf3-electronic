@@ -1575,37 +1575,16 @@ body:has(#loginView:not(.hidden)) #signUpPanel{max-height:none!important;overflo
 </div>
 <main id="appView" class="content hidden">
  <div id="alamSectionBackWrap" dir="rtl" hidden><button id="alamSectionBackButton" type="button" onclick="goBackPage()" aria-label="الرجوع إلى القسم السابق">→ رجوع</button></div>
- <section id="home" class="page active">
-  <div class="alam-home-brand alam-home-brand-centered" dir="rtl">
-   <div class="alam-home-brand-name"><strong>كلشي</strong><b>KULSHI</b></div>
-   <div class="alam-home-brand-actions"><span class="alam-home-brand-mark" aria-label="شعار كلشي"><img src="assets/kulshi-icon.svg" alt="كلشي"></span><button class="alam-home-notice" type="button" onclick="showPage('orders')" aria-label="الطلبات والإشعارات">🔔</button></div>
+ <section id="home" class="page active" aria-label="الصفحة الرئيسية الجديدة">
+  <!-- مساحة فارغة لإعادة بناء الصفحة الرئيسية لاحقاً. تبقى معرفات الربط مخفية للحفاظ على توافق وظائف التطبيق الحالية. -->
+  <div hidden aria-hidden="true">
+   <span id="homeWalletBalance">0</span><span id="homeWalletNumber"></span>
+   <div id="kulshiHomeCategoryGrid"></div><div id="appContentFeed"><span id="appContentFeedCount"></span><div id="appContentFeedItems"></div></div>
+   <div id="marketplaceTypeTabs"></div><div id="homeMainTabs"></div><div id="homeListingSort"></div>
+   <div id="homeCustomerListingsPreview"></div><div id="homeCustomerListings"></div>
+   <input id="homeListingSearchSecondary"><input id="homeListingSearch">
+   <div id="homeServices"></div><div id="homePayments"></div><div id="recentList"></div>
   </div>
-  
-<section class="alam-ad-banner alam-unified-ad-zone" dir="rtl" aria-label="أشرطة الإعلانات">
-   <div class="alam-ad-google-slot"><span>📢 شريط إعلانات التطبيق والعروض</span></div>
-   <div class="alam-unified-ticker-mount" id="alamUnifiedTickerMount" aria-live="polite"></div>
-   <div class="alam-revenue-ad-bar" aria-label="إعلانات الأرباح">
-    <span class="alam-revenue-ad-label">💰 إعلانات الأرباح</span>
-    <span class="alam-revenue-ad-slot">مساحة الإعلانات الربحية</span>
-   </div>
-   <div class="alam-unified-ad-row">
-    <section class="home-wallet-shortcut home-wallet-in-ad" aria-label="ملخص المحفظة"><div><small>💳 محفظتك الرقمية</small><strong><span id="homeWalletBalance">0</span> د.ع</strong><span class="home-wallet-number" id="homeWalletNumber">رصيدك داخل التطبيق</span></div><button type="button" onclick="showPage('wallet')">فتح المحفظة ←</button></section>
-    <button type="button" class="alam-home-offers-card" onclick="showPage('customer-ads')"><span class="alam-home-offers-icon">🔥</span><span class="alam-home-offers-copy"><b>عروضك وإعلاناتك</b><small>شاهد عروض المشتركين والمنتجات</small></span><span class="alam-home-offers-arrow">‹</span></button>
-   </div>
-  </section><div id="kulshiHomeCategoryGrid" dir="rtl" aria-label="الأقسام الرئيسية"></div>
-  <section id="appContentFeed" class="panel" dir="rtl" aria-live="polite" style="display:none;margin:10px 0;padding:12px;border:1px solid #dce7f1;border-radius:14px;background:#fff"><div class="rowitem" style="margin-bottom:8px"><strong>📣 إعلانات وأخبار الإدارة</strong><span class="muted" id="appContentFeedCount"></span></div><div id="appContentFeedItems"></div></section><div class="alam-home-products-head" dir="rtl"><h3>🛒 أحدث المنتجات</h3><button type="button" onclick="showPage('customer-ads')">المزيد ❮</button></div>
-  <button class="primary full alam-publish-cta" type="button" onclick="openPublishPage()">＋ نشر منتج جديد</button>
-  <div class="store-tabs" id="marketplaceTypeTabs" aria-label="قوائم السوق" style="display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap"><button type="button" class="active" data-market-type="all">🛍️ الكل</button><button type="button" data-market-type="trader">📦 قائمة التاجر · جملة</button><button type="button" data-market-type="office">🏢 قائمة المكتب · مفرد</button></div>
-  <div class="store-search"><input id="homeListingSearchSecondary" type="search" placeholder="ابحث عن منتج أو وصف..." autocomplete="off" aria-label="ابحث في منتجات المستخدمين"></div>
-  <div class="store-tabs home-listing-tabs" id="homeMainTabs" aria-label="أقسام المنتجات">
-   <button class="active" type="button" data-home-main-cat="all">الكل</button><button type="button" data-home-main-cat="accessories">الهواتف والإكسسوارات</button><button type="button" data-home-main-cat="spare_parts">قطع الغيار</button><button type="button" data-home-main-cat="cards">البطاقات والأرصدة</button><button type="button" data-home-main-cat="games">الألعاب</button><button type="button" data-home-main-cat="property">العقارات</button><button type="button" data-home-main-cat="vehicles">السيارات والدراجات</button><button type="button" data-home-main-cat="pets">الطيور والحيوانات</button><button type="button" data-home-main-cat="food">المواد الغذائية</button><button type="button" data-home-main-cat="cosmetics">💄 الكوزمتك</button><button type="button" data-home-main-cat="construction">المواد الإنشائية</button><button type="button" data-home-main-cat="other">متنوع</button>
-  </div>
-  <div class="home-listing-sortbar" dir="rtl"><label for="homeListingSort">ترتيب المنشورات</label><select id="homeListingSort" aria-label="ترتيب المنشورات"><option value="latest">الأحدث أولاً</option><option value="price-desc">السعر الأعلى</option><option value="price-asc">السعر الأقل</option><option value="category">حسب القسم</option></select></div>
-  <div id="homeCustomerListingsPreview" class="list"><div class="panel empty">جارٍ تحميل منتجات المستخدمين…</div></div>
-
-  <div class="alam-home-search store-search"><input id="homeListingSearch" type="search" placeholder="ابحث عن منتج أو خدمة..." autocomplete="off" aria-label="ابحث عن منتج أو خدمة"></div>
-  <div class="hidden" aria-hidden="true"><div id="homeServices"></div><div id="homePayments"></div><div id="recentList"></div></div>
-  <section class="home-friday-preview" dir="rtl"><div class="rowitem"><div><h3>🟣 سوق الجمعة</h3><p>منشورات وأخبار المشتركين — تصفح المجتمع في مكان واحد.</p></div><button type="button" onclick="showPage('fridayMarketPage')">فتح السوق ←</button></div><div class="home-friday-cats"><span>🚗 سيارات</span><span>🏠 عقارات</span><span>📱 هواتف</span><span>🛋️ أثاث</span><span>👕 ملابس</span><span>🧰 خدمات</span><span>🛍️ متنوع</span></div></section>
  </section>
  <section id="customer-ads" class="page">
   <div class="store-head"><h2>🛍️ المتجر المختلط</h2><p>سوق موحّد لمنتجات وعروض وإعلانات المشتركين، مع تصنيفات واضحة وتحديث مباشر.</p><button class="primary" type="button" onclick="openPublishPage()" style="margin-top:10px">＋ أضف إعلانك أو منتجك</button><small id="listingsLastUpdated">متصل بالتحديث المباشر</small></div>
@@ -2112,11 +2091,6 @@ body:has(#loginView:not(.hidden)) #signUpPanel{max-height:none!important;overflo
 </div>
 <nav id="nav" class="nav hidden" aria-label="التنقل الرئيسي"><div class="navinner" dir="rtl">
   <button id="alamBottomBackButton" type="button" aria-label="رجوع" title="رجوع" onclick="goBackPage()"><span aria-hidden="true">↩</span><b>رجوع</b></button>
-  <button class="active" data-go="home" type="button"><span aria-hidden="true">⌂</span><b>الرئيسية</b></button>
-  <button data-go="customer-ads" type="button" aria-label="المتجر"><span aria-hidden="true">🛍️</span><b>المتجر</b></button>
-  <button id="alamBottomPublishButton" type="button" aria-label="نشر أونلاين وبيع" title="نشر أونلاين وبيع" onclick="openPublishPage()"><span aria-hidden="true">＋</span><b>نشر أونلاين</b></button>
-  <button data-go="mainSectionsPage" type="button" aria-label="الأقسام"><span aria-hidden="true">▦</span><b>الأقسام</b></button>
-  <button data-go="orders" type="button" aria-label="الطلبات والتفاصيل"><span aria-hidden="true">📦</span><b>الطلبات والتفاصيل</b></button>
  </div></nav>
 
 <div class="quick-tools" aria-label="أدوات مساعدة">
