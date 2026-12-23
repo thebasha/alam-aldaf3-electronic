@@ -12418,3 +12418,32 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   }
 }
 </style>
+
+
+<style id="kulshi-home-category-four-across-v7">
+/* Show exactly four category tiles in the phone viewport; swipe horizontally for the rest. */
+#appView #home.page.active > #kulshiHomeCategoryGrid {
+  display:flex!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  direction:rtl!important;
+  gap:7px!important;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  touch-action:pan-x!important;
+  -webkit-overflow-scrolling:touch!important;
+  scroll-behavior:smooth!important;
+  scroll-snap-type:x mandatory!important;
+  scrollbar-width:none!important;
+}
+#appView #home.page.active > #kulshiHomeCategoryGrid::-webkit-scrollbar {
+  display:none!important;
+}
+#appView #home.page.active > #kulshiHomeCategoryGrid > .kulshi-home-category-card {
+  flex:0 0 calc((100% - 21px)/4)!important;
+  width:calc((100% - 21px)/4)!important;
+  min-width:calc((100% - 21px)/4)!important;
+  max-width:calc((100% - 21px)/4)!important;
+  scroll-snap-align:start!important;
+}
+</style>
