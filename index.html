@@ -12282,3 +12282,139 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   border:0!important;
 }
 </style>
+
+<style id="kulshi-home-requested-visibility-layout-v6">
+/* Main page only: advertising/revenue, horizontal 14-category strip, then every public post. */
+#appView #home.page.active > .alam-ad-banner,
+#appView #home.page.active > .alam-unified-ad-zone,
+#appView #home.page.active .alam-unified-ad-zone .alam-ad-google-slot,
+#appView #home.page.active .alam-unified-ad-zone .alam-revenue-ad-bar,
+#appView #home.page.active .alam-unified-ad-zone .alam-unified-ticker-mount {
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+}
+#appView #home.page.active > .alam-ad-banner,
+#appView #home.page.active > .alam-unified-ad-zone {
+  position:relative!important;
+  width:100%!important;
+  max-width:100%!important;
+  height:auto!important;
+  max-height:none!important;
+  overflow:visible!important;
+  flex:0 0 auto!important;
+  margin:0 0 7px!important;
+}
+#appView #home.page.active .alam-unified-ad-zone .alam-revenue-ad-bar {
+  min-height:36px!important;
+  width:100%!important;
+}
+#appView #home.page.active > #kulshiHomeCategoryGrid {
+  display:flex!important;
+  flex-flow:row nowrap!important;
+  direction:rtl!important;
+  align-items:stretch!important;
+  gap:7px!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  overscroll-behavior-inline:contain!important;
+  -webkit-overflow-scrolling:touch!important;
+  padding:6px 3px!important;
+  margin:0 0 8px!important;
+  box-sizing:border-box!important;
+  scroll-snap-type:x proximity!important;
+}
+#appView #home.page.active > #kulshiHomeCategoryGrid > .kulshi-home-category-card {
+  display:flex!important;
+  flex:0 0 clamp(76px,22vw,104px)!important;
+  width:clamp(76px,22vw,104px)!important;
+  min-width:clamp(76px,22vw,104px)!important;
+  min-height:82px!important;
+  height:auto!important;
+  scroll-snap-align:start!important;
+  box-sizing:border-box!important;
+}
+#appView #home.page.active > #kulshiUnifiedFeed {
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+  width:100%!important;
+  max-width:100%!important;
+  height:auto!important;
+  max-height:none!important;
+  overflow:visible!important;
+  contain:none!important;
+}
+#appView #home.page.active > #kulshiUnifiedFeed #fmPosts,
+#appView #home.page.active > #kulshiUnifiedFeed #homeCustomerListingsPreview,
+#appView #home.page.active #alamPublicMixedFeedList {
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  grid-auto-rows:auto!important;
+  align-items:stretch!important;
+  gap:5px!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  height:auto!important;
+  max-height:none!important;
+  overflow:visible!important;
+  margin:0!important;
+  padding:0!important;
+}
+#appView #home.page.active > #kulshiUnifiedFeed #fmPosts > *,
+#appView #home.page.active > #kulshiUnifiedFeed #homeCustomerListingsPreview > *,
+#appView #home.page.active #alamPublicMixedFeedList > * {
+  display:flex!important;
+  flex-direction:column!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  height:auto!important;
+  max-height:none!important;
+  aspect-ratio:1/1!important;
+  overflow:hidden!important;
+  margin:0!important;
+  padding:4px!important;
+  box-sizing:border-box!important;
+}
+#appView #home.page.active > #kulshiUnifiedFeed #fmPosts :is(img,video),
+#appView #home.page.active > #kulshiUnifiedFeed #homeCustomerListingsPreview :is(img,video),
+#appView #home.page.active #alamPublicMixedFeedList :is(img,video) {
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  height:auto!important;
+  aspect-ratio:1/1!important;
+  object-fit:cover!important;
+}
+#appView #home.page.active > #kulshiUnifiedFeed :is(.fm-caption,.fm-post-caption,.post-text,p) {
+  display:-webkit-box!important;
+  -webkit-box-orient:vertical!important;
+  -webkit-line-clamp:2!important;
+  overflow:hidden!important;
+  font-size:clamp(8px,2.2vw,10px)!important;
+  line-height:1.25!important;
+}
+#appView .page:not(#home) :is(#kulshiHomeCategoryGrid,#kulshiUnifiedFeed,#kulshiHomeDividerAfterAds,#kulshiHomeDividerAfterCategories),
+#appView .page:not(#home) :is(.alam-ad-banner,.alam-unified-ad-zone,.alam-revenue-ad-bar,.alam-home-block-divider),
+#appView:not(:has(#home.active)) :is(#kulshiHomeCategoryGrid,#kulshiUnifiedFeed,#kulshiHomeDividerAfterAds,#kulshiHomeDividerAfterCategories),
+#appView:not(:has(#home.active)) :is(.alam-ad-banner,.alam-unified-ad-zone,.alam-revenue-ad-bar,.alam-home-block-divider) {
+  display:none!important;
+  visibility:hidden!important;
+}
+@media(min-width:700px) {
+  #appView #home.page.active > #kulshiUnifiedFeed #fmPosts,
+  #appView #home.page.active > #kulshiUnifiedFeed #homeCustomerListingsPreview,
+  #appView #home.page.active #alamPublicMixedFeedList {
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    gap:9px!important;
+  }
+}
+</style>
