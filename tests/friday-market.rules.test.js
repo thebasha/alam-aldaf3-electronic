@@ -72,7 +72,15 @@ test("سوق الجمعة: اختبار حساب بائع وحساب متصفح 
     }));
     await assertSucceeds(addDoc(collection(post, "comments"), {
       uid: "buyer-002", userName: "مشتري تجريبي",
-      text: "هل المنتج متوفر؟", createdAt: serverTimestamp()
+      text: "هل المنتج متوفر؟", mediaPath: "", mediaUrl: "", mediaType: "",
+      replyTo: "", replyPreview: "", createdAt: serverTimestamp()
+    }));
+    await assertSucceeds(addDoc(collection(post, "comments"), {
+      uid: "buyer-002", userName: "مشتري تجريبي",
+      text: "", mediaPath: "market-comments/buyer-002/comment.png",
+      mediaUrl: "https://firebasestorage.googleapis.com/v0/b/demo/o/comment.png",
+      mediaType: "image/png", replyTo: "parent-comment",
+      replyPreview: "سؤال سابق", createdAt: serverTimestamp()
     }));
     await assertFails(addDoc(collection(post, "comments"), {
       uid: "buyer-002", userName: "مشتري تجريبي",
