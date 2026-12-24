@@ -87,3 +87,59 @@ This plan does not assert that any merchant account is approved or that any live
 - Run the focused test with `npm run test:providers`.
 
 This is onboarding scaffolding, not provider checkout adapters. Actual create-payment, signed-webhook verification, status inquiry, payout/refund and reconciliation implementations must be built against each merchant's issued API specification and credentials. In particular, ZainCash UAT documentation currently says its webhook cannot be tested in UAT, so its verification path needs an agreed test procedure with the provider.
+
+
+## Manager-only global app earnings and payout directory
+
+This directory is separate from customer wallet top-ups/withdrawals and from the Iraqi payment-provider catalog above. It is an administrative register for the app owner/manager to track revenue earned from third-party monetization platforms and the destination used to receive those earnings.
+
+### Revenue sources to register
+
+| Platform/category | Purpose | Manager-only fields |
+|---|---|---|
+| Google AdMob / AdSense | Mobile-app ads, web ads and eligible publisher revenue | Account label, publisher ID, app/site label, reporting currency, payable balance, payment threshold/status, last payout reference |
+| Google Play Console | Eligible app sales, subscriptions and developer proceeds | Developer account label, app/package, settlement period, gross/net proceeds, payout status |
+| Apple App Store Connect | Eligible app sales and subscriptions | Developer account label, app/bundle, fiscal period, proceeds, payout status |
+| Unity Ads / LevelPlay, AppLovin and other ad networks | Third-party in-app advertising revenue, only if the app is enrolled and approved | Network, app identifier, reporting period, estimated/finalized revenue, payout status |
+| Other approved monetization platforms | Add only after verifying the platform's official payout terms and country eligibility | Platform name, official dashboard URL, account reference, currency, status |
+
+These entries are tracking links and account metadata; they do not grant API access or prove that the app is enrolled, approved, or earning revenue.
+
+### Payout destinations to register
+
+| Payout rail | Intended use | Iraq / activation rule |
+|---|---|---|
+| International bank wire (SWIFT) | Receive eligible platform payouts into a bank account in the payee's legal name | Confirm incoming USD/EUR wire support, intermediary-bank requirements, fees and account-name match directly with the receiving bank |
+| Payoneer | Receive payouts from platforms that explicitly support Payoneer for the payee's country/account | Keep disabled until Payoneer confirms Iraq account eligibility and the specific platform offers it as a payout option |
+| PayPal / Hyperwallet | Receive platform payouts where the platform and country support the relevant service | Do not assume ordinary PayPal availability means payout eligibility in Iraq; verify country-specific receiving and withdrawal functionality |
+| Wise | Receive eligible international transfers where Wise supports the customer's residence and account features | Do not list as active for Iraq unless Wise confirms account opening and receiving details for the manager's actual residency |
+| Local bank payout | Local settlement after a platform or licensed payout partner sends funds | Requires bank confirmation and auditable proof of settlement |
+
+### Manager-only access and workflow
+
+- Place the directory under Manager Room → Financial Management → Global App Earnings.
+- Enforce authorization on the server using the existing trusted manager/admin authorization model; hiding a menu item in the UI is not access control.
+- Ordinary users must not read account identifiers, payout destinations, balances, statements, API credentials, or manager earnings records.
+- Store only masked account references and non-secret metadata in ordinary app records. API secrets and banking credentials must never be stored in client code, APK assets, or readable Firestore documents.
+- Track each platform payout as: expected → payable → requested/issued → processing → received, or failed/reversed; retain platform reference, period, currency, gross amount, fees, net amount, received date and reconciliation evidence.
+- Separate estimated revenue from finalized/payable earnings and from money actually received in the bank.
+- Do not combine manager platform earnings with customer wallet balances or customer funds.
+- Any API sync must be read-only first, use official APIs and server-side secrets, and remain disabled until platform authorization and tests are complete.
+
+### Iraq-specific verification notes
+
+- Google's current AdMob availability list includes Iraq. The payment method actually offered depends on the payments profile and is shown in the manager's AdMob Payments page; Google's help lists wire transfer among supported methods where available. Do not hard-code a universal method or promise a payout before the account page confirms it.
+- For YouTube/AdSense payment profiles, Google states that payment options vary by country and by product; use the actual Payments → Manage payment methods page for the relevant account. For Iraq, do not infer that EFT, SEPA or Hyperwallet is available merely because those methods exist in other countries.
+- Google requires payee identity/address verification before issuing payments in applicable cases.
+- Payoneer, PayPal/Hyperwallet and Wise must remain marked “eligibility not verified” for Iraq until their own current country-specific terms and the account's actual withdrawal features are checked.
+- No manager's personal bank or wallet account may be repurposed as a pooled customer-funds account.
+
+Official reference pages:
+- AdMob availability: https://support.google.com/admob/answer/16451422
+- AdMob payment methods: https://support.google.com/admob/answer/2772229
+- AdMob wire transfers: https://support.google.com/admob/answer/3372975
+- AdSense / YouTube payment methods: https://support.google.com/adsense/answer/1714397
+- YouTube payment method country table: https://support.google.com/youtube/answer/14728152
+- AdMob payment verification: https://support.google.com/admob/answer/6149211
+
+This directory is a manager-facing tracking specification only. It does not activate third-party accounts, create a withdrawal capability, or authorize handling customer funds.
