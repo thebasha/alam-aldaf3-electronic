@@ -11,6 +11,8 @@ const orderForms = fs.readFileSync("v2/order-forms.js", "utf8");
 const bookings = fs.readFileSync("v2/booking.js", "utf8");
 const functions = fs.readFileSync("functions/index.js", "utf8");
 const rules = fs.readFileSync("firestore.rules", "utf8");
+const hosting = JSON.parse(fs.readFileSync("firebase.json", "utf8")).hosting;
+const otaUpdater = fs.readFileSync("ota-updater.js", "utf8");
 
 test("V2 shell keeps exactly twelve pinned categories on the home screen", () => {
   const start = html.indexOf('id="homeSections"');
@@ -143,4 +145,20 @@ test("stadium booking fee can be assigned to the customer or stadium owner", () 
   assert.ok(functions.includes("ownerFeeDebitIQD"));
   assert.ok(functions.includes("feePayerUid, feePayerRole"));
   assert.ok(rules.includes("feePayerRole in ['customer','owner']"));
+});
+
+test("fixed /app URL keeps its route and static asset base", () => {
+  assert.ok(hosting.rewrites.some(rule => rule.source === "/app" && rule.destination === "/v2/index.html"));
+  assert.ok(hosting.rewrites.some(rule => rule.source === "/app/" && rule.destination === "/v2/index.html"));
+  assert.ok(html.includes('<base href="/v2/">'));
+  assert.ok(html.includes('<title>كلشي يمك</title>'));
+});
+
+test("native OTA retries on restored connectivity and stages verified updates safely", () => {
+  assert.ok(otaUpdater.includes('window.addEventListener("online"'));
+  assert.ok(otaUpdater.includes("window.setInterval"));
+  assert.ok(otaUpdater.includes("LiveUpdate.downloadBundle"));
+  assert.ok(otaUpdater.includes("LiveUpdate.setNextBundle"));
+  assert.ok(otaUpdater.includes("validation.checksum"));
+  assert.ok(otaUpdater.includes("next app launch"));
 });
