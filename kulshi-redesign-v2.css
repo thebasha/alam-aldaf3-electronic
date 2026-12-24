@@ -20,3 +20,12 @@ body:has(#appView:not(.hidden)) .shell{padding-bottom:calc(72px + env(safe-area-
 .basha-drawer{right:0!important;left:auto!important;transform-origin:right center}
 @media(min-width:700px){#kulshiRedesignAd{min-height:92px;padding-inline:24px}#nav.kulshi-nav-v2 .navinner{max-width:760px}#nav.kulshi-nav-v2 button{min-height:58px}}
 @media(max-width:360px){#nav.kulshi-nav-v2 button b{font-size:9px}#nav.kulshi-nav-v2 button span{font-size:17px}}
+
+/* Restore the unified launcher page after legacy duplicate-section suppressors. */
+#appView #mainSectionsPage.page.active{display:block!important}
+#appView #mainSectionsPage.page.active .main-sections-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+#appView #mainSectionsPage.page.active .main-section-card{display:flex!important;min-width:0;min-height:104px;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;padding:12px;text-align:right;border:1px solid var(--kulshi-line);border-radius:15px;background:#fff;color:var(--kulshi-ink);box-shadow:0 3px 12px #1822350a}
+#appView #mainSectionsPage.page.active .main-section-card>span{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#edf3ff;font-size:21px}
+#appView #mainSectionsPage.page.active .main-section-card strong{font-size:12px;line-height:1.45}
+#appView #mainSectionsPage.page.active .main-section-card small{font-size:10px;line-height:1.5;color:#697586}
+@media(min-width:640px){#appView #mainSectionsPage.page.active .main-sections-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
