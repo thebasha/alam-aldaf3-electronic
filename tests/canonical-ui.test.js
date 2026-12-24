@@ -19,7 +19,8 @@ test("home sections remain visible and bottom navigation follows approved RTL or
   assert.match(redesign, /data-kulshi-page="customer-ads"/);
   assert.match(redesign, /data-kulshi-page="transport"/);
   assert.match(redesign, /data-kulshi-page="cart"/);
-  assert.doesNotMatch(style, /#home\.kulshi-home-clean>\*:not\(#kulshiRedesignAd\)/);\n  assert.match(style, /#appView #home\.kulshi-home-clean>\*\{visibility:visible\}/);
+  assert.doesNotMatch(style, /#home\.kulshi-home-clean>\*:not\(#kulshiRedesignAd\)/);
+  assert.match(style, /#appView #home\.kulshi-home-clean>\*\{visibility:visible\}/);
   assert.match(style, /#appView #mainSectionsPage\.page\.active \.main-sections-grid\{display:grid!important/);
 });
 
