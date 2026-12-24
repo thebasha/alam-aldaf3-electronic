@@ -57,15 +57,15 @@
   <section class="feed-block"><div class="section-heading"><div><p class="eyebrow">آخر المستجدات</p><h2>منشورات المجتمع</h2></div><button class="text-button" data-page="posts">عرض المنشورات ←</button></div><div class="empty-card"><span>📰</span><b>ستظهر المنشورات الجديدة هنا</b><small>تصفح محتوى المجتمع بعد تسجيل الدخول.</small></div></section>
 </section>
 <section class="page" id="sections"><div class="page-title"><p class="eyebrow">اكتشف خدماتنا</p><h1>جميع الأقسام</h1></div><div class="section-grid" id="allSections"></div></section>
-<section class="page" id="store"><div class="page-title"><p class="eyebrow">تسوق بأمان</p><h1>المتجر</h1></div><div class="empty-card"><span>🛍️</span><b>المنتجات والعروض</b><small>ستظهر المنتجات المتاحة من المتاجر المعتمدة.</small></div></section>
-<section class="page" id="posts"><div class="page-title"><p class="eyebrow">مجتمع كلشي يمك</p><h1>المنشورات</h1></div><div class="empty-card"><span>💬</span><b>منشورات المجتمع</b><small>ستظهر المنشورات العامة بعد تحميلها من حسابك.</small></div></section>
+<section class="page" id="store"><div class="page-title"><p class="eyebrow">تسوق بأمان</p><h1>المتجر</h1></div><div id="storeData" class="data-list"><div class="empty-card"><span>🛍️</span><b>المنتجات والعروض</b><small>سجّل الدخول لعرض طلباتك ومحتوى المتجر المسموح به.</small></div></div></section>
+<section class="page" id="posts"><div class="page-title"><p class="eyebrow">مجتمع كلشي يمك</p><h1>المنشورات</h1></div><div id="postsData" class="data-list"><div class="empty-card"><span>💬</span><b>منشورات المجتمع</b><small>سجّل الدخول لعرض المنشورات المسموح بها.</small></div></div></section>
 <section class="page" id="profile"><div class="page-title"><p class="eyebrow">إعداداتك ومعلوماتك</p><h1>حسابي</h1></div><div id="profileData" class="profile-card"><div class="avatar large">👤</div><div><b>حساب المستخدم</b><small>تسجيل الدخول مطلوب لعرض بيانات الحساب.</small></div></div>
 <div class="settings-list"><button id="loadWalletBtn">المحفظة والعمليات <span>←</span></button><button id="loadOrdersBtn">طلباتي <span>←</span></button><button id="loadAdminBtn" hidden>غرفة المدير <span>←</span></button><button>اللغة والمظهر <span>←</span></button><button>الخصوصية والأمان <span>←</span></button></div>
 <div id="profileDataResults" class="data-list"></div></section>
 <section class="page" id="detail"><button class="back-link" data-page="home">← العودة للرئيسية</button><div class="page-title"><p class="eyebrow">القسم المختار</p><h1 id="detailTitle">القسم</h1></div><div id="sectionData" class="data-list"><div class="empty-card"><span>📂</span><b>قائمة القسم</b><small>سجّل الدخول لتحميل البيانات المسموح بها من مشروعك الحالي.</small></div></div></section>
 </main>
 <nav class="bottom-nav" aria-label="التنقل الرئيسي">
-<button data-page="home" class="active"><span>⌂</span><small>الرئيسية</small></button><button data-page="sections"><span>▦</span><small>الأقسام</small></button><button data-page="store"><span>🛍️</span><small>المتجر</small></button><button data-page="posts"><span>▤</span><small>المنشورات</small></button><button data-page="profile"><span>♙</span><small>حسابي</small></button>
+<button id="navBack" type="button" aria-label="رجوع"><span>↩</span><small>رجوع</small></button><button data-page="home" class="active"><span>⌂</span><small>الرئيسية</small></button><button data-page="sections"><span>▦</span><small>الأقسام</small></button><button data-page="store"><span>🛍️</span><small>المتجر</small></button><button data-page="posts"><span>▤</span><small>المنشورات</small></button><button data-page="profile"><span>♙</span><small>حسابي</small></button>
 </nav>
 </div>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
