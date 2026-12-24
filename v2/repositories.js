@@ -17,8 +17,13 @@
     const store = await db(), user = authUser();
     if (!user) throw new Error("سجّل الدخول لعرض محتوى الأقسام.");
     switch (key) {
-      case "medical":
-        return list(store.collection("healthcareProviders").where("verificationStatus", "==", "verified"));
+      case "medical": {
+        const [health, pharmacies] = await Promise.all([
+          list(store.collection("healthcareProviders").where("verificationStatus", "==", "verified")),
+          list(store.collection("providerProfiles").where("role", "==", "pharmacy").where("published", "==", true))
+        ]);
+        return [...health, ...pharmacies];
+      }
       case "booking":
         return list(store.collection("stadiums").where("published", "==", true));
       case "jobs":
@@ -31,9 +36,15 @@
         return list(store.collection("providerProfiles").where("role", "==", role).where("published", "==", true));
       }
       case "energy":
-      case "realestate":
-      case "shopping":
-        return list(store.collection("serviceListings").where("status", "==", "active"));
+      case "realestate": {
+        const items = await list(store.collection("serviceListings").where("status", "==", "active"), 80);
+        return items.filter(item => String(item.section || item.category || item.serviceType || "").toLowerCase().includes(key));
+      }
+      case "shopping": {
+        const token = await user.getIdTokenResult();
+        if (token.claims.admin !== true) throw new Error("قواعد Firestore الحالية تقصر قراءة مجموعة المنتجات listings على المدير. لم نفتح البيانات للعامة لتجاوز الخصوصية.");
+        return list(store.collection("listings").where("status", "==", "approved"), 80);
+      }
       case "friday":
         return list(store.collection("feedPosts"), 30);
       case "digitalTopup":
