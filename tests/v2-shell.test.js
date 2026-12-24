@@ -54,7 +54,7 @@ test("V2 repositories do not directly mutate financial balances", () => {
   assert.ok(repositories.includes('callable("ensureWallet"'));
   assert.ok(transportUi.includes("acceptTransportProviderRequest"));
   assert.ok(transportUi.includes("requestTransportProviderTopUp"));
-  assert.ok(transportUi.includes("transportRequests").toString());
+  assert.ok(transportUi.includes("transportRequests"));
   assert.ok(transportUi.includes("renderCustomer"));
   assert.ok(js.includes("createProfileIfMissing"));
   assert.ok(orderForms.includes("renderDigitalTopup"));
