@@ -168,16 +168,16 @@ exports.reviewWalletDeposit = onCall(async (request) => {
       const settingsRef = db.doc("walletSettings/main");
       const revenueRef = db.doc("walletPlatformRevenue/main");
       const [settingsSnap, revenueSnap] = await Promise.all([tx.get(settingsRef), tx.get(revenueRef)]);
-      const ratePercent = 1;
+      const ratePercent = Number(d.commissionRatePercent);
       const commissionIQD = Math.round(d.amountIQD * ratePercent / 100);
       const totalDueIQD = d.amountIQD + commissionIQD;
-      // Never auto-approve legacy pending deposits created before the approved 1%-on-top quote was stored.
-      if (!Number.isSafeInteger(totalDueIQD) || d.commissionRatePercent !== 1 ||
+      // Preserve the exact quote already shown to a customer on a pending legacy request.
+      if (!Number.isSafeInteger(totalDueIQD) || ![1, 5].includes(ratePercent) ||
           d.commissionIQD !== commissionIQD || d.totalDueIQD !== totalDueIQD) {
-        throw new HttpsError("failed-precondition", "هذا طلب تعبئة قديم أو لا يحتوي إثبات إجمالي الدفع المعتمد. راجع المستخدم وأنشئ طلباً جديداً قبل الاعتماد.");
+        throw new HttpsError("failed-precondition", "طلب التعبئة لا يحتوي عرضاً مالياً موثقاً. راجعه يدوياً قبل الاعتماد.");
       }
       const now = FieldValue.serverTimestamp();
-      // The customer receives the full requested top-up; the 1% fee is additional and credited to platform revenue.
+      // The customer receives the full requested top-up; the quoted fee is additional and credited to platform revenue.
       tx.update(walletRef, { balanceIQD: walletSnap.data().balanceIQD + d.amountIQD, updatedAt: now });
       tx.create(db.doc("walletTransactions/" + depositId + "_deposit"), { uid: d.uid, type: "deposit", amountIQD: d.amountIQD, grossAmountIQD: d.amountIQD, commissionIQD, commissionRatePercent: ratePercent, totalPaidIQD: totalDueIQD, depositId, createdAt: now });
       tx.set(revenueRef, { totalIQD: (revenueSnap.exists ? Number(revenueSnap.data().totalIQD || 0) : 0) + commissionIQD, currency: CURRENCY, updatedAt: now }, { merge: true });
