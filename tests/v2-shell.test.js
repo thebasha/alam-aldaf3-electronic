@@ -83,6 +83,7 @@ test("provider wallet acceptance is server-authoritative and protected by Firest
 
 test("transport dashboard exposes manager fee control and customer request flow", () => {
   assert.ok(transportUi.includes("providerSaveFee"));
+  assert.ok(transportUi.includes("providerWalletsList"));
   assert.ok(transportUi.includes("renderCustomer"));
   assert.ok(transportUi.includes("toggleDriverOnline"));
   assert.ok(orderForms.includes("promotionRequests"));
