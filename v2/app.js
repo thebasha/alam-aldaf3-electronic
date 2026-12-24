@@ -9,13 +9,14 @@
     digitalTopup:"شحن البرامج والألعاب",promotion:"الرشق والترويج"
   };
   const $ = id => document.getElementById(id);
-  const grid = $("homeSections"), all = $("allSections");
-  if (grid && all) all.innerHTML = grid.innerHTML;
   let currentUser = null, currentProfile = null, currentSection = null;
+  let pageStack = ["home"];
   const setStatus = message => { if ($("authStatus")) $("authStatus").textContent = message; };
   const escapeHtml = value => window.KulshiData ? window.KulshiData.escapeHtml(value) : String(value || "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-  function showPage(id) {
+  function showPage(id, remember = true) {
     if (!pages.includes(id)) return;
+    const active = document.querySelector(".page.active");
+    if (remember && active && active.id !== id) pageStack.push(active.id);
     document.querySelectorAll(".page").forEach(page => page.classList.toggle("active", page.id === id));
     document.querySelectorAll(".bottom-nav [data-page]").forEach(button => button.classList.toggle("active", button.dataset.page === id));
     window.scrollTo({top:0,behavior:"instant"});
@@ -140,6 +141,7 @@
     if (pageButton) showPage(pageButton.dataset.page);
     if (sectionButton) openSection(sectionButton.dataset.section);
   });
+  $("navBack")?.addEventListener("click", () => { const previous = pageStack.pop() || "home"; showPage(previous, false); });
   $("authLoginBtn")?.addEventListener("click", signIn);
   $("authRegisterBtn")?.addEventListener("click", register);
   $("authLogoutBtn")?.addEventListener("click", () => window.KulshiFirebase.auth.signOut().then(() => setStatus("تم تسجيل الخروج.")));
