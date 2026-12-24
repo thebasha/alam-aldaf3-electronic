@@ -29,3 +29,6 @@ body:has(#appView:not(.hidden)) .shell{padding-bottom:calc(72px + env(safe-area-
 #appView #mainSectionsPage.page.active .main-section-card strong{font-size:12px;line-height:1.45}
 #appView #mainSectionsPage.page.active .main-section-card small{font-size:10px;line-height:1.5;color:#697586}
 @media(min-width:640px){#appView #mainSectionsPage.page.active .main-sections-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+
+/* Keep bottom navigation hidden until the authenticated app view is shown. */
+#nav.kulshi-nav-v2.hidden{display:none!important}
