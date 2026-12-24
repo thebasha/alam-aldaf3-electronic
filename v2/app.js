@@ -106,6 +106,27 @@
     try { renderCards("postsData", await window.KulshiData.listSection("friday"), "لا توجد منشورات متاحة حالياً."); }
     catch (error) { renderError("postsData", error); }
   }
+  async function createProfileIfMissing(user, method) {
+    const db = window.KulshiFirebase.db;
+    const ref = db.collection("users").doc(user.uid);
+    const existing = await ref.get();
+    if (existing.exists) return;
+    const email = user.email || "";
+    const phone = user.phoneNumber || "";
+    const displayName = (email ? email.split("@")[0] : phone) || "مستخدم كلشي يمك";
+    const data = {
+      uid: user.uid, displayName: displayName.slice(0,80), email, phone,
+      accountType: "consumer", requestedRole: "consumer", capabilities: [],
+      verificationMethod: method || (phone ? "phone" : "email"),
+      phoneVerified: !!phone,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    };
+    try { await ref.set(data); }
+    catch (error) {
+      const after = await ref.get();
+      if (!after.exists) throw error;
+    }
+  }
   async function signIn() {
     const email = $("authEmail").value.trim(), password = $("authPassword").value;
     if (!email || !password) return setStatus("أدخل البريد الإلكتروني وكلمة المرور.");
@@ -115,7 +136,7 @@
   async function register() {
     const email = $("authEmail").value.trim(), password = $("authPassword").value;
     if (!email || password.length < 6) return setStatus("أدخل بريداً صحيحاً وكلمة مرور من 6 أحرف على الأقل.");
-    try { await window.KulshiFirebase.auth.createUserWithEmailAndPassword(email, password); setStatus("تم إنشاء الحساب وتسجيل الدخول."); }
+    try { const credential = await window.KulshiFirebase.auth.createUserWithEmailAndPassword(email, password); await createProfileIfMissing(credential.user, "email"); setStatus("تم إنشاء الحساب وتسجيل الدخول."); }
     catch (error) { setStatus(error.message || "تعذر إنشاء الحساب."); }
   }
   async function sendPhoneCode() {
@@ -123,7 +144,7 @@
     catch (error) { setStatus(error.message || "تعذر إرسال رمز التحقق."); }
   }
   async function verifyPhoneCode() {
-    try { await window.KulshiFirebase.confirmPhoneCode($("authPhoneCode").value); setStatus("تم التحقق من رقم الهاتف وتسجيل الدخول."); }
+    try { const user = await window.KulshiFirebase.confirmPhoneCode($("authPhoneCode").value); await createProfileIfMissing(user, "phone"); setStatus("تم التحقق من رقم الهاتف وتسجيل الدخول."); }
     catch (error) { setStatus(error.message || "رمز التحقق غير صحيح أو انتهت صلاحيته."); }
   }
   async function loadWallet() {
