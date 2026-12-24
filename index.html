@@ -1538,6 +1538,28 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
 }
 </style>
 
+<style id="kulshi-home-layout-head-v2">
+/* Home layout styles live in head: prevent CSS source from appearing as page text. */
+#appView #home.page.active{display:block!important;min-height:0!important;height:auto!important;margin:0!important;padding:0 8px 14px!important}
+#appView #home.page.active>.kulshi-home-quicklinks{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;margin:0 0 8px!important;padding:0!important}
+#appView #home .kulshi-home-quicklinks button{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;min-width:0!important;min-height:48px!important;margin:0!important;padding:8px 10px!important;border:1px solid #dce8f3!important;border-radius:12px!important;background:#fff!important;color:#173b60!important;font-size:12px!important;font-weight:800!important;text-align:right!important;box-shadow:0 2px 7px rgba(20,60,100,.045)!important}
+#appView #home .kulshi-home-quicklinks button span{font-size:21px!important;line-height:1!important}
+#appView #home .kulshi-home-bottomlinks{grid-template-columns:repeat(3,minmax(0,1fr))!important;margin:9px 0 0!important}
+#appView #home .kulshi-home-bottomlinks button{justify-content:center!important;padding:8px 5px!important;font-size:11px!important}
+#appView #home .kulshi-sections-box{margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important}
+#appView #home #kulshiHomeCategoryGrid,#appView #home .kulshi-phone-launcher{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-flow:row!important;grid-template-rows:none!important;align-items:stretch!important;justify-content:stretch!important;gap:8px 7px!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;padding:7px 2px!important;direction:rtl!important;box-sizing:border-box!important}
+#appView #home .kulshi-phone-launcher .phone-section-icon{display:flex!important;min-width:0!important;min-height:78px!important;height:auto!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;margin:0!important;padding:6px 3px!important;border:1px solid #e1eaf3!important;border-radius:13px!important;background:#fff!important;color:#173b60!important;box-shadow:0 2px 8px rgba(20,60,100,.045)!important;text-align:center!important}
+#appView #home .kulshi-phone-launcher .phone-section-icon>span{display:flex!important;width:38px!important;height:38px!important;align-items:center!important;justify-content:center!important;border-radius:12px!important;background:#edf5ff!important;font-size:23px!important;line-height:1!important}
+#appView #home .kulshi-phone-launcher .phone-section-icon>b{display:block!important;max-width:100%!important;font-size:10px!important;line-height:1.35!important;font-weight:800!important;white-space:normal!important;overflow-wrap:anywhere!important}
+#appView #home .home-friday-preview,#appView #home #appContentFeed{margin:7px 0!important}
+#appView #home .empty,#appView #home .panel.empty,#appView #home .store-empty{min-height:0!important;height:auto!important;margin:5px 0!important;padding:8px 10px!important;font-size:11px!important;line-height:1.4!important}
+#appView #home .home-category-panel{margin:7px 0!important;padding:9px!important}
+#appView #home .store-grid{margin-top:6px!important}
+body:has(#appView:not(.hidden)) #appView .page{min-height:0!important}
+@media(min-width:600px){#appView #home .kulshi-phone-launcher{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:12px!important}}
+@media(max-width:360px){#appView #home.page.active{padding-inline:6px!important}#appView #home .kulshi-home-quicklinks{gap:5px!important}#appView #home .kulshi-home-quicklinks button{min-height:44px!important;padding:6px!important;font-size:11px!important}}
+</style>
+
 </head>
 <body>
 <style id="sadaqa-shortcut-style">
@@ -1641,26 +1663,7 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
 <main id="appView" class="content hidden">
  <div id="alamSectionBackWrap" dir="rtl" hidden><button id="alamSectionBackButton" type="button" onclick="goBackPage()" aria-label="الرجوع إلى القسم السابق">→ رجوع</button></div>
  <section id="home" class="page active" aria-label="الصفحة الرئيسية">
-  <style id="kulshi-home-compact-flow-v1">
-   /* Homepage sections flow naturally; no artificial viewport-sized gaps. */
-   #appView #home.page.active{min-height:0!important;height:auto!important;display:block!important;padding:0 8px 14px!important;margin:0!important}
-   #appView #home.page.active>.kulshi-home-quicklinks{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;margin:0 0 8px!important;padding:0!important}
-   #appView #home .kulshi-home-quicklinks button{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;min-width:0!important;min-height:48px!important;margin:0!important;padding:8px 10px!important;border:1px solid #dce8f3!important;border-radius:12px!important;background:#fff!important;color:#173b60!important;font-size:12px!important;font-weight:800!important;text-align:right!important;box-shadow:0 2px 7px rgba(20,60,100,.045)!important}
-   #appView #home .kulshi-home-quicklinks button span{font-size:21px!important;line-height:1!important}
-   #appView #home .kulshi-home-bottomlinks{grid-template-columns:repeat(3,minmax(0,1fr))!important;margin:9px 0 0!important}
-   #appView #home .kulshi-home-bottomlinks button{justify-content:center!important;padding:8px 5px!important;font-size:11px!important}
-   #appView #home .kulshi-sections-box{margin:0!important;padding:0!important}
-   #appView #home #kulshiHomeCategoryGrid{margin:0!important;padding:5px 0!important;gap:7px!important}
-   #appView #home .phone-section-icon{min-height:78px!important;padding:6px 3px!important;gap:5px!important}
-   #appView #home .phone-section-icon>span{width:38px!important;height:38px!important;font-size:23px!important}
-   #appView #home .phone-section-icon>b{font-size:10px!important;line-height:1.35!important}
-   #appView #home .home-friday-preview,#appView #home #appContentFeed{margin:7px 0!important}
-   #appView #home .empty,#appView #home .panel.empty,#appView #home .store-empty{min-height:0!important;height:auto!important;margin:5px 0!important;padding:8px 10px!important;font-size:11px!important;line-height:1.4!important}
-   #appView #home .home-category-panel{margin:7px 0!important;padding:9px!important}
-   #appView #home .store-grid{margin-top:6px!important}
-   body:has(#appView:not(.hidden)) #appView .page{min-height:0!important}
-   @media(max-width:360px){#appView #home.page.active{padding-inline:6px!important}#appView #home .kulshi-home-quicklinks{gap:5px!important}#appView #home .kulshi-home-quicklinks button{min-height:44px!important;padding:6px!important;font-size:11px!important}}
-  </style>
+  
   <nav class="kulshi-home-quicklinks" aria-label="الحجوزات والتنقل">
    <button type="button" onclick="showPage('bookings')"><span>📅</span>الحجوزات</button>
    <button type="button" onclick="showPage('transport')"><span>🚕</span>التكسي والتوصيل</button>
@@ -1700,15 +1703,7 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
    <input id="homeListingSearchSecondary"><input id="homeListingSearch">
    <div id="homeServices"></div><div id="homePayments"></div><div id="recentList"></div>
   </div>
-  <style id="kulshi-phone-launcher-style">
-   #appView #home .kulshi-sections-box{margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important}
-   #appView #home .kulshi-phone-launcher{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px 7px!important;margin:0!important;padding:8px 2px!important;direction:rtl!important}
-   #appView #home .kulshi-phone-launcher .phone-section-icon{display:flex!important;min-width:0!important;min-height:88px!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:7px!important;margin:0!important;padding:9px 4px!important;border:1px solid #e1eaf3!important;border-radius:15px!important;background:#fff!important;color:#173b60!important;box-shadow:0 2px 8px rgba(20,60,100,.045)!important;text-align:center!important}
-   #appView #home .kulshi-phone-launcher .phone-section-icon>span{display:flex!important;width:46px!important;height:46px!important;align-items:center!important;justify-content:center!important;border-radius:14px!important;background:#edf5ff!important;font-size:27px!important;line-height:1!important}
-   #appView #home .kulshi-phone-launcher .phone-section-icon>b{display:block!important;max-width:100%!important;font-size:10px!important;line-height:1.35!important;font-weight:800!important;white-space:normal!important}
-   #appView #home .kulshi-phone-launcher .phone-section-icon:active{transform:scale(.97)}
-   @media(min-width:600px){#appView #home .kulshi-phone-launcher{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:12px!important}}
-  </style>
+  
  </section>
 <section id="bookings" class="page" dir="rtl">
   <div class="store-head"><h2>📅 الحجوزات</h2><p>اختر نوع الحجز ثم انتقل إلى الأقسام والتفاصيل الخاصة به.</p></div>
