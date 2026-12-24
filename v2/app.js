@@ -53,6 +53,10 @@
       $("sectionData").innerHTML = '<div class="data-note">سجّل الدخول أولاً. لن يتم تجاوز صلاحيات قاعدة البيانات أو عرض بيانات غير مصرح بها.</div>';
       return;
     }
+    if (key === "booking" && window.KulshiBookings) {
+      await window.KulshiBookings.render("sectionData", currentUser);
+      return;
+    }
     if (key === "digitalTopup" && window.KulshiOrderForms) {
       await window.KulshiOrderForms.renderDigitalTopup("sectionData", currentUser);
       return;
