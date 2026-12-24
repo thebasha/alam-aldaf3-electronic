@@ -1579,6 +1579,27 @@ service cloud.firestore {
     }
 
 
+    match /promotionRequests/{requestId} {
+      allow create: if owns(request.resource.data.uid)
+        && request.resource.data.keys().hasOnly(['uid','platform','serviceType','targetUrl','budgetIQD','details','status','createdAt'])
+        && request.resource.data.platform in ['Facebook','Instagram','TikTok','YouTube','Google','موقع إلكتروني','أخرى']
+        && request.resource.data.serviceType in ['ads_campaign','content_management','seo','real_reach','brand_strategy']
+        && request.resource.data.targetUrl is string
+        && request.resource.data.targetUrl.size() >= 5
+        && request.resource.data.targetUrl.size() <= 500
+        && request.resource.data.budgetIQD is int
+        && request.resource.data.budgetIQD >= 0
+        && request.resource.data.budgetIQD <= 50000000
+        && request.resource.data.details is string
+        && request.resource.data.details.size() >= 3
+        && request.resource.data.details.size() <= 1000
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time;
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
     // Transport provider balances are server-managed. Clients may read only their own wallet and ledger.
     match /providerWallets/{uid} {
       allow read: if owns(uid) || isAdmin();
