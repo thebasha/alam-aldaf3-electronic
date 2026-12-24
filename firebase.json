@@ -45,6 +45,24 @@
     "trailingSlash": false,
     "headers": [
       {
+        "source": "/app",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-store"
+          }
+        ]
+      },
+      {
+        "source": "/v2/index.html",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-store"
+          }
+        ]
+      },
+      {
         "source": "/ota/**",
         "headers": [
           {
@@ -74,6 +92,16 @@
             "value": "no-cache"
           }
         ]
+      }
+    ],
+    "rewrites": [
+      {
+        "source": "/app",
+        "destination": "/v2/index.html"
+      },
+      {
+        "source": "/app/",
+        "destination": "/v2/index.html"
       }
     ]
   }

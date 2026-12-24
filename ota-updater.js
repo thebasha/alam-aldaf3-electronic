@@ -15,7 +15,7 @@ function showUpdateReadyNotice() {
     "display:flex", "align-items:center", "gap:10px"
   ].join(";");
   const message = document.createElement("span");
-  message.textContent = "تم تجهيز تحديث جديد. سيُطبّق عند إعادة فتح التطبيق، ولن تُحذف بياناتك.";
+  message.textContent = "تم تنزيل التحديث والتحقق منه. سيُفعّل تلقائياً عند فتح التطبيق القادم، دون حذف بياناتك أو إعادة تثبيته.";
   const close = document.createElement("button");
   close.type = "button";
   close.textContent = "إغلاق";
@@ -26,62 +26,83 @@ function showUpdateReadyNotice() {
   (document.body || document.documentElement).appendChild(notice);
 }
 
+let readyPromise = null;
+let updateCheckPromise = null;
+let stagedBundleId = null;
+
 async function startSafeUpdater() {
-  if (!Capacitor.isNativePlatform()) return;
+  if (!Capacitor.isNativePlatform() || updateCheckPromise) return updateCheckPromise;
 
-  // Confirm the currently running bundle first. This also completes the
-  // plugin's rollback check before we inspect or download another update.
-  try {
-    await LiveUpdate.ready();
-  } catch (error) {
-    console.warn("[OTA] Current bundle could not be marked ready; skipping update check.", error);
-    return;
-  }
-
-  try {
-    const versionResult = await LiveUpdate.getVersionCode();
-    const nativeVersionCode = Number(versionResult?.versionCode);
-    if (!Number.isInteger(nativeVersionCode) || nativeVersionCode < 1) return;
-
-    const response = await fetch(OTA_MANIFEST_URL, {
-      method: "GET",
-      cache: "no-store",
-      credentials: "omit",
-      redirect: "error"
-    });
-    if (!response.ok) throw new Error(`OTA manifest request failed: HTTP ${response.status}`);
-
-    const manifest = await response.json();
-    const validation = validateOtaManifest(manifest, nativeVersionCode);
-    if (!validation.ok) {
-      if (validation.reason !== "updates-disabled-or-unsupported") {
-        console.warn("[OTA] Update manifest rejected:", validation.reason);
+  updateCheckPromise = (async () => {
+    // Complete the current bundle's rollback check before considering an update.
+    try {
+      if (!readyPromise) {
+        readyPromise = LiveUpdate.ready().catch(error => {
+          readyPromise = null;
+          throw error;
+        });
       }
+      await readyPromise;
+    } catch (error) {
+      console.warn("[OTA] Current bundle could not be marked ready; skipping update check.", error);
       return;
     }
 
-    const current = await LiveUpdate.getCurrentBundle();
-    if (current?.bundleId === validation.bundleId) return;
+    try {
+      const versionResult = await LiveUpdate.getVersionCode();
+      const nativeVersionCode = Number(versionResult?.versionCode);
+      if (!Number.isInteger(nativeVersionCode) || nativeVersionCode < 1) return;
 
-    const downloaded = await LiveUpdate.getBundles();
-    if (!downloaded.bundleIds.includes(validation.bundleId)) {
-      await LiveUpdate.downloadBundle({
-        url: validation.bundleUrl,
-        bundleId: validation.bundleId,
-        checksum: validation.checksum
+      const response = await fetch(OTA_MANIFEST_URL, {
+        method: "GET",
+        cache: "no-store",
+        credentials: "omit",
+        redirect: "error"
       });
-    }
+      if (!response.ok) throw new Error(`OTA manifest request failed: HTTP ${response.status}`);
 
-    // Stage the verified bundle for the next natural app launch.
-    // Do not reload the WebView during startup: Firebase/IndexedDB and other
-    // active resources can make an in-process reload appear stuck at the logo.
-    await LiveUpdate.setNextBundle({ bundleId: validation.bundleId });
-    console.info("[OTA] Verified update staged for the next app launch.");
-  } catch (error) {
-    // OTA is optional: a network or bundle error must never block the
-    // currently installed application or touch user data.
-    console.warn("[OTA] Update check skipped; keeping the current app bundle.", error);
-  }
+      const manifest = await response.json();
+      const validation = validateOtaManifest(manifest, nativeVersionCode);
+      if (!validation.ok) {
+        if (validation.reason !== "updates-disabled-or-unsupported") {
+          console.warn("[OTA] Update manifest rejected:", validation.reason);
+        }
+        return;
+      }
+
+      const current = await LiveUpdate.getCurrentBundle();
+      if (current?.bundleId === validation.bundleId || stagedBundleId === validation.bundleId) return;
+
+      const downloaded = await LiveUpdate.getBundles();
+      if (!downloaded.bundleIds.includes(validation.bundleId)) {
+        await LiveUpdate.downloadBundle({
+          url: validation.bundleUrl,
+          bundleId: validation.bundleId,
+          checksum: validation.checksum
+        });
+      }
+
+      // Activate at the next natural launch: never interrupt an active booking,
+      // payment, Firebase request or user session with an in-place WebView reload.
+      await LiveUpdate.setNextBundle({ bundleId: validation.bundleId });
+      stagedBundleId = validation.bundleId;
+      showUpdateReadyNotice();
+      console.info("[OTA] Verified update downloaded and staged for the next app launch.");
+    } catch (error) {
+      console.warn("[OTA] Update check skipped; keeping the current app bundle.", error);
+    }
+  })().finally(() => {
+    updateCheckPromise = null;
+  });
+
+  return updateCheckPromise;
 }
 
+// Check at startup, as soon as connectivity returns, and periodically while online.
 void startSafeUpdater();
+window.addEventListener("online", () => {
+  window.setTimeout(() => { void startSafeUpdater(); }, 1200);
+});
+window.setInterval(() => {
+  if (navigator.onLine) void startSafeUpdater();
+}, 5 * 60 * 1000);

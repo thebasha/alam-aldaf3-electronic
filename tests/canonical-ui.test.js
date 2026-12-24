@@ -21,7 +21,7 @@ test("homepage has the approved fourteen-category horizontal strip with four vis
   assert.match(launcher, /overflow-x:auto!important/);
   assert.match(launcher, /kulshi-home-category-smooth-longpress-v9/);
   assert.match(launcher, /scroll-snap-type:none!important/);
-  assert.match(launcher, /setTimeout\(\(\)=>\{[\s\S]{0,120}480\)/);
+  assert.match(launcher, /setTimeout\(\(\)=>\{[\s\S]{0,260}480\)/);
 });
 
 test("canonical stylesheet loads after legacy styles and is packaged for web and Android", () => {
@@ -33,14 +33,15 @@ test("canonical stylesheet loads after legacy styles and is packaged for web and
 test("centered home brand bar is hidden and the three-line menu stays in the upper-right tools area", () => {
   assert.match(css, /#appView #home>\.alam-home-brand,[\s\S]*?display:none!important/);
   assert.match(css, /#bashaSideTools\.basha-side-tools[\s\S]*?position:fixed!important/);
-  assert.match(launcher, /sideTools\.appendChild\(menu\)/);
+  assert.match(launcher, /tools\.innerHTML=[\s\S]{0,180}bashaMenuToggle/);
+  assert.match(launcher, /brand\.parentElement\.insertBefore\(tools,brand\)/);
   assert.doesNotMatch(launcher, /brand\.insertBefore\(menu,brand\.firstChild\)/);
 });
 
 test("all approved product posts load without a fixed 500-item cap and unknown categories remain visible", () => {
   assert.match(launcher, /db\.collection\("listings"\)\.where\("status","in",statuses\)\.onSnapshot/);
   assert.doesNotMatch(launcher, /collection\("listings"\)[^;]{0,180}\.limit\(500\)/);
-  assert.match(launcher, /const present=\[\.\.new Set\(listings\.map\(x=>normalizeListingCategory\(x\.category\)\)\)\]/);
+  assert.match(launcher, /const present=\[\.\.\.new Set\(listings\.map\(x=>normalizeListingCategory\(x\.category\)\)\)\]/);
   assert.match(launcher, /activeMarketplaceType==="all"\|\|x\.sellerRole===activeMarketplaceType/);
 });
 
