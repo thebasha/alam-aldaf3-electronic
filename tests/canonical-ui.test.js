@@ -14,14 +14,14 @@ test("homepage has the approved fourteen-category horizontal strip with four vis
   const scriptEnd = launcher.indexOf('];', scriptStart);
   assert.notEqual(scriptStart, -1);
   assert.notEqual(scriptEnd, -1);
-  const entries = launcher.slice(scriptStart, scriptEnd).match(/\\{id:"[^"]+"/g) || [];
+  const entries = launcher.slice(scriptStart, scriptEnd).match(/\{id:"[^"]+"/g) || [];
   assert.equal(entries.length, 14, "the homepage must contain exactly fourteen categories");
   assert.match(launcher, /kulshi-home-category-four-across-v7/);
-  assert.match(launcher, /flex:0 0 calc\\(\\(100% - 21px\\)\\/4\\)!important/);
+  assert.match(launcher, /flex:0 0 calc\(\(100% - 21px\)\/4\)!important/);
   assert.match(launcher, /overflow-x:auto!important/);
   assert.match(launcher, /kulshi-home-category-smooth-longpress-v9/);
   assert.match(launcher, /scroll-snap-type:none!important/);
-  assert.match(launcher, /setTimeout\\(\\(\\)=>\\{[\\s\\S]{0,120}480\\)/);
+  assert.match(launcher, /setTimeout\(\(\)=>\{[\s\S]{0,120}480\)/);
 });
 
 test("canonical stylesheet loads after legacy styles and is packaged for web and Android", () => {
