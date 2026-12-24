@@ -8,6 +8,8 @@ const js = fs.readFileSync("v2/app.js", "utf8");
 test("V2 shell contains the twelve approved main categories", () => {
   const count = (html.match(/class="section-tile" data-section=/g) || []).length;
   assert.equal(count, 12);
+  assert.match(html, /data-section="digitalTopup"/);
+  assert.match(html, /data-section="promotion"/);
 });
 
 test("V2 shell has separate main destinations and no old app replacement", () => {
