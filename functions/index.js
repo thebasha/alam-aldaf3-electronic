@@ -143,7 +143,13 @@ exports.requestWalletDeposit = onCall(async (request) => {
   await db.runTransaction(async (tx) => {
     await requireVerifiedWallet(uid, tx);
     const prior = await tx.get(ref);
-    if (prior.exists) return;
+    if (prior.exists) {
+      const existing = prior.data();
+      if (existing.amountIQD !== amountIQD || existing.method !== method || existing.reference !== reference.trim()) {
+        throw new HttpsError("already-exists", "رقم العملية مستخدم لطلب تعبئة مختلف.");
+      }
+      return;
+    }
     tx.create(ref, { uid, amountIQD, commissionRatePercent, commissionIQD, totalDueIQD, method, reference: reference.trim(), status: "pending_review", currency: CURRENCY, createdAt: FieldValue.serverTimestamp() });
   });
   return { success: true, status: "pending_review", creditedAmountIQD: amountIQD, commissionRatePercent, commissionIQD, totalDueIQD, currency: CURRENCY };
@@ -204,7 +210,13 @@ exports.requestWalletWithdrawal = onCall(async (request) => {
   await db.runTransaction(async (tx) => {
     await requireVerifiedWallet(uid, tx);
     const prior = await tx.get(ref);
-    if (prior.exists) return;
+    if (prior.exists) {
+      const existing = prior.data();
+      if (existing.amountIQD !== amountIQD || existing.method !== method || existing.destination !== destination.trim()) {
+        throw new HttpsError("already-exists", "رقم العملية مستخدم لطلب سحب مختلف.");
+      }
+      return;
+    }
     const walletRef = db.doc("wallets/" + uid);
     const walletSnap = await tx.get(walletRef);
     if (!walletSnap.exists || walletSnap.data().balanceIQD < totalDebitIQD) {
@@ -805,7 +817,13 @@ exports.requestTransportProviderTopUp = onCall(async (request) => {
   const ref = db.doc("transportProviderTopUpRequests/" + id);
   await db.runTransaction(async (tx) => {
     const prior = await tx.get(ref);
-    if (prior.exists) return;
+    if (prior.exists) {
+      const existing = prior.data();
+      if (existing.amountIQD !== amountIQD || existing.method !== method || existing.reference !== reference.trim()) {
+        throw new HttpsError("already-exists", "رقم العملية مستخدم لطلب شحن مختلف.");
+      }
+      return;
+    }
     tx.create(ref, { uid, amountIQD, method, reference: reference.trim(), status: "pending_review", currency: CURRENCY, createdAt: FieldValue.serverTimestamp() });
   });
   return { success: true, status: "pending_review", amountIQD };
