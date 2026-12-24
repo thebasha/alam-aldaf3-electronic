@@ -53,6 +53,14 @@
       $("sectionData").innerHTML = '<div class="data-note">سجّل الدخول أولاً. لن يتم تجاوز صلاحيات قاعدة البيانات أو عرض بيانات غير مصرح بها.</div>';
       return;
     }
+    if (key === "digitalTopup" && window.KulshiOrderForms) {
+      await window.KulshiOrderForms.renderDigitalTopup("sectionData", currentUser);
+      return;
+    }
+    if (key === "promotion" && window.KulshiOrderForms) {
+      await window.KulshiOrderForms.renderPromotion("sectionData", currentUser);
+      return;
+    }
     if (key === "taxi" && window.KulshiTransportProvider) {
       try {
         currentProfile = await window.KulshiData.getProfile(currentUser.uid);
@@ -136,7 +144,7 @@
   async function register() {
     const email = $("authEmail").value.trim(), password = $("authPassword").value;
     if (!email || password.length < 6) return setStatus("أدخل بريداً صحيحاً وكلمة مرور من 6 أحرف على الأقل.");
-    try { const credential = await window.KulshiFirebase.auth.createUserWithEmailAndPassword(email, password); await createProfileIfMissing(credential.user, "email"); setStatus("تم إنشاء الحساب وتسجيل الدخول."); }
+    try { const credential = await window.KulshiFirebase.auth.createUserWithEmailAndPassword(email, password); await createProfileIfMissing(credential.user, "email"); await loadProfile(); setStatus("تم إنشاء الحساب وتسجيل الدخول."); }
     catch (error) { setStatus(error.message || "تعذر إنشاء الحساب."); }
   }
   async function sendPhoneCode() {
@@ -144,7 +152,7 @@
     catch (error) { setStatus(error.message || "تعذر إرسال رمز التحقق."); }
   }
   async function verifyPhoneCode() {
-    try { const user = await window.KulshiFirebase.confirmPhoneCode($("authPhoneCode").value); await createProfileIfMissing(user, "phone"); setStatus("تم التحقق من رقم الهاتف وتسجيل الدخول."); }
+    try { const user = await window.KulshiFirebase.confirmPhoneCode($("authPhoneCode").value); await createProfileIfMissing(user, "phone"); await loadProfile(); setStatus("تم التحقق من رقم الهاتف وتسجيل الدخول."); }
     catch (error) { setStatus(error.message || "رمز التحقق غير صحيح أو انتهت صلاحيته."); }
   }
   async function loadWallet() {
