@@ -1,0 +1,22 @@
+/* KULSHI clean navigation redesign — isolated branch only */
+:root{--kulshi-blue:#1647a5;--kulshi-yellow:#f4cf00;--kulshi-ink:#182235;--kulshi-line:#e7ebf2}
+#appView{padding-top:0!important}
+#appView #home{padding:0!important;margin:0!important}
+#kulshiRedesignAd{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:76px;margin:0;padding:14px 16px;border:0;border-radius:0;background:linear-gradient(100deg,#153d91,#1768b7);color:#fff;box-shadow:none}
+#kulshiRedesignAd strong{font-size:15px;font-weight:900}
+#kulshiRedesignAd small{display:block;margin-top:3px;color:#e8f0ff;font-size:11px}
+#kulshiRedesignAd .ad-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--kulshi-yellow);color:#17233a;font-size:21px}
+#home.kulshi-home-clean>*:not(#kulshiRedesignAd){display:none!important}
+#nav.kulshi-nav-v2{display:block!important;z-index:99980!important;background:#fff;border-top:1px solid var(--kulshi-line);box-shadow:0 -5px 22px #10182812}
+#nav.kulshi-nav-v2 .navinner{width:100%;max-width:900px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;padding:5px 4px calc(5px + env(safe-area-inset-bottom));direction:rtl}
+#nav.kulshi-nav-v2 button{min-width:0;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 1px;background:transparent;color:#566174;border:0;border-radius:10px;font-size:10px;line-height:1.2}
+#nav.kulshi-nav-v2 button span{font-size:19px;line-height:22px}
+#nav.kulshi-nav-v2 button b{font-size:10px;font-weight:750;white-space:nowrap}
+#nav.kulshi-nav-v2 button.active{color:var(--kulshi-blue);background:#edf3ff}
+#nav.kulshi-nav-v2 button:focus-visible{outline:2px solid var(--kulshi-blue);outline-offset:-2px}
+#alamSectionBackWrap{display:none!important}
+body:has(#appView:not(.hidden)) .shell{padding-bottom:calc(72px + env(safe-area-inset-bottom))!important}
+#bashaSideTools{right:8px!important;left:auto!important}
+.basha-drawer{right:0!important;left:auto!important;transform-origin:right center}
+@media(min-width:700px){#kulshiRedesignAd{min-height:92px;padding-inline:24px}#nav.kulshi-nav-v2 .navinner{max-width:760px}#nav.kulshi-nav-v2 button{min-height:58px}}
+@media(max-width:360px){#nav.kulshi-nav-v2 button b{font-size:9px}#nav.kulshi-nav-v2 button span{font-size:17px}}
