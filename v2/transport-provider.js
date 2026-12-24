@@ -70,7 +70,20 @@
     $("transportChooseDestination").addEventListener("click",()=>{selectionMode="destination";$("transportMapHint").textContent="اضغط على الخريطة لتحديد الوجهة.";});
     async function history(){
       const snap=await db.collection("transportRequests").where("customerUid","==",user.uid).limit(30).get();
-      $("transportHistory").innerHTML=snap.empty?'<div class="data-note">لا توجد طلبات نقل سابقة.</div>':snap.docs.map(d=>{const x=d.data();return '<article class="data-card"><strong>'+esc(x.kind||"طلب نقل")+'</strong><p>من: '+esc(x.pickupText||"")+'</p><p>إلى: '+esc(x.destinationText||x.destination||"")+'</p><p>الحالة: '+esc(x.status||"")+'</p></article>';}).join("");
+      if(snap.empty){$("transportHistory").innerHTML='<div class="data-note">لا توجد طلبات نقل سابقة.</div>';return;}
+      const cards=await Promise.all(snap.docs.map(async doc=>{
+        const x=doc.data();
+        let offers=[];
+        if(x.status==="pending"){
+          try{
+            const offerSnap=await doc.ref.collection("offers").get();
+            offers=offerSnap.docs.map(o=>({id:o.id,...o.data()}));
+          }catch(_){}
+        }
+        const offerHtml=offers.length?offers.map(o=>'<div class="data-note"><b>'+esc(o.providerName||"مقدم خدمة")+'</b> · الأجرة المقترحة: '+money(o.fareIQD)+' <button class="approve-provider-offer" data-request="'+esc(doc.id)+'" data-provider="'+esc(o.providerUid)+'">أوافق على الأجرة وأثبت الرحلة</button></div>').join(""):'<p class="muted">'+(x.status==="pending"?"بانتظار عروض السائقين.":"الحالة: "+esc(x.status||"غير محددة"))+'</p>';
+        return '<article class="data-card"><strong>'+esc(x.kind||"طلب نقل")+'</strong><p>من: '+esc(x.pickupText||"")+'</p><p>إلى: '+esc(x.destinationText||x.destination||"")+'</p>'+offerHtml+'</article>';
+      }));
+      $("transportHistory").innerHTML=cards.join("");
     }
     await history().catch(e=>{$("transportHistory").textContent=e.message;});
     root.onclick=async event=>{
@@ -85,6 +98,15 @@
           $("transportMapHint").textContent="تم تحديد موقعك الحالي كنقطة انطلاق. حدّد الوجهة على الخريطة.";
         }catch(error){$("transportMapHint").textContent=error.message||"تعذر تحديد الموقع.";}
         finally{button.disabled=false;}
+      }
+      const approve=event.target.closest(".approve-provider-offer");
+      if(approve){
+        approve.disabled=true;
+        try{
+          const result=await window.KulshiFirebase.callable("acceptTransportProviderOffer",{requestId:approve.dataset.request,providerUid:approve.dataset.provider});
+          $("transportMessage").textContent="تم تثبيت الرحلة بعد موافقتك. الأجرة: "+money(result.fareIQD)+" · رسم التطبيق على مقدم الخدمة: "+money(result.feeIQD)+".";
+          await history();
+        }catch(error){$("transportMessage").textContent=error.message||"تعذر اعتماد عرض الأجرة.";approve.disabled=false;}
       }
       if(event.target.closest("#transportSubmit")){
         const button=event.target.closest("#transportSubmit");button.disabled=true;
@@ -160,7 +182,7 @@
     if(!root) return;
     const token=await user.getIdTokenResult();
     if(token.claims.admin===true) return renderManager(rootId);
-    if(profile.accountType!=="taxi") return renderCustomer(rootId,user);
+    if(!["taxi","delivery","cargo"].includes(profile.accountType) || !["taxi","delivery","cargo"].includes(profile.requestedRole)) return renderCustomer(rootId,user);
     root.innerHTML='<div class="empty-card"><span>⏳</span><b>جارٍ تحميل محفظة مقدم الخدمة…</b></div>';
     try {
       const result=await window.KulshiFirebase.callable("ensureTransportProviderWallet",{});
@@ -177,14 +199,15 @@
           try{await window.KulshiFirebase.db.collection("users").doc(user.uid).update({driverOnline:next,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});profile.driverOnline=next;await render(rootId,user,profile);}
           catch(error){$("providerWalletMessage").textContent=error.message||"تعذر تحديث حالة استقبال الطلبات.";}
         }
-        const accept=event.target.closest(".accept-provider-request");
-        if(accept){
-          accept.disabled=true;
-          try {
-            const outcome=await window.KulshiFirebase.callable("acceptTransportProviderRequest",{requestCollection:accept.dataset.collection,requestId:accept.dataset.request,taxiPhone:profile.phone||""});
-            $("providerWalletMessage").textContent=outcome.duplicate?"هذا الطلب سبق احتسابه، لم يتكرر الخصم.":"تم قبول الطلب. العمولة: "+money(outcome.feeIQD)+" · الرصيد المتبقي: "+money(outcome.balanceIQD);
+        const offerButton=event.target.closest(".send-provider-offer");
+        if(offerButton){
+          offerButton.disabled=true;
+          try{
+            const fareInput=root.querySelector('.provider-offer-fare[data-request="'+offerButton.dataset.request+'"]');
+            const result=await window.KulshiFirebase.callable("submitTransportProviderOffer",{requestId:offerButton.dataset.request,fareIQD:Number(fareInput&&fareInput.value)});
+            $("providerWalletMessage").textContent="تم إرسال عرض الأجرة للزبون: "+money(result.fareIQD)+". بانتظار موافقته؛ لم تُخصم العمولة بعد.";
             await render(rootId,user,profile);
-          } catch(e) { $("providerWalletMessage").textContent=e.message||"تعذر قبول الطلب.";accept.disabled=false; }
+          }catch(error){$("providerWalletMessage").textContent=error.message||"تعذر إرسال عرض الأجرة.";offerButton.disabled=false;}
         }
         if(event.target.closest("#providerTopupSubmit")){
           const button=event.target.closest("#providerTopupSubmit");button.disabled=true;
