@@ -280,14 +280,12 @@ exports.payStadiumBooking = onCall(async (request) => {
   const paymentId = crypto.createHash("sha256").update(uid + ":stadium:" + requestId).digest("hex");
   const paymentRef = db.doc("walletPayments/" + paymentId);
   const bookingRef = db.doc("stadiumBookings/" + bookingId);
-  const walletRef = db.doc("wallets/" + uid);
   await db.runTransaction(async (tx) => {
     const prior = await tx.get(paymentRef);
     if (prior.exists) {
       if (prior.data().reference !== bookingId) throw new HttpsError("already-exists", "رقم العملية مستخدم لحجز آخر.");
       return;
     }
-    await requireVerifiedWallet(uid, tx);
     const bookingSnap = await tx.get(bookingRef);
     if (!bookingSnap.exists) throw new HttpsError("not-found", "الحجز غير موجود.");
     const booking = bookingSnap.data();
@@ -298,9 +296,20 @@ exports.payStadiumBooking = onCall(async (request) => {
     if (booking.customerUid !== uid || booking.status !== "accepted" || booking.paymentStatus !== "unpaid") {
       throw new HttpsError("failed-precondition", "يجب أن يقبل صاحب الملعب الحجز أولاً، أو أن الحجز دُفع مسبقاً.");
     }
+    const feePayerRole = booking.feePayerRole || "customer";
+    const feePayerUid = booking.feePayerUid || uid;
+    if (!["customer", "owner"].includes(feePayerRole) ||
+        (feePayerRole === "customer" && feePayerUid !== uid) ||
+        (feePayerRole === "owner" && feePayerUid !== booking.ownerUid)) {
+      throw new HttpsError("failed-precondition", "جهة دفع رسم الحجز غير صالحة.");
+    }
+    await requireVerifiedWallet(uid, tx);
+    if (feePayerUid !== uid) await requireVerifiedWallet(feePayerUid, tx);
     const revenueRef = db.doc("walletPlatformRevenue/main");
-    const [walletSnap, stadiumSnap, sameDay, revenueSnap] = await Promise.all([
-      tx.get(walletRef),
+    const customerWalletRef = db.doc("wallets/" + uid);
+    const feeWalletRef = db.doc("wallets/" + feePayerUid);
+    const [customerWalletSnap, feeWalletSnap, stadiumSnap, sameDay, revenueSnap] = await Promise.all([
+      tx.get(customerWalletRef), tx.get(feeWalletRef),
       tx.get(db.doc("stadiums/" + booking.stadiumId)),
       tx.get(db.collection("stadiumBookings").where("stadiumId", "==", booking.stadiumId).where("date", "==", booking.date)),
       tx.get(revenueRef)
@@ -309,9 +318,15 @@ exports.payStadiumBooking = onCall(async (request) => {
       throw new HttpsError("failed-precondition", "الملعب لم يعد متاحاً للحجز.");
     }
     const bookingFeeIQD = DEFAULT_FEE_IQD;
-    const totalDebitIQD = booking.totalIQD + bookingFeeIQD;
-    if (!Number.isSafeInteger(totalDebitIQD) || !walletSnap.exists || walletSnap.data().status !== "active" || walletSnap.data().balanceIQD < totalDebitIQD) {
-      throw new HttpsError("failed-precondition", "رصيد المحفظة غير كافٍ لمبلغ الحجز ورسوم الحجز البالغة 500 د.ع. إجمالي الخصم: " + totalDebitIQD + " د.ع.");
+    const customerPaysFee = feePayerUid === uid;
+    const customerDebitIQD = booking.totalIQD + (customerPaysFee ? bookingFeeIQD : 0);
+    const ownerFeeDebitIQD = customerPaysFee ? 0 : bookingFeeIQD;
+    if (!Number.isSafeInteger(customerDebitIQD) || !customerWalletSnap.exists ||
+        customerWalletSnap.data().status !== "active" || customerWalletSnap.data().balanceIQD < customerDebitIQD) {
+      throw new HttpsError("failed-precondition", "رصيد الزبون غير كافٍ لمبلغ الحجز. إجمالي الخصم: " + customerDebitIQD + " د.ع.");
+    }
+    if (ownerFeeDebitIQD > 0 && (!feeWalletSnap.exists || feeWalletSnap.data().status !== "active" || feeWalletSnap.data().balanceIQD < ownerFeeDebitIQD)) {
+      throw new HttpsError("failed-precondition", "رصيد صاحب الملعب لا يكفي لدفع رسم التطبيق 500 د.ع.");
     }
     const start = (v) => Number(v.slice(0,2))*60 + Number(v.slice(3,5));
     const requestedStart = start(booking.time), requestedEnd = requestedStart + booking.durationHours*60;
@@ -324,10 +339,32 @@ exports.payStadiumBooking = onCall(async (request) => {
     });
     if (collision) throw new HttpsError("already-exists", "هذا الموعد حُجز بالفعل. اختر وقتاً آخر.");
     const now = FieldValue.serverTimestamp();
-    tx.update(walletRef, { balanceIQD: walletSnap.data().balanceIQD - totalDebitIQD, updatedAt: now });
-    tx.update(bookingRef, { status: "confirmed", paymentStatus: "paid", paidAt: now, paymentId, bookingFeeIQD, totalDebitIQD, updatedAt: now });
-    tx.create(paymentRef, { uid, amountIQD: totalDebitIQD, providerAmountIQD: booking.totalIQD, bookingFeeIQD, purpose: "stadium_booking", reference: bookingId, status: "paid", createdAt: now });
-    tx.create(db.doc("walletTransactions/" + paymentId + "_payment"), { uid, type: "stadium_booking_payment", amountIQD: -totalDebitIQD, providerAmountIQD: booking.totalIQD, bookingFeeIQD, paymentId, bookingId, createdAt: now });
+    tx.update(customerWalletRef, { balanceIQD: customerWalletSnap.data().balanceIQD - customerDebitIQD, updatedAt: now });
+    if (ownerFeeDebitIQD > 0) {
+      tx.update(feeWalletRef, { balanceIQD: feeWalletSnap.data().balanceIQD - ownerFeeDebitIQD, updatedAt: now });
+    }
+    const totalDebitIQD = customerDebitIQD + ownerFeeDebitIQD;
+    tx.update(bookingRef, {
+      status: "confirmed", paymentStatus: "paid", paidAt: now, paymentId,
+      feePayerUid, feePayerRole, bookingFeeIQD, customerDebitIQD, ownerFeeDebitIQD,
+      totalDebitIQD, updatedAt: now
+    });
+    tx.create(paymentRef, {
+      uid, amountIQD: totalDebitIQD, customerAmountIQD: customerDebitIQD,
+      providerAmountIQD: booking.totalIQD, bookingFeeIQD, feePayerUid, feePayerRole,
+      purpose: "stadium_booking", reference: bookingId, status: "paid", createdAt: now
+    });
+    tx.create(db.doc("walletTransactions/" + paymentId + "_payment"), {
+      uid, type: "stadium_booking_payment", amountIQD: -customerDebitIQD,
+      providerAmountIQD: booking.totalIQD, bookingFeeIQD: customerPaysFee ? bookingFeeIQD : 0,
+      paymentId, bookingId, createdAt: now
+    });
+    if (ownerFeeDebitIQD > 0) {
+      tx.create(db.doc("walletTransactions/" + paymentId + "_owner_fee"), {
+        uid: feePayerUid, type: "stadium_booking_app_fee", amountIQD: -ownerFeeDebitIQD,
+        bookingFeeIQD, paymentId, bookingId, createdAt: now
+      });
+    }
     tx.set(revenueRef, { totalIQD: (revenueSnap.exists ? Number(revenueSnap.data().totalIQD || 0) : 0) + bookingFeeIQD, currency: CURRENCY, updatedAt: now }, { merge: true });
   });
   return { success: true, status: "paid", bookingFeeIQD: DEFAULT_FEE_IQD };
