@@ -1594,7 +1594,8 @@ body:has(#loginView:not(.hidden)) #signUpPanel{max-height:none!important;overflo
    <span class="kulshi-brand-tag">الرئيسية</span>
   </header>
   <section class="kulshi-sections-box" aria-label="أقسام كلشي يمك">
-   <div class="store-head"><h2>كلشي يمك</h2><p>اختر القسم للوصول إلى خدماته ومنشوراته وملفات مقدمي الخدمة.</p></div>
+   <div class="store-head"><h2>تطبيقات كلشي يمك</h2><p>اختر التطبيق أو القسم للوصول مباشرة إلى خدماته ومنشوراته وملفات مقدمي الخدمة.</p></div>
+   <div class="kulshi-home-alert" role="status"><span aria-hidden="true">🔔</span><strong>تنبيه</strong><span>تابع آخر العروض والإعلانات والتنبيهات داخل التطبيق.</span></div>
    <div class="phone-section-grid" aria-label="الأقسام الرئيسية">
     <button class="phone-section-icon" type="button" onclick="showPage('doctorDirectoryPage');directory('doctor')"><span>🩺</span><b>الأطباء والصيدليات</b></button>
     <button class="phone-section-icon" type="button" onclick="openCommunityListings('trader')"><span>🏪</span><b>التجار والمحلات</b></button>
@@ -1614,6 +1615,33 @@ body:has(#loginView:not(.hidden)) #signUpPanel{max-height:none!important;overflo
    <input id="homeListingSearchSecondary"><input id="homeListingSearch">
    <div id="homeServices"></div><div id="homePayments"></div><div id="recentList"></div>
   </div>
+  <section class="kulshi-home-app-directory" aria-label="تطبيقات المتجر والخدمات">
+   <div class="section-head"><h3>🛍️ تصنيفات المتجر</h3><span class="muted">تصفح المنتجات حسب القسم</span></div>
+   <div class="kulshi-home-app-grid">
+    <button type="button" class="kulshi-home-app" onclick="showPage('customer-ads');setTimeout(()=>document.querySelector('[data-home-cat=accessories]')?.click(),120)"><span>📱</span><strong>هواتف وإكسسوارات</strong><small>هواتف ذكية وملحقات وقطع غيار</small></button>
+    <button type="button" class="kulshi-home-app" onclick="showPage('customer-ads');setTimeout(()=>document.querySelector('[data-home-cat=property]')?.click(),120)"><span>🏠</span><strong>عقارات ومنازل</strong><small>بيع وإيجار الشقق والأراضي</small></button>
+    <button type="button" class="kulshi-home-app" onclick="showPage('customer-ads');setTimeout(()=>document.querySelector('[data-home-cat=vehicles]')?.click(),120)"><span>🚗</span><strong>دراجات وسيارات</strong><small>مركبات وقطع غيار وإكسسوارات</small></button>
+    <button type="button" class="kulshi-home-app" onclick="showPage('customer-ads');setTimeout(()=>document.querySelector('[data-home-cat=pets]')?.click(),120)"><span>🐦</span><strong>طيور وحيوانات أليفة</strong><small>طيور الزينة والحيوانات ومستلزماتها</small></button>
+   </div>
+   <div class="section-head"><h3>🧰 تطبيقات وخدمات إضافية</h3><span class="muted">من الصفحة الرئيسية مباشرة</span></div>
+   <div class="kulshi-home-app-grid">
+    <button type="button" class="kulshi-home-app" onclick="showPage('transport')"><span>🚕</span><strong>طلب تكسي وتوصيل</strong><small>حدد موقع الانطلاق والوجهة</small></button>
+    <button type="button" class="kulshi-home-app" onclick="showPage('spareParts')"><span>🛠️</span><strong>تصليح الهواتف وقطع الغيار</strong><small>قطع الصيانة ومستلزمات الهواتف</small></button>
+    <button type="button" class="kulshi-home-app" onclick="showPage('publish')"><span>📦</span><strong>نشر منتج أو إعلان</strong><small>أضف منتجك إلى السوق</small></button>
+    <button type="button" class="kulshi-home-app" onclick="showPage('fridayMarketPage')"><span>📰</span><strong>المنشورات العامة</strong><small>آخر منشورات وتحديثات المشتركين</small></button>
+   </div>
+  </section>
+  <style id="kulshi-home-app-directory-style">
+   #appView #home .kulshi-home-alert{display:flex;align-items:center;gap:8px;margin:8px 0 12px;padding:10px 12px;border:1px solid #e4c66d;border-radius:12px;background:#fff8df;color:#624914;font-size:12px;line-height:1.6}
+   #appView #home .kulshi-home-alert>span:last-child{flex:1}
+   #appView #home .kulshi-home-app-directory{margin:12px 0;padding:10px;border:1px solid #dce6f0;border-radius:15px;background:#fff}
+   #appView #home .kulshi-home-app-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 14px}
+   #appView #home .kulshi-home-app{display:flex;min-width:0;min-height:112px;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:10px 7px;border:1px solid #dce6f0;border-radius:12px;background:#f7faff;color:#163a60;text-align:center}
+   #appView #home .kulshi-home-app>span{font-size:27px;line-height:1.2}
+   #appView #home .kulshi-home-app strong{font-size:12px;line-height:1.4}
+   #appView #home .kulshi-home-app small{font-size:10px;line-height:1.5;color:#526b83}
+   @media(min-width:600px){#appView #home .kulshi-home-app-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  </style>
  </section>
  <section id="bookings" class="page" dir="rtl">
   <div class="store-head"><h2>📅 الحجوزات</h2><p>اختر نوع الحجز ثم انتقل إلى الأقسام والتفاصيل الخاصة به.</p></div>
@@ -3848,12 +3876,14 @@ body:has(#appView:not(.hidden)) .basha-side-tools{display:flex}
 <script id="compact-navigation-script">
 (function(){
  const groups=[
-  {title:"الإدارة",icon:"🛡️",items:[["لوحة تحكم المدير","action:admin"],["تعديل ترتيب الأقسام","services"],["إدارة الإعلانات","alam-ad-manager"],["إدارة الاشتراكات","adminSubscriptionPricingPanel"]],admin:true},
+  {title:"الملف الشخصي",icon:"👤",items:[["عرض ملفي الشخصي","profile"],["تعديل بيانات الحساب","profile"],["منتجاتي وإعلاناتي","myStoreProducts"],["الغرف التعليمية والطلاب","teacherClassroomPanel"],["مشترياتي والفواتير","bashaPurchaseHistory"]]},
+  {title:"المحفظة",icon:"👛",items:[["فتح محفظتي الرقمية","wallet"],["طلب إيداع","wallet"],["طلب سحب","wallet"],["سجل حركات المحفظة","wallet"],["رقم المحفظة ورصيدها","wallet"]]},
+  {title:"الخدمات المالية",icon:"💳",items:[["خدمات الدفع والتحويل","services"],["البطاقات الإلكترونية","services"],["زين كاش","services"],["خدمات Mastercard","services"],["سحب أرباح المواقع العالمية","services"],["شحن الألعاب","services"],["شحن البرامج والتطبيقات","services"],["بطاقات Google Play","services"],["بطاقات App Store","services"],["تعبئة خطوط الهاتف والإنترنت","services"],["الاتصالات والباقات","services"],["الترفيه والألعاب","services"],["الخدمات الرقمية والعروض","services"]]},
   {title:"التجارة والبيع",icon:"🛍️",items:[["نشر منتج","publish"],["المتجر","store"],["قطع الغيار","spareParts"]]},
   {title:"الطلبات والمشتريات",icon:"📦",items:[["الطلبات","orders"],["سلة المشتريات","cart"],["مشترياتي والفواتير","bashaPurchaseHistory"]]},
   {title:"الخدمات والتنقل",icon:"🚕",items:[["الخدمات","services"],["النقل والتوصيل","transport"]]},
-  {title:"الحسابات والاشتراكات",icon:"💳",items:[["المحفظة","wallet"],["الاشتراك","traderSubscriptionCard"],["الفواتير","bashaPurchaseHistory"]]},
-  {title:"الدعم والتواصل",icon:"🎧",items:[["الدعم","action:support"],["الشكاوى والمقترحات","action:feedback"],["دعوة الأصدقاء","action:invite"],["حول التطبيق","action:about"]]}
+  {title:"الدعم والتواصل",icon:"🎧",items:[["الدعم","action:support"],["الشكاوى والمقترحات","action:feedback"],["دعوة الأصدقاء","action:invite"],["حول التطبيق","action:about"]]},
+  {title:"الإدارة",icon:"🛡️",items:[["لوحة تحكم المدير","action:admin"],["تعديل ترتيب الأقسام","services"],["إدارة الإعلانات","alam-ad-manager"],["إدارة الاشتراكات","adminSubscriptionPricingPanel"]],admin:true}
  ];
  const orderKey="alam_fb_menu_group_order_v1";
  const itemKey=id=>"alam_fb_menu_items_"+id+"_v1";
@@ -3866,9 +3896,6 @@ body:has(#appView:not(.hidden)) .basha-side-tools{display:flex}
  function buildAccordionMenu(host){
   if(!host)return;
   host.dataset.compactBuilt="1";host.innerHTML="";
-  const profile=document.createElement("button");profile.type="button";profile.className="basha-wallet-primary";profile.dataset.menuProfile="1";profile.innerHTML="<span>👤</span><strong>ملفي الشخصي</strong><small>بيانات الحساب · معلوماتي · مشترياتي</small>";
-  profile.addEventListener("click",()=>{if(typeof window.showPage==="function")window.showPage("profile");host.closest("#bashaDrawer")?.classList.remove("open");document.getElementById("bashaDrawerBackdrop")?.classList.remove("open");});
-  host.appendChild(profile);
   const sorted=readOrder();
   sorted.forEach((name,index)=>{
    const g=groups.find(x=>x.title===name);if(!g)return;
@@ -3924,7 +3951,7 @@ body:has(#appView:not(.hidden)) .basha-side-tools{display:flex}
   host.addEventListener("dragend",()=>{draggedGroup=null;draggedItem=null;});
  }
  function init(){
-  const drawer=document.getElementById("bashaDrawer"),nav=drawer?.querySelector("nav");
+  const drawer=document.getElementById("bashaDrawer"),nav=drawer?.querySelector(".kulshi-drawer-scroll");
   if(nav)buildAccordionMenu(nav);
   const profile=document.getElementById("profile");
   document.getElementById("bashaProfileNavigation")?.remove();
