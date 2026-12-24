@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#32106b"><meta name="application-name" content="كلشي يمك">
+<title>كلشي يمك | النسخة الجديدة التجريبية</title>
+<link rel="icon" href="../assets/kulshi-icon.svg"><link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div class="app-shell">
+<header class="topbar">
+  <button class="icon-button" id="menuButton" aria-label="القائمة">☰</button>
+  <a class="brand" href="#home" aria-label="كلشي يمك">
+    <img src="../assets/kulshi-logo.svg" alt="كلشي يمك">
+  </a>
+  <div class="top-actions"><button class="icon-button" id="searchButton" aria-label="بحث">⌕</button><button class="avatar" id="accountButton" aria-label="الحساب">👤</button></div>
+</header>
+<main id="mainContent">
+<section class="page active" id="home" aria-labelledby="homeTitle">
+  <div class="welcome-row"><div><p class="eyebrow">كل خدماتك بمكان واحد</p><h1 id="homeTitle">أهلاً بك في كلشي يمك</h1><p class="muted">اكتشف الخدمات والمتاجر القريبة منك.</p></div><div class="welcome-mark">K</div></div>
+  <label class="searchbar"><span>⌕</span><input id="globalSearch" type="search" placeholder="ابحث عن قسم أو خدمة أو منتج"><kbd>بحث</kbd></label>
+  <div class="quick-stats"><div><span>💳</span><b>محفظتك</b><small>إدارة رصيدك</small></div><div><span>📦</span><b>طلباتي</b><small>متابعة الطلبات</small></div><div><span>🔔</span><b>التنبيهات</b><small>آخر المستجدات</small></div></div>
+  <div class="section-heading"><div><p class="eyebrow">تصفح بسهولة</p><h2>الأقسام الرئيسية</h2></div><button class="text-button" data-page="sections">عرض الكل ←</button></div>
+  <div class="section-grid" id="homeSections">
+    <button class="section-tile" data-section="shopping"><span class="tile-icon purple">🛍️</span><b>تسوق ومنتجات</b><small>متاجر وعروض</small></button>
+    <button class="section-tile" data-section="taxi"><span class="tile-icon orange">🚕</span><b>تكسي وتوصيل</b><small>تنقل وتوصيل</small></button>
+    <button class="section-tile" data-section="medical"><span class="tile-icon blue">🩺</span><b>أطباء وصيدليات</b><small>خدمات صحية</small></button>
+    <button class="section-tile" data-section="traders"><span class="tile-icon green">🏪</span><b>تجار ومحلات</b><small>دليل الأعمال</small></button>
+    <button class="section-tile" data-section="offices"><span class="tile-icon violet">🏢</span><b>مكاتب وخدمات</b><small>خدمات متنوعة</small></button>
+    <button class="section-tile" data-section="energy"><span class="tile-icon yellow">☀️</span><b>طاقة وكهربائيات</b><small>طاقة شمسية</small></button>
+    <button class="section-tile" data-section="realestate"><span class="tile-icon teal">🏠</span><b>عقارات وبناء</b><small>بيع وإيجار</small></button>
+    <button class="section-tile" data-section="jobs"><span class="tile-icon pink">💼</span><b>وظائف وفرص</b><small>فرص عمل</small></button>
+    <button class="section-tile" data-section="booking"><span class="tile-icon sky">⚽</span><b>ملاعب وحجوزات</b><small>احجز موعدك</small></button>
+    <button class="section-tile" data-section="friday"><span class="tile-icon amber">🧺</span><b>سوق الجمعة</b><small>بيع وشراء</small></button>
+    <button class="section-tile" data-section="teachers"><span class="tile-icon indigo">🎓</span><b>المدرسين</b><small>تعليم ودروس</small></button>
+    <button class="section-tile" data-section="assistant"><span class="tile-icon aqua">✨</span><b>مساعد ذكي</b><small>مساعدة فورية</small></button>
+  </div>
+  <section class="feed-block"><div class="section-heading"><div><p class="eyebrow">آخر المستجدات</p><h2>منشورات المجتمع</h2></div><button class="text-button" data-page="posts">عرض المنشورات ←</button></div><div class="empty-card"><span>📰</span><b>ستظهر المنشورات الجديدة هنا</b><small>تصفح محتوى المجتمع بعد تسجيل الدخول.</small></div></section>
+</section>
+<section class="page" id="sections"><div class="page-title"><p class="eyebrow">اكتشف خدماتنا</p><h1>جميع الأقسام</h1></div><div class="section-grid" id="allSections"></div></section>
+<section class="page" id="store"><div class="page-title"><p class="eyebrow">تسوق بأمان</p><h1>المتجر</h1></div><div class="empty-card"><span>🛍️</span><b>المنتجات والعروض</b><small>ستظهر المنتجات المتاحة من المتاجر المعتمدة.</small></div></section>
+<section class="page" id="posts"><div class="page-title"><p class="eyebrow">مجتمع كلشي يمك</p><h1>المنشورات</h1></div><div class="empty-card"><span>💬</span><b>منشورات المجتمع</b><small>ستظهر المنشورات العامة بعد تحميلها من حسابك.</small></div></section>
+<section class="page" id="profile"><div class="page-title"><p class="eyebrow">إعداداتك ومعلوماتك</p><h1>حسابي</h1></div><div class="profile-card"><div class="avatar large">👤</div><div><b>حساب المستخدم</b><small>تسجيل الدخول مطلوب لعرض بيانات الحساب.</small></div></div><div class="settings-list"><button>المعلومات الشخصية <span>←</span></button><button>المحفظة والعمليات <span>←</span></button><button>اللغة والمظهر <span>←</span></button><button>الخصوصية والأمان <span>←</span></button></div></section>
+<section class="page" id="detail"><button class="back-link" data-page="home">← العودة للرئيسية</button><div class="page-title"><p class="eyebrow">القسم المختار</p><h1 id="detailTitle">القسم</h1></div><div class="empty-card"><span>📂</span><b>قائمة القسم</b><small>سيتم ربط محتوى هذا القسم ببياناته الحالية في مرحلة التكامل.</small></div></section>
+</main>
+<nav class="bottom-nav" aria-label="التنقل الرئيسي">
+<button data-page="home" class="active"><span>⌂</span><small>الرئيسية</small></button><button data-page="sections"><span>▦</span><small>الأقسام</small></button><button data-page="store"><span>🛍️</span><small>المتجر</small></button><button data-page="posts"><span>▤</span><small>المنشورات</small></button><button data-page="profile"><span>♙</span><small>حسابي</small></button>
+</nav>
+</div>
+<script src="./app.js"></script>
+</body></html>
