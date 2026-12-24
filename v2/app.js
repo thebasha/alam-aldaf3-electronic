@@ -131,7 +131,43 @@
     root.innerHTML = '<div class="data-note">جارٍ تحميل المحفظة من الخدمة الحالية…</div>';
     try {
       const wallet = await window.KulshiData.getMyWallet();
-      root.innerHTML = wallet ? '<article class="data-card"><strong>محفظتك الحالية</strong><p>الرصيد: '+escapeHtml(new Intl.NumberFormat("ar-IQ").format(Number(wallet.balanceIQD || 0)))+' د.ع</p><p>هذه محفظة المستخدم الحالية. محفظة عمولة مقدم النقل الجديدة لم تُفعّل بعد.</p></article>' : '<div class="data-note">لم تُرجع خدمة المحفظة بيانات لهذا الحساب.</div>';
+      if (!wallet) { root.innerHTML = '<div class="data-note">لم تُرجع خدمة المحفظة بيانات لهذا الحساب.</div>'; return; }
+      root.innerHTML = '<article class="data-card"><strong>محفظتك الحالية</strong><p>الرصيد: <b>'+escapeHtml(new Intl.NumberFormat("ar-IQ").format(Number(wallet.balanceIQD || 0)))+' د.ع</b></p><p>عمولة الشحن والسحب: 1% من المبلغ. في السحب تضاف العمولة فوق مبلغ الاستلام.</p></article>'+
+      '<article class="data-card"><strong>طلب شحن المحفظة</strong><div class="auth-grid"><label>مبلغ الشحن بالدينار<input id="walletDepositAmount" type="number" min="1000" step="1000" value="10000"></label><label>طريقة الدفع<select id="walletDepositMethod"><option value="zaincash">زين كاش</option><option value="superqi">سوبر كي</option><option value="qi_card">بطاقة Qi</option><option value="bank_transfer">تحويل مصرفي</option><option value="other">أخرى</option></select></label><label style="grid-column:1/-1">مرجع العملية<input id="walletDepositReference" maxlength="120" placeholder="مرجع الدفع"></label></div><p id="walletDepositQuote" class="muted">العمولة 1% تضاف فوق مبلغ الشحن.</p><button id="walletDepositSubmit" class="auth-actions-button">إرسال طلب الشحن</button></article>'+
+      '<article class="data-card"><strong>طلب سحب المحفظة</strong><div class="auth-grid"><label>المبلغ الذي تريد استلامه<input id="walletWithdrawAmount" type="number" min="1000" step="1000" value="10000"></label><label>طريقة السحب<select id="walletWithdrawMethod"><option value="zaincash">زين كاش</option><option value="superqi">سوبر كي</option><option value="bank_transfer">تحويل مصرفي</option><option value="other">أخرى</option></select></label><label style="grid-column:1/-1">بيانات الاستلام<input id="walletWithdrawDestination" maxlength="120" placeholder="رقم المحفظة أو الحساب"></label></div><p id="walletWithdrawQuote" class="muted">المبلغ المطلوب + عمولة 1% = إجمالي الخصم.</p><button id="walletWithdrawSubmit" class="auth-actions-button">إرسال طلب السحب</button><p id="walletActionsMessage" class="muted" aria-live="polite"></p></article>';
+      const updateQuotes = () => {
+        const deposit = Number($("walletDepositAmount")?.value || 0), withdraw = Number($("walletWithdrawAmount")?.value || 0);
+        if ($("walletDepositQuote")) $("walletDepositQuote").textContent = "عمولة الشحن 1%: "+new Intl.NumberFormat("ar-IQ").format(Math.round(deposit*0.01))+" د.ع · إجمالي الدفع: "+new Intl.NumberFormat("ar-IQ").format(deposit+Math.round(deposit*0.01))+" د.ع.";
+        if ($("walletWithdrawQuote")) $("walletWithdrawQuote").textContent = "عمولة السحب 1%: "+new Intl.NumberFormat("ar-IQ").format(Math.round(withdraw*0.01))+" د.ع · إجمالي الخصم: "+new Intl.NumberFormat("ar-IQ").format(withdraw+Math.round(withdraw*0.01))+" د.ع · تستلم كامل المبلغ المطلوب.";
+      };
+      updateQuotes();
+      root.oninput = event => { if (event.target.id==="walletDepositAmount" || event.target.id==="walletWithdrawAmount") updateQuotes(); };
+      root.onclick = async event => {
+        const message=$("walletActionsMessage");
+        if (event.target.closest("#walletDepositSubmit")) {
+          const button=event.target.closest("#walletDepositSubmit");button.disabled=true;
+          try {
+            const result=await window.KulshiFirebase.callable("requestWalletDeposit",{
+              amountIQD:Number($("walletDepositAmount").value),method:$("walletDepositMethod").value,
+              reference:$("walletDepositReference").value.trim(),requestId:(crypto.randomUUID?crypto.randomUUID().replace(/-/g,""):"dep"+Date.now())
+            });
+            message.textContent="طلب الشحن قيد المراجعة. عمولة: "+result.commissionIQD+" د.ع · إجمالي الدفع: "+result.totalDueIQD+" د.ع.";
+          } catch(error) { message.textContent=error.message||"تعذر إرسال طلب الشحن."; }
+          finally { button.disabled=false; }
+        }
+        if (event.target.closest("#walletWithdrawSubmit")) {
+          const button=event.target.closest("#walletWithdrawSubmit");button.disabled=true;
+          try {
+            const result=await window.KulshiFirebase.callable("requestWalletWithdrawal",{
+              amountIQD:Number($("walletWithdrawAmount").value),method:$("walletWithdrawMethod").value,
+              destination:$("walletWithdrawDestination").value.trim(),requestId:(crypto.randomUUID?crypto.randomUUID().replace(/-/g,""):"wd"+Date.now())
+            });
+            message.textContent="طلب السحب قيد المراجعة. تستلم: "+result.payoutAmountIQD+" د.ع · العمولة: "+result.commissionIQD+" د.ع · إجمالي الخصم: "+result.totalDebitIQD+" د.ع.";
+            await loadWallet();
+          } catch(error) { message.textContent=error.message||"تعذر إرسال طلب السحب."; }
+          finally { button.disabled=false; }
+        }
+      };
     } catch (error) { renderError("profileDataResults", error); }
   }
   async function loadAdmin() {
