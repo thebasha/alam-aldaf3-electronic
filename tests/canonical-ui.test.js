@@ -7,21 +7,21 @@ const launcher = readFileSync("index.html", "utf8");
 const personal = readFileSync("kulshi-personal-features.js", "utf8");
 const prepare = readFileSync("scripts/prepare-web-assets.js", "utf8");
 
-test("homepage has the approved fourteen-category grid in exactly two rows of seven", () => {
-  const marker = launcher.indexOf('<!-- KULSHI HOME 14-CATEGORY GRID 7x2 OVERRIDE v1 -->');
-  assert.notEqual(marker, -1, "the approved seven-by-two grid must exist");
+test("homepage has the approved fourteen-category horizontal strip with four visible tiles", () => {
   const scriptMarker = launcher.indexOf('<!-- KULSHI HOME 14-CATEGORY HORIZONTAL STRIP v1 -->');
+  assert.notEqual(scriptMarker, -1, "the horizontal category strip must exist");
   const scriptStart = launcher.indexOf('const categories=[', scriptMarker);
   const scriptEnd = launcher.indexOf('];', scriptStart);
   assert.notEqual(scriptStart, -1);
   assert.notEqual(scriptEnd, -1);
-  const entries = launcher.slice(scriptStart, scriptEnd).match(/\{id:"[^"]+"/g) || [];
-  assert.equal(entries.length, 14, "the homepage must contain exactly fourteen approved categories");
-  const gridCss = launcher.slice(marker);
-  assert.match(gridCss, /grid-template-columns:repeat\(7,minmax\(0,1fr\)\)!important/);
-  assert.match(gridCss, /grid-template-rows:repeat\(2,minmax\(/);
-  assert.match(gridCss, /overflow-x:visible!important/);
-  assert.match(gridCss, /flex-direction:column!important/);
+  const entries = launcher.slice(scriptStart, scriptEnd).match(/\\{id:"[^"]+"/g) || [];
+  assert.equal(entries.length, 14, "the homepage must contain exactly fourteen categories");
+  assert.match(launcher, /kulshi-home-category-four-across-v7/);
+  assert.match(launcher, /flex:0 0 calc\\(\\(100% - 21px\\)\\/4\\)!important/);
+  assert.match(launcher, /overflow-x:auto!important/);
+  assert.match(launcher, /kulshi-home-category-smooth-longpress-v9/);
+  assert.match(launcher, /scroll-snap-type:none!important/);
+  assert.match(launcher, /setTimeout\\(\\(\\)=>\\{[\\s\\S]{0,120}480\\)/);
 });
 
 test("canonical stylesheet loads after legacy styles and is packaged for web and Android", () => {
