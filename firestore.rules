@@ -730,15 +730,8 @@ service cloud.firestore {
       allow read: if isAdmin()
         || (signedIn() && resource.data.customerUid == request.auth.uid)
         || (activeTaxi() && (resource.data.status == 'pending' || resource.data.acceptedBy == request.auth.uid));
-      allow update: if isAdmin()
-        || (activeTaxi()
-          && resource.data.status == 'pending'
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'acceptedBy', 'taxiPhone', 'acceptedAt', 'updatedAt'])
-          && request.resource.data.status == 'accepted'
-          && request.resource.data.acceptedBy == request.auth.uid
-          && request.resource.data.taxiPhone is string
-          && request.resource.data.updatedAt == request.time
-          && request.resource.data.acceptedAt == request.time);
+      // Request acceptance is performed only by the trusted callable transaction, which also charges the provider wallet.
+      allow update: if isAdmin();
       allow delete: if isAdmin();
     }
 
@@ -799,16 +792,8 @@ service cloud.firestore {
           && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.driverOnline == true
           && resource.data.governorate == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.taxiGovernorate
           && resource.data.status == 'pending');
-      allow update: if isAdmin()
-        || (signedIn()
-          && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.requestedRole == 'taxi'
-          && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.driverOnline == true
-          && resource.data.governorate == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.taxiGovernorate
-          && resource.data.status == 'pending'
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','driverUid','acceptedAt'])
-          && request.resource.data.status == 'accepted'
-          && request.resource.data.driverUid == request.auth.uid
-          && request.resource.data.acceptedAt == request.time);
+      // Request acceptance is performed only by the trusted callable transaction, which also charges the provider wallet.
+      allow update: if isAdmin();
       allow delete: if isAdmin();
     }
 
@@ -1591,6 +1576,40 @@ service cloud.firestore {
             && request.resource.data.mediaUrl.size() <= 3000;
         }
       }
+    }
+
+
+    // Transport provider balances are server-managed. Clients may read only their own wallet and ledger.
+    match /providerWallets/{uid} {
+      allow read: if owns(uid) || isAdmin();
+      allow write: if false;
+    }
+    match /providerWalletTransactions/{transactionId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /transportProviderTopUpRequests/{requestId} {
+      allow create: if owns(request.resource.data.uid)
+        && request.resource.data.keys().hasOnly(['uid','amountIQD','method','reference','status','currency','createdAt'])
+        && request.resource.data.amountIQD is int
+        && request.resource.data.amountIQD >= 1000
+        && request.resource.data.amountIQD <= 50000000
+        && request.resource.data.method in ['zaincash','superqi','qi_card','bank_transfer','other']
+        && request.resource.data.reference is string
+        && request.resource.data.reference.size() >= 3
+        && request.resource.data.reference.size() <= 120
+        && request.resource.data.status == 'pending_review'
+        && request.resource.data.currency == 'IQD';
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update, delete: if false;
+    }
+    match /transportProviderPackages/{packageId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.enabled == true);
+      allow write: if false;
+    }
+    match /transportProviderSettings/{settingId} {
+      allow read: if signedIn();
+      allow write: if false;
     }
 
     match /{document=**} {
