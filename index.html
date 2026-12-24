@@ -1538,6 +1538,62 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
 }
 </style>
 
+
+<style id="kulshi-home-subcategory-rail-v1">
+#appView #home #kulshiHomeSubcategoryRail{display:block!important;width:100%;margin:7px 0 12px;padding:8px 0 10px;background:linear-gradient(180deg,#f8fbff,#edf4fc);border:1px solid #d6e3f2;border-radius:13px;box-sizing:border-box;overflow:hidden}
+#appView #home .kulshi-home-subcategory-track{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:stretch;gap:8px;width:100%;overflow-x:auto;overflow-y:hidden;padding:2px 10px 7px;box-sizing:border-box;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:thin;direction:rtl}
+#appView #home .kulshi-home-subcategory-item{display:flex!important;flex:0 0 116px!important;width:116px;min-width:116px;min-height:82px;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:8px 7px;border:1px solid #d8e3f1;border-radius:12px;background:#fff;color:#173b67;box-shadow:0 2px 7px #173e6810;text-align:center;white-space:normal;cursor:pointer;scroll-snap-align:start}
+#appView #home .kulshi-home-subcategory-item .kulshi-sub-icon{font-size:23px;line-height:1.2}
+#appView #home .kulshi-home-subcategory-item strong{font-size:11px;line-height:1.35;font-weight:900}
+#appView #home .kulshi-home-subcategory-item small{font-size:9px;line-height:1.3;color:#61758f}
+#appView #home .kulshi-home-subcategory-track::-webkit-scrollbar{height:4px}
+#appView #home .kulshi-home-subcategory-track::-webkit-scrollbar-thumb{background:#9db6d4;border-radius:9px}
+@media(min-width:700px){#appView #home .kulshi-home-subcategory-item{flex-basis:150px!important;width:150px;min-width:150px;min-height:88px}#appView #home .kulshi-home-subcategory-item strong{font-size:12px}}
+</style>
+<script id="kulshi-home-subcategory-rail-v1-script">
+(function(){
+ "use strict";
+ const items=[
+  {id:"phones",icon:"📱",title:"هواتف وإكسسوارات",desc:"هواتف ذكية وإكسسوارات وقطع غيار",filter:"accessories"},
+  {id:"property",icon:"🏠",title:"عقارات ومنازل",desc:"بيع وإيجار العقارات والشقق والأراضي",filter:"property"},
+  {id:"vehicles",icon:"🚗",title:"دراجات وسيارات",desc:"سيارات ودراجات وقطع غيار وإكسسوارات",filter:"vehicles"},
+  {id:"pets",icon:"🐦",title:"طيور الزينة والحيوانات الأليفة",desc:"طيور الزينة والقطط والكلاب والأسماك ومستلزماتها",filter:"pets"},
+  {id:"payments",icon:"💸",title:"خدمات الدفع",desc:"كل خدماتك المالية بمكان واحد: حوّل، استلم، ادفع، واشترِ"},
+  {id:"cards",icon:"💳",title:"البطاقات الإلكترونية",desc:"بطاقات شحن ومتاجر وألعاب رقمية",filter:"cards"},
+  {id:"entertainment",icon:"🎮",title:"ترفيه وألعاب",desc:"شحن ألعاب واشتراكات ومنصات ترفيه",filter:"games"},
+  {id:"telecom",icon:"📡",title:"اتصالات وباقات",desc:"رصيد وباقات إنترنت ومكالمات للشبكات العراقية"},
+  {id:"digital",icon:"✨",title:"الخدمات الرقمية والعروض",desc:"محافظ إلكترونية وخدمات واشتراكات وعروض",filter:"other"},
+  {id:"game-topup",icon:"🎮",title:"شحن الألعاب",desc:"شحن رصيد الألعاب ومعرّف اللاعب",filter:"games"},
+  {id:"apps",icon:"📲",title:"شحن البرامج والتطبيقات",desc:"شراء أو تفعيل البرامج والتطبيقات",filter:"other"},
+  {id:"google-play",icon:"▶️",title:"بطاقات Google Play",desc:"بطاقات رقمية لفئات متعددة",filter:"cards"},
+  {id:"app-store",icon:"🍎",title:"بطاقات App Store",desc:"بطاقات متجر Apple",filter:"cards"},
+  {id:"mobile-recharge",icon:"📡",title:"تعبئة خطوط الهاتف والإنترنت",desc:"تعبئة الرصيد وباقات الإنترنت"},
+  {id:"zain-cash",icon:"💸",title:"زين كاش",desc:"طلبات تحويل وإيداع وسحب زين كاش"},
+  {id:"mastercard",icon:"💳",title:"خدمات Mastercard",desc:"طلبات خدمات وبطاقات Mastercard"},
+  {id:"global-earnings",icon:"🌍",title:"سحب أرباح المواقع العالمية",desc:"تقديم طلبات سحب الأرباح بعد التحقق"},
+  {id:"phone-repair",icon:"🛠️",title:"تصليح الهواتف",desc:"تسجيل طلب صيانة ومتابعة حالته",page:"spareParts"},
+  {id:"app-guide",icon:"📘",title:"شرح التطبيق وميزاته",desc:"تعرف على الحسابات والخدمات وطريقة الاستخدام"}
+ ];
+ const root=document.getElementById("kulshiHomeSubcategoryTrack");
+ if(!root)return;
+ root.innerHTML=items.map(x=>'<button type="button" class="kulshi-home-subcategory-item" data-kulshi-subcategory="'+x.id+'"><span class="kulshi-sub-icon" aria-hidden="true">'+x.icon+'</span><strong>'+x.title+'</strong><small>'+x.desc+'</small></button>').join("");
+ root.addEventListener("click",e=>{
+  const b=e.target.closest("[data-kulshi-subcategory]");if(!b)return;
+  const item=items.find(x=>x.id===b.dataset.kulshiSubcategory);if(!item)return;
+  if(item.id==="app-guide"){const guide=document.querySelector('[data-app-guide],#appGuidePage,#helpPage');if(guide){if(typeof window.showPage==="function")window.showPage(guide.id);guide.scrollIntoView({behavior:"smooth",block:"start"});return;}}
+  if(item.id==="payments"||item.id==="telecom"||item.id==="mobile-recharge"||item.id==="zain-cash"||item.id==="mastercard"||item.id==="global-earnings"){if(typeof window.showPage==="function")window.showPage("wallet");return;}
+  if(item.page){if(typeof window.showPage==="function")window.showPage(item.page);return;}
+  if(typeof window.showPage==="function")window.showPage("customer-ads");
+  setTimeout(()=>{
+   const tab=item.filter?document.querySelector('#homeListingTabs [data-home-cat="'+item.filter+'"],#homeMainTabs [data-home-main-cat="'+item.filter+'"],[data-home-cat="'+item.filter+'"]'):null;
+   if(tab){tab.click();return;}
+   const search=document.getElementById("homeListingSearch")||document.getElementById("homeListingSearchSecondary");
+   if(search){search.value=item.title;search.dispatchEvent(new Event("input",{bubbles:true}));}
+  },140);
+ });
+})();
+</script>
+
 </head>
 <body>
 <style id="sadaqa-shortcut-style">
@@ -1657,6 +1713,10 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
     <button class="phone-section-icon" type="button" onclick="showPage('fridayMarketPage')"><span>📰</span><b>سوق الجمعة والمنشورات</b></button>
    </div>
   </section>
+
+  <nav id="kulshiHomeSubcategoryRail" class="kulshi-home-subcategory-rail" aria-label="التصنيفات والخدمات السريعة" dir="rtl">
+   <div class="kulshi-home-subcategory-track" id="kulshiHomeSubcategoryTrack"></div>
+  </nav>
   <div hidden aria-hidden="true">
    <span id="homeWalletBalance">0</span><span id="homeWalletNumber"></span>
    <div id="appContentFeed"><span id="appContentFeedCount"></span><div id="appContentFeedItems"></div></div>
