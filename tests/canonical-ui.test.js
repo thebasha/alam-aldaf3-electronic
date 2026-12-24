@@ -106,3 +106,14 @@ test("Friday Market comment payload, Firestore rules and Storage voice MIME type
   assert.ok(storageRules.includes("audio/(webm|mp4|mpeg|ogg|wav|aac|3gpp)(;[a-zA-Z0-9=.+-]+)*"));
   assert.match(storageRules, /audio\/\(webm\|mp4\|mpeg\|ogg\|wav\|aac\|3gpp\)\(;\[a-zA-Z0-9=\.\+-\]\+\)\*/);
 });
+
+test("login keeps Firebase local persistence without an inert remember-me checkbox", () => {
+  assert.match(launcher, /Auth\.Persistence\.LOCAL/);
+  assert.match(launcher, /يبقى تسجيل الدخول محفوظاً حتى تختار تسجيل الخروج/);
+  assert.doesNotMatch(launcher, /id="rememberLogin"/);
+  assert.match(launcher, /id="togglePasswordBtn"/);
+  assert.match(launcher, /id="forgotPasswordBtn"/);
+  assert.match(launcher, /id="facebookLoginBtn"/);
+  assert.match(launcher, /id="showPhoneLoginBtn"/);
+  assert.match(launcher, /id="adminModeBtn"/);
+});
