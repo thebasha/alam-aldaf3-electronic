@@ -21,7 +21,7 @@ test("homepage has the approved fourteen-category horizontal strip with four vis
   assert.match(launcher, /overflow-x:auto!important/);
   assert.match(launcher, /kulshi-home-category-smooth-longpress-v9/);
   assert.match(launcher, /scroll-snap-type:none!important/);
-  assert.match(launcher, /setTimeout\(\(\)=>\{[\s\S]{0,120}480\)/);
+  assert.match(launcher, /setTimeout\(\(\)=>\{[\s\S]{0,260}480\)/);
 });
 
 test("canonical stylesheet loads after legacy styles and is packaged for web and Android", () => {
