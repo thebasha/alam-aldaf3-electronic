@@ -3,8 +3,6 @@
  "use strict";
  const byId=id=>document.getElementById(id);
  function openSideMenu(){
-  const toggle=byId("bashaMenuToggle");
-  if(toggle){toggle.click();return;}
   if(typeof window.showPage==="function")window.showPage("mainSectionsPage");
  }
  function install(){
