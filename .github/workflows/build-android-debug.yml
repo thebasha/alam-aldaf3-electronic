@@ -31,7 +31,7 @@ on:
       - 'ota-updater.js'
       - 'ota-update-policy.js'
       - 'scripts/**'
-      - 'tests/ota-update-policy.test.js'
+      - 'tests/ota-update-policy.test.js'\n      - 'tests/canonical-ui.test.js'
       - '.github/workflows/build-android-debug.yml'
 
 permissions:
