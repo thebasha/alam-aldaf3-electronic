@@ -1,6 +1,8 @@
 name: Preview Firebase Hosting (Pull Request)
 
 on:
+  push:
+    branches: [ fix/home-grid-four-columns ]
   pull_request:
     branches: [ main ]
     types: [opened, synchronize, reopened]
@@ -9,18 +11,18 @@ permissions:
   contents: read
 
 concurrency:
-  group: firebase-hosting-preview-pr-${{ github.event.pull_request.number }}
+  group: firebase-hosting-preview-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   preview:
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout pull request source
+      - name: Checkout preview source
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.sha }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -40,12 +42,11 @@ jobs:
 
       - name: Deploy isolated preview channel (never production)
         id: preview
+        env:
+          CHANNEL_ID: pr-${{ github.event.pull_request.number || '124' }}
         run: |
-          npx firebase-tools hosting:channel:deploy pr-${{ github.event.pull_request.number }} --project alam-aldaf3-electronic-922f5 --expires 7d --non-interactive | tee preview-output.txt
-          URL="$(grep -Eo 'https://[A-Za-z0-9.-]+--[A-Za-z0-9.-]+\.web\.app' preview-output.txt | tail -n 1)"
-          if [ -z "$URL" ]; then
-            URL="$(grep -Eo 'https://[A-Za-z0-9.-]+\.web\.app' preview-output.txt | tail -n 1)"
-          fi
+          npx firebase-tools hosting:channel:deploy "$CHANNEL_ID" --project alam-aldaf3-electronic-922f5 --expires 7d --non-interactive | tee preview-output.txt
+          URL="$(grep -Eo 'https://[^[:space:]]+\.web\.app' preview-output.txt | tail -n 1)"
           if [ -z "$URL" ]; then
             echo "Firebase did not return a preview URL."
             cat preview-output.txt
