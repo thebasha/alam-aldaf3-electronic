@@ -60,7 +60,7 @@ test("V2 repositories do not directly mutate financial balances", () => {
 });
 
 test("provider wallet acceptance is server-authoritative and protected by Firestore rules", () => {
-  for (const name of ["ensureTransportProviderWallet", "requestTransportProviderTopUp", "reviewTransportProviderTopUp", "setTransportProviderBillingMode", "upsertTransportProviderPackage", "grantTransportProviderSubscription", "acceptTransportProviderRequest", "ensureTransportProviderWalletForUser"]) {
+  for (const name of ["ensureTransportProviderWallet", "requestTransportProviderTopUp", "reviewTransportProviderTopUp", "setTransportProviderBillingMode", "upsertTransportProviderPackage", "grantTransportProviderSubscription", "acceptTransportProviderRequest", "ensureTransportProviderWalletForUser", "setTransportProviderFee"]) {
     assert.ok(functions.includes("exports." + name + " = onCall"));
   }
   assert.ok(functions.includes("TRANSPORT_PROVIDER_FEE_IQD = 500"));
