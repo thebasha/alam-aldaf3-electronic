@@ -16,8 +16,9 @@ test("homepage shows all eighteen service categories as four-column square tiles
   assert.deepEqual(indexes, Array.from({ length: 18 }, (_, i) => i));
   assert.equal((launcher.match(/id="kulshiHomeCategoryGrid"/g) || []).length, 1,
     "there must be one homepage service grid");
-  assert.doesNotMatch(launcher, /kulshi-home-14-category-strip-v1-script/,
-    "the legacy renderer must not replace the approved eighteen service buttons");
+  assert.match(launcher, /kulshi-home-18-service-order-v2/);
+  assert.doesNotMatch(launcher, /grid\.innerHTML=markup/,
+    "the category-order controller must not replace the approved service buttons");
   assert.match(css, /FINAL HOME SECTION GRID OVERRIDE v3/);
   assert.match(css, /\.kulshi-sections-box \.phone-section-grid\{[\s\S]*?display:grid!important;[\s\S]*?grid-template-columns:repeat\(4,minmax\(0,1fr\)\)!important/);
   assert.match(css, /\.phone-section-grid>\.phone-section-icon\{[\s\S]*?aspect-ratio:1\/1!important/);
