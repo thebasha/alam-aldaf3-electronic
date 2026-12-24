@@ -722,3 +722,201 @@ exports.aiGenerateImage = onCall({ secrets: [OPENAI_API_KEY], timeoutSeconds: 12
   return { imageDataUrl: "data:image/png;base64," + encoded };
 });
 
+
+/* Transport-provider wallet: server-authoritative balance and acceptance flow.
+ * These callable endpoints must be deployed before the V2 client enables acceptance.
+ * Client Firestore writes are intentionally not used for balance changes.
+ */
+const TRANSPORT_PROVIDER_FEE_IQD = 500;
+function transportRequestId(value) {
+  return typeof value === "string" && /^[A-Za-z0-9_-]{12,100}$/.test(value);
+}
+function transportProviderWallet(uid) {
+  return db.doc("providerWallets/" + uid);
+}
+function transportProviderLedger(uid, requestCollection, requestId) {
+  const id = crypto.createHash("sha256").update(uid + ":" + requestCollection + ":" + requestId + ":provider-fee").digest("hex");
+  return { id, ref: db.doc("providerWalletTransactions/" + id) };
+}
+async function assertTransportProvider(uid) {
+  const snap = await db.doc("users/" + uid).get();
+  if (!snap.exists) throw new HttpsError("failed-precondition", "ملف مقدم الخدمة غير موجود.");
+  const profile = snap.data();
+  const role = profile.requestedRole || profile.accountType;
+  if (profile.accountType !== "taxi" && role !== "taxi" &&
+      !(Array.isArray(profile.capabilities) && (profile.capabilities.includes("delivery") || profile.capabilities.includes("taxi_delivery")))) {
+    throw new HttpsError("permission-denied", "هذه المحفظة مخصصة لمقدمي خدمات التكسي والتوصيل والنقليات المعتمدين.");
+  }
+  return profile;
+}
+exports.ensureTransportProviderWallet = onCall(async (request) => {
+  const uid = requireUser(request);
+  await assertTransportProvider(uid);
+  const ref = transportProviderWallet(uid);
+  await db.runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    if (!snap.exists) tx.create(ref, {
+      uid, balanceIQD: 0, currency: CURRENCY, status: "active",
+      billingMode: "per_order", subscriptionStatus: "inactive",
+      createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp()
+    });
+  });
+  const [wallet, settings] = await Promise.all([ref.get(), db.doc("transportProviderSettings/main").get()]);
+  return {
+    wallet: wallet.data(),
+    feeIQD: settings.exists ? Number(settings.data().feeIQD || TRANSPORT_PROVIDER_FEE_IQD) : TRANSPORT_PROVIDER_FEE_IQD
+  };
+});
+exports.requestTransportProviderTopUp = onCall(async (request) => {
+  const uid = requireUser(request);
+  await assertTransportProvider(uid);
+  const { amountIQD, method, reference, requestId } = request.data || {};
+  if (!Number.isSafeInteger(amountIQD) || amountIQD < 1000 || amountIQD > 50000000 ||
+      !transportRequestId(requestId) ||
+      !["zaincash", "superqi", "qi_card", "bank_transfer", "other"].includes(method) ||
+      typeof reference !== "string" || reference.trim().length < 3 || reference.trim().length > 120) {
+    throw new HttpsError("invalid-argument", "بيانات شحن رصيد مقدم الخدمة غير مكتملة.");
+  }
+  const id = crypto.createHash("sha256").update(uid + ":provider-topup:" + requestId).digest("hex");
+  const ref = db.doc("transportProviderTopUpRequests/" + id);
+  await db.runTransaction(async (tx) => {
+    const prior = await tx.get(ref);
+    if (prior.exists) return;
+    tx.create(ref, { uid, amountIQD, method, reference: reference.trim(), status: "pending_review", currency: CURRENCY, createdAt: FieldValue.serverTimestamp() });
+  });
+  return { success: true, status: "pending_review", amountIQD };
+});
+exports.reviewTransportProviderTopUp = onCall(async (request) => {
+  const adminUid = requireAdmin(request);
+  const { topUpId, decision } = request.data || {};
+  if (typeof topUpId !== "string" || !/^[a-f0-9]{64}$/.test(topUpId) || !["approve", "reject"].includes(decision)) {
+    throw new HttpsError("invalid-argument", "طلب مراجعة الشحن غير صالح.");
+  }
+  const ref = db.doc("transportProviderTopUpRequests/" + topUpId);
+  await db.runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    if (!snap.exists || snap.data().status !== "pending_review") throw new HttpsError("failed-precondition", "طلب الشحن غير موجود أو تمت مراجعته.");
+    const data = snap.data(), walletRef = transportProviderWallet(data.uid), wallet = await tx.get(walletRef);
+    if (!wallet.exists) throw new HttpsError("failed-precondition", "محفظة مقدم الخدمة غير مهيأة.");
+    const now = FieldValue.serverTimestamp();
+    if (decision === "approve") {
+      tx.update(walletRef, { balanceIQD: Number(wallet.data().balanceIQD || 0) + data.amountIQD, updatedAt: now });
+      tx.create(db.doc("providerWalletTransactions/" + topUpId + "_topup"), {
+        uid: data.uid, type: "top_up", amountIQD: data.amountIQD, topUpId, reviewedBy: adminUid, createdAt: now
+      });
+      tx.update(ref, { status: "approved", reviewedBy: adminUid, reviewedAt: now });
+    } else {
+      tx.update(ref, { status: "rejected", reviewedBy: adminUid, reviewedAt: now });
+    }
+  });
+  return { success: true, decision };
+});
+exports.setTransportProviderBillingMode = onCall(async (request) => {
+  const adminUid = requireAdmin(request);
+  const { uid, billingMode } = request.data || {};
+  if (typeof uid !== "string" || uid.length < 1 || uid.length > 128 || !["per_order", "subscription"].includes(billingMode)) {
+    throw new HttpsError("invalid-argument", "بيانات طريقة احتساب العمولة غير صالحة.");
+  }
+  const ref = transportProviderWallet(uid), snap = await ref.get();
+  if (!snap.exists) throw new HttpsError("not-found", "محفظة مقدم الخدمة غير موجودة.");
+  await ref.set({ billingMode, updatedBy: adminUid, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+  return { success: true, billingMode };
+});
+exports.upsertTransportProviderPackage = onCall(async (request) => {
+  const adminUid = requireAdmin(request);
+  const { packageId, title, priceIQD, durationDays, enabled } = request.data || {};
+  if (typeof packageId !== "string" || !/^[a-z0-9_-]{3,40}$/.test(packageId) ||
+      typeof title !== "string" || title.trim().length < 2 || title.length > 80 ||
+      !Number.isSafeInteger(priceIQD) || priceIQD < 1000 || priceIQD > 50000000 ||
+      !Number.isSafeInteger(durationDays) || durationDays < 1 || durationDays > 365 ||
+      typeof enabled !== "boolean") {
+    throw new HttpsError("invalid-argument", "بيانات باقة مقدم الخدمة غير صالحة.");
+  }
+  await db.doc("transportProviderPackages/" + packageId).set({
+    packageId, title: title.trim(), priceIQD, durationDays, enabled,
+    updatedBy: adminUid, updatedAt: FieldValue.serverTimestamp()
+  }, { merge: true });
+  return { success: true, packageId };
+});
+exports.grantTransportProviderSubscription = onCall(async (request) => {
+  const adminUid = requireAdmin(request);
+  const { uid, packageId, durationDays } = request.data || {};
+  if (typeof uid !== "string" || uid.length < 1 || uid.length > 128 ||
+      typeof packageId !== "string" || !/^[a-z0-9_-]{3,40}$/.test(packageId) ||
+      !Number.isSafeInteger(durationDays) || durationDays < 1 || durationDays > 365) {
+    throw new HttpsError("invalid-argument", "بيانات تفعيل الاشتراك غير صالحة.");
+  }
+  const ref = transportProviderWallet(uid), packageRef = db.doc("transportProviderPackages/" + packageId);
+  const [wallet, pack] = await Promise.all([ref.get(), packageRef.get()]);
+  if (!wallet.exists || !pack.exists || pack.data().enabled !== true) throw new HttpsError("failed-precondition", "المحفظة أو الباقة غير متاحة.");
+  const expiresAt = new Date(Date.now() + durationDays * 86400000);
+  await ref.set({
+    billingMode: "subscription", subscriptionStatus: "active", packageId,
+    subscriptionExpiresAt: expiresAt, updatedBy: adminUid, updatedAt: FieldValue.serverTimestamp()
+  }, { merge: true });
+  return { success: true, subscriptionStatus: "active", expiresAt: expiresAt.toISOString() };
+});
+exports.acceptTransportProviderRequest = onCall(async (request) => {
+  const uid = requireUser(request);
+  const { requestCollection, requestId, taxiPhone } = request.data || {};
+  if (!["taxiRequests", "transportRequests"].includes(requestCollection) || !transportRequestId(requestId)) {
+    throw new HttpsError("invalid-argument", "نوع الطلب أو رقمه غير صالح.");
+  }
+  const profile = await assertTransportProvider(uid);
+  if (requestCollection === "transportRequests" && profile.driverOnline !== true) {
+    throw new HttpsError("failed-precondition", "فعّل حالة استقبال الطلبات أولاً.");
+  }
+  const reqRef = db.collection(requestCollection).doc(requestId);
+  const walletRef = transportProviderWallet(uid);
+  const settingsRef = db.doc("transportProviderSettings/main");
+  const ledger = transportProviderLedger(uid, requestCollection, requestId);
+  const outcome = await db.runTransaction(async (tx) => {
+    const [req, wallet, settings, priorLedger] = await Promise.all([
+      tx.get(reqRef), tx.get(walletRef), tx.get(settingsRef), tx.get(ledger.ref)
+    ]);
+    if (!req.exists) throw new HttpsError("not-found", "الطلب غير موجود.");
+    if (!wallet.exists || wallet.data().status !== "active") throw new HttpsError("failed-precondition", "محفظة مقدم الخدمة غير مفعلة.");
+    const data = req.data();
+    if (data.status === "accepted" && (data.acceptedBy === uid || data.driverUid === uid) && priorLedger.exists) {
+      return { duplicate: true, billingMode: priorLedger.data().billingMode, balanceIQD: Number(wallet.data().balanceIQD || 0), feeIQD: Number(priorLedger.data().feeIQD || 0) };
+    }
+    if (data.status !== "pending") throw new HttpsError("failed-precondition", "هذا الطلب لم يعد متاحاً للقبول.");
+    if (requestCollection === "taxiRequests" && data.customerUid === uid) throw new HttpsError("permission-denied", "لا يمكنك قبول طلبك الشخصي.");
+    if (requestCollection === "transportRequests") {
+      if (data.governorate && profile.taxiGovernorate && data.governorate !== profile.taxiGovernorate) {
+        throw new HttpsError("permission-denied", "الطلب خارج نطاق المحافظة المسجل في حسابك.");
+      }
+    }
+    const billingMode = wallet.data().billingMode || "per_order";
+    const feeIQD = settings.exists ? Number(settings.data().feeIQD || TRANSPORT_PROVIDER_FEE_IQD) : TRANSPORT_PROVIDER_FEE_IQD;
+    let balanceIQD = Number(wallet.data().balanceIQD || 0);
+    if (billingMode === "per_order") {
+      if (!Number.isSafeInteger(feeIQD) || feeIQD < 0 || balanceIQD < feeIQD) {
+        throw new HttpsError("failed-precondition", "رصيدك لا يكفي لعمولة قبول الطلب البالغة " + TRANSPORT_PROVIDER_FEE_IQD + " د.ع. اشحن الرصيد أو اطلب تفعيل اشتراك مسبق.");
+      }
+      balanceIQD -= feeIQD;
+      tx.update(walletRef, { balanceIQD, updatedAt: FieldValue.serverTimestamp() });
+    } else if (billingMode === "subscription") {
+      const expiry = wallet.data().subscriptionExpiresAt;
+      const expiryDate = expiry && typeof expiry.toDate === "function" ? expiry.toDate() : (expiry instanceof Date ? expiry : null);
+      if (wallet.data().subscriptionStatus !== "active" || !expiryDate || expiryDate.getTime() <= Date.now()) {
+        throw new HttpsError("failed-precondition", "اشتراك مقدم الخدمة منتهٍ. جدّد الاشتراك أو حوّل طريقة الاحتساب إلى الرصيد.");
+      }
+    } else {
+      throw new HttpsError("failed-precondition", "طريقة احتساب عمولة مقدم الخدمة غير معروفة.");
+    }
+    const now = FieldValue.serverTimestamp();
+    if (requestCollection === "taxiRequests") {
+      tx.update(reqRef, { status: "accepted", acceptedBy: uid, taxiPhone: String(taxiPhone || profile.phone || "").slice(0, 40), acceptedAt: now, updatedAt: now });
+    } else {
+      tx.update(reqRef, { status: "accepted", driverUid: uid, acceptedAt: now });
+    }
+    tx.create(ledger.ref, {
+      uid, requestCollection, requestId, type: billingMode === "per_order" ? "order_fee" : "subscription_covered_order",
+      billingMode, feeIQD: billingMode === "per_order" ? feeIQD : 0,
+      balanceAfterIQD: balanceIQD, createdAt: now
+    });
+    return { duplicate: false, billingMode, feeIQD: billingMode === "per_order" ? feeIQD : 0, balanceIQD };
+  });
+  return { success: true, ...outcome };
+});
