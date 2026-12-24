@@ -1,0 +1,111 @@
+/* Razer-inspired storefront layer for Kulshi Yemak.
+   Presentation-only: keeps existing navigation handlers, Firebase data and business logic. */
+:root{
+  --kulshi-ink:#17131f;
+  --kulshi-night:#100d17;
+  --kulshi-panel:#211a2d;
+  --kulshi-purple:#8b5cf6;
+  --kulshi-purple-bright:#a78bfa;
+  --kulshi-line:rgba(167,139,250,.22);
+}
+#appView #home{
+  background:linear-gradient(180deg,#100d17 0%,#171321 38%,#f5f3fa 38%,#f5f3fa 100%)!important;
+  padding:0 12px 20px!important;
+  border-radius:0!important;
+}
+#appView #home .kulshi-sections-box{
+  padding:14px 0 8px!important;
+  margin:0!important;
+}
+#appView #home .kulshi-phone-launcher{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:9px!important;
+  padding:12px!important;
+  border:1px solid var(--kulshi-line)!important;
+  border-radius:20px!important;
+  background:linear-gradient(145deg,#211a2d,#171321)!important;
+  box-shadow:0 14px 32px rgba(18,10,30,.18)!important;
+}
+#appView #home .kulshi-phone-launcher .phone-section-icon{
+  position:relative!important;
+  min-height:94px!important;
+  padding:10px 4px!important;
+  gap:8px!important;
+  border:1px solid rgba(196,181,253,.16)!important;
+  border-radius:15px!important;
+  background:linear-gradient(155deg,#30253f,#211a2d)!important;
+  color:#f7f3ff!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.045),0 5px 12px rgba(0,0,0,.13)!important;
+  transition:transform .16s ease,border-color .16s ease,background .16s ease!important;
+}
+#appView #home .kulshi-phone-launcher .phone-section-icon:active{
+  transform:scale(.97)!important;
+  border-color:var(--kulshi-purple-bright)!important;
+}
+#appView #home .kulshi-phone-launcher .phone-section-icon>span{
+  width:43px!important;height:43px!important;
+  border-radius:13px!important;
+  background:linear-gradient(145deg,#6841a8,#392451)!important;
+  color:#fff!important;
+  font-size:25px!important;
+  box-shadow:0 5px 14px rgba(139,92,246,.2)!important;
+}
+#appView #home .kulshi-phone-launcher .phone-section-icon>b{
+  color:#f5efff!important;
+  font-size:10px!important;
+  line-height:1.35!important;
+  font-weight:800!important;
+}
+/* Taxi is a dedicated, prominent service tile, while retaining its original action. */
+#appView #home .kulshi-phone-launcher .phone-section-icon[onclick*="showPage('transport')"]{
+  grid-column:1/-1!important;
+  order:-1!important;
+  min-height:88px!important;
+  flex-direction:row!important;
+  justify-content:flex-start!important;
+  gap:14px!important;
+  padding:14px 16px!important;
+  border:1px solid rgba(196,181,253,.48)!important;
+  border-radius:18px!important;
+  background:linear-gradient(110deg,#6d3db5 0%,#40245f 55%,#211a2d 100%)!important;
+  box-shadow:0 10px 24px rgba(83,45,130,.28)!important;
+  text-align:right!important;
+}
+#appView #home .kulshi-phone-launcher .phone-section-icon[onclick*="showPage('transport')"]>span{
+  width:58px!important;height:58px!important;flex:0 0 58px!important;
+  border-radius:17px!important;background:rgba(255,255,255,.16)!important;
+  font-size:32px!important;
+}
+#appView #home .kulshi-phone-launcher .phone-section-icon[onclick*="showPage('transport')"]>b{
+  font-size:15px!important;color:#fff!important;
+}
+#appView #home .kulshi-phone-launcher .phone-section-icon[onclick*="showPage('transport')"]:after{
+  content:"اطلب مشوارك أو توصيلك الآن  ←";
+  display:block!important;margin-inline-start:auto!important;
+  color:#eee3ff!important;font-size:10px!important;font-weight:700!important;
+}
+#appView #home #homeCustomerListingsPreview{
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:7px!important;
+}
+#appView #home #homeCustomerListingsPreview .store-item,
+#appView #home #homeCustomerListingsPreview>*{
+  border:1px solid #e8e2f0!important;
+  border-radius:13px!important;
+  box-shadow:0 5px 16px rgba(31,18,47,.07)!important;
+}
+#appView #home .section-head{
+  margin:14px 2px 9px!important;
+}
+@media(max-width:360px){
+  #appView #home{padding-inline:8px!important}
+  #appView #home .kulshi-phone-launcher{gap:6px!important;padding:8px!important}
+  #appView #home .kulshi-phone-launcher .phone-section-icon{min-height:84px!important}
+  #appView #home .kulshi-phone-launcher .phone-section-icon[onclick*="showPage('transport')"]{min-height:82px!important}
+  #appView #home .kulshi-phone-launcher .phone-section-icon[onclick*="showPage('transport')"]:after{font-size:9px!important}
+}
+@media(min-width:650px){
+  #appView #home .kulshi-phone-launcher{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+  #appView #home .kulshi-phone-launcher .phone-section-icon[onclick*="showPage('transport')"]{grid-column:1/-1!important}
+}
