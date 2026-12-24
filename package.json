@@ -13,7 +13,8 @@
     "build:ota": "npm run build:web && npm run prepare:web-assets",
     "package:ota": "node scripts/package-ota.js",
     "test:ota": "node --test tests/ota-update-policy.test.js",
-    "test:ui": "node --test tests/canonical-ui.test.js"
+    "test:ui": "node --test tests/canonical-ui.test.js",
+    "test:providers": "node --test tests/payment-provider-catalog.test.js"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",
