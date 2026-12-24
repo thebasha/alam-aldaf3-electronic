@@ -7,6 +7,7 @@ const js = fs.readFileSync("v2/app.js", "utf8");
 const firebase = fs.readFileSync("v2/firebase.js", "utf8");
 const repositories = fs.readFileSync("v2/repositories.js", "utf8");
 const transportUi = fs.readFileSync("v2/transport-provider.js", "utf8");
+const orderForms = fs.readFileSync("v2/order-forms.js", "utf8");
 const functions = fs.readFileSync("functions/index.js", "utf8");
 const rules = fs.readFileSync("firestore.rules", "utf8");
 
@@ -53,6 +54,9 @@ test("V2 repositories do not directly mutate financial balances", () => {
   assert.ok(repositories.includes('callable("ensureWallet"'));
   assert.ok(transportUi.includes("acceptTransportProviderRequest"));
   assert.ok(transportUi.includes("requestTransportProviderTopUp"));
+  assert.ok(orderForms.includes("renderDigitalTopup"));
+  assert.ok(orderForms.includes("renderPromotion"));
+  assert.ok(rules.includes("match /promotionRequests/{requestId}"));
 });
 
 test("provider wallet acceptance is server-authoritative and protected by Firestore rules", () => {
