@@ -800,6 +800,13 @@ service cloud.firestore {
       // Request acceptance is performed only by the trusted callable transaction, which also charges the provider wallet.
       allow update: if isAdmin();
       allow delete: if isAdmin();
+      match /offers/{providerUid} {
+        allow get, list: if isAdmin()
+          || (signedIn() && get(/databases/$(database)/documents/transportRequests/$(requestId)).data.customerUid == request.auth.uid)
+          || (signedIn() && providerUid == request.auth.uid);
+        // Offers and their status are written only by trusted callable functions.
+        allow create, update, delete: if false;
+      }
     }
 
     // Profile visitors: each visitor keeps one record per viewed profile.
