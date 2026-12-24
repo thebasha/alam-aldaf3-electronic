@@ -88,3 +88,10 @@ test("Friday Market has a working rule-compatible post publisher and matching me
   assert.match(launcher, /file\.size>=25\*1024\*1024/);
   assert.doesNotMatch(launcher, /file\.size>50\*1024\*1024/);
 });
+
+test("Friday Market group chat media limits match Storage rules and cap videos at one minute", () => {
+  assert.match(launcher, /function videoSeconds\(file\)/);
+  assert.match(launcher, /await videoSeconds\(file\)>60/);
+  assert.match(launcher, /file\.size>=25\*1024\*1024/);
+  assert.doesNotMatch(launcher, /file\.size>50\*1024\*1024/);
+});
