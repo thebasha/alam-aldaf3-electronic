@@ -772,7 +772,7 @@ service cloud.firestore {
 
     match /transportRequests/{requestId} {
       allow create: if signedIn()
-        && request.resource.data.keys().hasOnly(['customerUid','contact','kind','pickup','governorate','destination','destinationCoords','notes','status','createdAt'])
+        && request.resource.data.keys().hasOnly(['customerUid','contact','kind','pickup','pickupText','governorate','destination','destinationText','destinationCoords','notes','status','createdAt'])
         && request.resource.data.customerUid == request.auth.uid
         && request.resource.data.contact is string && request.resource.data.contact.size() >= 7 && request.resource.data.contact.size() <= 40
         && request.resource.data.kind in ['taxi','delivery','cargo']
@@ -782,6 +782,11 @@ service cloud.firestore {
         && request.resource.data.pickup.lng >= -180 && request.resource.data.pickup.lng <= 180
         && request.resource.data.governorate is string && request.resource.data.governorate.size() > 0 && request.resource.data.governorate.size() <= 50
         && request.resource.data.destination is string && request.resource.data.destination.size() >= 4 && request.resource.data.destination.size() <= 250
+        && request.resource.data.pickupText is string && request.resource.data.pickupText.size() >= 4 && request.resource.data.pickupText.size() <= 250
+        && request.resource.data.destinationText is string && request.resource.data.destinationText.size() >= 4 && request.resource.data.destinationText.size() <= 250
+        && request.resource.data.destinationCoords is map
+        && request.resource.data.destinationCoords.lat is number && request.resource.data.destinationCoords.lat >= -90 && request.resource.data.destinationCoords.lat <= 90
+        && request.resource.data.destinationCoords.lng is number && request.resource.data.destinationCoords.lng >= -180 && request.resource.data.destinationCoords.lng <= 180
         && request.resource.data.notes is string && request.resource.data.notes.size() <= 500
         && request.resource.data.status == 'pending'
         && request.resource.data.createdAt == request.time;
