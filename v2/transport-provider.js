@@ -22,12 +22,39 @@
   }
   async function renderCustomer(rootId,user) {
     const root=$(rootId), db=window.KulshiFirebase.db;
-    root.innerHTML='<section class="data-card"><strong>طلب تكسي أو توصيل أو نقل أغراض</strong><p>حدد موقع الاستلام عبر GPS، ثم اكتب المحافظة والوجهة. الطلب يذهب إلى مقدمي الخدمة المتاحين.</p><div class="auth-grid"><label>نوع الخدمة<select id="transportKind"><option value="taxi">تكسي أشخاص</option><option value="delivery">توصيل طلبات</option><option value="cargo">نقل أغراض/حمولة</option></select></label><label>رقم التواصل<input id="transportContact" type="tel" maxlength="40" placeholder="07xxxxxxxxx"></label><label>المحافظة<input id="transportGovernorate" maxlength="50" placeholder="مثال: الأنبار"></label><label>مكان الوصول بالتفصيل<input id="transportDestination" maxlength="250" placeholder="المدينة، الحي، الشارع، أقرب نقطة"></label><label style="grid-column:1/-1">ملاحظات إضافية<textarea id="transportNotes" maxlength="500"></textarea></label></div><button id="transportGetLocation" class="auth-actions-button">تحديد موقع الاستلام GPS</button><p id="transportLocationStatus" class="muted">لم يتم تحديد موقع الاستلام.</p><button id="transportSubmit" class="auth-actions-button">إرسال طلب النقل</button><p id="transportMessage" class="muted"></p></section><section class="data-list"><strong>طلباتي السابقة</strong><div id="transportHistory">جارٍ التحميل…</div></section>';
-    let pickup=null;
-    const $=id=>document.getElementById(id);
+    root.innerHTML='<section class="data-card"><strong>طلب تكسي أو توصيل أو نقل أغراض</strong><p>حدد الانطلاق والوجهة على الخريطة، واكتب وصفاً واضحاً لكل موقع. لا يُرسل الطلب قبل اكتمال النقطتين.</p><div class="auth-grid"><label>نوع الخدمة<select id="transportKind"><option value="taxi">تكسي أشخاص</option><option value="delivery">توصيل طلبات</option><option value="cargo">نقل أغراض/حمولة</option></select></label><label>رقم التواصل<input id="transportContact" type="tel" maxlength="40" placeholder="07xxxxxxxxx"></label><label>المحافظة<input id="transportGovernorate" maxlength="50" placeholder="مثال: الأنبار"></label></div><div class="transport-map-controls"><button id="transportChoosePickup" type="button" class="secondary">تحديد نقطة الانطلاق</button><button id="transportChooseDestination" type="button" class="secondary">تحديد الوجهة</button><button id="transportGetLocation" type="button" class="secondary">استخدم موقعي للانطلاق</button></div><p id="transportMapHint" class="transport-map-hint">اختر نقطة الانطلاق أو الوجهة ثم اضغط على الخريطة. يمكنك استخدام GPS للانطلاق.</p><div id="transportMap" role="application" aria-label="خريطة تحديد الانطلاق والوجهة"></div><div class="auth-grid"><label>وصف موقع الانطلاق<input id="transportPickupText" maxlength="250" placeholder="المحافظة، القضاء، الحي، أقرب نقطة"></label><label>وصف الوجهة بالتفصيل<input id="transportDestination" maxlength="250" placeholder="المحافظة، القضاء، الحي، الشارع"></label><label style="grid-column:1/-1">ملاحظات إضافية<textarea id="transportNotes" maxlength="500"></textarea></label></div><p id="transportLocationStatus" class="muted">لم يتم تحديد النقطتين بعد.</p><button id="transportSubmit" class="auth-actions-button">إرسال طلب النقل</button><p id="transportMessage" class="muted" aria-live="polite"></p></section><section class="data-list"><strong>طلباتي السابقة</strong><div id="transportHistory">جارٍ التحميل…</div></section>';
+    let pickup=null,destinationCoords=null,selectionMode="pickup",map=null,pickupMarker=null,destinationMarker=null;
+    const setStatus=()=>{$("transportLocationStatus").textContent=(pickup?"تم تحديد الانطلاق":"الانطلاق غير محدد")+" · "+(destinationCoords?"تم تحديد الوجهة":"الوجهة غير محددة");};
+    function markerIcon(label,color){
+      return L.divIcon({className:"transport-map-marker",html:'<div style="background:'+color+';color:white;border:2px solid white;border-radius:20px;padding:6px 9px;box-shadow:0 2px 8px #0005;white-space:nowrap">'+label+'</div>',iconSize:null,iconAnchor:[28,18]});
+    }
+    function setPoint(which,point){
+      const valid=point&&Number.isFinite(point.lat)&&Number.isFinite(point.lng)&&Math.abs(point.lat)<=90&&Math.abs(point.lng)<=180;
+      if(!valid)throw new Error("إحداثيات الموقع غير صالحة.");
+      if(which==="pickup"){
+        pickup={lat:point.lat,lng:point.lng,updatedAt:Date.now(),source:"user_selection"};
+        if(pickupMarker)pickupMarker.remove();
+        pickupMarker=L.marker([point.lat,point.lng],{icon:markerIcon("الانطلاق","#1769aa")}).addTo(map);
+      }else{
+        destinationCoords={lat:point.lat,lng:point.lng,updatedAt:Date.now(),source:"user_selection"};
+        if(destinationMarker)destinationMarker.remove();
+        destinationMarker=L.marker([point.lat,point.lng],{icon:markerIcon("الوجهة","#b45309")}).addTo(map);
+      }
+      setStatus();
+    }
+    if(window.L){
+      map=L.map("transportMap",{scrollWheelZoom:false}).setView([33.3152,44.3661],6);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);
+      map.on("click",event=>{try{setPoint(selectionMode,event.latlng);$("transportMapHint").textContent=selectionMode==="pickup"?"تم تحديد الانطلاق. اختر الوجهة لتحديد النقطة الثانية.":"تم تحديد الوجهة. راجع الوصف النصي قبل الإرسال.";}catch(error){$("transportMapHint").textContent=error.message;}});
+      setTimeout(()=>map.invalidateSize(),120);
+    }else{
+      $("transportMapHint").textContent="تعذر تحميل الخريطة. تحقق من الاتصال ثم أعد فتح القسم؛ لن يتم إرسال طلب بإحداثيات غير محددة.";
+    }
+    $("transportChoosePickup").addEventListener("click",()=>{selectionMode="pickup";$("transportMapHint").textContent="اضغط على الخريطة لتحديد نقطة الانطلاق.";});
+    $("transportChooseDestination").addEventListener("click",()=>{selectionMode="destination";$("transportMapHint").textContent="اضغط على الخريطة لتحديد الوجهة.";});
     async function history(){
       const snap=await db.collection("transportRequests").where("customerUid","==",user.uid).limit(30).get();
-      $("transportHistory").innerHTML=snap.empty?'<div class="data-note">لا توجد طلبات نقل سابقة.</div>':snap.docs.map(d=>{const x=d.data();return '<article class="data-card"><strong>'+esc(x.kind||"طلب نقل")+'</strong><p>'+esc(x.destination||"")+'</p><p>الحالة: '+esc(x.status||"")+'</p></article>';}).join("");
+      $("transportHistory").innerHTML=snap.empty?'<div class="data-note">لا توجد طلبات نقل سابقة.</div>':snap.docs.map(d=>{const x=d.data();return '<article class="data-card"><strong>'+esc(x.kind||"طلب نقل")+'</strong><p>من: '+esc(x.pickupText||"")+'</p><p>إلى: '+esc(x.destinationText||x.destination||"")+'</p><p>الحالة: '+esc(x.status||"")+'</p></article>';}).join("");
     }
     await history().catch(e=>{$("transportHistory").textContent=e.message;});
     root.onclick=async event=>{
@@ -35,29 +62,31 @@
         const button=event.target.closest("#transportGetLocation");button.disabled=true;
         try{
           if(!navigator.geolocation)throw new Error("خدمة GPS غير متاحة على هذا الجهاز.");
-          pickup=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(
-            pos=>resolve({lat:pos.coords.latitude,lng:pos.coords.longitude}),
-            err=>reject(new Error(err.message||"تعذر تحديد الموقع.")),
-            {enableHighAccuracy:true,timeout:15000,maximumAge:0}
-          ));
-          $("transportLocationStatus").textContent="تم تحديد موقع الاستلام.";
-        }catch(error){$("transportLocationStatus").textContent=error.message;}
+          if(!map)throw new Error("الخريطة غير متاحة حالياً.");
+          const pos=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:15000,maximumAge:0}));
+          const point={lat:pos.coords.latitude,lng:pos.coords.longitude};
+          setPoint("pickup",point);map.setView([point.lat,point.lng],16);
+          $("transportMapHint").textContent="تم تحديد موقعك الحالي كنقطة انطلاق. حدّد الوجهة على الخريطة.";
+        }catch(error){$("transportMapHint").textContent=error.message||"تعذر تحديد الموقع.";}
         finally{button.disabled=false;}
       }
       if(event.target.closest("#transportSubmit")){
         const button=event.target.closest("#transportSubmit");button.disabled=true;
         try{
-          const contact=$("transportContact").value.trim(), governorate=$("transportGovernorate").value.trim(), destination=$("transportDestination").value.trim(), notes=$("transportNotes").value.trim();
-          if(!pickup)throw new Error("حدد موقع الاستلام أولاً.");
-          if(contact.length<7||!governorate||destination.length<4)throw new Error("أكمل رقم التواصل والمحافظة والوجهة.");
+          const contact=$("transportContact").value.trim(),governorate=$("transportGovernorate").value.trim(),pickupText=$("transportPickupText").value.trim(),destination=$("transportDestination").value.trim(),notes=$("transportNotes").value.trim();
+          if(!pickup||!destinationCoords)throw new Error("حدد الانطلاق والوجهة على الخريطة أولاً.");
+          if(contact.length<7||!governorate||pickupText.length<4||destination.length<4)throw new Error("أكمل رقم التواصل والمحافظة ووصف الانطلاق والوجهة.");
           await db.collection("transportRequests").add({
             customerUid:user.uid,contact,kind:$("transportKind").value,
-            pickup,governorate,destination,destinationCoords:null,notes,
-            status:"pending",createdAt:firebase.firestore.FieldValue.serverTimestamp()
+            pickup:{lat:pickup.lat,lng:pickup.lng},pickupText,governorate,
+            destination,destinationText:destination,
+            destinationCoords:{lat:destinationCoords.lat,lng:destinationCoords.lng},
+            notes,status:"pending",createdAt:firebase.firestore.FieldValue.serverTimestamp()
           });
-          $("transportMessage").textContent="تم إرسال طلبك إلى مقدمي الخدمة المتاحين.";
-          pickup=null;$("transportLocationStatus").textContent="لم يتم تحديد موقع الاستلام.";
-          await history();
+          $("transportMessage").textContent="تم إرسال طلبك. سيظهر لمقدمي الخدمة ضمن نطاقهم؛ لم يتم تحديد أجرة أو تحصيل رسم في هذه المرحلة.";
+          pickup=null;destinationCoords=null;
+          if(pickupMarker)pickupMarker.remove();if(destinationMarker)destinationMarker.remove();
+          setStatus();await history();
         }catch(error){$("transportMessage").textContent=error.message||"تعذر إرسال الطلب.";}
         finally{button.disabled=false;}
       }
