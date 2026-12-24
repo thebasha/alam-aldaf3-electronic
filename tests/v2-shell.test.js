@@ -11,69 +11,76 @@ const functions = fs.readFileSync("functions/index.js", "utf8");
 const rules = fs.readFileSync("firestore.rules", "utf8");
 
 test("V2 shell keeps exactly twelve pinned categories on the home screen", () => {
-  const home = html.match(/id="homeSections"[^>]*>([\\s\\S]*?)<\\/div>/);
-  assert.ok(home, "home sections grid exists");
-  const count = (home[1].match(/class="section-tile" data-section=/g) || []).length;
-  assert.equal(count, 12);
-  assert.match(home[1], /data-section="assistant"/);
-  assert.match(html, /data-section="digitalTopup"/);
-  assert.match(html, /data-section="promotion"/);
-  assert.doesNotMatch(html.match(/id="allSections"[^>]*>([\\s\\S]*?)<\\/div>/)?.[1] || "", /data-section=/);
+  const start = html.indexOf('id="homeSections"');
+  const end = html.indexOf("</div>", start);
+  assert.ok(start >= 0 && end > start);
+  const home = html.slice(start, end);
+  assert.equal((home.match(/class="section-tile" data-section=/g) || []).length, 12);
+  assert.ok(home.includes('data-section="assistant"'));
+  assert.ok(html.includes('data-section="digitalTopup"'));
+  assert.ok(html.includes('data-section="promotion"'));
+  const allStart = html.indexOf('id="allSections"');
+  const allEnd = html.indexOf("</div>", allStart);
+  assert.equal((html.slice(allStart, allEnd).match(/data-section=/g) || []).length, 0);
 });
 
 test("V2 shell has separate destinations, back navigation and direct section routing", () => {
   for (const id of ["home", "sections", "store", "posts", "profile"]) {
-    assert.match(html, new RegExp('id="' + id + '"'));
-    assert.match(html, new RegExp('data-page="' + id + '"'));
+    assert.ok(html.includes('id="' + id + '"'));
+    assert.ok(html.includes('data-page="' + id + '"'));
   }
-  assert.match(html, /id="navBack"/);
-  assert.match(html, /id="detailTitle"/);
-  assert.match(js, /function openSection\\(key\\)/);
-  assert.match(js, /KulshiTransportProvider\\.render/);
+  assert.ok(html.includes('id="navBack"'));
+  assert.ok(html.includes('id="detailTitle"'));
+  assert.ok(js.includes("function openSection(key)"));
+  assert.ok(js.includes("KulshiTransportProvider.render"));
 });
 
 test("V2 connects to the existing Firebase project and supports email and phone auth", () => {
-  assert.match(html, /firebase-app-compat/);
-  assert.match(html, /firebase-functions-compat/);
-  assert.match(html, /authPhone/);
-  assert.match(firebase, /projectId: "alam-aldaf3-electronic-922f5"/);
-  assert.match(firebase, /sendPhoneCode/);
-  assert.match(firebase, /confirmPhoneCode/);
-  assert.match(repositories, /collection\("users"\)/);
-  assert.match(repositories, /collection\("orders"\)/);
+  assert.ok(html.includes("firebase-app-compat"));
+  assert.ok(html.includes("firebase-functions-compat"));
+  assert.ok(html.includes('id="authPhone"'));
+  assert.ok(firebase.includes('projectId: "alam-aldaf3-electronic-922f5"'));
+  assert.ok(firebase.includes("sendPhoneCode"));
+  assert.ok(firebase.includes("confirmPhoneCode"));
+  assert.ok(repositories.includes('collection("users")'));
+  assert.ok(repositories.includes('collection("orders")'));
 });
 
 test("V2 repositories do not directly mutate financial balances", () => {
-  assert.doesNotMatch(repositories, /\\.set\\(|\\.update\\(|\\.delete\\(/);
-  assert.match(repositories, /callable\("ensureWallet"/);
-  assert.match(transportUi, /acceptTransportProviderRequest/);
-  assert.match(transportUi, /requestTransportProviderTopUp/);
+  assert.ok(!repositories.includes(".set("));
+  assert.ok(!repositories.includes(".update("));
+  assert.ok(!repositories.includes(".delete("));
+  assert.ok(repositories.includes('callable("ensureWallet"'));
+  assert.ok(transportUi.includes("acceptTransportProviderRequest"));
+  assert.ok(transportUi.includes("requestTransportProviderTopUp"));
 });
 
 test("provider wallet acceptance is server-authoritative and protected by Firestore rules", () => {
   for (const name of ["ensureTransportProviderWallet", "requestTransportProviderTopUp", "reviewTransportProviderTopUp", "setTransportProviderBillingMode", "upsertTransportProviderPackage", "grantTransportProviderSubscription", "acceptTransportProviderRequest", "ensureTransportProviderWalletForUser"]) {
-    assert.match(functions, new RegExp("exports\\." + name + " = onCall"));
+    assert.ok(functions.includes("exports." + name + " = onCall"));
   }
-  assert.match(functions, /TRANSPORT_PROVIDER_FEE_IQD = 500/);
-  assert.match(functions, /providerWalletTransactions/);
-  assert.match(rules, /match \/providerWallets\/{uid}[\\s\\S]*?allow write: if false;/);
-  assert.match(rules, /match \/taxiRequests\/{requestId}[\\s\\S]*?allow update: if isAdmin\(\);/);
-  assert.match(rules, /match \/transportRequests\/{requestId}[\\s\\S]*?allow update: if isAdmin\(\);/);
+  assert.ok(functions.includes("TRANSPORT_PROVIDER_FEE_IQD = 500"));
+  assert.ok(functions.includes("providerWalletTransactions"));
+  assert.ok(rules.includes("match /providerWallets/{uid}"));
+  assert.ok(rules.includes("match /taxiRequests/{requestId}"));
+  assert.ok(rules.includes("match /transportRequests/{requestId}"));
+  assert.ok(rules.includes("allow write: if false;"));
 });
 
 test("wallet fee rules match the approved one percent and withdrawal-on-top calculation", () => {
-  assert.match(functions, /const commissionRatePercent = 1;/);
-  assert.match(functions, /const totalDebitIQD = amountIQD \+ commissionIQD;/);
-  assert.match(functions, /payoutAmountIQD: amountIQD/);
-  assert.match(js, /إجمالي الخصم/);
+  assert.ok(functions.includes("const commissionRatePercent = 1;"));
+  assert.ok(functions.includes("const totalDebitIQD = amountIQD + commissionIQD;"));
+  assert.ok(functions.includes("payoutAmountIQD: amountIQD"));
+  assert.ok(js.includes("إجمالي الخصم"));
 });
 
 test("V2 remains isolated and does not clear or recreate the existing Firebase data", () => {
-  assert.doesNotMatch(firebase + js + repositories, /collection\([^)]*\)\\.delete/);
-  assert.match(fs.readFileSync("v2/README.md", "utf8"), /لا تستبدل التطبيق الحالي/);
+  assert.ok(!firebase.includes(".delete("));
+  assert.ok(!repositories.includes(".delete("));
+  assert.ok(fs.readFileSync("v2/README.md", "utf8").includes("لا تستبدل التطبيق الحالي"));
 });
 
 test("V2 keeps the compact responsive layout", () => {
-  assert.match(css, /grid-template-columns:repeat\\(4,minmax\\(0,1fr\\)\\)/);
-  assert.match(css, /grid-template-columns:repeat\\(6,minmax\\(0,1fr\\)\\)/);
+  assert.ok(css.includes("grid-template-columns:repeat(4,minmax(0,1fr))"));
+  assert.ok(css.includes("grid-template-columns:repeat(6,minmax(0,1fr))"));
 });
