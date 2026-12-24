@@ -17,3 +17,6 @@
 .bottom-nav button{min-width:0}
 @media(min-width:700px){#homeSections{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}#homeSections .section-tile{min-height:122px;padding:10px 4px}#homeSections .tile-icon{width:48px;height:48px;font-size:24px}#homeSections .section-tile b{font-size:11px}#homeSections .section-tile small{display:block;font-size:9px}}
 .auth-actions-button,.accept-provider-request,.review-provider-topup{border:0;border-radius:10px;padding:9px 13px;margin:6px 4px 0 0;background:#5c2aa8;color:#fff;font-size:11px;font-weight:700}.accept-provider-request{background:#24734f}.review-provider-topup[data-decision="reject"]{background:#9d3b45}.data-card pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:10px;direction:ltr;text-align:left}
+
+/* Taxi pickup/destination map */
+#transportMap{height:320px;min-height:260px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#e8edf2;z-index:0}.transport-map-controls{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.transport-map-controls button{flex:1;min-width:130px}.transport-map-hint{font-size:12px;color:var(--muted);line-height:1.6}.transport-map-marker{font-weight:700}
