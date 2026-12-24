@@ -1665,16 +1665,7 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
    <input id="homeListingSearchSecondary"><input id="homeListingSearch">
    <div id="homeServices"></div><div id="homePayments"></div><div id="recentList"></div>
   </div>
-  <style id="kulshi-phone-launcher-style">
-   #appView #home .kulshi-sections-box{margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important}
-   #appView #home .kulshi-phone-launcher{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px 7px!important;margin:0!important;padding:8px 2px!important;direction:rtl!important}
-   #appView #home .kulshi-phone-launcher .phone-section-icon{display:flex!important;min-width:0!important;min-height:88px!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:7px!important;margin:0!important;padding:9px 4px!important;border:1px solid #e1eaf3!important;border-radius:15px!important;background:#fff!important;color:#173b60!important;box-shadow:0 2px 8px rgba(20,60,100,.045)!important;text-align:center!important}
-   #appView #home .kulshi-phone-launcher .phone-section-icon>span{display:flex!important;width:46px!important;height:46px!important;align-items:center!important;justify-content:center!important;border-radius:14px!important;background:#edf5ff!important;font-size:27px!important;line-height:1!important}
-   #appView #home .kulshi-phone-launcher .phone-section-icon>b{display:block!important;max-width:100%!important;font-size:10px!important;line-height:1.35!important;font-weight:800!important;white-space:normal!important}
-   #appView #home .kulshi-phone-launcher .phone-section-icon:active{transform:scale(.97)}
-   @media(min-width:600px){#appView #home .kulshi-phone-launcher{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:12px!important}}
-  </style>
- </section>
+  </section>
 <section id="bookings" class="page" dir="rtl">
   <div class="store-head"><h2>📅 الحجوزات</h2><p>اختر نوع الحجز ثم انتقل إلى الأقسام والتفاصيل الخاصة به.</p></div>
   <div class="phone-section-grid">
@@ -8156,33 +8147,6 @@ html,body,#appView{
 }
 </style>
 
-<style id="four-main-sections-home-v1">
-#home>.alam-home-brand{display:flex!important}#home>.community-hub{display:block!important;margin:10px 0!important}
-#home>.community-hub .section-head{display:none!important}#home>.community-hub .community-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:7px!important}
-#home>.community-hub .community-grid button{min-width:0!important;min-height:74px!important;height:74px!important;padding:5px 2px!important;border-radius:11px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important}
-#home>.community-hub .community-grid button>span{font-size:19px!important;line-height:22px!important}#home>.community-hub .community-grid button>b{font-size:10px!important}
-#home>.community-hub .community-grid button>small{display:none!important}#home>*:not(.alam-home-brand):not(.community-hub){display:none!important}
-</style>
-
-
-
-
-
-
-
-</style>
-
-
-
-
-
-
-
-
-
-
-
-
 <style id="alam-home-clean-redesign-v1">
 /* Clean home header: five sections, section navigation, then ad banner */
 #alamHomeCleanPanel{
@@ -8499,7 +8463,7 @@ html,body,#appView{
 <style id="doctor-specialty-filter-style">#doctorDirectoryPage .doctor-specialty-filters{margin:8px 0 13px}#doctorDirectoryPage .doctor-specialty-filters button{background:#edf3fc;color:#17416e;border:1px solid #cfdaea;border-radius:20px;padding:8px 13px;font-size:12px;font-weight:700}#doctorDirectoryPage .doctor-specialty-filters button.active{background:#174ea6;color:#fff;border-color:#174ea6}</style><script id="doctor-specialty-filter-script">(function(){function init(){const root=document.getElementById("doctorDirectoryPage");if(!root||root.dataset.specialtyBound)return;root.dataset.specialtyBound="1";root.querySelectorAll("[data-doctor-specialty]").forEach(b=>b.addEventListener("click",()=>{root.querySelectorAll("[data-doctor-specialty]").forEach(x=>x.classList.toggle("active",x===b));const q=root.querySelector("#doctorSearchInput");if(q)q.value=b.dataset.doctorSpecialty==="الكل"?"":b.dataset.doctorSpecialty;if(typeof window.directory==="function")window.directory("doctor");}));}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();})();</script>
   <script src="kulshi-refresh.js?v=2" defer></script>
 <link rel="stylesheet" href="kulshi-personal-features.css?v=6">
-<link rel="stylesheet" href="kulshi-razer-storefront.css?v=2">
+<link rel="stylesheet" href="kulshi-razer-storefront.css?v=3">
 <script src="kulshi-personal-features.js?v=6" defer></script>
 <script id="alam-remote-admin-config">
 (function(){
