@@ -944,3 +944,21 @@ exports.acceptTransportProviderRequest = onCall(async (request) => {
   });
   return { success: true, ...outcome };
 });
+
+exports.ensureTransportProviderWalletForUser = onCall(async (request) => {
+  requireAdmin(request);
+  const { uid } = request.data || {};
+  if (typeof uid !== "string" || uid.length < 1 || uid.length > 128) throw new HttpsError("invalid-argument", "معرّف المستخدم غير صالح.");
+  const profile = await assertTransportProvider(uid);
+  const ref = transportProviderWallet(uid);
+  await db.runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    if (!snap.exists) tx.create(ref, {
+      uid, balanceIQD: 0, currency: CURRENCY, status: "active",
+      billingMode: "per_order", subscriptionStatus: "inactive",
+      createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp(),
+      initializedBy: request.auth.uid
+    });
+  });
+  return { success: true, uid, walletReady: true, providerName: profile.displayName || profile.phone || "" };
+});
