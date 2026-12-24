@@ -53,6 +53,13 @@
       $("sectionData").innerHTML = '<div class="data-note">سجّل الدخول أولاً. لن يتم تجاوز صلاحيات قاعدة البيانات أو عرض بيانات غير مصرح بها.</div>';
       return;
     }
+    if (key === "taxi" && window.KulshiTransportProvider) {
+      try {
+        currentProfile = await window.KulshiData.getProfile(currentUser.uid);
+        await window.KulshiTransportProvider.render("sectionData", currentUser, currentProfile);
+      } catch (error) { renderError("sectionData", error); }
+      return;
+    }
     try {
       const data = await window.KulshiData.listSection(key);
       if (key === "assistant" && data && data.messages) renderCards("sectionData", data.messages, "لا توجد محادثات محفوظة.");
