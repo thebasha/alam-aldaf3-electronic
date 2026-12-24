@@ -24,7 +24,7 @@
 `wallets`, `walletNumberIndex`, `walletTransactions`, `walletTransfers`, `walletDepositRequests`, `walletWithdrawalRequests`, `walletPayments`, `walletPlatformRevenue`, `walletVerifications`, `walletSettings`, `walletAdminNotifications`, `walletAnnouncements`, `systemCounters`
 
 ### الإدارة والإعدادات والإشعارات
-`appSettings`, `appContent`, `verificationSubmissions`, `verificationSettings`, `feedback`, `appUpdates`, `platformControls`, `pushTokens`, `notificationPreferences`, `notificationSendLogs`
+`appSettings`, `appContent`, `verificationSubmissions`, `verificationSettings`, `feedback`, `appUpdates`, `platformControls`, `pushTokens`, `notificationPreferences`, `notificationSendLogs`, `promotionRequests`
 
 ### التعليم
 `teacherRooms`, `courses`, `lessons`
@@ -65,6 +65,7 @@
 - `transportProviderTopUpRequests/{requestId}`: طلبات شحن الرصيد التي يراجعها المدير.
 - `transportProviderPackages/{packageId}`: باقات الاشتراك المسبق التي ينشئها المدير.
 - `transportProviderSettings/main`: إعدادات عمولة مقدم النقل؛ القيمة الافتراضية 500 د.ع.
+- `promotionRequests/{requestId}`: طلبات حملات التسويق المشروع المرسلة من صاحب الحساب إلى غرفة المدير للمراجعة.
 
 تُكتب هذه المجموعات من Cloud Functions فقط، وتقرأ بيانات المحفظة وسجلها من صاحب الحساب والمدير حصراً. لم تُنشأ المجموعات فعلياً في قاعدة البيانات ولم تُنشر القواعد أو الدوال بعد.
 
