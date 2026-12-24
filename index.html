@@ -1539,7 +1539,14 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
 </style>
 
   <link rel="stylesheet" href="kulshi-redesign-v2.css?v=3">
-</head>
+<style id="kulshi-discovery-style">
+.kulshi-discovery{margin:12px 0 16px;padding:12px;border:1px solid #e1eaf3;border-radius:18px;background:linear-gradient(180deg,#fff,#f8fbff);box-shadow:0 5px 18px #183b5b0a}
+.kulshi-discovery-search{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 12px;border:1px solid #cbd9e8;border-radius:14px;background:#fff}.kulshi-discovery-search>span{font-size:24px;color:#315f89}.kulshi-discovery-search input{flex:1;min-width:0;border:0!important;outline:0!important;background:transparent!important;padding:11px 2px!important;font-size:14px!important}.kulshi-discovery-search button{border:0;background:#eef3f8;color:#48627a;border-radius:9px;width:28px;height:28px;font-size:20px}
+.kulshi-discovery-tabs{display:flex;gap:7px;overflow-x:auto;padding:11px 0 8px;scrollbar-width:none}.kulshi-discovery-tabs button{flex:0 0 auto;padding:8px 12px;border:1px solid #dbe5ef;border-radius:20px;background:#fff;color:#38536d;font-size:12px;font-weight:700;white-space:nowrap}.kulshi-discovery-tabs button.active{background:#123f75;color:#fff;border-color:#123f75}
+.kulshi-ai-open{width:100%;display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #d8e5f5;border-radius:14px;background:linear-gradient(100deg,#edf5ff,#fff);color:#153e70;text-align:right}.kulshi-ai-open>span:first-child{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#dcecff;color:#1559a0;font-size:22px}.kulshi-ai-open>span:nth-child(2){display:grid;gap:3px;flex:1}.kulshi-ai-open strong{font-size:13px}.kulshi-ai-open small{font-size:10px;color:#60758b}.kulshi-ai-open>b{font-size:18px}
+.kulshi-ai-chat{margin-top:10px;padding:12px;border:1px solid #dce7f2;border-radius:14px;background:#fff}.kulshi-ai-chat-head{display:flex;justify-content:space-between;align-items:center;color:#163f70}.kulshi-ai-chat-head button{border:0;background:#edf2f7;border-radius:8px;width:28px;height:28px;font-size:19px}.kulshi-ai-chat p,.kulshi-ai-reply{font-size:12px;line-height:1.8;color:#5a6d80}.kulshi-ai-chat form{display:flex;gap:7px}.kulshi-ai-chat form input{min-width:0;flex:1;padding:11px;border:1px solid #cbd9e8;border-radius:10px}.kulshi-ai-chat form button{padding:0 13px;border:0;border-radius:10px;background:#123f75;color:#fff;font-weight:700}.kulshi-ai-reply{margin-top:9px;padding:9px;border-radius:10px;background:#f4f8fc}
+#customer-ads .store-item img{aspect-ratio:1/1!important;width:100%!important;height:auto!important;object-fit:contain!important;object-position:center!important;background:#f5f7fa!important;padding:4px!important}
+</style></head>
 <body>
 <style id="sadaqa-shortcut-style">
 #sadaqaShortcut{position:fixed;top:14px;left:14px;z-index:10050;display:flex;align-items:center;gap:7px;padding:10px 13px;border:1px solid #f0cf78;border-radius:999px;background:linear-gradient(135deg,#075b47,#0b8b69);color:#fff;font:800 13px inherit;box-shadow:0 5px 18px #0005;cursor:pointer;direction:rtl}
@@ -1691,6 +1698,14 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
   <div class="store-head"><h2>🛍️ المتجر المختلط</h2><p>سوق موحّد لمنتجات وعروض وإعلانات المشتركين، مع تصنيفات واضحة وتحديث مباشر.</p><button class="primary" type="button" onclick="openPublishPage()" style="margin-top:10px">＋ أضف إعلانك أو منتجك</button><small id="listingsLastUpdated">متصل بالتحديث المباشر</small></div>
   <div class="section-head"><h3>🛍️ إعلانات العملاء حسب الأقسام</h3><button class="smalllink" type="button" onclick="showPage('home')">عرض المنتجات الرئيسية</button></div>
   <p class="muted">استخدم البحث والتصنيفات من القائمة الرئيسية للوصول إلى المنتجات.</p>
+  <section class="kulshi-discovery" dir="rtl" aria-label="البحث الذكي في المتجر">
+   <label class="kulshi-discovery-search"><span aria-hidden="true">⌕</span><input id="kulshiDiscoveryQuery" type="search" placeholder="ابحث عن أي منتج: هاتف، ملابس، سيارة، أرض..." autocomplete="off"><button id="kulshiDiscoveryClear" type="button" aria-label="مسح البحث">×</button></label>
+   <div class="kulshi-discovery-tabs" role="tablist" aria-label="أنواع النتائج">
+    <button class="active" type="button" data-discovery-type="all" role="tab" aria-selected="true">الكل</button><button type="button" data-discovery-type="images" role="tab" aria-selected="false">صور</button><button type="button" data-discovery-type="videos" role="tab" aria-selected="false">فيديوهات</button><button type="button" data-discovery-type="news" role="tab" aria-selected="false">أخبار</button><button type="button" data-discovery-type="shorts" role="tab" aria-selected="false">فيديوهات قصيرة</button><button type="button" data-discovery-type="books" role="tab" aria-selected="false">كتب</button><button type="button" data-discovery-type="more" role="tab" aria-selected="false">المزيد</button>
+   </div>
+   <button class="kulshi-ai-open" id="kulshiAiOpen" type="button"><span>✦</span><span><strong>محادثة في وضع AI</strong><small>اسأل عن منتج أو اطلب مقارنة من المنتجات المنشورة</small></span><b>←</b></button>
+   <section class="kulshi-ai-chat hidden" id="kulshiAiChat" aria-label="مساعد البحث الذكي"><div class="kulshi-ai-chat-head"><strong>✦ مساعد كلشي يمك</strong><button type="button" id="kulshiAiClose" aria-label="إغلاق">×</button></div><p>اكتب ما تبحث عنه، وسأساعدك في العثور على المنتجات المنشورة ومقارنة معلوماتها المتاحة.</p><form id="kulshiAiForm"><input id="kulshiAiPrompt" type="text" maxlength="240" placeholder="مثال: أريد هاتف سامسونغ بسعر مناسب" required><button type="submit">بحث ذكي</button></form><div id="kulshiAiReply" class="kulshi-ai-reply" aria-live="polite">المساعد يبحث داخل المنتجات المنشورة في المتجر. لا يعرض معلومات غير متوفرة.</div></section>
+  </section>
   <section class="panel" id="alamPublicMixedFeed" style="margin:12px 0"><div class="section-head"><h3>📝 المنشورات العامة السابقة</h3><span class="muted">كل المنشورات المنشورة</span></div><div id="alamPublicMixedFeedList" class="list"><div class="empty">جارٍ تحميل المنشورات العامة…</div></div></section>
   <div class="store-tabs home-listing-tabs" id="homeListingTabs" aria-label="أقسام إعلانات العملاء">
    <button class="active" type="button" data-home-cat="all">الكل</button><button type="button" data-home-cat="accessories">الإكسسوارات والهواتف</button><button type="button" data-home-cat="spare_parts">قطع الغيار</button><button type="button" data-home-cat="property">المنازل والعقارات</button><button type="button" data-home-cat="vehicles">الدراجات والسيارات</button><button type="button" data-home-cat="pets">الطيور والدواجن</button><button type="button" data-home-cat="food">المواد الغذائية</button><button type="button" data-home-cat="cosmetics">💄 الكوزمتك</button><button type="button" data-home-cat="construction">المواد الإنشائية</button><button type="button" data-home-cat="cards">البطاقات والأرصدة</button><button type="button" data-home-cat="games">الألعاب</button><button type="button" data-home-cat="other">متنوع ومختلط</button>
@@ -2465,9 +2480,15 @@ function renderHomeCustomerListings(){
  const q=(($("homeListingSearch")&&$("homeListingSearch").value)||"").trim().toLocaleLowerCase("ar");
  const sortMode=($("homeListingSort")&&$("homeListingSort").value)||"latest";
  const all=(window.__approvedListings||[]).filter(x=>activeMarketplaceType==="all"||x.sellerRole===activeMarketplaceType).slice().sort((a,b)=>sortMode==="price-desc"?(Number(b.price||0)-Number(a.price||0)):sortMode==="price-asc"?(Number(a.price||0)-Number(b.price||0)):sortMode==="category"?(String(listingCategoryName(a.category)).localeCompare(String(listingCategoryName(b.category)),"ar")||((b.createdAtMs||0)-(a.createdAtMs||0))):((b.createdAtMs||0)-(a.createdAtMs||0)));
- const listings=all.filter(x=>(activeHomeListingCategory==="all"||normalizeListingCategory(x.category)===normalizeListingCategory(activeHomeListingCategory))&&(!q||[x.title,x.description,x.category,x.city].join(" ").toLocaleLowerCase("ar").includes(q)));
+ const discoveryType=window.__kulshiDiscoveryType||"all";
+ const listings=all.filter(x=>{
+  const searchable=[x.title,x.description,x.category,x.city,x.barcode,x.sellerName].join(" ").toLocaleLowerCase("ar");
+  const kind=String(x.mediaType||x.contentType||"").toLowerCase();
+  const typeOk=discoveryType==="all"||discoveryType==="images"||(discoveryType==="videos"&&kind==="video")||(discoveryType==="shorts"&&(kind==="short_video"||kind==="shorts"))||(discoveryType==="news"&&kind==="news")||(discoveryType==="books"&&(/كتاب|كتب|book/i.test(searchable)||normalizeListingCategory(x.category)==="books"))||(discoveryType==="more"&&["services","other"].includes(normalizeListingCategory(x.category)));
+  return typeOk&&(activeHomeListingCategory==="all"||normalizeListingCategory(x.category)===normalizeListingCategory(activeHomeListingCategory))&&(!q||searchable.includes(q));
+ });
  if(root){
-  if(!listings.length){root.innerHTML='<div class="panel empty">لا توجد منتجات مطابقة لبحثك حالياً.</div>';}
+  if(!listings.length){const message=discoveryType==="videos"||discoveryType==="shorts"?"لا توجد فيديوهات منشورة ضمن بيانات المتجر حالياً.":discoveryType==="news"?"لا توجد أخبار منشورة ضمن هذا القسم حالياً.":"لا توجد نتائج مطابقة حالياً. جرّب كلمات بحث أخرى أو اختر «الكل».";root.innerHTML='<div class="panel empty">'+message+'</div>';}
   else{
    const groups=activeHomeListingCategory==="all"?marketplaceOrderedCategories():[normalizeListingCategory(activeHomeListingCategory)];if(activeHomeListingCategory==="all"){const present=[...new Set(listings.map(x=>normalizeListingCategory(x.category)))];present.forEach(key=>{if(!groups.includes(key))groups.push(key);});}
    root.innerHTML=groups.map(key=>{const items=listings.filter(x=>x.category===key);return '<div class="panel home-category-panel"><div class="rowitem"><strong>'+listingCategoryName(key)+'</strong><span class="muted">'+items.length+' منتج</span></div><button class="smalllink home-add-product" type="button" data-home-add-cat="'+key+'">＋ إضافة منتج لهذا القسم</button><div class="store-grid" style="margin-top:10px">'+(items.length?items.map(x=>'<button class="store-item" type="button" data-product-id="'+escapeHtml(x.id)+'"><img src="'+escapeHtml(x.image)+'" alt="" style="width:100%;height:105px;object-fit:cover;border-radius:12px"><strong>'+escapeHtml(x.title)+'</strong>'+sellerLabelHtml(x)+'<small>'+(x.priceKind==="wholesale"?"سعر جملة · ":x.priceKind==="retail"?"سعر مفرد · ":"السعر المعلن · ")+formatIQD(x.price)+' · '+(x.status==="sold_out"?"نفذت الكمية":x.status==="sold"?"مباع":"متوفر")+'</small></button>').join(""):'<div class="store-empty">لا توجد منتجات في هذا القسم بعد.</div>')+'</div></div>';}).join("");
@@ -2599,18 +2620,14 @@ async function compressListingImage(file){
   if(!width||!height)throw new Error("تعذر تحديد أبعاد الصورة؛ اختر صورة JPG أو PNG.");
   const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");
   if(!ctx)throw new Error("تعذر تجهيز الصورة على هذا الجهاز.");
-  const scale=Math.min(1,1000/Math.max(width,height));
-  canvas.width=Math.max(1,Math.round(width*scale));
-  canvas.height=Math.max(1,Math.round(height*scale));
-  ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);
-  ctx.drawImage(img,0,0,canvas.width,canvas.height);
-  let quality=.82,out="";
-  for(let attempt=0;attempt<10;attempt++){
-   out=canvas.toDataURL("image/jpeg",quality);
-   if(out&&out.startsWith("data:image/jpeg")&&out.length<=200000)return out;
-   quality=Math.max(.42,quality-.06);
-  }
-  throw new Error("تعذر تقليل حجم الصورة بما يكفي. اختر صورة أصغر.");
+  const frame=1200,scale=Math.min(frame/width,frame/height),drawW=Math.max(1,Math.round(width*scale)),drawH=Math.max(1,Math.round(height*scale));
+  canvas.width=frame;canvas.height=frame;ctx.fillStyle="#f5f7fa";ctx.fillRect(0,0,frame,frame);
+  ctx.drawImage(img,Math.round((frame-drawW)/2),Math.round((frame-drawH)/2),drawW,drawH);
+  let out="",quality=.84;
+  for(let attempt=0;attempt<12;attempt++){out=canvas.toDataURL("image/webp",quality);if(out&&out.startsWith("data:image/webp")&&out.length<=300000)return out;quality=Math.max(.42,quality-.045);}
+  quality=.82;
+  for(let attempt=0;attempt<12;attempt++){out=canvas.toDataURL("image/jpeg",quality);if(out&&out.startsWith("data:image/jpeg")&&out.length<=300000)return out;quality=Math.max(.42,quality-.045);}
+  throw new Error("تعذر ضغط الصورة إلى 300 كيلوبايت تقريباً. اختر صورة أوضح وأصغر.");
  }catch(err){
   console.error("Listing image processing:",err);
   throw new Error(err&&err.message?err.message:"تعذر تجهيز الصورة للنشر. اختر صورة JPG أو PNG.");
@@ -2624,6 +2641,25 @@ document.addEventListener("click",function(e){
  const item=e.target.closest("[data-product-id]");if(item){showProductDetails(item.dataset.productId);return;}
 });
 document.addEventListener("change",function(e){if(e.target&&e.target.id==="homeListingSort")renderHomeCustomerListings();});
+window.__kulshiDiscoveryType="all";
+document.addEventListener("click",function(e){
+ const tab=e.target.closest("[data-discovery-type]");
+ if(tab){window.__kulshiDiscoveryType=tab.dataset.discoveryType||"all";document.querySelectorAll("[data-discovery-type]").forEach(b=>{const active=b===tab;b.classList.toggle("active",active);b.setAttribute("aria-selected",active?"true":"false");});renderHomeCustomerListings();return;}
+ if(e.target.closest("#kulshiDiscoveryClear")){const input=document.getElementById("kulshiDiscoveryQuery");if(input)input.value="";const hidden=document.getElementById("homeListingSearch");if(hidden)hidden.value="";renderHomeCustomerListings();}
+ if(e.target.closest("#kulshiAiOpen")){document.getElementById("kulshiAiChat")?.classList.remove("hidden");document.getElementById("kulshiAiPrompt")?.focus();}
+ if(e.target.closest("#kulshiAiClose"))document.getElementById("kulshiAiChat")?.classList.add("hidden");
+});
+document.getElementById("kulshiDiscoveryQuery")?.addEventListener("input",function(){const hidden=document.getElementById("homeListingSearch");if(hidden)hidden.value=this.value;renderHomeCustomerListings();});
+document.getElementById("kulshiAiForm")?.addEventListener("submit",function(e){
+ e.preventDefault();const prompt=document.getElementById("kulshiAiPrompt"),query=String(prompt?.value||"").trim();if(!query)return;
+ const search=document.getElementById("kulshiDiscoveryQuery"),hidden=document.getElementById("homeListingSearch");if(search)search.value=query;if(hidden)hidden.value=query;
+ window.__kulshiDiscoveryType="all";document.querySelectorAll("[data-discovery-type]").forEach(b=>{const active=b.dataset.discoveryType==="all";b.classList.toggle("active",active);b.setAttribute("aria-selected",active?"true":"false");});
+ renderHomeCustomerListings();
+ const terms=query.toLocaleLowerCase("ar").split(/\\s+/).filter(x=>x.length>1),matches=(window.__approvedListings||[]).filter(x=>{const hay=[x.title,x.description,x.category,x.city,x.sellerName].join(" ").toLocaleLowerCase("ar");return terms.some(t=>hay.includes(t));});
+ const reply=document.getElementById("kulshiAiReply");if(reply)reply.textContent=matches.length?"وجدت "+matches.length+" منتجاً قريباً من طلبك. راجع النتائج أدناه، وقارن السعر والوصف والبائع قبل الشراء.":"لم أجد تطابقاً واضحاً في المنتجات المنشورة. جرّب اسم المنتج أو نوعه أو الموديل بكلمات أبسط.";
+ document.getElementById("homeCustomerListings")?.scrollIntoView({behavior:"smooth",block:"start"});
+});
+
 document.addEventListener("input",function(e){if(e.target&&e.target.id==="storeSearch")renderStore();if(e.target&&(e.target.id==="homeListingSearch"||e.target.id==="homeListingSearchSecondary")){const other=$(e.target.id==="homeListingSearch"?"homeListingSearchSecondary":"homeListingSearch");if(other)other.value=e.target.value;renderHomeCustomerListings();}});
 document.addEventListener("click",function(e){const marketType=e.target.closest("[data-market-type]");if(marketType){activeMarketplaceType=marketType.dataset.marketType;document.querySelectorAll("[data-market-type]").forEach(x=>x.classList.toggle("active",x===marketType));renderHomeCustomerListings();return;}const mainCat=e.target.closest("[data-home-main-cat]");if(mainCat){activeHomeListingCategory=mainCat.dataset.homeMainCat;document.querySelectorAll("[data-home-main-cat]").forEach(x=>x.classList.toggle("active",x===mainCat));document.querySelectorAll("[data-home-cat]").forEach(x=>x.classList.toggle("active",x.dataset.homeCat===activeHomeListingCategory));renderHomeCustomerListings();return;}const add=e.target.closest("[data-home-add-cat]");if(add){if(!auth.currentUser){alert("سجّل الدخول أولاً لإضافة منتج.");return;}const category=add.dataset.homeAddCat;$("listingCategory").value=category;openPublishPage();return;}const shop=e.target.closest("[data-home-shop-cat]");if(shop){activeHomeListingCategory=shop.dataset.homeShopCat;document.querySelectorAll("[data-home-cat]").forEach(x=>x.classList.toggle("active",x.dataset.homeCat===activeHomeListingCategory));renderHomeCustomerListings();showPage("customer-ads");return;}const b=e.target.closest("[data-home-cat]");if(b){activeHomeListingCategory=b.dataset.homeCat;document.querySelectorAll("[data-home-cat]").forEach(x=>x.classList.toggle("active",x===b));renderHomeCustomerListings();}});
 // Barcode scanner: native BarcodeDetector with ZXing fallback for Android WebView.
