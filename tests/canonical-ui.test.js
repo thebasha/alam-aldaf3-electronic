@@ -23,6 +23,8 @@ test("homepage shows all eighteen service categories as four-column square tiles
   assert.match(css, /\.kulshi-sections-box \.phone-section-grid\{[\s\S]*?display:grid!important;[\s\S]*?grid-template-columns:repeat\(4,minmax\(0,1fr\)\)!important/);
   assert.match(css, /\.phone-section-grid>\.phone-section-icon\{[\s\S]*?aspect-ratio:1\/1!important/);
   assert.match(launcher, /showPage\('transport'\)/, "taxi and delivery remains a separate section");
+  assert.match(launcher, /d1\.nextElementSibling!==quicklinks/);
+  assert.match(launcher, /quicklinks\.nextElementSibling!==grid/);
 });
 
 test("all eighteen service indexes have matching service records and Arabic labels", () => {
