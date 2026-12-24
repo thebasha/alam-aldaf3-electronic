@@ -171,13 +171,13 @@ exports.reviewWalletDeposit = onCall(async (request) => {
       const ratePercent = 1;
       const commissionIQD = Math.round(d.amountIQD * ratePercent / 100);
       const totalDueIQD = d.amountIQD + commissionIQD;
-      // Never auto-approve legacy pending deposits created before the 5%-on-top quote was stored.
+      // Never auto-approve legacy pending deposits created before the approved 1%-on-top quote was stored.
       if (!Number.isSafeInteger(totalDueIQD) || d.commissionRatePercent !== 1 ||
           d.commissionIQD !== commissionIQD || d.totalDueIQD !== totalDueIQD) {
         throw new HttpsError("failed-precondition", "هذا طلب تعبئة قديم أو لا يحتوي إثبات إجمالي الدفع المعتمد. راجع المستخدم وأنشئ طلباً جديداً قبل الاعتماد.");
       }
       const now = FieldValue.serverTimestamp();
-      // The customer receives the full requested top-up; the 5% fee is additional and credited to platform revenue.
+      // The customer receives the full requested top-up; the 1% fee is additional and credited to platform revenue.
       tx.update(walletRef, { balanceIQD: walletSnap.data().balanceIQD + d.amountIQD, updatedAt: now });
       tx.create(db.doc("walletTransactions/" + depositId + "_deposit"), { uid: d.uid, type: "deposit", amountIQD: d.amountIQD, grossAmountIQD: d.amountIQD, commissionIQD, commissionRatePercent: ratePercent, totalPaidIQD: totalDueIQD, depositId, createdAt: now });
       tx.set(revenueRef, { totalIQD: (revenueSnap.exists ? Number(revenueSnap.data().totalIQD || 0) : 0) + commissionIQD, currency: CURRENCY, updatedAt: now }, { merge: true });
