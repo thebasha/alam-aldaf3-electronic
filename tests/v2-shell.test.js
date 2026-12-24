@@ -60,7 +60,7 @@ test("V2 repositories do not directly mutate financial balances", () => {
   assert.ok(!repositories.includes(".update("));
   assert.ok(!repositories.includes(".delete("));
   assert.ok(repositories.includes('callable("ensureWallet"'));
-  assert.ok(transportUi.includes("acceptTransportProviderRequest"));
+  assert.ok(transportUi.includes("acceptTransportProviderOffer"));\n  assert.ok(transportUi.includes("submitTransportProviderOffer"));
   assert.ok(transportUi.includes("requestTransportProviderTopUp"));
   assert.ok(transportUi.includes("transportRequests"));
   assert.ok(transportUi.includes("renderCustomer"));
@@ -73,7 +73,7 @@ test("V2 repositories do not directly mutate financial balances", () => {
 });
 
 test("provider wallet acceptance is server-authoritative and protected by Firestore rules", () => {
-  for (const name of ["ensureTransportProviderWallet", "requestTransportProviderTopUp", "reviewTransportProviderTopUp", "setTransportProviderBillingMode", "upsertTransportProviderPackage", "grantTransportProviderSubscription", "acceptTransportProviderRequest", "ensureTransportProviderWalletForUser", "setTransportProviderFee"]) {
+  for (const name of ["ensureTransportProviderWallet", "requestTransportProviderTopUp", "reviewTransportProviderTopUp", "setTransportProviderBillingMode", "upsertTransportProviderPackage", "grantTransportProviderSubscription", "acceptTransportProviderRequest", "submitTransportProviderOffer", "acceptTransportProviderOffer", "ensureTransportProviderWalletForUser", "setTransportProviderFee"]) {
     assert.ok(functions.includes("exports." + name + " = onCall"));
   }
   assert.ok(functions.includes("TRANSPORT_PROVIDER_FEE_IQD = 500"));
@@ -118,4 +118,18 @@ test("V2 remains isolated and does not clear or recreate the existing Firebase d
 test("V2 keeps the compact responsive layout", () => {
   assert.ok(css.includes("grid-template-columns:repeat(4,minmax(0,1fr))"));
   assert.ok(css.includes("grid-template-columns:repeat(6,minmax(0,1fr))"));
+});
+
+
+test("taxi request requires mapped pickup and destination and customer-approved driver fare", () => {
+  assert.ok(html.includes("leaflet@1.9.4"));
+  assert.ok(transportUi.includes("transportMap"));
+  assert.ok(transportUi.includes("destinationCoords"));
+  assert.ok(transportUi.includes("approve-provider-offer"));
+  assert.ok(transportUi.includes("submitTransportProviderOffer"));
+  assert.ok(functions.includes("exports.submitTransportProviderOffer = onCall"));
+  assert.ok(functions.includes("exports.acceptTransportProviderOffer = onCall"));
+  assert.ok(functions.includes("fareApprovedBy: customerUid"));
+  assert.ok(rules.includes("match /offers/{providerUid}"));
+  assert.ok(rules.includes("request.resource.data.destinationCoords.lat"));
 });
