@@ -6245,10 +6245,10 @@ body:has(#appView:not(.hidden)) .top .welcome{display:none!important}
   const text=String(caption&&caption.value||"").trim();
   const file=fileInput&&fileInput.files&&fileInput.files[0];
   if(!text&&!file){status("اكتب نص المنشور أو أرفق صورة أو فيديو.");return;}
-  if(text.length>1200||/(https?:\\/\\/|www\\.)/i.test(text)){
+  if(text.length>1200||/(https?:\/\/|www\.)/i.test(text)){
    status("تأكد من النص؛ الروابط الخارجية غير مسموحة والحد الأقصى 1200 حرف.");return;
   }
-  if(file&&(!/^(image\\/(jpeg|png|webp)|video\\/(mp4|webm|quicktime))$/i.test(file.type)||file.size>=25*1024*1024)){
+  if(file&&(!/^(image\/(jpeg|png|webp)|video\/(mp4|webm|quicktime))$/i.test(file.type)||file.size>=25*1024*1024)){
    status("اختر صورة أو فيديو مدعوماً بحجم أقل من 25 ميغابايت.");return;
   }
   const button=$("fmPublishBtn");
