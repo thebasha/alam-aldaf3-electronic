@@ -81,6 +81,15 @@ test("provider wallet acceptance is server-authoritative and protected by Firest
   assert.ok(rules.includes("allow write: if false;"));
 });
 
+test("transport dashboard exposes manager fee control and customer request flow", () => {
+  assert.ok(transportUi.includes("providerSaveFee"));
+  assert.ok(transportUi.includes("renderCustomer"));
+  assert.ok(transportUi.includes("toggleDriverOnline"));
+  assert.ok(orderForms.includes("promotionRequests"));
+  assert.ok(js.includes("function loadStore()"));
+  assert.ok(js.includes("createProfileIfMissing"));
+});
+
 test("wallet fee rules match the approved one percent and withdrawal-on-top calculation", () => {
   assert.ok(functions.includes("const commissionRatePercent = 1;"));
   assert.ok(functions.includes("const totalDebitIQD = amountIQD + commissionIQD;"));
