@@ -77,3 +77,14 @@ test("product listings and pharmacy delivery location use unique DOM ids", () =>
   assert.match(launcher, /\$\("pharmacyCaptureDeliveryLocation"\)\.onclick/);
   assert.match(launcher, /\$\("pharmacyDeliveryLocationState"\)\.textContent/);
 });
+
+test("Friday Market has a working rule-compatible post publisher and matching media limits", () => {
+  assert.match(launcher, /function publishPost\(event\)/);
+  assert.match(launcher, /form\.addEventListener\("submit",publishPost\)/);
+  assert.match(launcher, /db\.collection\("feedPosts"\)\.doc\(\)/);
+  assert.match(launcher, /ownerUid:user\.uid,ownerName,ownerPhoto,kind:"post",caption:text/);
+  assert.match(launcher, /status:"active",[\\s\\S]{0,100}createdAt:firebase\.firestore\.FieldValue\.serverTimestamp\(\)/);
+  assert.match(launcher, /duration>60/);
+  assert.match(launcher, /file\.size>=25\*1024\*1024/);
+  assert.doesNotMatch(launcher, /file\.size>50\*1024\*1024/);
+});
