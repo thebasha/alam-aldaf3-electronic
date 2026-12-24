@@ -67,3 +67,13 @@ test("personal category reordering uses a deliberate long-press and saves the us
   assert.match(launcher, /homeCategoryOrder:order\.slice\(\)/);
   assert.match(launcher, /kulshi_home_category_order_/);
 });
+
+test("product listings and pharmacy delivery location use unique DOM ids", () => {
+  assert.equal((launcher.match(/id="homeCustomerListings"/g) || []).length, 1,
+    "only the visible customer listings container owns the active id");
+  assert.match(launcher, /id="homeCustomerListingsLegacyHidden"/);
+  assert.match(launcher, /id="pharmacyCaptureDeliveryLocation"/);
+  assert.match(launcher, /id="pharmacyDeliveryLocationState"/);
+  assert.match(launcher, /\$\("pharmacyCaptureDeliveryLocation"\)\.onclick/);
+  assert.match(launcher, /\$\("pharmacyDeliveryLocationState"\)\.textContent/);
+});
