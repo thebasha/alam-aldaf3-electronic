@@ -742,10 +742,8 @@ async function assertTransportProvider(uid) {
   const snap = await db.doc("users/" + uid).get();
   if (!snap.exists) throw new HttpsError("failed-precondition", "ملف مقدم الخدمة غير موجود.");
   const profile = snap.data();
-  const role = profile.requestedRole || profile.accountType;
-  if (profile.accountType !== "taxi" && role !== "taxi" &&
-      !(Array.isArray(profile.capabilities) && (profile.capabilities.includes("delivery") || profile.capabilities.includes("taxi_delivery")))) {
-    throw new HttpsError("permission-denied", "هذه المحفظة مخصصة لمقدمي خدمات التكسي والتوصيل والنقليات المعتمدين.");
+  if (profile.accountType !== "taxi" || profile.requestedRole !== "taxi") {
+    throw new HttpsError("permission-denied", "هذه المحفظة متاحة لحسابات التكسي المعتمدة فقط في مخطط الحسابات الحالي.");
   }
   return profile;
 }
