@@ -73,6 +73,13 @@
         return '<article class="data-card"><strong>'+money(d.amountIQD)+' · '+esc(d.method||"")+'</strong><p>UID: '+esc(d.uid||"")+' · المرجع: '+esc(d.reference||"")+'</p><button class="review-provider-topup" data-id="'+esc(doc.id)+'" data-decision="approve">اعتماد الشحن</button> <button class="review-provider-topup" data-id="'+esc(doc.id)+'" data-decision="reject">رفض الطلب</button></article>';
       }).join("");
     } catch(error) { $("providerTopupQueue").textContent=error.message||"تعذر تحميل قائمة الشحن."; }
+    try {
+      const wallets=await db.collection("providerWallets").limit(40).get();
+      $("providerWalletsList").innerHTML=wallets.empty?'<div class="data-note">لا توجد محافظ مقدمي نقل بعد.</div>':wallets.docs.map(doc=>{
+        const d=doc.data();
+        return '<article class="data-card"><strong>مقدم خدمة: '+esc(doc.id)+'</strong><p>الرصيد: '+money(d.balanceIQD)+' · الطريقة: '+esc(d.billingMode||"per_order")+'</p><p>الاشتراك: '+esc(d.subscriptionStatus||"inactive")+'</p></article>';
+      }).join("");
+    } catch(error) { $("providerWalletsList").textContent=error.message||"تعذر تحميل الأرصدة."; }
     root.onclick=async event=>{
       const message=$("providerAdminMessage");
       const review=event.target.closest(".review-provider-topup");
@@ -107,7 +114,7 @@
     const root=$(rootId);
     if(!root) return;
     const token=await user.getIdTokenResult();
-    if(token.claims.admin===true && profile.accountType!=="taxi") return renderManager(rootId);
+    if(token.claims.admin===true) return renderManager(rootId);
     if(profile.accountType!=="taxi") return renderCustomer(rootId,user);
     root.innerHTML='<div class="empty-card"><span>⏳</span><b>جارٍ تحميل محفظة مقدم الخدمة…</b></div>';
     try {
