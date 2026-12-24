@@ -2756,7 +2756,7 @@ function renderServices(){
  $("homeServices").innerHTML=cards;
  $("allServices").innerHTML=cards;
  document.querySelectorAll("[data-service]").forEach(b=>b.addEventListener("click",()=>openService(+b.dataset.service)));
- $("walletMethods").innerHTML=[["💸","ZainCash"],["💳","Mastercard"],["🟦","Super Qi"],["🌐",lang==="ar"?"تحويل يدوي":"Manual transfer"]].map(x=>'<div class="panel rowitem"><span>'+x[0]+' '+x[1]+'</span><span class="badge">'+(lang==="ar"?"يتطلب الربط":"Integration required")+'</span></div>').join("");
+ $("walletMethods").innerHTML=[["💸","ZainCash"],["💳","Visa Card / VISA"],["💳","Master Card"],["🏦","FIB"],["🌐","AsiaPay / Asia Pay"],["⚡","FastPay"],["🟦","Super Qi"],["🌍","PayPal"],["💵","MoneyGram"],["🏦","Qi Card"],["🌐",lang==="ar"?"تحويل يدوي":"Manual transfer"]].map(x=>'<div class="panel rowitem"><span>'+x[0]+' '+x[1]+'</span><span class="badge">'+(lang==="ar"?"يتطلب الربط":"Integration required")+'</span></div>').join("");
  $("requestCardLink").addEventListener("click",showCardLinkNotice);
 }
 function openCardWalletTopup(){walletAction="deposit";$("walletMethod").value="Mastercard";$("walletModalTitle").textContent="طلب شحن المحفظة عبر البطاقة";$("walletModal").classList.remove("hidden");$("walletModal").style.display="grid";}
