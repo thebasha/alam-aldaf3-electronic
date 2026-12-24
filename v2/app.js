@@ -1,4 +1,5 @@
 (() => {
+  "use strict";
   const pages = ["home","sections","store","posts","profile","detail"];
   const labels = {
     shopping:"تسوق ومنتجات",taxi:"تكسي وتوصيل",medical:"أطباء وصيدليات",
@@ -7,18 +8,131 @@
     friday:"سوق الجمعة",teachers:"المدرسين",assistant:"مساعد ذكي",
     digitalTopup:"شحن البرامج والألعاب",promotion:"الرشق والترويج"
   };
-  const grid = document.getElementById("homeSections");
-  const all = document.getElementById("allSections");
+  const $ = id => document.getElementById(id);
+  const grid = $("homeSections"), all = $("allSections");
   if (grid && all) all.innerHTML = grid.innerHTML;
+  let currentUser = null, currentProfile = null, currentSection = null;
+  const setStatus = message => { if ($("authStatus")) $("authStatus").textContent = message; };
+  const escapeHtml = value => window.KulshiData ? window.KulshiData.escapeHtml(value) : String(value || "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   function showPage(id) {
     if (!pages.includes(id)) return;
     document.querySelectorAll(".page").forEach(page => page.classList.toggle("active", page.id === id));
     document.querySelectorAll(".bottom-nav [data-page]").forEach(button => button.classList.toggle("active", button.dataset.page === id));
     window.scrollTo({top:0,behavior:"instant"});
+    if (id === "profile") loadProfile();
+    if (id === "store") loadOrders("storeData");
+    if (id === "posts") loadFeed();
   }
-  function openSection(key) {
-    document.getElementById("detailTitle").textContent = labels[key] || "القسم";
+  function renderCards(rootId, items, emptyText) {
+    const root = $(rootId);
+    if (!root) return;
+    if (!Array.isArray(items) || !items.length) {
+      root.innerHTML = '<div class="empty-card"><span>📭</span><b>'+escapeHtml(emptyText || "لا توجد بيانات متاحة حالياً.")+'</b></div>';
+      return;
+    }
+    root.innerHTML = items.map(item => {
+      const title = item.title || item.name || item.serviceName || item.stadiumName || item.shopName || item.requestTitle || "عنصر من التطبيق";
+      const desc = item.description || item.about || item.specialty || item.notes || item.text || "";
+      const city = item.city || item.governorate || item.stadiumCity || "";
+      const price = item.priceIQD || item.pricePerHourIQD || item.stadiumPricePerHourIQD;
+      const meta = [city, price ? new Intl.NumberFormat("ar-IQ").format(Number(price))+" د.ع" : "", item.status || ""].filter(Boolean).join(" · ");
+      return '<article class="data-card"><strong>'+escapeHtml(title)+'</strong><p>'+escapeHtml(desc)+'</p><p>'+escapeHtml(meta)+'</p></article>';
+    }).join("");
+  }
+  function renderError(rootId, error) {
+    const root = $(rootId);
+    if (root) root.innerHTML = '<div class="data-note">'+escapeHtml(error && error.message ? error.message : "تعذر تحميل البيانات. تحقق من صلاحيات الحساب والاتصال.")+'</div>';
+  }
+  async function openSection(key) {
+    currentSection = key;
+    $("detailTitle").textContent = labels[key] || "القسم";
+    $("sectionData").innerHTML = '<div class="empty-card"><span>⏳</span><b>جارٍ تحميل بيانات القسم…</b></div>';
     showPage("detail");
+    if (!currentUser) {
+      $("sectionData").innerHTML = '<div class="data-note">سجّل الدخول أولاً. لن يتم تجاوز صلاحيات قاعدة البيانات أو عرض بيانات غير مصرح بها.</div>';
+      return;
+    }
+    try {
+      const data = await window.KulshiData.listSection(key);
+      if (key === "assistant" && data && data.messages) renderCards("sectionData", data.messages, "لا توجد محادثات محفوظة.");
+      else renderCards("sectionData", data, key === "shopping" ? "قد تكون قراءة قوائم المنتجات مقصورة على الحسابات المخولة حالياً." : "لا توجد عناصر منشورة ومتاحة لهذا القسم حالياً.");
+    } catch (error) {
+      renderError("sectionData", error);
+    }
+  }
+  function renderSession(user) {
+    const signed = !!user;
+    if ($("authHeading")) $("authHeading").textContent = signed ? "الحساب متصل" : "الدخول إلى حسابك";
+    if ($("authLoginBtn")) $("authLoginBtn").hidden = signed;
+    if ($("authRegisterBtn")) $("authRegisterBtn").hidden = signed;
+    if ($("authLogoutBtn")) $("authLogoutBtn").hidden = !signed;
+    if ($("sendPhoneCodeBtn")) $("sendPhoneCodeBtn").hidden = signed;
+    if ($("verifyPhoneCodeBtn")) $("verifyPhoneCodeBtn").hidden = signed;
+    if (signed) setStatus("تم تسجيل الدخول: " + (user.email || user.phoneNumber || user.uid.slice(0,8)));
+    else setStatus("غير مسجل الدخول. يمكنك الدخول بالبريد أو الهاتف.");
+    if ($("accountButton")) $("accountButton").textContent = signed ? "✓" : "👤";
+    if ($("loadAdminBtn")) $("loadAdminBtn").hidden = true;
+    if (signed) loadProfile();
+  }
+  async function loadProfile() {
+    const root = $("profileData");
+    if (!currentUser) {
+      if (root) root.innerHTML = '<div class="avatar large">👤</div><div><b>حساب المستخدم</b><small>سجّل الدخول لعرض بيانات الحساب.</small></div>';
+      return;
+    }
+    try {
+      currentProfile = await window.KulshiData.getProfile(currentUser.uid);
+      const name = currentProfile.displayName || currentProfile.nickname || currentUser.email || currentUser.phoneNumber || "مستخدم كلشي يمك";
+      if (root) root.innerHTML = '<div class="avatar large">👤</div><div><b>'+escapeHtml(name)+'</b><small>'+escapeHtml(currentProfile.accountType || currentProfile.requestedRole || "حساب شخصي")+'</small></div>';
+      const token = await currentUser.getIdTokenResult();
+      if ($("loadAdminBtn")) $("loadAdminBtn").hidden = token.claims.admin !== true;
+    } catch (error) { renderError("profileDataResults", error); }
+  }
+  async function loadOrders(rootId) {
+    if (!currentUser) return renderError(rootId, new Error("سجّل الدخول لعرض طلباتك."));
+    try { renderCards(rootId, await window.KulshiData.getMyOrders(), "لا توجد طلبات مرتبطة بحسابك."); }
+    catch (error) { renderError(rootId, error); }
+  }
+  async function loadFeed() {
+    if (!currentUser) return renderError("postsData", new Error("سجّل الدخول لعرض المنشورات."));
+    try { renderCards("postsData", await window.KulshiData.listSection("friday"), "لا توجد منشورات متاحة حالياً."); }
+    catch (error) { renderError("postsData", error); }
+  }
+  async function signIn() {
+    const email = $("authEmail").value.trim(), password = $("authPassword").value;
+    if (!email || !password) return setStatus("أدخل البريد الإلكتروني وكلمة المرور.");
+    try { await window.KulshiFirebase.auth.signInWithEmailAndPassword(email, password); setStatus("تم تسجيل الدخول."); }
+    catch (error) { setStatus(error.message || "تعذر تسجيل الدخول."); }
+  }
+  async function register() {
+    const email = $("authEmail").value.trim(), password = $("authPassword").value;
+    if (!email || password.length < 6) return setStatus("أدخل بريداً صحيحاً وكلمة مرور من 6 أحرف على الأقل.");
+    try { await window.KulshiFirebase.auth.createUserWithEmailAndPassword(email, password); setStatus("تم إنشاء الحساب وتسجيل الدخول."); }
+    catch (error) { setStatus(error.message || "تعذر إنشاء الحساب."); }
+  }
+  async function sendPhoneCode() {
+    try { await window.KulshiFirebase.sendPhoneCode($("authPhone").value.trim()); setStatus("تم طلب رمز التحقق. إذا لم يصل، تحقق من إعدادات Phone Authentication والحدود المجانية في Firebase."); }
+    catch (error) { setStatus(error.message || "تعذر إرسال رمز التحقق."); }
+  }
+  async function verifyPhoneCode() {
+    try { await window.KulshiFirebase.confirmPhoneCode($("authPhoneCode").value); setStatus("تم التحقق من رقم الهاتف وتسجيل الدخول."); }
+    catch (error) { setStatus(error.message || "رمز التحقق غير صحيح أو انتهت صلاحيته."); }
+  }
+  async function loadWallet() {
+    const root = $("profileDataResults");
+    root.innerHTML = '<div class="data-note">جارٍ تحميل المحفظة من الخدمة الحالية…</div>';
+    try {
+      const wallet = await window.KulshiData.getMyWallet();
+      root.innerHTML = wallet ? '<article class="data-card"><strong>محفظتك الحالية</strong><p>الرصيد: '+escapeHtml(new Intl.NumberFormat("ar-IQ").format(Number(wallet.balanceIQD || 0)))+' د.ع</p><p>هذه محفظة المستخدم الحالية. محفظة عمولة مقدم النقل الجديدة لم تُفعّل بعد.</p></article>' : '<div class="data-note">لم تُرجع خدمة المحفظة بيانات لهذا الحساب.</div>';
+    } catch (error) { renderError("profileDataResults", error); }
+  }
+  async function loadAdmin() {
+    const root = $("profileDataResults");
+    root.innerHTML = '<div class="data-note">جارٍ التحقق من صلاحيات المدير وجلب بيانات الإدارة…</div>';
+    try {
+      const data = await window.KulshiData.getAdminSnapshot();
+      root.innerHTML = '<article class="data-card"><strong>ملخص خدمات الإدارة المتصلة</strong><pre>'+escapeHtml(JSON.stringify(data,null,2))+'</pre></article>';
+    } catch (error) { renderError("profileDataResults", error); }
   }
   document.addEventListener("click", event => {
     const pageButton = event.target.closest("[data-page]");
@@ -26,18 +140,25 @@
     if (pageButton) showPage(pageButton.dataset.page);
     if (sectionButton) openSection(sectionButton.dataset.section);
   });
-  const search = document.getElementById("globalSearch");
+  $("authLoginBtn")?.addEventListener("click", signIn);
+  $("authRegisterBtn")?.addEventListener("click", register);
+  $("authLogoutBtn")?.addEventListener("click", () => window.KulshiFirebase.auth.signOut().then(() => setStatus("تم تسجيل الخروج.")));
+  $("sendPhoneCodeBtn")?.addEventListener("click", sendPhoneCode);
+  $("verifyPhoneCodeBtn")?.addEventListener("click", verifyPhoneCode);
+  $("loadWalletBtn")?.addEventListener("click", loadWallet);
+  $("loadOrdersBtn")?.addEventListener("click", () => loadOrders("profileDataResults"));
+  $("loadAdminBtn")?.addEventListener("click", loadAdmin);
+  const search = $("globalSearch");
   search?.addEventListener("input", () => {
     const q = search.value.trim().toLocaleLowerCase("ar");
-    document.querySelectorAll("#homeSections .section-tile").forEach(tile => {
-      tile.hidden = q && !tile.textContent.toLocaleLowerCase("ar").includes(q);
-    });
+    document.querySelectorAll("#homeSections .section-tile").forEach(tile => { tile.hidden = q && !tile.textContent.toLocaleLowerCase("ar").includes(q); });
   });
-  document.getElementById("searchButton")?.addEventListener("click", () => {
-    search?.focus();
-    window.scrollTo({top:0,behavior:"smooth"});
-  });
-  document.getElementById("menuButton")?.addEventListener("click", () => showPage("sections"));
-  document.getElementById("accountButton")?.addEventListener("click", () => showPage("profile"));
+  $("searchButton")?.addEventListener("click", () => { search?.focus(); window.scrollTo({top:0,behavior:"smooth"}); });
+  $("menuButton")?.addEventListener("click", () => showPage("sections"));
+  $("accountButton")?.addEventListener("click", () => showPage("profile"));
   window.KulshiV2 = {showPage, openSection, sectionNames:labels};
+  window.KulshiFirebase?.ready.then(() => {
+    window.KulshiFirebase.auth.onAuthStateChanged(user => { currentUser = user; renderSession(user); });
+    setStatus("اتصال Firebase جاهز.");
+  }).catch(error => setStatus(error.message || "تعذر الاتصال بمشروع Firebase الحالي."));
 })();
