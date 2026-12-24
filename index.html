@@ -1647,6 +1647,8 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
    #appView #home.page.active>.kulshi-home-quicklinks{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;margin:0 0 8px!important;padding:0!important}
    #appView #home .kulshi-home-quicklinks button{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;min-width:0!important;min-height:48px!important;margin:0!important;padding:8px 10px!important;border:1px solid #dce8f3!important;border-radius:12px!important;background:#fff!important;color:#173b60!important;font-size:12px!important;font-weight:800!important;text-align:right!important;box-shadow:0 2px 7px rgba(20,60,100,.045)!important}
    #appView #home .kulshi-home-quicklinks button span{font-size:21px!important;line-height:1!important}
+   #appView #home .kulshi-home-bottomlinks{grid-template-columns:repeat(3,minmax(0,1fr))!important;margin:9px 0 0!important}
+   #appView #home .kulshi-home-bottomlinks button{justify-content:center!important;padding:8px 5px!important;font-size:11px!important}
    #appView #home .kulshi-sections-box{margin:0!important;padding:0!important}
    #appView #home #kulshiHomeCategoryGrid{margin:0!important;padding:5px 0!important;gap:7px!important}
    #appView #home .phone-section-icon{min-height:78px!important;padding:6px 3px!important;gap:5px!important}
@@ -1659,31 +1661,37 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
    body:has(#appView:not(.hidden)) #appView .page{min-height:0!important}
    @media(max-width:360px){#appView #home.page.active{padding-inline:6px!important}#appView #home .kulshi-home-quicklinks{gap:5px!important}#appView #home .kulshi-home-quicklinks button{min-height:44px!important;padding:6px!important;font-size:11px!important}}
   </style>
-  <nav class="kulshi-home-quicklinks" aria-label="الوصول السريع">
+  <nav class="kulshi-home-quicklinks" aria-label="الحجوزات والتنقل">
    <button type="button" onclick="showPage('bookings')"><span>📅</span>الحجوزات</button>
    <button type="button" onclick="showPage('transport')"><span>🚕</span>التكسي والتوصيل</button>
+  </nav>
+  <section class="kulshi-sections-box" aria-label="الأقسام الرئيسية الـ19">
+   <div class="phone-section-grid kulshi-phone-launcher" id="kulshiHomeCategoryGrid" aria-label="أقسام كلشي يمك">
+    <button class="phone-section-icon" type="button" onclick="openService(0)"><span>💸</span><b>خدمات الدفع</b></button>
+    <button class="phone-section-icon" type="button" onclick="openService(1)"><span>💳</span><b>البطاقات الإلكترونية</b></button>
+    <button class="phone-section-icon" type="button" onclick="openService(2)"><span>🎮</span><b>ترفيه وألعاب</b></button>
+    <button class="phone-section-icon" type="button" onclick="openService(3)"><span>📡</span><b>اتصالات وباقات</b></button>
+    <button class="phone-section-icon" type="button" onclick="openService(4)"><span>✨</span><b>الخدمات الرقمية والعروض</b></button>
+    <button class="phone-section-icon" type="button" onclick="openService(5)"><span>🎮</span><b>شحن الألعاب</b></button>
+    <button class="phone-section-icon" type="button" onclick="openService(6)"><span>📲</span><b>شحن البرامج والتطبيقات</b></button>
+    <button class="phone-section-icon" type="button" onclick="openService(7)"><span>▶️</span><b>بطاقات Google Play</b></button>
+    <button class="phone-section-icon" type="button" onclick="openService(8)"><span>🍎</span><b>بطاقات App Store</b></button>
+    <button class="phone-section-icon" type="button" onclick="openService(9)"><span>📡</span><b>تعبئة خطوط الهاتف والإنترنت</b></button>
+    <button class="phone-section-icon" type="button" onclick="openService(10)"><span>💸</span><b>زين كاش</b></button>
+    <button class="phone-section-icon" type="button" onclick="openService(11)"><span>💳</span><b>خدمات Mastercard</b></button>
+    <button class="phone-section-icon" type="button" onclick="openService(12)"><span>🌍</span><b>سحب أرباح المواقع العالمية</b></button>
+    <button class="phone-section-icon" type="button" onclick="openService(13)"><span>🛠️</span><b>تصليح الهواتف</b></button>
+    <button class="phone-section-icon" type="button" onclick="openService(14)"><span>📱</span><b>الإكسسوارات والهواتف</b></button>
+    <button class="phone-section-icon" type="button" onclick="openService(15)"><span>🚗</span><b>السيارات والدراجات</b></button>
+    <button class="phone-section-icon" type="button" onclick="openService(16)"><span>🏠</span><b>العقارات والمنازل</b></button>
+    <button class="phone-section-icon" type="button" onclick="openService(17)"><span>🐦</span><b>طيور الزينة والحيوانات الأليفة</b></button>
+   </div>
+  </section>
+  <nav class="kulshi-home-quicklinks kulshi-home-bottomlinks" aria-label="المتجر والمحتوى">
    <button type="button" onclick="showPage('customer-ads')"><span>🛍️</span>المنتجات</button>
    <button type="button" onclick="showPage('cart')"><span>🛒</span>سلة المنتجات</button>
    <button type="button" onclick="showPage('fridayMarketPage')"><span>📝</span>المنشورات العامة</button>
   </nav>
-  <section class="kulshi-sections-box" aria-label="تطبيقات وأقسام كلشي يمك">
-   <div class="phone-section-grid kulshi-phone-launcher" id="kulshiHomeCategoryGrid" aria-label="تطبيقات كلشي يمك">
-    <button class="phone-section-icon" type="button" onclick="showPage('doctorDirectoryPage');directory('doctor')"><span>🩺</span><b>الأطباء والصيدليات</b></button>
-    <button class="phone-section-icon" type="button" onclick="openCommunityListings('trader')"><span>🏪</span><b>التجار والمحلات</b></button>
-    <button class="phone-section-icon" type="button" onclick="openCommunityListings('office')"><span>🏢</span><b>المكاتب والخدمات</b></button>
-    <button class="phone-section-icon" type="button" onclick="showPage('profile')"><span>🎓</span><b>المدرسون والطلاب</b></button>
-    <button class="phone-section-icon" type="button" onclick="showPage('stadiumsPage');window.loadStadiumsPage&&window.loadStadiumsPage()"><span>⚽</span><b>الملاعب والحجوزات</b></button>
-    <button class="phone-section-icon" type="button" onclick="showPage('customer-ads')"><span>🍽️</span><b>المطاعم والأطعمة</b></button>
-    <button class="phone-section-icon" type="button" onclick="showPage('alamWorkTransportPage')"><span>💼</span><b>العمل والوظائف</b></button>
-    <button class="phone-section-icon" type="button" onclick="showPage('transport')"><span>🚕</span><b>التكسي والتوصيل</b></button>
-    <button class="phone-section-icon" type="button" onclick="showPage('spareParts')"><span>🛠️</span><b>تصليح الهواتف وقطع الغيار</b></button>
-    <button class="phone-section-icon" type="button" onclick="showPage('customer-ads');setTimeout(()=>document.querySelector('[data-home-cat=accessories]')?.click(),120)"><span>📱</span><b>هواتف وإكسسوارات</b></button>
-    <button class="phone-section-icon" type="button" onclick="showPage('customer-ads');setTimeout(()=>document.querySelector('[data-home-cat=property]')?.click(),120)"><span>🏠</span><b>عقارات ومنازل</b></button>
-    <button class="phone-section-icon" type="button" onclick="showPage('customer-ads');setTimeout(()=>document.querySelector('[data-home-cat=vehicles]')?.click(),120)"><span>🚗</span><b>دراجات وسيارات</b></button>
-    <button class="phone-section-icon" type="button" onclick="showPage('customer-ads');setTimeout(()=>document.querySelector('[data-home-cat=pets]')?.click(),120)"><span>🐦</span><b>طيور وحيوانات أليفة</b></button>
-    <button class="phone-section-icon" type="button" onclick="openPublishPage()"><span>📦</span><b>نشر منتج أو إعلان</b></button>
-   </div>
-  </section>
   <div hidden aria-hidden="true">
    <span id="homeWalletBalance">0</span><span id="homeWalletNumber"></span>
    <div id="appContentFeed"><span id="appContentFeedCount"></span><div id="appContentFeedItems"></div></div>
