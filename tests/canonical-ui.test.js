@@ -6,6 +6,8 @@ const css = readFileSync("kulshi-canonical-ui.css", "utf8");
 const launcher = readFileSync("index.html", "utf8");
 const personal = readFileSync("kulshi-personal-features.js", "utf8");
 const prepare = readFileSync("scripts/prepare-web-assets.js", "utf8");
+const firestoreRules = readFileSync("firestore.rules", "utf8");
+const storageRules = readFileSync("storage.rules", "utf8");
 
 test("homepage shows all eighteen service categories as four-column square tiles", () => {
   const start = launcher.indexOf('<section class="kulshi-sections-box"');
@@ -94,4 +96,13 @@ test("Friday Market group chat media limits match Storage rules and cap videos a
   assert.match(launcher, /await videoSeconds\(file\)>60/);
   assert.match(launcher, /file\.size>=25\*1024\*1024/);
   assert.doesNotMatch(launcher, /file\.size>50\*1024\*1024/);
+});
+
+test("Friday Market comment payload, Firestore rules and Storage voice MIME types stay aligned", () => {
+  assert.match(launcher, /mediaPath:"",mediaUrl:"",mediaType:"",replyTo:"",replyPreview:""/);
+  assert.match(firestoreRules, /'uid', 'userName', 'text', 'mediaPath', 'mediaUrl', 'mediaType'/);
+  assert.match(firestoreRules, /market-comments\//);
+  assert.match(firestoreRules, /replyPreview/);
+  assert.match(storageRules, /market-comments\/\{uid\}\/\{fileName\}/);
+  assert.match(storageRules, /audio\/\(webm\|mp4\|mpeg\|ogg\|wav\|aac\|3gpp\)\(;\[a-zA-Z0-9=\.\+-\]\+\)\*/);
 });
