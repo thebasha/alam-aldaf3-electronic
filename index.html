@@ -2178,7 +2178,7 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
    <label for="fmKind">نوع المشاركة</label><select id="fmKind"><option value="post">منشور يبقى حتى حذفه</option><option value="story">قصة تبقى حتى حذفها</option></select>
    <label for="fmCaption">النص</label><textarea id="fmCaption" maxlength="1200" placeholder="اكتب وصفاً أو رسالة…"></textarea>
    <label for="fmMedia">صورة أو مقطع فيديو</label><input id="fmMedia" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime">
-   <div class="fm-hint">مسموح الصور والفيديو فقط. الروابط الخارجية محظورة. الحد الأقصى للفيديو أو الصورة 50 ميغابايت. لا تنتهي القصص تلقائياً؛ تبقى حتى يحذفها صاحبها أو المدير.</div>
+   <div class="fm-hint">مسموح الصور والفيديو فقط. الروابط الخارجية محظورة. الحد الأقصى للفيديو أو الصورة 25 ميغابايت. لا تنتهي القصص تلقائياً؛ تبقى حتى يحذفها صاحبها أو المدير.</div>
    <button class="fm-btn gold" id="fmPublishBtn" type="submit">نشر المشاركة</button>
   </form>
   <div id="fmPosts"><div class="fm-empty">جارٍ تحميل المنشورات…</div></div>
@@ -6087,7 +6087,7 @@ const observer=new MutationObserver(install);observer.observe(document.body,{chi
   const u=auth&&auth.currentUser;if(!u){msg("سجّل الدخول أولاً.",true);return;}
   const value=String(text||"").trim();if((!value&&!file)||value.length>500)return;
   if(/(https?:\/\/|www\.|(?:^|\s)[a-z0-9-]+\.(?:com|net|org|io|co|me|ly|app|site|info|biz|ir|iq)(?:\/|\b))/i.test(value)){msg("الروابط الخارجية ممنوعة في التعليقات.",true);return;}
-  if(file&&(!/^(image[/](jpeg|png|webp)|video[/](mp4|webm|quicktime)|audio[/](webm|mp4|mpeg|ogg|wav|aac|3gpp)(;[a-zA-Z0-9=.+-]+)*)$/i.test(file.type)||file.size>50*1024*1024)){msg("نوع الملف غير مدعوم أو حجمه أكبر من 50 ميغابايت.",true);return;}
+  if(file&&(!/^(image[/](jpeg|png|webp)|video[/](mp4|webm|quicktime)|audio[/](webm|mp4|mpeg|ogg|wav|aac|3gpp)(;[a-zA-Z0-9=.+-]+)*)$/i.test(file.type)||file.size>=25*1024*1024)){msg("نوع الملف غير مدعوم أو حجمه أكبر من 25 ميغابايت.",true);return;}
   let mediaPath="";
   try{
    const profile=await db.collection("users").doc(u.uid).get(),p=profile.exists?profile.data():{};
@@ -6215,7 +6215,7 @@ body:has(#appView:not(.hidden)) .top .welcome{display:none!important}
    e.preventDefault();const btn=modal.querySelector('button[type="submit"]'),text=modal.querySelector("#fmEditCaption").value.trim(),file=modal.querySelector("#fmEditFile").files[0];
    if(/(https?:\/\/|www\.)/i.test(text)){status("الروابط الخارجية غير مسموحة.");return;}
    if(file&&!/^image\/(jpeg|png|webp)$|^video\/(mp4|webm|quicktime)$/.test(file.type)){status("نوع الملف غير مدعوم.");return;}
-   if(file&&file.size>50*1024*1024){status("حجم الملف أكبر من 50 ميغابايت.");return;}
+   if(file&&file.size>=25*1024*1024){status("حجم الملف يجب أن يكون أقل من 25 ميغابايت.");return;}
    btn.disabled=true;let newPath="";
    try{
     if(file&&file.type.startsWith("video/")){const d=await videoDuration(file);if(d>60)throw new Error("الفيديو يجب ألا يتجاوز 60 ثانية.");}
@@ -6231,6 +6231,72 @@ body:has(#appView:not(.hidden)) .top .welcome{display:none!important}
  // Keep every manager group collapsed initially to reduce menu height.
  document.querySelectorAll("#adminDashboard .admin-menu-group[open]").forEach(x=>x.removeAttribute("open"));
 })();
+
+ // The old UI had a visible publish form but no create-post submit handler.
+ // Create a rule-compatible Firestore document and clean up media if saving fails.
+ async function publishPost(event){
+  event.preventDefault();
+  if(form.dataset.publishing==="1")return;
+  const user=auth&&auth.currentUser;
+  if(!user||!db){status("سجّل الدخول أولاً حتى تتمكن من النشر.");return;}
+  if(window.__alamGlobalPublishPaused===true||window.__alamFridayPublishPaused===true){
+   status("النشر متوقف حالياً من الإدارة.");return;
+  }
+  const text=String(caption&&caption.value||"").trim();
+  const file=fileInput&&fileInput.files&&fileInput.files[0];
+  if(!text&&!file){status("اكتب نص المنشور أو أرفق صورة أو فيديو.");return;}
+  if(text.length>1200||/(https?:\\/\\/|www\\.)/i.test(text)){
+   status("تأكد من النص؛ الروابط الخارجية غير مسموحة والحد الأقصى 1200 حرف.");return;
+  }
+  if(file&&(!/^(image\\/(jpeg|png|webp)|video\\/(mp4|webm|quicktime))$/i.test(file.type)||file.size>=25*1024*1024)){
+   status("اختر صورة أو فيديو مدعوماً بحجم أقل من 25 ميغابايت.");return;
+  }
+  const button=$("fmPublishBtn");
+  form.dataset.publishing="1";
+  if(button){button.disabled=true;button.textContent="جارٍ نشر المشاركة…";}
+  let mediaPath="";
+  try{
+   if(file&&file.type.startsWith("video/")){
+    const duration=await videoDuration(file);
+    if(duration>60)throw new Error("الفيديو يجب ألا يتجاوز 60 ثانية.");
+   }
+   const profileSnap=await db.collection("users").doc(user.uid).get();
+   const profile=profileSnap.exists?profileSnap.data()||{}:{};
+   const ownerName=String(profile.nickname||profile.shopName||profile.displayName||user.displayName||"مستخدم").trim().slice(0,80)||"مستخدم";
+   const ownerPhoto=String(profile.photoURL||profile.photoUrl||profile.avatarUrl||user.photoURL||"").slice(0,220000);
+   let mediaUrl="",mediaType="";
+   if(file){
+    const clean=(file.name||"media").replace(/[^A-Za-z0-9._-]/g,"_").slice(-80)||"media";
+    mediaPath="market-media/"+user.uid+"/"+Date.now()+"-"+clean;
+    const mediaRef=firebase.storage().ref().child(mediaPath);
+    await mediaRef.put(file,{contentType:file.type});
+    mediaUrl=await mediaRef.getDownloadURL();
+    mediaType=file.type;
+   }
+   const postRef=db.collection("feedPosts").doc();
+   await postRef.set({
+    ownerUid:user.uid,ownerName,ownerPhoto,kind:"post",caption:text,
+    mediaPath,mediaUrl,mediaType,status:"active",
+    createdAt:firebase.firestore.FieldValue.serverTimestamp()
+   });
+   caption.value="";
+   if(fileInput)fileInput.value="";
+   durationState="none";
+   durationCheck=Promise.resolve(true);
+   status("تم نشر منشورك بنجاح.");
+  }catch(error){
+   if(mediaPath)try{await firebase.storage().ref().child(mediaPath).delete();}catch(cleanupError){console.warn("Friday Market media cleanup:",cleanupError);}
+   console.error("Friday Market publish:",error);
+   status(error&&error.message?error.message:"تعذر نشر المنشور. تحقق من الاتصال وصلاحيات النشر.");
+  }finally{
+   form.dataset.publishing="0";
+   if(button){button.disabled=false;button.textContent="نشر المشاركة";}
+  }
+ }
+ if(form&&!form.dataset.kulshiPublishBound){
+  form.dataset.kulshiPublishBound="1";
+  form.addEventListener("submit",publishPost);
+ }
 </script>
 
 
