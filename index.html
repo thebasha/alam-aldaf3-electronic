@@ -12907,6 +12907,9 @@ body:has(#loginView:not(.hidden)) #loginView #signInPanel{position:relative!impo
  document.addEventListener("click",function(e){
   var button=e.target&&e.target.closest&&e.target.closest("#loginView #loginBtn");
   if(!button)return;
+  // The standalone controller owns login when it is available. Never let this
+  // legacy recovery listener intercept its click or invoke the old handler.
+  if(window.__kulshiStandaloneLoginInstalled)return;
   e.preventDefault();e.stopPropagation();if(e.stopImmediatePropagation)e.stopImmediatePropagation();
   if(typeof window.login==="function"){
    Promise.resolve().then(function(){return window.login();}).catch(function(error){
