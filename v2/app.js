@@ -4,7 +4,8 @@
     shopping:"تسوق ومنتجات",taxi:"تكسي وتوصيل",medical:"أطباء وصيدليات",
     traders:"تجار ومحلات",offices:"مكاتب وخدمات",energy:"طاقة شمسية وكهربائيات",
     realestate:"عقارات وبناء",jobs:"وظائف وفرص عمل",booking:"ملاعب وحجوزات",
-    friday:"سوق الجمعة",teachers:"المدرسين",assistant:"مساعد ذكي"
+    friday:"سوق الجمعة",teachers:"المدرسين",assistant:"مساعد ذكي",
+    digitalTopup:"شحن البرامج والألعاب",promotion:"الرشق والترويج"
   };
   const grid = document.getElementById("homeSections");
   const all = document.getElementById("allSections");
