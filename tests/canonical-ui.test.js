@@ -83,7 +83,7 @@ test("Friday Market has a working rule-compatible post publisher and matching me
   assert.match(launcher, /form\.addEventListener\("submit",publishPost\)/);
   assert.match(launcher, /db\.collection\("feedPosts"\)\.doc\(\)/);
   assert.match(launcher, /ownerUid:user\.uid,ownerName,ownerPhoto,kind:"post",caption:text/);
-  assert.match(launcher, /status:"active",[\\s\\S]{0,100}createdAt:firebase\.firestore\.FieldValue\.serverTimestamp\(\)/);
+  assert.match(launcher, /status:"active",[\s\S]{0,100}createdAt:firebase\.firestore\.FieldValue\.serverTimestamp\(\)/);
   assert.match(launcher, /duration>60/);
   assert.match(launcher, /file\.size>=25\*1024\*1024/);
   assert.doesNotMatch(launcher, /file\.size>50\*1024\*1024/);
