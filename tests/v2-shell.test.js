@@ -45,6 +45,8 @@ test("V2 connects to the existing Firebase project and supports email and phone 
   assert.ok(firebase.includes("confirmPhoneCode"));
   assert.ok(repositories.includes('collection("users")'));
   assert.ok(repositories.includes('collection("orders")'));
+  assert.ok(repositories.includes("serviceListings"));
+  assert.ok(repositories.includes("قواعد Firestore الحالية تقصر قراءة مجموعة المنتجات"));
 });
 
 test("V2 repositories do not directly mutate financial balances", () => {
