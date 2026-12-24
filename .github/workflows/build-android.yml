@@ -164,6 +164,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Publish APK release
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
