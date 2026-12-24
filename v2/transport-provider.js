@@ -4,21 +4,37 @@
   const esc = value => window.KulshiData.escapeHtml(value);
   const money = value => new Intl.NumberFormat("ar-IQ").format(Number(value || 0)) + " د.ع";
   const requestId = () => (crypto.randomUUID ? crypto.randomUUID().replace(/-/g,"") : "req" + Date.now() + Math.random().toString(36).slice(2));
+  function distanceKm(a,b) {
+    if (!a || !b) return null;
+    const rad=n=>n*Math.PI/180, dLat=rad(b.lat-a.lat), dLng=rad(b.lng-a.lng);
+    const x=Math.sin(dLat/2)**2 + Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLng/2)**2;
+    return 6371*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));
+  }
   async function loadProviderRequests(profile) {
-    const db = window.KulshiFirebase.db;
-    const taxi = await db.collection("taxiRequests").where("status","==","pending").limit(40).get();
-    let transport = { docs: [] };
-    if (profile.taxiGovernorate) transport = await db.collection("transportRequests").where("status","==","pending").where("governorate","==",profile.taxiGovernorate).limit(40).get();
-    return [
-      ...taxi.docs.map(d => ({id:d.id,collection:"taxiRequests",data:d.data()})),
-      ...transport.docs.map(d => ({id:d.id,collection:"transportRequests",data:d.data()}))
-    ];
+    const db=window.KulshiFirebase.db;
+    let driverPosition=null;
+    try {
+      if(navigator.geolocation) driverPosition=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(p=>resolve({lat:p.coords.latitude,lng:p.coords.longitude}),reject,{enableHighAccuracy:true,timeout:8000,maximumAge:60000}));
+    } catch (_) {}
+    const governorate=profile.taxiGovernorate||profile.governorate||"";
+    let query=db.collection("transportRequests").where("status","==","pending");
+    if(governorate) query=query.where("governorate","==",governorate);
+    const snap=await query.limit(60).get();
+    return snap.docs.map(doc=>{
+      const data=doc.data();
+      return {id:doc.id,collection:"transportRequests",data,distanceKm:driverPosition?distanceKm(driverPosition,data.pickup):null};
+    }).sort((a,b)=>{
+      if(a.distanceKm===null)return 1;
+      if(b.distanceKm===null)return -1;
+      return a.distanceKm-b.distanceKm;
+    });
   }
   function requestMarkup(item) {
     const d=item.data;
-    const from=d.pickupText || (d.pickup && [d.pickup.lat,d.pickup.lng].join(", ")) || "موقع الاستلام";
-    const to=d.destinationText || d.destination || "الوجهة";
-    return '<article class="data-card"><strong>طلب '+(item.collection==="taxiRequests"?"تكسي":"نقل/توصيل")+' · '+esc(item.id.slice(0,8))+'</strong><p>من: '+esc(from)+'</p><p>إلى: '+esc(to)+'</p><p>نوع الطلب: '+esc(d.kind || d.serviceType || "خدمة نقل")+'</p><button class="accept-provider-request" data-collection="'+esc(item.collection)+'" data-request="'+esc(item.id)+'">قبول الطلب واحتساب العمولة</button></article>';
+    const from=d.pickupText||"موقع الانطلاق";
+    const to=d.destinationText||d.destination||"الوجهة";
+    const distance=item.distanceKm===null?"المسافة غير متاحة":("يبعد عنك "+item.distanceKm.toFixed(1)+" كم");
+    return '<article class="data-card"><strong>طلب '+esc(d.kind||"نقل")+' · '+esc(item.id.slice(0,8))+'</strong><p>من: '+esc(from)+'</p><p>إلى: '+esc(to)+'</p><p>'+distance+'</p><label>أجرة الرحلة بالدينار<input class="provider-offer-fare" data-request="'+esc(item.id)+'" type="number" min="1000" max="50000000" step="500" value="5000"></label><button class="send-provider-offer" data-request="'+esc(item.id)+'">إرسال عرض الأجرة للزبون</button><p class="muted">لن تُخصم عمولة التطبيق إلا بعد موافقة الزبون على أجرتك.</p></article>';
   }
   async function renderCustomer(rootId,user) {
     const root=$(rootId), db=window.KulshiFirebase.db;
