@@ -20,6 +20,49 @@
     const to=d.destinationText || d.destination || "الوجهة";
     return '<article class="data-card"><strong>طلب '+(item.collection==="taxiRequests"?"تكسي":"نقل/توصيل")+' · '+esc(item.id.slice(0,8))+'</strong><p>من: '+esc(from)+'</p><p>إلى: '+esc(to)+'</p><p>نوع الطلب: '+esc(d.kind || d.serviceType || "خدمة نقل")+'</p><button class="accept-provider-request" data-collection="'+esc(item.collection)+'" data-request="'+esc(item.id)+'">قبول الطلب واحتساب العمولة</button></article>';
   }
+  async function renderCustomer(rootId,user) {
+    const root=$(rootId), db=window.KulshiFirebase.db;
+    root.innerHTML='<section class="data-card"><strong>طلب تكسي أو توصيل أو نقل أغراض</strong><p>حدد موقع الاستلام عبر GPS، ثم اكتب المحافظة والوجهة. الطلب يذهب إلى مقدمي الخدمة المتاحين.</p><div class="auth-grid"><label>نوع الخدمة<select id="transportKind"><option value="taxi">تكسي أشخاص</option><option value="delivery">توصيل طلبات</option><option value="cargo">نقل أغراض/حمولة</option></select></label><label>رقم التواصل<input id="transportContact" type="tel" maxlength="40" placeholder="07xxxxxxxxx"></label><label>المحافظة<input id="transportGovernorate" maxlength="50" placeholder="مثال: الأنبار"></label><label>مكان الوصول بالتفصيل<input id="transportDestination" maxlength="250" placeholder="المدينة، الحي، الشارع، أقرب نقطة"></label><label style="grid-column:1/-1">ملاحظات إضافية<textarea id="transportNotes" maxlength="500"></textarea></label></div><button id="transportGetLocation" class="auth-actions-button">تحديد موقع الاستلام GPS</button><p id="transportLocationStatus" class="muted">لم يتم تحديد موقع الاستلام.</p><button id="transportSubmit" class="auth-actions-button">إرسال طلب النقل</button><p id="transportMessage" class="muted"></p></section><section class="data-list"><strong>طلباتي السابقة</strong><div id="transportHistory">جارٍ التحميل…</div></section>';
+    let pickup=null;
+    const $=id=>document.getElementById(id);
+    async function history(){
+      const snap=await db.collection("transportRequests").where("customerUid","==",user.uid).limit(30).get();
+      $("transportHistory").innerHTML=snap.empty?'<div class="data-note">لا توجد طلبات نقل سابقة.</div>':snap.docs.map(d=>{const x=d.data();return '<article class="data-card"><strong>'+esc(x.kind||"طلب نقل")+'</strong><p>'+esc(x.destination||"")+'</p><p>الحالة: '+esc(x.status||"")+'</p></article>';}).join("");
+    }
+    await history().catch(e=>{$("transportHistory").textContent=e.message;});
+    root.onclick=async event=>{
+      if(event.target.closest("#transportGetLocation")){
+        const button=event.target.closest("#transportGetLocation");button.disabled=true;
+        try{
+          if(!navigator.geolocation)throw new Error("خدمة GPS غير متاحة على هذا الجهاز.");
+          pickup=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(
+            pos=>resolve({lat:pos.coords.latitude,lng:pos.coords.longitude}),
+            err=>reject(new Error(err.message||"تعذر تحديد الموقع.")),
+            {enableHighAccuracy:true,timeout:15000,maximumAge:0}
+          ));
+          $("transportLocationStatus").textContent="تم تحديد موقع الاستلام.";
+        }catch(error){$("transportLocationStatus").textContent=error.message;}
+        finally{button.disabled=false;}
+      }
+      if(event.target.closest("#transportSubmit")){
+        const button=event.target.closest("#transportSubmit");button.disabled=true;
+        try{
+          const contact=$("transportContact").value.trim(), governorate=$("transportGovernorate").value.trim(), destination=$("transportDestination").value.trim(), notes=$("transportNotes").value.trim();
+          if(!pickup)throw new Error("حدد موقع الاستلام أولاً.");
+          if(contact.length<7||!governorate||destination.length<4)throw new Error("أكمل رقم التواصل والمحافظة والوجهة.");
+          await db.collection("transportRequests").add({
+            customerUid:user.uid,contact,kind:$("transportKind").value,
+            pickup,governorate,destination,destinationCoords:null,notes,
+            status:"pending",createdAt:firebase.firestore.FieldValue.serverTimestamp()
+          });
+          $("transportMessage").textContent="تم إرسال طلبك إلى مقدمي الخدمة المتاحين.";
+          pickup=null;$("transportLocationStatus").textContent="لم يتم تحديد موقع الاستلام.";
+          await history();
+        }catch(error){$("transportMessage").textContent=error.message||"تعذر إرسال الطلب.";}
+        finally{button.disabled=false;}
+      }
+    };
+  }
   async function renderManager(rootId) {
     const root=$(rootId), db=window.KulshiFirebase.db;
     root.innerHTML='<section class="data-card"><strong>غرفة إدارة محافظ مقدمي النقل</strong><p>المدير يستطيع ضبط طريقة الاحتساب، إدارة الباقات، ومراجعة طلبات الشحن.</p><div class="auth-grid"><label>UID مقدم الخدمة<input id="providerAdminUid" placeholder="معرّف المستخدم"></label><label>طريقة الاحتساب<select id="providerBillingMode"><option value="per_order">خصم 500 د.ع لكل طلب</option><option value="subscription">اشتراك مسبق</option></select></label><label>معرّف الباقة<input id="providerPackageId" placeholder="monthly"></label><label>مدة الاشتراك بالأيام<input id="providerPackageDays" type="number" min="1" max="365" value="30"></label><label>اسم الباقة<input id="providerPackageTitle" placeholder="اشتراك شهري"></label><label>عمولة قبول الطلب بالدينار<input id="providerFeeIQD" type="number" min="0" max="50000" step="100" value="500"></label><label>سعر الباقة بالدينار<input id="providerPackagePrice" type="number" min="1000" step="1000" value="10000"></label></div><button id="providerEnsureWallet" class="auth-actions-button">تهيئة محفظة مقدم الخدمة</button><button id="providerSetBilling" class="auth-actions-button">حفظ طريقة الاحتساب</button><button id="providerGrantSubscription" class="auth-actions-button">تفعيل الاشتراك لمقدم الخدمة</button><button id="providerSavePackage" class="auth-actions-button">حفظ/تحديث الباقة</button><button id="providerSaveFee" class="auth-actions-button">حفظ عمولة الطلب</button><p id="providerAdminMessage" class="muted"></p></section><section class="data-list"><strong>طلبات شحن بانتظار المراجعة</strong><div id="providerTopupQueue">جارٍ تحميل الطلبات…</div></section>';
@@ -65,10 +108,7 @@
     if(!root) return;
     const token=await user.getIdTokenResult();
     if(token.claims.admin===true && profile.accountType!=="taxi") return renderManager(rootId);
-    if(profile.accountType!=="taxi") {
-      root.innerHTML='<div class="data-note">محفظة مقدم النقل مخصصة لحسابات التكسي المعتمدة. سجّل الدخول بحساب مقدم خدمة معتمد للوصول إلى الرصيد واستقبال الطلبات.</div>';
-      return;
-    }
+    if(profile.accountType!=="taxi") return renderCustomer(rootId,user);
     root.innerHTML='<div class="empty-card"><span>⏳</span><b>جارٍ تحميل محفظة مقدم الخدمة…</b></div>';
     try {
       const result=await window.KulshiFirebase.callable("ensureTransportProviderWallet",{});
@@ -76,10 +116,15 @@
       let requests=[];
       try { requests=await loadProviderRequests(profile); } catch(e) { console.warn("Provider requests are not readable for this account:",e); }
       const reqHtml=requests.length?requests.map(requestMarkup).join(""):'<div class="data-note">لا توجد طلبات جديدة متاحة لهذا الحساب أو لا تتوفر صلاحية عرضها حالياً.</div>';
-      root.innerHTML='<section class="data-card"><strong>محفظة مقدم النقل</strong><p>الرصيد الحالي: <b>'+money(wallet.balanceIQD)+'</b></p><p>عمولة قبول الطلب: <b>'+money(fee)+'</b> · طريقة الاحتساب: '+(wallet.billingMode==="subscription"?"اشتراك مسبق":"خصم لكل طلب")+'</p><p>حالة الاشتراك: '+esc(wallet.subscriptionStatus||"غير مشترك")+'</p><p>لا يتم خصم أي مبلغ إلا داخل عملية قبول الطلب الخادمية.</p></section>'+
+      root.innerHTML='<section class="data-card"><strong>محفظة مقدم النقل</strong><p>حالة استقبال الطلبات: '+(profile.driverOnline===true?'مفعّل':'متوقف')+'</p><button id="toggleDriverOnline" class="auth-actions-button">'+(profile.driverOnline===true?'إيقاف استقبال الطلبات':'تفعيل استقبال الطلبات')+'</button><p>الرصيد الحالي: <b>'+money(wallet.balanceIQD)+'</b></p><p>عمولة قبول الطلب: <b>'+money(fee)+'</b> · طريقة الاحتساب: '+(wallet.billingMode==="subscription"?"اشتراك مسبق":"خصم لكل طلب")+'</p><p>حالة الاشتراك: '+esc(wallet.subscriptionStatus||"غير مشترك")+'</p><p>لا يتم خصم أي مبلغ إلا داخل عملية قبول الطلب الخادمية.</p></section>'+
       '<section class="data-card"><strong>شحن رصيد مقدم الخدمة</strong><div class="auth-grid"><label>المبلغ بالدينار<input id="providerTopupAmount" type="number" min="1000" step="1000" value="10000"></label><label>طريقة الدفع<select id="providerTopupMethod"><option value="zaincash">زين كاش</option><option value="superqi">سوبر كي</option><option value="qi_card">بطاقة Qi</option><option value="bank_transfer">تحويل مصرفي</option><option value="other">أخرى</option></select></label><label style="grid-column:1/-1">رقم/مرجع العملية<input id="providerTopupReference" maxlength="120" placeholder="أدخل مرجع الدفع"></label></div><button id="providerTopupSubmit" class="auth-actions-button">إرسال طلب الشحن للمراجعة</button><p id="providerWalletMessage" class="muted"></p></section>'+
       '<section class="data-list"><strong>طلبات النقل المتاحة</strong>'+reqHtml+'</section>';
       root.onclick=async event=>{
+        if(event.target.closest("#toggleDriverOnline")){
+          const next=profile.driverOnline!==true;
+          try{await window.KulshiFirebase.db.collection("users").doc(user.uid).update({driverOnline:next,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});profile.driverOnline=next;await render(rootId,user,profile);}
+          catch(error){$("providerWalletMessage").textContent=error.message||"تعذر تحديث حالة استقبال الطلبات.";}
+        }
         const accept=event.target.closest(".accept-provider-request");
         if(accept){
           accept.disabled=true;
