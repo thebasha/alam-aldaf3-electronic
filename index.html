@@ -13662,3 +13662,43 @@ html[lang="ar"] body{direction:rtl;text-align:right}
   }
 }
 </style>
+
+
+<style id="kulshi-content-natural-height-v1">
+/* Let each page begin with its real content and finish immediately after it. */
+body:has(#appView:not(.hidden)) .shell{
+ min-height:0!important;
+ padding-bottom:0!important;
+}
+body:has(#appView:not(.hidden)) #appView.content{
+ padding-top:0!important;
+ padding-bottom:calc(76px + env(safe-area-inset-bottom))!important;
+}
+body:has(#appView:not(.hidden)) #appView .page,
+body:has(#appView:not(.hidden)) #appView .page.active,
+body:has(#appView:not(.hidden)) #appView #home.page.active{
+ min-height:0!important;
+ height:auto!important;
+ max-height:none!important;
+}
+body:has(#appView:not(.hidden)) #appView #home.page.active{
+ display:flex!important;
+ flex-direction:column!important;
+ gap:0!important;
+ padding-top:0!important;
+ margin-top:0!important;
+}
+body:has(#appView:not(.hidden)) #appView #home.page.active>.kulshi-sections-box{
+ margin-top:0!important;
+ padding-top:0!important;
+}
+body:has(#appView:not(.hidden)) #appView .page.active>:first-child{
+ margin-top:0!important;
+}
+body:has(#appView:not(.hidden)) #appView .page.active>:last-child{
+ margin-bottom:0!important;
+}
+body:has(#appView:not(.hidden)) #appView .page.active .empty{
+ min-height:0!important;
+}
+</style>
