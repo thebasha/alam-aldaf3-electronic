@@ -7,7 +7,7 @@ const launcher = readFileSync("index.html", "utf8");
 const personal = readFileSync("kulshi-personal-features.js", "utf8");
 const prepare = readFileSync("scripts/prepare-web-assets.js", "utf8");
 
-test("new home is reduced to one ad bar and bottom navigation follows approved RTL order", () => {
+test("home sections remain visible and bottom navigation follows approved RTL order", () => {
   const redesign = readFileSync("kulshi-redesign-v2.js", "utf8");
   const style = readFileSync("kulshi-redesign-v2.css", "utf8");
   assert.match(launcher, /kulshi-redesign-v2\.css/);
@@ -19,7 +19,7 @@ test("new home is reduced to one ad bar and bottom navigation follows approved R
   assert.match(redesign, /data-kulshi-page="customer-ads"/);
   assert.match(redesign, /data-kulshi-page="transport"/);
   assert.match(redesign, /data-kulshi-page="cart"/);
-  assert.match(style, /#home\.kulshi-home-clean>\*:not\(#kulshiRedesignAd\)/);
+  assert.doesNotMatch(style, /#home\.kulshi-home-clean>\*:not\(#kulshiRedesignAd\)/);\n  assert.match(style, /#appView #home\.kulshi-home-clean>\*\{visibility:visible\}/);
   assert.match(style, /#appView #mainSectionsPage\.page\.active \.main-sections-grid\{display:grid!important/);
 });
 
@@ -64,4 +64,21 @@ test("centered duplicate brand panel is hidden and the drawer menu stays at the 
   assert.match(css, /#appView #home>\.alam-home-brand[\s\S]*?display:none!important/);
   assert.match(css, /#bashaSideTools\.basha-side-tools[\s\S]*?position:fixed!important/);
   assert.match(css, /right:max\(10px,env\(safe-area-inset-right\)\)!important/);
+});
+
+
+test("marketplace discovery modes and AI-assisted catalog search are present", () => {
+  for (const label of ["الكل", "صور", "فيديوهات", "أخبار", "فيديوهات قصيرة", "كتب", "المزيد", "محادثة في وضع AI"]) {
+    assert.ok(launcher.includes(label), "missing marketplace discovery label: " + label);
+  }
+  assert.match(launcher, /kulshiAiForm/);
+  assert.match(launcher, /window\.__kulshiDiscoveryType/);
+});
+
+test("product uploads use a square contain frame and modern compressed image formats", () => {
+  assert.match(launcher, /const frame=1200/);
+  assert.match(launcher, /canvas\.toDataURL\("image\/webp"/);
+  assert.match(launcher, /canvas\.toDataURL\("image\/jpeg"/);
+  assert.match(launcher, /out\.length<=180000/);
+  assert.match(launcher, /drawW\)\/2\),Math\.round\(\(frame-drawH\)\/2\)/);
 });
