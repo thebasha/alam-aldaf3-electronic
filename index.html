@@ -13697,3 +13697,31 @@ body:has(#appView:not(.hidden)) #appView .page.active .empty{
  min-height:0!important;
 }
 </style>
+
+<style id="kulshi-home-revenue-bar-visible-v2">
+/* Keep the earnings/promotional strip visible immediately below the ad banner on Home only. */
+#appView #home.page.active .alam-ad-banner,
+#appView #home.page.active .alam-unified-ad-zone{
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;
+ width:100%!important;max-width:100%!important;height:auto!important;max-height:none!important;
+ overflow:visible!important;gap:6px!important;
+}
+#appView #home.page.active .alam-unified-ad-zone .alam-ad-google-slot{order:1!important}
+#appView #home.page.active .alam-unified-ad-zone .alam-unified-ticker-mount{order:2!important}
+#appView #home.page.active .alam-unified-ad-zone .alam-revenue-ad-bar,
+#appView #home.page.active .alam-ad-banner>.alam-revenue-ad-bar{
+ display:flex!important;visibility:visible!important;opacity:1!important;
+ position:relative!important;order:3!important;flex:0 0 auto!important;
+ width:100%!important;min-height:36px!important;height:auto!important;max-height:none!important;
+ margin:0!important;padding:7px 10px!important;box-sizing:border-box!important;
+ align-items:center!important;justify-content:space-between!important;
+ border:1px solid #d9b65d!important;border-radius:9px!important;
+ background:linear-gradient(100deg,#102a46,#164b67 55%,#102a46)!important;color:#fff!important;
+}
+#appView #home.page.active .alam-unified-ad-zone .alam-revenue-ad-bar[hidden],
+#appView #home.page.active .alam-unified-ad-zone .alam-revenue-ad-bar.hidden,
+#appView #home.page.active .alam-ad-banner>.alam-revenue-ad-bar[hidden]{
+ display:flex!important;visibility:visible!important;
+}
+#appView .page:not(#home) .alam-revenue-ad-bar{display:none!important;visibility:hidden!important}
+</style>
