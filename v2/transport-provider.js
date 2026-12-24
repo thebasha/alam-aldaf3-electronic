@@ -68,11 +68,18 @@
     }
     $("transportChoosePickup").addEventListener("click",()=>{selectionMode="pickup";$("transportMapHint").textContent="اضغط على الخريطة لتحديد نقطة الانطلاق.";});
     $("transportChooseDestination").addEventListener("click",()=>{selectionMode="destination";$("transportMapHint").textContent="اضغط على الخريطة لتحديد الوجهة.";});
+    const offerSubscriptions=new Map();
     async function history(){
       const snap=await db.collection("transportRequests").where("customerUid","==",user.uid).limit(30).get();
       if(snap.empty){$("transportHistory").innerHTML='<div class="data-note">لا توجد طلبات نقل سابقة.</div>';return;}
       const cards=await Promise.all(snap.docs.map(async doc=>{
         const x=doc.data();
+        if(x.status==="pending"&&!offerSubscriptions.has(doc.id)){
+          const stop=doc.ref.collection("offers").onSnapshot(()=>history().catch(()=>{}));
+          offerSubscriptions.set(doc.id,stop);
+        }else if(x.status!=="pending"&&offerSubscriptions.has(doc.id)){
+          offerSubscriptions.get(doc.id)();offerSubscriptions.delete(doc.id);
+        }
         let offers=[];
         if(x.status==="pending"){
           try{
