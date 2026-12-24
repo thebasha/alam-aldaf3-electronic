@@ -95,6 +95,16 @@ test("سوق الجمعة: اختبار حساب بائع وحساب متصفح 
     await assertSucceeds(uploadBytes(ref(sellerStorage, "market-media/seller-001/test.png"), bytes, { contentType: "image/png" }));
     await assertFails(uploadBytes(ref(buyerStorage, "market-media/seller-001/not-owned.png"), bytes, { contentType: "image/png" }));
     await assertSucceeds(getBytes(ref(buyerStorage, "market-media/seller-001/test.png")));
+    await assertSucceeds(uploadBytes(
+      ref(buyerStorage, "market-comments/buyer-002/voice.webm"),
+      new Uint8Array([1, 2, 3]),
+      { contentType: "audio/webm;codecs=opus" }
+    ));
+    await assertFails(uploadBytes(
+      ref(buyerStorage, "market-comments/seller-001/not-owned.webm"),
+      new Uint8Array([1, 2, 3]),
+      { contentType: "audio/webm;codecs=opus" }
+    ));
   });
 
   await t.test("إيقاف السوق يمنع المستخدم العادي من القراءة والنشر", async () => {
