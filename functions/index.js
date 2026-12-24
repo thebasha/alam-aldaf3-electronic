@@ -893,14 +893,18 @@ exports.acceptTransportProviderRequest = onCall(async (request) => {
   const reqRef = db.collection(requestCollection).doc(requestId);
   const walletRef = transportProviderWallet(uid);
   const settingsRef = db.doc("transportProviderSettings/main");
+  const subscriptionSettingsRef = db.doc("appSettings/taxiSubscriptions");
   const ledger = transportProviderLedger(uid, requestCollection, requestId);
   const outcome = await db.runTransaction(async (tx) => {
-    const [req, wallet, settings, priorLedger] = await Promise.all([
-      tx.get(reqRef), tx.get(walletRef), tx.get(settingsRef), tx.get(ledger.ref)
+    const [req, wallet, settings, subscriptionSettings, priorLedger] = await Promise.all([
+      tx.get(reqRef), tx.get(walletRef), tx.get(settingsRef), tx.get(subscriptionSettingsRef), tx.get(ledger.ref)
     ]);
     if (!req.exists) throw new HttpsError("not-found", "الطلب غير موجود.");
     if (!wallet.exists || wallet.data().status !== "active") throw new HttpsError("failed-precondition", "محفظة مقدم الخدمة غير مفعلة.");
     const data = req.data();
+    if (subscriptionSettings.exists && subscriptionSettings.data().requirePaidSubscription === true && profile.subscriptionStatus !== "active") {
+      throw new HttpsError("failed-precondition", "اشتراك حساب مقدم الخدمة غير فعال.");
+    }
     if (data.status === "accepted" && (data.acceptedBy === uid || data.driverUid === uid) && priorLedger.exists) {
       return { duplicate: true, billingMode: priorLedger.data().billingMode, balanceIQD: Number(wallet.data().balanceIQD || 0), feeIQD: Number(priorLedger.data().feeIQD || 0) };
     }
