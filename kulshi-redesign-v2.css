@@ -6,7 +6,9 @@
 #kulshiRedesignAd strong{font-size:15px;font-weight:900}
 #kulshiRedesignAd small{display:block;margin-top:3px;color:#e8f0ff;font-size:11px}
 #kulshiRedesignAd .ad-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--kulshi-yellow);color:#17233a;font-size:21px}
-#home.kulshi-home-clean>*:not(#kulshiRedesignAd){display:none!important}
+/* Do not suppress home children: the legacy rule caused sections to vanish after startup. */
+#appView #home.kulshi-home-clean{display:block!important;visibility:visible!important;opacity:1!important}
+#appView #home.kulshi-home-clean>*{visibility:visible}
 #nav.kulshi-nav-v2{display:block!important;z-index:99980!important;background:#fff;border-top:1px solid var(--kulshi-line);box-shadow:0 -5px 22px #10182812}
 #nav.kulshi-nav-v2 .navinner{width:100%;max-width:900px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;padding:5px 4px calc(5px + env(safe-area-inset-bottom));direction:rtl}
 #nav.kulshi-nav-v2 button{min-width:0;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 1px;background:transparent;color:#566174;border:0;border-radius:10px;font-size:10px;line-height:1.2}
@@ -32,3 +34,4 @@ body:has(#appView:not(.hidden)) .shell{padding-bottom:calc(72px + env(safe-area-
 
 /* Keep bottom navigation hidden until the authenticated app view is shown. */
 #nav.kulshi-nav-v2.hidden{display:none!important}
+\n\n/* Product images use a square frame without cropping any product shape. */\n#appView .store-item{aspect-ratio:auto!important;height:auto!important;min-height:0!important;justify-content:flex-start!important}\n#appView .store-grid>.store-item>img,#appView #homeCustomerListings .store-item img,#appView #homeCustomerListingsPreview .store-item img,#appView #serviceListingProducts .store-item img,#appView #storeGrid .store-item img,#appView #customerProductsGrid .store-item img{width:100%!important;height:auto!important;aspect-ratio:1/1!important;object-fit:contain!important;object-position:center!important;background:#f5f7fa!important;padding:4px!important}\n#nav.kulshi-nav-v2:not([data-kulshi-ready='1']){visibility:hidden!important}\n
