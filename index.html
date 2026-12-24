@@ -13702,3 +13702,75 @@ body:has(#appView:not(.hidden)) #appView .page.active .empty{
  min-height:0!important;
 }
 </style>
+
+<!-- KULSHI HOME FOUR-COLUMN + NATURAL PAGE SCROLL FIX v1 -->
+<style id="kulshi-home-four-column-natural-scroll-v1">
+/* Keep the entire app document naturally scrollable; avoid nested page scrollers. */
+html,body{
+  height:auto!important;
+  min-height:100%!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+}
+body:has(#appView:not(.hidden)) .shell{
+  height:auto!important;
+  min-height:100svh!important;
+  max-height:none!important;
+  overflow:visible!important;
+}
+body:has(#appView:not(.hidden)) #appView.content{
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow:visible!important;
+  overflow-x:visible!important;
+  overflow-y:visible!important;
+}
+body:has(#appView:not(.hidden)) #appView .page,
+body:has(#appView:not(.hidden)) #appView .page.active,
+body:has(#appView:not(.hidden)) #appView #home.page.active{
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow:visible!important;
+}
+body:has(#appView:not(.hidden)) #appView #home.page.active{
+  display:block!important;
+}
+#appView #home.page.active > #kulshiHomeCategoryGrid{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  grid-auto-flow:row!important;
+  grid-auto-columns:auto!important;
+  grid-template-rows:none!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow:visible!important;
+  gap:8px!important;
+  box-sizing:border-box!important;
+}
+#appView #home.page.active > #kulshiHomeCategoryGrid > .phone-section-icon,
+#appView #home.page.active > #kulshiHomeCategoryGrid > .kulshi-home-category-card{
+  min-width:0!important;
+  width:100%!important;
+  max-width:none!important;
+  height:auto!important;
+  min-height:84px!important;
+  max-height:none!important;
+  margin:0!important;
+  box-sizing:border-box!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+}
+@media(max-width:360px){
+  #appView #home.page.active > #kulshiHomeCategoryGrid{gap:5px!important;padding:6px!important}
+  #appView #home.page.active > #kulshiHomeCategoryGrid > .phone-section-icon,
+  #appView #home.page.active > #kulshiHomeCategoryGrid > .kulshi-home-category-card{
+    min-height:76px!important;padding:6px 3px!important
+  }
+}
+</style>
