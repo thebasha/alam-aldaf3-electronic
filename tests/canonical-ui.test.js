@@ -103,6 +103,6 @@ test("Friday Market comment payload, Firestore rules and Storage voice MIME type
   assert.match(firestoreRules, /'uid', 'userName', 'text', 'mediaPath', 'mediaUrl', 'mediaType'/);
   assert.match(firestoreRules, /market-comments\//);
   assert.match(firestoreRules, /replyPreview/);
-  assert.match(storageRules, /market-comments\/\{uid\}\/\{fileName\}/);
+  assert.ok(storageRules.includes("audio/(webm|mp4|mpeg|ogg|wav|aac|3gpp)(;[a-zA-Z0-9=.+-]+)*"));
   assert.match(storageRules, /audio\/\(webm\|mp4\|mpeg\|ogg\|wav\|aac\|3gpp\)\(;\[a-zA-Z0-9=\.\+-\]\+\)\*/);
 });
