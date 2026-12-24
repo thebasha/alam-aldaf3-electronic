@@ -72,7 +72,15 @@ test("سوق الجمعة: اختبار حساب بائع وحساب متصفح 
     }));
     await assertSucceeds(addDoc(collection(post, "comments"), {
       uid: "buyer-002", userName: "مشتري تجريبي",
-      text: "هل المنتج متوفر؟", createdAt: serverTimestamp()
+      text: "هل المنتج متوفر؟", mediaPath: "", mediaUrl: "", mediaType: "",
+      replyTo: "", replyPreview: "", createdAt: serverTimestamp()
+    }));
+    await assertSucceeds(addDoc(collection(post, "comments"), {
+      uid: "buyer-002", userName: "مشتري تجريبي",
+      text: "", mediaPath: "market-comments/buyer-002/comment.png",
+      mediaUrl: "https://firebasestorage.googleapis.com/v0/b/demo/o/comment.png",
+      mediaType: "image/png", replyTo: "parent-comment",
+      replyPreview: "سؤال سابق", createdAt: serverTimestamp()
     }));
     await assertFails(addDoc(collection(post, "comments"), {
       uid: "buyer-002", userName: "مشتري تجريبي",
@@ -87,6 +95,16 @@ test("سوق الجمعة: اختبار حساب بائع وحساب متصفح 
     await assertSucceeds(uploadBytes(ref(sellerStorage, "market-media/seller-001/test.png"), bytes, { contentType: "image/png" }));
     await assertFails(uploadBytes(ref(buyerStorage, "market-media/seller-001/not-owned.png"), bytes, { contentType: "image/png" }));
     await assertSucceeds(getBytes(ref(buyerStorage, "market-media/seller-001/test.png")));
+    await assertSucceeds(uploadBytes(
+      ref(buyerStorage, "market-comments/buyer-002/voice.webm"),
+      new Uint8Array([1, 2, 3]),
+      { contentType: "audio/webm;codecs=opus" }
+    ));
+    await assertFails(uploadBytes(
+      ref(buyerStorage, "market-comments/seller-001/not-owned.webm"),
+      new Uint8Array([1, 2, 3]),
+      { contentType: "audio/webm;codecs=opus" }
+    ));
   });
 
   await t.test("إيقاف السوق يمنع المستخدم العادي من القراءة والنشر", async () => {

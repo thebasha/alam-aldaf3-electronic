@@ -1538,6 +1538,28 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
 }
 </style>
 
+<style id="kulshi-home-layout-head-v2">
+/* Home layout styles live in head: prevent CSS source from appearing as page text. */
+#appView #home.page.active{display:block!important;min-height:0!important;height:auto!important;margin:0!important;padding:0 8px 14px!important}
+#appView #home.page.active>.kulshi-home-quicklinks{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;margin:0 0 8px!important;padding:0!important}
+#appView #home .kulshi-home-quicklinks button{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;min-width:0!important;min-height:48px!important;margin:0!important;padding:8px 10px!important;border:1px solid #dce8f3!important;border-radius:12px!important;background:#fff!important;color:#173b60!important;font-size:12px!important;font-weight:800!important;text-align:right!important;box-shadow:0 2px 7px rgba(20,60,100,.045)!important}
+#appView #home .kulshi-home-quicklinks button span{font-size:21px!important;line-height:1!important}
+#appView #home .kulshi-home-bottomlinks{grid-template-columns:repeat(3,minmax(0,1fr))!important;margin:9px 0 0!important}
+#appView #home .kulshi-home-bottomlinks button{justify-content:center!important;padding:8px 5px!important;font-size:11px!important}
+#appView #home .kulshi-sections-box{margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important}
+#appView #home #kulshiHomeCategoryGrid,#appView #home .kulshi-phone-launcher{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-flow:row!important;grid-template-rows:none!important;align-items:stretch!important;justify-content:stretch!important;gap:8px 7px!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;padding:7px 2px!important;direction:rtl!important;box-sizing:border-box!important}
+#appView #home .kulshi-phone-launcher .phone-section-icon{display:flex!important;min-width:0!important;min-height:78px!important;height:auto!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;margin:0!important;padding:6px 3px!important;border:1px solid #e1eaf3!important;border-radius:13px!important;background:#fff!important;color:#173b60!important;box-shadow:0 2px 8px rgba(20,60,100,.045)!important;text-align:center!important}
+#appView #home .kulshi-phone-launcher .phone-section-icon>span{display:flex!important;width:38px!important;height:38px!important;align-items:center!important;justify-content:center!important;border-radius:12px!important;background:#edf5ff!important;font-size:23px!important;line-height:1!important}
+#appView #home .kulshi-phone-launcher .phone-section-icon>b{display:block!important;max-width:100%!important;font-size:10px!important;line-height:1.35!important;font-weight:800!important;white-space:normal!important;overflow-wrap:anywhere!important}
+#appView #home .home-friday-preview,#appView #home #appContentFeed{margin:7px 0!important}
+#appView #home .empty,#appView #home .panel.empty,#appView #home .store-empty{min-height:0!important;height:auto!important;margin:5px 0!important;padding:8px 10px!important;font-size:11px!important;line-height:1.4!important}
+#appView #home .home-category-panel{margin:7px 0!important;padding:9px!important}
+#appView #home .store-grid{margin-top:6px!important}
+body:has(#appView:not(.hidden)) #appView .page{min-height:0!important}
+@media(min-width:600px){#appView #home .kulshi-phone-launcher{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:12px!important}}
+@media(max-width:360px){#appView #home.page.active{padding-inline:6px!important}#appView #home .kulshi-home-quicklinks{gap:5px!important}#appView #home .kulshi-home-quicklinks button{min-height:44px!important;padding:6px!important;font-size:11px!important}}
+</style>
+
 </head>
 <body>
 <style id="sadaqa-shortcut-style">
@@ -1572,7 +1594,7 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
    <div class="auth-role-switch" role="group" aria-label="نوع الدخول"><button type="button" id="memberModeBtn" class="active" aria-pressed="true">👥 عضو <small>جميع الأقسام</small></button><button type="button" id="adminModeBtn" aria-label="فتح صفحة دخول المالك" onclick="window.location.href=new URL('./owner-center.html?v=4',document.baseURI).href">🛡️ مدير <small>مركز إدارة المالك</small></button></div>
    <div class="field"><label for="username">البريد الإلكتروني</label><input id="username" type="email" autocomplete="username" maxlength="120" placeholder="أدخل بريدك الإلكتروني"></div>
    <div class="field password-field"><label for="password">كلمة المرور</label><div class="password-control"><input id="password" type="password" autocomplete="current-password" maxlength="128" placeholder="أدخل كلمة المرور"><button type="button" id="togglePasswordBtn" aria-label="إظهار كلمة المرور" aria-pressed="false">◉</button></div></div>
-   <div class="auth-options"><label class="auth-remember"><input id="rememberLogin" type="checkbox" checked> <span>حفظ معلومات الدخول حتى تسجيل الخروج</span></label><button class="smalllink auth-link" id="forgotPasswordBtn" type="button">نسيت كلمة المرور؟</button></div>
+   <div class="auth-options"><span class="auth-remember" aria-live="polite">✓ يبقى تسجيل الدخول محفوظاً حتى تختار تسجيل الخروج</span><button class="smalllink auth-link" id="forgotPasswordBtn" type="button">نسيت كلمة المرور؟</button></div>
    <button class="primary full auth-login" id="loginBtn" type="button">دخول　➜</button>
    <button class="secondary full" id="adminLoginBtn" type="button" hidden aria-hidden="true">دخول المدير</button>
    <div class="auth-provider-list kulshi-social-icons" role="group" aria-label="تسجيل الدخول عبر الشبكات الاجتماعية">
@@ -1641,41 +1663,47 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
 <main id="appView" class="content hidden">
  <div id="alamSectionBackWrap" dir="rtl" hidden><button id="alamSectionBackButton" type="button" onclick="goBackPage()" aria-label="الرجوع إلى القسم السابق">→ رجوع</button></div>
  <section id="home" class="page active" aria-label="الصفحة الرئيسية">
-  <section class="kulshi-sections-box" aria-label="تطبيقات وأقسام كلشي يمك">
-   <div class="phone-section-grid kulshi-phone-launcher" id="kulshiHomeCategoryGrid" aria-label="تطبيقات كلشي يمك">
-    <button class="phone-section-icon" type="button" onclick="showPage('doctorDirectoryPage');directory('doctor')"><span>🩺</span><b>الأطباء والصيدليات</b></button>
-    <button class="phone-section-icon" type="button" onclick="openCommunityListings('trader')"><span>🏪</span><b>التجار والمحلات</b></button>
-    <button class="phone-section-icon" type="button" onclick="openCommunityListings('office')"><span>🏢</span><b>المكاتب والخدمات</b></button>
-    <button class="phone-section-icon" type="button" onclick="showPage('profile')"><span>🎓</span><b>المدرسون والطلاب</b></button>
-    <button class="phone-section-icon" type="button" onclick="showPage('stadiumsPage');window.loadStadiumsPage&&window.loadStadiumsPage()"><span>⚽</span><b>الملاعب والحجوزات</b></button>
-    <button class="phone-section-icon" type="button" onclick="showPage('customer-ads')"><span>🍽️</span><b>المطاعم والأطعمة</b></button>
-    <button class="phone-section-icon" type="button" onclick="showPage('alamWorkTransportPage')"><span>💼</span><b>العمل والوظائف</b></button>
-    <button class="phone-section-icon" type="button" onclick="showPage('transport')"><span>🚕</span><b>التكسي والتوصيل</b></button>
-    <button class="phone-section-icon" type="button" onclick="showPage('spareParts')"><span>🛠️</span><b>تصليح الهواتف وقطع الغيار</b></button>
-    <button class="phone-section-icon" type="button" onclick="showPage('customer-ads');setTimeout(()=>document.querySelector('[data-home-cat=accessories]')?.click(),120)"><span>📱</span><b>هواتف وإكسسوارات</b></button>
-    <button class="phone-section-icon" type="button" onclick="showPage('customer-ads');setTimeout(()=>document.querySelector('[data-home-cat=property]')?.click(),120)"><span>🏠</span><b>عقارات ومنازل</b></button>
-    <button class="phone-section-icon" type="button" onclick="showPage('customer-ads');setTimeout(()=>document.querySelector('[data-home-cat=vehicles]')?.click(),120)"><span>🚗</span><b>دراجات وسيارات</b></button>
-    <button class="phone-section-icon" type="button" onclick="showPage('customer-ads');setTimeout(()=>document.querySelector('[data-home-cat=pets]')?.click(),120)"><span>🐦</span><b>طيور وحيوانات أليفة</b></button>
-    <button class="phone-section-icon" type="button" onclick="openPublishPage()"><span>📦</span><b>نشر منتج أو إعلان</b></button>
+  
+  <nav class="kulshi-home-quicklinks" aria-label="الحجوزات والتنقل">
+   <button type="button" onclick="showPage('bookings')"><span>📅</span>الحجوزات</button>
+   <button type="button" onclick="showPage('transport')"><span>🚕</span>التكسي والتوصيل</button>
+  </nav>
+  <section class="kulshi-sections-box" aria-label="الأقسام الرئيسية الـ19">
+   <div class="phone-section-grid kulshi-phone-launcher" id="kulshiHomeCategoryGrid" aria-label="أقسام كلشي يمك">
+    <button class="phone-section-icon" type="button" data-kulshi-v2="payment-services" onclick="openService(0)"><span>💸</span><b>خدمات الدفع</b></button>
+    <button class="phone-section-icon" type="button" data-kulshi-v2="digital-cards" onclick="openService(1)"><span>💳</span><b>البطاقات الإلكترونية</b></button>
+    <button class="phone-section-icon" type="button" data-kulshi-v2="entertainment-games" onclick="openService(2)"><span>🎮</span><b>ترفيه وألعاب</b></button>
+    <button class="phone-section-icon" type="button" data-kulshi-v2="telecom" onclick="openService(3)"><span>📡</span><b>اتصالات وباقات</b></button>
+    <button class="phone-section-icon" type="button" data-kulshi-v2="digital-services" onclick="openService(4)"><span>✨</span><b>الخدمات الرقمية والعروض</b></button>
+    <button class="phone-section-icon" type="button" data-kulshi-v2="games" onclick="openService(5)"><span>🎮</span><b>شحن الألعاب</b></button>
+    <button class="phone-section-icon" type="button" data-kulshi-v2="apps" onclick="openService(6)"><span>📲</span><b>شحن البرامج والتطبيقات</b></button>
+    <button class="phone-section-icon" type="button" data-kulshi-v2="google" onclick="openService(7)"><span>▶️</span><b>بطاقات Google Play</b></button>
+    <button class="phone-section-icon" type="button" data-kulshi-v2="apple" onclick="openService(8)"><span>🍎</span><b>بطاقات App Store</b></button>
+    <button class="phone-section-icon" type="button" data-kulshi-v2="mobile" onclick="openService(9)"><span>📡</span><b>تعبئة خطوط الهاتف والإنترنت</b></button>
+    <button class="phone-section-icon" type="button" data-kulshi-v2="zain" onclick="openService(10)"><span>💸</span><b>زين كاش</b></button>
+    <button class="phone-section-icon" type="button" data-kulshi-v2="master" onclick="openService(11)"><span>💳</span><b>خدمات Mastercard</b></button>
+    <button class="phone-section-icon" type="button" data-kulshi-v2="earnings" onclick="openService(12)"><span>🌍</span><b>سحب أرباح المواقع العالمية</b></button>
+    <button class="phone-section-icon" type="button" data-kulshi-v2="repair" onclick="openService(13)"><span>🛠️</span><b>تصليح الهواتف</b></button>
+    <button class="phone-section-icon" type="button" data-kulshi-v2="phones" onclick="openService(14)"><span>📱</span><b>الإكسسوارات والهواتف</b></button>
+    <button class="phone-section-icon" type="button" data-kulshi-v2="vehicles" onclick="openService(15)"><span>🚗</span><b>السيارات والدراجات</b></button>
+    <button class="phone-section-icon" type="button" data-kulshi-v2="property" onclick="openService(16)"><span>🏠</span><b>العقارات والمنازل</b></button>
+    <button class="phone-section-icon" type="button" data-kulshi-v2="pets" onclick="openService(17)"><span>🐦</span><b>طيور الزينة والحيوانات الأليفة</b></button>
    </div>
   </section>
+  <nav class="kulshi-home-quicklinks kulshi-home-bottomlinks" aria-label="المتجر والمحتوى">
+   <button type="button" onclick="showPage('customer-ads')"><span>🛍️</span>المنتجات</button>
+   <button type="button" onclick="showPage('cart')"><span>🛒</span>سلة المنتجات</button>
+   <button type="button" onclick="showPage('fridayMarketPage')"><span>📝</span>المنشورات العامة</button>
+  </nav>
   <div hidden aria-hidden="true">
    <span id="homeWalletBalance">0</span><span id="homeWalletNumber"></span>
    <div id="appContentFeed"><span id="appContentFeedCount"></span><div id="appContentFeedItems"></div></div>
    <div id="marketplaceTypeTabs"></div><div id="homeMainTabs"></div><div id="homeListingSort"></div>
-   <div id="homeCustomerListingsPreview"></div><div id="homeCustomerListings"></div>
+   <div id="homeCustomerListingsPreview"></div><div id="homeCustomerListingsLegacyHidden"></div>
    <input id="homeListingSearchSecondary"><input id="homeListingSearch">
    <div id="homeServices"></div><div id="homePayments"></div><div id="recentList"></div>
   </div>
-  <style id="kulshi-phone-launcher-style">
-   #appView #home .kulshi-sections-box{margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important}
-   #appView #home .kulshi-phone-launcher{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px 7px!important;margin:0!important;padding:8px 2px!important;direction:rtl!important}
-   #appView #home .kulshi-phone-launcher .phone-section-icon{display:flex!important;min-width:0!important;min-height:88px!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:7px!important;margin:0!important;padding:9px 4px!important;border:1px solid #e1eaf3!important;border-radius:15px!important;background:#fff!important;color:#173b60!important;box-shadow:0 2px 8px rgba(20,60,100,.045)!important;text-align:center!important}
-   #appView #home .kulshi-phone-launcher .phone-section-icon>span{display:flex!important;width:46px!important;height:46px!important;align-items:center!important;justify-content:center!important;border-radius:14px!important;background:#edf5ff!important;font-size:27px!important;line-height:1!important}
-   #appView #home .kulshi-phone-launcher .phone-section-icon>b{display:block!important;max-width:100%!important;font-size:10px!important;line-height:1.35!important;font-weight:800!important;white-space:normal!important}
-   #appView #home .kulshi-phone-launcher .phone-section-icon:active{transform:scale(.97)}
-   @media(min-width:600px){#appView #home .kulshi-phone-launcher{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:12px!important}}
-  </style>
+  
  </section>
 <section id="bookings" class="page" dir="rtl">
   <div class="store-head"><h2>📅 الحجوزات</h2><p>اختر نوع الحجز ثم انتقل إلى الأقسام والتفاصيل الخاصة به.</p></div>
@@ -2145,7 +2173,7 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
    <label for="fmKind">نوع المشاركة</label><select id="fmKind"><option value="post">منشور يبقى حتى حذفه</option><option value="story">قصة تبقى حتى حذفها</option></select>
    <label for="fmCaption">النص</label><textarea id="fmCaption" maxlength="1200" placeholder="اكتب وصفاً أو رسالة…"></textarea>
    <label for="fmMedia">صورة أو مقطع فيديو</label><input id="fmMedia" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime">
-   <div class="fm-hint">مسموح الصور والفيديو فقط. الروابط الخارجية محظورة. الحد الأقصى للفيديو أو الصورة 50 ميغابايت. لا تنتهي القصص تلقائياً؛ تبقى حتى يحذفها صاحبها أو المدير.</div>
+   <div class="fm-hint">مسموح الصور والفيديو فقط. الروابط الخارجية محظورة. الحد الأقصى للفيديو أو الصورة 25 ميغابايت. لا تنتهي القصص تلقائياً؛ تبقى حتى يحذفها صاحبها أو المدير.</div>
    <button class="fm-btn gold" id="fmPublishBtn" type="submit">نشر المشاركة</button>
   </form>
   <div id="fmPosts"><div class="fm-empty">جارٍ تحميل المنشورات…</div></div>
@@ -2186,7 +2214,7 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
  <div class="formbox" style="width:min(440px,100%)"><div class="rowitem"><h3 id="walletModalTitle"></h3><button class="smalllink" id="closeModal">✕</button></div>
  <div class="field"><label data-i="amountLabel">المبلغ بالدينار العراقي</label><input id="walletAmount" type="number" min="250" step="250"></div>
  <div id="walletDepositFeePreview" class="notice hidden" aria-live="polite" style="margin:8px 0">عمولة التعبئة 5% تُضاف فوق مبلغ التعبئة. سيصل مبلغ التعبئة كاملاً إلى محفظتك.</div>
- <div class="field"><label data-i="paymentMethod">طريقة الدفع</label><select id="walletMethod"><option>زين كاش</option><option value="card_recharge">بطاقة تعبئة</option><option value="visa">Visa Card / VISA</option><option value="mastercard">Master Card</option><option value="fib">FIB</option><option value="s_provider">S</option><option value="asiapay">AsiaPay</option><option value="fastpay">FastPay</option><option value="superqi">Super Qi / سوبر كي</option><option value="paypal_transfer">PayPal</option><option value="moneygram">MoneyGram / موني كرام</option><option>تحويل يدوي</option></select><div id="paypalTransferInfo" class="notice hidden" style="margin-top:8px">تُعرض تعليمات الدفع المعتمدة للمستخدم بعد تسجيل الدخول والتحقق من الطلب. لا ترسل كلمات المرور أو رموز التحقق.</div></div>
+ <div class="field"><label data-i="paymentMethod">طريقة الدفع</label><select id="walletMethod"><option>زين كاش</option><option value="card_recharge">بطاقة تعبئة</option><option value="visa">Visa Card / VISA</option><option value="mastercard">Master Card</option><option value="fib">FIB</option><option value="s_provider">S</option><option value="asiapay">AsiaPay / Asia Pay</option><option value="fastpay">FastPay</option><option value="superqi">Super Qi / سوبر كي</option><option value="paypal_transfer">PayPal</option><option value="moneygram">MoneyGram / موني كرام</option><option>تحويل يدوي</option></select><div id="paypalTransferInfo" class="notice hidden" style="margin-top:8px">تُعرض تعليمات الدفع المعتمدة للمستخدم بعد تسجيل الدخول والتحقق من الطلب. لا ترسل كلمات المرور أو رموز التحقق.</div></div>
  <div class="field"><label data-i="phoneRef">رقم الهاتف أو مرجع العملية</label><input id="walletReference" maxlength="120"></div>
  <button class="primary full" id="sendWalletRequest" data-i="sendRequest">إرسال الطلب</button></div>
 </div>
@@ -2764,7 +2792,7 @@ function showCardLinkNotice(){alert(lang==="ar"?"ربط البطاقات غير 
 function openPublishPage(){if(!auth.currentUser){alert("سجّل الدخول أولاً لنشر منتج أو إعلان.");return;}db.collection("users").doc(auth.currentUser.uid).get().then(s=>{const p=s.exists?s.data():{},r=p.requestedRole||(p.accountType==="office"?"office":p.accountType==="trader"?"trader":"consumer");const label=document.querySelector('label[for="listingPrice"]');if(label)label.textContent=r==="trader"?"سعر الجملة بالدينار العراقي":"سعر البيع للزبون بالدينار العراقي";}).catch(console.warn);showPage("publish");setTimeout(()=>{const f=$("productListingForm");if(f)f.scrollIntoView({behavior:"smooth",block:"start"});$("listingTitle").focus({preventScroll:true});},120);}
 const alamPageHistory=[];
 let alamSkipPageHistory=false;
-function showPage(id){if(!document.getElementById(id)?.classList.contains("page")){console.warn("Unknown app page; returning to home:",id);id="home";}const current=document.querySelector(".page.active");if(!alamSkipPageHistory&&current&&current.id!==id){alamPageHistory.push(current.id);if(alamPageHistory.length>40)alamPageHistory.shift();}document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.go===id));const backWrap=document.getElementById("alamSectionBackWrap");if(backWrap)backWrap.hidden=(id==="home");if(id==="cart"){try{renderCustomerCart();}catch(error){console.error("Cart rendering failed; keeping page available:",error);}}if(id==="home"){try{renderHomeCustomerListings();}catch(error){console.error("Homepage listings rendering failed; keeping home visible:",error);}}try{window.scrollTo({top:0,behavior:"smooth"});}catch(scrollError){console.warn("Page scroll unavailable:",scrollError);}}
+function showPage(id){if(!document.getElementById(id)?.classList.contains("page")){console.warn("Unknown app page; returning to home:",id);id="home";}const current=document.querySelector(".page.active");if(!alamSkipPageHistory&&current&&current.id!==id){alamPageHistory.push(current.id);if(alamPageHistory.length>40)alamPageHistory.shift();}document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.go===id));const backWrap=document.getElementById("alamSectionBackWrap");if(backWrap)backWrap.hidden=(id==="home");if(id==="cart"){try{renderCustomerCart();}catch(error){console.error("Cart rendering failed; keeping page available:",error);}}if(id==="home"){try{renderHomeCustomerListings();}catch(error){console.error("Homepage listings rendering failed; keeping home visible:",error);}}try{const appRoot=document.getElementById("appView");const activePage=document.querySelector("#appView .page.active");window.scrollTo({top:0,left:0,behavior:"instant"});document.documentElement.scrollTop=0;document.body.scrollTop=0;if(appRoot){appRoot.scrollTop=0;appRoot.scrollTo?.({top:0,left:0,behavior:"instant"});}if(activePage){activePage.scrollTop=0;activePage.scrollIntoView({block:"start",inline:"nearest",behavior:"instant"});activePage.querySelectorAll("[data-page-scroll],.page-scroll,.scroll-area").forEach(node=>{node.scrollTop=0;});}}catch(scrollError){console.warn("Page scroll reset unavailable:",scrollError);}}
 /* Keep every navigation entry point on the same page controller. */
 window.showPage=showPage;
 function goBackPage(){const current=document.querySelector(".page.active");let previous=null;while(alamPageHistory.length&&!previous){const candidate=alamPageHistory.pop();if(candidate!==current?.id&&document.getElementById(candidate)?.classList.contains("page"))previous=candidate;}alamSkipPageHistory=true;try{showPage(previous||"home");}finally{alamSkipPageHistory=false;}}
@@ -3694,7 +3722,8 @@ if(auth && typeof auth.onAuthStateChanged === "function"){
  function setReply(m){replyTarget=m?{id:m.id,preview:String(m.text||(m.mediaType&&m.mediaType.startsWith("image/")?"صورة":m.mediaType&&m.mediaType.startsWith("video/")?"فيديو":m.mediaType?"بصمة صوتية":"رسالة")).slice(0,100)}:null;const box=$("fmChatReplying");if(box){box.hidden=!replyTarget;$("fmChatReplyText").textContent=replyTarget?"الرد على: "+replyTarget.preview:"";}}
  function switchGroup(id,name){groupId=id;groupName=name;messages=[];stopReactions();if(msgOff)msgOff();$("fmChatTitle").textContent=name;renderMessages();msgOff=db.collection("marketGroups").doc(id).collection("messages").orderBy("createdAt","asc").limit(100).onSnapshot(s=>{messages=s.docs.map(d=>({id:d.id,...d.data()}));watchReactions();renderMessages();},e=>{console.error("group messages",e);$("fmChatMessages").innerHTML='<div class="fm-empty">تعذر تحميل رسائل المجموعة. تحقق من قواعد Firebase.</div>';});setReply(null);renderGroups(window.__fmGroupRows||[]);}
  async function createGroup(e){e.preventDefault();const u=auth&&auth.currentUser,name=$("fmGroupName").value.trim();if(!u){chatStatus("سجّل الدخول أولاً.");return;}if(name.length<2)return;const b=e.submitter;b.disabled=true;try{const ref=await db.collection("marketGroups").add({name:name,ownerUid:u.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});$("fmGroupName").value="";chatStatus("تم إنشاء المجموعة.");switchGroup(ref.id,name);}catch(err){console.error(err);chatStatus("تعذر إنشاء المجموعة. تحقق من قواعد Firestore.");}finally{b.disabled=false;}}
- async function sendMessage(e){e.preventDefault();const u=auth&&auth.currentUser;if(!u){chatStatus("سجّل الدخول أولاً.");return;}const text=$("fmChatText").value.trim(),file=voiceFile||$("fmChatFile").files[0];if(!text&&!file)return;if(text.length>1000||/(https?:\/\/|www\.)/i.test(text)){chatStatus("تأكد من النص؛ الروابط الخارجية غير مسموحة.");return;}if(file&&(!/^(image\/(jpeg|png|webp)|video\/(mp4|webm|quicktime)|audio\/[a-z0-9.+-]+(?:;[a-z0-9=.+-]+)*)$/i.test(file.type)||file.size>50*1024*1024)){chatStatus("الملف غير مدعوم أو أكبر من 50 ميغابايت.");return;}const b=$("fmChatSend");b.disabled=true;let path="";try{const p=await db.collection("users").doc(u.uid).get(),d=p.exists?p.data():{},name=String(d.nickname||d.shopName||d.displayName||u.displayName||"مستخدم").slice(0,80);let url="",type="";if(file){const clean=(file.name||"attachment").replace(/[^a-zA-Z0-9._-]/g,"_").slice(-80);path="market-group-media/"+groupId+"/"+u.uid+"/"+Date.now()+"-"+clean;const task=firebase.storage().ref().child(path).put(file,{contentType:file.type});task.on("state_changed",snap=>chatStatus("جارٍ الرفع "+Math.round(snap.bytesTransferred/snap.totalBytes*100)+"%"));await task;url=await firebase.storage().ref().child(path).getDownloadURL();type=file.type;}const preview=replyTarget?replyTarget.preview:"";await db.collection("marketGroups").doc(groupId).collection("messages").add({uid:u.uid,userName:name,text:text,mediaPath:path,mediaUrl:url,mediaType:type,replyTo:replyTarget?replyTarget.id:"",replyPreview:preview,createdAt:firebase.firestore.FieldValue.serverTimestamp()});$("fmChatText").value="";$("fmChatFile").value="";voiceFile=null;setReply(null);chatStatus("");}catch(err){console.error("send group message",err);if(path)try{await firebase.storage().ref().child(path).delete();}catch(_){}chatStatus("تعذر الإرسال. افحص اتصال الإنترنت وصلاحيات Firebase.");}finally{b.disabled=false;}}
+ function videoSeconds(file){return new Promise((resolve,reject)=>{const video=document.createElement("video"),url=URL.createObjectURL(file);video.preload="metadata";video.onloadedmetadata=()=>{const seconds=video.duration;URL.revokeObjectURL(url);if(Number.isFinite(seconds))resolve(seconds);else reject(new Error("تعذر قراءة مدة الفيديو."));};video.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("تعذر قراءة الفيديو."));};video.src=url;});}
+ async function sendMessage(e){e.preventDefault();const u=auth&&auth.currentUser;if(!u){chatStatus("سجّل الدخول أولاً.");return;}const text=$("fmChatText").value.trim(),file=voiceFile||$("fmChatFile").files[0];if(!text&&!file)return;if(text.length>1000||/(https?:\/\/|www\.)/i.test(text)){chatStatus("تأكد من النص؛ الروابط الخارجية غير مسموحة.");return;}if(file&&(!/^(image\/(jpeg|png|webp)|video\/(mp4|webm|quicktime)|audio\/[a-z0-9.+-]+(?:;[a-z0-9=.+-]+)*)$/i.test(file.type)||file.size>=25*1024*1024)){chatStatus("الملف غير مدعوم أو يجب أن يكون أقل من 25 ميغابايت.");return;}if(file&&file.type.startsWith("video/")){try{if(await videoSeconds(file)>60){chatStatus("الفيديو يجب ألا يتجاوز 60 ثانية.");return;}}catch(err){chatStatus(err.message||"تعذر التحقق من مدة الفيديو.");return;}}const b=$("fmChatSend");b.disabled=true;let path="";try{const p=await db.collection("users").doc(u.uid).get(),d=p.exists?p.data():{},name=String(d.nickname||d.shopName||d.displayName||u.displayName||"مستخدم").slice(0,80);let url="",type="";if(file){const clean=(file.name||"attachment").replace(/[^a-zA-Z0-9._-]/g,"_").slice(-80);path="market-group-media/"+groupId+"/"+u.uid+"/"+Date.now()+"-"+clean;const task=firebase.storage().ref().child(path).put(file,{contentType:file.type});task.on("state_changed",snap=>chatStatus("جارٍ الرفع "+Math.round(snap.bytesTransferred/snap.totalBytes*100)+"%"));await task;url=await firebase.storage().ref().child(path).getDownloadURL();type=file.type;}const preview=replyTarget?replyTarget.preview:"";await db.collection("marketGroups").doc(groupId).collection("messages").add({uid:u.uid,userName:name,text:text,mediaPath:path,mediaUrl:url,mediaType:type,replyTo:replyTarget?replyTarget.id:"",replyPreview:preview,createdAt:firebase.firestore.FieldValue.serverTimestamp()});$("fmChatText").value="";$("fmChatFile").value="";voiceFile=null;setReply(null);chatStatus("");}catch(err){console.error("send group message",err);if(path)try{await firebase.storage().ref().child(path).delete();}catch(_){}chatStatus("تعذر الإرسال. افحص اتصال الإنترنت وصلاحيات Firebase.");}finally{b.disabled=false;}}
  async function toggleReaction(id){const u=auth&&auth.currentUser;if(!u)return;const r=db.collection("marketGroups").doc(groupId).collection("messages").doc(id).collection("reactions").doc(u.uid);try{const s=await r.get();if(s.exists)await r.delete();else await r.set({uid:u.uid,reaction:"❤️",createdAt:firebase.firestore.FieldValue.serverTimestamp()});}catch(e){console.error(e);chatStatus("تعذر تسجيل الإعجاب.");}}
  function startVoice(){if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==="undefined"){chatStatus("التسجيل الصوتي غير مدعوم في هذا المتصفح.");return;}if(voiceRecorder&&voiceRecorder.state==="recording"){voiceRecorder.stop();return;}navigator.mediaDevices.getUserMedia({audio:true}).then(stream=>{voiceStream=stream;const mime=["audio/webm;codecs=opus","audio/webm","audio/mp4"].find(t=>MediaRecorder.isTypeSupported(t))||"";voiceRecorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);const chunks=[];voiceRecorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};voiceRecorder.onstop=()=>{stream.getTracks().forEach(t=>t.stop());voiceStream=null;const blob=new Blob(chunks,{type:voiceRecorder.mimeType||"audio/webm"});voiceFile=new File([blob],"voice-message."+(blob.type.includes("mp4")?"m4a":"webm"),{type:blob.type});$("fmChatFile").value="";chatStatus("تم تجهيز البصمة الصوتية. اضغط إرسال.");$("fmChatRecord").textContent="🎙 تسجيل من جديد";};voiceRecorder.start();$("fmChatRecord").textContent="■ إيقاف التسجيل";chatStatus("جارٍ التسجيل الصوتي...");}).catch(e=>{console.error(e);chatStatus("اسمح باستخدام الميكروفون لتسجيل الصوت.");});}
  function start(){if(!auth||!db||!auth.currentUser||!$("fridayMarketPage")?.classList.contains("active"))return;if(groupsOff)groupsOff();groupsOff=db.collection("marketGroups").orderBy("createdAt","asc").limit(80).onSnapshot(s=>{window.__fmGroupRows=s.docs.map(d=>({id:d.id,...d.data()}));renderGroups(window.__fmGroupRows);},e=>console.warn("group list",e));if(!msgOff)switchGroup(groupId,groupName);}
@@ -6054,7 +6083,7 @@ const observer=new MutationObserver(install);observer.observe(document.body,{chi
   const u=auth&&auth.currentUser;if(!u){msg("سجّل الدخول أولاً.",true);return;}
   const value=String(text||"").trim();if((!value&&!file)||value.length>500)return;
   if(/(https?:\/\/|www\.|(?:^|\s)[a-z0-9-]+\.(?:com|net|org|io|co|me|ly|app|site|info|biz|ir|iq)(?:\/|\b))/i.test(value)){msg("الروابط الخارجية ممنوعة في التعليقات.",true);return;}
-  if(file&&(!/^(image[/](jpeg|png|webp)|video[/](mp4|webm|quicktime)|audio[/](webm|mp4|mpeg|ogg|wav|aac|3gpp)(;[a-zA-Z0-9=.+-]+)*)$/i.test(file.type)||file.size>50*1024*1024)){msg("نوع الملف غير مدعوم أو حجمه أكبر من 50 ميغابايت.",true);return;}
+  if(file&&(!/^(image[/](jpeg|png|webp)|video[/](mp4|webm|quicktime)|audio[/](webm|mp4|mpeg|ogg|wav|aac|3gpp)(;[a-zA-Z0-9=.+-]+)*)$/i.test(file.type)||file.size>=25*1024*1024)){msg("نوع الملف غير مدعوم أو حجمه أكبر من 25 ميغابايت.",true);return;}
   let mediaPath="";
   try{
    const profile=await db.collection("users").doc(u.uid).get(),p=profile.exists?profile.data():{};
@@ -6182,7 +6211,7 @@ body:has(#appView:not(.hidden)) .top .welcome{display:none!important}
    e.preventDefault();const btn=modal.querySelector('button[type="submit"]'),text=modal.querySelector("#fmEditCaption").value.trim(),file=modal.querySelector("#fmEditFile").files[0];
    if(/(https?:\/\/|www\.)/i.test(text)){status("الروابط الخارجية غير مسموحة.");return;}
    if(file&&!/^image\/(jpeg|png|webp)$|^video\/(mp4|webm|quicktime)$/.test(file.type)){status("نوع الملف غير مدعوم.");return;}
-   if(file&&file.size>50*1024*1024){status("حجم الملف أكبر من 50 ميغابايت.");return;}
+   if(file&&file.size>=25*1024*1024){status("حجم الملف يجب أن يكون أقل من 25 ميغابايت.");return;}
    btn.disabled=true;let newPath="";
    try{
     if(file&&file.type.startsWith("video/")){const d=await videoDuration(file);if(d>60)throw new Error("الفيديو يجب ألا يتجاوز 60 ثانية.");}
@@ -6198,6 +6227,72 @@ body:has(#appView:not(.hidden)) .top .welcome{display:none!important}
  // Keep every manager group collapsed initially to reduce menu height.
  document.querySelectorAll("#adminDashboard .admin-menu-group[open]").forEach(x=>x.removeAttribute("open"));
 })();
+
+ // The old UI had a visible publish form but no create-post submit handler.
+ // Create a rule-compatible Firestore document and clean up media if saving fails.
+ async function publishPost(event){
+  event.preventDefault();
+  if(form.dataset.publishing==="1")return;
+  const user=auth&&auth.currentUser;
+  if(!user||!db){status("سجّل الدخول أولاً حتى تتمكن من النشر.");return;}
+  if(window.__alamGlobalPublishPaused===true||window.__alamFridayPublishPaused===true){
+   status("النشر متوقف حالياً من الإدارة.");return;
+  }
+  const text=String(caption&&caption.value||"").trim();
+  const file=fileInput&&fileInput.files&&fileInput.files[0];
+  if(!text&&!file){status("اكتب نص المنشور أو أرفق صورة أو فيديو.");return;}
+  if(text.length>1200||/(https?:\/\/|www\.)/i.test(text)){
+   status("تأكد من النص؛ الروابط الخارجية غير مسموحة والحد الأقصى 1200 حرف.");return;
+  }
+  if(file&&(!/^(image\/(jpeg|png|webp)|video\/(mp4|webm|quicktime))$/i.test(file.type)||file.size>=25*1024*1024)){
+   status("اختر صورة أو فيديو مدعوماً بحجم أقل من 25 ميغابايت.");return;
+  }
+  const button=$("fmPublishBtn");
+  form.dataset.publishing="1";
+  if(button){button.disabled=true;button.textContent="جارٍ نشر المشاركة…";}
+  let mediaPath="";
+  try{
+   if(file&&file.type.startsWith("video/")){
+    const duration=await videoDuration(file);
+    if(duration>60)throw new Error("الفيديو يجب ألا يتجاوز 60 ثانية.");
+   }
+   const profileSnap=await db.collection("users").doc(user.uid).get();
+   const profile=profileSnap.exists?profileSnap.data()||{}:{};
+   const ownerName=String(profile.nickname||profile.shopName||profile.displayName||user.displayName||"مستخدم").trim().slice(0,80)||"مستخدم";
+   const ownerPhoto=String(profile.photoURL||profile.photoUrl||profile.avatarUrl||user.photoURL||"").slice(0,220000);
+   let mediaUrl="",mediaType="";
+   if(file){
+    const clean=(file.name||"media").replace(/[^A-Za-z0-9._-]/g,"_").slice(-80)||"media";
+    mediaPath="market-media/"+user.uid+"/"+Date.now()+"-"+clean;
+    const mediaRef=firebase.storage().ref().child(mediaPath);
+    await mediaRef.put(file,{contentType:file.type});
+    mediaUrl=await mediaRef.getDownloadURL();
+    mediaType=file.type;
+   }
+   const postRef=db.collection("feedPosts").doc();
+   await postRef.set({
+    ownerUid:user.uid,ownerName,ownerPhoto,kind:"post",caption:text,
+    mediaPath,mediaUrl,mediaType,status:"active",
+    createdAt:firebase.firestore.FieldValue.serverTimestamp()
+   });
+   caption.value="";
+   if(fileInput)fileInput.value="";
+   durationState="none";
+   durationCheck=Promise.resolve(true);
+   status("تم نشر منشورك بنجاح.");
+  }catch(error){
+   if(mediaPath)try{await firebase.storage().ref().child(mediaPath).delete();}catch(cleanupError){console.warn("Friday Market media cleanup:",cleanupError);}
+   console.error("Friday Market publish:",error);
+   status(error&&error.message?error.message:"تعذر نشر المنشور. تحقق من الاتصال وصلاحيات النشر.");
+  }finally{
+   form.dataset.publishing="0";
+   if(button){button.disabled=false;button.textContent="نشر المشاركة";}
+  }
+ }
+ if(form&&!form.dataset.kulshiPublishBound){
+  form.dataset.kulshiPublishBound="1";
+  form.addEventListener("submit",publishPost);
+ }
 </script>
 
 
@@ -6826,7 +6921,7 @@ window.addEventListener("kulshi:open-doctor-directory",()=>{window.showPage("doc
  window.addEventListener("kulshi:open-medical-requests",async()=>{window.showPage("medicalRequestsPage");await myRequests();});
  document.addEventListener("click",async e=>{const h=e.target.closest("[data-med-open]");if(h){const k=h.dataset.medOpen;if(k==="doctor"||k==="pharmacy"){window.showPage(k==="doctor"?"doctorDirectoryPage":"pharmacyDirectoryPage");directory(k);}if(k==="profile"){window.showPage("providerProfilePage");await loadProfile();await inbox();}if(k==="requests"){window.showPage("medicalRequestsPage");await myRequests();}return;}const m=e.target.closest("[data-med-action]");if(m){if(m.dataset.medAction==="book")bookForm(m.dataset.uid,m.dataset.name);else pharmacyForm(m.dataset.uid,m.dataset.name);return;}const map=e.target.closest("[data-map]");if(map)window.open("https://www.google.com/maps?q="+encodeURIComponent(map.dataset.map),"_blank","noopener");});
 async function bookForm(uid,name){doctor={uid,name};const today=new Date().toISOString().slice(0,10);let n=0;try{n=(await db.collection("doctorAppointments").where("doctorUid","==",uid).where("date","==",today).where("status","in",["pending","confirmed"]).get()).size;}catch(_){}modal("حجز موعد لدى "+name,'<p class="muted">الحجوزات المسجلة اليوم: '+n+'</p><form id="doctorBookingForm"><div class="field"><label>اسم المريض</label><input id="patientName" maxlength="80" required></div><div class="field"><label>رقم الهاتف</label><input id="patientPhone" type="tel" maxlength="40" placeholder="07xxxxxxxxx" required></div><div class="field"><label>تاريخ الحجز</label><input id="appointmentDate" type="date" min="'+today+'" value="'+today+'" required></div><div class="field"><label>وقت الحضور</label><input id="appointmentTime" type="time" required></div><div class="field"><label>عدد المرافقين</label><input id="appointmentCompanions" type="number" min="0" max="8" value="0"></div><div class="field"><label>ملاحظات</label><textarea id="appointmentNotes" maxlength="500"></textarea></div><p class="notice">سيظهر رقم الدور وعدد الأشخاص قبلك بعد تأكيد الحجز. للحالات الطارئة راجع الطوارئ مباشرة.</p><button class="primary full" type="submit">تأكيد الحجز</button><p id="bookingState" class="muted"></p></form>');$("doctorBookingForm").addEventListener("submit",async e=>{e.preventDefault();const b=e.target.querySelector('button[type="submit"]'),state=$("bookingState");b.disabled=true;try{if(!auth.currentUser)throw Error("سجّل الدخول أولاً.");const date=$("appointmentDate").value,time=$("appointmentTime").value,qid=uid+"_"+date.replace(/-/g,""),ref=db.collection("doctorAppointments").doc(),qref=db.collection("doctorQueues").doc(qid);let number=0,ahead=0;await db.runTransaction(async tx=>{const q=await tx.get(qref);ahead=q.exists?Number(q.data().count||0):0;number=ahead+1;tx.set(qref,{doctorUid:uid,date,count:number,updatedAt:stamp(),lastAppointmentId:ref.id},{merge:true});tx.set(ref,{patientUid:auth.currentUser.uid,patientName:$("patientName").value.trim(),patientPhone:$("patientPhone").value.trim(),doctorUid:uid,doctorName:name,date,time,companions:Number($("appointmentCompanions").value||0),notes:$("appointmentNotes").value.trim(),queueNumber:number,peopleAhead:ahead,status:"pending",createdAt:stamp()});});state.textContent="تم إرسال الحجز. رقم دورك "+number+"، وعدد الأشخاص قبلك "+ahead+". بانتظار تأكيد الطبيب.";}catch(err){state.textContent=err.message||"تعذر الحجز.";}finally{b.disabled=false;}});}
-async function pharmacyForm(uid,name){pharmacy={uid,name};deliveryLoc=null;modal("مراسلة "+name,'<form id="pharmacyMessageForm"><div class="field"><label>رسالتك إلى الصيدلية</label><textarea id="pharmacyText" maxlength="1200" required placeholder="اسم الدواء أو استفسارك"></textarea></div><div class="field"><label>رقم هاتف المريض أو المستلم</label><input id="patientDeliveryPhone" type="tel" maxlength="40" placeholder="07xxxxxxxxx"></div><div class="field"><label>الوصفة الطبية (صورة أو PDF)</label><input id="prescriptionFile" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"></div><label class="rowitem"><input id="taxiRequested" type="checkbox"> تجهيز الوصفة وتوصيلها عبر تكسي</label><div class="field"><label>عنوان التوصيل</label><textarea id="deliveryAddress" maxlength="300"></textarea></div><button class="secondary" id="captureDeliveryLocation" type="button">📍 تحديد موقعي للتوصيل</button><p id="deliveryLocationState" class="muted">اختياري</p><p class="notice">الوصفة خاصة بالمريض والصيدلية المحددة فقط. لا تستخدم الخدمة للحالات الطارئة.</p><button class="primary full" type="submit">إرسال للصيدلية</button><p id="pharmacySendState" class="muted"></p></form>');$("captureDeliveryLocation").onclick=async()=>{try{deliveryLoc=await geo();$("deliveryLocationState").textContent="تم تحديد الموقع."; }catch(e){$("deliveryLocationState").textContent=e.message;}};$("pharmacyMessageForm").onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button[type="submit"]'),state=$("pharmacySendState");b.disabled=true;try{if(!auth.currentUser)throw Error("سجّل الدخول أولاً.");const file=$("prescriptionFile").files[0],want=$("taxiRequested").checked,address=$("deliveryAddress").value.trim();if(want&&!address)throw Error("أدخل عنوان التوصيل.");if(file&&(!/^(image\/(jpeg|png|webp)|application\/pdf)$/.test(file.type)||file.size>5*1024*1024))throw Error("الملف صورة أو PDF وبحد أقصى 5 ميغابايت.");const ref=db.collection("pharmacyMessages").doc(),path=file?"pharmacy-prescriptions/"+ref.id+"/"+Date.now()+"_"+file.name.replace(/[^\w.-]/g,"_"):"",p=await userDoc(),patientPhone=String($("patientDeliveryPhone").value.trim()||p.phone||auth.currentUser.phoneNumber||"").slice(0,40);if(want&&patientPhone.replace(/\D/g,"").length<7)throw Error("أدخل رقم هاتف صحيحاً حتى يتمكن سائق التكسي من التواصل معك.");await ref.set({patientUid:auth.currentUser.uid,patientName:String(p.displayName||auth.currentUser.displayName||"مريض").slice(0,80),patientPhone,pharmacyUid:uid,pharmacyName:name,text:$("pharmacyText").value.trim(),attachmentPath:path,attachmentName:file?file.name:"",deliveryRequested:want,deliveryAddress:want?address:"",deliveryLocation:want?deliveryLoc:null,status:"new",reply:"",createdAt:stamp(),updatedAt:stamp()});if(file){const up=await firebase.storage().ref(path).put(file,{contentType:file.type});const url=await up.ref.getDownloadURL();await ref.update({attachmentUrl:url,updatedAt:stamp()});}state.textContent="تم إرسال رسالتك والوصفة إلى الصيدلية"+(want?" مع طلب التوصيل بالتكسي":"")+". تابع رد الصيدلية.";}catch(err){state.textContent=err.message||"تعذر الإرسال.";}finally{b.disabled=false;}};}
+async function pharmacyForm(uid,name){pharmacy={uid,name};deliveryLoc=null;modal("مراسلة "+name,'<form id="pharmacyMessageForm"><div class="field"><label>رسالتك إلى الصيدلية</label><textarea id="pharmacyText" maxlength="1200" required placeholder="اسم الدواء أو استفسارك"></textarea></div><div class="field"><label>رقم هاتف المريض أو المستلم</label><input id="patientDeliveryPhone" type="tel" maxlength="40" placeholder="07xxxxxxxxx"></div><div class="field"><label>الوصفة الطبية (صورة أو PDF)</label><input id="prescriptionFile" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"></div><label class="rowitem"><input id="taxiRequested" type="checkbox"> تجهيز الوصفة وتوصيلها عبر تكسي</label><div class="field"><label>عنوان التوصيل</label><textarea id="deliveryAddress" maxlength="300"></textarea></div><button class="secondary" id="pharmacyCaptureDeliveryLocation" type="button">📍 تحديد موقعي للتوصيل</button><p id="pharmacyDeliveryLocationState" class="muted">اختياري</p><p class="notice">الوصفة خاصة بالمريض والصيدلية المحددة فقط. لا تستخدم الخدمة للحالات الطارئة.</p><button class="primary full" type="submit">إرسال للصيدلية</button><p id="pharmacySendState" class="muted"></p></form>');$("pharmacyCaptureDeliveryLocation").onclick=async()=>{try{deliveryLoc=await geo();$("pharmacyDeliveryLocationState").textContent="تم تحديد الموقع."; }catch(e){$("pharmacyDeliveryLocationState").textContent=e.message;}};$("pharmacyMessageForm").onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button[type="submit"]'),state=$("pharmacySendState");b.disabled=true;try{if(!auth.currentUser)throw Error("سجّل الدخول أولاً.");const file=$("prescriptionFile").files[0],want=$("taxiRequested").checked,address=$("deliveryAddress").value.trim();if(want&&!address)throw Error("أدخل عنوان التوصيل.");if(file&&(!/^(image\/(jpeg|png|webp)|application\/pdf)$/.test(file.type)||file.size>5*1024*1024))throw Error("الملف صورة أو PDF وبحد أقصى 5 ميغابايت.");const ref=db.collection("pharmacyMessages").doc(),path=file?"pharmacy-prescriptions/"+ref.id+"/"+Date.now()+"_"+file.name.replace(/[^\w.-]/g,"_"):"",p=await userDoc(),patientPhone=String($("patientDeliveryPhone").value.trim()||p.phone||auth.currentUser.phoneNumber||"").slice(0,40);if(want&&patientPhone.replace(/\D/g,"").length<7)throw Error("أدخل رقم هاتف صحيحاً حتى يتمكن سائق التكسي من التواصل معك.");await ref.set({patientUid:auth.currentUser.uid,patientName:String(p.displayName||auth.currentUser.displayName||"مريض").slice(0,80),patientPhone,pharmacyUid:uid,pharmacyName:name,text:$("pharmacyText").value.trim(),attachmentPath:path,attachmentName:file?file.name:"",deliveryRequested:want,deliveryAddress:want?address:"",deliveryLocation:want?deliveryLoc:null,status:"new",reply:"",createdAt:stamp(),updatedAt:stamp()});if(file){const up=await firebase.storage().ref(path).put(file,{contentType:file.type});const url=await up.ref.getDownloadURL();await ref.update({attachmentUrl:url,updatedAt:stamp()});}state.textContent="تم إرسال رسالتك والوصفة إلى الصيدلية"+(want?" مع طلب التوصيل بالتكسي":"")+". تابع رد الصيدلية.";}catch(err){state.textContent=err.message||"تعذر الإرسال.";}finally{b.disabled=false;}};}
 async function loadProfile(){try{const p=await userDoc();role=p.requestedRole||p.accountType||"";if(!["doctor","pharmacy"].includes(role)){note("providerProfileState","هذا القسم مخصص لحساب الطبيب أو الصيدلية.");$("providerProfileForm").classList.add("hidden");return;}$("providerProfileForm").classList.remove("hidden");$("providerProfileHeading").textContent=role==="doctor"?"🩺 ملف الطبيب واختصاصه":"💊 ملف الصيدلية";$("doctorSpecialtyField").classList.toggle("hidden",role!=="doctor");const s=await db.collection("providerProfiles").doc(auth.currentUser.uid).get(),x=s.exists?s.data():{};for(const [id,v] of [["providerDisplayName",x.name||p.displayName||""],["providerSpecialty",x.specialty||""],["providerClinicName",x.clinicName||""],["providerPhone",x.phone||p.phone||""],["providerGovernorate",x.governorate||p.governorate||""],["providerCity",x.city||p.city||""],["providerAddress",x.address||""],["providerAbout",x.about||""],["providerHours",x.hours||""]])$(id).value=v;$("providerPublishToggle").checked=x.published===true;loc=x.location||null;note("providerLocationState",loc?"تم حفظ الموقع سابقاً":"لم يتم تحديد الموقع");}catch(e){note("providerProfileState",e.message);}}
 $("providerCaptureLocationBtn").onclick=async()=>{try{loc=await geo();note("providerLocationState","تم تحديد الموقع.");}catch(e){note("providerLocationState",e.message);}};
 $("providerProfileForm").onsubmit=async e=>{e.preventDefault();const b=$("saveProviderProfileBtn");b.disabled=true;try{const p=await userDoc();role=p.requestedRole||p.accountType||"";if(!["doctor","pharmacy"].includes(role))throw Error("نوع الحساب يجب أن يكون طبيباً أو صيدلية.");if($("providerPublishToggle").checked&&!await subActive(auth.currentUser.uid,role))throw Error("فعّل واعتمد الاشتراك أولاً حتى تتمكن من نشر الملف.");const ref=db.collection("providerProfiles").doc(auth.currentUser.uid),old=await ref.get(),data={uid:auth.currentUser.uid,role,name:$("providerDisplayName").value.trim(),specialty:role==="doctor"?$("providerSpecialty").value.trim():"",clinicName:$("providerClinicName").value.trim(),phone:$("providerPhone").value.trim(),governorate:$("providerGovernorate").value,city:$("providerCity").value.trim(),address:$("providerAddress").value.trim(),about:$("providerAbout").value.trim(),hours:$("providerHours").value.trim(),location:loc,published:$("providerPublishToggle").checked,updatedAt:stamp()};if(!old.exists)data.createdAt=stamp();await ref.set(data,{merge:true});note("providerProfileState","تم حفظ الملف بنجاح.");await inbox();}catch(err){note("providerProfileState",err.message||"تعذر الحفظ.");}finally{b.disabled=false;}};
@@ -11646,88 +11741,84 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
  #appView #home #kulshiHomeCategoryGrid .kulshi-home-category-card strong{font-size:13px!important}
 }
 </style>
-<script id="kulshi-home-14-category-strip-v1-script">
+<script id="kulshi-home-18-service-order-v2">
 (function(){
  "use strict";
- const categories=[
-  {id:"doctors",icon:"🏥",title:"الأطباء والصحة",action:"doctor"},
-  {id:"education",icon:"📚",title:"التعليم والتدريس",action:"teachers"},
-  {id:"commerce",icon:"🛍️",title:"التجارة والأسواق",action:"trader"},
-  {id:"offices",icon:"🏢",title:"المكاتب والخدمات",action:"office"},
-  {id:"taxi",icon:"🚕",title:"التكسي والتوصيل",action:"transport"},
-  {id:"sports",icon:"⚽",title:"الرياضة والملاعب",action:"stadiums"},
-  {id:"restaurants",icon:"🍽️",title:"المطاعم والأطعمة",filter:"food"},
-  {id:"announcements",icon:"📢",title:"الإعلانات والمنشورات",action:"friday"},
-  {id:"electronics",icon:"📱",title:"الإلكترونيات والهواتف",filter:"electronics"},
-  {id:"vehicles",icon:"🚗",title:"السيارات والدراجات",filter:"vehicles"},
-  {id:"realestate",icon:"🏡",title:"العقارات والمنازل",filter:"property"},
-  {id:"solar",icon:"☀️",title:"الطاقة الشمسية",filter:"solar"},
-  {id:"cosmetics",icon:"💄",title:"مستحضرات التجميل",filter:"beauty"},
-  {id:"construction",icon:"🧱",title:"المواد الإنشائية والكهربائية",filter:"construction"}
- ];
- const $=id=>document.getElementById(id),defaults=categories.map(c=>c.id);
- let order=defaults.slice(),saveChain=Promise.resolve(),drag=null,suppressClick=false;
- const validOrder=v=>Array.isArray(v)&&v.length===14&&new Set(v).size===14&&v.every(id=>defaults.includes(id));
+ const categories=[{"id":"payment-services","index":0},{"id":"digital-cards","index":1},{"id":"entertainment-games","index":2},{"id":"telecom","index":3},{"id":"digital-services","index":4},{"id":"games","index":5},{"id":"apps","index":6},{"id":"google","index":7},{"id":"apple","index":8},{"id":"mobile","index":9},{"id":"zain","index":10},{"id":"master","index":11},{"id":"earnings","index":12},{"id":"repair","index":13},{"id":"phones","index":14},{"id":"vehicles","index":15},{"id":"property","index":16},{"id":"pets","index":17}];
+ const $=id=>document.getElementById(id);
+ const defaults=categories.map(x=>x.id);
+ let order=defaults.slice(),saveChain=Promise.resolve();
+ const validOrder=v=>Array.isArray(v)&&v.length===18&&new Set(v).size===18&&v.every(id=>defaults.includes(id));
  const userNow=()=>typeof auth!=="undefined"&&auth&&auth.currentUser?auth.currentUser:null;
  const ordered=()=>order.map(id=>categories.find(c=>c.id===id)).filter(Boolean);
  function paint(){
-  const home=$("home"),grid=$("kulshiHomeCategoryGrid");if(!home||!grid)return;
-  const markup=ordered().map(c=>'<div role="button" tabindex="0" draggable="false" class="kulshi-home-category-card" data-kulshi-v2="'+c.id+'" aria-label="'+c.title+'"><span class="kulshi-category-icon" aria-hidden="true">'+c.icon+'</span><strong>'+c.title+'</strong></div>').join("");
-  if(grid.dataset.kulshiV2!=="1"||grid.innerHTML!==markup){grid.innerHTML=markup;grid.dataset.kulshiV2="1";}
-  grid.hidden=false;grid.removeAttribute("hidden");grid.style.setProperty("display","grid","important");
-  const ad=home.querySelector(".alam-ad-banner")||home.querySelector(".alam-unified-ad-zone");
-  if(ad&&grid.parentElement===home&&grid.previousElementSibling!==ad)ad.insertAdjacentElement("afterend",grid);
-  const oldControl=$("kulshiHomeArrangeButton");if(oldControl)oldControl.remove();
+  const grid=$("kulshiHomeCategoryGrid");if(!grid)return;
+  const cards=[...grid.children];
+  if(cards.length!==18)return;
+  const byId=new Map(cards.map(card=>[card.dataset.kulshiV2,card]));
+  if(!categories.every(c=>byId.has(c.id)))return;
+  const sorted=ordered().map(c=>byId.get(c.id));
+  if(sorted.some((card,index)=>grid.children[index]!==card)){
+   const fragment=document.createDocumentFragment();
+   sorted.forEach(card=>fragment.appendChild(card));
+   grid.appendChild(fragment);
+  }
+  grid.hidden=false;grid.removeAttribute("hidden");
+  grid.style.setProperty("display","grid","important");
  }
  async function saveOrder(){
   const user=userNow();if(!user)return;
   try{localStorage.setItem("kulshi_home_category_order_"+user.uid,JSON.stringify(order));}catch(_){}
-  if(typeof db==="undefined"||!db)return;
-  saveChain=saveChain.then(()=>db.collection("users").doc(user.uid).set({homeCategoryOrder:order.slice(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true})).catch(err=>console.warn("Save personal homepage order:",err));
+  if(typeof db==="undefined"||!db||typeof firebase==="undefined"||!firebase.firestore)return;
+  saveChain=saveChain.then(()=>db.collection("users").doc(user.uid).set({
+   homeCategoryOrder:order.slice(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+  },{merge:true})).catch(err=>console.warn("Save personal homepage order:",err));
   await saveChain;
  }
  async function loadOrder(user){
   order=defaults.slice();
-  if(user){try{
-   const snap=await db.collection("users").doc(user.uid).get(),cloud=snap.exists?snap.data().homeCategoryOrder:null;
-   if(validOrder(cloud)){order=cloud.slice();try{localStorage.setItem("kulshi_home_category_order_"+user.uid,JSON.stringify(order));}catch(_){}}
-   else{let local=null;try{local=JSON.parse(localStorage.getItem("kulshi_home_category_order_"+user.uid)||"null");}catch(_){}if(validOrder(local)){order=local.slice();await saveOrder();}}
-  }catch(err){console.warn("Load personal homepage order:",err);try{const local=JSON.parse(localStorage.getItem("kulshi_home_category_order_"+user.uid)||"null");if(validOrder(local))order=local;}catch(_){}}}
+  if(user&&typeof db!=="undefined"&&db){
+   try{
+    const snap=await db.collection("users").doc(user.uid).get();
+    const cloud=snap.exists?snap.data().homeCategoryOrder:null;
+    if(validOrder(cloud)){
+     order=cloud.slice();
+     try{localStorage.setItem("kulshi_home_category_order_"+user.uid,JSON.stringify(order));}catch(_){}
+    }else{
+     let local=null;
+     try{local=JSON.parse(localStorage.getItem("kulshi_home_category_order_"+user.uid)||"null");}catch(_){}
+     if(validOrder(local)){order=local.slice();await saveOrder();}
+    }
+   }catch(err){
+    console.warn("Load personal homepage order:",err);
+    try{const local=JSON.parse(localStorage.getItem("kulshi_home_category_order_"+user.uid)||"null");if(validOrder(local))order=local;}catch(_){}
+   }
+  }
   paint();
- }
- function runAction(c){
-  if(c.action==="doctor"){window.dispatchEvent(new Event("kulshi:open-doctor-directory"));return;}
-  if(c.action==="teachers"){if(typeof window.showPage==="function")window.showPage("profile");setTimeout(()=>{const p=$("teacherClassroomPanel");if(p){p.classList.remove("hidden");p.scrollIntoView({behavior:"smooth",block:"start"});}},350);return;}
-  if(c.action==="trader"){if(typeof window.openCommunityListings==="function")window.openCommunityListings("trader");else window.showPage("communityListingsPage");return;}
-  if(c.action==="office"){if(typeof window.openCommunityListings==="function")window.openCommunityListings("office");else window.showPage("officeCommunityListingsPage");return;}
-  if(c.action==="transport"){window.showPage("transport");return;}
-  if(c.action==="stadiums"){window.showPage("stadiumsPage");if(typeof window.loadStadiumsPage==="function")window.loadStadiumsPage();return;}
-  if(c.action==="friday"){window.showPage("fridayMarketPage");return;}
-  if(typeof window.showPage==="function")window.showPage("customer-ads");
-  if(c.filter){const tab=document.querySelector('#homeListingTabs [data-home-cat="'+c.filter+'"],#homeMainTabs [data-home-main-cat="'+c.filter+'"],[data-home-cat="'+c.filter+'"]');if(tab)tab.click();}
  }
  function moveCard(card,target){
   if(!card||!target||card===target)return false;
-  const grid=$("kulshiHomeCategoryGrid");
-  const children=[...grid.children];
+  const grid=$("kulshiHomeCategoryGrid"),children=[...grid.children];
   const from=children.indexOf(card),to=children.indexOf(target);
   if(from<0||to<0||from===to)return false;
-  if(from<to)grid.insertBefore(card,target.nextSibling);
-  else grid.insertBefore(card,target);
+  if(from<to)grid.insertBefore(card,target.nextSibling);else grid.insertBefore(card,target);
   order=[...grid.children].map(el=>el.dataset.kulshiV2).filter(id=>defaults.includes(id));
   return true;
  }
- let holdTimer=null,press=null,holdActive=false;
+ function runAction(category){
+  if(typeof window.openService==="function")window.openService(category.index);
+ }
+ let holdTimer=null,press=null,holdActive=false,suppressClick=false;
  function clearPress(){
   if(holdTimer){clearTimeout(holdTimer);holdTimer=null;}
-  if(holdActive){$("kulshiHomeCategoryGrid")?.classList.remove("is-arranging");}
+  if(holdActive) $("kulshiHomeCategoryGrid")?.classList.remove("is-arranging");
   press=null;holdActive=false;
  }
  document.addEventListener("pointerdown",e=>{
   const card=e.target.closest("#kulshiHomeCategoryGrid [data-kulshi-v2]");
   if(!card||e.button!==0)return;
   clearPress();
-  press={card,id:card.dataset.kulshiV2,x:e.clientX,y:e.clientY,pointerId:e.pointerId,moved:false};
+  press={card,x:e.clientX,y:e.clientY,pointerId:e.pointerId,moved:false};
   holdTimer=setTimeout(()=>{
    if(!press||press.moved)return;
    holdActive=true;
@@ -11748,13 +11839,11 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
  },{passive:false});
  function finishPress(e){
   if(!press||(e&&e.pointerId!==press.pointerId))return;
-  const wasReorder=holdActive;
-  const card=press.card;
+  const wasReorder=holdActive,card=press.card;
   if(wasReorder){
    card?.classList.remove("is-dragging");
    $("kulshiHomeCategoryGrid")?.classList.remove("is-arranging");
-   suppressClick=true;
-   saveOrder();
+   suppressClick=true;saveOrder();
    setTimeout(()=>{suppressClick=false;},500);
   }
   clearPress();
@@ -11762,18 +11851,30 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
  document.addEventListener("pointerup",finishPress,{passive:true});
  document.addEventListener("pointercancel",finishPress,{passive:true});
  document.addEventListener("click",e=>{
-  const card=e.target.closest("#kulshiHomeCategoryGrid [data-kulshi-v2]");if(!card)return;
-  if(suppressClick){e.preventDefault();e.stopImmediatePropagation();return;}
-  const c=categories.find(x=>x.id===card.dataset.kulshiV2);if(c)runAction(c);
+  const card=e.target.closest("#kulshiHomeCategoryGrid [data-kulshi-v2]");
+  if(!card)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  if(suppressClick)return;
+  const category=categories.find(c=>c.id===card.dataset.kulshiV2);
+  if(category)runAction(category);
  },true);
  function start(){
   paint();
-  const home=$("home");if(home&&window.MutationObserver){let queued=false;new MutationObserver(()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;paint();});}).observe(home,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden"]});}
-  if(typeof auth!=="undefined"&&auth&&typeof auth.onAuthStateChanged==="function"&&!window.__kulshiHomeOrderAuthBound){window.__kulshiHomeOrderAuthBound=true;auth.onAuthStateChanged(user=>loadOrder(user));}
-  else loadOrder(userNow());
+  const home=$("home");
+  if(home&&window.MutationObserver){
+   let queued=false;
+   new MutationObserver(()=>{
+    if(queued)return;queued=true;
+    requestAnimationFrame(()=>{queued=false;paint();});
+   }).observe(home,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden"]});
+  }
+  if(typeof auth!=="undefined"&&auth&&typeof auth.onAuthStateChanged==="function"&&!window.__kulshiHomeOrderAuthBound){
+   window.__kulshiHomeOrderAuthBound=true;auth.onAuthStateChanged(user=>loadOrder(user));
+  }else loadOrder(userNow());
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
- window.addEventListener("load",paint);[300,800,1500,2600].forEach(ms=>setTimeout(paint,ms));
+ window.addEventListener("load",paint);
+ [300,800,1500,2600].forEach(ms=>setTimeout(paint,ms));
 })();
 </script>
 
@@ -12498,11 +12599,15 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   }
   var d1=divider("kulshiHomeDividerAfterAds","");
   var d2=divider("kulshiHomeDividerAfterCategories","kulshi-home-divider-after-categories");
+  var quicklinks=home.querySelector(":scope > .kulshi-home-quicklinks")||home.querySelector(".kulshi-home-quicklinks");
   if(ad.parentElement!==home)home.appendChild(ad);
   if(grid.parentElement!==home)home.appendChild(grid);
+  if(quicklinks&&quicklinks.parentElement!==home)home.appendChild(quicklinks);
   if(feed&&feed.parentElement!==home)home.appendChild(feed);
   if(ad.nextElementSibling!==d1)ad.insertAdjacentElement("afterend",d1);
-  if(d1.nextElementSibling!==grid)grid.parentElement.insertBefore(grid,d1.nextElementSibling);
+  if(quicklinks&&d1.nextElementSibling!==quicklinks)d1.insertAdjacentElement("afterend",quicklinks);
+  if(quicklinks&&quicklinks.nextElementSibling!==grid)quicklinks.insertAdjacentElement("afterend",grid);
+  else if(!quicklinks&&d1.nextElementSibling!==grid)grid.parentElement.insertBefore(grid,d1.nextElementSibling);
   if(grid.nextElementSibling!==d2)grid.insertAdjacentElement("afterend",d2);
   if(feed&&d2.nextElementSibling!==feed)d2.insertAdjacentElement("afterend",feed);
   grid.hidden=false;grid.removeAttribute("hidden");grid.style.setProperty("display","grid","important");
@@ -13700,5 +13805,77 @@ body:has(#appView:not(.hidden)) #appView .page.active>:last-child{
 }
 body:has(#appView:not(.hidden)) #appView .page.active .empty{
  min-height:0!important;
+}
+</style>
+
+<!-- KULSHI HOME FOUR-COLUMN + NATURAL PAGE SCROLL FIX v1 -->
+<style id="kulshi-home-four-column-natural-scroll-v1">
+/* Keep the entire app document naturally scrollable; avoid nested page scrollers. */
+html,body{
+  height:auto!important;
+  min-height:100%!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+}
+body:has(#appView:not(.hidden)) .shell{
+  height:auto!important;
+  min-height:100svh!important;
+  max-height:none!important;
+  overflow:visible!important;
+}
+body:has(#appView:not(.hidden)) #appView.content{
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow:visible!important;
+  overflow-x:visible!important;
+  overflow-y:visible!important;
+}
+body:has(#appView:not(.hidden)) #appView .page,
+body:has(#appView:not(.hidden)) #appView .page.active,
+body:has(#appView:not(.hidden)) #appView #home.page.active{
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow:visible!important;
+}
+body:has(#appView:not(.hidden)) #appView #home.page.active{
+  display:block!important;
+}
+#appView #home.page.active > #kulshiHomeCategoryGrid{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  grid-auto-flow:row!important;
+  grid-auto-columns:auto!important;
+  grid-template-rows:none!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow:visible!important;
+  gap:8px!important;
+  box-sizing:border-box!important;
+}
+#appView #home.page.active > #kulshiHomeCategoryGrid > .phone-section-icon,
+#appView #home.page.active > #kulshiHomeCategoryGrid > .kulshi-home-category-card{
+  min-width:0!important;
+  width:100%!important;
+  max-width:none!important;
+  height:auto!important;
+  min-height:84px!important;
+  max-height:none!important;
+  margin:0!important;
+  box-sizing:border-box!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+}
+@media(max-width:360px){
+  #appView #home.page.active > #kulshiHomeCategoryGrid{gap:5px!important;padding:6px!important}
+  #appView #home.page.active > #kulshiHomeCategoryGrid > .phone-section-icon,
+  #appView #home.page.active > #kulshiHomeCategoryGrid > .kulshi-home-category-card{
+    min-height:76px!important;padding:6px 3px!important
+  }
 }
 </style>
