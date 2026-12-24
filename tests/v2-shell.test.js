@@ -8,6 +8,7 @@ const firebase = fs.readFileSync("v2/firebase.js", "utf8");
 const repositories = fs.readFileSync("v2/repositories.js", "utf8");
 const transportUi = fs.readFileSync("v2/transport-provider.js", "utf8");
 const orderForms = fs.readFileSync("v2/order-forms.js", "utf8");
+const bookings = fs.readFileSync("v2/booking.js", "utf8");
 const functions = fs.readFileSync("functions/index.js", "utf8");
 const rules = fs.readFileSync("firestore.rules", "utf8");
 
@@ -66,6 +67,8 @@ test("V2 repositories do not directly mutate financial balances", () => {
   assert.ok(js.includes("createProfileIfMissing"));
   assert.ok(orderForms.includes("renderDigitalTopup"));
   assert.ok(orderForms.includes("renderPromotion"));
+  assert.ok(bookings.includes("payStadiumBooking"));
+  assert.ok(bookings.includes("bookingOwnerAction") || bookings.includes("booking-owner-action"));
   assert.ok(rules.includes("match /promotionRequests/{requestId}"));
 });
 
@@ -95,6 +98,8 @@ test("wallet fee rules match the approved one percent and withdrawal-on-top calc
   assert.ok(functions.includes("const commissionRatePercent = 1;"));
   assert.ok(functions.includes("const totalDebitIQD = amountIQD + commissionIQD;"));
   assert.ok(functions.includes("payoutAmountIQD: amountIQD"));
+  assert.ok(functions.includes("const bookingFeeIQD = DEFAULT_FEE_IQD"));
+  assert.ok(functions.includes("bookingFeeIQD, totalDebitIQD"));
   assert.ok(js.includes("إجمالي الخصم"));
 });
 
