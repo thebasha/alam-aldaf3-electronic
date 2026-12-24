@@ -196,8 +196,9 @@
               amountIQD:Number($("walletWithdrawAmount").value),method:$("walletWithdrawMethod").value,
               destination:$("walletWithdrawDestination").value.trim(),requestId:(crypto.randomUUID?crypto.randomUUID().replace(/-/g,""):"wd"+Date.now())
             });
-            message.textContent="طلب السحب قيد المراجعة. تستلم: "+result.payoutAmountIQD+" د.ع · العمولة: "+result.commissionIQD+" د.ع · إجمالي الخصم: "+result.totalDebitIQD+" د.ع.";
+            const confirmation="طلب السحب قيد المراجعة. تستلم: "+result.payoutAmountIQD+" د.ع · العمولة: "+result.commissionIQD+" د.ع · إجمالي الخصم: "+result.totalDebitIQD+" د.ع.";
             await loadWallet();
+            if ($("walletActionsMessage")) $("walletActionsMessage").textContent=confirmation;
           } catch(error) { message.textContent=error.message||"تعذر إرسال طلب السحب."; }
           finally { button.disabled=false; }
         }
