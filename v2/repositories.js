@@ -38,7 +38,11 @@
       case "energy":
       case "realestate": {
         const items = await list(store.collection("serviceListings").where("status", "==", "active"), 80);
-        return items.filter(item => String(item.section || item.category || item.serviceType || "").toLowerCase().includes(key));
+        const keywords = key === "energy" ? ["energy","solar","طاقة","كهرب","شمسي"] : ["realestate","property","عقار","بناء"];
+        return items.filter(item => {
+          const value = String(item.section || item.category || item.serviceType || "").toLowerCase();
+          return keywords.some(word => value.includes(word));
+        });
       }
       case "shopping": {
         const token = await user.getIdTokenResult();
