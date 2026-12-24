@@ -4941,8 +4941,8 @@ button{font-size:14px;line-height:1.4}
 
 <script id="alam-remove-stray-top-text">
 (function(){
- const stray=new Set(["n\\n","n\\\\n","n\\n\\","n\\\\n\\\\"]);
- function clean(){const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);const remove=[];while(walker.nextNode()){const node=walker.currentNode,value=String(node.nodeValue||"").trim();if(stray.has(value)||/^n(?:\\+n)+$/i.test(value))remove.push(node);}remove.forEach(node=>node.parentNode&&node.parentNode.removeChild(node));}
+ const stray=new Set(["\\n\\n","\\n","n\\n","n\\\\n","n\\n\\","n\\\\n\\\\"]);
+ function clean(){const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);const remove=[];while(walker.nextNode()){const node=walker.currentNode,value=String(node.nodeValue||"").trim();if(stray.has(value)||/^(?:\\n)+$/i.test(value)||/^n(?:\\+n)+$/i.test(value))remove.push(node);}remove.forEach(node=>node.parentNode&&node.parentNode.removeChild(node));}
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",clean,{once:true});else clean();
  new MutationObserver(clean).observe(document.body,{childList:true,subtree:true});
 })();
