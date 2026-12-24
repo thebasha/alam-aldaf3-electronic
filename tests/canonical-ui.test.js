@@ -7,21 +7,21 @@ const launcher = readFileSync("index.html", "utf8");
 const personal = readFileSync("kulshi-personal-features.js", "utf8");
 const prepare = readFileSync("scripts/prepare-web-assets.js", "utf8");
 
-test("homepage has the approved fourteen-category horizontal strip with four visible tiles", () => {
-  const scriptMarker = launcher.indexOf('<!-- KULSHI HOME 14-CATEGORY HORIZONTAL STRIP v1 -->');
-  assert.notEqual(scriptMarker, -1, "the horizontal category strip must exist");
-  const scriptStart = launcher.indexOf('const categories=[', scriptMarker);
-  const scriptEnd = launcher.indexOf('];', scriptStart);
-  assert.notEqual(scriptStart, -1);
-  assert.notEqual(scriptEnd, -1);
-  const entries = launcher.slice(scriptStart, scriptEnd).match(/\{id:"[^"]+"/g) || [];
-  assert.equal(entries.length, 14, "the homepage must contain exactly fourteen categories");
-  assert.match(launcher, /kulshi-home-category-four-across-v7/);
-  assert.match(launcher, /flex:0 0 calc\(\(100% - 21px\)\/4\)!important/);
-  assert.match(launcher, /overflow-x:auto!important/);
-  assert.match(launcher, /kulshi-home-category-smooth-longpress-v9/);
-  assert.match(launcher, /scroll-snap-type:none!important/);
-  assert.match(launcher, /setTimeout\(\(\)=>\{[\s\S]{0,120}480\)/);
+test("home sections remain visible and bottom navigation follows approved RTL order", () => {
+  const redesign = readFileSync("kulshi-redesign-v2.js", "utf8");
+  const style = readFileSync("kulshi-redesign-v2.css", "utf8");
+  assert.match(launcher, /kulshi-redesign-v2\.css/);
+  assert.match(launcher, /kulshi-redesign-v2\.js/);
+  assert.match(redesign, /kulshiRedesignAd/);
+  assert.match(redesign, /data-kulshi-action="back"/);
+  assert.match(redesign, /data-kulshi-action="menu"/);
+  assert.match(redesign, /data-kulshi-page="bookings"/);
+  assert.match(redesign, /data-kulshi-page="customer-ads"/);
+  assert.match(redesign, /data-kulshi-page="transport"/);
+  assert.match(redesign, /data-kulshi-page="cart"/);
+  assert.doesNotMatch(style, /#home\.kulshi-home-clean>\*:not\(#kulshiRedesignAd\)/);
+  assert.match(style, /#appView #home\.kulshi-home-clean>\*\{visibility:visible\}/);
+  assert.match(style, /#appView #mainSectionsPage\.page\.active \.main-sections-grid\{display:grid!important/);
 });
 
 test("canonical stylesheet loads after legacy styles and is packaged for web and Android", () => {
@@ -33,21 +33,25 @@ test("canonical stylesheet loads after legacy styles and is packaged for web and
 test("centered home brand bar is hidden and the three-line menu stays in the upper-right tools area", () => {
   assert.match(css, /#appView #home>\.alam-home-brand,[\s\S]*?display:none!important/);
   assert.match(css, /#bashaSideTools\.basha-side-tools[\s\S]*?position:fixed!important/);
-  assert.match(launcher, /sideTools\.appendChild\(menu\)/);
-  assert.doesNotMatch(launcher, /brand\.insertBefore\(menu,brand\.firstChild\)/);
+  const redesign = readFileSync("kulshi-redesign-v2.js", "utf8");
+  assert.match(redesign, /data-kulshi-action="menu"/);
+  assert.match(redesign, /showPage\("mainSectionsPage"\)/);
+  assert.doesNotMatch(redesign, /brand\.insertBefore\(menu,brand\.firstChild\)/);
 });
 
 test("all approved product posts load without a fixed 500-item cap and unknown categories remain visible", () => {
   assert.match(launcher, /db\.collection\("listings"\)\.where\("status","in",statuses\)\.onSnapshot/);
   assert.doesNotMatch(launcher, /collection\("listings"\)[^;]{0,180}\.limit\(500\)/);
-  assert.match(launcher, /const present=\[\.\.new Set\(listings\.map\(x=>normalizeListingCategory\(x\.category\)\)\)\]/);
+  assert.match(launcher, /const present=\[\.\.\.new Set\(listings\.map\(x=>normalizeListingCategory\(x\.category\)\)\)\]/);
   assert.match(launcher, /activeMarketplaceType==="all"\|\|x\.sellerRole===activeMarketplaceType/);
 });
 
-test("the ten pinned main sections are hidden from every secondary page", () => {
-  assert.match(launcher, /id="kulshi-categories-page-grid-restore-v17"[\s\S]*?#appView #mainSectionsPage\.page\.active \.main-sections-grid,[\s\S]*?display:none!important/);
-  assert.match(launcher, /#appView \.page:not\(#home\) \.main-section-card\s*\{\s*display:none!important/);
-  assert.match(launcher, /#appView \.page:not\(#home\) \.main-sections-grid/);
+test("legacy section suppression is overridden only for the redesigned launcher page", () => {
+  const redesignStyle = readFileSync("kulshi-redesign-v2.css", "utf8");
+  assert.match(launcher, /id="kulshi-categories-page-grid-restore-v17"/);
+  assert.match(launcher, /#appView #mainSectionsPage\.page\.active \.main-sections-grid,[\s\S]*?display:none!important/);
+  assert.match(redesignStyle, /#appView #mainSectionsPage\.page\.active \.main-sections-grid\{display:grid!important/);
+  assert.match(redesignStyle, /#appView #mainSectionsPage\.page\.active \.main-section-card\{display:flex!important/);
 });
 
 test("legacy homepage launchers are suppressed without disabling the canonical launcher", () => {
@@ -61,4 +65,31 @@ test("centered duplicate brand panel is hidden and the drawer menu stays at the 
   assert.match(css, /#appView #home>\.alam-home-brand[\s\S]*?display:none!important/);
   assert.match(css, /#bashaSideTools\.basha-side-tools[\s\S]*?position:fixed!important/);
   assert.match(css, /right:max\(10px,env\(safe-area-inset-right\)\)!important/);
+});
+
+
+test("marketplace discovery modes and AI-assisted catalog search are present", () => {
+  for (const label of ["الكل", "صور", "فيديوهات", "أخبار", "فيديوهات قصيرة", "كتب", "المزيد", "محادثة في وضع AI"]) {
+    assert.ok(launcher.includes(label), "missing marketplace discovery label: " + label);
+  }
+  assert.match(launcher, /kulshiAiForm/);
+  assert.match(launcher, /window\.__kulshiDiscoveryType/);
+});
+
+test("product uploads use a square contain frame and modern compressed image formats", () => {
+  assert.match(launcher, /const frame=1200/);
+  assert.match(launcher, /canvas\.toDataURL\("image\/webp"/);
+  assert.match(launcher, /canvas\.toDataURL\("image\/jpeg"/);
+  assert.match(launcher, /out\.length<=180000/);
+  assert.match(launcher, /drawW\)\/2\),Math\.round\(\(frame-drawH\)\/2\)/);
+});
+
+
+test("twenty-section layout uses four columns and one document-level scroll", () => {
+  const style = readFileSync("kulshi-redesign-v2.css", "utf8");
+  assert.match(style, /#appView #mainSectionsPage\.page\.active \.main-sections-grid(?:\.main-sections-grid)?\{[\s\S]*?grid-template-columns:repeat\(4,minmax\(0,1fr\)\)!important/);
+  assert.match(style, /#appView #home \.kulshi-phone-launcher,[\s\S]*?grid-template-columns:repeat\(4,minmax\(0,1fr\))!important/);
+  assert.match(style, /html,body\{min-height:100%!important;height:auto!important;overflow-x:hidden!important;overflow-y:auto!important\}/);
+  assert.match(style, /#appView,#appView \.page\.active,#appView #home,#appView #mainSectionsPage\{[\s\S]*?overflow:visible!important/);
+  assert.match(style, /\.main-sections-grid>\.main-section-card>small\{\s*display:none!important/);
 });

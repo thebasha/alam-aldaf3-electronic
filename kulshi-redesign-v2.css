@@ -1,0 +1,91 @@
+/* KULSHI clean navigation redesign — isolated branch only */
+:root{--kulshi-blue:#1647a5;--kulshi-yellow:#f4cf00;--kulshi-ink:#182235;--kulshi-line:#e7ebf2}
+#appView{padding-top:0!important}
+#appView #home{padding:0!important;margin:0!important}
+#kulshiRedesignAd{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:76px;margin:0;padding:14px 16px;border:0;border-radius:0;background:linear-gradient(100deg,#153d91,#1768b7);color:#fff;box-shadow:none}
+#kulshiRedesignAd strong{font-size:15px;font-weight:900}
+#kulshiRedesignAd small{display:block;margin-top:3px;color:#e8f0ff;font-size:11px}
+#kulshiRedesignAd .ad-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--kulshi-yellow);color:#17233a;font-size:21px}
+/* Do not suppress home children: the legacy rule caused sections to vanish after startup. */
+#appView #home.kulshi-home-clean{display:block!important;visibility:visible!important;opacity:1!important}
+#appView #home.kulshi-home-clean>*{visibility:visible}
+#nav.kulshi-nav-v2{display:block!important;z-index:99980!important;background:#fff;border-top:1px solid var(--kulshi-line);box-shadow:0 -5px 22px #10182812}
+#nav.kulshi-nav-v2 .navinner{width:100%;max-width:900px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;padding:5px 4px calc(5px + env(safe-area-inset-bottom));direction:rtl}
+#nav.kulshi-nav-v2 button{min-width:0;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 1px;background:transparent;color:#566174;border:0;border-radius:10px;font-size:10px;line-height:1.2}
+#nav.kulshi-nav-v2 button span{font-size:19px;line-height:22px}
+#nav.kulshi-nav-v2 button b{font-size:10px;font-weight:750;white-space:nowrap}
+#nav.kulshi-nav-v2 button.active{color:var(--kulshi-blue);background:#edf3ff}
+#nav.kulshi-nav-v2 button:focus-visible{outline:2px solid var(--kulshi-blue);outline-offset:-2px}
+#alamSectionBackWrap{display:none!important}
+body:has(#appView:not(.hidden)) .shell{padding-bottom:calc(72px + env(safe-area-inset-bottom))!important}
+#bashaSideTools{right:8px!important;left:auto!important}
+.basha-drawer{right:0!important;left:auto!important;transform-origin:right center}
+@media(min-width:700px){#kulshiRedesignAd{min-height:92px;padding-inline:24px}#nav.kulshi-nav-v2 .navinner{max-width:760px}#nav.kulshi-nav-v2 button{min-height:58px}}
+@media(max-width:360px){#nav.kulshi-nav-v2 button b{font-size:9px}#nav.kulshi-nav-v2 button span{font-size:17px}}
+
+/* Restore the unified launcher page after legacy duplicate-section suppressors. */
+#appView #mainSectionsPage.page.active{display:block!important}
+#appView #mainSectionsPage.page.active .main-sections-grid.main-sections-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+#appView #mainSectionsPage.page.active .main-section-card{display:flex!important;min-width:0;min-height:104px;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;padding:12px;text-align:right;border:1px solid var(--kulshi-line);border-radius:15px;background:#fff;color:var(--kulshi-ink);box-shadow:0 3px 12px #1822350a}
+#appView #mainSectionsPage.page.active .main-section-card>span{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#edf3ff;font-size:21px}
+#appView #mainSectionsPage.page.active .main-section-card strong{font-size:12px;line-height:1.45}
+#appView #mainSectionsPage.page.active .main-section-card small{font-size:10px;line-height:1.5;color:#697586}
+@media(min-width:640px){#appView #mainSectionsPage.page.active .main-sections-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+
+/* Keep bottom navigation hidden until the authenticated app view is shown. */
+#nav.kulshi-nav-v2.hidden{display:none!important}
+
+
+/* Product images use a square frame without cropping any product shape. */
+#appView .store-item{aspect-ratio:auto!important;height:auto!important;min-height:0!important;justify-content:flex-start!important}
+#appView .store-grid>.store-item>img,#appView #homeCustomerListings .store-item img,#appView #homeCustomerListingsPreview .store-item img,#appView #serviceListingProducts .store-item img,#appView #storeGrid .store-item img,#appView #customerProductsGrid .store-item img{width:100%!important;height:auto!important;aspect-ratio:1/1!important;object-fit:contain!important;object-position:center!important;background:#f5f7fa!important;padding:4px!important}
+#nav.kulshi-nav-v2:not([data-kulshi-ready='1']){visibility:hidden!important}
+
+
+/* Four-column compact category layout for the full 20-section directory.
+   The web app uses document scrolling (Flutter's SingleChildScrollView equivalent),
+   so the category grid itself must never create a nested scroll area. */
+html,body{min-height:100%!important;height:auto!important;overflow-x:hidden!important;overflow-y:auto!important}
+#appView,#appView .page.active,#appView #home,#appView #mainSectionsPage{
+ height:auto!important;min-height:0!important;max-height:none!important;
+ overflow:visible!important;overscroll-behavior:auto!important;
+}
+#appView #home .kulshi-phone-launcher,
+#appView #mainSectionsPage.page.active .main-sections-grid{
+ display:grid!important;
+ grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ gap:8px!important;
+ width:100%!important;
+ align-content:start!important;
+ overflow:visible!important;
+}
+#appView #mainSectionsPage.page.active .main-sections-grid>.main-section-card{
+ display:flex!important;min-width:0!important;min-height:112px!important;
+ flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ gap:5px!important;padding:8px 4px!important;text-align:center!important;
+ border-radius:13px!important;
+}
+#appView #mainSectionsPage.page.active .main-sections-grid>.main-section-card>span{
+ width:36px!important;height:36px!important;font-size:21px!important;border-radius:11px!important;
+}
+#appView #mainSectionsPage.page.active .main-sections-grid>.main-section-card>strong{
+ display:block!important;font-size:10px!important;line-height:1.35!important;
+ overflow-wrap:anywhere!important;
+}
+#appView #mainSectionsPage.page.active .main-sections-grid>.main-section-card>small{
+ display:none!important;
+}
+#appView #home .kulshi-phone-launcher .phone-section-icon{
+ min-height:82px!important;padding:7px 3px!important;gap:5px!important;
+}
+#appView #home .kulshi-phone-launcher .phone-section-icon>span{
+ width:38px!important;height:38px!important;font-size:23px!important;
+}
+#appView #home .kulshi-phone-launcher .phone-section-icon>b{
+ font-size:9.5px!important;line-height:1.3!important;overflow-wrap:anywhere!important;
+}
+@media(min-width:700px){
+ #appView #mainSectionsPage.page.active .main-sections-grid{gap:12px!important}
+ #appView #mainSectionsPage.page.active .main-sections-grid>.main-section-card{min-height:126px!important}
+ #appView #mainSectionsPage.page.active .main-sections-grid>.main-section-card>small{display:block!important;font-size:10px!important}
+}
