@@ -59,7 +59,7 @@ async function startSafeUpdater() {
         credentials: "omit",
         redirect: "error"
       });
-      if (!response.ok) throw new Error(\`OTA manifest request failed: HTTP \${response.status}\`);
+      if (!response.ok) throw new Error(`OTA manifest request failed: HTTP ${response.status}`);
 
       const manifest = await response.json();
       const validation = validateOtaManifest(manifest, nativeVersionCode);
