@@ -77,3 +77,13 @@ Before changing the existing `wallets/{uid}.balanceIQD` model, design a migratio
 - AsiaPay: https://asiapay.iq/integration
 
 This plan does not assert that any merchant account is approved or that any live payment integration is active.
+
+
+## Repository implementation added on the onboarding branch
+
+- `functions/payment-provider-catalog.js` contains public provider metadata only.
+- `getPaymentProviderCatalog` is a read-only authenticated callable that returns the provider list and clearly marks every provider as requiring merchant credentials; all `liveEnabled` flags are false.
+- `tests/payment-provider-catalog.test.js` checks that all requested providers are present, none is live-enabled, and returned data is defensive-copied.
+- Run the focused test with `npm run test:providers`.
+
+This is onboarding scaffolding, not provider checkout adapters. Actual create-payment, signed-webhook verification, status inquiry, payout/refund and reconciliation implementations must be built against each merchant's issued API specification and credentials. In particular, ZainCash UAT documentation currently says its webhook cannot be tested in UAT, so its verification path needs an agreed test procedure with the provider.
