@@ -21,7 +21,7 @@
     document.querySelectorAll(".bottom-nav [data-page]").forEach(button => button.classList.toggle("active", button.dataset.page === id));
     window.scrollTo({top:0,behavior:"instant"});
     if (id === "profile") loadProfile();
-    if (id === "store") loadOrders("storeData");
+    if (id === "store") loadStore();
     if (id === "posts") loadFeed();
   }
   function renderCards(rootId, items, emptyText) {
@@ -103,6 +103,11 @@
       const token = await currentUser.getIdTokenResult();
       if ($("loadAdminBtn")) $("loadAdminBtn").hidden = token.claims.admin !== true;
     } catch (error) { renderError("profileDataResults", error); }
+  }
+  async function loadStore() {
+    if (!currentUser) return renderError("storeData", new Error("سجّل الدخول لعرض المتجر."));
+    try { renderCards("storeData", await window.KulshiData.listSection("shopping"), "لا توجد منتجات متاحة لهذا الحساب."); }
+    catch (error) { renderError("storeData", error); }
   }
   async function loadOrders(rootId) {
     if (!currentUser) return renderError(rootId, new Error("سجّل الدخول لعرض طلباتك."));
