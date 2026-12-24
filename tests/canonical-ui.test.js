@@ -43,10 +43,12 @@ test("all approved product posts load without a fixed 500-item cap and unknown c
   assert.match(launcher, /activeMarketplaceType==="all"\|\|x\.sellerRole===activeMarketplaceType/);
 });
 
-test("legacy section suppression remains scoped and redesigned launcher restores the sections grid", () => {
-  assert.match(launcher, /id="kulshi-categories-page-grid-restore-v17"[\s\S]*?#appView #mainSectionsPage\.page\.active \.main-sections-grid,[\s\S]*?display:none!important/);
-  assert.match(launcher, /#appView \.page:not\(#home\) \.main-section-card\s*\{\s*display:none!important/);
-  assert.match(launcher, /#appView \.page:not\(#home\) \.main-sections-grid/);
+test("legacy section suppression is overridden only for the redesigned launcher page", () => {
+  const redesignStyle = readFileSync("kulshi-redesign-v2.css", "utf8");
+  assert.match(launcher, /id="kulshi-categories-page-grid-restore-v17"/);
+  assert.match(launcher, /#appView #mainSectionsPage\.page\.active \.main-sections-grid,[\s\S]*?display:none!important/);
+  assert.match(redesignStyle, /#appView #mainSectionsPage\.page\.active \.main-sections-grid\{display:grid!important/);
+  assert.match(redesignStyle, /#appView #mainSectionsPage\.page\.active \.main-section-card\{display:flex!important/);
 });
 
 test("legacy homepage launchers are suppressed without disabling the canonical launcher", () => {
