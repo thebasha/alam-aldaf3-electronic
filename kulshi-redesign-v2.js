@@ -27,6 +27,20 @@
    '<button type="button" data-kulshi-page="customer-ads"><span>▤</span><b>المتجر</b></button>'+
    '<button type="button" data-kulshi-page="transport"><span>🚕</span><b>التكسي</b></button>'+
    '<button type="button" data-kulshi-page="cart"><span>🛒</span><b>السلة</b></button>';
+  function syncActive(){
+   const active=app.querySelector(".page.active")?.id||"home";
+   nav.querySelectorAll("button").forEach(button=>{
+    const target=button.dataset.kulshiPage||"";
+    const isMenu=button.dataset.kulshiAction==="menu";
+    button.classList.toggle("active",target===active||(isMenu&&active==="mainSectionsPage"));
+   });
+  }
+  if(!nav.dataset.kulshiObserver){
+   const observer=new MutationObserver(syncActive);
+   app.querySelectorAll(".page").forEach(page=>observer.observe(page,{attributes:true,attributeFilter:["class"]}));
+   nav.dataset.kulshiObserver="1";
+  }
+  syncActive();
   if(!nav.dataset.kulshiBound){
    nav.addEventListener("click",function(ev){
     const button=ev.target.closest("button");
