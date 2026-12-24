@@ -97,6 +97,12 @@ test("wallet fee rules match the approved one percent and withdrawal-on-top calc
   assert.ok(js.includes("إجمالي الخصم"));
 });
 
+test("wallet requests are idempotent and reject reused request IDs with changed payloads", () => {
+  assert.ok(functions.includes("رقم العملية مستخدم لطلب تعبئة مختلف"));
+  assert.ok(functions.includes("رقم العملية مستخدم لطلب سحب مختلف"));
+  assert.ok(functions.includes("رقم العملية مستخدم لطلب شحن مختلف"));
+});
+
 test("V2 remains isolated and does not clear or recreate the existing Firebase data", () => {
   assert.ok(!firebase.includes(".delete("));
   assert.ok(!repositories.includes(".delete("));
