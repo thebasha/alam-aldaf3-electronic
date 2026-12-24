@@ -87,7 +87,7 @@ test("product uploads use a square contain frame and modern compressed image for
 
 test("twenty-section layout uses four columns and one document-level scroll", () => {
   const style = readFileSync("kulshi-redesign-v2.css", "utf8");
-  assert.match(style, /#appView #mainSectionsPage\.page\.active \.main-sections-grid\{[\s\S]*?grid-template-columns:repeat\(4,minmax\(0,1fr\)\)!important/);
+  assert.match(style, /#appView #mainSectionsPage\.page\.active \.main-sections-grid(?:\.main-sections-grid)?\{[\s\S]*?grid-template-columns:repeat\(4,minmax\(0,1fr\)\)!important/);
   assert.match(style, /#appView #home \.kulshi-phone-launcher,[\s\S]*?grid-template-columns:repeat\(4,minmax\(0,1fr\))!important/);
   assert.match(style, /html,body\{min-height:100%!important;height:auto!important;overflow-x:hidden!important;overflow-y:auto!important\}/);
   assert.match(style, /#appView,#appView \.page\.active,#appView #home,#appView #mainSectionsPage\{[\s\S]*?overflow:visible!important/);
