@@ -1485,6 +1485,59 @@ body:has(#loginView:not(.hidden)) #signUpPanel{max-height:none!important;overflo
 @media(min-width:700px){body:has(#loginView:not(.hidden)) #loginView{justify-content:center!important;padding:28px 18px!important}.kulshi-login-clean-brand{padding-bottom:15px}.kulshi-login-clean-brand img{width:64px;height:64px;flex-basis:64px}}
 </style>
 
+
+<style id="kulshi-unified-device-pages-v1">
+/* Unified, light, compact app canvas across every in-app page. */
+body:has(#appView:not(.hidden)){background:#f2f6fb!important;background-image:none!important;color:#18324d!important}
+body:has(#appView:not(.hidden)) .shell{background:#f2f6fb!important;max-width:1100px!important}
+body:has(#appView:not(.hidden)) #appView.content{background:#f2f6fb!important;padding:8px 10px 92px!important}
+body:has(#appView:not(.hidden)) #appView .page{background:transparent!important;color:#18324d!important;min-height:60vh}
+body:has(#appView:not(.hidden)) #appView .page.active{display:block}
+body:has(#appView:not(.hidden)) #appView .page .panel,
+body:has(#appView:not(.hidden)) #appView .page .order,
+body:has(#appView:not(.hidden)) #appView .page .profile,
+body:has(#appView:not(.hidden)) #appView .page .formbox,
+body:has(#appView:not(.hidden)) #appView .page .service,
+body:has(#appView:not(.hidden)) #appView .page .store-item,
+body:has(#appView:not(.hidden)) #appView .page .store-head,
+body:has(#appView:not(.hidden)) #appView .page .section-head{
+ background:#fff!important;color:#18324d!important;border:1px solid #dce7f2!important;
+ box-shadow:0 2px 9px rgba(24,62,100,.055)!important;
+}
+body:has(#appView:not(.hidden)) #appView .page .section-head h2,
+body:has(#appView:not(.hidden)) #appView .page .section-head h3,
+body:has(#appView:not(.hidden)) #appView .page .store-head h2{color:#164b7a!important}
+body:has(#appView:not(.hidden)) #appView .page .muted,
+body:has(#appView:not(.hidden)) #appView .page small{color:#637b92}
+body:has(#appView:not(.hidden)) #appView .page input,
+body:has(#appView:not(.hidden)) #appView .page select,
+body:has(#appView:not(.hidden)) #appView .page textarea{
+ background:#fff!important;color:#18324d!important;border:1px solid #d5e1ed!important;
+}
+body:has(#appView:not(.hidden)) .top{
+ background:linear-gradient(110deg,#123f70,#087eaa)!important;border:0!important;
+ border-radius:0 0 17px 17px!important;box-shadow:0 2px 9px rgba(24,62,100,.1)!important;
+}
+body:has(#appView:not(.hidden)) .nav{
+ background:#fff!important;border-top:1px solid #dce7f2!important;box-shadow:0 -3px 12px rgba(24,62,100,.07)!important;
+}
+body:has(#appView:not(.hidden)) .nav button{color:#627b94!important}
+body:has(#appView:not(.hidden)) .nav button.active{color:#075da5!important}
+body:has(#appView:not(.hidden)) .balance{background:linear-gradient(110deg,#164b7a,#087eaa)!important}
+body:has(#appView:not(.hidden)) .service-icon{background:#eaf4fc!important;color:#075da5!important;border:1px solid #d6e8f7!important;box-shadow:none!important}
+body:has(#appView:not(.hidden)) .service strong,
+body:has(#appView:not(.hidden)) .page .panel strong,
+body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
+#appView #home .kulshi-sections-box{margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+#appView #home .kulshi-home-app-directory{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+#appView #home .kulshi-home-alert{margin-top:0!important}
+@media(max-width:600px){
+ body:has(#appView:not(.hidden)) #appView.content{padding:6px 8px calc(88px + env(safe-area-inset-bottom))!important}
+ body:has(#appView:not(.hidden)) #appView .page{min-height:calc(100vh - 120px)}
+ body:has(#appView:not(.hidden)) #appView .page .section-head{margin:8px 0!important;padding:10px!important}
+}
+</style>
+
 </head>
 <body>
 <style id="sadaqa-shortcut-style">
@@ -1588,13 +1641,7 @@ body:has(#loginView:not(.hidden)) #signUpPanel{max-height:none!important;overflo
 <main id="appView" class="content hidden">
  <div id="alamSectionBackWrap" dir="rtl" hidden><button id="alamSectionBackButton" type="button" onclick="goBackPage()" aria-label="الرجوع إلى القسم السابق">→ رجوع</button></div>
  <section id="home" class="page active" aria-label="الصفحة الرئيسية">
-  <header class="kulshi-new-home-brand" dir="rtl">
-   <div class="kulshi-brand-symbol" aria-hidden="true">✦</div>
-   <div class="kulshi-brand-copy"><strong>كلشي يمك</strong><span>عالم الدفع الالكتروني والخدمات الذكية</span></div>
-   <span class="kulshi-brand-tag">الرئيسية</span>
-  </header>
   <section class="kulshi-sections-box" aria-label="أقسام كلشي يمك">
-   <div class="store-head"><h2>تطبيقات كلشي يمك</h2><p>اختر التطبيق أو القسم للوصول مباشرة إلى خدماته ومنشوراته وملفات مقدمي الخدمة.</p></div>
    <div class="kulshi-home-alert" role="status"><span aria-hidden="true">🔔</span><strong>تنبيه</strong><span>تابع آخر العروض والإعلانات والتنبيهات داخل التطبيق.</span></div>
    <div class="phone-section-grid" aria-label="الأقسام الرئيسية">
     <button class="phone-section-icon" type="button" onclick="showPage('doctorDirectoryPage');directory('doctor')"><span>🩺</span><b>الأطباء والصيدليات</b></button>
