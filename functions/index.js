@@ -785,8 +785,9 @@ async function assertTransportProvider(uid) {
   const snap = await db.doc("users/" + uid).get();
   if (!snap.exists) throw new HttpsError("failed-precondition", "ملف مقدم الخدمة غير موجود.");
   const profile = snap.data();
-  if (profile.accountType !== "taxi" || profile.requestedRole !== "taxi") {
-    throw new HttpsError("permission-denied", "هذه المحفظة متاحة لحسابات التكسي المعتمدة فقط في مخطط الحسابات الحالي.");
+  const allowedRoles = ["taxi", "delivery", "cargo"];
+  if (!allowedRoles.includes(profile.requestedRole) || !allowedRoles.includes(profile.accountType)) {
+    throw new HttpsError("permission-denied", "محفظة مقدم النقل مخصصة لحسابات التكسي والتوصيل والنقليات المعتمدة.");
   }
   return profile;
 }
@@ -904,73 +905,106 @@ exports.grantTransportProviderSubscription = onCall(async (request) => {
   }, { merge: true });
   return { success: true, subscriptionStatus: "active", expiresAt: expiresAt.toISOString() };
 });
-exports.acceptTransportProviderRequest = onCall(async (request) => {
-  const uid = requireUser(request);
-  const { requestCollection, requestId, taxiPhone } = request.data || {};
-  if (!["taxiRequests", "transportRequests"].includes(requestCollection) || !transportRequestId(requestId)) {
-    throw new HttpsError("invalid-argument", "نوع الطلب أو رقمه غير صالح.");
+exports.submitTransportProviderOffer = onCall(async (request) => {
+  const providerUid = requireUser(request);
+  const profile = await assertTransportProvider(providerUid);
+  if (profile.driverOnline !== true) throw new HttpsError("failed-precondition", "فعّل استقبال الطلبات قبل إرسال عرض الأجرة.");
+  const { requestId, fareIQD } = request.data || {};
+  if (!transportRequestId(requestId) || !Number.isSafeInteger(fareIQD) || fareIQD < 1000 || fareIQD > 50000000) {
+    throw new HttpsError("invalid-argument", "أدخل أجرة صحيحة بين 1,000 و50,000,000 دينار.");
   }
-  const profile = await assertTransportProvider(uid);
-  if (requestCollection === "transportRequests" && profile.driverOnline !== true) {
-    throw new HttpsError("failed-precondition", "فعّل حالة استقبال الطلبات أولاً.");
+  const requestRef = db.doc("transportRequests/" + requestId);
+  const offerRef = requestRef.collection("offers").doc(providerUid);
+  await db.runTransaction(async (tx) => {
+    const [requestSnap, offerSnap] = await Promise.all([tx.get(requestRef), tx.get(offerRef)]);
+    if (!requestSnap.exists) throw new HttpsError("not-found", "طلب النقل غير موجود.");
+    const data = requestSnap.data();
+    if (data.status !== "pending") throw new HttpsError("failed-precondition", "لم يعد الطلب متاحاً لتقديم عرض.");
+    if (data.customerUid === providerUid) throw new HttpsError("permission-denied", "لا يمكنك تقديم عرض على طلبك الشخصي.");
+    if (data.governorate && profile.taxiGovernorate && data.governorate !== profile.taxiGovernorate) {
+      throw new HttpsError("permission-denied", "الطلب خارج نطاق المحافظة المسجل في حسابك.");
+    }
+    if (offerSnap.exists && offerSnap.data().status === "accepted") {
+      throw new HttpsError("already-exists", "سبق قبول عرضك لهذا الطلب.");
+    }
+    const payload = {
+      providerUid, providerName: String(profile.displayName || profile.name || "مقدم خدمة").slice(0, 80),
+      providerRole: profile.requestedRole, fareIQD, currency: CURRENCY, status: "pending",
+      createdAt: offerSnap.exists ? offerSnap.data().createdAt : FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp()
+    };
+    if (offerSnap.exists) tx.set(offerRef, payload, { merge: true });
+    else tx.create(offerRef, payload);
+  });
+  return { success: true, status: "pending_customer_approval", fareIQD };
+});
+
+exports.acceptTransportProviderOffer = onCall(async (request) => {
+  const customerUid = requireUser(request);
+  const { requestId, providerUid } = request.data || {};
+  if (!transportRequestId(requestId) || typeof providerUid !== "string" || providerUid.length < 1 || providerUid.length > 128) {
+    throw new HttpsError("invalid-argument", "بيانات عرض الأجرة غير صالحة.");
   }
-  const reqRef = db.collection(requestCollection).doc(requestId);
-  const walletRef = transportProviderWallet(uid);
+  await assertTransportProvider(providerUid);
+  const requestRef = db.doc("transportRequests/" + requestId);
+  const offerRef = requestRef.collection("offers").doc(providerUid);
+  const walletRef = transportProviderWallet(providerUid);
   const settingsRef = db.doc("transportProviderSettings/main");
-  const subscriptionSettingsRef = db.doc("appSettings/taxiSubscriptions");
-  const ledger = transportProviderLedger(uid, requestCollection, requestId);
+  const ledger = transportProviderLedger(providerUid, "transportRequests", requestId);
   const outcome = await db.runTransaction(async (tx) => {
-    const [req, wallet, settings, subscriptionSettings, priorLedger] = await Promise.all([
-      tx.get(reqRef), tx.get(walletRef), tx.get(settingsRef), tx.get(subscriptionSettingsRef), tx.get(ledger.ref)
+    const [requestSnap, offerSnap, walletSnap, settingsSnap, ledgerSnap] = await Promise.all([
+      tx.get(requestRef), tx.get(offerRef), tx.get(walletRef), tx.get(settingsRef), tx.get(ledger.ref)
     ]);
-    if (!req.exists) throw new HttpsError("not-found", "الطلب غير موجود.");
-    if (!wallet.exists || wallet.data().status !== "active") throw new HttpsError("failed-precondition", "محفظة مقدم الخدمة غير مفعلة.");
-    const data = req.data();
-    if (subscriptionSettings.exists && subscriptionSettings.data().requirePaidSubscription === true && profile.subscriptionStatus !== "active") {
-      throw new HttpsError("failed-precondition", "اشتراك حساب مقدم الخدمة غير فعال.");
+    if (!requestSnap.exists) throw new HttpsError("not-found", "طلب النقل غير موجود.");
+    const data = requestSnap.data();
+    if (data.customerUid !== customerUid) throw new HttpsError("permission-denied", "هذا الطلب لا يخص حسابك.");
+    if (data.status === "accepted" && data.driverUid === providerUid && ledgerSnap.exists) {
+      return { duplicate: true, fareIQD: data.agreedFareIQD, feeIQD: ledgerSnap.data().feeIQD || 0, balanceIQD: Number(walletSnap.data()?.balanceIQD || 0) };
     }
-    if (data.status === "accepted" && (data.acceptedBy === uid || data.driverUid === uid) && priorLedger.exists) {
-      return { duplicate: true, billingMode: priorLedger.data().billingMode, balanceIQD: Number(wallet.data().balanceIQD || 0), feeIQD: Number(priorLedger.data().feeIQD || 0) };
-    }
-    if (data.status !== "pending") throw new HttpsError("failed-precondition", "هذا الطلب لم يعد متاحاً للقبول.");
-    if (requestCollection === "taxiRequests" && data.customerUid === uid) throw new HttpsError("permission-denied", "لا يمكنك قبول طلبك الشخصي.");
-    if (requestCollection === "transportRequests") {
-      if (data.governorate && profile.taxiGovernorate && data.governorate !== profile.taxiGovernorate) {
-        throw new HttpsError("permission-denied", "الطلب خارج نطاق المحافظة المسجل في حسابك.");
-      }
-    }
-    const billingMode = wallet.data().billingMode || "per_order";
-    const feeIQD = settings.exists && Number.isSafeInteger(settings.data().feeIQD) ? settings.data().feeIQD : TRANSPORT_PROVIDER_FEE_IQD;
-    let balanceIQD = Number(wallet.data().balanceIQD || 0);
+    if (data.status !== "pending") throw new HttpsError("failed-precondition", "لم يعد الطلب متاحاً لقبول عرض.");
+    if (!offerSnap.exists || offerSnap.data().status !== "pending") throw new HttpsError("not-found", "عرض الأجرة لم يعد متاحاً.");
+    if (!walletSnap.exists || walletSnap.data().status !== "active") throw new HttpsError("failed-precondition", "محفظة مقدم الخدمة غير مفعلة.");
+    const offer = offerSnap.data();
+    const billingMode = walletSnap.data().billingMode || "per_order";
+    const feeIQD = settingsSnap.exists && Number.isSafeInteger(settingsSnap.data().feeIQD) ? settingsSnap.data().feeIQD : TRANSPORT_PROVIDER_FEE_IQD;
+    let balanceIQD = Number(walletSnap.data().balanceIQD || 0);
     if (billingMode === "per_order") {
       if (!Number.isSafeInteger(feeIQD) || feeIQD < 0 || balanceIQD < feeIQD) {
-        throw new HttpsError("failed-precondition", "رصيدك لا يكفي لعمولة قبول الطلب البالغة " + feeIQD + " د.ع. اشحن الرصيد أو اطلب تفعيل اشتراك مسبق.");
+        throw new HttpsError("failed-precondition", "رصيد مقدم الخدمة لا يكفي لرسم التطبيق البالغ " + feeIQD + " د.ع.");
       }
       balanceIQD -= feeIQD;
       tx.update(walletRef, { balanceIQD, updatedAt: FieldValue.serverTimestamp() });
     } else if (billingMode === "subscription") {
-      const expiry = wallet.data().subscriptionExpiresAt;
+      const expiry = walletSnap.data().subscriptionExpiresAt;
       const expiryDate = expiry && typeof expiry.toDate === "function" ? expiry.toDate() : (expiry instanceof Date ? expiry : null);
-      if (wallet.data().subscriptionStatus !== "active" || !expiryDate || expiryDate.getTime() <= Date.now()) {
-        throw new HttpsError("failed-precondition", "اشتراك مقدم الخدمة منتهٍ. جدّد الاشتراك أو حوّل طريقة الاحتساب إلى الرصيد.");
+      if (walletSnap.data().subscriptionStatus !== "active" || !expiryDate || expiryDate.getTime() <= Date.now()) {
+        throw new HttpsError("failed-precondition", "اشتراك مقدم الخدمة منتهٍ.");
       }
     } else {
-      throw new HttpsError("failed-precondition", "طريقة احتساب عمولة مقدم الخدمة غير معروفة.");
+      throw new HttpsError("failed-precondition", "طريقة احتساب رسم مقدم الخدمة غير معروفة.");
     }
     const now = FieldValue.serverTimestamp();
-    if (requestCollection === "taxiRequests") {
-      tx.update(reqRef, { status: "accepted", acceptedBy: uid, taxiPhone: String(taxiPhone || profile.phone || "").slice(0, 40), acceptedAt: now, updatedAt: now });
-    } else {
-      tx.update(reqRef, { status: "accepted", driverUid: uid, acceptedAt: now });
-    }
-    tx.create(ledger.ref, {
-      uid, requestCollection, requestId, type: billingMode === "per_order" ? "order_fee" : "subscription_covered_order",
-      billingMode, feeIQD: billingMode === "per_order" ? feeIQD : 0,
-      balanceAfterIQD: balanceIQD, createdAt: now
+    const chargedFee = billingMode === "per_order" ? feeIQD : 0;
+    tx.update(requestRef, {
+      status: "accepted", driverUid: providerUid, acceptedBy: providerUid,
+      agreedFareIQD: offer.fareIQD, fareCurrency: CURRENCY, fareApprovedBy: customerUid,
+      feeIQD: chargedFee, feePayerUid: providerUid,
+      feeStatus: billingMode === "per_order" ? "charged" : "covered_by_subscription",
+      acceptedAt: now, updatedAt: now
     });
-    return { duplicate: false, billingMode, feeIQD: billingMode === "per_order" ? feeIQD : 0, balanceIQD };
+    tx.update(offerRef, { status: "accepted", acceptedAt: now, approvedBy: customerUid });
+    tx.create(ledger.ref, {
+      uid: providerUid, requestCollection: "transportRequests", requestId,
+      type: billingMode === "per_order" ? "order_fee" : "subscription_covered_order",
+      billingMode, feeIQD: chargedFee, balanceAfterIQD: balanceIQD, createdAt: now
+    });
+    return { duplicate: false, fareIQD: offer.fareIQD, feeIQD: chargedFee, balanceIQD };
   });
   return { success: true, ...outcome };
+});
+
+exports.acceptTransportProviderRequest = onCall(async () => {
+  throw new HttpsError("failed-precondition", "تم إيقاف القبول المباشر. يجب على مقدم الخدمة إرسال عرض أجرة، ثم يوافق الزبون قبل تثبيت الرحلة واحتساب رسم التطبيق.");
 });
 
 exports.ensureTransportProviderWalletForUser = onCall(async (request) => {
