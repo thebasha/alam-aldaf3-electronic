@@ -60,7 +60,8 @@ test("V2 repositories do not directly mutate financial balances", () => {
   assert.ok(!repositories.includes(".update("));
   assert.ok(!repositories.includes(".delete("));
   assert.ok(repositories.includes('callable("ensureWallet"'));
-  assert.ok(transportUi.includes("acceptTransportProviderOffer"));\n  assert.ok(transportUi.includes("submitTransportProviderOffer"));
+  assert.ok(transportUi.includes("acceptTransportProviderOffer"));
+  assert.ok(transportUi.includes("submitTransportProviderOffer"));
   assert.ok(transportUi.includes("requestTransportProviderTopUp"));
   assert.ok(transportUi.includes("transportRequests"));
   assert.ok(transportUi.includes("renderCustomer"));
