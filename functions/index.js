@@ -10,6 +10,7 @@ const { getStorage } = require("firebase-admin/storage");
 const { getMessaging } = require("firebase-admin/messaging");
 const { getAuth } = require("firebase-admin/auth");
 const crypto = require("node:crypto");
+const { getPaymentProviderCatalog } = require("./payment-provider-catalog");
 
 initializeApp();
 const db = getFirestore();
@@ -722,3 +723,11 @@ exports.aiGenerateImage = onCall({ secrets: [OPENAI_API_KEY], timeoutSeconds: 12
   return { imageDataUrl: "data:image/png;base64," + encoded };
 });
 
+
+
+// Read-only provider catalog. Providers remain unavailable for live money movement
+// until merchant credentials, webhook verification and sandbox certification exist.
+exports.getPaymentProviderCatalog = onCall(async (request) => {
+  requireUser(request);
+  return { providers: getPaymentProviderCatalog() };
+});
