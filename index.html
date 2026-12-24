@@ -11633,11 +11633,11 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 (function(){
  "use strict";
  const categories=[
+  {id:"taxi",icon:"🚕",title:"التكسي والتوصيل",action:"transport"},
   {id:"doctors",icon:"🏥",title:"الأطباء والصحة",action:"doctor"},
   {id:"education",icon:"📚",title:"التعليم والتدريس",action:"teachers"},
   {id:"commerce",icon:"🛍️",title:"التجارة والأسواق",action:"trader"},
   {id:"offices",icon:"🏢",title:"المكاتب والخدمات",action:"office"},
-  {id:"taxi",icon:"🚕",title:"التكسي والتوصيل",action:"transport"},
   {id:"sports",icon:"⚽",title:"الرياضة والملاعب",action:"stadiums"},
   {id:"restaurants",icon:"🍽️",title:"المطاعم والأطعمة",filter:"food"},
   {id:"announcements",icon:"📢",title:"الإعلانات والمنشورات",action:"friday"},
@@ -11689,6 +11689,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   const home=$("home");if(home)blockOrder=stableBlocks().sort((x,y)=>{
    const ax=$(x),ay=$(y);return Number(ax?.style.order||0)-Number(ay?.style.order||0);
   });
+  order=["taxi",...order.filter(id=>id!=="taxi")];
   const payload={categoryOrder:order.slice(),homeBlockOrder:blockOrder.slice(),updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:user.uid};
   if(typeof db==="undefined"||!db)throw new Error("قاعدة البيانات غير متاحة حالياً");
   saveChain=saveChain.then(()=>db.collection("appSettings").doc("homeLayout").set(payload,{merge:true}));
@@ -11700,6 +11701,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
    try{
     const snap=await db.collection("appSettings").doc("homeLayout").get(),data=snap.exists?snap.data():{};
     if(validOrder(data.categoryOrder))order=data.categoryOrder.slice();
+    order=["taxi",...order.filter(id=>id!=="taxi")];
     if(Array.isArray(data.homeBlockOrder))blockOrder=data.homeBlockOrder.filter(x=>typeof x==="string"&&x.length<100);
    }catch(err){console.warn("Load shared homepage arrangement:",err);}
   }
