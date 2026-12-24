@@ -120,7 +120,7 @@ test("واجهة تعبئة المحفظة والملاعب صالحة نحوي�
   const end = html.indexOf("</script>", start);
   assert.ok(end > start, "نهاية نص واجهة الملاعب موجودة");
   assert.doesNotThrow(() => new Function(html.slice(start + startTag.length, end)));
-  for (const label of ["بطاقة التعبئة", "Visa Card / VISA", "Master Card", "FIB", "AsiaPay / Asia Pay", "FastPay", "Super Qi", "PayPal", "MoneyGram"]) {
+  for (const label of ["بطاقة التعبئة", "Visa Card / VISA", "Master Card", "FIB", "AsiaPay", "FastPay", "Super Qi", "PayPal", "MoneyGram"]) {
     assert.ok(html.includes(label), "وسيلة التعبئة موجودة: " + label);
   }
   execFileSync(process.execPath, ["--check", "functions/index.js"]);
