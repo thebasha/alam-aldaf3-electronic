@@ -2655,7 +2655,7 @@ document.getElementById("kulshiAiForm")?.addEventListener("submit",function(e){
  const search=document.getElementById("kulshiDiscoveryQuery"),hidden=document.getElementById("homeListingSearch");if(search)search.value=query;if(hidden)hidden.value=query;
  window.__kulshiDiscoveryType="all";document.querySelectorAll("[data-discovery-type]").forEach(b=>{const active=b.dataset.discoveryType==="all";b.classList.toggle("active",active);b.setAttribute("aria-selected",active?"true":"false");});
  renderHomeCustomerListings();
- const terms=query.toLocaleLowerCase("ar").split(/\\s+/).filter(x=>x.length>1),matches=(window.__approvedListings||[]).filter(x=>{const hay=[x.title,x.description,x.category,x.city,x.sellerName].join(" ").toLocaleLowerCase("ar");return terms.some(t=>hay.includes(t));});
+ const terms=query.toLocaleLowerCase("ar").split(/\s+/).filter(x=>x.length>1),matches=(window.__approvedListings||[]).filter(x=>{const hay=[x.title,x.description,x.category,x.city,x.sellerName].join(" ").toLocaleLowerCase("ar");return terms.some(t=>hay.includes(t));});
  const reply=document.getElementById("kulshiAiReply");if(reply)reply.textContent=matches.length?"وجدت "+matches.length+" منتجاً قريباً من طلبك. راجع النتائج أدناه، وقارن السعر والوصف والبائع قبل الشراء.":"لم أجد تطابقاً واضحاً في المنتجات المنشورة. جرّب اسم المنتج أو نوعه أو الموديل بكلمات أبسط.";
  document.getElementById("homeCustomerListings")?.scrollIntoView({behavior:"smooth",block:"start"});
 });
