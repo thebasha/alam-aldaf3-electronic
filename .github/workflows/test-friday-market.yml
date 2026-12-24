@@ -34,5 +34,14 @@ jobs:
           node-version: 24
           package-manager-cache: false
       - run: npm install
+      - name: Validate V2 JavaScript and Cloud Functions syntax
+        run: |
+          node --check v2/firebase.js
+          node --check v2/repositories.js
+          node --check v2/transport-provider.js
+          node --check v2/app.js
+          node --check functions/index.js
+      - name: Run V2 integration contract tests
+        run: npm run test:v2
       - name: Run Firestore and Storage emulator tests
         run: npx firebase emulators:exec --only firestore,storage --project demo-alam-aldaf3-electronic "npm run test:rules"
