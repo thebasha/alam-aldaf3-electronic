@@ -83,3 +83,12 @@ test("product uploads use a square contain frame and modern compressed image for
   assert.match(launcher, /out\.length<=180000/);
   assert.match(launcher, /drawW\)\/2\),Math\.round\(\(frame-drawH\)\/2\)/);
 });
+
+
+test("twenty-section layout uses four columns and one document-level scroll", () => {
+  assert.match(style, /#appView #mainSectionsPage\.page\.active \.main-sections-grid\{[\s\S]*?grid-template-columns:repeat\(4,minmax\(0,1fr\)\)!important/);
+  assert.match(style, /#appView #home \.kulshi-phone-launcher,[\s\S]*?grid-template-columns:repeat\(4,minmax\(0,1fr\))!important/);
+  assert.match(style, /html,body\{min-height:100%!important;height:auto!important;overflow-x:hidden!important;overflow-y:auto!important\}/);
+  assert.match(style, /#appView,#appView \.page\.active,#appView #home,#appView #mainSectionsPage\{[\s\S]*?overflow:visible!important/);
+  assert.match(style, /\.main-sections-grid>\.main-section-card>small\{\s*display:none!important/);
+});
