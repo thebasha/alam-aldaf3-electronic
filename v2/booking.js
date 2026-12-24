@@ -8,17 +8,17 @@
     const root=$(rootId),db=window.KulshiFirebase.db;
     if(!stadiums.length){root.innerHTML='<div class="data-note">لا توجد ملاعب منشورة ومتاحة للحجز حالياً.</div>';return;}
     const options=stadiums.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.data.name||"ملعب")+' · '+money(s.data.pricePerHourIQD)+'/ساعة</option>').join("");
-    root.innerHTML='<section class="data-card"><strong>حجز ملعب</strong><p>أرسل طلب الحجز إلى صاحب الملعب. بعد موافقته يمكنك دفع الأجرة ورسوم الحجز 500 د.ع من المحفظة.</p><div class="auth-grid"><label>الملعب<select id="bookingStadium">'+options+'</select></label><label>التاريخ<input id="bookingDate" type="date" min="'+new Date().toISOString().slice(0,10)+'"></label><label>الوقت<input id="bookingTime" type="time"></label><label>مدة الحجز<select id="bookingDuration"><option value="1">ساعة واحدة</option><option value="2">ساعتان</option><option value="3">3 ساعات</option><option value="4">4 ساعات</option></select></label></div><p id="bookingQuote" class="muted"></p><button id="bookingSubmit" class="auth-actions-button">إرسال طلب الحجز</button><p id="bookingMessage" class="muted"></p></section><section class="data-list"><strong>حجوزاتي</strong><div id="bookingHistory">جارٍ التحميل…</div></section>';
+    root.innerHTML='<section class="data-card"><strong>حجز ملعب</strong><p>أرسل طلب الحجز إلى صاحب الملعب. بعد موافقته يمكنك دفع الأجرة ورسوم الحجز 500 د.ع من المحفظة.</p><div class="auth-grid"><label>الملعب<select id="bookingStadium">'+options+'</select></label><label>التاريخ<input id="bookingDate" type="date" min="'+new Date().toISOString().slice(0,10)+'"></label><label>الوقت<input id="bookingTime" type="time"></label><label>مدة الحجز<select id="bookingDuration"><option value="1">ساعة واحدة</option><option value="2">ساعتان</option><option value="3">3 ساعات</option><option value="4">4 ساعات</option></select></label><label>من يتحمل رسم التطبيق 500 د.ع؟<select id="bookingFeePayer"><option value="customer">الزبون</option><option value="owner">صاحب الملعب</option></select></label></div><p id="bookingQuote" class="muted"></p><button id="bookingSubmit" class="auth-actions-button">إرسال طلب الحجز</button><p id="bookingMessage" class="muted"></p></section><section class="data-list"><strong>حجوزاتي</strong><div id="bookingHistory">جارٍ التحميل…</div></section>';
     const byId=new Map(stadiums.map(s=>[s.id,s.data]));
-    const quote=()=>{const s=byId.get($("bookingStadium").value),hours=Number($("bookingDuration").value),price=Number(s?.pricePerHourIQD||0)*hours;$("bookingQuote").textContent="أجرة الملعب: "+money(price)+" · رسوم الحجز: 500 د.ع · الإجمالي بعد قبول الحجز: "+money(price+500);};
+    const quote=()=>{const s=byId.get($("bookingStadium").value),hours=Number($("bookingDuration").value),price=Number(s?.pricePerHourIQD||0)*hours,payer=$("bookingFeePayer").value,customerTotal=price+(payer==="customer"?500:0);$("bookingQuote").textContent="أجرة الملعب: "+money(price)+" · رسم التطبيق: 500 د.ع على "+(payer==="customer"?"الزبون":"صاحب الملعب")+" · إجمالي ما يدفعه الزبون: "+money(customerTotal)+". سيظهر الرسم للطرفين قبل التأكيد.";};
     async function history(){
       const snap=await db.collection("stadiumBookings").where("customerUid","==",user.uid).limit(30).get();
       $("bookingHistory").innerHTML=snap.empty?'<div class="data-note">لا توجد حجوزات سابقة.</div>':snap.docs.map(doc=>{
         const d=doc.data(),pay=d.status==="accepted"&&d.paymentStatus==="unpaid";
-        return '<article class="data-card"><strong>'+esc(d.stadiumName||"ملعب")+' · '+esc(d.date||"")+' '+esc(d.time||"")+'</strong><p>الأجرة: '+money(d.totalIQD)+' · الحالة: '+esc(d.status||"")+'</p><p>رسوم الحجز: 500 د.ع · الإجمالي: '+money(Number(d.totalIQD||0)+500)+'</p>'+(pay?'<button class="booking-pay" data-id="'+esc(doc.id)+'">دفع من المحفظة</button>':"")+'</article>';
+        return '<article class="data-card"><strong>'+esc(d.stadiumName||"ملعب")+' · '+esc(d.date||"")+' '+esc(d.time||"")+'</strong><p>الأجرة: '+money(d.totalIQD)+' · الحالة: '+esc(d.status||"")+'</p><p>رسم التطبيق 500 د.ع على: '+(d.feePayerRole==="owner"?"صاحب الملعب":"الزبون")+' · ما تدفعه أنت: '+money(Number(d.totalIQD||0)+(d.feePayerRole==="owner"?0:500))+'</p>'+(pay?'<button class="booking-pay" data-id="'+esc(doc.id)+'">دفع من المحفظة</button>':"")+'</article>';
       }).join("");
     }
-    $("bookingStadium").addEventListener("change",quote);$("bookingDuration").addEventListener("change",quote);quote();
+    $("bookingStadium").addEventListener("change",quote);$("bookingDuration").addEventListener("change",quote);$("bookingFeePayer").addEventListener("change",quote);quote();
     await history().catch(e=>{$("bookingHistory").textContent=e.message;});
     root.onclick=async event=>{
       if(event.target.closest("#bookingSubmit")){
@@ -30,6 +30,7 @@
           if(!Number.isSafeInteger(totalIQD)||totalIQD<1000)throw new Error("سعر الحجز غير صالح.");
           await db.collection("stadiumBookings").add({
             customerUid:user.uid,ownerUid:s.ownerUid,stadiumId,stadiumName:s.name,
+            feePayerRole:$("bookingFeePayer").value,feePayerUid:$("bookingFeePayer").value==="owner"?s.ownerUid:user.uid,
             date,time,durationHours,totalIQD,status:"requested",paymentStatus:"unpaid",
             createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()
           });
@@ -54,7 +55,7 @@
     const root=$(rootId),db=window.KulshiFirebase.db;
     const snap=await db.collection("stadiumBookings").where("ownerUid","==",user.uid).where("status","==","requested").limit(40).get();
     root.innerHTML='<section class="data-card"><strong>طلبات حجز ملاعبك</strong><p>وافق على الطلب أو ارفضه. الدفع يتم من الزبون بعد الموافقة.</p></section><section class="data-list">'+(snap.empty?'<div class="data-note">لا توجد طلبات معلقة.</div>':snap.docs.map(doc=>{
-      const d=doc.data();return '<article class="data-card"><strong>'+esc(d.stadiumName||"ملعب")+' · '+esc(d.date||"")+' '+esc(d.time||"")+'</strong><p>الأجرة: '+money(d.totalIQD)+' · رسوم الحجز على الزبون: 500 د.ع</p><button class="booking-owner-action" data-id="'+esc(doc.id)+'" data-status="accepted">قبول</button><button class="booking-owner-action" data-id="'+esc(doc.id)+'" data-status="rejected">رفض</button></article>';
+      const d=doc.data();return '<article class="data-card"><strong>'+esc(d.stadiumName||"ملعب")+' · '+esc(d.date||"")+' '+esc(d.time||"")+'</strong><p>الأجرة: '+money(d.totalIQD)+' · رسم التطبيق 500 د.ع على: '+(d.feePayerRole==="owner"?"صاحب الملعب":"الزبون")+'</p><button class="booking-owner-action" data-id="'+esc(doc.id)+'" data-status="accepted">قبول</button><button class="booking-owner-action" data-id="'+esc(doc.id)+'" data-status="rejected">رفض</button></article>';
     }).join(""))+'</section>';
     root.onclick=async event=>{
       const button=event.target.closest(".booking-owner-action");if(!button)return;button.disabled=true;
