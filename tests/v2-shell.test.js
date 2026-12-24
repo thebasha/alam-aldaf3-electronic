@@ -49,6 +49,11 @@ test("V2 connects to the existing Firebase project and supports email and phone 
   assert.ok(repositories.includes("قواعد Firestore الحالية تقصر قراءة مجموعة المنتجات"));
 });
 
+test("store view respects existing product read restrictions", () => {
+  assert.ok(js.includes('listSection("shopping")'));
+  assert.ok(repositories.includes("قواعد Firestore الحالية تقصر قراءة مجموعة المنتجات"));
+});
+
 test("V2 repositories do not directly mutate financial balances", () => {
   assert.ok(!repositories.includes(".set("));
   assert.ok(!repositories.includes(".update("));
