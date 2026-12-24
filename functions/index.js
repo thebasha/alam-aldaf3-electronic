@@ -788,7 +788,7 @@ exports.ensureTransportProviderWallet = onCall(async (request) => {
   const [wallet, settings] = await Promise.all([ref.get(), db.doc("transportProviderSettings/main").get()]);
   return {
     wallet: wallet.data(),
-    feeIQD: settings.exists ? Number(settings.data().feeIQD || TRANSPORT_PROVIDER_FEE_IQD) : TRANSPORT_PROVIDER_FEE_IQD
+    feeIQD: settings.exists && Number.isSafeInteger(settings.data().feeIQD) ? settings.data().feeIQD : TRANSPORT_PROVIDER_FEE_IQD
   };
 });
 exports.requestTransportProviderTopUp = onCall(async (request) => {
@@ -864,15 +864,16 @@ exports.upsertTransportProviderPackage = onCall(async (request) => {
 });
 exports.grantTransportProviderSubscription = onCall(async (request) => {
   const adminUid = requireAdmin(request);
-  const { uid, packageId, durationDays } = request.data || {};
+  const { uid, packageId } = request.data || {};
   if (typeof uid !== "string" || uid.length < 1 || uid.length > 128 ||
-      typeof packageId !== "string" || !/^[a-z0-9_-]{3,40}$/.test(packageId) ||
-      !Number.isSafeInteger(durationDays) || durationDays < 1 || durationDays > 365) {
+      typeof packageId !== "string" || !/^[a-z0-9_-]{3,40}$/.test(packageId)) {
     throw new HttpsError("invalid-argument", "بيانات تفعيل الاشتراك غير صالحة.");
   }
   const ref = transportProviderWallet(uid), packageRef = db.doc("transportProviderPackages/" + packageId);
   const [wallet, pack] = await Promise.all([ref.get(), packageRef.get()]);
   if (!wallet.exists || !pack.exists || pack.data().enabled !== true) throw new HttpsError("failed-precondition", "المحفظة أو الباقة غير متاحة.");
+  const durationDays = Number(pack.data().durationDays);
+  if (!Number.isSafeInteger(durationDays) || durationDays < 1 || durationDays > 365) throw new HttpsError("failed-precondition", "مدة الباقة غير صالحة.");
   const expiresAt = new Date(Date.now() + durationDays * 86400000);
   await ref.set({
     billingMode: "subscription", subscriptionStatus: "active", packageId,
@@ -916,11 +917,11 @@ exports.acceptTransportProviderRequest = onCall(async (request) => {
       }
     }
     const billingMode = wallet.data().billingMode || "per_order";
-    const feeIQD = settings.exists ? Number(settings.data().feeIQD || TRANSPORT_PROVIDER_FEE_IQD) : TRANSPORT_PROVIDER_FEE_IQD;
+    const feeIQD = settings.exists && Number.isSafeInteger(settings.data().feeIQD) ? settings.data().feeIQD : TRANSPORT_PROVIDER_FEE_IQD;
     let balanceIQD = Number(wallet.data().balanceIQD || 0);
     if (billingMode === "per_order") {
       if (!Number.isSafeInteger(feeIQD) || feeIQD < 0 || balanceIQD < feeIQD) {
-        throw new HttpsError("failed-precondition", "رصيدك لا يكفي لعمولة قبول الطلب البالغة " + TRANSPORT_PROVIDER_FEE_IQD + " د.ع. اشحن الرصيد أو اطلب تفعيل اشتراك مسبق.");
+        throw new HttpsError("failed-precondition", "رصيدك لا يكفي لعمولة قبول الطلب البالغة " + feeIQD + " د.ع. اشحن الرصيد أو اطلب تفعيل اشتراك مسبق.");
       }
       balanceIQD -= feeIQD;
       tx.update(walletRef, { balanceIQD, updatedAt: FieldValue.serverTimestamp() });
