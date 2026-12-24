@@ -2624,10 +2624,10 @@ async function compressListingImage(file){
   canvas.width=frame;canvas.height=frame;ctx.fillStyle="#f5f7fa";ctx.fillRect(0,0,frame,frame);
   ctx.drawImage(img,Math.round((frame-drawW)/2),Math.round((frame-drawH)/2),drawW,drawH);
   let out="",quality=.84;
-  for(let attempt=0;attempt<12;attempt++){out=canvas.toDataURL("image/webp",quality);if(out&&out.startsWith("data:image/webp")&&out.length<=300000)return out;quality=Math.max(.42,quality-.045);}
+  for(let attempt=0;attempt<12;attempt++){out=canvas.toDataURL("image/webp",quality);if(out&&out.startsWith("data:image/webp")&&out.length<=180000)return out;quality=Math.max(.42,quality-.045);}
   quality=.82;
   for(let attempt=0;attempt<12;attempt++){out=canvas.toDataURL("image/jpeg",quality);if(out&&out.startsWith("data:image/jpeg")&&out.length<=300000)return out;quality=Math.max(.42,quality-.045);}
-  throw new Error("تعذر ضغط الصورة إلى 300 كيلوبايت تقريباً. اختر صورة أوضح وأصغر.");
+  throw new Error("تعذر ضغط الصورة إلى 180 كيلوبايت تقريباً. اختر صورة أوضح وأصغر.");
  }catch(err){
   console.error("Listing image processing:",err);
   throw new Error(err&&err.message?err.message:"تعذر تجهيز الصورة للنشر. اختر صورة JPG أو PNG.");
