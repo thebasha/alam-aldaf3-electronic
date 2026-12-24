@@ -1554,11 +1554,6 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
 (function(){
  "use strict";
  const items=[
-  {id:"phones",icon:"📱",title:"هواتف وإكسسوارات",desc:"هواتف ذكية وإكسسوارات وقطع غيار",filter:"accessories"},
-  {id:"property",icon:"🏠",title:"عقارات ومنازل",desc:"بيع وإيجار العقارات والشقق والأراضي",filter:"property"},
-  {id:"vehicles",icon:"🚗",title:"دراجات وسيارات",desc:"سيارات ودراجات وقطع غيار وإكسسوارات",filter:"vehicles"},
-  {id:"pets",icon:"🐦",title:"طيور الزينة والحيوانات الأليفة",desc:"طيور الزينة والقطط والكلاب والأسماك ومستلزماتها",filter:"pets"},
-  {id:"payments",icon:"💸",title:"خدمات الدفع",desc:"كل خدماتك المالية بمكان واحد: حوّل، استلم، ادفع، واشترِ"},
   {id:"cards",icon:"💳",title:"البطاقات الإلكترونية",desc:"بطاقات شحن ومتاجر وألعاب رقمية",filter:"cards"},
   {id:"entertainment",icon:"🎮",title:"ترفيه وألعاب",desc:"شحن ألعاب واشتراكات ومنصات ترفيه",filter:"games"},
   {id:"telecom",icon:"📡",title:"اتصالات وباقات",desc:"رصيد وباقات إنترنت ومكالمات للشبكات العراقية"},
@@ -1572,7 +1567,9 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
   {id:"mastercard",icon:"💳",title:"خدمات Mastercard",desc:"طلبات خدمات وبطاقات Mastercard"},
   {id:"global-earnings",icon:"🌍",title:"سحب أرباح المواقع العالمية",desc:"تقديم طلبات سحب الأرباح بعد التحقق"},
   {id:"phone-repair",icon:"🛠️",title:"تصليح الهواتف",desc:"تسجيل طلب صيانة ومتابعة حالته",page:"spareParts"},
-  {id:"app-guide",icon:"📘",title:"شرح التطبيق وميزاته",desc:"تعرف على الحسابات والخدمات وطريقة الاستخدام"}
+  {id:"app-guide",icon:"📘",title:"شرح التطبيق وميزاته",desc:"تعرف على الحسابات والخدمات وطريقة الاستخدام"},
+  {id:"taxi-delivery",icon:"🚕",title:"طلب تكسي لخدمة التوصيل",desc:"تحديد الموقع ومتابعة السائق",page:"transport"},
+  {id:"accessories",icon:"📱",title:"الإكسسوارات والهواتف",desc:"هواتف ذكية وإكسسوارات وقطع غيار",filter:"accessories"}
  ];
  const root=document.getElementById("kulshiHomeSubcategoryTrack");
  if(!root)return;
@@ -1697,6 +1694,9 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
 <main id="appView" class="content hidden">
  <div id="alamSectionBackWrap" dir="rtl" hidden><button id="alamSectionBackButton" type="button" onclick="goBackPage()" aria-label="الرجوع إلى القسم السابق">→ رجوع</button></div>
  <section id="home" class="page active" aria-label="الصفحة الرئيسية">
+  <nav id="kulshiHomeSubcategoryRail" class="kulshi-home-subcategory-rail" aria-label="التصنيفات والخدمات السريعة" dir="rtl">
+   <div class="kulshi-home-subcategory-track" id="kulshiHomeSubcategoryTrack"></div>
+  </nav>
   <section class="kulshi-sections-box" aria-label="تطبيقات وأقسام كلشي يمك">
    <div class="phone-section-grid kulshi-phone-launcher" id="kulshiHomeCategoryGrid" aria-label="تطبيقات كلشي يمك">
      <button class="phone-section-icon" type="button" onclick="showPage('doctorDirectoryPage');directory('doctor')"><span>🩺</span><b>الأطباء والصيدليات</b></button>
@@ -1714,9 +1714,7 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
    </div>
   </section>
 
-  <nav id="kulshiHomeSubcategoryRail" class="kulshi-home-subcategory-rail" aria-label="التصنيفات والخدمات السريعة" dir="rtl">
-   <div class="kulshi-home-subcategory-track" id="kulshiHomeSubcategoryTrack"></div>
-  </nav>
+  
   <div hidden aria-hidden="true">
    <span id="homeWalletBalance">0</span><span id="homeWalletNumber"></span>
    <div id="appContentFeed"><span id="appContentFeedCount"></span><div id="appContentFeedItems"></div></div>
