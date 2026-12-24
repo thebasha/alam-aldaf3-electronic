@@ -793,7 +793,7 @@ service cloud.firestore {
       allow read: if isAdmin()
         || (signedIn() && resource.data.customerUid == request.auth.uid)
         || (signedIn()
-          && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.requestedRole == 'taxi'
+          && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.requestedRole in ['taxi','delivery','cargo']
           && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.driverOnline == true
           && resource.data.governorate == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.taxiGovernorate
           && resource.data.status == 'pending');
