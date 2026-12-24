@@ -134,3 +134,13 @@ test("taxi request requires mapped pickup and destination and customer-approved 
   assert.ok(rules.includes("match /offers/{providerUid}"));
   assert.ok(rules.includes("request.resource.data.destinationCoords.lat"));
 });
+
+
+test("stadium booking fee can be assigned to the customer or stadium owner", () => {
+  assert.ok(bookings.includes("bookingFeePayer"));
+  assert.ok(bookings.includes("feePayerRole"));
+  assert.ok(bookings.includes("feePayerUid"));
+  assert.ok(functions.includes("ownerFeeDebitIQD"));
+  assert.ok(functions.includes("feePayerUid, feePayerRole"));
+  assert.ok(rules.includes("feePayerRole in ['customer','owner']"));
+});
