@@ -966,3 +966,15 @@ exports.ensureTransportProviderWalletForUser = onCall(async (request) => {
   });
   return { success: true, uid, walletReady: true, providerName: profile.displayName || profile.phone || "" };
 });
+
+exports.setTransportProviderFee = onCall(async (request) => {
+  const adminUid = requireAdmin(request);
+  const { feeIQD } = request.data || {};
+  if (!Number.isSafeInteger(feeIQD) || feeIQD < 0 || feeIQD > 50000) {
+    throw new HttpsError("invalid-argument", "عمولة مقدم الخدمة يجب أن تكون رقماً صحيحاً بين صفر و50,000 دينار.");
+  }
+  await db.doc("transportProviderSettings/main").set({
+    feeIQD, updatedBy: adminUid, updatedAt: FieldValue.serverTimestamp()
+  }, { merge: true });
+  return { success: true, feeIQD };
+});
