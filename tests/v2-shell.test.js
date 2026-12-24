@@ -102,7 +102,7 @@ test("wallet fee rules match the approved one percent and withdrawal-on-top calc
   assert.ok(functions.includes("const totalDebitIQD = amountIQD + commissionIQD;"));
   assert.ok(functions.includes("payoutAmountIQD: amountIQD"));
   assert.ok(functions.includes("const bookingFeeIQD = DEFAULT_FEE_IQD"));
-  assert.ok(functions.includes("bookingFeeIQD, totalDebitIQD"));
+  assert.ok(functions.includes("bookingFeeIQD, customerDebitIQD, ownerFeeDebitIQD"));
   assert.ok(js.includes("إجمالي الخصم"));
 });
 
