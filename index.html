@@ -1591,6 +1591,57 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
 })();
 </script>
 
+
+<style id="kulshi-home-fast-access-layout-v1">
+/* Compact, pinned category access; preserve all existing sections and handlers. */
+#appView #home.page.active{
+  gap:0!important;padding-top:0!important;margin-top:0!important;
+}
+#appView #home #kulshiHomeSubcategoryRail{
+  position:sticky!important;top:0!important;z-index:40!important;
+  display:block!important;width:100%!important;max-width:100%!important;
+  margin:0!important;padding:6px 8px!important;
+  background:rgba(244,248,253,.97)!important;
+  border-bottom:1px solid #d5e3f1!important;
+  box-shadow:0 4px 12px rgba(12,48,84,.09)!important;
+  backdrop-filter:blur(12px)!important;
+}
+#appView #home .kulshi-home-subcategory-track{
+  display:flex!important;flex-wrap:nowrap!important;gap:7px!important;
+  overflow-x:auto!important;overflow-y:hidden!important;
+  padding:1px 0 4px!important;margin:0!important;
+  scrollbar-width:none!important;-webkit-overflow-scrolling:touch!important;
+}
+#appView #home .kulshi-home-subcategory-track::-webkit-scrollbar,
+#appView .page .store-tabs::-webkit-scrollbar{display:none!important}
+#appView #home .kulshi-home-subcategory-track>*{
+  flex:0 0 auto!important;white-space:nowrap!important;margin:0!important;
+}
+#appView #home #kulshiHomeCategoryGrid{
+  margin:7px 0 9px!important;padding:7px!important;gap:7px!important;
+}
+#appView #home #kulshiHomeCategoryGrid>.phone-section-icon{
+  min-height:78px!important;padding:7px 4px!important;gap:5px!important;
+}
+#appView #home .kulshi-sections-box{margin:0!important;padding:0!important}
+#appView #appView .page .store-tabs,
+#appView .page .store-tabs{
+  position:sticky!important;top:0!important;z-index:35!important;
+  margin:0 0 8px!important;padding:7px 2px!important;
+  background:rgba(244,248,253,.97)!important;
+  border-bottom:1px solid #d5e3f1!important;
+  backdrop-filter:blur(10px)!important;
+}
+#appView .page .section-head{margin:9px 0 7px!important}
+#appView .page .store-search{margin:7px 0!important}
+#appView .page .grid,#appView .page .store-grid{row-gap:7px!important}
+#appView .page.active>:first-child{margin-block-start:0!important}
+#appView .page.active>:last-child{margin-block-end:0!important}
+@media(min-width:700px){
+  #appView #home #kulshiHomeSubcategoryRail{padding-inline:14px!important}
+  #appView #home #kulshiHomeCategoryGrid{gap:9px!important}
+}
+</style>
 </head>
 <body>
 <style id="sadaqa-shortcut-style">
