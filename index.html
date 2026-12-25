@@ -12828,7 +12828,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   if(d1.nextElementSibling!==grid)grid.parentElement.insertBefore(grid,d1.nextElementSibling);
   if(grid.nextElementSibling!==d2)grid.insertAdjacentElement("afterend",d2);
   if(feed&&d2.nextElementSibling!==feed)d2.insertAdjacentElement("afterend",feed);
-  grid.hidden=false;grid.removeAttribute("hidden");grid.style.setProperty("display","grid","important");
+  grid.hidden=false;grid.removeAttribute("hidden");grid.style.setProperty("display","flex","important");
   if(feed){feed.hidden=false;feed.removeAttribute("hidden");feed.style.setProperty("display","block","important");}
   ad.hidden=false;ad.removeAttribute("hidden");ad.style.setProperty("display","flex","important");
  }
@@ -13326,7 +13326,7 @@ body:has(#loginView:not(.hidden)) #loginView #signInPanel{position:relative!impo
  function restore(){
   var home=document.getElementById("home"),grid=document.getElementById("kulshiHomeCategoryGrid");
   if(!home||!grid||!home.classList.contains("active"))return;
-  grid.hidden=false;grid.removeAttribute("hidden");grid.style.setProperty("display","grid","important");
+  grid.hidden=false;grid.removeAttribute("hidden");grid.style.setProperty("display","flex","important");
   var ids=["doctors","education","commerce","offices","taxi","sports","restaurants","announcements","electronics","vehicles","realestate","solar","cosmetics","construction"];
   if(grid.children.length===14){
    var current=[...grid.children].map(x=>x.dataset.kulshiV2);
