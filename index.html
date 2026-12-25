@@ -13802,3 +13802,21 @@ body:has(#appView:not(.hidden)) #appView .page.active .empty{
 }
 #appView .page:not(#home) .alam-revenue-ad-bar{display:none!important;visibility:hidden!important}
 </style>
+
+
+<style id="kulshi-hide-duplicate-section-launchers-v1">
+/* Keep the square app/category launcher only on the main Home page.
+   Store, taxi/transport and orders retain their own page content and controls. */
+#appView .page:not(#home) .kulshi-sections-box,
+#appView .page:not(#home) .phone-section-grid,
+#appView .page:not(#home) .kulshi-phone-launcher,
+#appView .page:not(#home) .community-grid-five,
+#appView .page:not(#home) .community-grid-six,
+#appView .page:not(#home) .kulshi-home-category-grid,
+#appView .page:not(#home) .main-sections-grid,
+#appView .page:not(#home) .main-section-card {
+  display:none!important;visibility:hidden!important;max-height:0!important;
+  margin:0!important;padding:0!important;border:0!important;overflow:hidden!important;
+}
+</style>
+
