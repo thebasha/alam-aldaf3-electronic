@@ -14074,3 +14074,84 @@ body:has(#appView:not(.hidden)) #appView>.page.active:not(#home)>:first-child{
  }
 }
 </style>
+
+
+<!-- KULSHI HOME CATEGORIES COMPACT SCROLL RAIL v1 -->
+<style id="kulshi-home-categories-compact-scroll-rail-v1">
+/* Homepage only: keep every category in one compact, horizontally scrollable
+   strip (about 2 cm tall) above posts instead of a long vertical category list. */
+#appView #home.page.active #kulshiHomeSubcategoryRail{
+ order:4!important;
+ display:block!important;
+ width:100%!important;
+ height:76px!important;
+ min-height:76px!important;
+ max-height:76px!important;
+ box-sizing:border-box!important;
+ margin:3px 0 7px!important;
+ padding:3px 0!important;
+ overflow:hidden!important;
+ border:1px solid #d7e3f0!important;
+ border-radius:9px!important;
+ background:#f3f7fc!important;
+}
+#appView #home.page.active #kulshiHomeSubcategoryTrack{
+ display:flex!important;
+ flex-direction:row!important;
+ flex-wrap:nowrap!important;
+ align-items:stretch!important;
+ justify-content:flex-start!important;
+ gap:5px!important;
+ width:100%!important;
+ height:100%!important;
+ max-height:none!important;
+ overflow-x:auto!important;
+ overflow-y:hidden!important;
+ padding:2px 5px!important;
+ box-sizing:border-box!important;
+ direction:rtl!important;
+ scroll-snap-type:x mandatory!important;
+ -webkit-overflow-scrolling:touch!important;
+ scrollbar-width:none!important;
+}
+#appView #home.page.active #kulshiHomeSubcategoryTrack::-webkit-scrollbar{display:none!important}
+#appView #home.page.active .kulshi-home-subcategory-item{
+ display:flex!important;
+ flex:0 0 94px!important;
+ width:94px!important;
+ min-width:94px!important;
+ height:64px!important;
+ min-height:64px!important;
+ max-height:64px!important;
+ flex-direction:column!important;
+ align-items:center!important;
+ justify-content:center!important;
+ gap:2px!important;
+ padding:3px 4px!important;
+ margin:0!important;
+ border:1px solid #d8e3f1!important;
+ border-radius:8px!important;
+ background:#fff!important;
+ box-shadow:none!important;
+ white-space:normal!important;
+ scroll-snap-align:start!important;
+}
+#appView #home.page.active .kulshi-home-subcategory-item .kulshi-sub-icon{
+ font-size:17px!important;
+ line-height:1!important;
+}
+#appView #home.page.active .kulshi-home-subcategory-item strong{
+ display:-webkit-box!important;
+ -webkit-line-clamp:2!important;
+ -webkit-box-orient:vertical!important;
+ overflow:hidden!important;
+ font-size:9px!important;
+ line-height:1.2!important;
+ text-align:center!important;
+}
+#appView #home.page.active .kulshi-home-subcategory-item small{display:none!important}
+#appView .page:not(#home) #kulshiHomeSubcategoryRail{display:none!important}
+@media(min-width:700px){
+ #appView #home.page.active .kulshi-home-subcategory-item{flex-basis:116px!important;width:116px!important;min-width:116px!important}
+}
+</style>
