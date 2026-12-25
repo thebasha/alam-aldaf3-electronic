@@ -91,7 +91,7 @@ test("all unique section destinations are available from the homepage only", () 
   const directory = launcher.match(/<section id="mainSectionsPage"[\s\S]*?<div class="main-sections-grid">([\s\S]*?)<\/div>/);
   assert.ok(homeGrid, "homepage category grid must exist");
   assert.ok(directory, "legacy section directory remains available as a reference for destinations");
-  assert.doesNotMatch(launcher, /<h3>الأقسام الرئيسية<\\/h3>/, "duplicate category shortcuts must not remain in the side drawer");
+  assert.equal(launcher.includes('<h3>الأقسام الرئيسية</h3>'), false, "duplicate category shortcuts must not remain in the side drawer");
   const homeActions = new Set(Array.from(homeGrid[0].matchAll(/onclick="([^"]+)"/g), match => match[1].replace(/&quot;/g, '"')));
   const directoryActions = new Set(Array.from(directory[1].matchAll(/onclick="([^"]+)"/g), match => match[1].replace(/&quot;/g, '"')));
   for (const action of directoryActions) assert.ok(homeActions.has(action), "homepage is missing section destination: " + action);
