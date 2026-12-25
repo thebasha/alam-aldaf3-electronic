@@ -2,7 +2,7 @@ name: Deploy Web App and Feature Preview to GitHub Pages
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, feature/complete-hardening-rebased ]
   workflow_dispatch:
 
 permissions:

@@ -1119,7 +1119,7 @@ body:has(#loginView:not(.hidden)) .auth-message{color:#45658d}
 #appView #home .home-listing-sortbar label{font-size:11px;font-weight:800}
 #appView #home .home-listing-sortbar select{min-width:135px;max-width:58%;padding:7px 9px;border:1px solid #c7d8e8;border-radius:8px;background:#fff;color:#173b60;font:inherit;font-size:11px;font-weight:700}
 </style>
-<link rel="stylesheet" href="./kulshi-home-square-layout.css?v=3">
+<link rel="stylesheet" href="./kulshi-home-square-layout.css?v=4">
 
 <style id="kulshi-home-only-pinned-categories">
 /* Keep the approved pinned categories on the home screen only. */
@@ -1550,37 +1550,67 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
 #appView #home .kulshi-home-subcategory-track::-webkit-scrollbar-thumb{background:#9db6d4;border-radius:9px}
 @media(min-width:700px){#appView #home .kulshi-home-subcategory-item{flex-basis:150px!important;width:150px;min-width:150px;min-height:88px}#appView #home .kulshi-home-subcategory-item strong{font-size:12px}}
 </style>
-<script id="kulshi-home-subcategory-rail-v1-script">
+<script id="kulshi-home-subcategory-rail-v2-script">
 (function(){
  "use strict";
  const items=[
-  {id:"cards",icon:"💳",title:"البطاقات الإلكترونية",desc:"بطاقات شحن ومتاجر وألعاب رقمية",filter:"cards"},
-  {id:"entertainment",icon:"🎮",title:"ترفيه وألعاب",desc:"شحن ألعاب واشتراكات ومنصات ترفيه",filter:"games"},
-  {id:"telecom",icon:"📡",title:"اتصالات وباقات",desc:"رصيد وباقات إنترنت ومكالمات للشبكات العراقية"},
-  {id:"digital",icon:"✨",title:"الخدمات الرقمية والعروض",desc:"محافظ إلكترونية وخدمات واشتراكات وعروض",filter:"other"},
+  {id:"doctors",icon:"🩺",title:"الأطباء والصيدليات",desc:"العيادات والاختصاصات والحجوزات",route:"doctors"},
+  {id:"traders",icon:"🏪",title:"التجار والمحلات",desc:"المتاجر والمنتجات والبيع والشراء",route:"traders"},
+  {id:"offices",icon:"🏢",title:"المكاتب والخدمات",desc:"المكاتب والخدمات المحلية",route:"offices"},
+  {id:"teachers",icon:"🎓",title:"المدرسون والطلاب",desc:"الغرف التعليمية والدورات",route:"teachers"},
+  {id:"taxi",icon:"🚕",title:"التكسي والتوصيل والنقليات",desc:"طلبات النقل والتوصيل",route:"taxi"},
+  {id:"stadiums",icon:"⚽",title:"الملاعب والحجوزات",desc:"الملاعب والمواعيد والحجوزات",route:"stadiums"},
+  {id:"jobs",icon:"💼",title:"العمل والوظائف",desc:"فرص العمل وطلبات التوظيف",route:"jobs"},
+  {id:"restaurants",icon:"🍽️",title:"المطاعم والأطعمة",desc:"الأطعمة والمنتجات الغذائية",filter:"food"},
+  {id:"shopping",icon:"🛍️",title:"التسوق والمنتجات",desc:"تصفح المنتجات والإعلانات",route:"shopping"},
+  {id:"repairs",icon:"🛠️",title:"تصليح الهواتف وقطع الغيار",desc:"الصيانة وقطع الغيار",route:"repairs"},
+  {id:"property",icon:"🏠",title:"العقارات والمنازل",desc:"العقارات والإيجار والبيع",route:"property"},
+  {id:"vehicles",icon:"🚗",title:"السيارات والدراجات",desc:"المركبات وقطع الغيار",route:"vehicles"},
+  {id:"friday-market",icon:"📰",title:"سوق الجمعة والمنشورات",desc:"المنشورات العامة والتفاعل",route:"friday"},
+  {id:"cards",icon:"💳",title:"البطاقات الإلكترونية",desc:"بطاقات الشحن والمتاجر الرقمية",filter:"cards"},
+  {id:"entertainment",icon:"🎮",title:"ترفيه وألعاب",desc:"شحن ألعاب واشتراكات",filter:"games"},
+  {id:"telecom",icon:"📡",title:"اتصالات وباقات",desc:"رصيد وباقات إنترنت ومكالمات",route:"wallet"},
+  {id:"digital",icon:"✨",title:"الخدمات الرقمية والعروض",desc:"محافظ وخدمات واشتراكات",filter:"other"},
   {id:"game-topup",icon:"🎮",title:"شحن الألعاب",desc:"شحن رصيد الألعاب ومعرّف اللاعب",filter:"games"},
   {id:"apps",icon:"📲",title:"شحن البرامج والتطبيقات",desc:"شراء أو تفعيل البرامج والتطبيقات",filter:"other"},
-  {id:"google-play",icon:"▶️",title:"بطاقات Google Play",desc:"بطاقات رقمية لفئات متعددة",filter:"cards"},
+  {id:"google-play",icon:"▶️",title:"بطاقات Google Play",desc:"بطاقات رقمية متعددة",filter:"cards"},
   {id:"app-store",icon:"🍎",title:"بطاقات App Store",desc:"بطاقات متجر Apple",filter:"cards"},
-  {id:"mobile-recharge",icon:"📡",title:"تعبئة خطوط الهاتف والإنترنت",desc:"تعبئة الرصيد وباقات الإنترنت"},
-  {id:"zain-cash",icon:"💸",title:"زين كاش",desc:"طلبات تحويل وإيداع وسحب زين كاش"},
-  {id:"mastercard",icon:"💳",title:"خدمات Mastercard",desc:"طلبات خدمات وبطاقات Mastercard"},
-  {id:"global-earnings",icon:"🌍",title:"سحب أرباح المواقع العالمية",desc:"تقديم طلبات سحب الأرباح بعد التحقق"},
-  {id:"phone-repair",icon:"🛠️",title:"تصليح الهواتف",desc:"تسجيل طلب صيانة ومتابعة حالته",page:"spareParts"},
-  {id:"app-guide",icon:"📘",title:"شرح التطبيق وميزاته",desc:"تعرف على الحسابات والخدمات وطريقة الاستخدام"},
-  {id:"taxi-delivery",icon:"🚕",title:"طلب تكسي لخدمة التوصيل",desc:"تحديد الموقع ومتابعة السائق",page:"transport"},
-  {id:"accessories",icon:"📱",title:"الإكسسوارات والهواتف",desc:"هواتف ذكية وإكسسوارات وقطع غيار",filter:"accessories"}
+  {id:"mobile-recharge",icon:"📡",title:"تعبئة خطوط الهاتف والإنترنت",desc:"تعبئة الرصيد وباقات الإنترنت",route:"wallet"},
+  {id:"zain-cash",icon:"💸",title:"زين كاش",desc:"التحويل والإيداع والسحب",route:"wallet"},
+  {id:"mastercard",icon:"💳",title:"خدمات Mastercard",desc:"خدمات وبطاقات Mastercard",route:"wallet"},
+  {id:"global-earnings",icon:"🌍",title:"سحب أرباح المواقع العالمية",desc:"طلبات سحب الأرباح",route:"wallet"},
+  {id:"phone-repair",icon:"🛠️",title:"تصليح الهواتف",desc:"طلبات الصيانة ومتابعتها",route:"repairs"},
+  {id:"app-guide",icon:"📘",title:"شرح التطبيق وميزاته",desc:"دليل الاستخدام والخدمات",route:"guide"},
+  {id:"taxi-delivery",icon:"🚕",title:"طلب تكسي لخدمة التوصيل",desc:"تحديد الموقع ومتابعة السائق",route:"taxi"},
+  {id:"accessories",icon:"📱",title:"الإكسسوارات والهواتف",desc:"الهواتف الذكية والإكسسوارات",filter:"accessories"}
  ];
  const root=document.getElementById("kulshiHomeSubcategoryTrack");
- if(!root)return;
- root.innerHTML=items.map(x=>'<button type="button" class="kulshi-home-subcategory-item" data-kulshi-subcategory="'+x.id+'"><span class="kulshi-sub-icon" aria-hidden="true">'+x.icon+'</span><strong>'+x.title+'</strong><small>'+x.desc+'</small></button>').join("");
+ if(!root||root.dataset.ready==="v2")return;
+ root.dataset.ready="v2";
+ root.innerHTML=items.map(x=>'<button type="button" class="kulshi-home-subcategory-item" data-kulshi-subcategory="'+x.id+'"><span class="kulshi-sub-icon" aria-hidden="true">'+x.icon+'</span><strong>'+x.title+'</strong></button>').join("");
  root.addEventListener("click",e=>{
   const b=e.target.closest("[data-kulshi-subcategory]");if(!b)return;
   const item=items.find(x=>x.id===b.dataset.kulshiSubcategory);if(!item)return;
-  if(item.id==="app-guide"){const guide=document.querySelector('[data-app-guide],#appGuidePage,#helpPage');if(guide){if(typeof window.showPage==="function")window.showPage(guide.id);guide.scrollIntoView({behavior:"smooth",block:"start"});return;}}
-  if(item.id==="payments"||item.id==="telecom"||item.id==="mobile-recharge"||item.id==="zain-cash"||item.id==="mastercard"||item.id==="global-earnings"){if(typeof window.showPage==="function")window.showPage("wallet");return;}
-  if(item.page){if(typeof window.showPage==="function")window.showPage(item.page);return;}
-  if(typeof window.showPage==="function")window.showPage("customer-ads");
+  const show=id=>{if(typeof window.showPage==="function")window.showPage(id);};
+  switch(item.route){
+   case "doctors":show("doctorDirectoryPage");if(typeof window.directory==="function")window.directory("doctor");return;
+   case "traders":if(typeof window.openCommunityListings==="function")window.openCommunityListings("trader");return;
+   case "offices":if(typeof window.openCommunityListings==="function")window.openCommunityListings("office");return;
+   case "teachers":
+    show("profile");setTimeout(()=>{const p=document.getElementById("teacherClassroomPanel");if(p){p.classList.remove("hidden");p.scrollIntoView({behavior:"smooth",block:"start"});}},350);return;
+   case "taxi":show("transport");return;
+   case "stadiums":show("stadiumsPage");if(typeof window.loadStadiumsPage==="function")window.loadStadiumsPage();return;
+   case "jobs":show("alamWorkTransportPage");setTimeout(()=>document.querySelector("[data-aw-mode=jobs]")?.click(),120);return;
+   case "shopping":show("customer-ads");return;
+   case "repairs":show("spareParts");return;
+   case "property":case "vehicles":show("customer-ads");setTimeout(()=>document.querySelector('[data-home-cat="'+(item.route==="property"?"property":"vehicles")+'"]')?.click(),120);return;
+   case "friday":show("fridayMarketPage");return;
+   case "wallet":show("wallet");return;
+   case "guide":
+    const guide=document.querySelector("[data-app-guide],#appGuidePage,#helpPage");
+    if(guide){show(guide.id);guide.scrollIntoView({behavior:"smooth",block:"start"});}return;
+  }
+  show("customer-ads");
   setTimeout(()=>{
    const tab=item.filter?document.querySelector('#homeListingTabs [data-home-cat="'+item.filter+'"],#homeMainTabs [data-home-main-cat="'+item.filter+'"],[data-home-cat="'+item.filter+'"]'):null;
    if(tab){tab.click();return;}
@@ -1739,26 +1769,52 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
   <p class="muted">استخدم البحث والتصنيفات من القائمة الرئيسية للوصول إلى المنتجات.</p>
   <section class="panel" id="alamPublicMixedFeed" style="margin:12px 0"><div class="section-head"><h3>📝 المنشورات العامة السابقة</h3><span class="muted">كل المنشورات المنشورة</span></div><div id="alamPublicMixedFeedList" class="list"><div class="empty">جارٍ تحميل المنشورات العامة…</div></div></section>
   <div class="store-tabs home-listing-tabs" id="homeListingTabs" aria-label="أقسام إعلانات العملاء">
-   <button class="active" type="button" data-home-cat="all">الكل</button><button type="button" data-home-cat="accessories">الإكسسوارات والهواتف</button><button type="button" data-home-cat="spare_parts">قطع الغيار</button><button type="button" data-home-cat="property">المنازل والعقارات</button><button type="button" data-home-cat="vehicles">الدراجات والسيارات</button><button type="button" data-home-cat="pets">الطيور والدواجن</button><button type="button" data-home-cat="food">المواد الغذائية</button><button type="button" data-home-cat="cosmetics">💄 الكوزمتك</button><button type="button" data-home-cat="construction">المواد الإنشائية</button><button type="button" data-home-cat="cards">البطاقات والأرصدة</button><button type="button" data-home-cat="games">الألعاب</button><button type="button" data-home-cat="other">متنوع ومختلط</button>
+   <button class="active" type="button" data-home-cat="all">الكل</button><button type="button" data-home-cat="accessories">الإكسسوارات والهواتف</button><button type="button" data-home-cat="spare_parts">قطع الغيار</button><button type="button" data-home-cat="property">المنازل والعقارات</button><button type="button" data-home-cat="vehicles">الدراجات والسيارات</button><button type="button" data-home-cat="pets">الطيور والدواجن</button><button type="button" data-home-cat="food">المواد الغذائية</button><button type="button" data-home-cat="cosmetics">💄 الكوزمتك</button><button type="button" data-home-cat="construction">المواد الإنشائية</button><button type="button" data-home-cat="cards">البطاقات والأرصدة</button><button type="button" data-home-cat="games">الألعاب</button><button type="button" data-home-cat="games_id">شحن ألعاب بالـID</button><button type="button" data-home-cat="games_direct">شحن ألعاب مباشر</button><button type="button" data-home-cat="apps">شحن التطبيقات</button><button type="button" data-home-cat="shipping">الشحن الإلكتروني</button><button type="button" data-home-cat="promotion">الرشق والترويج</button><button type="button" data-home-cat="other">متنوع ومختلط</button>
   </div>
   <div id="homeCustomerListings" class="list"><div class="panel empty">جارٍ تحميل إعلانات العملاء…</div></div>
 
  </section>
 <section id="mainSectionsPage" class="page" dir="rtl">
- <div class="section-head"><h3>📚 الأقسام الرئيسية</h3><span class="muted">الأقسام المعتمدة · اختر القسم لفتح خدماته</span></div>
- <div class="main-sections-grid">
-  <button class="main-section-card" type="button" onclick="showPage('doctorDirectoryPage');directory('doctor')"><span>🩺</span><strong>الأطباء والصيدليات</strong><small>الاختصاصات والعيادات والصيدليات والحجوزات</small></button>
-  <button class="main-section-card" type="button" onclick="openCommunityListings('trader')"><span>🏪</span><strong>التجار والمحلات</strong><small>المتاجر والمنتجات والبيع والشراء</small></button>
-  <button class="main-section-card" type="button" onclick="openCommunityListings('office')"><span>🏢</span><strong>المكاتب والخدمات</strong><small>المكاتب والمحال والخدمات المحلية</small></button>
-  <button class="main-section-card" type="button" onclick="showPage('profile');setTimeout(()=>{const p=document.getElementById('teacherClassroomPanel');if(p){p.classList.remove('hidden');p.scrollIntoView({behavior:'smooth',block:'start'});}},350)"><span>🎓</span><strong>المدرسون والطلاب</strong><small>الغرف التعليمية والدورات وإدارة الطلاب</small></button>
-  <button class="main-section-card" type="button" onclick="showPage('transport')"><span>🚕</span><strong>التكسي والتوصيل</strong><small>طلب تكسي أو توصيل أو نقل حمولة</small></button>
-  <button class="main-section-card" type="button" onclick="showPage('stadiumsPage');window.loadStadiumsPage&&window.loadStadiumsPage()"><span>⚽</span><strong>الحجوزات والملاعب</strong><small>اختر الملعب والموعد وتابع طلبك مباشرة</small></button>
-  <button class="main-section-card" type="button" onclick="showPage('alamWorkTransportPage');setTimeout(()=>document.querySelector('[data-aw-mode=jobs]')?.click(),120)"><span>💼</span><strong>العمل والوظائف</strong><small>فرص العمل وطلبات التوظيف</small></button>
-  <button class="main-section-card" type="button" onclick="showPage('customer-ads');setTimeout(()=>document.querySelector('[data-home-cat=food]')?.click(),120)"><span>🍽️</span><strong>المطاعم والأطعمة</strong><small>المنتجات الغذائية والعروض</small></button>
-  <button class="main-section-card" type="button" onclick="showPage('customer-ads')"><span>🛍️</span><strong>التسوق والمنتجات</strong><small>تصفح المنتجات والإعلانات العامة</small></button>
-  <button class="main-section-card" type="button" onclick="showPage('fridayMarketPage')"><span>📰</span><strong>المنشورات العامة</strong><small>منشورات المجتمع والتعليقات والتفاعل</small></button>
+ <div class="section-head"><h3>📱 جميع الأقسام الرئيسية</h3><span class="muted">اختر أيقونة لفتح القسم والتصفح داخله</span></div>
+ <div class="phone-section-grid kulshi-main-app-drawer" aria-label="قائمة الأقسام الرئيسية">
+  <button class="phone-section-icon" type="button" onclick="showPage('doctorDirectoryPage');directory('doctor')"><span>🩺</span><b>الأطباء</b></button>
+  <button class="phone-section-icon" type="button" onclick="showPage('profile');setTimeout(()=>{const p=document.getElementById('teacherClassroomPanel');if(p){p.classList.remove('hidden');p.scrollIntoView({behavior:'smooth',block:'start'});}},350)"><span>🎓</span><b>المدرسون</b></button>
+  <button class="phone-section-icon" type="button" onclick="openCommunityListings('trader')"><span>🏪</span><b>التجار</b></button>
+  <button class="phone-section-icon" type="button" onclick="openCommunityListings('office')"><span>🏢</span><b>المكاتب</b></button>
+  <button class="phone-section-icon" type="button" onclick="showPage('transport')"><span>🚕</span><b>التكسي</b></button>
+  <button class="phone-section-icon" type="button" onclick="showPage('transport')"><span>🚚</span><b>النقل والتوصيل</b></button>
+  <button class="phone-section-icon" type="button" onclick="showPage('customer-ads');setTimeout(()=>document.querySelector('#homeListingTabs [data-home-cat=food]')?.click(),150)"><span>🍽️</span><b>المطاعم</b></button>
+  <button class="phone-section-icon" type="button" onclick="showPage('stadiumsPage');window.loadStadiumsPage&&window.loadStadiumsPage()"><span>⚽</span><b>الملاعب</b></button>
+  <button class="phone-section-icon" type="button" onclick="showPage('bookings')"><span>📅</span><b>الحجوزات</b></button>
+  <button class="phone-section-icon" type="button" onclick="showPage('customer-ads')"><span>🛒</span><b>المتجر</b></button>
+  <button class="phone-section-icon" type="button" onclick="showPage('cart')"><span>🧺</span><b>سلة الطلبات</b></button>
+  <button class="phone-section-icon" type="button" onclick="showPage('shippingSectionPage')"><span>📦</span><b>الشحن الإلكتروني</b></button>
+  <button class="phone-section-icon" type="button" onclick="showPage('gamesSectionPage')"><span>🎮</span><b>شحن الألعاب</b></button>
+  <button class="phone-section-icon" type="button" onclick="showPage('appsSectionPage')"><span>📲</span><b>شحن التطبيقات</b></button>
+  <button class="phone-section-icon" type="button" onclick="showPage('promotionSectionPage')"><span>📣</span><b>الرشق والترويج</b></button>
+  <button class="phone-section-icon" type="button" onclick="showPage('fridayMarketPage')"><span>📰</span><b>المنشورات العامة</b></button>
  </div>
- <div class="notice" style="margin-top:14px">تظهر الأقسام هنا بترتيب موحد، وتبقى الحسابات والمنشورات والحجوزات السابقة محفوظة.</div>
+</section>
+<section id="shippingSectionPage" class="page" dir="rtl">
+ <div class="section-head"><h3>📦 الشحن الإلكتروني</h3><button class="secondary" type="button" onclick="showPage('mainSectionsPage')">رجوع إلى الأقسام</button></div>
+ <div class="notice">تمت إضافة القسم الرئيسي. ستُضاف خدماته الفرعية في الخطوة التالية.</div>
+</section>
+<section id="gamesSectionPage" class="page" dir="rtl">
+ <div class="section-head"><h3>🎮 شحن الألعاب</h3><button class="secondary" type="button" onclick="showPage('mainSectionsPage')">رجوع إلى الأقسام</button></div>
+ <div class="phone-section-grid">
+  <button class="phone-section-icon" type="button" onclick="showPage('customer-ads');setTimeout(()=>document.querySelector('#homeListingTabs [data-home-cat=games]')?.click(),150)"><span>🆔</span><b>شحن بالـID</b></button>
+  <button class="phone-section-icon" type="button" onclick="showPage('customer-ads');setTimeout(()=>document.querySelector('#homeListingTabs [data-home-cat=games]')?.click(),150)"><span>⚡</span><b>شحن مباشر</b></button>
+ </div>
+ <div class="notice" style="margin-top:12px">تظهر الألعاب المتاحة للشحن ضمن تصنيف الألعاب. تتحدد طريقة الشحن حسب اللعبة والعرض المتوفر.</div>
+</section>
+<section id="appsSectionPage" class="page" dir="rtl">
+ <div class="section-head"><h3>📲 شحن التطبيقات</h3><button class="secondary" type="button" onclick="showPage('mainSectionsPage')">رجوع إلى الأقسام</button></div>
+ <div class="notice">قسم مخصص لشحن وتجديد البرامج والتطبيقات والاشتراكات الرقمية. ستظهر الخدمات المتاحة ضمن عروض هذا القسم.</div>
+ <button class="main-section-card" style="width:100%;margin-top:12px" type="button" onclick="showPage('customer-ads');setTimeout(()=>document.querySelector('#homeListingTabs [data-home-cat=other]')?.click(),150)"><span>📲</span><strong>تصفح التطبيقات والخدمات</strong><small>البرامج والاشتراكات الرقمية المتاحة</small></button>
+</section>
+<section id="promotionSectionPage" class="page" dir="rtl">
+ <div class="section-head"><h3>📣 الرشق والترويج</h3><button class="secondary" type="button" onclick="showPage('mainSectionsPage')">رجوع إلى الأقسام</button></div>
+ <div class="notice">تمت إضافة القسم الرئيسي. ستُضاف خدماته الفرعية في الخطوة التالية.</div>
 </section>
 <section id="communityListingsPage" class="page"><div class="section-head"><h3 id="communityListingsTitle">قسم التجار</h3><button class="secondary" type="button" onclick="showPage('home')">الرئيسية</button></div><p id="communityListingsIntro" class="muted"></p><div class="store-search"><input id="communityListingsSearch" type="search" placeholder="ابحث بالاسم أو المنتج أو المنطقة"></div><div id="communityCategoryTabs" class="store-tabs"></div><div id="communityListingsResults" class="list"></div></section><section id="officeCommunityListingsPage" class="page"><div class="section-head"><h3 id="officeCommunityListingsTitle">قسم المحال والمكاتب</h3><button class="secondary" type="button" onclick="showPage('home')">الرئيسية</button></div><p id="officeCommunityListingsIntro" class="muted"></p><div class="store-search"><input id="officeCommunityListingsSearch" type="search" placeholder="ابحث باسم المحل أو الخدمة أو المنطقة"></div><div id="officeCommunityCategoryTabs" class="store-tabs"></div><div id="officeCommunityListingsResults" class="list"></div></section><section id="store" class="page" aria-hidden="true">
   <div class="hidden" aria-hidden="true">
@@ -1775,7 +1831,7 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
    <div class="field"><label>1) صورة المنتج *</label><small class="muted">اختر إحدى الطريقتين لإضافة صورة واضحة (JPG أو PNG أو WEBP).</small><div style="display:flex;gap:6px;align-items:center"><button id="chooseListingCamera" class="secondary" type="button" aria-label="التقاط صورة بالكاميرا" title="الكاميرا" style="padding:5px;min-height:30px;min-width:30px;width:30px;height:30px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:16px;line-height:1">📷</button><button id="chooseListingGallery" class="secondary" type="button" aria-label="اختيار صورة المنتج من الاستوديو" title="صورة المنتج" style="padding:5px;min-height:30px;min-width:30px;width:30px;height:30px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:16px;line-height:1">🖼️</button></div><input id="listingImage" type="file" accept="image/*" multiple style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" aria-label="اختيار صورة من الاستوديو"><input id="listingCamera" type="file" accept="image/*" capture="environment" class="hidden" aria-label="التقاط صورة بالكاميرا"><div id="listingImagePreviewWrap" style="display:none!important;margin-top:10px;padding:8px;border:2px solid #16a34a;border-radius:14px;background:#f8fafc"><div style="font-size:13px;font-weight:700;color:#166534;margin-bottom:6px">معاينة صورة المنتج</div><img id="listingImagePreview" alt="معاينة صورة المنتج" style="display:block;width:100%;height:auto;max-height:280px;min-height:120px;object-fit:contain;border-radius:10px;background:#e2e8f0"></div></div>
    <div class="field"><label for="listingTitle">2) اسم المنتج *</label><input id="listingTitle" maxlength="90" required placeholder="مثال: هاتف سامسونغ أو بطاقة شحن"></div>
    <div class="field" id="listingQuantityField"><label for="listingQuantity">الكمية المتوفرة *</label><input id="listingQuantity" type="number" inputmode="numeric" min="1" max="999999" step="1" value="1" required placeholder="أدخل عدد القطع المتوفرة"></div>
-   <div class="field"><label for="listingCategory">3) اختر قسم هذه البضاعة *</label><select id="listingCategory" required><option value="accessories">الهواتف والإكسسوارات</option><option value="spare_parts">قطع غيار الهواتف ومستلزمات الصيانة</option><option value="property">العقارات والمنازل</option><option value="vehicles">السيارات والدراجات</option><option value="pets">الطيور والحيوانات</option><option value="food">المواد الغذائية</option><option value="construction">المواد الإنشائية</option><option value="electrical">الكهربائيات</option><option value="cosmetics">💄 مستحضرات التجميل</option><option value="cards">البطاقات الإلكترونية والأرصدة</option><option value="games">الألعاب</option><option value="other">منتجات متنوعة</option></select></div>
+   <div class="field"><label for="listingCategory">3) اختر قسم هذه البضاعة *</label><select id="listingCategory" required><option value="accessories">الهواتف والإكسسوارات</option><option value="spare_parts">قطع غيار الهواتف ومستلزمات الصيانة</option><option value="property">العقارات والمنازل</option><option value="vehicles">السيارات والدراجات</option><option value="pets">الطيور والحيوانات</option><option value="food">المواد الغذائية</option><option value="construction">المواد الإنشائية</option><option value="electrical">الكهربائيات</option><option value="cosmetics">💄 مستحضرات التجميل</option><option value="cards">البطاقات الإلكترونية والأرصدة</option><option value="games">الألعاب - عام</option><option value="games_id">ألعاب - شحن بالـID</option><option value="games_direct">ألعاب - شحن مباشر</option><option value="apps">شحن التطبيقات والاشتراكات</option><option value="shipping">الشحن الإلكتروني</option><option value="promotion">الرشق والترويج</option><option value="other">منتجات متنوعة</option></select></div>
    <div class="field hidden" id="electricalCategoryFields"><label for="electricalCategory">تصنيف المنتج الكهربائي *</label><select id="electricalCategory"><option value="wires_cables">الأسلاك والكابلات</option><option value="switches_breakers">المفاتيح والقواطع</option><option value="plugs_sockets">الأفياش والمقابس</option><option value="lighting">الإنارة ومصابيح LED</option><option value="chandeliers_spots">الثريات والكشافات</option><option value="home_appliances">الأجهزة المنزلية الكهربائية</option><option value="fans_coolers">المراوح والمبردات</option><option value="heaters_pumps">السخانات والمضخات</option><option value="distribution_panels">لوحات التوزيع</option><option value="protection">الحمايات ومنظمات الجهد</option><option value="solar_panels">ألواح الطاقة الشمسية</option><option value="inverters">الإنفرترات والمحولات</option><option value="solar_batteries">بطاريات الطاقة الشمسية</option><option value="tools">الأدوات والمعدات الكهربائية</option><option value="spare_parts">قطع الغيار الكهربائية</option><option value="other">مستلزمات كهربائية أخرى</option></select></div>
    <div class="field hidden" id="sparePartFields"><label for="sparePartCategory">تصنيف قطعة الغيار *</label><select id="sparePartCategory"><option value="batteries">البطاريات</option><option value="screens">الشاشات</option><option value="buttons">الكبسات</option><option value="backs">الظهور</option><option value="flex">الفلاتات</option><option value="cameras">الكاميرات</option><option value="transceivers">النواقل</option><option value="speakers">السماعات</option><option value="lenses">العدسات</option><option value="ics">الآيسيات</option><option value="glass_touch">الزجاج والتاتش</option><option value="accessories">الإكسسوارات</option><option value="tools">أدوات الصيانة</option><option value="connectors">الكونكترات</option></select></div>
    <div class="field hidden" id="sparePhoneModelField"><label for="sparePhoneModel">موديل الهاتف المتوافق</label><input id="sparePhoneModel" maxlength="90" placeholder="مثال: Samsung A52 أو iPhone 11"></div>
@@ -2495,7 +2551,7 @@ function renderCustomerCart(){
 }
 let activeHomeListingCategory="all";
 function normalizeListingCategory(key){return ({phones:"accessories",telecom:"cards",internet:"cards"})[key]||key||"other";}
-function listingCategoryName(key){return ({solar_energy:"☀️ الطاقة الشمسية",spare_parts:"🔧 قطع غيار الهواتف ومستلزمات الصيانة",accessories:"📱 الهواتف والإكسسوارات",cards:"💳 البطاقات الإلكترونية والأرصدة",games:"🎮 الألعاب",property:"🏠 البناء والعقارات",vehicles:"🚗 السيارات والدراجات",pets:"🐦 الطيور والدواجن",food:"🥬 المواد الغذائية",construction:"🧱 المواد الإنشائية",electrical:"⚡ الكهربائيات",cosmetics:"💄 مستحضرات التجميل",other:"🛍️ قسم متنوع ومختلط"})[normalizeListingCategory(key)]||"🛍️ قسم متنوع ومختلط";}
+function listingCategoryName(key){return ({solar_energy:"☀️ الطاقة الشمسية",spare_parts:"🔧 قطع غيار الهواتف ومستلزمات الصيانة",accessories:"📱 الهواتف والإكسسوارات",cards:"💳 البطاقات الإلكترونية والأرصدة",games:"🎮 الألعاب",games_id:"🆔 ألعاب - شحن بالـID",games_direct:"⚡ ألعاب - شحن مباشر",apps:"📲 شحن التطبيقات والاشتراكات",shipping:"📦 الشحن الإلكتروني",promotion:"📣 الرشق والترويج",property:"🏠 البناء والعقارات",vehicles:"🚗 السيارات والدراجات",pets:"🐦 الطيور والدواجن",food:"🥬 المواد الغذائية",construction:"🧱 المواد الإنشائية",electrical:"⚡ الكهربائيات",cosmetics:"💄 مستحضرات التجميل",other:"🛍️ قسم متنوع ومختلط"})[normalizeListingCategory(key)]||"🛍️ قسم متنوع ومختلط";}
 function sellerLabelHtml(x){const name=String(x.sellerName||"تاجر غير محدد");const username=x.sellerUsername?" · @"+String(x.sellerUsername):"";return '<small style="display:block;margin-top:5px;color:#765c00;font-weight:700">👤 التاجر: '+escapeHtml(name)+escapeHtml(username)+'</small>';}
 function renderHomeCustomerListings(){
  const root=$("homeCustomerListings"),preview=$("homeCustomerListingsPreview");
@@ -9416,7 +9472,7 @@ body:has(#loginView:not(.hidden)) .auth-separator{display:none!important}
    feed.innerHTML='<div class="kulshi-feed-heading"><strong>📣 المنشورات العامة</strong><small>أحدث منشورات وتحديثات المشتركين</small></div>';
   }
   if(posts.parentElement!==feed)feed.appendChild(posts);
-  if(feed.parentElement!==home||cats.nextElementSibling!==feed)cats.insertAdjacentElement("afterend",feed);
+  const sections=home.querySelector(".kulshi-sections-box");if(feed&&sections&&feed.parentElement!==home)sections.insertAdjacentElement("afterend",feed);
  }
  function start(){
   arrange();
@@ -9520,6 +9576,412 @@ body:has(#appView:not(.hidden)) .shell>header.top .kulshi-social-menu-toggle{
 #appView #home .is-kulshi-dragging{outline:2px solid #2878d0!important;box-shadow:0 6px 18px #173e6840!important;opacity:.88!important;position:relative!important;z-index:50!important}
 #appView #home #kulshiHomeCategoryGrid.is-arranging>.kulshi-home-category-card{outline:1px dashed #c79a25!important;background:#fff9e9!important}
 </style>
+
+<style id="kulshi-new-compact-header-v2">
+/* New compact app header: menu right, brand centered, social marks left. */
+body:has(#appView:not(.hidden)) .top{padding:8px 12px!important;margin:0!important;border-radius:0!important;box-shadow:0 2px 10px #102b4810!important}
+body:has(#appView:not(.hidden)) .toprow{display:grid!important;grid-template-columns:52px minmax(0,1fr) 92px!important;grid-template-rows:48px!important;align-items:center!important;direction:rtl!important;gap:5px!important;min-height:48px!important}
+body:has(#appView:not(.hidden)) .toprow #bashaSideTools{grid-column:1!important;grid-row:1!important;position:static!important;width:48px!important;height:48px!important;margin:0!important;display:flex!important;align-items:center!important;justify-content:center!important}
+body:has(#appView:not(.hidden)) .toprow #bashaMenuToggle{width:44px!important;height:44px!important;min-width:44px!important;border-radius:11px!important;font-size:27px!important;box-shadow:none!important}
+body:has(#appView:not(.hidden)) .toprow .brand{grid-column:2!important;grid-row:1!important;justify-self:center!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;min-width:0!important}
+body:has(#appView:not(.hidden)) .toprow .brand .logo{width:42px!important;height:42px!important;min-width:42px!important;border-radius:10px!important}
+body:has(#appView:not(.hidden)) .toprow .brand .logo img{width:100%!important;height:100%!important;object-fit:contain!important}
+.kulshi-header-brand-name{display:block!important;margin:0!important;color:#102b49!important;font-size:clamp(17px,4.4vw,22px)!important;font-weight:900!important;line-height:1.15!important;white-space:nowrap!important}
+.kulshi-header-socials{grid-column:3!important;grid-row:1!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:5px!important}
+.kulshi-header-socials a{width:27px!important;height:27px!important;display:grid!important;place-items:center!important;border-radius:50%!important;color:#fff!important;text-decoration:none!important;font-size:14px!important;font-weight:900!important}
+.kulshi-header-socials .fb{background:#1877f2}.kulshi-header-socials .wa{background:#20a464}.kulshi-header-socials .ig{background:#c13584}
+body:has(#appView:not(.hidden)) .kulshi-social-menu-toggle{display:none!important}
+body:has(#appView:not(.hidden)) .kulshi-home-heading{display:none!important}
+body:has(#appView:not(.hidden)) .content{padding:7px 10px 18px!important}
+body:has(#appView:not(.hidden)) .section-head{margin-top:10px!important;margin-bottom:7px!important}
+body:has(#appView:not(.hidden)) .home-showcase{margin-top:0!important}
+@media(max-width:360px){body:has(#appView:not(.hidden)) .top{padding-inline:7px!important}.kulshi-header-socials{gap:3px!important}.kulshi-header-socials a{width:24px!important;height:24px!important;font-size:12px!important}.kulshi-header-brand-name{font-size:16px!important}}
+/* Remove unused vertical gaps on the sign-in screen. */
+body:has(#loginView:not(.hidden)) .loginwrap{margin:0 auto!important;padding:8px 12px 14px!important}
+body:has(#loginView:not(.hidden)) #loginView{margin-top:0!important;padding-top:5px!important}
+body:has(#loginView:not(.hidden)) .kulshi-login-clean-brand{padding:0 0 8px!important}
+.kulshi-login-entry-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 2px}
+.kulshi-login-entry-actions button{min-height:48px;border-radius:13px;font-weight:900;font-size:14px}
+.kulshi-login-student{background:#e9f2ff!important;color:#124b91!important;border:1px solid #b8d1f0!important}
+.kulshi-login-booking{background:linear-gradient(180deg,#ffe36b,#ffbf19)!important;color:#102b49!important;border:1px solid #e9ad00!important}
+</style>
+<script id="kulshi-new-compact-header-v2-script">
+(function(){
+"use strict";
+function install(){
+ const top=document.querySelector(".toprow");
+ if(top){
+  const brand=top.querySelector(".brand");
+  if(brand&&!brand.querySelector(".kulshi-header-brand-name")){
+   const name=document.createElement("strong");name.className="kulshi-header-brand-name";name.textContent="كلشي يمك";brand.appendChild(name);
+  }
+  if(!top.querySelector(".kulshi-header-socials")){
+   const socials=document.createElement("div");socials.className="kulshi-header-socials";socials.setAttribute("aria-label","روابط التواصل");
+   socials.innerHTML='<a class="fb" href="https://www.facebook.com/share/1KUSvyqZHv/" target="_blank" rel="noopener noreferrer" aria-label="Facebook">f</a><a class="wa" href="https://wa.me/qr/AQ667FF66V7HF1" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">◉</a><a class="ig" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">◎</a>';
+   top.appendChild(socials);
+  }
+ }
+ const signIn=document.getElementById("signInPanel"),login=document.getElementById("loginBtn");
+ if(signIn&&login&&!document.getElementById("kulshiLoginEntryActions")){
+  const actions=document.createElement("div");actions.id="kulshiLoginEntryActions";actions.className="kulshi-login-entry-actions";
+  actions.innerHTML='<button type="button" class="kulshi-login-student" id="kulshiStudentEntry">🎓 دخول الطلاب</button><button type="button" class="kulshi-login-booking" id="kulshiDirectBooking">📅 حجز مباشر</button>';
+  login.insertAdjacentElement("afterend",actions);
+  document.getElementById("kulshiDirectBooking").addEventListener("click",function(){
+   const bookings=document.getElementById("bookings");
+   if(typeof window.showPage==="function"&&bookings){window.showPage("bookings");bookings.scrollIntoView({behavior:"smooth",block:"start"});}
+   else {const msg=document.getElementById("authMessage");if(msg)msg.textContent="قسم الحجوزات غير جاهز حالياً. أعد تحميل التطبيق.";}
+  });
+  document.getElementById("kulshiStudentEntry").addEventListener("click",function(){
+   if(typeof window.showPage==="function"){window.showPage("profile");}
+   const panel=document.getElementById("teacherClassroomPanel");
+   if(panel){panel.classList.remove("hidden");panel.scrollIntoView({behavior:"smooth",block:"start"});}
+   else {const msg=document.getElementById("authMessage");if(msg)msg.textContent="دخول الطلاب متاح من غرفة المدرس بعد تسجيل الدخول بحسابك.";}
+  });
+ }
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install,{once:true});else install();
+new MutationObserver(install).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
+
+
+<style id="kulshi-remove-old-header-title-v1">
+/* Remove the old heading and decorative star from the top header everywhere. */
+.top .kulshi-home-heading,
+.toprow #kulshiSocialMenuToggle{display:none!important;visibility:hidden!important}
+</style>
+
+
+<style id="kulshi-home-three-row-unified-sections-v1">
+/* One unified three-row horizontal section rail, directly beneath the earnings ad. */
+#appView #home{display:flex!important;flex-direction:column!important;gap:0!important}
+#appView #home>.alam-ad-banner{order:3!important}
+#appView #home #kulshiHomeSubcategoryRail{
+ order:4!important;display:block!important;visibility:visible!important;
+ width:100%!important;margin:0 0 9px!important;padding:7px 0!important;
+ background:#f3f7fc!important;border:1px solid #d7e3f0!important;
+ border-radius:11px!important;box-sizing:border-box!important;overflow:hidden!important;
+}
+#appView #home #kulshiHomeSubcategoryTrack{
+ display:grid!important;grid-auto-flow:column!important;
+ grid-template-rows:repeat(3,minmax(54px,auto))!important;
+ grid-auto-columns:minmax(104px,116px)!important;
+ align-items:stretch!important;gap:5px!important;
+ width:100%!important;max-height:196px!important;
+ overflow-x:auto!important;overflow-y:hidden!important;
+ padding:2px 7px 6px!important;box-sizing:border-box!important;
+ direction:rtl!important;scroll-snap-type:x proximity!important;
+ -webkit-overflow-scrolling:touch!important;scrollbar-width:thin!important;
+}
+#appView #home .kulshi-home-subcategory-item{
+ display:flex!important;flex-direction:row!important;
+ flex:initial!important;width:auto!important;min-width:0!important;
+ min-height:54px!important;height:auto!important;max-height:none!important;
+ align-items:center!important;justify-content:flex-start!important;
+ gap:6px!important;padding:6px 7px!important;
+ border:1px solid #d8e3ef!important;border-radius:9px!important;
+ background:#fff!important;color:#173b60!important;
+ box-shadow:0 1px 4px #173e6810!important;
+ text-align:right!important;white-space:normal!important;
+ scroll-snap-align:start!important;
+}
+#appView #home .kulshi-home-subcategory-item .kulshi-sub-icon{
+ flex:0 0 25px!important;width:25px!important;font-size:19px!important;
+ line-height:1!important;text-align:center!important;
+}
+#appView #home .kulshi-home-subcategory-item strong{
+ display:block!important;font-size:10px!important;line-height:1.35!important;
+ font-weight:850!important;color:#173b60!important;
+}
+#appView #home .kulshi-home-subcategory-item small{display:none!important}
+#appView #home .kulshi-sections-box,
+#appView #home #kulshiHomeCategoryGrid{display:none!important}
+#appView .page:not(#home) #kulshiHomeSubcategoryRail{display:none!important}
+@media(min-width:700px){
+ #appView #home #kulshiHomeSubcategoryTrack{grid-auto-columns:minmax(145px,170px)!important}
+ #appView #home .kulshi-home-subcategory-item strong{font-size:12px!important}
+}
+</style>
+
+
+<style id="kulshi-ultra-compact-header-v2">
+/* Compact seamless app header: menu right, brand center, social links left. */
+body:has(#appView:not(.hidden)) .shell>.top{
+  display:block!important;width:100%!important;max-width:100%!important;
+  margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+  background:#edf4ff!important;box-shadow:none!important;overflow:visible!important;
+}
+body:has(#appView:not(.hidden)) .shell>.top .toprow{
+  display:grid!important;grid-template-columns:38px minmax(0,1fr) auto!important;
+  grid-template-rows:38px!important;align-items:center!important;gap:0!important;
+  direction:rtl!important;width:100%!important;min-height:38px!important;height:38px!important;
+  margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;
+}
+body:has(#appView:not(.hidden)) .shell>.top .toprow #bashaSideTools{
+  grid-column:1!important;grid-row:1!important;display:flex!important;
+  width:34px!important;height:34px!important;min-width:34px!important;
+  margin:0!important;padding:0!important;justify-content:center!important;align-items:center!important;
+}
+body:has(#appView:not(.hidden)) .shell>.top .toprow #bashaMenuToggle{
+  display:grid!important;place-items:center!important;width:32px!important;height:32px!important;
+  min-width:32px!important;padding:0!important;margin:0!important;border:0!important;
+  border-radius:0!important;background:transparent!important;color:#123b70!important;
+  box-shadow:none!important;font-size:25px!important;line-height:1!important;
+}
+body:has(#appView:not(.hidden)) .shell>.top .toprow .brand{
+  grid-column:2!important;grid-row:1!important;justify-self:center!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:auto!important;min-width:0!important;height:38px!important;margin:0!important;padding:0!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+}
+body:has(#appView:not(.hidden)) .shell>.top .toprow .brand .logo{
+  display:grid!important;place-items:center!important;width:27px!important;height:27px!important;
+  margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;
+}
+body:has(#appView:not(.hidden)) .shell>.top .toprow .brand .logo img{
+  display:block!important;width:27px!important;height:27px!important;object-fit:contain!important;
+}
+body:has(#appView:not(.hidden)) .shell>.top .toprow .kulshi-header-socials{
+  grid-column:3!important;grid-row:1!important;display:flex!important;align-items:center!important;
+  justify-content:flex-start!important;gap:7px!important;height:38px!important;
+  margin:0!important;padding:0 7px 0 0!important;direction:ltr!important;
+}
+body:has(#appView:not(.hidden)) .shell>.top .toprow .kulshi-header-socials a{
+  display:grid!important;place-items:center!important;width:27px!important;height:27px!important;
+  min-width:27px!important;padding:0!important;border:0!important;border-radius:50%!important;
+  color:#fff!important;text-decoration:none!important;font-size:15px!important;font-weight:900!important;
+  line-height:1!important;box-shadow:none!important;
+}
+body:has(#appView:not(.hidden)) .kulshi-header-socials .fb{background:#1877f2!important}
+body:has(#appView:not(.hidden)) .kulshi-header-socials .wa{background:#20a464!important}
+body:has(#appView:not(.hidden)) .kulshi-header-socials .ig{background:#c13584!important}
+body:has(#appView:not(.hidden)) .kulshi-social-menu-toggle,
+body:has(#appView:not(.hidden)) .kulshi-home-heading,
+body:has(#appView:not(.hidden)) .kulshi-social-popover{display:none!important}
+body:has(#appView:not(.hidden)) .shell>.top:before,
+body:has(#appView:not(.hidden)) .shell>.top:after{display:none!important;content:none!important}
+@media(max-width:380px){
+ body:has(#appView:not(.hidden)) .shell>.top .toprow{grid-template-columns:34px minmax(0,1fr) auto!important;height:36px!important;min-height:36px!important;grid-template-rows:36px!important}
+ body:has(#appView:not(.hidden)) .shell>.top .toprow .brand{height:36px!important}
+ body:has(#appView:not(.hidden)) .shell>.top .toprow .kulshi-header-socials{height:36px!important;gap:5px!important;padding-right:5px!important}
+ body:has(#appView:not(.hidden)) .shell>.top .toprow .kulshi-header-socials a{width:25px!important;height:25px!important;min-width:25px!important}
+}
+</style>
+<script id="kulshi-ultra-compact-header-v2-script">
+(function(){
+ "use strict";
+ function arrange(){
+  const shell=document.querySelector(".shell"),top=shell?.querySelector(".top"),row=top?.querySelector(".toprow");
+  if(!row)return;
+  const tools=document.getElementById("bashaSideTools"),brand=row.querySelector(".brand");
+  if(tools&&tools.parentElement!==row)row.insertBefore(tools,row.firstChild);
+  if(brand&&brand.parentElement===row)row.appendChild(brand);
+  let socials=row.querySelector(".kulshi-header-socials");
+  if(!socials){
+   socials=document.createElement("nav");socials.className="kulshi-header-socials";socials.setAttribute("aria-label","روابط التواصل");
+   socials.innerHTML='<a class="fb" href="https://www.facebook.com/share/1KUSvyqZHv/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook">f</a><a class="wa" href="https://wa.me/qr/AQ667FF66V7HF1" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" title="WhatsApp">◉</a><a class="ig" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram">◎</a>';
+  }
+  if(socials.parentElement!==row)row.appendChild(socials);
+  else if(row.lastElementChild!==socials)row.appendChild(socials);
+  const oldToggle=document.getElementById("kulshiSocialMenuToggle");if(oldToggle)oldToggle.style.display="none";
+ }
+ function start(){arrange();const obs=new MutationObserver(arrange);obs.observe(document.body,{childList:true,subtree:true});setTimeout(()=>obs.disconnect(),10000);}
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(start,80),{once:true});else setTimeout(start,80);
+})();
+</script>
+
+
+<!-- KULSHI PRODUCT / POST / CATEGORY DIMENSIONS FROM USER REFERENCE -->
+<style id="kulshi-reference-card-dimensions-v1">
+#appView #home .store-grid,#appView #home #homeCustomerListingsPreview .store-grid,#appView #home #homeCustomerListings .store-grid,#appView #store .store-grid,#appView #store #homeCustomerListings .store-grid{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;align-items:stretch!important;
+}
+#appView #home .store-grid>.store-item,#appView #home #homeCustomerListingsPreview .store-item,#appView #home #homeCustomerListings .store-item,#appView #store .store-grid>.store-item,#appView #store #homeCustomerListings .store-item{
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;min-width:0!important;width:100%!important;min-height:0!important;height:auto!important;padding:7px!important;gap:6px!important;overflow:hidden!important;border-radius:14px!important;box-sizing:border-box!important;
+}
+#appView #home .store-grid>.store-item>img,#appView #home #homeCustomerListingsPreview .store-item img,#appView #home #homeCustomerListings .store-item img,#appView #store .store-grid>.store-item>img,#appView #store #homeCustomerListings .store-item img{
+ display:block!important;width:100%!important;height:auto!important;min-height:0!important;aspect-ratio:3/4!important;object-fit:contain!important;object-position:center!important;flex:0 0 auto!important;margin:0!important;border-radius:10px!important;background:#f4f7fb!important;
+}
+#appView .post-card img,#appView .listing-card img,#appView .product-card img,#appView #appContentFeed .panel img{
+ width:100%!important;height:auto!important;min-height:0!important;aspect-ratio:3/4!important;object-fit:contain!important;object-position:center!important;background:#f4f7fb!important;border-radius:10px!important;
+}
+#appView #home #kulshiHomeCategoryGrid>.kulshi-home-category-card,#appView #mainSectionsPage .main-section-card{
+ aspect-ratio:3/4!important;min-height:0!important;height:auto!important;align-self:stretch!important;box-sizing:border-box!important;
+}
+#appView #mainSectionsPage .main-sections-grid{grid-auto-rows:1fr!important;align-items:stretch!important}
+@media(min-width:600px){
+ #appView #home .store-grid,#appView #home #homeCustomerListingsPreview .store-grid,#appView #home #homeCustomerListings .store-grid,#appView #store .store-grid,#appView #store #homeCustomerListings .store-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important}
+}
+@media(min-width:1024px){
+ #appView #home .store-grid,#appView #home #homeCustomerListingsPreview .store-grid,#appView #home #homeCustomerListings .store-grid,#appView #store .store-grid,#appView #store #homeCustomerListings .store-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px!important}
+}
+</style>
+
+
+<!-- KULSHI BOOKINGS CATEGORY CARDS PINNED AT TOP v1 -->
+<style id="kulshi-bookings-cards-pinned-top-v1">
+/* Keep the four booking entry cards directly below the bookings title. */
+#appView #bookings.page.active{
+ display:flex!important;flex-direction:column!important;justify-content:flex-start!important;
+ align-items:stretch!important;align-content:flex-start!important;gap:10px!important;
+ height:auto!important;min-height:0!important;max-height:none!important;padding-top:0!important;margin-top:0!important;
+}
+#appView #bookings.page.active>.store-head{order:0!important;flex:0 0 auto!important;width:100%!important;margin:0!important}
+#appView #bookings.page.active>.phone-section-grid{
+ order:1!important;display:grid!important;visibility:visible!important;opacity:1!important;
+ position:sticky!important;top:0!important;z-index:30!important;background:#f5f7fa!important;
+ grid-template-columns:repeat(4,minmax(0,1fr))!important;align-items:stretch!important;gap:8px!important;
+ width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;
+ margin:0!important;padding:0!important;overflow:visible!important;
+}
+#appView #bookings.page.active>.phone-section-grid>.phone-section-icon{
+ display:flex!important;visibility:visible!important;flex-direction:column!important;align-items:center!important;
+ justify-content:center!important;gap:6px!important;min-width:0!important;min-height:76px!important;height:auto!important;
+ margin:0!important;padding:9px 4px!important;border:1px solid #dce6f2!important;border-radius:13px!important;
+ background:#fff!important;color:#173b60!important;box-shadow:0 3px 10px rgba(7,59,117,.07)!important;
+}
+#appView #bookings.page.active>.phone-section-grid>.phone-section-icon>span{
+ display:grid!important;place-items:center!important;width:36px!important;height:36px!important;font-size:22px!important;line-height:1!important;
+}
+#appView #bookings.page.active>.phone-section-grid>.phone-section-icon>b{
+ display:block!important;color:#173b60!important;font-size:clamp(9px,2.5vw,11px)!important;line-height:1.35!important;
+ text-align:center!important;white-space:normal!important;
+}
+@media(max-width:380px){
+ #appView #bookings.page.active>.phone-section-grid{gap:6px!important}
+ #appView #bookings.page.active>.phone-section-grid>.phone-section-icon{min-height:70px!important;padding:7px 2px!important}
+}
+</style>
+
+
+
+
+
+<!-- KULSHI SECTION-INSIDE HORIZONTAL NAVIGATION v1 -->
+<style id="kulshi-section-inside-horizontal-nav-v1">
+.kulshi-section-subnav{box-sizing:border-box!important;display:flex!important;flex-wrap:nowrap!important;align-items:stretch!important;gap:8px!important;width:100%!important;max-width:100%!important;margin:12px 0 16px!important;padding:9px 8px!important;overflow-x:auto!important;overflow-y:hidden!important;white-space:normal!important;scrollbar-width:thin!important;scroll-snap-type:x mandatory!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-x!important;overscroll-behavior-inline:contain!important;direction:rtl!important;background:#f4f8fd!important;border:1px solid #dce8f5!important;border-radius:14px!important}
+.kulshi-section-subnav button{box-sizing:border-box!important;flex:0 0 calc((100% - 24px)/4)!important;min-width:0!important;min-height:58px!important;padding:9px 5px!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:4px!important;border:1px solid #c5d7eb!important;border-radius:13px!important;background:#fff!important;color:#234568!important;font-size:14px!important;line-height:1.35!important;font-weight:800!important;white-space:normal!important;text-align:center!important;overflow-wrap:anywhere!important;scroll-snap-align:start!important}
+.kulshi-section-subnav button.active{background:#174ea6!important;border-color:#174ea6!important;color:#fff!important;box-shadow:0 2px 7px #174ea633!important}
+.kulshi-section-subnav button:active{transform:scale(.97)!important}
+@media(max-width:380px){.kulshi-section-subnav{gap:6px!important;padding:8px 6px!important}.kulshi-section-subnav button{flex-basis:calc((100% - 18px)/4)!important;min-height:56px!important;font-size:12px!important;padding:8px 3px!important}}
+#communityCategoryTabs,#officeCommunityCategoryTabs,#homeListingTabs,.doctor-specialty-filters,#sparePartsCategories{display:flex!important;flex-wrap:nowrap!important;gap:7px!important;overflow-x:auto!important;overflow-y:hidden!important;white-space:nowrap!important;scrollbar-width:thin!important;-webkit-overflow-scrolling:touch!important;direction:rtl!important;padding:7px 2px 10px!important}
+#communityCategoryTabs button,#officeCommunityCategoryTabs button,#homeListingTabs button,.doctor-specialty-filters button,#sparePartsCategories button{flex:0 0 auto!important;white-space:nowrap!important}
+</style>
+<script id="kulshi-section-inside-horizontal-nav-script-v1">
+(function(){
+"use strict";
+const configs={
+ doctorDirectoryPage:[
+  ["اختصاصات الأطباء","🩺",()=>document.querySelector("#doctorDirectoryPage .doctor-specialty-filters")?.scrollIntoView({behavior:"smooth",block:"center"})],
+  ["الصيدليات","💊",()=>showPage("pharmacyDirectoryPage")],
+  ["حجوزاتي الطبية","📋",()=>showPage("medicalRequestsPage")]
+ ],
+ pharmacyDirectoryPage:[
+  ["الصيدليات","💊",()=>showPage("pharmacyDirectoryPage")],
+  ["الأطباء","🩺",()=>{showPage("doctorDirectoryPage");setTimeout(()=>directory("doctor"),100)}],
+  ["حجوزاتي الطبية","📋",()=>showPage("medicalRequestsPage")]
+ ],
+ transport:[
+  ["تكسي","🚕",()=>setTransport("taxi")],
+  ["توصيل طلبات","📦",()=>setTransport("delivery")],
+  ["نقل حمولة","🚚",()=>setTransport("cargo")],
+  ["رافعة شوكية","🏗️",()=>setTransport("forklift")],
+  ["رافعة كبيرة","🏗️",()=>setTransport("large_crane")],
+  ["حفارة آبار","🛠️",()=>setTransport("well_drill")],
+  ["شفل","🚜",()=>setTransport("shovel")],
+  ["لوري حمل","🚛",()=>setTransport("truck")]
+ ],
+ stadiumsPage:[
+  ["كل الملاعب","⚽",()=>setStadiumType("")],
+  ["ملاعب سباعية","7️⃣",()=>setStadiumType("seven")],
+  ["ملاعب سداسية","6️⃣",()=>setStadiumType("six")],
+  ["إضافة ملعب","➕",()=>document.getElementById("stadiumCreateForm")?.scrollIntoView({behavior:"smooth",block:"start"})]
+ ],
+ bookings:[
+  ["حجز الملاعب","⚽",()=>{showPage("stadiumsPage");window.loadStadiumsPage&&window.loadStadiumsPage()}],
+  ["حجز الأطباء","🩺",()=>{showPage("doctorDirectoryPage");directory("doctor")}],
+  ["الصيدليات","💊",()=>showPage("pharmacyDirectoryPage")],
+  ["حجوزاتي الطبية","📋",()=>showPage("medicalRequestsPage")]
+ ],
+ "customer-ads":[
+  ["الكل","🛍️",()=>setStoreCategory("all")],
+  ["الهواتف والإكسسوارات","📱",()=>setStoreCategory("accessories")],
+  ["قطع الغيار","🛠️",()=>setStoreCategory("spare_parts")],
+  ["العقارات","🏠",()=>setStoreCategory("property")],
+  ["السيارات","🚗",()=>setStoreCategory("vehicles")],
+  ["الأغذية والمطاعم","🍽️",()=>setStoreCategory("food")],
+  ["الكوزمتك","💄",()=>setStoreCategory("cosmetics")],
+  ["البطاقات والأرصدة","💳",()=>setStoreCategory("cards")],
+  ["الألعاب","🎮",()=>setStoreCategory("games")]
+ ],
+ cart:[
+  ["سلة المشتريات","🧺",()=>showPage("cart")],
+  ["طلباتي","📦",()=>showPage("orders")],
+  ["متابعة الطلبات","📋",()=>showPage("orders")]
+ ],
+ orders:[
+  ["جميع الطلبات","📋",()=>showPage("orders")],
+  ["سلة المشتريات","🧺",()=>showPage("cart")]
+ ],
+ spareParts:[
+  ["قطع الغيار","🛠️",()=>document.querySelector("#sparePartsCategories button")?.click()],
+  ["البحث عن قطعة","🔎",()=>document.getElementById("sparePartsSearch")?.focus()],
+  ["المتجر","🛒",()=>showPage("customer-ads")]
+ ],
+ shippingSectionPage:[
+  ["البطاقات والأرصدة","💳",()=>setStoreCategory("cards")],
+  ["خدمات الشحن","📦",()=>setStoreCategory("shipping")],
+  ["شحن الألعاب","🎮",()=>showPage("gamesSectionPage")],
+  ["شحن التطبيقات","📲",()=>showPage("appsSectionPage")]
+ ],
+ gamesSectionPage:[
+  ["كل الألعاب","🎮",()=>setStoreCategory("games")],
+  ["شحن بالـID","🆔",()=>setStoreCategory("games_id")],
+  ["شحن مباشر","⚡",()=>setStoreCategory("games_direct")]
+ ],
+ appsSectionPage:[
+  ["البرامج والاشتراكات","📲",()=>setStoreCategory("apps")],
+  ["الخدمات الرقمية","🌐",()=>setStoreCategory("apps")]
+ ],
+ promotionSectionPage:[
+  ["خدمات الترويج","📣",()=>setStoreCategory("promotion")],
+  ["الحملات الإعلانية","📢",()=>setStoreCategory("promotion")],
+  ["زيادة الوصول","🚀",()=>setStoreCategory("promotion")]
+ ],
+ fridayMarketPage:[
+  ["المنشورات","📰",()=>document.getElementById("alamPublicMixedFeed")?.scrollIntoView({behavior:"smooth",block:"start"})],
+  ["مجموعات السوق","👥",()=>document.querySelector("#fridayMarketPage .fm-groups")?.scrollIntoView({behavior:"smooth",block:"start"})]
+ ]
+};
+function showPage(id){if(typeof window.showPage==="function")window.showPage(id)}
+function setTransport(kind){const p=document.getElementById("transportKind");if(p){p.value=kind;p.dispatchEvent(new Event("change",{bubbles:true}));}document.querySelector("#transport .panel")?.scrollIntoView({behavior:"smooth",block:"start"});}
+function setStadiumType(type){const p=document.getElementById("stadiumSearchType");if(p)p.value=type;const b=document.getElementById("stadiumSearchButton");if(b)b.click();else document.getElementById("stadiumList")?.scrollIntoView({behavior:"smooth",block:"start"});}
+function setStoreCategory(cat){showPage("customer-ads");setTimeout(()=>{const b=document.querySelector('#homeListingTabs [data-home-cat="'+cat+'"]');if(b)b.click();document.getElementById("homeCustomerListings")?.scrollIntoView({behavior:"smooth",block:"start"});},180);}
+function showAvailableDigital(){setStoreCategory("other");}
+function showPromotionNotice(label){const p=document.getElementById("promotionSectionPage");if(!p)return;let n=p.querySelector("[data-kulshi-subsection-note]");if(!n){n=document.createElement("div");n.dataset.kulshiSubsectionNote="1";n.className="notice";p.appendChild(n);}n.textContent=label+": ستظهر هنا الخدمات والعروض المنشورة عند إضافتها إلى هذا القسم.";}
+function build(page){
+ const root=document.getElementById(page),items=configs[page];if(!root||!items||root.querySelector(":scope > .kulshi-section-subnav"))return;
+ const nav=document.createElement("nav");nav.className="kulshi-section-subnav";nav.setAttribute("aria-label","التنقل داخل القسم");nav.setAttribute("dir","rtl");
+ items.forEach((item,i)=>{const b=document.createElement("button");b.type="button";b.textContent=item[1]+" "+item[0];if(i===0)b.classList.add("active");b.addEventListener("click",()=>{nav.querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));item[2]();});nav.appendChild(b);});
+ const anchor=root.querySelector(".section-head,.store-head,.fm-head,.rowitem")||root.firstElementChild;
+ if(anchor&&anchor.parentNode===root)anchor.insertAdjacentElement("afterend",nav);else root.insertBefore(nav,root.firstChild);
+}
+function init(){Object.keys(configs).forEach(build);
+ const profile=document.getElementById("profile");
+ if(profile&&!profile.querySelector(".kulshi-teacher-subnav")){
+  const panel=document.getElementById("teacherClassroomPanel");
+  if(panel){const nav=document.createElement("nav");nav.className="kulshi-section-subnav kulshi-teacher-subnav";nav.setAttribute("aria-label","قسم المدرسين");[["الغرف التعليمية","🎓",()=>panel.scrollIntoView({behavior:"smooth",block:"start"})],["الطلاب","👨‍🎓",()=>panel.scrollIntoView({behavior:"smooth",block:"start"})],["منتجاتي وإعلاناتي","📦",()=>document.getElementById("myStoreProducts")?.scrollIntoView({behavior:"smooth",block:"start"})]].forEach((it,i)=>{const b=document.createElement("button");b.type="button";b.textContent=it[1]+" "+it[0];if(!i)b.classList.add("active");b.onclick=()=>{nav.querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));it[2]();};nav.appendChild(b);});panel.parentNode.insertBefore(nav,panel);}}
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+// All navigation targets are present in the initial document. Avoid a body-wide
+// MutationObserver here: the app updates large feeds frequently and this observer
+// needlessly reran every navigation query on every DOM mutation.
+window.addEventListener("pageshow",init);
+})();
+</script>
+
 </body>
 
 <style id="alam-home-main-sections-unified-v4">
@@ -11633,18 +12095,29 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 (function(){
  "use strict";
  const categories=[
-  {id:"taxi",icon:"🚕",title:"التكسي والتوصيل",action:"transport"},
+  {id:"internet",icon:"🌐",title:"الإنترنت",action:"internet"},
+  {id:"balance",icon:"💳",title:"الرصيد",action:"wallet"},
+  {id:"bestsellers",icon:"🔥",title:"الأكثر مبيعاً",filter:"popular"},
+  {id:"donations",icon:"🤲",title:"التبرعات",action:"donations"},
+  {id:"programs",icon:"💻",title:"البرامج والألعاب",action:"games"},
+  {id:"entertainment",icon:"🎬",title:"الترفيه",action:"entertainment"},
+  {id:"sections-guide",icon:"🧭",title:"استخدام الأقسام",action:"guide"},
+  {id:"offers",icon:"🏷️",title:"الإعلانات والعروض",action:"offers"},
+  {id:"services",icon:"🛠️",title:"خدمات",action:"services"},
+  {id:"games",icon:"🎮",title:"ألعاب",action:"games"},
   {id:"doctors",icon:"🏥",title:"الأطباء والصحة",action:"doctor"},
   {id:"education",icon:"📚",title:"التعليم والتدريس",action:"teachers"},
   {id:"commerce",icon:"🛍️",title:"التجارة والأسواق",action:"trader"},
+  {id:"announcements",icon:"📢",title:"الإعلانات والمنشورات",action:"friday"},
+  {id:"restaurants",icon:"🍽️",title:"المطاعم والأطعمة",filter:"food"},
+  {id:"taxi",icon:"🚕",title:"التكسي والتوصيل",action:"transport"},
   {id:"offices",icon:"🏢",title:"المكاتب والخدمات",action:"office"},
   {id:"sports",icon:"⚽",title:"الرياضة والملاعب",action:"stadiums"},
-  {id:"restaurants",icon:"🍽️",title:"المطاعم والأطعمة",filter:"food"},
-  {id:"announcements",icon:"📢",title:"الإعلانات والمنشورات",action:"friday"},
   {id:"electronics",icon:"📱",title:"الإلكترونيات والهواتف",filter:"electronics"},
   {id:"vehicles",icon:"🚗",title:"السيارات والدراجات",filter:"vehicles"},
   {id:"realestate",icon:"🏡",title:"العقارات والمنازل",filter:"property"},
   {id:"solar",icon:"☀️",title:"الطاقة الشمسية",filter:"solar"},
+  {id:"complaints",icon:"📩",title:"الشكاوى",action:"feedback"},
   {id:"cosmetics",icon:"💄",title:"مستحضرات التجميل",filter:"beauty"},
   {id:"construction",icon:"🧱",title:"المواد الإنشائية والكهربائية",filter:"construction"}
  ];
@@ -11667,7 +12140,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   const home=$("home"),grid=$("kulshiHomeCategoryGrid");if(!home||!grid)return;
   const markup=ordered().map(c=>'<div role="button" tabindex="0" draggable="false" class="kulshi-home-category-card" data-kulshi-v2="'+c.id+'" aria-label="'+c.title+'"><span class="kulshi-category-icon" aria-hidden="true">'+c.icon+'</span><strong>'+c.title+'</strong></div>').join("");
   if(grid.dataset.kulshiV2!=="1"||grid.innerHTML!==markup){grid.innerHTML=markup;grid.dataset.kulshiV2="1";}
-  grid.hidden=false;grid.removeAttribute("hidden");grid.style.setProperty("display","grid","important");
+  grid.hidden=false;grid.removeAttribute("hidden");grid.style.setProperty("display","flex","important");
   const button=$("kulshiHomeArrangeButton");
   if(isAdmin&&!button){
    const b=document.createElement("button");b.id="kulshiHomeArrangeButton";b.type="button";b.className="kulshi-home-arrange-button";b.textContent="ترتيب الواجهة";b.addEventListener("click",toggleArrange);
@@ -11689,7 +12162,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   const home=$("home");if(home)blockOrder=stableBlocks().sort((x,y)=>{
    const ax=$(x),ay=$(y);return Number(ax?.style.order||0)-Number(ay?.style.order||0);
   });
-  order=["taxi",...order.filter(id=>id!=="taxi")];
+  /* Keep the saved category sequence without forcing Taxi to the first slot. */
   const payload={categoryOrder:order.slice(),homeBlockOrder:blockOrder.slice(),updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:user.uid};
   if(typeof db==="undefined"||!db)throw new Error("قاعدة البيانات غير متاحة حالياً");
   saveChain=saveChain.then(()=>db.collection("appSettings").doc("homeLayout").set(payload,{merge:true}));
@@ -11701,7 +12174,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
    try{
     const snap=await db.collection("appSettings").doc("homeLayout").get(),data=snap.exists?snap.data():{};
     if(validOrder(data.categoryOrder))order=data.categoryOrder.slice();
-    order=["taxi",...order.filter(id=>id!=="taxi")];
+    /* Keep the saved category sequence without forcing Taxi to the first slot. */
     if(Array.isArray(data.homeBlockOrder))blockOrder=data.homeBlockOrder.filter(x=>typeof x==="string"&&x.length<100);
    }catch(err){console.warn("Load shared homepage arrangement:",err);}
   }
@@ -11714,6 +12187,9 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   }else{arranging=true;paint();}
  }
  function runAction(c){
+  if(c.action==="wallet"){window.showPage("wallet");return;}
+  if(c.action==="feedback"){window.showPage("profile");setTimeout(()=>{const f=$("feedbackForm");if(f)f.scrollIntoView({behavior:"smooth",block:"start"});},250);return;}
+  if(c.action==="internet"||c.action==="donations"||c.action==="games"||c.action==="entertainment"||c.action==="guide"||c.action==="offers"||c.action==="services"){window.showPage("customer-ads");return;}
   if(c.action==="doctor"){window.dispatchEvent(new Event("kulshi:open-doctor-directory"));return;}
   if(c.action==="teachers"){if(typeof window.showPage==="function")window.showPage("profile");setTimeout(()=>{const p=$("teacherClassroomPanel");if(p){p.classList.remove("hidden");p.scrollIntoView({behavior:"smooth",block:"start"});}},350);return;}
   if(c.action==="trader"){if(typeof window.openCommunityListings==="function")window.openCommunityListings("trader");else window.showPage("communityListingsPage");return;}
@@ -12495,14 +12971,15 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   }
   var d1=divider("kulshiHomeDividerAfterAds","");
   var d2=divider("kulshiHomeDividerAfterCategories","kulshi-home-divider-after-categories");
+  const sections=home.querySelector(".kulshi-sections-box");
   if(ad.parentElement!==home)home.appendChild(ad);
-  if(grid.parentElement!==home)home.appendChild(grid);
+  if(sections&&sections.parentElement!==home)home.appendChild(sections);
   if(feed&&feed.parentElement!==home)home.appendChild(feed);
   if(ad.nextElementSibling!==d1)ad.insertAdjacentElement("afterend",d1);
-  if(d1.nextElementSibling!==grid)grid.parentElement.insertBefore(grid,d1.nextElementSibling);
-  if(grid.nextElementSibling!==d2)grid.insertAdjacentElement("afterend",d2);
+  if(sections&&d1.nextElementSibling!==sections)sections.parentElement.insertBefore(sections,d1.nextElementSibling);
+  if(sections&&sections.nextElementSibling!==d2)sections.insertAdjacentElement("afterend",d2);
   if(feed&&d2.nextElementSibling!==feed)d2.insertAdjacentElement("afterend",feed);
-  grid.hidden=false;grid.removeAttribute("hidden");grid.style.setProperty("display","grid","important");
+  grid.hidden=false;grid.removeAttribute("hidden");grid.style.setProperty("display","flex","important");
   if(feed){feed.hidden=false;feed.removeAttribute("hidden");feed.style.setProperty("display","block","important");}
   ad.hidden=false;ad.removeAttribute("hidden");ad.style.setProperty("display","flex","important");
  }
@@ -12800,59 +13277,24 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 #appView #home.page.active > #kulshiUnifiedFeed{display:block!important}
 </style>
 <script id="kulshi-home-visibility-guard-v1-script">
+/* Stability: avoid observing every subtree/style mutation; use explicit navigation events only. */
 (function(){
  "use strict";
- var app=document.getElementById("appView");
- var home=document.getElementById("home");
- var nav=document.getElementById("nav");
+ var app=document.getElementById("appView"),home=document.getElementById("home"),nav=document.getElementById("nav");
  if(!app||!home)return;
  function visible(el){return !!el&&!el.classList.contains("hidden")&&getComputedStyle(el).display!=="none";}
- function selectedHome(){
-  var b=nav&&nav.querySelector('button[data-go="home"]');
-  return !!(b&&b.classList.contains("active"));
- }
  function enforce(){
   if(!visible(app))return;
-  var login=document.getElementById("loginView");
-  if(login&&visible(login))return;
+  var login=document.getElementById("loginView");if(login&&visible(login))return;
   var active=app.querySelector(":scope > .page.active");
-  if(selectedHome()||!active){
-   app.querySelectorAll(":scope > .page").forEach(function(p){p.classList.toggle("active",p===home);});
-   if(nav)nav.querySelectorAll("button[data-go]").forEach(function(b){b.classList.toggle("active",b.dataset.go==="home");});
-   var back=document.getElementById("alamSectionBackWrap");if(back)back.hidden=true;
-  }
-  if(home.classList.contains("active")){
-   home.hidden=false;home.removeAttribute("hidden");
-   home.style.removeProperty("display");home.style.removeProperty("visibility");home.style.removeProperty("opacity");
-   ["kulshiHomeCategoryGrid","kulshiUnifiedFeed"].forEach(function(id){
-    var el=document.getElementById(id);
-    if(el&&el.parentElement===home){el.hidden=false;el.removeAttribute("hidden");el.style.removeProperty("visibility");el.style.removeProperty("opacity");}
-   });
-  }
+  if(!active){home.classList.add("active");home.hidden=false;}
  }
  var previous=window.showPage;
- window.showPage=function(id){
-  var result;
-  try{if(typeof previous==="function")result=previous.apply(this,arguments);}
-  catch(error){console.warn("Previous page controller recovered:",error);}
-  if(id==="home")requestAnimationFrame(enforce);
-  return result;
- };
- document.addEventListener("click",function(e){
-  if(e.target.closest('#nav button[data-go="home"]'))requestAnimationFrame(enforce);
- },true);
+ window.showPage=function(id){var result;if(typeof previous==="function")result=previous.apply(this,arguments);if(id==="home")requestAnimationFrame(enforce);return result;};
+ document.addEventListener("click",function(e){if(e.target.closest('#nav button[data-go="home"]'))requestAnimationFrame(enforce);},true);
  window.addEventListener("pageshow",enforce);
  document.addEventListener("visibilitychange",function(){if(!document.hidden)enforce();});
- if(window.MutationObserver){
-  var queued=false;
-  new MutationObserver(function(){
-   if(queued)return;queued=true;
-   requestAnimationFrame(function(){queued=false;if(selectedHome())enforce();});
-  }).observe(app,{subtree:true,childList:true,attributes:true,attributeFilter:["class","hidden","style"]});
-  if(nav)new MutationObserver(function(){if(selectedHome())requestAnimationFrame(enforce);})
-   .observe(nav,{subtree:true,attributes:true,attributeFilter:["class"]});
- }
- [250,1000,2500,5000].forEach(function(ms){setTimeout(enforce,ms);});
+ window.setTimeout(enforce,500);
 })();
 </script>
 
@@ -13000,7 +13442,7 @@ body:has(#loginView:not(.hidden)) #loginView #signInPanel{position:relative!impo
  function restore(){
   var home=document.getElementById("home"),grid=document.getElementById("kulshiHomeCategoryGrid");
   if(!home||!grid||!home.classList.contains("active"))return;
-  grid.hidden=false;grid.removeAttribute("hidden");grid.style.setProperty("display","grid","important");
+  grid.hidden=false;grid.removeAttribute("hidden");grid.style.setProperty("display","flex","important");
   var ids=["doctors","education","commerce","offices","taxi","sports","restaurants","announcements","electronics","vehicles","realestate","solar","cosmetics","construction"];
   if(grid.children.length===14){
    var current=[...grid.children].map(x=>x.dataset.kulshiV2);
@@ -13726,4 +14168,334 @@ body:has(#appView:not(.hidden)) #appView .page.active .empty{
  display:flex!important;visibility:visible!important;
 }
 #appView .page:not(#home) .alam-revenue-ad-bar{display:none!important;visibility:hidden!important}
+</style>
+
+
+<style id="kulshi-hide-duplicate-section-launchers-v1">
+/* Keep the square app/category launcher only on the main Home page.
+   Store, taxi/transport and orders retain their own page content and controls. */
+#appView .page:not(#home) .kulshi-sections-box,
+#appView .page:not(#home) .phone-section-grid,
+#appView .page:not(#home) .kulshi-phone-launcher,
+#appView .page:not(#home) .community-grid-five,
+#appView .page:not(#home) .community-grid-six,
+#appView .page:not(#home) .kulshi-home-category-grid,
+#appView .page:not(#home) .main-sections-grid,
+#appView .page:not(#home) .main-section-card {
+  display:none!important;visibility:hidden!important;max-height:0!important;
+  margin:0!important;padding:0!important;border:0!important;overflow:hidden!important;
+}
+</style>
+
+
+
+<style id="kulshi-hide-duplicate-section-launchers-v2">
+/* Reservation landing page: hide the square section launcher as requested. */
+#appView #bookings .phone-section-grid,
+#appView #bookings .kulshi-sections-box,
+#appView #bookings .main-sections-grid,
+#appView #bookings .main-section-card {
+  display:none!important;visibility:hidden!important;max-height:0!important;
+  margin:0!important;padding:0!important;border:0!important;overflow:hidden!important;
+}
+</style>
+
+
+<!-- KULSHI SECONDARY PAGES TOP-START LAYOUT FIX v1 -->
+<style id="kulshi-secondary-pages-top-start-fix-v1">
+/* Secondary destinations must use natural document flow, never fill the viewport
+   and push their first card to the bottom on short or tall mobile screens. */
+body:has(#appView:not(.hidden)) .shell{
+ min-height:0!important;
+ height:auto!important;
+}
+body:has(#appView:not(.hidden)) #appView.content{
+ display:block!important;
+ position:relative!important;
+ min-height:0!important;
+ height:auto!important;
+}
+body:has(#appView:not(.hidden)) #appView>.page.active:not(#home){
+ display:block!important;
+ position:relative!important;
+ inset:auto!important;
+ top:0!important;
+ transform:none!important;
+ float:none!important;
+ min-height:0!important;
+ height:auto!important;
+ max-height:none!important;
+ margin-block-start:0!important;
+ padding-block-start:0!important;
+ align-self:start!important;
+ justify-content:flex-start!important;
+ align-content:start!important;
+}
+body:has(#appView:not(.hidden)) #appView>.page.active:not(#home)>:first-child{
+ margin-block-start:0!important;
+}
+@media(max-width:700px){
+ body:has(#appView:not(.hidden)) #appView>.page.active:not(#home){
+  min-height:0!important;
+  height:auto!important;
+  padding-top:0!important;
+  padding-bottom:12px!important;
+ }
+}
+</style>
+
+
+<!-- KULSHI HOME CATEGORIES COMPACT SCROLL RAIL v1 -->
+<style id="kulshi-home-categories-compact-scroll-rail-v1">
+/* Homepage only: keep every category in one compact, horizontally scrollable
+   strip (about 2 cm tall) above posts instead of a long vertical category list. */
+#appView #home.page.active #kulshiHomeSubcategoryRail{
+ order:4!important;
+ display:block!important;
+ width:100%!important;
+ height:76px!important;
+ min-height:76px!important;
+ max-height:76px!important;
+ box-sizing:border-box!important;
+ margin:3px 0 7px!important;
+ padding:3px 0!important;
+ overflow:hidden!important;
+ border:1px solid #d7e3f0!important;
+ border-radius:9px!important;
+ background:#f3f7fc!important;
+}
+#appView #home.page.active #kulshiHomeSubcategoryTrack{
+ display:flex!important;
+ flex-direction:row!important;
+ flex-wrap:nowrap!important;
+ align-items:stretch!important;
+ justify-content:flex-start!important;
+ gap:5px!important;
+ width:100%!important;
+ height:100%!important;
+ max-height:none!important;
+ overflow-x:auto!important;
+ overflow-y:hidden!important;
+ padding:2px 5px!important;
+ box-sizing:border-box!important;
+ direction:rtl!important;
+ scroll-snap-type:x mandatory!important;
+ -webkit-overflow-scrolling:touch!important;
+ scrollbar-width:none!important;
+}
+#appView #home.page.active #kulshiHomeSubcategoryTrack::-webkit-scrollbar{display:none!important}
+#appView #home.page.active .kulshi-home-subcategory-item{
+ display:flex!important;
+ flex:0 0 94px!important;
+ width:94px!important;
+ min-width:94px!important;
+ height:64px!important;
+ min-height:64px!important;
+ max-height:64px!important;
+ flex-direction:column!important;
+ align-items:center!important;
+ justify-content:center!important;
+ gap:2px!important;
+ padding:3px 4px!important;
+ margin:0!important;
+ border:1px solid #d8e3f1!important;
+ border-radius:8px!important;
+ background:#fff!important;
+ box-shadow:none!important;
+ white-space:normal!important;
+ scroll-snap-align:start!important;
+}
+#appView #home.page.active .kulshi-home-subcategory-item .kulshi-sub-icon{
+ font-size:17px!important;
+ line-height:1!important;
+}
+#appView #home.page.active .kulshi-home-subcategory-item strong{
+ display:-webkit-box!important;
+ -webkit-line-clamp:2!important;
+ -webkit-box-orient:vertical!important;
+ overflow:hidden!important;
+ font-size:9px!important;
+ line-height:1.2!important;
+ text-align:center!important;
+}
+#appView #home.page.active .kulshi-home-subcategory-item small{display:none!important}
+#appView .page:not(#home) #kulshiHomeSubcategoryRail{display:none!important}
+@media(min-width:700px){
+ #appView #home.page.active .kulshi-home-subcategory-item{flex-basis:116px!important;width:116px!important;min-width:116px!important}
+}
+</style>
+
+
+
+<style id="kulshi-home-single-horizontal-two-visible-v2">
+/* One unified horizontal category panel, homepage only; two cards visible, scroll one-by-one. */
+#appView #home #kulshiHomeCategoryGrid{
+ display:flex!important;flex-flow:row nowrap!important;direction:rtl!important;align-items:stretch!important;
+ gap:0!important;width:100%!important;max-width:100%!important;min-height:0!important;height:auto!important;
+ overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-x:contain!important;
+ -webkit-overflow-scrolling:touch!important;scroll-snap-type:x mandatory!important;scrollbar-width:none!important;
+ margin:8px 0 10px!important;padding:5px!important;box-sizing:border-box!important;
+ border:1px solid #d6e2f0!important;border-radius:14px!important;
+ background:linear-gradient(180deg,#fff,#f2f7fd)!important;box-shadow:0 3px 12px #173e6812!important;
+}
+#appView #home #kulshiHomeCategoryGrid::-webkit-scrollbar{display:none!important}
+#appView #home #kulshiHomeCategoryGrid>.kulshi-home-category-card{
+ display:flex!important;flex:0 0 50%!important;width:50%!important;min-width:50%!important;max-width:50%!important;
+ min-height:78px!important;height:auto!important;flex-direction:column!important;align-items:center!important;
+ justify-content:center!important;gap:5px!important;margin:0!important;padding:7px 5px!important;
+ box-sizing:border-box!important;scroll-snap-align:start!important;
+ border:0!important;border-inline-start:1px solid #dce6f2!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;color:#17365a!important;
+}
+#appView #home #kulshiHomeCategoryGrid .kulshi-category-icon{display:grid!important;place-items:center!important;
+ width:34px!important;height:34px!important;flex:0 0 34px!important;border-radius:10px!important;
+ background:#e8f0f8!important;font-size:22px!important}
+#appView #home #kulshiHomeCategoryGrid .kulshi-home-category-card strong{
+ display:block!important;width:100%!important;font-size:11px!important;line-height:1.35!important;
+ text-align:center!important;white-space:normal!important;overflow-wrap:anywhere!important;color:#17365a!important}
+#appView #home #kulshiHomeCategoryGrid .kulshi-category-move{display:none!important}
+@media(min-width:700px){
+ #appView #home #kulshiHomeCategoryGrid{max-width:100%!important;justify-content:flex-start!important}
+ #appView #home #kulshiHomeCategoryGrid>.kulshi-home-category-card{flex-basis:50%!important;min-width:50%!important;max-width:50%!important}
+}
+</style>
+
+
+<!-- KULSHI FINAL HOME CATEGORY POSITION + HORIZONTAL RAIL FIX v4 -->
+<style id="kulshi-home-category-position-final-fix-v4">
+/* Final rules intentionally live at EOF so older layout rules cannot move the rail back down. */
+#appView #home.page.active{display:flex!important;flex-direction:column!important;gap:0!important}
+#appView #home.page.active>.alam-ad-banner,
+#appView #home.page.active>.alam-unified-ad-zone{order:1!important;flex:0 0 auto!important}
+#appView #home.page.active>.kulshi-sections-box{
+ order:2!important;display:block!important;visibility:visible!important;
+ position:sticky!important;top:0!important;z-index:60!important;
+ flex:0 0 auto!important;width:100%!important;min-width:0!important;
+ margin:0!important;padding:0!important;background:#f5f9fd!important;
+}
+#appView #home.page.active #kulshiHomeSubcategoryRail{display:none!important}
+#appView #home.page.active #kulshiHomeCategoryGrid{
+ display:flex!important;flex-flow:row nowrap!important;direction:rtl!important;
+ align-items:stretch!important;justify-content:flex-start!important;gap:0!important;
+ width:100%!important;max-width:100%!important;min-width:0!important;
+ height:88px!important;min-height:88px!important;max-height:88px!important;
+ overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-x:contain!important;
+ -webkit-overflow-scrolling:touch!important;scroll-snap-type:x mandatory!important;
+ scrollbar-width:none!important;box-sizing:border-box!important;
+ margin:0!important;padding:4px!important;border:1px solid #d6e2f0!important;
+ border-radius:12px!important;background:#fff!important;
+}
+#appView #home.page.active #kulshiHomeCategoryGrid::-webkit-scrollbar{display:none!important}
+#appView #home.page.active #kulshiHomeCategoryGrid>.kulshi-home-category-card{
+ display:flex!important;flex:0 0 50%!important;width:50%!important;
+ min-width:50%!important;max-width:50%!important;height:78px!important;
+ min-height:78px!important;max-height:78px!important;box-sizing:border-box!important;
+ flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ gap:3px!important;margin:0!important;padding:4px!important;overflow:hidden!important;
+ scroll-snap-align:start!important;border:0!important;border-inline-start:1px solid #dce6f2!important;
+ border-radius:0!important;background:#f7faff!important;box-shadow:none!important;
+}
+#appView #home.page.active #kulshiHomeCategoryGrid .kulshi-category-icon{
+ display:grid!important;place-items:center!important;flex:0 0 30px!important;
+ width:30px!important;height:30px!important;min-width:30px!important;
+ margin:0!important;font-size:20px!important;line-height:1!important;
+}
+#appView #home.page.active #kulshiHomeCategoryGrid .kulshi-home-category-card strong{
+ display:block!important;width:100%!important;max-width:100%!important;
+ margin:0!important;font-size:10px!important;line-height:1.25!important;
+ font-weight:900!important;text-align:center!important;white-space:normal!important;
+ overflow-wrap:anywhere!important;color:#17365a!important;
+}
+#appView #home.page.active #kulshiHomeCategoryGrid .kulshi-home-category-card small{display:none!important}
+@media(min-width:700px){
+ #appView #home.page.active #kulshiHomeCategoryGrid>.kulshi-home-category-card{flex-basis:50%!important;min-width:50%!important;max-width:50%!important}
+}
+</style>
+
+
+<!-- KULSHI USER REPORTED LAYOUT REPAIR v5: unified sections, top destinations, real header -->
+<style id="kulshi-user-layout-repair-v5">
+body:has(#appView:not(.hidden)) .shell>header.top{display:block!important;visibility:visible!important;opacity:1!important;position:relative!important;height:auto!important;max-height:none!important;margin:0!important;padding:7px 10px!important;overflow:visible!important;border:0!important;border-bottom:1px solid #d8e3f0!important;border-radius:0 0 12px 12px!important;background:#fff!important;box-shadow:0 2px 10px #102b4a10!important}
+body:has(#appView:not(.hidden)) .shell>.top .toprow{display:grid!important;grid-template-columns:46px minmax(0,1fr) auto!important;grid-template-rows:46px!important;align-items:center!important;gap:8px!important;min-height:46px!important;height:46px!important;direction:rtl!important}
+body:has(#appView:not(.hidden)) .toprow #bashaSideTools{grid-column:1!important;grid-row:1!important;position:static!important;inset:auto!important;display:flex!important;visibility:visible!important;width:46px!important;height:46px!important;flex:0 0 46px!important;align-items:center!important;justify-content:center!important;margin:0!important}
+body:has(#appView:not(.hidden)) .toprow #bashaMenuToggle{display:grid!important;place-items:center!important;width:42px!important;height:42px!important;border:1px solid #cbd9e8!important;border-radius:12px!important;background:#edf4fc!important;color:#174ea6!important;font-size:23px!important;box-shadow:0 2px 7px #102b4a12!important}
+body:has(#appView:not(.hidden)) .toprow .brand{grid-column:2!important;grid-row:1!important;justify-self:center!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;min-width:0!important;margin:0!important}
+body:has(#appView:not(.hidden)) .toprow .brand .logo{display:grid!important;place-items:center!important;width:38px!important;height:38px!important;min-width:38px!important;border-radius:10px!important;background:#eef5ff!important;overflow:hidden!important}
+body:has(#appView:not(.hidden)) .toprow .brand .logo img{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important}
+body:has(#appView:not(.hidden)) .toprow .brand .kulshi-header-brand-name{display:block!important;color:#123b70!important;font-size:19px!important;font-weight:900!important;white-space:nowrap!important;line-height:1.2!important}
+body:has(#appView:not(.hidden)) .toprow .kulshi-header-socials{grid-column:3!important;grid-row:1!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:5px!important;visibility:visible!important;opacity:1!important}
+body:has(#appView:not(.hidden)) .toprow .kulshi-header-socials a{display:grid!important;place-items:center!important;width:29px!important;height:29px!important;border-radius:50%!important;color:#fff!important;text-decoration:none!important;font-weight:900!important}
+body:has(#appView:not(.hidden)) .top .kulshi-home-heading,body:has(#appView:not(.hidden)) .toprow #kulshiSocialMenuToggle{display:none!important}
+body:has(#appView:not(.hidden)) #appView.content{padding:0 8px calc(86px + env(safe-area-inset-bottom))!important}
+#kulshiPrimaryTopNav{position:sticky!important;top:0!important;z-index:75!important;display:flex!important;flex-flow:row nowrap!important;align-items:stretch!important;gap:6px!important;width:100%!important;max-width:100%!important;margin:0 0 8px!important;padding:7px 5px!important;overflow-x:auto!important;background:#f3f7fc!important;border:1px solid #d9e4f1!important;border-radius:0 0 12px 12px!important;box-sizing:border-box!important;scrollbar-width:none!important;-webkit-overflow-scrolling:touch!important}
+#kulshiPrimaryTopNav::-webkit-scrollbar{display:none!important}
+#kulshiPrimaryTopNav button{display:flex!important;flex:1 0 76px!important;min-width:76px!important;min-height:43px!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;padding:4px 5px!important;border:1px solid #d7e3f0!important;border-radius:9px!important;background:#fff!important;color:#17406d!important;font-size:10px!important;font-weight:900!important;white-space:nowrap!important}
+#kulshiPrimaryTopNav button span{font-size:17px!important;line-height:1.1!important}
+#appView #home.page.active #kulshiHomeSubcategoryRail{display:none!important;visibility:hidden!important;height:0!important;max-height:0!important;margin:0!important;padding:0!important}
+#appView #home.page.active>.kulshi-sections-box{display:block!important;visibility:visible!important;position:relative!important;order:2!important;flex:0 0 auto!important;width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;margin:0 0 9px!important;padding:7px!important;border:1px solid #d6e2f0!important;border-radius:13px!important;background:#fff!important;box-shadow:0 2px 10px #173e6810!important}
+#appView #home.page.active #kulshiHomeCategoryGrid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-flow:row!important;grid-auto-rows:minmax(64px,auto)!important;gap:5px!important;width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;overflow-x:visible!important;overflow-y:visible!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;box-sizing:border-box!important}
+#appView #home.page.active #kulshiHomeCategoryGrid>.kulshi-home-category-card{display:flex!important;flex:initial!important;width:100%!important;min-width:0!important;max-width:none!important;min-height:64px!important;height:auto!important;max-height:none!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;margin:0!important;padding:5px 3px!important;overflow:hidden!important;border:1px solid #e0e8f2!important;border-radius:9px!important;background:#f6f9fd!important;color:#173b65!important;box-shadow:none!important}
+#appView #home.page.active #kulshiHomeCategoryGrid .kulshi-category-icon{display:grid!important;place-items:center!important;flex:0 0 27px!important;width:27px!important;height:27px!important;min-width:27px!important;margin:0!important;border-radius:8px!important;background:#e9f1fb!important;font-size:19px!important;line-height:1!important}
+#appView #home.page.active #kulshiHomeCategoryGrid .kulshi-home-category-card strong{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;margin:0!important;color:#173b65!important;font-size:clamp(8px,2.4vw,10px)!important;font-weight:900!important;line-height:1.3!important;text-align:center!important;white-space:normal!important;overflow-wrap:anywhere!important}
+@media(min-width:700px){#appView #home.page.active #kulshiHomeCategoryGrid{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:8px!important}#appView #home.page.active #kulshiHomeCategoryGrid>.kulshi-home-category-card{min-height:78px!important}}
+</style>
+<script id="kulshi-user-layout-repair-v5-script">
+/* Duplicate top navigation retired. The single six-item bottom dock is authoritative. */
+</script>
+
+
+<!-- KULSHI FINAL APP-LAUNCHER OVERRIDE: last in cascade -->
+<style id="kulshi-final-app-launcher-stability-20261225">
+#appView #kulshiPrimaryTopNav{display:none!important;visibility:hidden!important;height:0!important;max-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important}
+#appView #home.page.active #kulshiHomeCategoryGrid{
+ display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ grid-auto-flow:row!important;grid-auto-rows:auto!important;gap:7px!important;
+ width:100%!important;max-width:100%!important;height:auto!important;min-height:0!important;
+ max-height:none!important;overflow:visible!important;overflow-x:visible!important;overflow-y:visible!important;
+ margin:7px 0 10px!important;padding:7px!important;box-sizing:border-box!important;direction:rtl!important;
+}
+#appView #home.page.active #kulshiHomeCategoryGrid>.kulshi-home-category-card{
+ display:flex!important;flex:initial!important;flex-direction:column!important;
+ align-items:center!important;justify-content:center!important;gap:6px!important;
+ width:100%!important;min-width:0!important;max-width:none!important;
+ height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:1/1!important;
+ margin:0!important;padding:6px 3px!important;box-sizing:border-box!important;overflow:hidden!important;
+ border:1px solid #dce7f4!important;border-radius:13px!important;
+ background:linear-gradient(155deg,#fff,#f1f6fd)!important;color:#173b60!important;
+ box-shadow:0 2px 8px rgba(15,45,80,.07)!important;text-align:center!important;
+}
+#appView #home.page.active #kulshiHomeCategoryGrid .kulshi-category-icon{
+ display:grid!important;place-items:center!important;flex:0 0 38px!important;
+ width:38px!important;height:38px!important;min-width:38px!important;
+ border-radius:12px!important;background:#e7f1ff!important;color:#1e40af!important;
+ font-size:23px!important;line-height:1!important;
+}
+#appView #home.page.active #kulshiHomeCategoryGrid .kulshi-home-category-card strong{
+ display:block!important;width:100%!important;max-width:100%!important;margin:0!important;
+ color:#173b60!important;font-size:clamp(9px,2.5vw,11px)!important;font-weight:900!important;
+ line-height:1.3!important;text-align:center!important;white-space:normal!important;overflow-wrap:anywhere!important;
+}
+#appView #home.page.active #kulshiHomeCategoryGrid .kulshi-home-category-card small{display:none!important}
+#appView #home.page.active #kulshiUnifiedFeed{width:100%!important;min-width:0!important;overflow:visible!important}
+#appView #home.page.active{overflow-x:hidden!important;overscroll-behavior-y:contain!important}
+@media(min-width:650px){#appView #home.page.active #kulshiHomeCategoryGrid{grid-template-columns:repeat(6,minmax(0,1fr))!important;max-width:980px!important;margin-inline:auto!important}}
+@media(max-width:360px){#appView #home.page.active #kulshiHomeCategoryGrid{gap:5px!important;padding:5px!important}#appView #home.page.active #kulshiHomeCategoryGrid .kulshi-category-icon{flex-basis:32px!important;width:32px!important;height:32px!important;min-width:32px!important;font-size:19px!important}}
+</style>
+
+
+<!-- KULSHI INDEPENDENT PHONE-STYLE MAIN SECTIONS DIRECTORY -->
+<style id="kulshi-independent-main-sections-directory-v1">
+/* Keep the home screen uncluttered; all primary sections live in their own app-drawer page. */
+#appView #home #kulshiHomeCategoryGrid,
+#appView #home .kulshi-sections-box{display:none!important;visibility:hidden!important;height:0!important;max-height:0!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important}
+#appView #mainSectionsPage.page.active{display:block!important;visibility:visible!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;padding:12px 8px 24px!important}
+#appView #mainSectionsPage .kulshi-main-app-drawer{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-flow:row!important;gap:12px 8px!important;width:100%!important;max-width:100%!important;margin:12px 0!important;padding:8px 4px!important;overflow:visible!important}
+#appView #mainSectionsPage .kulshi-main-app-drawer .phone-section-icon{display:flex!important;visibility:visible!important;opacity:1!important;position:relative!important;min-width:0!important;width:100%!important;min-height:94px!important;height:auto!important;max-height:none!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:8px!important;padding:10px 4px!important;border:1px solid #d7e5f5!important;border-radius:17px!important;background:linear-gradient(155deg,#fff,#edf4ff)!important;color:#173b65!important;box-shadow:0 3px 10px #173e6812!important;text-align:center!important}
+#appView #mainSectionsPage .kulshi-main-app-drawer .phone-section-icon span{display:grid!important;place-items:center!important;width:46px!important;height:46px!important;min-width:46px!important;border-radius:14px!important;background:#e4efff!important;color:#174ea6!important;font-size:27px!important;line-height:1!important}
+#appView #mainSectionsPage .kulshi-main-app-drawer .phone-section-icon b{display:block!important;width:100%!important;color:#173b65!important;font-size:11px!important;font-weight:900!important;line-height:1.35!important;white-space:normal!important;overflow-wrap:anywhere!important}
+#appView #mainSectionsPage .kulshi-main-app-drawer .phone-section-icon:active{transform:scale(.96)!important}
+#appView #mainSectionsPage .section-head{align-items:center!important;gap:8px!important;margin:4px 2px 10px!important}
+#appView #mainSectionsPage .section-head h3{color:#174ea6!important;font-size:17px!important}
+@media(max-width:360px){#appView #mainSectionsPage .kulshi-main-app-drawer{gap:9px 6px!important;padding:5px 2px!important}#appView #mainSectionsPage .kulshi-main-app-drawer .phone-section-icon{min-height:86px!important;padding:8px 2px!important}#appView #mainSectionsPage .kulshi-main-app-drawer .phone-section-icon span{width:40px!important;height:40px!important;min-width:40px!important;font-size:23px!important}#appView #mainSectionsPage .kulshi-main-app-drawer .phone-section-icon b{font-size:10px!important}}
+@media(min-width:700px){#appView #mainSectionsPage .kulshi-main-app-drawer{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:15px!important;max-width:980px!important;margin-inline:auto!important}#appView #mainSectionsPage .kulshi-main-app-drawer .phone-section-icon{min-height:112px!important}}
 </style>
