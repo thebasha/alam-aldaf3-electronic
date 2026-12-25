@@ -1650,20 +1650,28 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
  <div id="alamSectionBackWrap" dir="rtl" hidden><button id="alamSectionBackButton" type="button" onclick="goBackPage()" aria-label="الرجوع إلى القسم السابق">→ رجوع</button></div>
  <section id="home" class="page active" aria-label="الصفحة الرئيسية">
   <section class="kulshi-sections-box" aria-label="الأقسام الرئيسية المعتمدة">
-   <div class="section-head"><h3>أقسام كلشي يمك</h3><span class="muted">12 قسماً رئيسياً</span></div>
-   <div class="phone-section-grid kulshi-phone-launcher" id="kulshiHomeCategoryGrid" aria-label="الأقسام الرئيسية الاثنا عشر">
+   <div class="section-head"><h3>أقسام كلشي يمك</h3><span class="muted">جميع أقسام التطبيق</span></div>
+   <div class="phone-section-grid kulshi-phone-launcher" id="kulshiHomeCategoryGrid" aria-label="جميع أقسام التطبيق">
     <button class="phone-section-icon" type="button" onclick="showPage('customer-ads')"><span>🛍️</span><b>تسوق ومنتجات</b></button>
     <button class="phone-section-icon" type="button" onclick="showPage('transport')"><span>🚕</span><b>تكسي وتوصيل</b></button>
-    <button class="phone-section-icon" type="button" onclick="showPage('doctorDirectoryPage');directory('doctor')"><span>🩺</span><b>أطباء وصيدليات</b></button>
-    <button class="phone-section-icon" type="button" onclick="openCommunityListings('trader')"><span>🏪</span><b>تجار ومحلات</b></button>
-    <button class="phone-section-icon" type="button" onclick="openCommunityListings('office')"><span>🏢</span><b>مكاتب وخدمات</b></button>
+    <button class="phone-section-icon" type="button" onclick="showPage('doctorDirectoryPage');directory('doctor')"><span>🩺</span><b>الأطباء</b></button>
+    <button class="phone-section-icon" type="button" onclick="openCommunityListings('trader')"><span>🏪</span><b>التجار والمحلات</b></button>
+    <button class="phone-section-icon" type="button" onclick="openCommunityListings('office')"><span>🏢</span><b>المكاتب والخدمات</b></button>
     <button class="phone-section-icon" type="button" onclick="showPage('customer-ads');setTimeout(()=>document.querySelector('[data-home-cat=solar_panels]')?.click(),120)"><span>☀️</span><b>طاقة شمسية وكهربائيات</b></button>
-    <button class="phone-section-icon" type="button" onclick="showPage('customer-ads');setTimeout(()=>document.querySelector('[data-home-cat=property]')?.click(),120)"><span>🏠</span><b>عقارات وبناء</b></button>
-    <button class="phone-section-icon" type="button" onclick="showPage('alamWorkTransportPage');setTimeout(()=>document.querySelector('[data-aw-mode=jobs]')?.click(),120)"><span>💼</span><b>وظائف وفرص عمل</b></button>
-    <button class="phone-section-icon" type="button" onclick="showPage('stadiumsPage');window.loadStadiumsPage&&window.loadStadiumsPage()"><span>⚽</span><b>ملاعب وحجوزات</b></button>
-    <button class="phone-section-icon" type="button" onclick="showPage('fridayMarketPage')"><span>📰</span><b>سوق جمعة</b></button>
-    <button class="phone-section-icon" type="button" onclick="showPage('home');alert('المساعد الذكي قيد التجهيز.')"><span>🤖</span><b>مساعد ذكي</b></button>
-    <button class="phone-section-icon" type="button" onclick="showPage('profile')"><span>🎓</span><b>المدرسين</b></button>
+    <button class="phone-section-icon" type="button" onclick="showPage('customer-ads');setTimeout(()=>document.querySelector('[data-home-cat=property]')?.click(),120)"><span>🏠</span><b>العقارات والمنازل</b></button>
+    <button class="phone-section-icon" type="button" onclick="showPage('alamWorkTransportPage');setTimeout(()=>document.querySelector('[data-aw-mode=jobs]')?.click(),120)"><span>💼</span><b>العمل والوظائف</b></button>
+    <button class="phone-section-icon" type="button" onclick="showPage('stadiumsPage');window.loadStadiumsPage&&window.loadStadiumsPage()"><span>⚽</span><b>الملاعب والحجوزات</b></button>
+    <button class="phone-section-icon" type="button" onclick="showPage('fridayMarketPage')"><span>📰</span><b>سوق الجمعة والمنشورات</b></button>
+    <button class="phone-section-icon" type="button" onclick="showPage('kulshiAiAssistantPage')"><span>🤖</span><b>المساعد الذكي</b></button>
+    <button class="phone-section-icon" type="button" onclick="showPage('profile');setTimeout(()=>{const p=document.getElementById('teacherClassroomPanel');if(p){p.classList.remove('hidden');p.scrollIntoView({behavior:'smooth',block:'start'});}},350)"><span>🎓</span><b>المدرسون والطلاب</b></button>
+    <button class="phone-section-icon" type="button" onclick="showPage('customer-ads');setTimeout(()=>document.querySelector('[data-home-cat=food]')?.click(),120)"><span>🍽️</span><b>المطاعم والأطعمة</b></button>
+    <button class="phone-section-icon" type="button" onclick="showPage('pharmacyDirectoryPage')"><span>💊</span><b>الصيدليات</b></button>
+    <button class="phone-section-icon" type="button" onclick="showPage('medicalRequestsPage')"><span>📋</span><b>الطلبات الطبية والحجوزات</b></button>
+    <button class="phone-section-icon" type="button" onclick="showPage('spareParts')"><span>🛠️</span><b>قطع الغيار والصيانة</b></button>
+    <button class="phone-section-icon" type="button" onclick="showPage('customer-ads');setTimeout(()=>document.querySelector('[data-home-cat=accessories]')?.click(),120)"><span>📱</span><b>الهواتف والإكسسوارات</b></button>
+    <button class="phone-section-icon" type="button" onclick="showPage('customer-ads');setTimeout(()=>document.querySelector('[data-home-cat=vehicles]')?.click(),120)"><span>🚗</span><b>السيارات والدراجات</b></button>
+    <button class="phone-section-icon" type="button" onclick="showPage('customer-ads');setTimeout(()=>document.querySelector('[data-home-cat=food]')?.click(),120)"><span>🥬</span><b>المواد الغذائية</b></button>
+    <button class="phone-section-icon" type="button" onclick="showPage('orders')"><span>📦</span><b>طلباتي ومتابعة الطلبات</b></button>
    </div>
   </section>
   <div hidden aria-hidden="true">
