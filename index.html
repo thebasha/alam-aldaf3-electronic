@@ -13127,59 +13127,24 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 #appView #home.page.active > #kulshiUnifiedFeed{display:block!important}
 </style>
 <script id="kulshi-home-visibility-guard-v1-script">
+/* Stability: avoid observing every subtree/style mutation; use explicit navigation events only. */
 (function(){
  "use strict";
- var app=document.getElementById("appView");
- var home=document.getElementById("home");
- var nav=document.getElementById("nav");
+ var app=document.getElementById("appView"),home=document.getElementById("home"),nav=document.getElementById("nav");
  if(!app||!home)return;
  function visible(el){return !!el&&!el.classList.contains("hidden")&&getComputedStyle(el).display!=="none";}
- function selectedHome(){
-  var b=nav&&nav.querySelector('button[data-go="home"]');
-  return !!(b&&b.classList.contains("active"));
- }
  function enforce(){
   if(!visible(app))return;
-  var login=document.getElementById("loginView");
-  if(login&&visible(login))return;
+  var login=document.getElementById("loginView");if(login&&visible(login))return;
   var active=app.querySelector(":scope > .page.active");
-  if(selectedHome()||!active){
-   app.querySelectorAll(":scope > .page").forEach(function(p){p.classList.toggle("active",p===home);});
-   if(nav)nav.querySelectorAll("button[data-go]").forEach(function(b){b.classList.toggle("active",b.dataset.go==="home");});
-   var back=document.getElementById("alamSectionBackWrap");if(back)back.hidden=true;
-  }
-  if(home.classList.contains("active")){
-   home.hidden=false;home.removeAttribute("hidden");
-   home.style.removeProperty("display");home.style.removeProperty("visibility");home.style.removeProperty("opacity");
-   ["kulshiHomeCategoryGrid","kulshiUnifiedFeed"].forEach(function(id){
-    var el=document.getElementById(id);
-    if(el&&el.parentElement===home){el.hidden=false;el.removeAttribute("hidden");el.style.removeProperty("visibility");el.style.removeProperty("opacity");}
-   });
-  }
+  if(!active){home.classList.add("active");home.hidden=false;}
  }
  var previous=window.showPage;
- window.showPage=function(id){
-  var result;
-  try{if(typeof previous==="function")result=previous.apply(this,arguments);}
-  catch(error){console.warn("Previous page controller recovered:",error);}
-  if(id==="home")requestAnimationFrame(enforce);
-  return result;
- };
- document.addEventListener("click",function(e){
-  if(e.target.closest('#nav button[data-go="home"]'))requestAnimationFrame(enforce);
- },true);
+ window.showPage=function(id){var result;if(typeof previous==="function")result=previous.apply(this,arguments);if(id==="home")requestAnimationFrame(enforce);return result;};
+ document.addEventListener("click",function(e){if(e.target.closest('#nav button[data-go="home"]'))requestAnimationFrame(enforce);},true);
  window.addEventListener("pageshow",enforce);
  document.addEventListener("visibilitychange",function(){if(!document.hidden)enforce();});
- if(window.MutationObserver){
-  var queued=false;
-  new MutationObserver(function(){
-   if(queued)return;queued=true;
-   requestAnimationFrame(function(){queued=false;if(selectedHome())enforce();});
-  }).observe(app,{subtree:true,childList:true,attributes:true,attributeFilter:["class","hidden","style"]});
-  if(nav)new MutationObserver(function(){if(selectedHome())requestAnimationFrame(enforce);})
-   .observe(nav,{subtree:true,attributes:true,attributeFilter:["class"]});
- }
- [250,1000,2500,5000].forEach(function(ms){setTimeout(enforce,ms);});
+ window.setTimeout(enforce,500);
 })();
 </script>
 
@@ -14325,21 +14290,5 @@ body:has(#appView:not(.hidden)) #appView.content{padding:0 8px calc(86px + env(s
 @media(min-width:700px){#appView #home.page.active #kulshiHomeCategoryGrid{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:8px!important}#appView #home.page.active #kulshiHomeCategoryGrid>.kulshi-home-category-card{min-height:78px!important}}
 </style>
 <script id="kulshi-user-layout-repair-v5-script">
-(function(){
- "use strict";
- function installTopNav(){
-  const app=document.getElementById("appView");if(!app||document.getElementById("kulshiPrimaryTopNav"))return;
-  const nav=document.createElement("nav");nav.id="kulshiPrimaryTopNav";nav.setAttribute("aria-label","التنقل السريع");
-  nav.innerHTML='<button type="button" data-page="transport"><span>🚕</span>التكسي</button><button type="button" data-page="orders"><span>📋</span>الطلبات</button><button type="button" data-page="cart"><span>🛒</span>سلة المنتجات</button><button type="button" data-page="bookings"><span>📅</span>الحجوزات</button>';
-  nav.addEventListener("click",function(e){const button=e.target.closest("button[data-page]");if(button&&typeof window.showPage==="function")window.showPage(button.getAttribute("data-page"));});
-  const back=app.querySelector("#alamSectionBackWrap");if(back)back.insertAdjacentElement("afterend",nav);else app.insertAdjacentElement("afterbegin",nav);
- }
- function dedupeHomeCategoryCards(){
-  const grid=document.getElementById("kulshiHomeCategoryGrid");if(!grid)return;const seen=new Set();
-  Array.from(grid.querySelectorAll(":scope > [data-kulshi-v2]")).forEach(card=>{const key=card.getAttribute("data-kulshi-v2");if(key&&seen.has(key))card.remove();else if(key)seen.add(key);});
- }
- function start(){installTopNav();dedupeHomeCategoryCards();}
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
- new MutationObserver(function(){installTopNav();dedupeHomeCategoryCards();}).observe(document.documentElement,{childList:true,subtree:true});
-})();
+/* Duplicate top navigation retired. The single six-item bottom dock is authoritative. */
 </script>
