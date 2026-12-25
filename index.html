@@ -9766,6 +9766,33 @@ body:has(#appView:not(.hidden)) .shell>.top:after{display:none!important;content
 })();
 </script>
 
+
+<!-- KULSHI PRODUCT / POST / CATEGORY DIMENSIONS FROM USER REFERENCE -->
+<style id="kulshi-reference-card-dimensions-v1">
+#appView #home .store-grid,#appView #home #homeCustomerListingsPreview .store-grid,#appView #home #homeCustomerListings .store-grid,#appView #store .store-grid,#appView #store #homeCustomerListings .store-grid{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;align-items:stretch!important;
+}
+#appView #home .store-grid>.store-item,#appView #home #homeCustomerListingsPreview .store-item,#appView #home #homeCustomerListings .store-item,#appView #store .store-grid>.store-item,#appView #store #homeCustomerListings .store-item{
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;min-width:0!important;width:100%!important;min-height:0!important;height:auto!important;padding:7px!important;gap:6px!important;overflow:hidden!important;border-radius:14px!important;box-sizing:border-box!important;
+}
+#appView #home .store-grid>.store-item>img,#appView #home #homeCustomerListingsPreview .store-item img,#appView #home #homeCustomerListings .store-item img,#appView #store .store-grid>.store-item>img,#appView #store #homeCustomerListings .store-item img{
+ display:block!important;width:100%!important;height:auto!important;min-height:0!important;aspect-ratio:3/4!important;object-fit:contain!important;object-position:center!important;flex:0 0 auto!important;margin:0!important;border-radius:10px!important;background:#f4f7fb!important;
+}
+#appView .post-card img,#appView .listing-card img,#appView .product-card img,#appView #appContentFeed .panel img{
+ width:100%!important;height:auto!important;min-height:0!important;aspect-ratio:3/4!important;object-fit:contain!important;object-position:center!important;background:#f4f7fb!important;border-radius:10px!important;
+}
+#appView #home #kulshiHomeCategoryGrid>.kulshi-home-category-card,#appView #mainSectionsPage .main-section-card{
+ aspect-ratio:3/4!important;min-height:0!important;height:auto!important;align-self:stretch!important;box-sizing:border-box!important;
+}
+#appView #mainSectionsPage .main-sections-grid{grid-auto-rows:1fr!important;align-items:stretch!important}
+@media(min-width:600px){
+ #appView #home .store-grid,#appView #home #homeCustomerListingsPreview .store-grid,#appView #home #homeCustomerListings .store-grid,#appView #store .store-grid,#appView #store #homeCustomerListings .store-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important}
+}
+@media(min-width:1024px){
+ #appView #home .store-grid,#appView #home #homeCustomerListingsPreview .store-grid,#appView #home #homeCustomerListings .store-grid,#appView #store .store-grid,#appView #store #homeCustomerListings .store-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px!important}
+}
+</style>
+
 </body>
 
 <style id="alam-home-main-sections-unified-v4">
