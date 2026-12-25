@@ -92,5 +92,6 @@ html,body{min-height:100%!important;height:auto!important;overflow-x:hidden!impo
 
 /* Categories are listed on the homepage only; keep the legacy directory page free of duplicate tiles. */
 #appView #mainSectionsPage .main-sections-grid,
+#appView #mainSectionsPage .section-head,
 #appView #mainSectionsPage #kulshiSectionOrderControls,
 #appView #mainSectionsPage>.notice{display:none!important}
