@@ -14030,3 +14030,47 @@ body:has(#appView:not(.hidden)) #appView .page.active .empty{
   margin:0!important;padding:0!important;border:0!important;overflow:hidden!important;
 }
 </style>
+
+
+<!-- KULSHI SECONDARY PAGES TOP-START LAYOUT FIX v1 -->
+<style id="kulshi-secondary-pages-top-start-fix-v1">
+/* Secondary destinations must use natural document flow, never fill the viewport
+   and push their first card to the bottom on short or tall mobile screens. */
+body:has(#appView:not(.hidden)) .shell{
+ min-height:0!important;
+ height:auto!important;
+}
+body:has(#appView:not(.hidden)) #appView.content{
+ display:block!important;
+ position:relative!important;
+ min-height:0!important;
+ height:auto!important;
+}
+body:has(#appView:not(.hidden)) #appView>.page.active:not(#home){
+ display:block!important;
+ position:relative!important;
+ inset:auto!important;
+ top:0!important;
+ transform:none!important;
+ float:none!important;
+ min-height:0!important;
+ height:auto!important;
+ max-height:none!important;
+ margin-block-start:0!important;
+ padding-block-start:0!important;
+ align-self:start!important;
+ justify-content:flex-start!important;
+ align-content:start!important;
+}
+body:has(#appView:not(.hidden)) #appView>.page.active:not(#home)>:first-child{
+ margin-block-start:0!important;
+}
+@media(max-width:700px){
+ body:has(#appView:not(.hidden)) #appView>.page.active:not(#home){
+  min-height:0!important;
+  height:auto!important;
+  padding-top:0!important;
+  padding-bottom:12px!important;
+ }
+}
+</style>
