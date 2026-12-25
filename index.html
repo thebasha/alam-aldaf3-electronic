@@ -9829,6 +9829,58 @@ body:has(#appView:not(.hidden)) .shell>.top:after{display:none!important;content
 }
 </style>
 
+
+<!-- KULSHI FINAL HOME CATEGORY POSITION + HORIZONTAL RAIL FIX -->
+<style id="kulshi-home-category-position-final-fix-v3">
+/* Keep the homepage shortcuts directly below the ad and before all feed content. */
+#appView #home.page.active{display:flex!important;flex-direction:column!important;gap:0!important}
+#appView #home.page.active>.alam-ad-banner,
+#appView #home.page.active>.alam-unified-ad-zone{order:1!important;flex:0 0 auto!important}
+#appView #home.page.active>.kulshi-sections-box{
+ order:2!important;display:block!important;visibility:visible!important;
+ position:sticky!important;top:0!important;z-index:60!important;
+ flex:0 0 auto!important;width:100%!important;min-width:0!important;
+ margin:0!important;padding:0!important;background:#f5f9fd!important;
+}
+#appView #home.page.active #kulshiHomeSubcategoryRail{display:none!important}
+#appView #home.page.active #kulshiHomeCategoryGrid{
+ display:flex!important;flex-flow:row nowrap!important;direction:rtl!important;
+ align-items:stretch!important;justify-content:flex-start!important;gap:0!important;
+ width:100%!important;max-width:100%!important;min-width:0!important;
+ height:88px!important;min-height:88px!important;max-height:88px!important;
+ overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-x:contain!important;
+ -webkit-overflow-scrolling:touch!important;scroll-snap-type:x mandatory!important;
+ scrollbar-width:none!important;box-sizing:border-box!important;
+ margin:0!important;padding:4px!important;border:1px solid #d6e2f0!important;
+ border-radius:12px!important;background:#fff!important;
+}
+#appView #home.page.active #kulshiHomeCategoryGrid::-webkit-scrollbar{display:none!important}
+#appView #home.page.active #kulshiHomeCategoryGrid>.kulshi-home-category-card{
+ display:flex!important;flex:0 0 50%!important;width:50%!important;
+ min-width:50%!important;max-width:50%!important;height:78px!important;
+ min-height:78px!important;max-height:78px!important;box-sizing:border-box!important;
+ flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ gap:3px!important;margin:0!important;padding:4px!important;overflow:hidden!important;
+ scroll-snap-align:start!important;border:0!important;border-inline-start:1px solid #dce6f2!important;
+ border-radius:0!important;background:#f7faff!important;box-shadow:none!important;
+}
+#appView #home.page.active #kulshiHomeCategoryGrid .kulshi-category-icon{
+ display:grid!important;place-items:center!important;flex:0 0 30px!important;
+ width:30px!important;height:30px!important;min-width:30px!important;
+ margin:0!important;font-size:20px!important;line-height:1!important;
+}
+#appView #home.page.active #kulshiHomeCategoryGrid .kulshi-home-category-card strong{
+ display:block!important;width:100%!important;max-width:100%!important;
+ margin:0!important;font-size:10px!important;line-height:1.25!important;
+ font-weight:900!important;text-align:center!important;white-space:normal!important;
+ overflow-wrap:anywhere!important;color:#17365a!important;
+}
+#appView #home.page.active #kulshiHomeCategoryGrid .kulshi-home-category-card small{display:none!important}
+@media(min-width:700px){
+ #appView #home.page.active #kulshiHomeCategoryGrid>.kulshi-home-category-card{flex-basis:50%!important;min-width:50%!important;max-width:50%!important}
+}
+</style>
+
 </body>
 
 <style id="alam-home-main-sections-unified-v4">
@@ -11987,7 +12039,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   const home=$("home"),grid=$("kulshiHomeCategoryGrid");if(!home||!grid)return;
   const markup=ordered().map(c=>'<div role="button" tabindex="0" draggable="false" class="kulshi-home-category-card" data-kulshi-v2="'+c.id+'" aria-label="'+c.title+'"><span class="kulshi-category-icon" aria-hidden="true">'+c.icon+'</span><strong>'+c.title+'</strong></div>').join("");
   if(grid.dataset.kulshiV2!=="1"||grid.innerHTML!==markup){grid.innerHTML=markup;grid.dataset.kulshiV2="1";}
-  grid.hidden=false;grid.removeAttribute("hidden");grid.style.setProperty("display","grid","important");
+  grid.hidden=false;grid.removeAttribute("hidden");grid.style.setProperty("display","flex","important");
   const button=$("kulshiHomeArrangeButton");
   if(isAdmin&&!button){
    const b=document.createElement("button");b.id="kulshiHomeArrangeButton";b.type="button";b.className="kulshi-home-arrange-button";b.textContent="ترتيب الواجهة";b.addEventListener("click",toggleArrange);
