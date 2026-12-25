@@ -12012,7 +12012,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   const home=$("home");if(home)blockOrder=stableBlocks().sort((x,y)=>{
    const ax=$(x),ay=$(y);return Number(ax?.style.order||0)-Number(ay?.style.order||0);
   });
-  order=["taxi",...order.filter(id=>id!=="taxi")];
+  /* Keep the saved category sequence without forcing Taxi to the first slot. */
   const payload={categoryOrder:order.slice(),homeBlockOrder:blockOrder.slice(),updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:user.uid};
   if(typeof db==="undefined"||!db)throw new Error("قاعدة البيانات غير متاحة حالياً");
   saveChain=saveChain.then(()=>db.collection("appSettings").doc("homeLayout").set(payload,{merge:true}));
@@ -12024,7 +12024,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
    try{
     const snap=await db.collection("appSettings").doc("homeLayout").get(),data=snap.exists?snap.data():{};
     if(validOrder(data.categoryOrder))order=data.categoryOrder.slice();
-    order=["taxi",...order.filter(id=>id!=="taxi")];
+    /* Keep the saved category sequence without forcing Taxi to the first slot. */
     if(Array.isArray(data.homeBlockOrder))blockOrder=data.homeBlockOrder.filter(x=>typeof x==="string"&&x.length<100);
    }catch(err){console.warn("Load shared homepage arrangement:",err);}
   }
