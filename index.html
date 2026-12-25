@@ -9793,6 +9793,41 @@ body:has(#appView:not(.hidden)) .shell>.top:after{display:none!important;content
 }
 </style>
 
+
+<!-- KULSHI BOOKINGS CATEGORY CARDS PINNED AT TOP v1 -->
+<style id="kulshi-bookings-cards-pinned-top-v1">
+/* Keep the four booking entry cards directly below the bookings title. */
+#appView #bookings.page.active{
+ display:flex!important;flex-direction:column!important;justify-content:flex-start!important;
+ align-items:stretch!important;align-content:flex-start!important;gap:10px!important;
+ height:auto!important;min-height:0!important;max-height:none!important;padding-top:0!important;margin-top:0!important;
+}
+#appView #bookings.page.active>.store-head{order:0!important;flex:0 0 auto!important;width:100%!important;margin:0!important}
+#appView #bookings.page.active>.phone-section-grid{
+ order:1!important;display:grid!important;visibility:visible!important;opacity:1!important;
+ grid-template-columns:repeat(4,minmax(0,1fr))!important;align-items:stretch!important;gap:8px!important;
+ width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;
+ margin:0!important;padding:0!important;overflow:visible!important;
+}
+#appView #bookings.page.active>.phone-section-grid>.phone-section-icon{
+ display:flex!important;visibility:visible!important;flex-direction:column!important;align-items:center!important;
+ justify-content:center!important;gap:6px!important;min-width:0!important;min-height:76px!important;height:auto!important;
+ margin:0!important;padding:9px 4px!important;border:1px solid #dce6f2!important;border-radius:13px!important;
+ background:#fff!important;color:#173b60!important;box-shadow:0 3px 10px rgba(7,59,117,.07)!important;
+}
+#appView #bookings.page.active>.phone-section-grid>.phone-section-icon>span{
+ display:grid!important;place-items:center!important;width:36px!important;height:36px!important;font-size:22px!important;line-height:1!important;
+}
+#appView #bookings.page.active>.phone-section-grid>.phone-section-icon>b{
+ display:block!important;color:#173b60!important;font-size:clamp(9px,2.5vw,11px)!important;line-height:1.35!important;
+ text-align:center!important;white-space:normal!important;
+}
+@media(max-width:380px){
+ #appView #bookings.page.active>.phone-section-grid{gap:6px!important}
+ #appView #bookings.page.active>.phone-section-grid>.phone-section-icon{min-height:70px!important;padding:7px 2px!important}
+}
+</style>
+
 </body>
 
 <style id="alam-home-main-sections-unified-v4">
