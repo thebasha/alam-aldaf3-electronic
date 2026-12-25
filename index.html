@@ -9520,6 +9520,74 @@ body:has(#appView:not(.hidden)) .shell>header.top .kulshi-social-menu-toggle{
 #appView #home .is-kulshi-dragging{outline:2px solid #2878d0!important;box-shadow:0 6px 18px #173e6840!important;opacity:.88!important;position:relative!important;z-index:50!important}
 #appView #home #kulshiHomeCategoryGrid.is-arranging>.kulshi-home-category-card{outline:1px dashed #c79a25!important;background:#fff9e9!important}
 </style>
+
+<style id="kulshi-new-compact-header-v2">
+/* New compact app header: menu right, brand centered, social marks left. */
+body:has(#appView:not(.hidden)) .top{padding:8px 12px!important;margin:0!important;border-radius:0!important;box-shadow:0 2px 10px #102b4810!important}
+body:has(#appView:not(.hidden)) .toprow{display:grid!important;grid-template-columns:52px minmax(0,1fr) 92px!important;grid-template-rows:48px!important;align-items:center!important;direction:rtl!important;gap:5px!important;min-height:48px!important}
+body:has(#appView:not(.hidden)) .toprow #bashaSideTools{grid-column:1!important;grid-row:1!important;position:static!important;width:48px!important;height:48px!important;margin:0!important;display:flex!important;align-items:center!important;justify-content:center!important}
+body:has(#appView:not(.hidden)) .toprow #bashaMenuToggle{width:44px!important;height:44px!important;min-width:44px!important;border-radius:11px!important;font-size:27px!important;box-shadow:none!important}
+body:has(#appView:not(.hidden)) .toprow .brand{grid-column:2!important;grid-row:1!important;justify-self:center!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;min-width:0!important}
+body:has(#appView:not(.hidden)) .toprow .brand .logo{width:42px!important;height:42px!important;min-width:42px!important;border-radius:10px!important}
+body:has(#appView:not(.hidden)) .toprow .brand .logo img{width:100%!important;height:100%!important;object-fit:contain!important}
+.kulshi-header-brand-name{display:block!important;margin:0!important;color:#102b49!important;font-size:clamp(17px,4.4vw,22px)!important;font-weight:900!important;line-height:1.15!important;white-space:nowrap!important}
+.kulshi-header-socials{grid-column:3!important;grid-row:1!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:5px!important}
+.kulshi-header-socials a{width:27px!important;height:27px!important;display:grid!important;place-items:center!important;border-radius:50%!important;color:#fff!important;text-decoration:none!important;font-size:14px!important;font-weight:900!important}
+.kulshi-header-socials .fb{background:#1877f2}.kulshi-header-socials .wa{background:#20a464}.kulshi-header-socials .ig{background:#c13584}
+body:has(#appView:not(.hidden)) .kulshi-social-menu-toggle{display:none!important}
+body:has(#appView:not(.hidden)) .kulshi-home-heading{display:none!important}
+body:has(#appView:not(.hidden)) .content{padding:7px 10px 18px!important}
+body:has(#appView:not(.hidden)) .section-head{margin-top:10px!important;margin-bottom:7px!important}
+body:has(#appView:not(.hidden)) .home-showcase{margin-top:0!important}
+@media(max-width:360px){body:has(#appView:not(.hidden)) .top{padding-inline:7px!important}.kulshi-header-socials{gap:3px!important}.kulshi-header-socials a{width:24px!important;height:24px!important;font-size:12px!important}.kulshi-header-brand-name{font-size:16px!important}}
+/* Remove unused vertical gaps on the sign-in screen. */
+body:has(#loginView:not(.hidden)) .loginwrap{margin:0 auto!important;padding:8px 12px 14px!important}
+body:has(#loginView:not(.hidden)) #loginView{margin-top:0!important;padding-top:5px!important}
+body:has(#loginView:not(.hidden)) .kulshi-login-clean-brand{padding:0 0 8px!important}
+.kulshi-login-entry-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 2px}
+.kulshi-login-entry-actions button{min-height:48px;border-radius:13px;font-weight:900;font-size:14px}
+.kulshi-login-student{background:#e9f2ff!important;color:#124b91!important;border:1px solid #b8d1f0!important}
+.kulshi-login-booking{background:linear-gradient(180deg,#ffe36b,#ffbf19)!important;color:#102b49!important;border:1px solid #e9ad00!important}
+</style>
+<script id="kulshi-new-compact-header-v2-script">
+(function(){
+"use strict";
+function install(){
+ const top=document.querySelector(".toprow");
+ if(top){
+  const brand=top.querySelector(".brand");
+  if(brand&&!brand.querySelector(".kulshi-header-brand-name")){
+   const name=document.createElement("strong");name.className="kulshi-header-brand-name";name.textContent="كلشي يمك";brand.appendChild(name);
+  }
+  if(!top.querySelector(".kulshi-header-socials")){
+   const socials=document.createElement("div");socials.className="kulshi-header-socials";socials.setAttribute("aria-label","روابط التواصل");
+   socials.innerHTML='<a class="fb" href="https://www.facebook.com/share/1KUSvyqZHv/" target="_blank" rel="noopener noreferrer" aria-label="Facebook">f</a><a class="wa" href="https://wa.me/qr/AQ667FF66V7HF1" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">◉</a><a class="ig" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">◎</a>';
+   top.appendChild(socials);
+  }
+ }
+ const signIn=document.getElementById("signInPanel"),login=document.getElementById("loginBtn");
+ if(signIn&&login&&!document.getElementById("kulshiLoginEntryActions")){
+  const actions=document.createElement("div");actions.id="kulshiLoginEntryActions";actions.className="kulshi-login-entry-actions";
+  actions.innerHTML='<button type="button" class="kulshi-login-student" id="kulshiStudentEntry">🎓 دخول الطلاب</button><button type="button" class="kulshi-login-booking" id="kulshiDirectBooking">📅 حجز مباشر</button>';
+  login.insertAdjacentElement("afterend",actions);
+  document.getElementById("kulshiDirectBooking").addEventListener("click",function(){
+   const bookings=document.getElementById("bookings");
+   if(typeof window.showPage==="function"&&bookings){window.showPage("bookings");bookings.scrollIntoView({behavior:"smooth",block:"start"});}
+   else {const msg=document.getElementById("authMessage");if(msg)msg.textContent="قسم الحجوزات غير جاهز حالياً. أعد تحميل التطبيق.";}
+  });
+  document.getElementById("kulshiStudentEntry").addEventListener("click",function(){
+   if(typeof window.showPage==="function"){window.showPage("profile");}
+   const panel=document.getElementById("teacherClassroomPanel");
+   if(panel){panel.classList.remove("hidden");panel.scrollIntoView({behavior:"smooth",block:"start"});}
+   else {const msg=document.getElementById("authMessage");if(msg)msg.textContent="دخول الطلاب متاح من غرفة المدرس بعد تسجيل الدخول بحسابك.";}
+  });
+ }
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install,{once:true});else install();
+new MutationObserver(install).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
+
 </body>
 
 <style id="alam-home-main-sections-unified-v4">
