@@ -89,3 +89,8 @@ html,body{min-height:100%!important;height:auto!important;overflow-x:hidden!impo
  #appView #mainSectionsPage.page.active .main-sections-grid>.main-section-card{min-height:126px!important}
  #appView #mainSectionsPage.page.active .main-sections-grid>.main-section-card>small{display:block!important;font-size:10px!important}
 }
+
+/* Categories are listed on the homepage only; keep the legacy directory page free of duplicate tiles. */
+#appView #mainSectionsPage .main-sections-grid,
+#appView #mainSectionsPage #kulshiSectionOrderControls,
+#appView #mainSectionsPage>.notice{display:none!important}
