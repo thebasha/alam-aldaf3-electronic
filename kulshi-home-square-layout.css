@@ -323,7 +323,7 @@
  border-radius:16px!important;
  box-sizing:border-box!important;
 }
-#appView #home #kulshiHomeCategoryGrid[hidden]{display:grid!important}
+#appView #home #kulshiHomeCategoryGrid[hidden]{display:none!important;visibility:hidden!important}
 #appView #home #kulshiHomeCategoryGrid>.kulshi-home-category-card{
  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
  gap:6px!important;min-width:0!important;width:100%!important;min-height:0!important;height:auto!important;
@@ -472,4 +472,29 @@
 @media(min-width:650px){
  #appView #home .community-grid.community-grid-rail{justify-content:center!important;overflow-x:auto!important}
  #appView #home .community-grid.community-grid-rail>button{flex-basis:90px!important;width:90px!important;min-width:90px!important}
+}
+
+
+/* Regression guard: native hidden state must always win over homepage grid styles. */
+#appView #home #kulshiHomeCategoryGrid[hidden],
+#appView #home #alamHomeUnifiedCategories[hidden],
+#appView #home .community-grid[hidden],
+#appView #home .community-grid-five[hidden],
+#appView #home .community-hub[hidden]{
+  display:none!important;
+  visibility:hidden!important;
+  min-height:0!important;
+  height:0!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:hidden!important;
+}
+
+/* Keep homepage category containers content-sized; never reserve a blank block. */
+#appView #home #kulshiHomeCategoryGrid:not([hidden]),
+#appView #home #alamHomeUnifiedCategories:not([hidden]){
+  min-height:0!important;
+  height:auto!important;
+  max-height:none!important;
+  position:relative!important;
 }
