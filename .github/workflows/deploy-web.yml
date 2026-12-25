@@ -1,9 +1,8 @@
-name: Deploy Web App to GitHub Pages
+name: Deploy Web App and Feature Preview to GitHub Pages
 
-# Re-trigger deployment for the approved home screen update.
 on:
   push:
-    branches: [ main ]
+    branches: [ main, feature/complete-hardening-rebased ]
   workflow_dispatch:
 
 permissions:
@@ -17,25 +16,53 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout production (main)
         uses: actions/checkout@v7
+        with:
+          ref: main
+          path: production
+
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
           node-version: 24
           package-manager-cache: false
-      - name: Install build dependencies
-        run: npm install --no-audit --no-fund
-      - name: Build local Firebase runtime
-        run: npm run build:web
-      - name: Remove temporary dependencies
-        run: rm -rf node_modules
+
+      - name: Build production site
+        working-directory: production
+        run: |
+          npm install --no-audit --no-fund
+          npm run build:web
+          rm -rf node_modules
+
+      - name: Checkout isolated feature preview
+        uses: actions/checkout@v7
+        with:
+          ref: feature/complete-hardening-rebased
+          path: preview
+
+      - name: Build feature preview
+        working-directory: preview
+        run: |
+          npm install --no-audit --no-fund
+          npm run build:web
+          rm -rf node_modules
+
+      - name: Assemble Pages artifact
+        run: |
+          mkdir -p site
+          cp -a production/. site/
+          mkdir -p site/preview
+          cp -a preview/. site/preview/
+          rm -rf site/.git site/preview/.git
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
+
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: site
 
   deploy:
     needs: build
