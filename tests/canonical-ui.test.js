@@ -96,7 +96,7 @@ test("all unique section destinations are available from the homepage only", () 
   for (const action of directoryActions) assert.ok(homeActions.has(action), "homepage is missing section destination: " + action);
   assert.match(homeGrid[0], /طاقة شمسية وكهربائيات/);
   assert.match(homeGrid[0], /المساعد الذكي/);
-  assert.match(style, /#appView #mainSectionsPage \.main-sections-grid,[\s\S]*?display:none!important/);
+  assert.match(style, /#appView #mainSectionsPage \.main-sections-grid,[\s\S]*?#appView #mainSectionsPage \.section-head,[\s\S]*?display:none!important/);
   assert.match(style, /#appView #home \.kulshi-phone-launcher,[\s\S]*?grid-template-columns:repeat\(4,minmax\(0,1fr\)\)!important/);
   assert.match(style, /html,body\{min-height:100%!important;height:auto!important;overflow-x:hidden!important;overflow-y:auto!important\}/);
 });
