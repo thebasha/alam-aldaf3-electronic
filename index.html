@@ -1775,24 +1775,25 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
 
  </section>
 <section id="mainSectionsPage" class="page" dir="rtl">
- <div class="section-head"><h3>📚 الأقسام الرئيسية</h3><span class="muted">الأقسام المعتمدة · اختر القسم لفتح خدماته</span></div>
- <div class="main-sections-grid">
-  <button class="main-section-card" type="button" onclick="showPage('doctorDirectoryPage');directory('doctor')"><span>🩺</span><strong>الأطباء والصيدليات</strong><small>الاختصاصات والعيادات والصيدليات والحجوزات</small></button>
-  <button class="main-section-card" type="button" onclick="openCommunityListings('trader')"><span>🏪</span><strong>التجار والمحلات</strong><small>المتاجر والمنتجات والبيع والشراء</small></button>
-  <button class="main-section-card" type="button" onclick="openCommunityListings('office')"><span>🏢</span><strong>المكاتب والخدمات</strong><small>المكاتب والمحال والخدمات المحلية</small></button>
-  <button class="main-section-card" type="button" onclick="showPage('profile');setTimeout(()=>{const p=document.getElementById('teacherClassroomPanel');if(p){p.classList.remove('hidden');p.scrollIntoView({behavior:'smooth',block:'start'});}},350)"><span>🎓</span><strong>المدرسون والطلاب</strong><small>الغرف التعليمية والدورات وإدارة الطلاب</small></button>
-  <button class="main-section-card" type="button" onclick="showPage('transport')"><span>🚕</span><strong>التكسي والتوصيل</strong><small>طلب تكسي أو توصيل أو نقل حمولة</small></button>
-  <button class="main-section-card" type="button" onclick="showPage('stadiumsPage');window.loadStadiumsPage&&window.loadStadiumsPage()"><span>⚽</span><strong>الحجوزات والملاعب</strong><small>اختر الملعب والموعد وتابع طلبك مباشرة</small></button>
-  <button class="main-section-card" type="button" onclick="showPage('alamWorkTransportPage');setTimeout(()=>document.querySelector('[data-aw-mode=jobs]')?.click(),120)"><span>💼</span><strong>العمل والوظائف</strong><small>فرص العمل وطلبات التوظيف</small></button>
-  <button class="main-section-card" type="button" onclick="showPage('customer-ads');setTimeout(()=>document.querySelector('[data-home-cat=food]')?.click(),120)"><span>🍽️</span><strong>المطاعم والأطعمة</strong><small>المنتجات الغذائية والعروض</small></button>
-  <button class="main-section-card" type="button" onclick="showPage('customer-ads')"><span>🛍️</span><strong>التسوق والمنتجات</strong><small>تصفح المنتجات والإعلانات العامة</small></button>
-  <button class="main-section-card" type="button" onclick="showPage('fridayMarketPage')"><span>📰</span><strong>المنشورات العامة</strong><small>منشورات المجتمع والتعليقات والتفاعل</small></button>
-  <button class="main-section-card" type="button" onclick="showPage('shippingSectionPage')"><span>📦</span><strong>الشحن الإلكتروني</strong><small>خدمات الشحن والتعبئة والبطاقات الرقمية</small></button>
-  <button class="main-section-card" type="button" onclick="showPage('gamesSectionPage')"><span>🎮</span><strong>شحن الألعاب</strong><small>بالـID أو الشحن المباشر</small></button>
-  <button class="main-section-card" type="button" onclick="showPage('appsSectionPage')"><span>📲</span><strong>شحن التطبيقات</strong><small>شحن البرامج وتجديد الاشتراكات</small></button>
-  <button class="main-section-card" type="button" onclick="showPage('promotionSectionPage')"><span>📣</span><strong>الرشق والترويج</strong><small>خدمات الترويج والإعلانات وزيادة الوصول</small></button>
+ <div class="section-head"><h3>📱 جميع الأقسام الرئيسية</h3><span class="muted">اختر أيقونة لفتح القسم والتصفح داخله</span></div>
+ <div class="phone-section-grid kulshi-main-app-drawer" aria-label="قائمة الأقسام الرئيسية">
+  <button class="phone-section-icon" type="button" onclick="showPage('doctorDirectoryPage');directory('doctor')"><span>🩺</span><b>الأطباء</b></button>
+  <button class="phone-section-icon" type="button" onclick="showPage('profile');setTimeout(()=>{const p=document.getElementById('teacherClassroomPanel');if(p){p.classList.remove('hidden');p.scrollIntoView({behavior:'smooth',block:'start'});}},350)"><span>🎓</span><b>المدرسون</b></button>
+  <button class="phone-section-icon" type="button" onclick="openCommunityListings('trader')"><span>🏪</span><b>التجار</b></button>
+  <button class="phone-section-icon" type="button" onclick="openCommunityListings('office')"><span>🏢</span><b>المكاتب</b></button>
+  <button class="phone-section-icon" type="button" onclick="showPage('transport')"><span>🚕</span><b>التكسي</b></button>
+  <button class="phone-section-icon" type="button" onclick="showPage('transport')"><span>🚚</span><b>النقل والتوصيل</b></button>
+  <button class="phone-section-icon" type="button" onclick="showPage('customer-ads');setTimeout(()=>document.querySelector('#homeListingTabs [data-home-cat=food]')?.click(),150)"><span>🍽️</span><b>المطاعم</b></button>
+  <button class="phone-section-icon" type="button" onclick="showPage('stadiumsPage');window.loadStadiumsPage&&window.loadStadiumsPage()"><span>⚽</span><b>الملاعب</b></button>
+  <button class="phone-section-icon" type="button" onclick="showPage('bookings')"><span>📅</span><b>الحجوزات</b></button>
+  <button class="phone-section-icon" type="button" onclick="showPage('customer-ads')"><span>🛒</span><b>المتجر</b></button>
+  <button class="phone-section-icon" type="button" onclick="showPage('cart')"><span>🧺</span><b>سلة الطلبات</b></button>
+  <button class="phone-section-icon" type="button" onclick="showPage('shippingSectionPage')"><span>📦</span><b>الشحن الإلكتروني</b></button>
+  <button class="phone-section-icon" type="button" onclick="showPage('gamesSectionPage')"><span>🎮</span><b>شحن الألعاب</b></button>
+  <button class="phone-section-icon" type="button" onclick="showPage('appsSectionPage')"><span>📲</span><b>شحن التطبيقات</b></button>
+  <button class="phone-section-icon" type="button" onclick="showPage('promotionSectionPage')"><span>📣</span><b>الرشق والترويج</b></button>
+  <button class="phone-section-icon" type="button" onclick="showPage('fridayMarketPage')"><span>📰</span><b>المنشورات العامة</b></button>
  </div>
- <div class="notice" style="margin-top:14px">تظهر الأقسام هنا بترتيب موحد، وتبقى الحسابات والمنشورات والحجوزات السابقة محفوظة.</div>
 </section>
 <section id="shippingSectionPage" class="page" dir="rtl">
  <div class="section-head"><h3>📦 الشحن الإلكتروني</h3><button class="secondary" type="button" onclick="showPage('mainSectionsPage')">رجوع إلى الأقسام</button></div>
@@ -14355,4 +14356,22 @@ body:has(#appView:not(.hidden)) #appView.content{padding:0 8px calc(86px + env(s
 #appView #home.page.active{overflow-x:hidden!important;overscroll-behavior-y:contain!important}
 @media(min-width:650px){#appView #home.page.active #kulshiHomeCategoryGrid{grid-template-columns:repeat(6,minmax(0,1fr))!important;max-width:980px!important;margin-inline:auto!important}}
 @media(max-width:360px){#appView #home.page.active #kulshiHomeCategoryGrid{gap:5px!important;padding:5px!important}#appView #home.page.active #kulshiHomeCategoryGrid .kulshi-category-icon{flex-basis:32px!important;width:32px!important;height:32px!important;min-width:32px!important;font-size:19px!important}}
+</style>
+
+
+<!-- KULSHI INDEPENDENT PHONE-STYLE MAIN SECTIONS DIRECTORY -->
+<style id="kulshi-independent-main-sections-directory-v1">
+/* Keep the home screen uncluttered; all primary sections live in their own app-drawer page. */
+#appView #home #kulshiHomeCategoryGrid,
+#appView #home .kulshi-sections-box{display:none!important;visibility:hidden!important;height:0!important;max-height:0!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important}
+#appView #mainSectionsPage.page.active{display:block!important;visibility:visible!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;padding:12px 8px 24px!important}
+#appView #mainSectionsPage .kulshi-main-app-drawer{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-flow:row!important;gap:12px 8px!important;width:100%!important;max-width:100%!important;margin:12px 0!important;padding:8px 4px!important;overflow:visible!important}
+#appView #mainSectionsPage .kulshi-main-app-drawer .phone-section-icon{display:flex!important;visibility:visible!important;opacity:1!important;position:relative!important;min-width:0!important;width:100%!important;min-height:94px!important;height:auto!important;max-height:none!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:8px!important;padding:10px 4px!important;border:1px solid #d7e5f5!important;border-radius:17px!important;background:linear-gradient(155deg,#fff,#edf4ff)!important;color:#173b65!important;box-shadow:0 3px 10px #173e6812!important;text-align:center!important}
+#appView #mainSectionsPage .kulshi-main-app-drawer .phone-section-icon span{display:grid!important;place-items:center!important;width:46px!important;height:46px!important;min-width:46px!important;border-radius:14px!important;background:#e4efff!important;color:#174ea6!important;font-size:27px!important;line-height:1!important}
+#appView #mainSectionsPage .kulshi-main-app-drawer .phone-section-icon b{display:block!important;width:100%!important;color:#173b65!important;font-size:11px!important;font-weight:900!important;line-height:1.35!important;white-space:normal!important;overflow-wrap:anywhere!important}
+#appView #mainSectionsPage .kulshi-main-app-drawer .phone-section-icon:active{transform:scale(.96)!important}
+#appView #mainSectionsPage .section-head{align-items:center!important;gap:8px!important;margin:4px 2px 10px!important}
+#appView #mainSectionsPage .section-head h3{color:#174ea6!important;font-size:17px!important}
+@media(max-width:360px){#appView #mainSectionsPage .kulshi-main-app-drawer{gap:9px 6px!important;padding:5px 2px!important}#appView #mainSectionsPage .kulshi-main-app-drawer .phone-section-icon{min-height:86px!important;padding:8px 2px!important}#appView #mainSectionsPage .kulshi-main-app-drawer .phone-section-icon span{width:40px!important;height:40px!important;min-width:40px!important;font-size:23px!important}#appView #mainSectionsPage .kulshi-main-app-drawer .phone-section-icon b{font-size:10px!important}}
+@media(min-width:700px){#appView #mainSectionsPage .kulshi-main-app-drawer{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:15px!important;max-width:980px!important;margin-inline:auto!important}#appView #mainSectionsPage .kulshi-main-app-drawer .phone-section-icon{min-height:112px!important}}
 </style>
