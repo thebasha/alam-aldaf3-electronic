@@ -9677,6 +9677,95 @@ new MutationObserver(install).observe(document.documentElement,{childList:true,s
 }
 </style>
 
+
+<style id="kulshi-ultra-compact-header-v2">
+/* Compact seamless app header: menu right, brand center, social links left. */
+body:has(#appView:not(.hidden)) .shell>.top{
+  display:block!important;width:100%!important;max-width:100%!important;
+  margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+  background:#edf4ff!important;box-shadow:none!important;overflow:visible!important;
+}
+body:has(#appView:not(.hidden)) .shell>.top .toprow{
+  display:grid!important;grid-template-columns:38px minmax(0,1fr) auto!important;
+  grid-template-rows:38px!important;align-items:center!important;gap:0!important;
+  direction:rtl!important;width:100%!important;min-height:38px!important;height:38px!important;
+  margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;
+}
+body:has(#appView:not(.hidden)) .shell>.top .toprow #bashaSideTools{
+  grid-column:1!important;grid-row:1!important;display:flex!important;
+  width:34px!important;height:34px!important;min-width:34px!important;
+  margin:0!important;padding:0!important;justify-content:center!important;align-items:center!important;
+}
+body:has(#appView:not(.hidden)) .shell>.top .toprow #bashaMenuToggle{
+  display:grid!important;place-items:center!important;width:32px!important;height:32px!important;
+  min-width:32px!important;padding:0!important;margin:0!important;border:0!important;
+  border-radius:0!important;background:transparent!important;color:#123b70!important;
+  box-shadow:none!important;font-size:25px!important;line-height:1!important;
+}
+body:has(#appView:not(.hidden)) .shell>.top .toprow .brand{
+  grid-column:2!important;grid-row:1!important;justify-self:center!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:auto!important;min-width:0!important;height:38px!important;margin:0!important;padding:0!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+}
+body:has(#appView:not(.hidden)) .shell>.top .toprow .brand .logo{
+  display:grid!important;place-items:center!important;width:27px!important;height:27px!important;
+  margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;
+}
+body:has(#appView:not(.hidden)) .shell>.top .toprow .brand .logo img{
+  display:block!important;width:27px!important;height:27px!important;object-fit:contain!important;
+}
+body:has(#appView:not(.hidden)) .shell>.top .toprow .kulshi-header-socials{
+  grid-column:3!important;grid-row:1!important;display:flex!important;align-items:center!important;
+  justify-content:flex-start!important;gap:7px!important;height:38px!important;
+  margin:0!important;padding:0 7px 0 0!important;direction:ltr!important;
+}
+body:has(#appView:not(.hidden)) .shell>.top .toprow .kulshi-header-socials a{
+  display:grid!important;place-items:center!important;width:27px!important;height:27px!important;
+  min-width:27px!important;padding:0!important;border:0!important;border-radius:50%!important;
+  color:#fff!important;text-decoration:none!important;font-size:15px!important;font-weight:900!important;
+  line-height:1!important;box-shadow:none!important;
+}
+body:has(#appView:not(.hidden)) .kulshi-header-socials .fb{background:#1877f2!important}
+body:has(#appView:not(.hidden)) .kulshi-header-socials .wa{background:#20a464!important}
+body:has(#appView:not(.hidden)) .kulshi-header-socials .ig{background:#c13584!important}
+body:has(#appView:not(.hidden)) .kulshi-social-menu-toggle,
+body:has(#appView:not(.hidden)) .kulshi-home-heading,
+body:has(#appView:not(.hidden)) .kulshi-social-popover{display:none!important}
+body:has(#appView:not(.hidden)) .shell>.top:before,
+body:has(#appView:not(.hidden)) .shell>.top:after{display:none!important;content:none!important}
+@media(max-width:380px){
+ body:has(#appView:not(.hidden)) .shell>.top .toprow{grid-template-columns:34px minmax(0,1fr) auto!important;height:36px!important;min-height:36px!important;grid-template-rows:36px!important}
+ body:has(#appView:not(.hidden)) .shell>.top .toprow .brand{height:36px!important}
+ body:has(#appView:not(.hidden)) .shell>.top .toprow .kulshi-header-socials{height:36px!important;gap:5px!important;padding-right:5px!important}
+ body:has(#appView:not(.hidden)) .shell>.top .toprow .kulshi-header-socials a{width:25px!important;height:25px!important;min-width:25px!important}
+}
+</style>
+<script id="kulshi-ultra-compact-header-v2-script">
+(function(){
+ "use strict";
+ function arrange(){
+  const shell=document.querySelector(".shell"),top=shell?.querySelector(".top"),row=top?.querySelector(".toprow");
+  if(!row)return;
+  const tools=document.getElementById("bashaSideTools"),brand=row.querySelector(".brand");
+  if(tools&&tools.parentElement!==row)row.insertBefore(tools,row.firstChild);
+  if(brand&&brand.parentElement===row)row.appendChild(brand);
+  let socials=row.querySelector(".kulshi-header-socials");
+  if(!socials){
+   socials=document.createElement("nav");socials.className="kulshi-header-socials";socials.setAttribute("aria-label","روابط التواصل");
+   socials.innerHTML='<a class="fb" href="https://www.facebook.com/share/1KUSvyqZHv/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook">f</a><a class="wa" href="https://wa.me/qr/AQ667FF66V7HF1" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" title="WhatsApp">◉</a><a class="ig" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram">◎</a>';
+  }
+  if(socials.parentElement!==row)row.appendChild(socials);
+  else if(row.lastElementChild!==socials)row.appendChild(socials);
+  const oldToggle=document.getElementById("kulshiSocialMenuToggle");if(oldToggle)oldToggle.style.display="none";
+ }
+ function start(){arrange();const obs=new MutationObserver(arrange);obs.observe(document.body,{childList:true,subtree:true});setTimeout(()=>obs.disconnect(),10000);}
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(start,80),{once:true});else setTimeout(start,80);
+})();
+</script>
+
 </body>
 
 <style id="alam-home-main-sections-unified-v4">
