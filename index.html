@@ -1788,7 +1788,8 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
   <button class="main-section-card" type="button" onclick="showPage('customer-ads')"><span>🛍️</span><strong>التسوق والمنتجات</strong><small>تصفح المنتجات والإعلانات العامة</small></button>
   <button class="main-section-card" type="button" onclick="showPage('fridayMarketPage')"><span>📰</span><strong>المنشورات العامة</strong><small>منشورات المجتمع والتعليقات والتفاعل</small></button>
   <button class="main-section-card" type="button" onclick="showPage('shippingSectionPage')"><span>📦</span><strong>الشحن الإلكتروني</strong><small>خدمات الشحن والتعبئة والبطاقات الرقمية</small></button>
-  <button class="main-section-card" type="button" onclick="showPage('gamesSectionPage')"><span>🎮</span><strong>الألعاب</strong><small>الألعاب وشحنها وبطاقاتها واشتراكاتها</small></button>
+  <button class="main-section-card" type="button" onclick="showPage('gamesSectionPage')"><span>🎮</span><strong>شحن الألعاب</strong><small>بالـID أو الشحن المباشر</small></button>
+  <button class="main-section-card" type="button" onclick="showPage('appsSectionPage')"><span>📲</span><strong>شحن التطبيقات</strong><small>شحن البرامج وتجديد الاشتراكات</small></button>
   <button class="main-section-card" type="button" onclick="showPage('promotionSectionPage')"><span>📣</span><strong>الرشق والترويج</strong><small>خدمات الترويج والإعلانات وزيادة الوصول</small></button>
  </div>
  <div class="notice" style="margin-top:14px">تظهر الأقسام هنا بترتيب موحد، وتبقى الحسابات والمنشورات والحجوزات السابقة محفوظة.</div>
@@ -1798,8 +1799,17 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
  <div class="notice">تمت إضافة القسم الرئيسي. ستُضاف خدماته الفرعية في الخطوة التالية.</div>
 </section>
 <section id="gamesSectionPage" class="page" dir="rtl">
- <div class="section-head"><h3>🎮 الألعاب</h3><button class="secondary" type="button" onclick="showPage('mainSectionsPage')">رجوع إلى الأقسام</button></div>
- <div class="notice">تمت إضافة القسم الرئيسي. ستُضاف خدماته الفرعية في الخطوة التالية.</div>
+ <div class="section-head"><h3>🎮 شحن الألعاب</h3><button class="secondary" type="button" onclick="showPage('mainSectionsPage')">رجوع إلى الأقسام</button></div>
+ <div class="phone-section-grid">
+  <button class="phone-section-icon" type="button" onclick="showPage('customer-ads');setTimeout(()=>document.querySelector('#homeListingTabs [data-home-cat=games]')?.click(),150)"><span>🆔</span><b>شحن بالـID</b></button>
+  <button class="phone-section-icon" type="button" onclick="showPage('customer-ads');setTimeout(()=>document.querySelector('#homeListingTabs [data-home-cat=games]')?.click(),150)"><span>⚡</span><b>شحن مباشر</b></button>
+ </div>
+ <div class="notice" style="margin-top:12px">تظهر الألعاب المتاحة للشحن ضمن تصنيف الألعاب. تتحدد طريقة الشحن حسب اللعبة والعرض المتوفر.</div>
+</section>
+<section id="appsSectionPage" class="page" dir="rtl">
+ <div class="section-head"><h3>📲 شحن التطبيقات</h3><button class="secondary" type="button" onclick="showPage('mainSectionsPage')">رجوع إلى الأقسام</button></div>
+ <div class="notice">قسم مخصص لشحن وتجديد البرامج والتطبيقات والاشتراكات الرقمية. ستظهر الخدمات المتاحة ضمن عروض هذا القسم.</div>
+ <button class="main-section-card" style="width:100%;margin-top:12px" type="button" onclick="showPage('customer-ads');setTimeout(()=>document.querySelector('#homeListingTabs [data-home-cat=other]')?.click(),150)"><span>📲</span><strong>تصفح التطبيقات والخدمات</strong><small>البرامج والاشتراكات الرقمية المتاحة</small></button>
 </section>
 <section id="promotionSectionPage" class="page" dir="rtl">
  <div class="section-head"><h3>📣 الرشق والترويج</h3><button class="secondary" type="button" onclick="showPage('mainSectionsPage')">رجوع إلى الأقسام</button></div>
