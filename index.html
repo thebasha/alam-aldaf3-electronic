@@ -9974,7 +9974,7 @@ function init(){Object.keys(configs).forEach(build);
   if(panel){const nav=document.createElement("nav");nav.className="kulshi-section-subnav kulshi-teacher-subnav";nav.setAttribute("aria-label","قسم المدرسين");[["الغرف التعليمية","🎓",()=>panel.scrollIntoView({behavior:"smooth",block:"start"})],["الطلاب","👨‍🎓",()=>panel.scrollIntoView({behavior:"smooth",block:"start"})],["منتجاتي وإعلاناتي","📦",()=>document.getElementById("myStoreProducts")?.scrollIntoView({behavior:"smooth",block:"start"})]].forEach((it,i)=>{const b=document.createElement("button");b.type="button";b.textContent=it[1]+" "+it[0];if(!i)b.classList.add("active");b.onclick=()=>{nav.querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));it[2]();};nav.appendChild(b);});panel.parentNode.insertBefore(nav,panel);}}
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
-const observer=new MutationObserver(()=>{Object.keys(configs).forEach(build);});
+const observer=new MutationObserver(()=>{init();});
 observer.observe(document.body,{subtree:true,childList:true});
 window.addEventListener("pageshow",init);
 })();
