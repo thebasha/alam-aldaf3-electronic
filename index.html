@@ -1787,8 +1787,23 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
   <button class="main-section-card" type="button" onclick="showPage('customer-ads');setTimeout(()=>document.querySelector('[data-home-cat=food]')?.click(),120)"><span>🍽️</span><strong>المطاعم والأطعمة</strong><small>المنتجات الغذائية والعروض</small></button>
   <button class="main-section-card" type="button" onclick="showPage('customer-ads')"><span>🛍️</span><strong>التسوق والمنتجات</strong><small>تصفح المنتجات والإعلانات العامة</small></button>
   <button class="main-section-card" type="button" onclick="showPage('fridayMarketPage')"><span>📰</span><strong>المنشورات العامة</strong><small>منشورات المجتمع والتعليقات والتفاعل</small></button>
+  <button class="main-section-card" type="button" onclick="showPage('shippingSectionPage')"><span>📦</span><strong>الشحن الإلكتروني</strong><small>خدمات الشحن والتعبئة والبطاقات الرقمية</small></button>
+  <button class="main-section-card" type="button" onclick="showPage('gamesSectionPage')"><span>🎮</span><strong>الألعاب</strong><small>الألعاب وشحنها وبطاقاتها واشتراكاتها</small></button>
+  <button class="main-section-card" type="button" onclick="showPage('promotionSectionPage')"><span>📣</span><strong>الرشق والترويج</strong><small>خدمات الترويج والإعلانات وزيادة الوصول</small></button>
  </div>
  <div class="notice" style="margin-top:14px">تظهر الأقسام هنا بترتيب موحد، وتبقى الحسابات والمنشورات والحجوزات السابقة محفوظة.</div>
+</section>
+<section id="shippingSectionPage" class="page" dir="rtl">
+ <div class="section-head"><h3>📦 الشحن الإلكتروني</h3><button class="secondary" type="button" onclick="showPage('mainSectionsPage')">رجوع إلى الأقسام</button></div>
+ <div class="notice">تمت إضافة القسم الرئيسي. ستُضاف خدماته الفرعية في الخطوة التالية.</div>
+</section>
+<section id="gamesSectionPage" class="page" dir="rtl">
+ <div class="section-head"><h3>🎮 الألعاب</h3><button class="secondary" type="button" onclick="showPage('mainSectionsPage')">رجوع إلى الأقسام</button></div>
+ <div class="notice">تمت إضافة القسم الرئيسي. ستُضاف خدماته الفرعية في الخطوة التالية.</div>
+</section>
+<section id="promotionSectionPage" class="page" dir="rtl">
+ <div class="section-head"><h3>📣 الرشق والترويج</h3><button class="secondary" type="button" onclick="showPage('mainSectionsPage')">رجوع إلى الأقسام</button></div>
+ <div class="notice">تمت إضافة القسم الرئيسي. ستُضاف خدماته الفرعية في الخطوة التالية.</div>
 </section>
 <section id="communityListingsPage" class="page"><div class="section-head"><h3 id="communityListingsTitle">قسم التجار</h3><button class="secondary" type="button" onclick="showPage('home')">الرئيسية</button></div><p id="communityListingsIntro" class="muted"></p><div class="store-search"><input id="communityListingsSearch" type="search" placeholder="ابحث بالاسم أو المنتج أو المنطقة"></div><div id="communityCategoryTabs" class="store-tabs"></div><div id="communityListingsResults" class="list"></div></section><section id="officeCommunityListingsPage" class="page"><div class="section-head"><h3 id="officeCommunityListingsTitle">قسم المحال والمكاتب</h3><button class="secondary" type="button" onclick="showPage('home')">الرئيسية</button></div><p id="officeCommunityListingsIntro" class="muted"></p><div class="store-search"><input id="officeCommunityListingsSearch" type="search" placeholder="ابحث باسم المحل أو الخدمة أو المنطقة"></div><div id="officeCommunityCategoryTabs" class="store-tabs"></div><div id="officeCommunityListingsResults" class="list"></div></section><section id="store" class="page" aria-hidden="true">
   <div class="hidden" aria-hidden="true">
