@@ -11942,18 +11942,29 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 (function(){
  "use strict";
  const categories=[
-  {id:"taxi",icon:"🚕",title:"التكسي والتوصيل",action:"transport"},
+  {id:"internet",icon:"🌐",title:"الإنترنت",action:"internet"},
+  {id:"balance",icon:"💳",title:"الرصيد",action:"wallet"},
+  {id:"bestsellers",icon:"🔥",title:"الأكثر مبيعاً",filter:"popular"},
+  {id:"donations",icon:"🤲",title:"التبرعات",action:"donations"},
+  {id:"programs",icon:"💻",title:"البرامج والألعاب",action:"games"},
+  {id:"entertainment",icon:"🎬",title:"الترفيه",action:"entertainment"},
+  {id:"sections-guide",icon:"🧭",title:"استخدام الأقسام",action:"guide"},
+  {id:"offers",icon:"🏷️",title:"الإعلانات والعروض",action:"offers"},
+  {id:"services",icon:"🛠️",title:"خدمات",action:"services"},
+  {id:"games",icon:"🎮",title:"ألعاب",action:"games"},
   {id:"doctors",icon:"🏥",title:"الأطباء والصحة",action:"doctor"},
   {id:"education",icon:"📚",title:"التعليم والتدريس",action:"teachers"},
   {id:"commerce",icon:"🛍️",title:"التجارة والأسواق",action:"trader"},
+  {id:"announcements",icon:"📢",title:"الإعلانات والمنشورات",action:"friday"},
+  {id:"restaurants",icon:"🍽️",title:"المطاعم والأطعمة",filter:"food"},
+  {id:"taxi",icon:"🚕",title:"التكسي والتوصيل",action:"transport"},
   {id:"offices",icon:"🏢",title:"المكاتب والخدمات",action:"office"},
   {id:"sports",icon:"⚽",title:"الرياضة والملاعب",action:"stadiums"},
-  {id:"restaurants",icon:"🍽️",title:"المطاعم والأطعمة",filter:"food"},
-  {id:"announcements",icon:"📢",title:"الإعلانات والمنشورات",action:"friday"},
   {id:"electronics",icon:"📱",title:"الإلكترونيات والهواتف",filter:"electronics"},
   {id:"vehicles",icon:"🚗",title:"السيارات والدراجات",filter:"vehicles"},
   {id:"realestate",icon:"🏡",title:"العقارات والمنازل",filter:"property"},
   {id:"solar",icon:"☀️",title:"الطاقة الشمسية",filter:"solar"},
+  {id:"complaints",icon:"📩",title:"الشكاوى",action:"feedback"},
   {id:"cosmetics",icon:"💄",title:"مستحضرات التجميل",filter:"beauty"},
   {id:"construction",icon:"🧱",title:"المواد الإنشائية والكهربائية",filter:"construction"}
  ];
@@ -12023,6 +12034,9 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   }else{arranging=true;paint();}
  }
  function runAction(c){
+  if(c.action==="wallet"){window.showPage("wallet");return;}
+  if(c.action==="feedback"){window.showPage("profile");setTimeout(()=>{const f=$("feedbackForm");if(f)f.scrollIntoView({behavior:"smooth",block:"start"});},250);return;}
+  if(c.action==="internet"||c.action==="donations"||c.action==="games"||c.action==="entertainment"||c.action==="guide"||c.action==="offers"||c.action==="services"){window.showPage("customer-ads");return;}
   if(c.action==="doctor"){window.dispatchEvent(new Event("kulshi:open-doctor-directory"));return;}
   if(c.action==="teachers"){if(typeof window.showPage==="function")window.showPage("profile");setTimeout(()=>{const p=$("teacherClassroomPanel");if(p){p.classList.remove("hidden");p.scrollIntoView({behavior:"smooth",block:"start"});}},350);return;}
   if(c.action==="trader"){if(typeof window.openCommunityListings==="function")window.openCommunityListings("trader");else window.showPage("communityListingsPage");return;}
@@ -14191,3 +14205,39 @@ body:has(#appView:not(.hidden)) #appView>.page.active:not(#home)>:first-child{
  #appView #home.page.active .kulshi-home-subcategory-item{flex-basis:116px!important;width:116px!important;min-width:116px!important}
 }
 </style>
+
+
+
+<style id="kulshi-home-single-horizontal-two-visible-v2">
+/* One unified horizontal category panel, homepage only; two cards visible, scroll one-by-one. */
+#appView #home #kulshiHomeCategoryGrid{
+ display:flex!important;flex-flow:row nowrap!important;direction:rtl!important;align-items:stretch!important;
+ gap:0!important;width:100%!important;max-width:100%!important;min-height:0!important;height:auto!important;
+ overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-x:contain!important;
+ -webkit-overflow-scrolling:touch!important;scroll-snap-type:x mandatory!important;scrollbar-width:none!important;
+ margin:8px 0 10px!important;padding:5px!important;box-sizing:border-box!important;
+ border:1px solid #d6e2f0!important;border-radius:14px!important;
+ background:linear-gradient(180deg,#fff,#f2f7fd)!important;box-shadow:0 3px 12px #173e6812!important;
+}
+#appView #home #kulshiHomeCategoryGrid::-webkit-scrollbar{display:none!important}
+#appView #home #kulshiHomeCategoryGrid>.kulshi-home-category-card{
+ display:flex!important;flex:0 0 50%!important;width:50%!important;min-width:50%!important;max-width:50%!important;
+ min-height:78px!important;height:auto!important;flex-direction:column!important;align-items:center!important;
+ justify-content:center!important;gap:5px!important;margin:0!important;padding:7px 5px!important;
+ box-sizing:border-box!important;scroll-snap-align:start!important;
+ border:0!important;border-inline-start:1px solid #dce6f2!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;color:#17365a!important;
+}
+#appView #home #kulshiHomeCategoryGrid .kulshi-category-icon{display:grid!important;place-items:center!important;
+ width:34px!important;height:34px!important;flex:0 0 34px!important;border-radius:10px!important;
+ background:#e8f0f8!important;font-size:22px!important}
+#appView #home #kulshiHomeCategoryGrid .kulshi-home-category-card strong{
+ display:block!important;width:100%!important;font-size:11px!important;line-height:1.35!important;
+ text-align:center!important;white-space:normal!important;overflow-wrap:anywhere!important;color:#17365a!important}
+#appView #home #kulshiHomeCategoryGrid .kulshi-category-move{display:none!important}
+@media(min-width:700px){
+ #appView #home #kulshiHomeCategoryGrid{max-width:100%!important;justify-content:flex-start!important}
+ #appView #home #kulshiHomeCategoryGrid>.kulshi-home-category-card{flex-basis:50%!important;min-width:50%!important;max-width:50%!important}
+}
+</style>
+
