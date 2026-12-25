@@ -11791,7 +11791,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   const block=card?null:e.target.closest("#home > :not(#kulshiHomeArrangeButton):not(.alam-home-brand):not(script):not(style)");
   const el=card||block;if(!el)return;
   clearPress();press={el,card:!!card,x:e.clientX,y:e.clientY,pointerId:e.pointerId,moved:false};
-  holdTimer=setTimeout(()=>{if(!press||press.moved)return;holdActive=true;el.classList.add("is-kulshi-dragging");},350);
+  holdTimer=setTimeout(()=>{if(!press||press.moved)return;holdActive=true;el.classList.add("is-kulshi-dragging");},480);
  },{passive:true});
  document.addEventListener("pointermove",e=>{
   if(!press||e.pointerId!==press.pointerId)return;
