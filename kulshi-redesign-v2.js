@@ -3,7 +3,9 @@
  "use strict";
  const byId=id=>document.getElementById(id);
  function openSideMenu(){
-  if(typeof window.showPage==="function")window.showPage("mainSectionsPage");
+  const toggle=byId("bashaMenuToggle");
+  if(toggle)toggle.click();
+  else if(typeof window.showPage==="function")window.showPage("home");
  }
  function install(){
   const app=byId("appView"),home=byId("home"),nav=byId("nav");
