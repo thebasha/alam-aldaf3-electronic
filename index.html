@@ -1550,37 +1550,67 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
 #appView #home .kulshi-home-subcategory-track::-webkit-scrollbar-thumb{background:#9db6d4;border-radius:9px}
 @media(min-width:700px){#appView #home .kulshi-home-subcategory-item{flex-basis:150px!important;width:150px;min-width:150px;min-height:88px}#appView #home .kulshi-home-subcategory-item strong{font-size:12px}}
 </style>
-<script id="kulshi-home-subcategory-rail-v1-script">
+<script id="kulshi-home-subcategory-rail-v2-script">
 (function(){
  "use strict";
  const items=[
-  {id:"cards",icon:"💳",title:"البطاقات الإلكترونية",desc:"بطاقات شحن ومتاجر وألعاب رقمية",filter:"cards"},
-  {id:"entertainment",icon:"🎮",title:"ترفيه وألعاب",desc:"شحن ألعاب واشتراكات ومنصات ترفيه",filter:"games"},
-  {id:"telecom",icon:"📡",title:"اتصالات وباقات",desc:"رصيد وباقات إنترنت ومكالمات للشبكات العراقية"},
-  {id:"digital",icon:"✨",title:"الخدمات الرقمية والعروض",desc:"محافظ إلكترونية وخدمات واشتراكات وعروض",filter:"other"},
+  {id:"doctors",icon:"🩺",title:"الأطباء والصيدليات",desc:"العيادات والاختصاصات والحجوزات",route:"doctors"},
+  {id:"traders",icon:"🏪",title:"التجار والمحلات",desc:"المتاجر والمنتجات والبيع والشراء",route:"traders"},
+  {id:"offices",icon:"🏢",title:"المكاتب والخدمات",desc:"المكاتب والخدمات المحلية",route:"offices"},
+  {id:"teachers",icon:"🎓",title:"المدرسون والطلاب",desc:"الغرف التعليمية والدورات",route:"teachers"},
+  {id:"taxi",icon:"🚕",title:"التكسي والتوصيل والنقليات",desc:"طلبات النقل والتوصيل",route:"taxi"},
+  {id:"stadiums",icon:"⚽",title:"الملاعب والحجوزات",desc:"الملاعب والمواعيد والحجوزات",route:"stadiums"},
+  {id:"jobs",icon:"💼",title:"العمل والوظائف",desc:"فرص العمل وطلبات التوظيف",route:"jobs"},
+  {id:"restaurants",icon:"🍽️",title:"المطاعم والأطعمة",desc:"الأطعمة والمنتجات الغذائية",filter:"food"},
+  {id:"shopping",icon:"🛍️",title:"التسوق والمنتجات",desc:"تصفح المنتجات والإعلانات",route:"shopping"},
+  {id:"repairs",icon:"🛠️",title:"تصليح الهواتف وقطع الغيار",desc:"الصيانة وقطع الغيار",route:"repairs"},
+  {id:"property",icon:"🏠",title:"العقارات والمنازل",desc:"العقارات والإيجار والبيع",route:"property"},
+  {id:"vehicles",icon:"🚗",title:"السيارات والدراجات",desc:"المركبات وقطع الغيار",route:"vehicles"},
+  {id:"friday-market",icon:"📰",title:"سوق الجمعة والمنشورات",desc:"المنشورات العامة والتفاعل",route:"friday"},
+  {id:"cards",icon:"💳",title:"البطاقات الإلكترونية",desc:"بطاقات الشحن والمتاجر الرقمية",filter:"cards"},
+  {id:"entertainment",icon:"🎮",title:"ترفيه وألعاب",desc:"شحن ألعاب واشتراكات",filter:"games"},
+  {id:"telecom",icon:"📡",title:"اتصالات وباقات",desc:"رصيد وباقات إنترنت ومكالمات",route:"wallet"},
+  {id:"digital",icon:"✨",title:"الخدمات الرقمية والعروض",desc:"محافظ وخدمات واشتراكات",filter:"other"},
   {id:"game-topup",icon:"🎮",title:"شحن الألعاب",desc:"شحن رصيد الألعاب ومعرّف اللاعب",filter:"games"},
   {id:"apps",icon:"📲",title:"شحن البرامج والتطبيقات",desc:"شراء أو تفعيل البرامج والتطبيقات",filter:"other"},
-  {id:"google-play",icon:"▶️",title:"بطاقات Google Play",desc:"بطاقات رقمية لفئات متعددة",filter:"cards"},
+  {id:"google-play",icon:"▶️",title:"بطاقات Google Play",desc:"بطاقات رقمية متعددة",filter:"cards"},
   {id:"app-store",icon:"🍎",title:"بطاقات App Store",desc:"بطاقات متجر Apple",filter:"cards"},
-  {id:"mobile-recharge",icon:"📡",title:"تعبئة خطوط الهاتف والإنترنت",desc:"تعبئة الرصيد وباقات الإنترنت"},
-  {id:"zain-cash",icon:"💸",title:"زين كاش",desc:"طلبات تحويل وإيداع وسحب زين كاش"},
-  {id:"mastercard",icon:"💳",title:"خدمات Mastercard",desc:"طلبات خدمات وبطاقات Mastercard"},
-  {id:"global-earnings",icon:"🌍",title:"سحب أرباح المواقع العالمية",desc:"تقديم طلبات سحب الأرباح بعد التحقق"},
-  {id:"phone-repair",icon:"🛠️",title:"تصليح الهواتف",desc:"تسجيل طلب صيانة ومتابعة حالته",page:"spareParts"},
-  {id:"app-guide",icon:"📘",title:"شرح التطبيق وميزاته",desc:"تعرف على الحسابات والخدمات وطريقة الاستخدام"},
-  {id:"taxi-delivery",icon:"🚕",title:"طلب تكسي لخدمة التوصيل",desc:"تحديد الموقع ومتابعة السائق",page:"transport"},
-  {id:"accessories",icon:"📱",title:"الإكسسوارات والهواتف",desc:"هواتف ذكية وإكسسوارات وقطع غيار",filter:"accessories"}
+  {id:"mobile-recharge",icon:"📡",title:"تعبئة خطوط الهاتف والإنترنت",desc:"تعبئة الرصيد وباقات الإنترنت",route:"wallet"},
+  {id:"zain-cash",icon:"💸",title:"زين كاش",desc:"التحويل والإيداع والسحب",route:"wallet"},
+  {id:"mastercard",icon:"💳",title:"خدمات Mastercard",desc:"خدمات وبطاقات Mastercard",route:"wallet"},
+  {id:"global-earnings",icon:"🌍",title:"سحب أرباح المواقع العالمية",desc:"طلبات سحب الأرباح",route:"wallet"},
+  {id:"phone-repair",icon:"🛠️",title:"تصليح الهواتف",desc:"طلبات الصيانة ومتابعتها",route:"repairs"},
+  {id:"app-guide",icon:"📘",title:"شرح التطبيق وميزاته",desc:"دليل الاستخدام والخدمات",route:"guide"},
+  {id:"taxi-delivery",icon:"🚕",title:"طلب تكسي لخدمة التوصيل",desc:"تحديد الموقع ومتابعة السائق",route:"taxi"},
+  {id:"accessories",icon:"📱",title:"الإكسسوارات والهواتف",desc:"الهواتف الذكية والإكسسوارات",filter:"accessories"}
  ];
  const root=document.getElementById("kulshiHomeSubcategoryTrack");
- if(!root)return;
- root.innerHTML=items.map(x=>'<button type="button" class="kulshi-home-subcategory-item" data-kulshi-subcategory="'+x.id+'"><span class="kulshi-sub-icon" aria-hidden="true">'+x.icon+'</span><strong>'+x.title+'</strong><small>'+x.desc+'</small></button>').join("");
+ if(!root||root.dataset.ready==="v2")return;
+ root.dataset.ready="v2";
+ root.innerHTML=items.map(x=>'<button type="button" class="kulshi-home-subcategory-item" data-kulshi-subcategory="'+x.id+'"><span class="kulshi-sub-icon" aria-hidden="true">'+x.icon+'</span><strong>'+x.title+'</strong></button>').join("");
  root.addEventListener("click",e=>{
   const b=e.target.closest("[data-kulshi-subcategory]");if(!b)return;
   const item=items.find(x=>x.id===b.dataset.kulshiSubcategory);if(!item)return;
-  if(item.id==="app-guide"){const guide=document.querySelector('[data-app-guide],#appGuidePage,#helpPage');if(guide){if(typeof window.showPage==="function")window.showPage(guide.id);guide.scrollIntoView({behavior:"smooth",block:"start"});return;}}
-  if(item.id==="payments"||item.id==="telecom"||item.id==="mobile-recharge"||item.id==="zain-cash"||item.id==="mastercard"||item.id==="global-earnings"){if(typeof window.showPage==="function")window.showPage("wallet");return;}
-  if(item.page){if(typeof window.showPage==="function")window.showPage(item.page);return;}
-  if(typeof window.showPage==="function")window.showPage("customer-ads");
+  const show=id=>{if(typeof window.showPage==="function")window.showPage(id);};
+  switch(item.route){
+   case "doctors":show("doctorDirectoryPage");if(typeof window.directory==="function")window.directory("doctor");return;
+   case "traders":if(typeof window.openCommunityListings==="function")window.openCommunityListings("trader");return;
+   case "offices":if(typeof window.openCommunityListings==="function")window.openCommunityListings("office");return;
+   case "teachers":
+    show("profile");setTimeout(()=>{const p=document.getElementById("teacherClassroomPanel");if(p){p.classList.remove("hidden");p.scrollIntoView({behavior:"smooth",block:"start"});}},350);return;
+   case "taxi":show("transport");return;
+   case "stadiums":show("stadiumsPage");if(typeof window.loadStadiumsPage==="function")window.loadStadiumsPage();return;
+   case "jobs":show("alamWorkTransportPage");setTimeout(()=>document.querySelector("[data-aw-mode=jobs]")?.click(),120);return;
+   case "shopping":show("customer-ads");return;
+   case "repairs":show("spareParts");return;
+   case "property":case "vehicles":show("customer-ads");setTimeout(()=>document.querySelector('[data-home-cat="'+(item.route==="property"?"property":"vehicles")+'"]')?.click(),120);return;
+   case "friday":show("fridayMarketPage");return;
+   case "wallet":show("wallet");return;
+   case "guide":
+    const guide=document.querySelector("[data-app-guide],#appGuidePage,#helpPage");
+    if(guide){show(guide.id);guide.scrollIntoView({behavior:"smooth",block:"start"});}return;
+  }
+  show("customer-ads");
   setTimeout(()=>{
    const tab=item.filter?document.querySelector('#homeListingTabs [data-home-cat="'+item.filter+'"],#homeMainTabs [data-home-main-cat="'+item.filter+'"],[data-home-cat="'+item.filter+'"]'):null;
    if(tab){tab.click();return;}
@@ -9593,6 +9623,58 @@ new MutationObserver(install).observe(document.documentElement,{childList:true,s
 /* Remove the old heading and decorative star from the top header everywhere. */
 .top .kulshi-home-heading,
 .toprow #kulshiSocialMenuToggle{display:none!important;visibility:hidden!important}
+</style>
+
+
+<style id="kulshi-home-three-row-unified-sections-v1">
+/* One unified three-row horizontal section rail, directly beneath the earnings ad. */
+#appView #home{display:flex!important;flex-direction:column!important;gap:0!important}
+#appView #home>.alam-ad-banner{order:3!important}
+#appView #home #kulshiHomeSubcategoryRail{
+ order:4!important;display:block!important;visibility:visible!important;
+ width:100%!important;margin:0 0 9px!important;padding:7px 0!important;
+ background:#f3f7fc!important;border:1px solid #d7e3f0!important;
+ border-radius:11px!important;box-sizing:border-box!important;overflow:hidden!important;
+}
+#appView #home #kulshiHomeSubcategoryTrack{
+ display:grid!important;grid-auto-flow:column!important;
+ grid-template-rows:repeat(3,minmax(54px,auto))!important;
+ grid-auto-columns:minmax(104px,116px)!important;
+ align-items:stretch!important;gap:5px!important;
+ width:100%!important;max-height:196px!important;
+ overflow-x:auto!important;overflow-y:hidden!important;
+ padding:2px 7px 6px!important;box-sizing:border-box!important;
+ direction:rtl!important;scroll-snap-type:x proximity!important;
+ -webkit-overflow-scrolling:touch!important;scrollbar-width:thin!important;
+}
+#appView #home .kulshi-home-subcategory-item{
+ display:flex!important;flex-direction:row!important;
+ flex:initial!important;width:auto!important;min-width:0!important;
+ min-height:54px!important;height:auto!important;max-height:none!important;
+ align-items:center!important;justify-content:flex-start!important;
+ gap:6px!important;padding:6px 7px!important;
+ border:1px solid #d8e3ef!important;border-radius:9px!important;
+ background:#fff!important;color:#173b60!important;
+ box-shadow:0 1px 4px #173e6810!important;
+ text-align:right!important;white-space:normal!important;
+ scroll-snap-align:start!important;
+}
+#appView #home .kulshi-home-subcategory-item .kulshi-sub-icon{
+ flex:0 0 25px!important;width:25px!important;font-size:19px!important;
+ line-height:1!important;text-align:center!important;
+}
+#appView #home .kulshi-home-subcategory-item strong{
+ display:block!important;font-size:10px!important;line-height:1.35!important;
+ font-weight:850!important;color:#173b60!important;
+}
+#appView #home .kulshi-home-subcategory-item small{display:none!important}
+#appView #home .kulshi-sections-box,
+#appView #home #kulshiHomeCategoryGrid{display:none!important}
+#appView .page:not(#home) #kulshiHomeSubcategoryRail{display:none!important}
+@media(min-width:700px){
+ #appView #home #kulshiHomeSubcategoryTrack{grid-auto-columns:minmax(145px,170px)!important}
+ #appView #home .kulshi-home-subcategory-item strong{font-size:12px!important}
+}
 </style>
 
 </body>
