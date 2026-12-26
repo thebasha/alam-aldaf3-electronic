@@ -63,3 +63,38 @@ test("centered duplicate brand panel is hidden and the drawer menu stays at the 
   assert.match(css, /#bashaSideTools\.basha-side-tools[\s\S]*?position:fixed!important/);
   assert.match(css, /right:max\(10px,env\(safe-area-inset-right\)\)!important/);
 });
+
+
+test("homepage permanently keeps all twenty approved section shortcuts", () => {
+  const start = launcher.indexOf('id="kulshiHomeCategoryGrid"');
+  const end = launcher.indexOf("</div>", start);
+  assert.notEqual(start, -1, "the canonical homepage section grid must exist");
+  assert.notEqual(end, -1, "the canonical homepage section grid must close");
+  const grid = launcher.slice(start, end);
+  const items = grid.match(/<button class="phone-section-icon"/g) || [];
+  assert.equal(items.length, 20, "all twenty homepage sections must remain visible");
+  for (const label of [
+    "الأطباء والصيدليات", "التجار والمحلات", "المكاتب والخدمات",
+    "المدرسون والطلاب", "التكسي والتوصيل والنقليات", "الملاعب والحجوزات",
+    "العمل والوظائف", "التسوق والمنتجات", "تصليح الهواتف وقطع الغيار",
+    "العقارات والمنازل", "السيارات والدراجات", "سوق الجمعة والمنشورات",
+    "خدمات الدفع", "البطاقات الإلكترونية", "ترفيه وألعاب",
+    "اتصالات وباقات", "شحن الألعاب", "شحن البرامج والتطبيقات",
+    "الرشق والترويج", "الاتصال المجاني"
+  ]) assert.ok(grid.includes(label), `missing homepage section: ${label}`);
+});
+
+test("homepage category grid and feed media regression guard remain in the final override stylesheet", () => {
+  assert.match(launcher, /<style id="kulshi-home-20-sections-and-feed-media-fix-v1">/);
+  assert.match(launcher, /#appView #home #kulshiHomeCategoryGrid\{display:grid!important;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)!important/);
+  assert.match(launcher, /#appView #home #kulshiUnifiedFeed \.fm-media,#appView #fridayMarketPage \.fm-media\{[^}]*width:100%!important;[^}]*min-height:220px!important/);
+  assert.match(launcher, /#appView #home #kulshiUnifiedFeed #fmPosts,#appView #fridayMarketPage #fmPosts\{display:grid!important/);
+});
+
+test("side drawer retains the organized shopping, top-up, and extra-service groups", () => {
+  assert.match(launcher, /🎮 البطاقات والشحن والاتصالات/);
+  assert.match(launcher, /📣 خدمات إضافية/);
+  for (const action of ["game-topup", "apps", "promotion", "free-calling", "telecom", "cards"]) {
+    assert.ok(launcher.includes(`data-kulshi-menu="${action}"`), `missing drawer action: ${action}`);
+  }
+});
