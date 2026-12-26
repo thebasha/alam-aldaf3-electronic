@@ -7,21 +7,16 @@ const launcher = readFileSync("index.html", "utf8");
 const personal = readFileSync("kulshi-personal-features.js", "utf8");
 const prepare = readFileSync("scripts/prepare-web-assets.js", "utf8");
 
-test("homepage has the approved fourteen-category horizontal strip with four visible tiles", () => {
-  const scriptMarker = launcher.indexOf('<!-- KULSHI HOME 14-CATEGORY HORIZONTAL STRIP v1 -->');
-  assert.notEqual(scriptMarker, -1, "the horizontal category strip must exist");
-  const scriptStart = launcher.indexOf('const categories=[', scriptMarker);
-  const scriptEnd = launcher.indexOf('];', scriptStart);
-  assert.notEqual(scriptStart, -1);
-  assert.notEqual(scriptEnd, -1);
-  const entries = launcher.slice(scriptStart, scriptEnd).match(/\{id:"[^"]+"/g) || [];
-  assert.equal(entries.length, 14, "the homepage must contain exactly fourteen categories");
-  assert.match(launcher, /kulshi-home-category-four-across-v7/);
-  assert.match(launcher, /flex:0 0 calc\(\(100% - 21px\)\/4\)!important/);
-  assert.match(launcher, /overflow-x:auto!important/);
-  assert.match(launcher, /kulshi-home-category-smooth-longpress-v9/);
-  assert.match(launcher, /scroll-snap-type:none!important/);
-  assert.match(launcher, /setTimeout\(\(\)=>\{[\s\S]{0,260}480\)/);
+test("the homepage keeps exactly twenty original section buttons and no legacy fourteen-section renderer", () => {
+  const start = launcher.indexOf('id="kulshiHomeCategoryGrid"');
+  const end = launcher.indexOf("</div>", start);
+  assert.notEqual(start, -1);
+  assert.notEqual(end, -1);
+  const grid = launcher.slice(start, end);
+  assert.equal((grid.match(/<button class="phone-section-icon"/g) || []).length, 20);
+  assert.doesNotMatch(launcher, /kulshi-home-14-category-strip-v1/);
+  assert.doesNotMatch(launcher, /kulshi-home-category-four-across-v7|kulshi-home-category-app-drawer-v8|kulshi-home-category-smooth-longpress-v9/);
+  assert.match(launcher, /kulshi-home-category-order-v2/);
 });
 
 test("canonical stylesheet loads after legacy styles and is packaged for web and Android", () => {
@@ -45,10 +40,12 @@ test("all approved product posts load without a fixed 500-item cap and unknown c
   assert.match(launcher, /activeMarketplaceType==="all"\|\|x\.sellerRole===activeMarketplaceType/);
 });
 
-test("the ten pinned main sections are hidden from every secondary page", () => {
-  assert.match(launcher, /id="kulshi-categories-page-grid-restore-v17"[\s\S]*?#appView #mainSectionsPage\.page\.active \.main-sections-grid,[\s\S]*?display:none!important/);
-  assert.match(launcher, /#appView \.page:not\(#home\) \.main-section-card\s*\{\s*display:none!important/);
-  assert.match(launcher, /#appView \.page:not\(#home\) \.main-sections-grid/);
+test("secondary sections page contains no duplicate section cards", () => {
+  const start = launcher.indexOf('<section id="mainSectionsPage"');
+  const end = launcher.indexOf('</section>', start);
+  assert.ok(start >= 0 && end > start);
+  assert.doesNotMatch(launcher.slice(start, end), /class="main-section-card"/);
+  assert.match(launcher.slice(start, end), /الأقسام معروضة في الصفحة الرئيسية فقط/);
 });
 
 test("legacy homepage launchers are suppressed without disabling the canonical launcher", () => {
@@ -64,6 +61,18 @@ test("centered duplicate brand panel is hidden and the drawer menu stays at the 
   assert.match(css, /right:max\(10px,env\(safe-area-inset-right\)\)!important/);
 });
 
+
+
+test("the official dock exposes only the six approved destinations", () => {
+  const refresh = readFileSync("kulshi-refresh.js", "utf8");
+  for (const id of ["back","home","sections","store","fridayMarketPage","profile"]) {
+    assert.ok(refresh.includes('data-kulshi-page="'+id+'"'), "missing dock destination: "+id);
+  }
+  for (const obsolete of ['data-kulshi-page="bookings"','data-kulshi-page="transport"','data-kulshi-page="cart"']) {
+    assert.ok(!refresh.includes(obsolete), "obsolete dock destination remains: "+obsolete);
+  }
+  assert.match(refresh, /kulshi-legacy-nav-hidden/);
+});
 
 test("homepage permanently keeps all twenty approved section shortcuts", () => {
   const start = launcher.indexOf('id="kulshiHomeCategoryGrid"');
