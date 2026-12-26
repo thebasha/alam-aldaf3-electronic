@@ -32,7 +32,7 @@ jobs:
         working-directory: production
         run: |
           npm install --no-audit --no-fund
-          npm run build:web
+          npm run test:ui\n          npm run build:web
           rm -rf node_modules
 
       - name: Checkout isolated feature preview
