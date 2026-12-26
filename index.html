@@ -1654,7 +1654,46 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
 #appView #home #kulshiUnifiedFeed .fm-post,#appView #fridayMarketPage .fm-post{width:100%!important;min-width:0!important;max-width:100%!important;margin:0!important;overflow:hidden!important}
 #appView #home #kulshiUnifiedFeed .fm-media,#appView #fridayMarketPage .fm-media{display:block!important;width:100%!important;max-width:100%!important;height:auto!important;min-height:220px!important;max-height:68dvh!important;object-fit:contain!important;object-position:center!important;background:#07111f!important;border-radius:12px!important}
 @media(min-width:760px){#appView #home #kulshiUnifiedFeed #fmPosts,#appView #fridayMarketPage #fmPosts{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
-</style></head>
+</style>
+<style id="kulshi-original-home-restoration-v1">
+/* Restore the approved K + app name identity and the original side-menu trigger. */
+#appView .alam-home-brand-mark,
+#appView .alam-nav-ad-logo{display:grid!important;visibility:visible!important;opacity:1!important}
+#appView .alam-home-brand-mark{place-items:center!important}
+#appView #bashaSideTools,#appView #bashaMenuToggle,#appView #bashaDrawer{visibility:visible!important;opacity:1!important}
+#appView #bashaSideTools{display:flex!important}
+#appView #bashaMenuToggle{display:grid!important}
+/* Keep the main categories at the beginning of Home; hide the extra strip beneath the header. */
+#appView #home #kulshiHomeSubcategoryRail{display:none!important}
+#appView #home .kulshi-sections-box{display:block!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+#appView #home #kulshiHomeCategoryGrid{
+ display:grid!important;position:sticky!important;top:0!important;z-index:30!important;
+ grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:7px!important;
+ margin:0 0 12px!important;padding:8px 4px!important;width:100%!important;
+ background:rgba(242,246,250,.96)!important;backdrop-filter:blur(10px);
+ border:0!important;border-radius:0!important;box-shadow:0 3px 12px rgba(18,40,65,.08)!important;
+}
+#appView #home #kulshiHomeCategoryGrid>.phone-section-icon{
+ min-width:0!important;min-height:78px!important;height:auto!important;
+ background:transparent!important;border:1px solid rgba(110,135,160,.30)!important;
+ border-radius:12px!important;box-shadow:none!important;color:var(--ink,#152238)!important;
+}
+#appView #home #kulshiHomeCategoryGrid>.phone-section-icon span{
+ background:transparent!important;box-shadow:none!important;font-size:27px!important
+}
+#appView #home #kulshiHomeCategoryGrid>.phone-section-icon b{font-size:11px!important}
+#appView #home .page-section,#appView #home .panel,#appView #home .service,
+#appView #home .kulshi-home-card,#appView #home .home-category-card{
+ background:transparent!important;box-shadow:none!important
+}
+@media(max-width:390px){
+ #appView #home #kulshiHomeCategoryGrid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px!important;padding:6px 2px!important}
+ #appView #home #kulshiHomeCategoryGrid>.phone-section-icon{min-height:70px!important;padding:5px 2px!important}
+ #appView #home #kulshiHomeCategoryGrid>.phone-section-icon b{font-size:10px!important}
+}
+</style>
+
+</head>
 <body>
 <style id="sadaqa-shortcut-style">
 #sadaqaShortcut{position:fixed;top:14px;left:14px;z-index:10050;display:flex;align-items:center;gap:7px;padding:10px 13px;border:1px solid #f0cf78;border-radius:999px;background:linear-gradient(135deg,#075b47,#0b8b69);color:#fff;font:800 13px inherit;box-shadow:0 5px 18px #0005;cursor:pointer;direction:rtl}
