@@ -63,6 +63,16 @@ test("centered duplicate brand panel is hidden and the drawer menu stays at the 
 
 
 
+
+test("legacy styles cannot hide the canonical homepage grid or recreate an old dock", () => {
+  const square = readFileSync("kulshi-home-square-layout.css", "utf8");
+  const refreshCss = readFileSync("kulshi-refresh.css", "utf8");
+  assert.doesNotMatch(square, /#appView #home #kulshiHomeCategoryGrid\s*\{\s*display:none!important/);
+  assert.doesNotMatch(refreshCss, /#kulshiOfficialDock|Official five-destination navigation/);
+  assert.doesNotMatch(launcher, /kulshi-home-14-category-strip-v1/);
+  assert.match(refreshCss, /\.kulshi-official-dock/);
+});
+
 test("the official dock exposes only the six approved destinations", () => {
   const refresh = readFileSync("kulshi-refresh.js", "utf8");
   for (const id of ["back","home","sections","store","fridayMarketPage","profile"]) {
