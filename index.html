@@ -3959,6 +3959,8 @@ if(action==="free-calling"){window.openSpecialService("free-calling","الاتص
 if(action==="google"){window.openService(7);return;}if(action==="apple"){window.openService(8);return;}
 if(action==="repair"){window.showPage("spareParts");return;}
 if(action==="guide"){const guide=document.querySelector("[data-app-guide],#appGuidePage,#helpPage");if(guide)window.showPage(guide.id);return;}
+if(action==="jobs"){window.showPage("alamWorkTransportPage");setTimeout(()=>document.querySelector("[data-aw-mode=jobs]")?.click(),140);return;}
+if(action==="restaurants"){window.showPage("customer-ads");setTimeout(()=>document.querySelector('[data-home-cat="food"]')?.click(),180);return;}
 if(action==="property"||action==="vehicles"||action==="pets"||action==="food"||action==="electrical"||action==="store"){window.showPage("customer-ads");setTimeout(()=>{const cat={property:"property",vehicles:"vehicles",pets:"pets",food:"food",electrical:"electrical"}[action];if(cat)document.querySelector('[data-home-cat="'+cat+'"]')?.click();},180);return;}});
   
   $id("bashaDrawerClose").addEventListener("click",close);backdrop.addEventListener("click",close);
