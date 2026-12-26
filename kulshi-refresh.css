@@ -197,7 +197,7 @@
 #kulshiStoreGridMount .store-item{min-width:0!important;padding:8px!important;border-radius:13px!important;background:#fff!important;color:#0f172a!important}
 #kulshiStoreGridMount .store-item img{width:100%!important;height:auto!important;aspect-ratio:1/1!important;object-fit:cover!important}
 @media(min-width:650px){#kulshiStoreGridMount>.store-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
-@media(max-width:360px){#kulshiOfficialDock button>b{font-size:9px}#kulshiOfficialDock button>span{font-size:19px}}
+
 
 /* Official six-item bottom navigation: back, home, sections, store, posts, profile. */
 #appView .kulshi-official-dock{
