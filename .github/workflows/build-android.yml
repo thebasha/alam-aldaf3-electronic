@@ -56,6 +56,8 @@ jobs:
           java-version: '21'
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Run canonical UI regression tests
+        run: npm run test:ui
       - name: Run OTA compatibility tests
         run: npm run test:ota
       - name: Build Android and OTA web assets
