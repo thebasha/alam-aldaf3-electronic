@@ -1013,7 +1013,7 @@ body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-separator
 </style>
 
 
-<style id="alam-home-six-category-pages">#home .community-grid-six{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}#home .community-grid-six button{min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}#home .community-grid-six button span{font-size:25px}#home .community-grid-six button b{font-size:13px;text-align:center}@media(max-width:360px){#home .community-grid-six{gap:6px}#home .community-grid-six button{min-height:76px}#home .community-grid-six button b{font-size:11px}}</style>  <link rel="stylesheet" href="kulshi-refresh.css?v=4">
+<style id="alam-home-six-category-pages">#home .community-grid-six{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}#home .community-grid-six button{min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}#home .community-grid-six button span{font-size:25px}#home .community-grid-six button b{font-size:13px;text-align:center}@media(max-width:360px){#home .community-grid-six{gap:6px}#home .community-grid-six button{min-height:76px}#home .community-grid-six button b{font-size:11px}}</style>  <link rel="stylesheet" href="kulshi-refresh.css?v=5">
 <style id="kulshi-entry-approved-v3">
 /* Approved clean blue-and-orange welcome/login redesign */
 body:has(#loginView:not(.hidden)){background:#eef5ff!important;color:#102b55}
@@ -1855,20 +1855,8 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
 
  </section>
 <section id="mainSectionsPage" class="page" dir="rtl">
- <div class="section-head"><h3>📚 الأقسام الرئيسية</h3><span class="muted">الأقسام المعتمدة · اختر القسم لفتح خدماته</span></div>
- <div class="main-sections-grid">
-  <button class="main-section-card" type="button" onclick="showPage('doctorDirectoryPage');directory('doctor')"><span>🩺</span><strong>الأطباء والصيدليات</strong><small>الاختصاصات والعيادات والصيدليات والحجوزات</small></button>
-  <button class="main-section-card" type="button" onclick="openCommunityListings('trader')"><span>🏪</span><strong>التجار والمحلات</strong><small>المتاجر والمنتجات والبيع والشراء</small></button>
-  <button class="main-section-card" type="button" onclick="openCommunityListings('office')"><span>🏢</span><strong>المكاتب والخدمات</strong><small>المكاتب والمحال والخدمات المحلية</small></button>
-  <button class="main-section-card" type="button" onclick="showPage('profile');setTimeout(()=>{const p=document.getElementById('teacherClassroomPanel');if(p){p.classList.remove('hidden');p.scrollIntoView({behavior:'smooth',block:'start'});}},350)"><span>🎓</span><strong>المدرسون والطلاب</strong><small>الغرف التعليمية والدورات وإدارة الطلاب</small></button>
-  <button class="main-section-card" type="button" onclick="showPage('transport')"><span>🚕</span><strong>التكسي والتوصيل</strong><small>طلب تكسي أو توصيل أو نقل حمولة</small></button>
-  <button class="main-section-card" type="button" onclick="showPage('stadiumsPage');window.loadStadiumsPage&&window.loadStadiumsPage()"><span>⚽</span><strong>الحجوزات والملاعب</strong><small>اختر الملعب والموعد وتابع طلبك مباشرة</small></button>
-  <button class="main-section-card" type="button" onclick="showPage('alamWorkTransportPage');setTimeout(()=>document.querySelector('[data-aw-mode=jobs]')?.click(),120)"><span>💼</span><strong>العمل والوظائف</strong><small>فرص العمل وطلبات التوظيف</small></button>
-  <button class="main-section-card" type="button" onclick="showPage('customer-ads');setTimeout(()=>document.querySelector('[data-home-cat=food]')?.click(),120)"><span>🍽️</span><strong>المطاعم والأطعمة</strong><small>المنتجات الغذائية والعروض</small></button>
-  <button class="main-section-card" type="button" onclick="showPage('customer-ads')"><span>🛍️</span><strong>التسوق والمنتجات</strong><small>تصفح المنتجات والإعلانات العامة</small></button>
-  <button class="main-section-card" type="button" onclick="showPage('fridayMarketPage')"><span>📰</span><strong>المنشورات العامة</strong><small>منشورات المجتمع والتعليقات والتفاعل</small></button>
- </div>
- <div class="notice" style="margin-top:14px">تظهر الأقسام هنا بترتيب موحد، وتبقى الحسابات والمنشورات والحجوزات السابقة محفوظة.</div>
+ <div class="section-head"><h3>الأقسام الرئيسية</h3><span class="muted">الأقسام معروضة في الصفحة الرئيسية فقط.</span></div>
+ <div class="panel" role="status"><p>للوصول إلى الأقسام العشرين، انتقل إلى الصفحة الرئيسية. لن تُكرر قائمة الأقسام في هذه الصفحة.</p><button class="primary" type="button" onclick="showPage('home');setTimeout(()=>document.getElementById('kulshiHomeCategoryGrid')?.scrollIntoView({behavior:'smooth',block:'start'}),80)">الانتقال إلى أقسام الرئيسية</button></div>
 </section>
 <section id="communityListingsPage" class="page"><div class="section-head"><h3 id="communityListingsTitle">قسم التجار</h3><button class="secondary" type="button" onclick="showPage('home')">الرئيسية</button></div><p id="communityListingsIntro" class="muted"></p><div class="store-search"><input id="communityListingsSearch" type="search" placeholder="ابحث بالاسم أو المنتج أو المنطقة"></div><div id="communityCategoryTabs" class="store-tabs"></div><div id="communityListingsResults" class="list"></div></section><section id="officeCommunityListingsPage" class="page"><div class="section-head"><h3 id="officeCommunityListingsTitle">قسم المحال والمكاتب</h3><button class="secondary" type="button" onclick="showPage('home')">الرئيسية</button></div><p id="officeCommunityListingsIntro" class="muted"></p><div class="store-search"><input id="officeCommunityListingsSearch" type="search" placeholder="ابحث باسم المحل أو الخدمة أو المنطقة"></div><div id="officeCommunityCategoryTabs" class="store-tabs"></div><div id="officeCommunityListingsResults" class="list"></div></section><section id="store" class="page" aria-hidden="true">
   <div class="hidden" aria-hidden="true">
@@ -8658,7 +8646,7 @@ html,body,#appView{
 </style>
 
 <style id="doctor-specialty-filter-style">#doctorDirectoryPage .doctor-specialty-filters{margin:8px 0 13px}#doctorDirectoryPage .doctor-specialty-filters button{background:#edf3fc;color:#17416e;border:1px solid #cfdaea;border-radius:20px;padding:8px 13px;font-size:12px;font-weight:700}#doctorDirectoryPage .doctor-specialty-filters button.active{background:#174ea6;color:#fff;border-color:#174ea6}</style><script id="doctor-specialty-filter-script">(function(){function init(){const root=document.getElementById("doctorDirectoryPage");if(!root||root.dataset.specialtyBound)return;root.dataset.specialtyBound="1";root.querySelectorAll("[data-doctor-specialty]").forEach(b=>b.addEventListener("click",()=>{root.querySelectorAll("[data-doctor-specialty]").forEach(x=>x.classList.toggle("active",x===b));const q=root.querySelector("#doctorSearchInput");if(q)q.value=b.dataset.doctorSpecialty==="الكل"?"":b.dataset.doctorSpecialty;if(typeof window.directory==="function")window.directory("doctor");}));}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();})();</script>
-  <script src="kulshi-refresh.js?v=4" defer></script>
+  <script src="kulshi-refresh.js?v=5" defer></script>
 <link rel="stylesheet" href="kulshi-personal-features.css?v=6">
 <link rel="stylesheet" href="kulshi-razer-storefront.css?v=3">
 <script src="kulshi-personal-features.js?v=6" defer></script>
@@ -11726,195 +11714,142 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 
 
 <!-- KULSHI HOME 14-CATEGORY HORIZONTAL STRIP v1 -->
-<style id="kulshi-home-14-category-strip-v1">
-#appView #home #kulshiHomeCategoryGrid{
- display:flex!important;flex-flow:row nowrap!important;align-items:stretch!important;
- direction:rtl!important;gap:9px!important;width:100%!important;max-width:100%!important;
- overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-x:contain!important;
- -webkit-overflow-scrolling:touch!important;scrollbar-width:thin!important;
- margin:0 0 10px!important;padding:9px 4px 12px!important;box-sizing:border-box!important;
- background:#fff!important;border:1px solid #dce7f5!important;border-radius:15px!important;
- scroll-snap-type:x mandatory!important;
-}
-#appView #home #kulshiHomeCategoryGrid::-webkit-scrollbar{height:5px!important}
-#appView #home #kulshiHomeCategoryGrid::-webkit-scrollbar-thumb{background:#c4d5ec!important;border-radius:8px!important}
-#appView #home #kulshiHomeCategoryGrid>.kulshi-home-category-card{
- display:flex!important;flex:0 0 116px!important;width:116px!important;min-width:116px!important;
- min-height:92px!important;height:auto!important;aspect-ratio:auto!important;
- flex-direction:column!important;align-items:center!important;justify-content:center!important;
- gap:7px!important;margin:0!important;padding:9px 6px!important;box-sizing:border-box!important;
- border:1px solid #d8e5f5!important;border-radius:13px!important;
- background:linear-gradient(155deg,#fff,#f2f7ff)!important;color:#123b70!important;
- box-shadow:0 3px 10px #174d8b12!important;text-align:center!important;
- scroll-snap-align:start!important;white-space:normal!important;
-}
-#appView #home #kulshiHomeCategoryGrid>.kulshi-home-category-card:active{transform:scale(.97)}
-#appView #home #kulshiHomeCategoryGrid .kulshi-category-icon{
- display:grid!important;place-items:center!important;flex:0 0 42px!important;
- width:42px!important;height:42px!important;min-width:42px!important;margin:0!important;
- border-radius:13px!important;background:linear-gradient(145deg,#eaf3ff,#dceaff)!important;
- border:1px solid #efcc70!important;color:#0755b8!important;font-size:27px!important;line-height:1!important;
-}
-#appView #home #kulshiHomeCategoryGrid .kulshi-home-category-card strong{
- display:block!important;width:100%!important;max-width:100%!important;
- color:#123b70!important;text-align:center!important;white-space:normal!important;
- overflow-wrap:anywhere!important;font-size:12px!important;line-height:1.4!important;font-weight:900!important;
-}
-#appView #home #kulshiHomeCategoryGrid .kulshi-home-category-card small{display:none!important}
-#appView .page:not(#home) #kulshiHomeCategoryGrid{display:none!important}
-@media(min-width:700px){
- #appView #home #kulshiHomeCategoryGrid>.kulshi-home-category-card{flex-basis:132px!important;width:132px!important;min-width:132px!important;min-height:100px!important}
- #appView #home #kulshiHomeCategoryGrid .kulshi-category-icon{width:46px!important;height:46px!important;flex-basis:46px!important;font-size:29px!important}
- #appView #home #kulshiHomeCategoryGrid .kulshi-home-category-card strong{font-size:13px!important}
-}
-</style>
-<script id="kulshi-home-14-category-strip-v1-script">
+<script id="kulshi-home-category-order-v2">
 (function(){
  "use strict";
- const categories=[
-  {id:"taxi",icon:"🚕",title:"التكسي والتوصيل",action:"transport"},
-  {id:"doctors",icon:"🏥",title:"الأطباء والصحة",action:"doctor"},
-  {id:"education",icon:"📚",title:"التعليم والتدريس",action:"teachers"},
-  {id:"commerce",icon:"🛍️",title:"التجارة والأسواق",action:"trader"},
-  {id:"offices",icon:"🏢",title:"المكاتب والخدمات",action:"office"},
-  {id:"sports",icon:"⚽",title:"الرياضة والملاعب",action:"stadiums"},
-  {id:"restaurants",icon:"🍽️",title:"المطاعم والأطعمة",filter:"food"},
-  {id:"announcements",icon:"📢",title:"الإعلانات والمنشورات",action:"friday"},
-  {id:"electronics",icon:"📱",title:"الإلكترونيات والهواتف",filter:"electronics"},
-  {id:"vehicles",icon:"🚗",title:"السيارات والدراجات",filter:"vehicles"},
-  {id:"realestate",icon:"🏡",title:"العقارات والمنازل",filter:"property"},
-  {id:"solar",icon:"☀️",title:"الطاقة الشمسية",filter:"solar"},
-  {id:"cosmetics",icon:"💄",title:"مستحضرات التجميل",filter:"beauty"},
-  {id:"construction",icon:"🧱",title:"المواد الإنشائية والكهربائية",filter:"construction"}
- ];
- const $=id=>document.getElementById(id),defaults=categories.map(c=>c.id),homeKey="kulshiHomeBlockOrder";
- let order=defaults.slice(),blockOrder=[],isAdmin=false,arranging=false,saveChain=Promise.resolve(),press=null,holdTimer=null,holdActive=false,suppressClick=false;
- const validOrder=v=>Array.isArray(v)&&v.length===defaults.length&&new Set(v).size===defaults.length&&v.every(id=>defaults.includes(id));
+ const $=id=>document.getElementById(id);
+ const keys=["doctors","traders","offices","teachers","transport","stadiums","jobs","shopping","repairs","property","vehicles","friday","payments","cards","games","telecom","gameTopup","appTopup","promotion","freeCalling"];
+ const defaultOrder=["transport","stadiums",...keys.filter(k=>k!=="transport"&&k!=="stadiums")];
+ const homeKey="homeLayout",gridId="kulshiHomeCategoryGrid";
+ let order=defaultOrder.slice(),blockOrder=[],isAdmin=false,arranging=false,saveChain=Promise.resolve(),press=null,holdTimer=null,holdActive=false,suppressClick=false;
  const userNow=()=>window.auth&&window.auth.currentUser?window.auth.currentUser:null;
- const ordered=()=>order.map(id=>categories.find(c=>c.id===id)).filter(Boolean);
+ const validOrder=v=>Array.isArray(v)&&v.length===keys.length&&new Set(v).size===keys.length&&v.every(k=>keys.includes(k));
+ const grid=()=>$(gridId);
+ const sectionCards=()=>grid()?.querySelectorAll(":scope > .phone-section-icon")||[];
+ const currentOrder=()=>[...sectionCards()].map(x=>x.dataset.kulshiSectionKey).filter(Boolean);
+ function ensureKeys(){
+  const cards=[...sectionCards()];
+  cards.forEach((card,i)=>{if(keys[i]&&!card.dataset.kulshiSectionKey)card.dataset.kulshiSectionKey=keys[i];});
+  if(cards.length!==keys.length)console.warn("Homepage sections count differs from the approved 20; existing content was preserved.");
+ }
  function stableBlocks(){
   const home=$("home");if(!home)return [];
-  return [...home.children].filter(el=>el.id!=="kulshiHomeArrangeButton"&&!el.matches(".alam-home-brand")&&!el.matches("script,style")&&el.id).map(el=>el.id);
+  return [...home.children].filter(el=>el.id!=="kulshiHomeArrangeButton"&&!el.matches(".alam-home-brand,script,style")).map(el=>el.id).filter(Boolean);
  }
  function applyBlockOrder(){
   const home=$("home");if(!home)return;
-  const keys=stableBlocks(),saved=blockOrder.filter(id=>keys.includes(id)),merged=[...saved,...keys.filter(id=>!saved.includes(id))];
-  merged.forEach((id,index)=>{const el=$(id);if(el)el.style.setProperty("order",String(index+1),"important");});
+  const present=stableBlocks(),saved=blockOrder.filter(id=>present.includes(id)),merged=[...saved,...present.filter(id=>!saved.includes(id))];
+  merged.forEach((id,index)=>{const el=$(id),value=String(index+1);if(el&&el.style.order!==value)el.style.setProperty("order",value,"important");});
   blockOrder=merged;
  }
+ function applyCategoryOrder(){
+  const el=grid();if(!el)return;
+  const cards=[...sectionCards()],byKey=new Map(cards.map(card=>[card.dataset.kulshiSectionKey,card]));
+  const next=order.filter(key=>byKey.has(key)).concat(cards.map(card=>card.dataset.kulshiSectionKey).filter(key=>!order.includes(key)));
+  const current=cards.map(card=>card.dataset.kulshiSectionKey);
+  if(current.join("|")!==next.join("|"))next.forEach(key=>{const card=byKey.get(key);if(card)el.appendChild(card);});
+ }
  function paint(){
-  const home=$("home"),grid=$("kulshiHomeCategoryGrid");if(!home||!grid)return;
-  const markup=ordered().map(c=>'<div role="button" tabindex="0" draggable="false" class="kulshi-home-category-card" data-kulshi-v2="'+c.id+'" aria-label="'+c.title+'"><span class="kulshi-category-icon" aria-hidden="true">'+c.icon+'</span><strong>'+c.title+'</strong></div>').join("");
-  if(grid.dataset.kulshiV2!=="1"||grid.innerHTML!==markup){grid.innerHTML=markup;grid.dataset.kulshiV2="1";}
-  grid.hidden=false;grid.removeAttribute("hidden");grid.style.setProperty("display","grid","important");
-  const button=$("kulshiHomeArrangeButton");
+  const home=$("home"),el=grid();if(!home||!el)return;
+  ensureKeys();applyCategoryOrder();applyBlockOrder();
+  let button=$("kulshiHomeArrangeButton");
   if(isAdmin&&!button){
-   const b=document.createElement("button");b.id="kulshiHomeArrangeButton";b.type="button";b.className="kulshi-home-arrange-button";b.textContent="ترتيب الواجهة";b.addEventListener("click",toggleArrange);
-   grid.insertAdjacentElement("beforebegin",b);
+   button=document.createElement("button");button.id="kulshiHomeArrangeButton";button.type="button";button.className="kulshi-home-arrange-button";button.textContent="ترتيب الواجهة";button.addEventListener("click",toggleArrange);
+   el.insertAdjacentElement("beforebegin",button);
   }else if(!isAdmin&&button)button.remove();
-  const control=$("kulshiHomeArrangeButton");
-  if(control){control.textContent=arranging?"حفظ الترتيب":"ترتيب الواجهة";control.setAttribute("aria-pressed",String(arranging));}
-  home.classList.toggle("kulshi-layout-arranging",arranging);
-  grid.classList.toggle("is-arranging",arranging);
-  applyBlockOrder();
+  if(button){button.textContent=arranging?"حفظ الترتيب":"ترتيب الواجهة";button.setAttribute("aria-pressed",String(arranging));}
+  home.classList.toggle("kulshi-layout-arranging",arranging);el.classList.toggle("is-arranging",arranging);
  }
  async function verifyAdmin(user){
   if(!user)return false;
   try{const token=await user.getIdTokenResult();return token.claims.admin===true||token.claims.superAdmin===true||user.uid==="Aigy7fJ5lsa4p4PCcmdAG76jGx63";}
-  catch(e){console.warn("Homepage arrangement permission:",e);return false;}
+  catch(error){console.warn("Homepage arrangement permission:",error);return false;}
  }
  async function saveOrder(){
   const user=userNow();if(!user||!isAdmin)return;
-  const home=$("home");if(home)blockOrder=stableBlocks().sort((x,y)=>{
-   const ax=$(x),ay=$(y);return Number(ax?.style.order||0)-Number(ay?.style.order||0);
-  });
-  order=["taxi",...order.filter(id=>id!=="taxi")];
+  order=currentOrder();
+  const home=$("home");if(home)blockOrder=stableBlocks().sort((a,b)=>Number($(a)?.style.order||0)-Number($(b)?.style.order||0));
+  if(typeof db==="undefined"||!db||!window.firebase?.firestore?.FieldValue)throw new Error("قاعدة البيانات غير متاحة حالياً");
   const payload={categoryOrder:order.slice(),homeBlockOrder:blockOrder.slice(),updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:user.uid};
-  if(typeof db==="undefined"||!db)throw new Error("قاعدة البيانات غير متاحة حالياً");
-  saveChain=saveChain.then(()=>db.collection("appSettings").doc("homeLayout").set(payload,{merge:true}));
+  saveChain=saveChain.then(()=>db.collection("appSettings").doc(homeKey).set(payload,{merge:true}));
   await saveChain;
  }
  async function loadOrder(user){
-  order=defaults.slice();blockOrder=[];
+  order=defaultOrder.slice();blockOrder=[];
   if(typeof db!=="undefined"&&db){
    try{
-    const snap=await db.collection("appSettings").doc("homeLayout").get(),data=snap.exists?snap.data():{};
+    const snap=await db.collection("appSettings").doc(homeKey).get(),data=snap.exists?snap.data():{};
     if(validOrder(data.categoryOrder))order=data.categoryOrder.slice();
-    order=["taxi",...order.filter(id=>id!=="taxi")];
     if(Array.isArray(data.homeBlockOrder))blockOrder=data.homeBlockOrder.filter(x=>typeof x==="string"&&x.length<100);
-   }catch(err){console.warn("Load shared homepage arrangement:",err);}
+   }catch(error){console.warn("Load homepage arrangement:",error);}
   }
   isAdmin=await verifyAdmin(user);paint();
  }
- function toggleArrange(){
+ async function toggleArrange(){
   if(!isAdmin)return;
   if(arranging){
-   saveOrder().then(()=>{arranging=false;paint();}).catch(err=>{alert("تعذر حفظ الترتيب: "+(err.message||err));});
+   try{await saveOrder();arranging=false;paint();}
+   catch(error){alert("تعذر حفظ الترتيب: "+(error.message||error));}
   }else{arranging=true;paint();}
- }
- function runAction(c){
-  if(c.action==="doctor"){window.dispatchEvent(new Event("kulshi:open-doctor-directory"));return;}
-  if(c.action==="teachers"){if(typeof window.showPage==="function")window.showPage("profile");setTimeout(()=>{const p=$("teacherClassroomPanel");if(p){p.classList.remove("hidden");p.scrollIntoView({behavior:"smooth",block:"start"});}},350);return;}
-  if(c.action==="trader"){if(typeof window.openCommunityListings==="function")window.openCommunityListings("trader");else window.showPage("communityListingsPage");return;}
-  if(c.action==="office"){if(typeof window.openCommunityListings==="function")window.openCommunityListings("office");else window.showPage("officeCommunityListingsPage");return;}
-  if(c.action==="transport"){window.showPage("transport");return;}
-  if(c.action==="stadiums"){window.showPage("stadiumsPage");if(typeof window.loadStadiumsPage==="function")window.loadStadiumsPage();return;}
-  if(c.action==="friday"){window.showPage("fridayMarketPage");return;}
-  if(typeof window.showPage==="function")window.showPage("customer-ads");
-  if(c.filter){const tab=document.querySelector('#homeListingTabs [data-home-cat="'+c.filter+'"],#homeMainTabs [data-home-main-cat="'+c.filter+'"],[data-home-cat="'+c.filter+'"]');if(tab)tab.click();}
  }
  function moveElement(el,target){
   if(!el||!target||el===target||el.parentElement!==target.parentElement)return false;
   const parent=el.parentElement,children=[...parent.children],from=children.indexOf(el),to=children.indexOf(target);
   if(from<0||to<0)return false;
   if(from<to)parent.insertBefore(el,target.nextSibling);else parent.insertBefore(el,target);
-  if(parent.id==="kulshiHomeCategoryGrid")order=[...parent.children].map(x=>x.dataset.kulshiV2).filter(id=>defaults.includes(id));
+  if(parent.id===gridId)order=currentOrder();
   else if(parent.id==="home")blockOrder=stableBlocks();
   return true;
  }
- function clearPress(){if(holdTimer){clearTimeout(holdTimer);holdTimer=null;}if(holdActive){$("kulshiHomeCategoryGrid")?.classList.remove("is-arranging");}press=null;holdActive=false;}
- document.addEventListener("pointerdown",e=>{
-  if(!arranging||!isAdmin||e.button!==0)return;
-  const card=e.target.closest("#kulshiHomeCategoryGrid [data-kulshi-v2]");
-  const block=card?null:e.target.closest("#home > :not(#kulshiHomeArrangeButton):not(.alam-home-brand):not(script):not(style)");
+ function clearPress(){
+  if(holdTimer){clearTimeout(holdTimer);holdTimer=null;}
+  if(holdActive)grid()?.classList.remove("is-arranging");
+  press=null;holdActive=false;
+ }
+ document.addEventListener("pointerdown",event=>{
+  if(!arranging||!isAdmin||event.button!==0)return;
+  const card=event.target.closest("#"+gridId+" [data-kulshi-section-key]");
+  const block=card?null:event.target.closest("#home > :not(#kulshiHomeArrangeButton):not(.alam-home-brand):not(script):not(style):not(#"+gridId+")");
   const el=card||block;if(!el)return;
-  clearPress();press={el,card:!!card,x:e.clientX,y:e.clientY,pointerId:e.pointerId,moved:false};
+  clearPress();press={el,card:!!card,x:event.clientX,y:event.clientY,pointerId:event.pointerId,moved:false};
   holdTimer=setTimeout(()=>{if(!press||press.moved)return;holdActive=true;el.classList.add("is-kulshi-dragging");},480);
  },{passive:true});
- document.addEventListener("pointermove",e=>{
-  if(!press||e.pointerId!==press.pointerId)return;
-  const dx=e.clientX-press.x,dy=e.clientY-press.y;
+ document.addEventListener("pointermove",event=>{
+  if(!press||event.pointerId!==press.pointerId)return;
+  const dx=event.clientX-press.x,dy=event.clientY-press.y;
   if(!holdActive){if(Math.hypot(dx,dy)>9){press.moved=true;if(holdTimer){clearTimeout(holdTimer);holdTimer=null;}}return;}
-  e.preventDefault();
-  const selector=press.card?"#kulshiHomeCategoryGrid [data-kulshi-v2]":"#home > :not(#kulshiHomeArrangeButton):not(.alam-home-brand):not(script):not(style)";
-  const target=document.elementFromPoint(e.clientX,e.clientY)?.closest(selector);
+  event.preventDefault();
+  const selector=press.card?"#"+gridId+" [data-kulshi-section-key]":"#home > :not(#kulshiHomeArrangeButton):not(.alam-home-brand):not(script):not(style):not(#"+gridId+")";
+  const target=document.elementFromPoint(event.clientX,event.clientY)?.closest(selector);
   if(target&&target!==press.el)moveElement(press.el,target);
  },{passive:false});
- function finishPress(e){
-  if(!press||(e&&e.pointerId!==press.pointerId))return;
+ function finishPress(event){
+  if(!press||(event&&event.pointerId!==press.pointerId))return;
   const didMove=holdActive,el=press.el;
   if(didMove){el?.classList.remove("is-kulshi-dragging");suppressClick=true;setTimeout(()=>{suppressClick=false;},450);}
   clearPress();
  }
  document.addEventListener("pointerup",finishPress,{passive:true});document.addEventListener("pointercancel",finishPress,{passive:true});
- document.addEventListener("click",e=>{
-  const card=e.target.closest("#kulshiHomeCategoryGrid [data-kulshi-v2]");if(!card)return;
-  if(arranging||suppressClick){e.preventDefault();e.stopImmediatePropagation();return;}
-  const c=categories.find(x=>x.id===card.dataset.kulshiV2);if(c)runAction(c);
+ document.addEventListener("click",event=>{
+  const card=event.target.closest("#"+gridId+" [data-kulshi-section-key]");
+  if(!card||!isAdmin||(!arranging&&!suppressClick))return;
+  event.preventDefault();event.stopImmediatePropagation();
  },true);
  function start(){
-  paint();
-  const home=$("home");if(home&&window.MutationObserver){let queued=false;new MutationObserver(()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;paint();});}).observe(home,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden"]});}
-  if(window.auth&&typeof window.auth.onAuthStateChanged==="function"&&!window.__kulshiHomeOrderAuthBound){window.__kulshiHomeOrderAuthBound=true;window.auth.onAuthStateChanged(user=>loadOrder(user));}
-  else loadOrder(userNow());
+  ensureKeys();paint();
+  const home=$("home");
+  if(home&&window.MutationObserver&&!window.__kulshiHomeOrderObserver){
+   window.__kulshiHomeOrderObserver=new MutationObserver(()=>requestAnimationFrame(paint));
+   window.__kulshiHomeOrderObserver.observe(home,{childList:true,subtree:true});
+  }
+  if(window.auth&&typeof window.auth.onAuthStateChanged==="function"&&!window.__kulshiHomeOrderAuthBound){
+   window.__kulshiHomeOrderAuthBound=true;window.auth.onAuthStateChanged(user=>loadOrder(user));
+  }else loadOrder(userNow());
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
  window.addEventListener("load",paint);[300,800,1500,2600].forEach(ms=>setTimeout(paint,ms));
 })();
 </script>
-
-
-
 <!-- KULSHI HOME HORIZONTAL CATEGORY STRIP + PERSONAL ORDER v2 -->
 <style id="kulshi-home-category-grid-7x2-v1">
 /* One clear framed panel: exactly seven categories per row and two rows. */
@@ -12822,107 +12757,6 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 </style>
 
 
-<style id="kulshi-home-category-four-across-v7">
-/* Show exactly four category tiles in the phone viewport; swipe horizontally for the rest. */
-#appView #home.page.active > #kulshiHomeCategoryGrid {
-  display:flex!important;
-  flex-direction:row!important;
-  flex-wrap:nowrap!important;
-  direction:rtl!important;
-  gap:7px!important;
-  overflow-x:auto!important;
-  overflow-y:hidden!important;
-  touch-action:pan-x!important;
-  -webkit-overflow-scrolling:touch!important;
-  scroll-behavior:smooth!important;
-  scroll-snap-type:x mandatory!important;
-  scrollbar-width:none!important;
-}
-#appView #home.page.active > #kulshiHomeCategoryGrid::-webkit-scrollbar {
-  display:none!important;
-}
-#appView #home.page.active > #kulshiHomeCategoryGrid > .kulshi-home-category-card {
-  flex:0 0 calc((100% - 21px)/4)!important;
-  width:calc((100% - 21px)/4)!important;  min-width:calc((100% - 21px)/4)!important;
-  max-width:calc((100% - 21px)/4)!important;
-  scroll-snap-align:start!important;
-}
-</style>
-
-
-<style id="kulshi-home-category-app-drawer-v8">
-/* App-drawer style: four icon columns by two rows; swipe horizontally through all 14 sections. */
-#appView #home.page.active > #kulshiHomeCategoryGrid {
-  display:grid!important;
-  grid-template-columns:none!important;
-  grid-template-rows:repeat(2,minmax(76px,auto))!important;
-  grid-auto-flow:column!important;
-  grid-auto-columns:calc((100% - 21px)/4)!important;
-  align-items:stretch!important;
-  justify-items:stretch!important;
-  gap:7px!important;
-  direction:rtl!important;
-  width:100%!important;
-  max-width:100%!important;
-  overflow-x:auto!important;
-  overflow-y:hidden!important;
-  overscroll-behavior-x:contain!important;
-  -webkit-overflow-scrolling:touch!important;
-  touch-action:pan-x!important;
-  scroll-snap-type:x proximity!important;
-  scrollbar-width:none!important;
-  padding:7px 4px!important;
-  box-sizing:border-box!important;
-}
-#appView #home.page.active > #kulshiHomeCategoryGrid::-webkit-scrollbar {
-  display:none!important;
-}
-#appView #home.page.active > #kulshiHomeCategoryGrid > .kulshi-home-category-card {
-  display:flex!important;
-  width:100%!important;
-  min-width:0!important;
-  max-width:none!important;
-  min-height:76px!important;
-  height:auto!important;
-  flex:none!important;
-  scroll-snap-align:start!important;
-  touch-action:pan-x!important;
-  user-select:none!important;
-  -webkit-user-select:none!important;
-}
-#appView #home.page.active > #kulshiHomeCategoryGrid > .kulshi-home-category-card .kulshi-category-icon {
-  flex:0 0 36px!important;
-}
-</style>
-
-
-<style id="kulshi-home-category-smooth-longpress-v9">
-/* Stable horizontal browsing; no snap-back. Reorder starts only after a deliberate long press. */
-#appView #home.page.active > #kulshiHomeCategoryGrid{
- scroll-behavior:auto!important;
- scroll-snap-type:none!important;
- overflow-anchor:none!important;
- overscroll-behavior-x:contain!important;
-}
-#appView #home.page.active > #kulshiHomeCategoryGrid > .kulshi-home-category-card{
- transition:transform .16s ease,box-shadow .16s ease!important;
- touch-action:pan-x!important;
- cursor:grab!important;
-}
-#appView #home.page.active > #kulshiHomeCategoryGrid.is-arranging > .kulshi-home-category-card{
- transition:none!important;
-}
-#appView #home.page.active > #kulshiHomeCategoryGrid.is-arranging > .kulshi-home-category-card.is-dragging{
- position:relative!important;
- z-index:5!important;
- transform:scale(1.045)!important;
- box-shadow:0 5px 16px #173e6840!important;
- outline:2px solid #2878d0!important;
- cursor:grabbing!important;
-}
-</style>
-
-
 <!-- KULSHI HOME VISIBILITY GUARD v1: preserve the selected home page after delayed DOM updates. -->
 <style id="kulshi-home-visibility-guard-v1">
 #appView #home.page.active{
@@ -12935,7 +12769,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 #appView #home.page.active > #kulshiUnifiedFeed{
  visibility:visible!important;opacity:1!important;pointer-events:auto!important;
 }
-#appView #home.page.active > #kulshiHomeCategoryGrid{display:flex!important}
+#appView #home.page.active > #kulshiHomeCategoryGrid{display:grid!important}
 #appView #home.page.active > #kulshiUnifiedFeed{display:block!important}
 </style>
 <script id="kulshi-home-visibility-guard-v1-script">
