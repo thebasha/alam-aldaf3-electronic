@@ -410,7 +410,7 @@
     if(!document.head || document.querySelector('link[data-kulshi-canonical-ui="1"]')) return;
     const link=document.createElement("link");
     link.rel="stylesheet";
-    link.href=new URL("./kulshi-canonical-ui.css?v=20261221-1",document.baseURI).href;
+    link.href=new URL("./kulshi-canonical-ui.css?v=20261226-2",document.baseURI).href;
     link.dataset.kulshiCanonicalUi="1";
     link.addEventListener("error",()=>console.error("Kulshi canonical UI stylesheet failed to load."),{once:true});
     document.head.appendChild(link);
