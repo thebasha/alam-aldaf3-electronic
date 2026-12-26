@@ -1,0 +1,17 @@
+/* Kulshi Yemak — compact official home frame */
+#appView #home .kulshi-home-frame{direction:rtl;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:76px;margin:0 -13px 12px;padding:10px 13px;background:linear-gradient(115deg,#071d45,#0b4b91 62%,#07366d);border-bottom:3px solid #f5bd32;color:#fff;box-shadow:0 5px 16px #082b5b20}
+#appView #home .kulshi-frame-right{display:flex;align-items:center;gap:9px;min-width:0}
+#appView #home .kulshi-frame-logo{display:block;width:43px;height:43px;flex:0 0 43px;object-fit:contain;border-radius:12px;background:#fff;padding:3px}
+#appView #home .kulshi-frame-name{display:block;font-size:17px;font-weight:900;white-space:nowrap;color:#fff}
+#appView #home .kulshi-frame-actions{display:flex;align-items:center;justify-content:flex-start;gap:7px;min-width:0}
+#appView #home .kulshi-frame-social{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border:1px solid #ffffff55;border-radius:10px;background:#ffffff16;color:#fff;text-decoration:none;font-size:17px;font-weight:900}
+#appView #home .kulshi-frame-call{display:flex;align-items:center;justify-content:center;gap:5px;min-height:36px;padding:7px 10px;border:1px solid #ffe08a;border-radius:11px;background:linear-gradient(180deg,#ffe47c,#ffbd25);color:#09234a;font-size:11px;font-weight:900;white-space:nowrap}
+#appView #home .kulshi-frame-menu{display:inline-flex!important;position:static!important;inset:auto!important;margin:0!important;z-index:2!important}
+#appView #home .kulshi-frame-menu button{width:38px!important;height:38px!important;border:1px solid #ffffff66!important;border-radius:11px!important;background:#ffffff18!important;color:#fff!important;font-size:20px!important;box-shadow:none!important}
+#appView #home .kulshi-frame-social-menu{display:none!important}
+#appView #home .kulshi-home-frame .basha-side-tools{position:static!important;inset:auto!important;display:block!important;margin:0!important;z-index:2!important}
+#appView #home .kulshi-home-frame .basha-side-tools button{width:38px!important;height:38px!important;border:1px solid #ffffff66!important;border-radius:11px!important;background:#ffffff18!important;color:#fff!important;font-size:20px!important;box-shadow:none!important}
+body:has(#appView:not(.hidden)) .shell>header.top{display:none!important}
+body:has(#appView:not(.hidden)) .kulshi-home-heading{display:none!important}
+#appView #home .kulshi-home-frame .kulshi-social-popover{position:absolute!important;top:58px!important;left:10px!important;z-index:15000!important}
+@media(max-width:380px){#appView #home .kulshi-home-frame{gap:6px;padding:9px 8px;margin-inline:-8px}#appView #home .kulshi-frame-logo{width:37px;height:37px;flex-basis:37px}#appView #home .kulshi-frame-name{font-size:15px}#appView #home .kulshi-frame-actions{gap:4px}#appView #home .kulshi-frame-social{width:30px;height:30px;flex-basis:30px;font-size:15px}#appView #home .kulshi-frame-call{font-size:10px;padding:6px 7px}#appView #home .kulshi-frame-menu button,#appView #home .kulshi-home-frame .basha-side-tools button{width:34px!important;height:34px!important}}
