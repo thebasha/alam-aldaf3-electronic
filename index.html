@@ -1013,7 +1013,7 @@ body:has(#loginView:not(.hidden)):has(#signInPanel:not(.hidden)) .auth-separator
 </style>
 
 
-<style id="alam-home-six-category-pages">#home .community-grid-six{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}#home .community-grid-six button{min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}#home .community-grid-six button span{font-size:25px}#home .community-grid-six button b{font-size:13px;text-align:center}@media(max-width:360px){#home .community-grid-six{gap:6px}#home .community-grid-six button{min-height:76px}#home .community-grid-six button b{font-size:11px}}</style>  <link rel="stylesheet" href="kulshi-refresh.css?v=3">
+<style id="alam-home-six-category-pages">#home .community-grid-six{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}#home .community-grid-six button{min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}#home .community-grid-six button span{font-size:25px}#home .community-grid-six button b{font-size:13px;text-align:center}@media(max-width:360px){#home .community-grid-six{gap:6px}#home .community-grid-six button{min-height:76px}#home .community-grid-six button b{font-size:11px}}</style>  <link rel="stylesheet" href="kulshi-refresh.css?v=4">
 <style id="kulshi-entry-approved-v3">
 /* Approved clean blue-and-orange welcome/login redesign */
 body:has(#loginView:not(.hidden)){background:#eef5ff!important;color:#102b55}
@@ -8658,7 +8658,7 @@ html,body,#appView{
 </style>
 
 <style id="doctor-specialty-filter-style">#doctorDirectoryPage .doctor-specialty-filters{margin:8px 0 13px}#doctorDirectoryPage .doctor-specialty-filters button{background:#edf3fc;color:#17416e;border:1px solid #cfdaea;border-radius:20px;padding:8px 13px;font-size:12px;font-weight:700}#doctorDirectoryPage .doctor-specialty-filters button.active{background:#174ea6;color:#fff;border-color:#174ea6}</style><script id="doctor-specialty-filter-script">(function(){function init(){const root=document.getElementById("doctorDirectoryPage");if(!root||root.dataset.specialtyBound)return;root.dataset.specialtyBound="1";root.querySelectorAll("[data-doctor-specialty]").forEach(b=>b.addEventListener("click",()=>{root.querySelectorAll("[data-doctor-specialty]").forEach(x=>x.classList.toggle("active",x===b));const q=root.querySelector("#doctorSearchInput");if(q)q.value=b.dataset.doctorSpecialty==="الكل"?"":b.dataset.doctorSpecialty;if(typeof window.directory==="function")window.directory("doctor");}));}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();})();</script>
-  <script src="kulshi-refresh.js?v=3" defer></script>
+  <script src="kulshi-refresh.js?v=4" defer></script>
 <link rel="stylesheet" href="kulshi-personal-features.css?v=6">
 <link rel="stylesheet" href="kulshi-razer-storefront.css?v=3">
 <script src="kulshi-personal-features.js?v=6" defer></script>
