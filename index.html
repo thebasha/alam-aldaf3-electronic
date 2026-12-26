@@ -1715,10 +1715,20 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
 <header class="top">
  <div class="toprow">
   <div class="brand"><div class="logo"><img src="assets/kulshi-icon.svg" alt="شعار كلشي يمك"></div></div>
+  <button type="button" id="kulshiMessengerEntry" class="kulshi-messenger-entry" aria-label="دخول غرفة المراسلات والاتصال" onclick="window.openKulshiMessengerEntry&&window.openKulshiMessengerEntry()">💬 <span>المراسلات والاتصال</span></button>
   <button class="kulshi-social-menu-toggle" id="kulshiSocialMenuToggle" type="button" aria-label="روابط التواصل الاجتماعي" aria-expanded="false" title="التواصل الاجتماعي">✦</button>
  </div>
  <div class="kulshi-home-heading"><h1>كلشي يمك الرئيسي</h1><small>عالم الدفع الالكتروني</small></div>
 
+
+<style id="kulshi-messenger-entry-style-v1">
+#appView~.kulshi-messenger-entry{}
+.toprow{display:flex;align-items:center;gap:9px;flex-wrap:nowrap}
+.kulshi-messenger-entry{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:8px 12px;border:1px solid #d5ad42;border-radius:13px;background:linear-gradient(135deg,#0d7040,#125a37);color:#fff;font-size:12px;font-weight:900;white-space:nowrap;box-shadow:0 3px 10px #0002;cursor:pointer}
+.kulshi-messenger-entry:focus-visible{outline:3px solid #f7cf64;outline-offset:2px}
+.kulshi-messenger-entry span{color:#fff!important}
+@media(max-width:390px){.kulshi-messenger-entry{min-height:36px;padding:7px 8px;font-size:10px;gap:4px}.toprow{gap:6px}.brand .logo{max-width:42px}}
+</style>
 </header>
 <div id="loginView" class="loginwrap">
  <div class="kulshi-login-clean-brand" dir="rtl"><img src="assets/kulshi-icon.svg" alt="كلشي يمك"><div><h1>كلشي يمك</h1><p>كل خدماتك في مكان واحد</p></div></div>
@@ -3833,6 +3843,46 @@ if(auth && typeof auth.onAuthStateChanged === "function"){
  const authStatus=$("authMessage");
  if(authStatus)authStatus.textContent="خدمة تسجيل الدخول غير متاحة حالياً. تحقق من الاتصال بالإنترنت ثم أعد تحميل الصفحة.";
 }
+</script>
+
+<script id="kulshi-messenger-entry-gate-v1">
+(function(){
+ "use strict";
+ window.openKulshiMessengerEntry=async function(){
+  const user=(typeof auth!=="undefined"&&auth)?auth.currentUser:null;
+  if(!user){
+   if(typeof presentLoginScreen==="function")presentLoginScreen();
+   const msg=document.getElementById("authMessage");
+   if(msg)msg.textContent="للدخول إلى المراسلات والغرف الجماعية، سجّل الدخول أو أنشئ حساباً جديداً أولاً.";
+   const sign=document.getElementById("signInPanel");if(sign)sign.classList.remove("hidden");
+   const signup=document.getElementById("signUpPanel");if(signup)signup.classList.add("hidden");
+   return;
+  }
+  const btn=document.getElementById("kulshiMessengerEntry");if(btn)btn.disabled=true;
+  try{
+   await user.reload();
+   const fresh=auth.currentUser||user;
+   const snap=await db.collection("users").doc(fresh.uid).get();
+   const profile=snap.exists?snap.data():{};
+   const status=String(profile.accountStatus||"active").toLowerCase();
+   const approvedStatuses=["active","approved","verified"];
+   const blockedStatuses=["pending","awaiting_approval","rejected","banned","suspended","disabled"];
+   const verified=!!fresh.phoneNumber||fresh.emailVerified===true||profile.phoneVerified===true||profile.emailVerified===true||profile.verified===true;
+   if(!verified||blockedStatuses.includes(status)||(!approvedStatuses.includes(status)&&status!=="")){
+    const msg=document.getElementById("authMessage");
+    if(typeof presentLoginScreen==="function")presentLoginScreen();
+    if(msg)msg.textContent=!verified?"يجب إكمال التحقق من رقم الهاتف أو البريد الإلكتروني قبل استخدام المراسلات.":"حسابك غير معتمد حالياً. يرجى إكمال التسجيل وانتظار اعتماد الحساب.";
+    return;
+   }
+   if(typeof showPage==="function")showPage("fridayMarketPage");
+   const chat=document.getElementById("friday-group-chat-v1");
+   if(chat)setTimeout(()=>chat.scrollIntoView({behavior:"smooth",block:"start"}),120);
+  }catch(error){
+   console.error("Messenger entry check:",error);
+   alert("تعذر التحقق من اعتماد الحساب. تحقق من اتصال الإنترنت ثم حاول مجدداً.");
+  }finally{if(btn)btn.disabled=false;}
+ };
+})();
 </script>
 <script id="friday-group-chat-runtime-v1">
 (function(){
