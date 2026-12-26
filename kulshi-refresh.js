@@ -91,25 +91,24 @@
   const dock=document.createElement("nav");dock.id="kulshiOfficialDock";dock.className="kulshi-official-dock";dock.setAttribute("aria-label","التنقل الرئيسي");
   dock.innerHTML='<button type="button" data-kulshi-page="back" aria-label="رجوع"><span>↩</span><b>رجوع</b></button>'+
    '<button type="button" data-kulshi-page="home"><span>⌂</span><b>الرئيسية</b></button>'+
-   '<button type="button" data-kulshi-page="bookings"><span>▦</span><b>الحجوزات</b></button>'+
+   '<button type="button" data-kulshi-page="mainSectionsPage"><span>▦</span><b>الأقسام</b></button>'+
    '<button type="button" data-kulshi-page="store"><span>▣</span><b>المتجر</b></button>'+
-   '<button type="button" data-kulshi-page="transport"><span>🚕</span><b>التكسي</b></button>'+
-   '<button type="button" data-kulshi-page="cart"><span>🛒</span><b>السلة</b><i id="kulshiDockCartCount">0</i></button>';
+   '<button type="button" data-kulshi-page="fridayMarketPage"><span>▤</span><b>المنشورات</b></button>'+
+   '<button type="button" data-kulshi-page="profile"><span>♙</span><b>حسابي</b></button>';
   (old||app).insertAdjacentElement(old?"afterend":"beforeend",dock);
   if(old)old.classList.add("kulshi-legacy-nav-hidden");
   dock.addEventListener("click",e=>{
    const b=e.target.closest("[data-kulshi-page]");if(!b)return;
    const id=b.dataset.kulshiPage;
-   if(id==="back"){if(typeof window.goBackPage==="function")window.goBackPage();else page("home");return;}
+   if(id==="back"){if(typeof window.goBackPage==="function")window.goBackPage();else page("home");setTimeout(sync,0);return;}
    page(id);
    dock.querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));
-   if(id==="bookings")$("#bookings")?.scrollIntoView({block:"start"});
   });
-  const sync=()=>{const active=$(".page.active")?.id||"home";dock.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.kulshiPage===active));const count=$("#customerCartCount")?.textContent||"0";const badge=$("#kulshiDockCartCount");if(badge)badge.textContent=count;};
+  const sync=()=>{const active=$(".page.active")?.id||"home";dock.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.kulshiPage===active));};
   document.addEventListener("click",e=>{if(e.target.closest(".page,.nav"))setTimeout(sync,0);});
   document.addEventListener("alam:listings-live-updated",sync);
-  document.addEventListener("alam:cart-updated",sync);
-  window.setInterval(sync,1800);sync();
+  window.addEventListener("popstate",()=>setTimeout(sync,0));
+  sync();
  }
  function installStorefront(){
   const pageEl=$("#store"),grid=$("#storeGrid");if(!pageEl||!grid||$("#kulshiStorefront"))return;
