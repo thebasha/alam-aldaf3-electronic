@@ -3849,7 +3849,7 @@ if(auth && typeof auth.onAuthStateChanged === "function"){
 (function(){
  "use strict";
  window.openKulshiMessengerEntry=async function(){
-  const user=window.auth&&auth.currentUser;
+  const user=(typeof auth!=="undefined"&&auth)?auth.currentUser:null;
   if(!user){
    if(typeof presentLoginScreen==="function")presentLoginScreen();
    const msg=document.getElementById("authMessage");
