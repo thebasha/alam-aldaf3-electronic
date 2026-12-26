@@ -14,8 +14,8 @@
    });
   }
   const menu=document.getElementById("bashaSideTools");
-  const menuSlot=frame.querySelector(".kulshi-frame-menu");
-  if(menu&&menuSlot&&menu.parentElement!==menuSlot){menu.classList.add("kulshi-frame-menu");menuSlot.appendChild(menu);}
+  const navInner=app.querySelector("#nav .navinner");
+  if(menu&&navInner&&menu.parentElement!==navInner){menu.classList.remove("kulshi-frame-menu");navInner.appendChild(menu);}
   const oldSocial=document.getElementById("kulshiSocialMenuToggle");
   if(oldSocial){oldSocial.setAttribute("aria-hidden","true");oldSocial.tabIndex=-1;oldSocial.style.display="none";}
   const pop=document.getElementById("kulshiSocialPopover");
