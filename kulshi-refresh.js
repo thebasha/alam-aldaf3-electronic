@@ -91,16 +91,23 @@
   const dock=document.createElement("nav");dock.id="kulshiOfficialDock";dock.className="kulshi-official-dock";dock.setAttribute("aria-label","التنقل الرئيسي");
   dock.innerHTML='<button type="button" data-kulshi-page="back" aria-label="رجوع"><span>↩</span><b>رجوع</b></button>'+
    '<button type="button" data-kulshi-page="home"><span>⌂</span><b>الرئيسية</b></button>'+
-   '<button type="button" data-kulshi-page="mainSectionsPage"><span>▦</span><b>الأقسام</b></button>'+
+   '<button type="button" data-kulshi-page="sections"><span>▦</span><b>الأقسام</b></button>'+
    '<button type="button" data-kulshi-page="store"><span>▣</span><b>المتجر</b></button>'+
    '<button type="button" data-kulshi-page="fridayMarketPage"><span>▤</span><b>المنشورات</b></button>'+
-   '<button type="button" data-kulshi-page="profile"><span>♙</span><b>حسابي</b></button>';
+   '<button type="button" data-kulshi-page="profile"><span>♙</span><b>الملف الشخصي</b></button>';
   (old||app).insertAdjacentElement(old?"afterend":"beforeend",dock);
   if(old)old.classList.add("kulshi-legacy-nav-hidden");
   dock.addEventListener("click",e=>{
    const b=e.target.closest("[data-kulshi-page]");if(!b)return;
    const id=b.dataset.kulshiPage;
    if(id==="back"){if(typeof window.goBackPage==="function")window.goBackPage();else page("home");setTimeout(sync,0);return;}
+   if(id==="sections"){
+    page("home");
+    const sections=$("#kulshiHomeCategoryGrid")||$("#kulshi-approved-home-sections")||$("#kulshiHomeCategoryDetails");
+    if(sections)setTimeout(()=>sections.scrollIntoView({behavior:"smooth",block:"start"}),80);
+    dock.querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));
+    return;
+   }
    page(id);
    dock.querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));
   });
