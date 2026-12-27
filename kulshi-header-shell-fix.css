@@ -1,0 +1,68 @@
+/* Canonical top header: brand at left, drawer and back controls at right. */
+body:has(#appView:not(.hidden)) .shell>.top{
+  display:block!important;position:sticky!important;top:0!important;z-index:10040!important;
+  margin:0!important;padding:8px 12px!important;border-radius:0 0 16px 16px!important;
+}
+#appView~.toprow,.shell>.top .toprow{
+  display:flex!important;direction:ltr!important;align-items:center!important;
+  justify-content:space-between!important;gap:8px!important;min-height:48px!important;
+}
+.shell>.top .kulshi-brand-cluster{
+  display:flex!important;direction:ltr!important;align-items:center!important;
+  justify-content:flex-start!important;gap:8px!important;min-width:0!important;
+}
+.shell>.top .brand{order:0!important;display:flex!important;direction:ltr!important;align-items:center!important;gap:8px!important;margin:0!important;min-width:0!important}
+.shell>.top .brand .logo{width:40px!important;height:40px!important;flex:0 0 40px!important;border-radius:12px!important;overflow:hidden!important}
+.shell>.top .brand .logo img{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important}
+.shell>.top .kulshi-brand-name{display:block!important;color:#fff!important;font-size:14px!important;font-weight:900!important;white-space:nowrap!important}
+.shell>.top #kulshiSocialMenuToggle{display:inline-grid!important;place-items:center!important;order:1!important;width:34px!important;height:34px!important;min-width:34px!important;border-radius:10px!important;background:#ffffff18!important;color:#fff!important}
+.shell>.top .kulshi-header-actions{
+  display:flex!important;direction:rtl!important;align-items:center!important;justify-content:flex-end!important;
+  gap:7px!important;flex:0 0 auto!important;margin-inline-start:auto!important;
+}
+#bashaSideTools.kulshi-header-menu{
+  display:flex!important;position:static!important;inset:auto!important;transform:none!important;
+  visibility:visible!important;opacity:1!important;z-index:10045!important;flex:0 0 auto!important;
+  width:auto!important;height:auto!important;margin:0!important;padding:0!important;
+}
+#bashaMenuToggle.kulshi-header-menu-button{
+  display:grid!important;place-items:center!important;width:42px!important;height:42px!important;
+  min-width:42px!important;min-height:42px!important;padding:0!important;border-radius:12px!important;
+  border:1px solid #e9bd59!important;background:linear-gradient(145deg,#173e68,#08203d)!important;
+  color:#fff!important;font-size:23px!important;line-height:1!important;box-shadow:0 3px 10px #0003!important;
+}
+#kulshiHeaderBack{
+  display:grid!important;place-items:center!important;width:42px!important;height:42px!important;
+  min-width:42px!important;border:1px solid #ffffff55!important;border-radius:12px!important;
+  background:#ffffff18!important;color:#fff!important;font-size:24px!important;font-weight:900!important;
+}
+#kulshiHeaderBack[hidden]{display:none!important}
+.shell>.top .kulshi-home-heading{display:none!important}
+#appView .page.active{display:block!important;visibility:visible!important;opacity:1!important;min-height:0!important;height:auto!important}
+#appView #home #kulshiHomeCategoryGrid{
+  display:grid!important;visibility:visible!important;opacity:1!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:7px!important;
+  width:100%!important;height:auto!important;min-height:0!important;overflow:visible!important;
+}
+#appView #home #kulshiHomeCategoryGrid>.phone-section-icon{
+  display:flex!important;visibility:visible!important;opacity:1!important;
+  min-width:0!important;height:auto!important;min-height:78px!important;
+  flex-direction:column!important;align-items:center!important;justify-content:center!important;
+}
+#appView .page:not(#home) #kulshiHomeCategoryGrid{display:none!important}
+@media(max-width:390px){
+  body:has(#appView:not(.hidden)) .shell>.top{padding:7px 8px!important}
+  .shell>.top .brand .logo{width:36px!important;height:36px!important;flex-basis:36px!important}
+  .shell>.top .kulshi-brand-name{font-size:12px!important}
+  #bashaMenuToggle.kulshi-header-menu-button,#kulshiHeaderBack{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important}
+  #appView #home #kulshiHomeCategoryGrid{gap:5px!important}
+}
+
+.shell>.top .kulshi-messenger-entry{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ min-height:38px!important;padding:7px 10px!important;border:1px solid #d5ad42!important;
+ border-radius:11px!important;background:linear-gradient(135deg,#0d7040,#125a37)!important;
+ color:#fff!important;font-size:11px!important;font-weight:900!important;white-space:nowrap!important;
+}
+.shell>.top .kulshi-messenger-entry:disabled{opacity:.65!important}
+@media(max-width:390px){.shell>.top .kulshi-messenger-entry{min-height:35px!important;padding:6px 7px!important;font-size:10px!important}}

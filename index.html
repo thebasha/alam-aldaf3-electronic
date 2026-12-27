@@ -1694,6 +1694,8 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
 </style>
 
 <link rel="stylesheet" href="./kulshi-home-frame.css?v=20261226-1">
+ <link rel="stylesheet" href="kulshi-header-shell-fix.css?v=1">
+ <link rel="stylesheet" href="kulshi-jobs-page.css?v=1">
 </head>
 <body>
 <style id="sadaqa-shortcut-style">
@@ -1808,7 +1810,7 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
     <button class="phone-section-icon" type="button" onclick="showPage('profile');setTimeout(()=>{const p=document.getElementById('teacherClassroomPanel');if(p){p.classList.remove('hidden');p.scrollIntoView({behavior:'smooth',block:'start'});}},350)"><span>🎓</span><b>المدرسون والطلاب</b></button>
     <button class="phone-section-icon" type="button" onclick="showPage('transport')"><span>🚕</span><b>التكسي والتوصيل والنقليات</b></button>
     <button class="phone-section-icon" type="button" onclick="showPage('stadiumsPage');window.loadStadiumsPage&&window.loadStadiumsPage()"><span>⚽</span><b>الملاعب والحجوزات</b></button>
-    <button class="phone-section-icon" type="button" onclick="showPage('alamWorkTransportPage');setTimeout(()=>document.querySelector('[data-aw-mode=jobs]')?.click(),120)"><span>💼</span><b>العمل والوظائف</b></button>
+    <button class="phone-section-icon" type="button" onclick="window.openKulshiJobsPage&&window.openKulshiJobsPage()"><span>💼</span><b>العمل والوظائف</b></button>
     <button class="phone-section-icon" type="button" onclick="showPage('customer-ads')"><span>🛍️</span><b>التسوق والمنتجات</b></button>
     <button class="phone-section-icon" type="button" onclick="showPage('spareParts')"><span>🛠️</span><b>تصليح الهواتف وقطع الغيار</b></button>
     <button class="phone-section-icon" type="button" onclick="showPage('customer-ads');setTimeout(()=>document.querySelector('[data-home-cat=property]')?.click(),120)"><span>🏠</span><b>العقارات والمنازل</b></button>
@@ -2425,7 +2427,15 @@ const services=[
  {id:"entertainment-games",icon:"🎮",subs:{ar:["PUBG Mobile – شحن UC","Free Fire – شحن جواهر","Mobile Legends – Diamonds","Call of Duty Mobile – CP","eFootball / PES","FC Mobile","Roblox","Fortnite","Clash of Clans","Clash Royale","Brawl Stars","Yalla Ludo","Jawaker","ألعاب Steam وPC","ألعاب PlayStation","ألعاب Xbox","اشتراكات ومنصات ألعاب أخرى"],en:["PUBG Mobile – UC","Free Fire – Diamonds","Mobile Legends – Diamonds","Call of Duty Mobile – CP","eFootball / PES","FC Mobile","Roblox","Fortnite","Clash of Clans","Clash Royale","Brawl Stars","Yalla Ludo","Jawaker","Steam and PC games","PlayStation games","Xbox games","Other game subscriptions and platforms"]}},
  {id:"telecom",icon:"📡",subs:{ar:["زين العراق – تعبئة رصيد","زين العراق – باقات إنترنت","زين العراق – باقات مكالمات وسوبر كارد","زين فاي – تعبئة وبطاقات بيانات","آسياسيل – تعبئة رصيد","آسياسيل – باقات إنترنت ومكالمات","كورك – تعبئة رصيد","كورك – باقات إنترنت ومكالمات","تحويل رصيد بين الخطوط","تعبئة خطوط أخرى – حسب التوفر"],en:["Zain Iraq – credit recharge","Zain Iraq – internet bundles","Zain Iraq – voice bundles and Super Card","Zain-Fi – recharge and data cards","Asiacell – credit recharge","Asiacell – internet and voice bundles","Korek – credit recharge","Korek – internet and voice bundles","Balance transfer between lines","Other mobile top-ups – subject to availability"]}},
  {id:"digital-services",icon:"✨",subs:{ar:["زين كاش – إيداع أو تحويل أو سحب (طلب)","Qi / كي كارد – خدمات (طلب)","SuperQi – خدمات (طلب)","Mastercard – خدمات وبطاقات (طلب)","شاهد VIP","منصة 1001","OSN+","Anghami Plus","STARZPLAY","YallaPay","MidasBuy – PUBG وألعاب Supercell","Game Land / Game Zone","Jawaker","KidSpace / لمسة","Google Play واشتراكات التطبيقات","Huawei AppGallery","خدمات وعروض رقمية أخرى – حسب التوفر"],en:["ZainCash – deposit, transfer or withdrawal request","Qi Card services – request","SuperQi services – request","Mastercard services and cards – request","Shahid VIP","1001 platform","OSN+","Anghami Plus","STARZPLAY","YallaPay","MidasBuy – PUBG and Supercell games","Game Land / Game Zone","Jawaker","KidSpace / Lamsa","Google Play and app subscriptions","Huawei AppGallery","Other digital services and offers – subject to availability"]}},
- {id:"games",icon:"🎮"},{id:"apps",icon:"📲"},{id:"google",icon:"▶️"},{id:"apple",icon:"🍎"},{id:"mobile",icon:"📡"},{id:"zain",icon:"💸"},{id:"master",icon:"💳"},{id:"earnings",icon:"🌍"},{id:"repair",icon:"🛠️"},
+ {id:"games",icon:"🎮",subs:{ar:["PUBG Mobile – شحن UC","Free Fire – شحن جواهر","Mobile Legends – Diamonds","Call of Duty Mobile – CP","Clash of Clans","Clash Royale","Brawl Stars","Roblox","Steam Wallet","PlayStation","Xbox","eFootball وFC Mobile","ألعاب أخرى حسب التوفر"],en:["PUBG Mobile – UC","Free Fire – Diamonds","Mobile Legends – Diamonds","Call of Duty Mobile – CP","Clash of Clans","Clash Royale","Brawl Stars","Roblox","Steam Wallet","PlayStation","Xbox","eFootball and FC Mobile","Other games subject to availability"]}},
+ {id:"apps",icon:"📲",subs:{ar:["Google Play","App Store وiTunes","Netflix","Spotify","Shahid VIP","منصة 1001","OSN+","Anghami Plus","STARZPLAY","اشتراكات تطبيقات أخرى حسب التوفر"],en:["Google Play","App Store and iTunes","Netflix","Spotify","Shahid VIP","1001 platform","OSN+","Anghami Plus","STARZPLAY","Other app subscriptions subject to availability"]}},
+ {id:"google",icon:"▶️",subs:{ar:["Google Play – 5$","Google Play – 10$","Google Play – 15$","Google Play – 25$","Google Play – 50$"],en:["Google Play – $5","Google Play – $10","Google Play – $15","Google Play – $25","Google Play – $50"]}},
+ {id:"apple",icon:"🍎",subs:{ar:["App Store – 5$","App Store – 10$","App Store – 15$","App Store – 25$","App Store – 50$"],en:["App Store – $5","App Store – $10","App Store – $15","App Store – $25","App Store – $50"]}},
+ {id:"mobile",icon:"📡",subs:{ar:["زين العراق – تعبئة رصيد","زين العراق – باقات إنترنت","آسياسيل – تعبئة رصيد","آسياسيل – باقات إنترنت","كورك – تعبئة رصيد","كورك – باقات إنترنت","زين فاي","خدمات اتصالات أخرى حسب التوفر"],en:["Zain Iraq – credit","Zain Iraq – internet bundles","Asiacell – credit","Asiacell – internet bundles","Korek – credit","Korek – internet bundles","Zain-Fi","Other telecom services subject to availability"]}},
+ {id:"zain",icon:"💸",subs:{ar:["زين كاش – إيداع (طلب)","زين كاش – تحويل (طلب)","زين كاش – سحب (طلب)"],en:["ZainCash – deposit request","ZainCash – transfer request","ZainCash – withdrawal request"]}},
+ {id:"master",icon:"💳",subs:{ar:["استفسار عن خدمات Mastercard","طلب بطاقة عبر القنوات المعتمدة","متابعة طلب بطاقة"],en:["Mastercard service inquiry","Request a card through approved channels","Track a card request"]}},
+ {id:"earnings",icon:"🌍",subs:{ar:["PayPal – طلب سحب أرباح","Payoneer – طلب سحب أرباح","Skrill – طلب سحب أرباح","Wise – طلب تحويل","مواقع ومنصات أخرى"],en:["PayPal – earnings withdrawal request","Payoneer – earnings withdrawal request","Skrill – earnings withdrawal request","Wise – transfer request","Other websites and platforms"]}},
+ {id:"repair",icon:"🛠️",subs:{ar:["فحص وتشخيص الهاتف","صيانة الشاشة","صيانة البطارية","صيانة الشحن والصوت","سوفتوير وتحديث","قطع غيار وإكسسوارات"],en:["Phone inspection and diagnosis","Screen repair","Battery repair","Charging and audio repair","Software and updates","Spare parts and accessories"]}},
  {id:"phones",icon:"📱",subs:{ar:["هواتف جديدة","هواتف مستعملة","أغطية وحافظات","شواحن وكابلات","سماعات وملحقات صوتية","قطع غيار وصيانة"],en:["New phones","Used phones","Cases and covers","Chargers and cables","Headphones and audio","Spare parts and repair"]}},
  {id:"vehicles",icon:"🚗",subs:{ar:["سيارات للبيع","سيارات للإيجار","دراجات نارية","قطع غيار سيارات","إكسسوارات السيارات","قطع غيار الدراجات"],en:["Cars for sale","Cars for rent","Motorcycles","Car spare parts","Car accessories","Motorcycle spare parts"]}},
  {id:"property",icon:"🏠",subs:{ar:["منازل للبيع","منازل للإيجار","شقق للبيع","شقق للإيجار","أراضٍ سكنية","عقارات تجارية"],en:["Homes for sale","Homes for rent","Apartments for sale","Apartments for rent","Residential land","Commercial property"]}},
@@ -3987,7 +3997,7 @@ if(action==="free-calling"){window.openSpecialService("free-calling","الاتص
 if(action==="google"){window.openService(7);return;}if(action==="apple"){window.openService(8);return;}
 if(action==="repair"){window.showPage("spareParts");return;}
 if(action==="guide"){const guide=document.querySelector("[data-app-guide],#appGuidePage,#helpPage");if(guide)window.showPage(guide.id);return;}
-if(action==="jobs"){window.showPage("alamWorkTransportPage");setTimeout(()=>document.querySelector("[data-aw-mode=jobs]")?.click(),140);return;}
+if(action==="jobs"){if(typeof window.openKulshiJobsPage==="function")window.openKulshiJobsPage();else window.showPage("alamWorkTransportPage");return;}
 if(action==="restaurants"){window.showPage("customer-ads");setTimeout(()=>document.querySelector('[data-home-cat="food"]')?.click(),180);return;}
 if(action==="property"||action==="vehicles"||action==="pets"||action==="food"||action==="electrical"||action==="store"){window.showPage("customer-ads");setTimeout(()=>{const cat={property:"property",vehicles:"vehicles",pets:"pets",food:"food",electrical:"electrical"}[action];if(cat)document.querySelector('[data-home-cat="'+cat+'"]')?.click();},180);return;}});
   
@@ -9632,6 +9642,8 @@ body:has(#appView:not(.hidden)) .shell>header.top .kulshi-social-menu-toggle{
 #appView #home #kulshiHomeCategoryGrid.is-arranging>.kulshi-home-category-card{outline:1px dashed #c79a25!important;background:#fff9e9!important}
 </style>
 <script src="./kulshi-home-frame.js?v=20261226-1" defer></script>
+ <script src="kulshi-header-shell-fix.js?v=1"></script>
+ <script src="kulshi-jobs-page.js?v=1"></script>
 </body>
 
 <style id="alam-home-main-sections-unified-v4">
