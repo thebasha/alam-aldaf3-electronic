@@ -88,31 +88,49 @@
  function installOfficialNavigation(){
   const app=$("#appView"),old=$("#nav");
   if(!app||$("#kulshiOfficialDock"))return;
-  const dock=document.createElement("nav");dock.id="kulshiOfficialDock";dock.className="kulshi-official-dock";dock.setAttribute("aria-label","التنقل الرئيسي");
-  dock.innerHTML='<button type="button" data-kulshi-page="back" aria-label="رجوع"><span>↩</span><b>رجوع</b></button>'+
-   '<button type="button" data-kulshi-page="home"><span>⌂</span><b>الرئيسية</b></button>'+
-   '<button type="button" data-kulshi-page="sections"><span>▦</span><b>الأقسام</b></button>'+
-   '<button type="button" data-kulshi-page="store"><span>▣</span><b>المتجر</b></button>'+
-   '<button type="button" data-kulshi-page="fridayMarketPage"><span>▤</span><b>المنشورات</b></button>'+
-   '<button type="button" data-kulshi-page="profile"><span>♙</span><b>الملف الشخصي</b></button>';
+  const dock=document.createElement("nav");
+  dock.id="kulshiOfficialDock";
+  dock.className="kulshi-official-dock";
+  dock.setAttribute("aria-label","التنقل الرئيسي");
+  dock.innerHTML=
+   '<button type="button" data-kulshi-page="back" aria-label="رجوع"><span>↩</span><b>رجوع</b></button>'+
+   '<button type="button" data-kulshi-page="menu" aria-label="فتح القائمة"><span>☰</span><b>قائمة</b></button>'+
+   '<button type="button" data-kulshi-page="bookings"><span>▣</span><b>الحجز</b></button>'+
+   '<button type="button" data-kulshi-page="store"><span>▤</span><b>المتجر</b></button>'+
+   '<button type="button" data-kulshi-page="transport"><span>🚕</span><b>التكسي</b></button>'+
+   '<button type="button" data-kulshi-page="cart"><span>🛒</span><b>السلة</b></button>';
   (old||app).insertAdjacentElement(old?"afterend":"beforeend",dock);
   if(old)old.classList.add("kulshi-legacy-nav-hidden");
-  dock.addEventListener("click",e=>{
-   const b=e.target.closest("[data-kulshi-page]");if(!b)return;
-   const id=b.dataset.kulshiPage;
-   if(id==="back"){if(typeof window.goBackPage==="function")window.goBackPage();else page("home");setTimeout(sync,0);return;}
-   if(id==="sections"){
-    page("home");
-    const sections=$("#kulshiHomeCategoryGrid")||$("#kulshi-approved-home-sections")||$("#kulshiHomeCategoryDetails");
-    if(sections)setTimeout(()=>sections.scrollIntoView({behavior:"smooth",block:"start"}),80);
-    dock.querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));
+  const sync=()=>{
+   const active=$(".page.active")?.id||"home";
+   dock.querySelectorAll("button").forEach(button=>{
+    const id=button.dataset.kulshiPage;
+    button.classList.toggle("active",id===active);
+    if(id==="menu")button.classList.toggle("active",!!$("#bashaDrawer.open"));
+   });
+  };
+  dock.addEventListener("click",event=>{
+   const button=event.target.closest("[data-kulshi-page]");
+   if(!button)return;
+   const id=button.dataset.kulshiPage;
+   if(id==="back"){
+    if(typeof window.goBackPage==="function")window.goBackPage();
+    else page("home");
+    setTimeout(sync,0);
+    return;
+   }
+   if(id==="menu"){
+    const toggle=$("#bashaMenuToggle");
+    if(toggle){toggle.click();setTimeout(sync,0);}
+    else toast("القائمة غير جاهزة بعد؛ أعد المحاولة بعد اكتمال تحميل التطبيق.");
     return;
    }
    page(id);
-   dock.querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));
+   dock.querySelectorAll("button").forEach(item=>item.classList.toggle("active",item===button));
   });
-  const sync=()=>{const active=$(".page.active")?.id||"home";dock.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.kulshiPage===active));};
-  document.addEventListener("click",e=>{if(e.target.closest(".page,.nav"))setTimeout(sync,0);});
+  document.addEventListener("click",event=>{
+   if(event.target.closest(".page,.nav,#kulshiOfficialDock,#bashaDrawer"))setTimeout(sync,0);
+  });
   document.addEventListener("alam:listings-live-updated",sync);
   window.addEventListener("popstate",()=>setTimeout(sync,0));
   sync();
