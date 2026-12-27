@@ -1,0 +1,7 @@
+#alamWorkTransportPage .kulshi-jobs-toolbar{display:flex;gap:7px;overflow:auto;margin:10px 0;padding:3px}
+#alamWorkTransportPage .kulshi-jobs-toolbar button{flex:0 0 auto;border:1px solid #d6e1ed;border-radius:20px;background:#fff;color:#243b53;padding:9px 14px;font-weight:800}
+#alamWorkTransportPage .kulshi-jobs-toolbar button.active{background:#0b4772;color:#fff;border-color:#0b4772}
+#alamWorkTransportPage .kulshi-jobs-form{margin:10px 0}
+#alamWorkTransportPage .kulshi-jobs-form h3{margin:0 0 12px}
+#alamWorkTransportPage .kulshi-job-card{margin:0 0 9px}
+#alamWorkTransportPage .kulshi-job-card a{color:#087eaa;font-weight:800;text-decoration:none}
