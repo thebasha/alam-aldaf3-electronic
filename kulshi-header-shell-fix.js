@@ -22,7 +22,7 @@
    if(menu.parentElement!==actions)actions.appendChild(menu);
   }
   let back=$("kulshiHeaderBack");
-  if(!back){back=document.createElement("button");back.type="button";back.id="kulshiHeaderBack";back.textContent="←";back.setAttribute("aria-label","رجوع إلى الصفحة السابقة");back.title="رجوع";actions.insertBefore(back,menu||null);
+  if(!back){back=document.createElement("button");back.type="button";back.id="kulshiHeaderBack";back.textContent="→";back.setAttribute("aria-label","رجوع إلى الصفحة السابقة");back.title="رجوع";actions.appendChild(back);
    back.addEventListener("click",function(){
     if(typeof window.goBackPage==="function")window.goBackPage();
     else if(window.history.length>1)window.history.back();
