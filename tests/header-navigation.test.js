@@ -28,3 +28,11 @@ test("the main sections page remains a directory pointer, preventing duplicate s
  assert.ok(start>=0&&end>start);
  assert.doesNotMatch(html.slice(start,end),/class="phone-section-icon"/);
 });
+
+test("game and app top-up services expose selectable subcategories",()=>{
+ for(const id of ['games','apps','google','apple']) assert.ok(html.includes('id:"'+id+'",icon:'));
+ assert.match(html,/id:"games",icon:"🎮",subs:/);
+ assert.match(html,/id:"apps",icon:"📲",subs:/);
+ assert.match(html,/id:"google",icon:"▶️",subs:/);
+ assert.match(html,/id:"apple",icon:"🍎",subs:/);
+});
