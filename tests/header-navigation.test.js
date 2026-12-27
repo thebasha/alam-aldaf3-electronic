@@ -36,3 +36,10 @@ test("game and app top-up services expose selectable subcategories",()=>{
  assert.match(html,/id:"google",icon:"▶️",subs:/);
  assert.match(html,/id:"apple",icon:"🍎",subs:/);
 });
+
+test("verified messenger entry remains available from the top header",()=>{
+ assert.match(js,/kulshiMessengerEntry/);
+ assert.match(js,/async function openMessenger/);
+ assert.match(js,/fresh\.phoneNumber/);
+ assert.match(js,/accountStatus/);
+});
