@@ -539,8 +539,8 @@
 
 
 /* 2026-12-27 approved six-destination navigation and responsive section layout. */
-#appView .kulshi-legacy-nav-hidden{display:none!important}
-#appView .kulshi-official-dock{
+.kulshi-legacy-nav-hidden{display:none!important}
+.kulshi-official-dock{
  position:fixed!important;inset-inline:0!important;bottom:0!important;z-index:10040!important;
  display:flex!important;flex-flow:row nowrap!important;direction:rtl!important;align-items:stretch!important;
  justify-content:space-around!important;gap:3px!important;width:100%!important;max-width:100%!important;
@@ -549,16 +549,16 @@
  border-top:1px solid #dce6f0!important;box-shadow:0 -5px 20px rgba(16,45,76,.12)!important;
  backdrop-filter:blur(14px)!important;
 }
-#appView .kulshi-official-dock>button{
+.kulshi-official-dock>button{
  flex:1 1 0!important;min-width:0!important;min-height:48px!important;padding:4px 2px!important;
  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
  gap:2px!important;border:0!important;border-radius:10px!important;background:transparent!important;
  color:#60748a!important;text-align:center!important;white-space:nowrap!important;
 }
-#appView .kulshi-official-dock>button>span{display:block!important;font-size:19px!important;line-height:22px!important}
-#appView .kulshi-official-dock>button>b{display:block!important;font-size:clamp(9px,2.6vw,11px)!important;line-height:1.25!important;font-weight:800!important}
-#appView .kulshi-official-dock>button.active{background:#eaf2ff!important;color:#174f9c!important}
-#appView .kulshi-official-dock>button:focus-visible{outline:2px solid #1d65b4!important;outline-offset:-2px!important}
+.kulshi-official-dock>button>span{display:block!important;font-size:19px!important;line-height:22px!important}
+.kulshi-official-dock>button>b{display:block!important;font-size:clamp(9px,2.6vw,11px)!important;line-height:1.25!important;font-weight:800!important}
+.kulshi-official-dock>button.active{background:#eaf2ff!important;color:#174f9c!important}
+.kulshi-official-dock>button:focus-visible{outline:2px solid #1d65b4!important;outline-offset:-2px!important}
 #appView.content{width:100%!important;max-width:1180px!important;min-width:0!important;margin-inline:auto!important;padding-bottom:calc(92px + env(safe-area-inset-bottom))!important}
 #appView .page,#appView .page.active,#appView .content,#appView .panel{min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
 #appView img,#appView video,#appView iframe{max-width:100%!important}
@@ -608,7 +608,7 @@
 @media(min-width:700px){
  #appView #home #kulshiHomeCategoryGrid{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:10px!important}
  #appView #home .kulshi-home-subcategory-item{flex-basis:calc((100% - 35px)/6)!important;width:calc((100% - 35px)/6)!important}
- #appView .kulshi-official-dock{max-width:760px!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;border:1px solid #dce6f0!important;border-bottom:0!important;border-radius:16px 16px 0 0!important}
+ .kulshi-official-dock{max-width:760px!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;border:1px solid #dce6f0!important;border-bottom:0!important;border-radius:16px 16px 0 0!important}
 }
 @media(min-width:1100px){
  #appView #home #kulshiHomeCategoryGrid{grid-template-columns:repeat(6,minmax(0,1fr))!important}
@@ -617,6 +617,6 @@
  #appView #home #kulshiHomeCategoryGrid{gap:5px!important;padding:5px!important}
  #appView #home #kulshiHomeCategoryGrid>.phone-section-icon{min-height:70px!important;padding:5px 2px!important}
  #appView #home #kulshiHomeCategoryGrid>.phone-section-icon>b{font-size:9px!important}
- #appView .kulshi-official-dock>button>span{font-size:17px!important}
- #appView .kulshi-official-dock>button>b{font-size:8px!important}
+ .kulshi-official-dock>button>span{font-size:17px!important}
+ .kulshi-official-dock>button>b{font-size:8px!important}
 }
