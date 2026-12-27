@@ -19,6 +19,9 @@
     const style = document.createElement("style");
     style.id = "kulshi-login-v4-style";
     style.textContent = `
+      body:has(#loginView:not(.hidden)) #nav{display:none!important}
+      body:has(#loginView:not(.hidden)) .quick-tools{display:none!important}
+      body:has(#loginView:not(.hidden)) .footer{display:none!important}
       body:has(#loginView:not(.hidden)){background:#06265c!important;background-image:radial-gradient(ellipse at 50% 0%,#087be8 0,transparent 48%),linear-gradient(180deg,#063b91,#031a49)!important;color:#082b62!important}
       body:has(#loginView:not(.hidden)) .shell{max-width:720px!important;background:transparent!important;box-shadow:none!important}
       body:has(#loginView:not(.hidden)) #loginView{max-width:660px!important;padding:12px clamp(10px,3vw,22px) 20px!important}
