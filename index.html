@@ -1695,6 +1695,7 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
 
 <link rel="stylesheet" href="./kulshi-home-frame.css?v=20261226-1">
  <link rel="stylesheet" href="kulshi-header-shell-fix.css?v=1">
+ <link rel="stylesheet" href="kulshi-jobs-page.css?v=1">
 </head>
 <body>
 <style id="sadaqa-shortcut-style">
@@ -1809,7 +1810,7 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
     <button class="phone-section-icon" type="button" onclick="showPage('profile');setTimeout(()=>{const p=document.getElementById('teacherClassroomPanel');if(p){p.classList.remove('hidden');p.scrollIntoView({behavior:'smooth',block:'start'});}},350)"><span>🎓</span><b>المدرسون والطلاب</b></button>
     <button class="phone-section-icon" type="button" onclick="showPage('transport')"><span>🚕</span><b>التكسي والتوصيل والنقليات</b></button>
     <button class="phone-section-icon" type="button" onclick="showPage('stadiumsPage');window.loadStadiumsPage&&window.loadStadiumsPage()"><span>⚽</span><b>الملاعب والحجوزات</b></button>
-    <button class="phone-section-icon" type="button" onclick="showPage('alamWorkTransportPage');setTimeout(()=>document.querySelector('[data-aw-mode=jobs]')?.click(),120)"><span>💼</span><b>العمل والوظائف</b></button>
+    <button class="phone-section-icon" type="button" onclick="window.openKulshiJobsPage&&window.openKulshiJobsPage()"><span>💼</span><b>العمل والوظائف</b></button>
     <button class="phone-section-icon" type="button" onclick="showPage('customer-ads')"><span>🛍️</span><b>التسوق والمنتجات</b></button>
     <button class="phone-section-icon" type="button" onclick="showPage('spareParts')"><span>🛠️</span><b>تصليح الهواتف وقطع الغيار</b></button>
     <button class="phone-section-icon" type="button" onclick="showPage('customer-ads');setTimeout(()=>document.querySelector('[data-home-cat=property]')?.click(),120)"><span>🏠</span><b>العقارات والمنازل</b></button>
@@ -3988,7 +3989,7 @@ if(action==="free-calling"){window.openSpecialService("free-calling","الاتص
 if(action==="google"){window.openService(7);return;}if(action==="apple"){window.openService(8);return;}
 if(action==="repair"){window.showPage("spareParts");return;}
 if(action==="guide"){const guide=document.querySelector("[data-app-guide],#appGuidePage,#helpPage");if(guide)window.showPage(guide.id);return;}
-if(action==="jobs"){window.showPage("alamWorkTransportPage");setTimeout(()=>document.querySelector("[data-aw-mode=jobs]")?.click(),140);return;}
+if(action==="jobs"){if(typeof window.openKulshiJobsPage==="function")window.openKulshiJobsPage();else window.showPage("alamWorkTransportPage");return;}
 if(action==="restaurants"){window.showPage("customer-ads");setTimeout(()=>document.querySelector('[data-home-cat="food"]')?.click(),180);return;}
 if(action==="property"||action==="vehicles"||action==="pets"||action==="food"||action==="electrical"||action==="store"){window.showPage("customer-ads");setTimeout(()=>{const cat={property:"property",vehicles:"vehicles",pets:"pets",food:"food",electrical:"electrical"}[action];if(cat)document.querySelector('[data-home-cat="'+cat+'"]')?.click();},180);return;}});
   
@@ -9634,6 +9635,7 @@ body:has(#appView:not(.hidden)) .shell>header.top .kulshi-social-menu-toggle{
 </style>
 <script src="./kulshi-home-frame.js?v=20261226-1" defer></script>
  <script src="kulshi-header-shell-fix.js?v=1"></script>
+ <script src="kulshi-jobs-page.js?v=1"></script>
 </body>
 
 <style id="alam-home-main-sections-unified-v4">
