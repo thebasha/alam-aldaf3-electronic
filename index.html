@@ -1554,22 +1554,26 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
 (function(){
  "use strict";
  const items=[
-  {id:"cards",icon:"💳",title:"البطاقات الإلكترونية",desc:"بطاقات شحن ومتاجر وألعاب رقمية",filter:"cards"},
-  {id:"entertainment",icon:"🎮",title:"ترفيه وألعاب",desc:"شحن ألعاب واشتراكات ومنصات ترفيه",filter:"games"},
-  {id:"telecom",icon:"📡",title:"اتصالات وباقات",desc:"رصيد وباقات إنترنت ومكالمات للشبكات العراقية"},
-  {id:"digital",icon:"✨",title:"الخدمات الرقمية والعروض",desc:"محافظ إلكترونية وخدمات واشتراكات وعروض",filter:"other"},
-  {id:"game-topup",icon:"🎮",title:"شحن الألعاب",desc:"شحن رصيد الألعاب ومعرّف اللاعب",filter:"games"},
-  {id:"apps",icon:"📲",title:"شحن البرامج والتطبيقات",desc:"شراء أو تفعيل البرامج والتطبيقات",filter:"other"},
-  {id:"google-play",icon:"▶️",title:"بطاقات Google Play",desc:"بطاقات رقمية لفئات متعددة",filter:"cards"},
-  {id:"app-store",icon:"🍎",title:"بطاقات App Store",desc:"بطاقات متجر Apple",filter:"cards"},
-  {id:"mobile-recharge",icon:"📡",title:"تعبئة خطوط الهاتف والإنترنت",desc:"تعبئة الرصيد وباقات الإنترنت"},
-  {id:"zain-cash",icon:"💸",title:"زين كاش",desc:"طلبات تحويل وإيداع وسحب زين كاش"},
-  {id:"mastercard",icon:"💳",title:"خدمات Mastercard",desc:"طلبات خدمات وبطاقات Mastercard"},
-  {id:"global-earnings",icon:"🌍",title:"سحب أرباح المواقع العالمية",desc:"تقديم طلبات سحب الأرباح بعد التحقق"},
+  {id:"accessories",icon:"📱",title:"هواتف وإكسسوارات",desc:"هواتف ذكية وإكسسوارات وقطع غيار",filter:"accessories"},
+  {id:"property",icon:"🏠",title:"عقارات ومنازل",desc:"بيع وإيجار العقارات والشقق والأراضي",filter:"property"},
+  {id:"vehicles",icon:"🚗",title:"دراجات وسيارات",desc:"سيارات ودراجات وقطع غيار وإكسسوارات",filter:"vehicles"},
+  {id:"pets",icon:"🐦",title:"طيور الزينة والحيوانات الأليفة",desc:"طيور الزينة والقطط والكلاب والأسماك ومستلزماتها",filter:"pets"},
+  {id:"payments",icon:"💸",title:"خدمات الدفع",desc:"كل خدماتك المالية بمكان واحد: حوّل، استلم، ادفع، واشترِ",service:0},
+  {id:"cards",icon:"💳",title:"البطاقات الإلكترونية",desc:"بطاقات شحن ومتاجر وألعاب رقمية",service:1},
+  {id:"entertainment",icon:"🎮",title:"ترفيه وألعاب",desc:"شحن ألعاب واشتراكات ومنصات ترفيه",service:2},
+  {id:"telecom",icon:"📡",title:"اتصالات وباقات",desc:"رصيد وباقات إنترنت ومكالمات للشبكات العراقية",wallet:true},
+  {id:"digital",icon:"✨",title:"الخدمات الرقمية والعروض",desc:"محافظ إلكترونية وخدمات واشتراكات وعروض",service:4},
+  {id:"game-topup",icon:"🎮",title:"شحن الألعاب",desc:"شحن رصيد الألعاب ومعرّف اللاعب",service:5},
+  {id:"apps",icon:"📲",title:"شحن البرامج والتطبيقات",desc:"شراء أو تفعيل البرامج والتطبيقات",service:6},
+  {id:"google-play",icon:"▶️",title:"بطاقات Google Play",desc:"بطاقات رقمية لفئات متعددة",service:1},
+  {id:"app-store",icon:"🍎",title:"بطاقات App Store",desc:"بطاقات متجر Apple",service:1},
+  {id:"mobile-recharge",icon:"📡",title:"تعبئة خطوط الهاتف والإنترنت",desc:"تعبئة الرصيد وباقات الإنترنت",wallet:true},
+  {id:"zain-cash",icon:"💸",title:"زين كاش",desc:"طلبات تحويل وإيداع وسحب زين كاش",wallet:true},
+  {id:"mastercard",icon:"💳",title:"خدمات Mastercard",desc:"طلبات خدمات وبطاقات Mastercard",wallet:true},
+  {id:"global-earnings",icon:"🌍",title:"سحب أرباح المواقع العالمية",desc:"تقديم طلبات سحب الأرباح بعد التحقق",wallet:true},
   {id:"phone-repair",icon:"🛠️",title:"تصليح الهواتف",desc:"تسجيل طلب صيانة ومتابعة حالته",page:"spareParts"},
-  {id:"app-guide",icon:"📘",title:"شرح التطبيق وميزاته",desc:"تعرف على الحسابات والخدمات وطريقة الاستخدام"},
-  {id:"taxi-delivery",icon:"🚕",title:"طلب تكسي لخدمة التوصيل",desc:"تحديد الموقع ومتابعة السائق",page:"transport"},
-  {id:"accessories",icon:"📱",title:"الإكسسوارات والهواتف",desc:"هواتف ذكية وإكسسوارات وقطع غيار",filter:"accessories"}
+  {id:"app-guide",icon:"📘",title:"شرح التطبيق وميزاته",desc:"تعرف على الحسابات والخدمات وطريقة الاستخدام",page:"helpPage"},
+  {id:"taxi-delivery",icon:"🚕",title:"طلب تكسي لخدمة التوصيل",desc:"تحديد الموقع ومتابعة السائق",page:"transport"}
  ];
  const root=document.getElementById("kulshiHomeSubcategoryTrack");
  if(!root)return;
@@ -1578,8 +1582,9 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
   const b=e.target.closest("[data-kulshi-subcategory]");if(!b)return;
   const item=items.find(x=>x.id===b.dataset.kulshiSubcategory);if(!item)return;
   if(item.id==="app-guide"){const guide=document.querySelector('[data-app-guide],#appGuidePage,#helpPage');if(guide){if(typeof window.showPage==="function")window.showPage(guide.id);guide.scrollIntoView({behavior:"smooth",block:"start"});return;}}
-  if(item.id==="payments"||item.id==="telecom"||item.id==="mobile-recharge"||item.id==="zain-cash"||item.id==="mastercard"||item.id==="global-earnings"){if(typeof window.showPage==="function")window.showPage("wallet");return;}
-  if(item.page){if(typeof window.showPage==="function")window.showPage(item.page);return;}
+  if(item.wallet){if(typeof window.showPage==="function")window.showPage("wallet");return;}
+  if(item.service!==undefined){if(typeof window.openService==="function")window.openService(item.service);return;}
+  if(item.page){if(item.page==="helpPage"&&!document.getElementById(item.page)){const guide=document.querySelector('[data-app-guide],#appGuidePage');if(guide&&typeof window.showPage==="function"){window.showPage(guide.id);guide.scrollIntoView({behavior:"smooth",block:"start"});return;}}if(typeof window.showPage==="function")window.showPage(item.page);return;}
   if(typeof window.showPage==="function")window.showPage("customer-ads");
   setTimeout(()=>{
    const tab=item.filter?document.querySelector('#homeListingTabs [data-home-cat="'+item.filter+'"],#homeMainTabs [data-home-main-cat="'+item.filter+'"],[data-home-cat="'+item.filter+'"]'):null;
@@ -1800,9 +1805,6 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
 <main id="appView" class="content hidden">
  <div id="alamSectionBackWrap" dir="rtl" hidden><button id="alamSectionBackButton" type="button" onclick="goBackPage()" aria-label="الرجوع إلى القسم السابق">→ رجوع</button></div>
  <section id="home" class="page active" aria-label="الصفحة الرئيسية">
-  <nav id="kulshiHomeSubcategoryRail" class="kulshi-home-subcategory-rail" aria-label="التصنيفات والخدمات السريعة" dir="rtl">
-   <div class="kulshi-home-subcategory-track" id="kulshiHomeSubcategoryTrack"></div>
-  </nav>
   <section class="kulshi-sections-box" aria-label="تطبيقات وأقسام كلشي يمك">
    <div class="phone-section-grid kulshi-phone-launcher" id="kulshiHomeCategoryGrid" aria-label="تطبيقات كلشي يمك">
 <button class="phone-section-icon" type="button" onclick="showPage('doctorDirectoryPage');directory('doctor')"><span>🩺</span><b>الأطباء والصيدليات</b></button>
@@ -1827,8 +1829,10 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
 <button class="phone-section-icon" type="button" onclick="openSpecialService('free-calling','الاتصال المجاني','تقديم طلب الاستفسار عن خدمات الاتصال المجاني المتاحة ومراجعتها قبل التفعيل.')"><span>📞</span><b>الاتصال المجاني</b></button>
 </div>
   </section>
+  <nav id="kulshiHomeSubcategoryRail" class="kulshi-home-subcategory-rail" aria-label="التصنيفات والخدمات السريعة" dir="rtl">
+   <div class="kulshi-home-subcategory-track" id="kulshiHomeSubcategoryTrack"></div>
+  </nav>
 
-  
   <div hidden aria-hidden="true">
    <span id="homeWalletBalance">0</span><span id="homeWalletNumber"></span>
    <div id="appContentFeed"><span id="appContentFeedCount"></span><div id="appContentFeedItems"></div></div>
@@ -9646,10 +9650,6 @@ body:has(#appView:not(.hidden)) .shell>header.top .kulshi-social-menu-toggle{
  <script src="kulshi-header-shell-fix.js?v=1"></script>
  <script src="kulshi-jobs-page.js?v=1"></script>
 
-<style id="kulshi-hide-duplicate-home-subcategories-v1">
-/* Hide the repeated shortcut/category rail; the same destinations remain in the main menu. */
-#appView #home #kulshiHomeSubcategoryRail{display:none!important}
-</style>
 </body>
 
 <style id="alam-home-main-sections-unified-v4">
@@ -13702,4 +13702,39 @@ body:has(#appView:not(.hidden)) #appView .page.active .empty{
  display:flex!important;visibility:visible!important;
 }
 #appView .page:not(#home) .alam-revenue-ad-bar{display:none!important;visibility:hidden!important}
+</style>
+
+
+<style id="kulshi-home-horizontal-category-bar-v2">
+/* Place the category shortcuts directly below the main home category grid. */
+#appView #home #kulshiHomeSubcategoryRail{
+ display:block!important;position:relative!important;top:auto!important;z-index:3!important;
+ width:100%!important;margin:8px 0 12px!important;padding:7px 8px!important;
+ border:1px solid #d6e3f2!important;border-radius:13px!important;
+ background:linear-gradient(180deg,#f8fbff,#edf4fc)!important;
+ box-shadow:0 3px 12px rgba(12,48,84,.08)!important;box-sizing:border-box!important;overflow:hidden!important;
+}
+#appView #home .kulshi-home-subcategory-track{
+ display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;
+ gap:8px!important;width:100%!important;overflow-x:auto!important;overflow-y:hidden!important;
+ padding:2px 1px 5px!important;margin:0!important;direction:rtl!important;
+ scroll-snap-type:x proximity!important;-webkit-overflow-scrolling:touch!important;
+ scrollbar-width:none!important;
+}
+#appView #home .kulshi-home-subcategory-track::-webkit-scrollbar{display:none!important}
+#appView #home .kulshi-home-subcategory-item{
+ display:flex!important;flex:0 0 auto!important;flex-direction:row!important;align-items:center!important;
+ justify-content:center!important;gap:7px!important;width:auto!important;min-width:0!important;
+ min-height:42px!important;padding:8px 12px!important;border:1px solid #d4e0ee!important;
+ border-radius:999px!important;background:#fff!important;color:#173b67!important;
+ box-shadow:0 2px 6px #173e6810!important;white-space:nowrap!important;scroll-snap-align:start!important;
+}
+#appView #home .kulshi-home-subcategory-item .kulshi-sub-icon{font-size:18px!important;line-height:1!important}
+#appView #home .kulshi-home-subcategory-item strong{font-size:12px!important;line-height:1.3!important;font-weight:800!important}
+#appView #home .kulshi-home-subcategory-item small{display:none!important}
+@media(min-width:700px){
+ #appView #home #kulshiHomeSubcategoryRail{margin:10px 0 16px!important}
+ #appView #home .kulshi-home-subcategory-item{min-height:44px!important;padding:9px 15px!important}
+ #appView #home .kulshi-home-subcategory-item strong{font-size:13px!important}
+}
 </style>
