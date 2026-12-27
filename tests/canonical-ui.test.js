@@ -73,14 +73,15 @@ test("legacy styles cannot hide the canonical homepage grid or recreate an old d
   assert.match(refreshCss, /\.kulshi-official-dock/);
 });
 
-test("the official dock exposes only the six approved destinations", () => {
+test("the official dock exposes the six approved destinations in RTL order", () => {
   const refresh = readFileSync("kulshi-refresh.js", "utf8");
-  for (const id of ["back","home","sections","store","fridayMarketPage","profile"]) {
+  for (const id of ["back","menu","bookings","store","transport","cart"]) {
     assert.ok(refresh.includes('data-kulshi-page="'+id+'"'), "missing dock destination: "+id);
   }
-  for (const obsolete of ['data-kulshi-page="bookings"','data-kulshi-page="transport"','data-kulshi-page="cart"']) {
+  for (const obsolete of ['data-kulshi-page="home"','data-kulshi-page="sections"','data-kulshi-page="fridayMarketPage"','data-kulshi-page="profile"']) {
     assert.ok(!refresh.includes(obsolete), "obsolete dock destination remains: "+obsolete);
   }
+  assert.match(refresh, /bashaMenuToggle/);
   assert.match(refresh, /kulshi-legacy-nav-hidden/);
 });
 
