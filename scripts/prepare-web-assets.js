@@ -27,8 +27,6 @@ const files = [
   "kulshi-header-shell-fix.js",
   "kulshi-jobs-page.css",
   "kulshi-jobs-page.js",
-  "kulshi-header-shell-fix.css",
-  "kulshi-header-shell-fix.js",
   "friday-market-reels.js",
   "friday-market-reels.css",
   "kulshi-visual-editor.js",
