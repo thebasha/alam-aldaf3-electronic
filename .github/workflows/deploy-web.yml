@@ -2,7 +2,7 @@ name: Deploy Web App and Feature Preview to GitHub Pages
 
 on:
   push:
-    branches: [ main ]
+    branches: [main, "feature/kulshi-navigation-sections-20261227"]
   workflow_dispatch:
 
 permissions:
@@ -39,7 +39,7 @@ jobs:
       - name: Checkout isolated feature preview
         uses: actions/checkout@v7
         with:
-          ref: feature/complete-hardening-rebased
+          ref: feature/kulshi-navigation-sections-20261227
           path: preview
 
       - name: Build feature preview
