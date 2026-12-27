@@ -26,8 +26,8 @@
   $("kulshiJobForm").addEventListener("submit",publish);
   return page;
  }
- function currentUser(){return window.auth&&window.auth.currentUser||null;}
- function firestore(){return window.db||null;}
+ function currentUser(){return (typeof auth!=="undefined"&&auth&&auth.currentUser)|| (window.auth&&window.auth.currentUser)||null;}
+ function firestore(){return (typeof db!=="undefined"&&db)||window.db||null;}
  function status(message,bad){const el=$("kulshiJobStatus");if(el){el.textContent=message;el.style.color=bad?"#b42318":"#187348";}}
  function open(){
   const page=ensurePage();if(!page)return;
@@ -54,7 +54,7 @@
   if(!title||!area||contact.length<7){status("أكمل العنوان والمنطقة ورقم التواصل الصحيح.",true);return;}
   if(button)button.disabled=true;status("جارٍ نشر الإعلان…");
   try{
-   await db.collection("jobListings").add({ownerUid:user.uid,ownerName:String(user.displayName||user.email||"مستخدم").slice(0,80),kind:"jobs",jobType,title,area,details,contact,status:"active",createdAt:window.firebase.firestore.FieldValue.serverTimestamp()});
+   await db.collection("jobListings").add({ownerUid:user.uid,ownerName:String(user.displayName||user.email||"مستخدم").slice(0,80),kind:"jobs",jobType,title,area,details,contact,status:"active",createdAt:(typeof firebase!=="undefined"?firebase:window.firebase).firestore.FieldValue.serverTimestamp()});
    $("kulshiJobForm").reset();status("تم نشر إعلان العمل بنجاح.");await load();
   }catch(error){console.error("[Kulshi jobs] publish failed",error);status("تعذر نشر الإعلان. تحقق من قواعد Firestore والحقول المطلوبة.",true);}
   finally{if(button)button.disabled=false;}
