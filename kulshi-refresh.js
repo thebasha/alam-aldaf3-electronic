@@ -1,6 +1,8 @@
 /* KULSHI home refresh + native document scanner */
 (function(){
  "use strict";
+ if(window.__kulshiRefreshLoaded)return;
+ window.__kulshiRefreshLoaded=true;
  const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
  const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  function page(id){ if(typeof window.showPage==="function") window.showPage(id); else { $$(".page").forEach(x=>x.classList.toggle("active",x.id===id)); } }
@@ -141,7 +143,11 @@
   apply();
  }
 
- function start(){installHome();installScanner();installOfficialNavigation();installStorefront();}
+ function start(){
+  if(window.__kulshiRefreshStarted)return;
+  window.__kulshiRefreshStarted=true;
+  /* Keep the canonical home, store and #nav markup from index.html. Do not inject duplicate dashboards, storefronts or bottom navigation. */
+  installScanner();
+ }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
- window.addEventListener("load",start);setTimeout(start,500);setTimeout(start,1600);
 })();
