@@ -2339,12 +2339,13 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
  <div class="field"><label data-i="phoneRef">رقم الهاتف أو مرجع العملية</label><input id="walletReference" maxlength="120"></div>
  <button class="primary full" id="sendWalletRequest" data-i="sendRequest">إرسال الطلب</button></div>
 </div>
-<nav id="nav" class="nav hidden" aria-label="التنقل الرئيسي"><div class="navinner" dir="rtl">
-  <button type="button" data-go="home"><span>⌂</span><b>الرئيسية</b></button>
-  <button type="button" data-go="customer-ads"><span>🛍️</span><b>المتجر</b></button>
-  <button type="button" id="alamBottomPublishButton" onclick="openPublishPage()"><span>＋</span><b>نشر أونلاين</b></button>
-  <button type="button" data-go="mainSectionsPage"><span>▦</span><b>الأقسام</b></button>
-  <button type="button" data-go="orders"><span>📋</span><b>الطلبات والتفاصيل</b></button>
+<nav id="nav" class="nav hidden" aria-label="التنقل الرئيسي"><div class="navinner kulshi-six-nav" dir="rtl">
+  <button type="button" id="kulshiNavBack" onclick="goBackPage()" aria-label="رجوع"><span>↩</span><b>رجوع</b></button>
+  <button type="button" data-go="mainSectionsPage" aria-label="القائمة"><span>☷</span><b>قائمة</b></button>
+  <button type="button" data-go="bookings" aria-label="الحجز"><span>📅</span><b>الحجز</b></button>
+  <button type="button" data-go="customer-ads" aria-label="المتجر"><span>🛍️</span><b>المتجر</b></button>
+  <button type="button" data-go="transport" aria-label="التكسي"><span>🚕</span><b>التكسي</b></button>
+  <button type="button" data-go="cart" aria-label="السلة"><span>🛒</span><b>السلة</b></button>
  </div></nav>
 
 <div class="quick-tools" aria-label="أدوات مساعدة">
@@ -13697,4 +13698,16 @@ body:has(#appView:not(.hidden)) #appView .page.active .empty{
  display:flex!important;visibility:visible!important;
 }
 #appView .page:not(#home) .alam-revenue-ad-bar{display:none!important;visibility:hidden!important}
+</style>
+
+<style id="kulshi-approved-six-bottom-nav-v1">
+/* Approved bottom navigation: right-to-left Back, Menu, Booking, Store, Taxi, Cart. */
+#appView #nav.nav{display:block!important;z-index:12000!important;background:#fff!important;border-top:1px solid #dce5f0!important;box-shadow:0 -5px 18px rgba(15,40,75,.10)!important}
+#appView #nav .navinner.kulshi-six-nav{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;align-items:stretch!important;justify-content:initial!important;width:100%!important;max-width:none!important;gap:2px!important;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))!important;direction:rtl!important}
+#appView #nav .navinner.kulshi-six-nav button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;min-width:0!important;width:100%!important;min-height:52px!important;padding:4px 1px!important;border:0!important;border-radius:10px!important;background:transparent!important;color:#53657c!important;font-size:10px!important;white-space:nowrap!important}
+#appView #nav .navinner.kulshi-six-nav button span{font-size:19px!important;line-height:21px!important}
+#appView #nav .navinner.kulshi-six-nav button b{font-size:10px!important;font-weight:800!important;line-height:1.25!important}
+#appView #nav .navinner.kulshi-six-nav button.active{background:#edf4ff!important;color:#1e40af!important}
+#appView #nav .navinner.kulshi-six-nav #kulshiNavBack{color:#1e40af!important}
+@media(max-width:360px){#appView #nav .navinner.kulshi-six-nav{gap:0!important;padding-inline:2px!important}#appView #nav .navinner.kulshi-six-nav button b{font-size:9px!important}#appView #nav .navinner.kulshi-six-nav button span{font-size:17px!important}}
 </style>
