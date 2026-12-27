@@ -41,7 +41,7 @@
  function start(){
   install();
   const observer=new MutationObserver(()=>{install();updateBackVisibility();});
-  observer.observe(document.body,{childList:true,subtree:true});
+  observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
   document.addEventListener("click",e=>{
    if(e.target.closest(".page,.nav,#kulshiOfficialDock,[data-go],[data-kulshi-page]"))setTimeout(updateBackVisibility,0);
   });
