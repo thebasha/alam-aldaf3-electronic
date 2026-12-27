@@ -161,6 +161,8 @@
         byId("loginView")?.classList.add("hidden");
         byId("appView")?.classList.remove("hidden");
         byId("nav")?.classList.remove("hidden");
+        if (typeof window.showPage === "function") window.showPage("home");
+        window.__kulshiAppReady = true;
         status("تم تسجيل الدخول بنجاح.", "success");
       } catch (error) {
         console.error("Standalone auth startup:", error);
@@ -168,6 +170,8 @@
           byId("loginView")?.classList.add("hidden");
           byId("appView")?.classList.remove("hidden");
           byId("nav")?.classList.remove("hidden");
+          if (typeof window.showPage === "function") window.showPage("home");
+          window.__kulshiAppReady = true;
           status("تم تسجيل الدخول. بعض خدمات التطبيق لم تكتمل؛ أعد تحميل الصفحة إذا لم تظهر الأقسام.", "error");
         } else {
           status("تعذر فتح التطبيق بعد التحقق. أعد المحاولة.", "error");
