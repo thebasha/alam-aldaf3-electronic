@@ -22,8 +22,15 @@ body:has(#appView:not(.hidden)){background:var(--kr-bg)!important;background-ima
 @keyframes kr-enter{from{opacity:.65;transform:translateY(3px)}to{opacity:1;transform:none}}
 #home{padding:0 0 18px}
 .kulshi-sections-box{margin:0 0 14px!important;padding:12px!important;border:1px solid var(--kr-line)!important;border-radius:18px!important;background:#fff!important;box-shadow:var(--kr-shadow)!important}
-.phone-section-grid,#kulshiHomeCategoryGrid,.kulshi-main-app-drawer{
+.phone-section-grid,.kulshi-main-app-drawer{
  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:9px!important;
+}
+#kulshiHomeCategoryGrid{
+ display:flex!important;flex-wrap:nowrap!important;gap:8px!important;overflow-x:auto!important;
+ padding:2px 1px 9px!important;scroll-snap-type:x proximity!important;overscroll-behavior-x:contain!important;
+}
+#kulshiHomeCategoryGrid>.phone-section-icon{
+ flex:0 0 calc((100% - 24px)/4)!important;min-width:0!important;scroll-snap-align:start!important;
 }
 .phone-section-icon{
  min-width:0!important;min-height:92px!important;padding:10px 5px!important;
@@ -77,14 +84,16 @@ button,input,select,textarea{font-family:inherit}
 button:focus-visible{outline:2px solid #1683df!important;outline-offset:2px}
 @media(min-width:620px){
  #appView.content{padding:20px 24px 30px!important}
- .phone-section-grid,#kulshiHomeCategoryGrid,.kulshi-main-app-drawer{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:12px!important}
+ .phone-section-grid,.kulshi-main-app-drawer{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:12px!important}
+ #kulshiHomeCategoryGrid>.phone-section-icon{flex-basis:calc((100% - 32px)/5)!important}
  .phone-section-icon{min-height:112px!important}
  .phone-section-icon>b{font-size:12px!important}
  #storeGrid,.store-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 }
 @media(max-width:390px){
  #appView.content{padding:10px 9px 22px!important}
- .phone-section-grid,#kulshiHomeCategoryGrid,.kulshi-main-app-drawer{gap:6px!important}
+ .phone-section-grid,.kulshi-main-app-drawer{gap:6px!important}
+ #kulshiHomeCategoryGrid>.phone-section-icon{flex-basis:calc((100% - 18px)/4)!important}
  .phone-section-icon{min-height:82px!important;padding:7px 3px!important}
  .phone-section-icon>span{width:34px;height:34px;font-size:20px!important}
  .phone-section-icon>b{font-size:9px!important}
