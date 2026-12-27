@@ -1621,6 +1621,7 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
 })();
 </script>
 
+<link rel="stylesheet" href="kulshi-ui-rebuild.css?v=20261228-1">
 </head>
 <body>
 <style id="sadaqa-shortcut-style">
@@ -2294,11 +2295,12 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
  <button class="primary full" id="sendWalletRequest" data-i="sendRequest">إرسال الطلب</button></div>
 </div>
 <nav id="nav" class="nav hidden" aria-label="التنقل الرئيسي"><div class="navinner" dir="rtl">
-  <button type="button" data-go="home"><span>⌂</span><b>الرئيسية</b></button>
+  <button type="button" onclick="goBackPage()" aria-label="رجوع"><span>↩</span><b>رجوع</b></button>
+  <button type="button" data-go="mainSectionsPage"><span>☷</span><b>قائمة</b></button>
+  <button type="button" data-go="bookings"><span>▦</span><b>الحجز</b></button>
   <button type="button" data-go="customer-ads"><span>🛍️</span><b>المتجر</b></button>
-  <button type="button" id="alamBottomPublishButton" onclick="openPublishPage()"><span>＋</span><b>نشر أونلاين</b></button>
-  <button type="button" data-go="mainSectionsPage"><span>▦</span><b>الأقسام</b></button>
-  <button type="button" data-go="orders"><span>📋</span><b>الطلبات والتفاصيل</b></button>
+  <button type="button" data-go="transport"><span>🚕</span><b>التكسي</b></button>
+  <button type="button" data-go="cart"><span>🛒</span><b>السلة</b></button>
  </div></nav>
 
 <div class="quick-tools" aria-label="أدوات مساعدة">
