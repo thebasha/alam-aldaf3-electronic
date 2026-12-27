@@ -13739,3 +13739,95 @@ body:has(#appView:not(.hidden)) #appView .page.active .empty{
 #appView #mainSectionsPage .main-section-card>span{display:grid!important;place-items:center!important;width:35px!important;height:35px!important;border-radius:11px!important;background:#e4f2ff!important;color:#1e40af!important;font-size:21px!important}
 #appView #mainSectionsPage .main-section-card>b{display:block!important;width:100%!important;font-size:clamp(9px,2.7vw,11px)!important;line-height:1.35!important;font-weight:900!important;white-space:normal!important;overflow-wrap:anywhere!important}
 </style>
+
+<style id="kulshi-responsive-unified-layout-v1">
+/* One full-viewport layout for login, inner pages and category directory. */
+:root{--kulshi-blue:#1e40af;--kulshi-blue-deep:#16358f;--kulshi-yellow:#f5bd32;--kulshi-line:#dce6f1;--kulshi-page:#f4f7fb}
+html,body{width:100%;min-width:0;min-height:100%;margin:0;overflow-x:hidden}
+body{background:var(--kulshi-page)}
+.shell{width:100%!important;max-width:none!important;min-height:100dvh!important;margin:0!important;padding:0 0 calc(76px + env(safe-area-inset-bottom,0px))!important;overflow-x:clip!important;background:#fff!important;box-shadow:none!important}
+#appView.content{width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;padding:0 0 calc(82px + env(safe-area-inset-bottom,0px))!important;overflow-x:clip!important;background:#fff!important}
+#appView .top{width:100%!important;max-width:none!important;margin:0!important;border:0!important;border-radius:0!important;padding:10px clamp(12px,2.5vw,34px) 14px!important;box-shadow:none!important}
+#appView .toprow{width:100%!important;max-width:none!important}
+#appView .page,#appView .page.active{width:100%!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important}
+#appView .page.active{padding:clamp(10px,1.8vw,24px)!important;margin:0!important}
+#appView #home.page.active{padding:0!important}
+#appView #mainSectionsPage.page.active{padding:clamp(12px,2vw,28px)!important}
+#appView .page :is(img,video,canvas,iframe){max-width:100%}
+#appView .page :is(input,select,textarea){max-width:100%;min-width:0}
+#appView .page .section-head{width:100%;max-width:none;box-sizing:border-box}
+#appView .page .panel,#appView .page .profile,#appView .page .formbox,#appView .page .order{min-width:0;max-width:100%;box-sizing:border-box}
+#appView .page .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#appView .page .list{min-width:0;width:100%}
+#appView #mainSectionsPage .main-sections-grid{
+ display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ width:100%!important;max-width:none!important;min-width:0!important;
+ gap:clamp(6px,1vw,12px)!important;margin:12px 0!important;padding:clamp(7px,1.2vw,14px)!important;
+ border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+}
+#appView #mainSectionsPage .main-section-card{
+ min-width:0!important;min-height:clamp(82px,10vw,118px)!important;
+ padding:clamp(6px,1vw,12px)!important;gap:clamp(4px,.8vw,9px)!important;
+ border:1px solid var(--kulshi-line)!important;border-radius:14px!important;
+ background:#fff!important;color:#173b68!important;
+ box-shadow:0 3px 12px rgba(20,54,91,.06)!important;
+}
+#appView #mainSectionsPage .main-section-card>span{
+ width:clamp(30px,3.6vw,44px)!important;height:clamp(30px,3.6vw,44px)!important;
+ border-radius:12px!important;background:#edf4ff!important;font-size:clamp(18px,2.2vw,25px)!important;
+}
+#appView #mainSectionsPage .main-section-card>b{
+ font-size:clamp(9px,1.1vw,13px)!important;line-height:1.4!important;
+ overflow-wrap:break-word!important;word-break:normal!important;
+}
+#appView #nav.nav{position:fixed!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;max-width:none!important;margin:0!important;border-radius:0!important}
+#appView #nav .navinner.kulshi-six-nav{width:100%!important;max-width:none!important;margin:0!important}
+#appView .footer{display:none!important}
+body:has(#loginView:not(.hidden)){width:100%!important;min-height:100dvh!important;background:#f2f6fb!important;overflow-x:hidden!important}
+body:has(#loginView:not(.hidden)) .shell{width:100%!important;max-width:none!important;min-height:100dvh!important;margin:0!important;padding:0!important;background:linear-gradient(180deg,#edf4fc 0%,#f8fbff 100%)!important;box-shadow:none!important}
+body:has(#loginView:not(.hidden)) #loginView{
+ width:100%!important;max-width:560px!important;min-height:100dvh!important;
+ margin:0 auto!important;padding:clamp(18px,5vh,52px) clamp(14px,3vw,28px) 28px!important;
+ display:flex!important;flex-direction:column!important;justify-content:center!important;
+ box-sizing:border-box!important;
+}
+body:has(#loginView:not(.hidden)) .kulshi-login-clean-brand{width:100%!important;justify-content:center!important;margin:0 auto 8px!important}
+body:has(#loginView:not(.hidden)) .loginbox.auth-card{width:100%!important;max-width:100%!important;margin:0!important;box-sizing:border-box!important}
+body:has(#loginView:not(.hidden)) #signUpPanel,
+body:has(#loginView:not(.hidden)) #phoneLoginPanel{width:100%!important;min-width:0!important}
+body:has(#loginView:not(.hidden)) .auth-options{flex-wrap:wrap!important}
+@media(min-width:600px){
+ #appView .page .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #appView #mainSectionsPage .main-sections-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+ body:has(#loginView:not(.hidden)) #loginView{max-width:600px!important;padding-top:32px!important;padding-bottom:32px!important}
+}
+@media(min-width:900px){
+ #appView .page.active{padding:22px clamp(20px,3vw,48px)!important}
+ #appView #home.page.active{padding:0!important}
+ #appView #mainSectionsPage.page.active{padding:24px clamp(24px,3vw,52px)!important}
+ #appView #mainSectionsPage .main-sections-grid{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:14px!important}
+ #appView .page .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #appView .page .section-head{margin-top:8px!important}
+ #appView #nav .navinner.kulshi-six-nav{max-width:100%!important}
+}
+@media(min-width:1400px){
+ #appView #mainSectionsPage .main-sections-grid{grid-template-columns:repeat(7,minmax(0,1fr))!important}
+}
+@media(max-width:380px){
+ #appView #mainSectionsPage.page.active{padding:8px!important}
+ #appView #mainSectionsPage .main-sections-grid{gap:5px!important;padding:3px!important}
+ #appView #mainSectionsPage .main-section-card{min-height:78px!important;padding:5px 2px!important;border-radius:10px!important}
+ #appView #mainSectionsPage .main-section-card>b{font-size:9px!important}
+ #appView .page.active{padding:8px!important}
+ body:has(#loginView:not(.hidden)) #loginView{padding:14px 12px 20px!important;justify-content:flex-start!important}
+}
+@media(orientation:landscape) and (max-height:520px){
+ body:has(#loginView:not(.hidden)) #loginView{min-height:100dvh!important;padding:10px 14px!important;justify-content:flex-start!important}
+ body:has(#loginView:not(.hidden)) .kulshi-login-clean-brand{padding:0!important;margin:0 0 4px!important}
+ body:has(#loginView:not(.hidden)) .kulshi-login-clean-brand img{width:38px!important;height:38px!important;flex-basis:38px!important}
+ body:has(#loginView:not(.hidden)) .loginbox.auth-card{padding:12px!important}
+ body:has(#loginView:not(.hidden)) .auth-title{margin-bottom:7px!important}
+ body:has(#loginView:not(.hidden)) .auth-card .field{margin:7px 0!important}
+}
+@media(prefers-reduced-motion:reduce){#appView *,#loginView *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style>
