@@ -7,7 +7,7 @@ const rules=readFileSync("firestore.rules","utf8");
 test("jobs section is loaded and backed by the existing restricted jobListings collection",()=>{
  assert.match(html,/kulshi-jobs-page\.js/);
  assert.match(jobs,/collection\("jobListings"\)/);
- assert.match(rules,/match \/jobListings\/listingId/);
+ assert.match(rules,/match \/jobListings\/\\{listingId\\}/);
  assert.match(jobs,/ownerUid:user\.uid/);
  assert.match(jobs,/kind:"jobs"/);
 });
