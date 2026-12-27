@@ -1859,8 +1859,29 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
 
  </section>
 <section id="mainSectionsPage" class="page" dir="rtl">
- <div class="section-head"><h3>الأقسام الرئيسية</h3><span class="muted">الأقسام معروضة في الصفحة الرئيسية فقط.</span></div>
- <div class="panel" role="status"><p>للوصول إلى الأقسام العشرين، انتقل إلى الصفحة الرئيسية. لن تُكرر قائمة الأقسام في هذه الصفحة.</p><button class="primary" type="button" onclick="showPage('home');setTimeout(()=>document.getElementById('kulshiHomeCategoryGrid')?.scrollIntoView({behavior:'smooth',block:'start'}),80)">الانتقال إلى أقسام الرئيسية</button></div>
+ <div class="section-head"><h3>قائمة أقسام كلشي يمك</h3><span class="muted">اختر القسم لفتح خدماته مباشرة</span></div>
+ <div class="main-sections-grid" aria-label="قائمة أقسام كلشي يمك">
+     <button class="main-section-card" type="button" onclick="showPage('doctorDirectoryPage');directory('doctor')"><span>🩺</span><b>الأطباء والصيدليات</b></button>
+    <button class="main-section-card" type="button" onclick="openCommunityListings('trader')"><span>🏪</span><b>التجار والمحلات</b></button>
+    <button class="main-section-card" type="button" onclick="openCommunityListings('office')"><span>🏢</span><b>المكاتب والخدمات</b></button>
+    <button class="main-section-card" type="button" onclick="showPage('profile');setTimeout(()=>{const p=document.getElementById('teacherClassroomPanel');if(p){p.classList.remove('hidden');p.scrollIntoView({behavior:'smooth',block:'start'});}},350)"><span>🎓</span><b>المدرسون والطلاب</b></button>
+    <button class="main-section-card" type="button" onclick="showPage('transport')"><span>🚕</span><b>التكسي والتوصيل والنقليات</b></button>
+    <button class="main-section-card" type="button" onclick="showPage('stadiumsPage');window.loadStadiumsPage&&window.loadStadiumsPage()"><span>⚽</span><b>الملاعب والحجوزات</b></button>
+    <button class="main-section-card" type="button" onclick="window.openKulshiJobsPage&&window.openKulshiJobsPage()"><span>💼</span><b>العمل والوظائف</b></button>
+    <button class="main-section-card" type="button" onclick="showPage('customer-ads')"><span>🛍️</span><b>التسوق والمنتجات</b></button>
+    <button class="main-section-card" type="button" onclick="showPage('spareParts')"><span>🛠️</span><b>تصليح الهواتف وقطع الغيار</b></button>
+    <button class="main-section-card" type="button" onclick="showPage('customer-ads');setTimeout(()=>document.querySelector('[data-home-cat=property]')?.click(),120)"><span>🏠</span><b>العقارات والمنازل</b></button>
+    <button class="main-section-card" type="button" onclick="showPage('customer-ads');setTimeout(()=>document.querySelector('[data-home-cat=vehicles]')?.click(),120)"><span>🚗</span><b>السيارات والدراجات</b></button>
+    <button class="main-section-card" type="button" onclick="showPage('fridayMarketPage')"><span>📰</span><b>سوق الجمعة والمنشورات</b></button>
+<button class="main-section-card" type="button" onclick="openService(0)"><span>💸</span><b>خدمات الدفع</b></button>
+<button class="main-section-card" type="button" onclick="openService(1)"><span>💳</span><b>البطاقات الإلكترونية</b></button>
+<button class="main-section-card" type="button" onclick="openService(2)"><span>🎮</span><b>ترفيه وألعاب</b></button>
+<button class="main-section-card" type="button" onclick="openService(3)"><span>📡</span><b>اتصالات وباقات</b></button>
+<button class="main-section-card" type="button" onclick="openService(5)"><span>🎮</span><b>شحن الألعاب</b></button>
+<button class="main-section-card" type="button" onclick="openService(6)"><span>📲</span><b>شحن البرامج والتطبيقات</b></button>
+<button class="main-section-card" type="button" onclick="openSpecialService('promotion-marketing','الرشق والترويج','طلب خدمات الرشق والترويج ومتابعة التنفيذ بعد مراجعة الطلب.')"><span>📣</span><b>الرشق والترويج</b></button>
+<button class="main-section-card" type="button" onclick="openSpecialService('free-calling','الاتصال المجاني','تقديم طلب الاستفسار عن خدمات الاتصال المجاني المتاحة ومراجعتها قبل التفعيل.')"><span>📞</span><b>الاتصال المجاني</b></button>
+   </div>
 </section>
 <section id="communityListingsPage" class="page"><div class="section-head"><h3 id="communityListingsTitle">قسم التجار</h3><button class="secondary" type="button" onclick="showPage('home')">الرئيسية</button></div><p id="communityListingsIntro" class="muted"></p><div class="store-search"><input id="communityListingsSearch" type="search" placeholder="ابحث بالاسم أو المنتج أو المنطقة"></div><div id="communityCategoryTabs" class="store-tabs"></div><div id="communityListingsResults" class="list"></div></section><section id="officeCommunityListingsPage" class="page"><div class="section-head"><h3 id="officeCommunityListingsTitle">قسم المحال والمكاتب</h3><button class="secondary" type="button" onclick="showPage('home')">الرئيسية</button></div><p id="officeCommunityListingsIntro" class="muted"></p><div class="store-search"><input id="officeCommunityListingsSearch" type="search" placeholder="ابحث باسم المحل أو الخدمة أو المنطقة"></div><div id="officeCommunityCategoryTabs" class="store-tabs"></div><div id="officeCommunityListingsResults" class="list"></div></section><section id="store" class="page" aria-hidden="true">
   <div class="hidden" aria-hidden="true">
@@ -13710,4 +13731,11 @@ body:has(#appView:not(.hidden)) #appView .page.active .empty{
 #appView #nav .navinner.kulshi-six-nav button.active{background:#edf4ff!important;color:#1e40af!important}
 #appView #nav .navinner.kulshi-six-nav #kulshiNavBack{color:#1e40af!important}
 @media(max-width:360px){#appView #nav .navinner.kulshi-six-nav{gap:0!important;padding-inline:2px!important}#appView #nav .navinner.kulshi-six-nav button b{font-size:9px!important}#appView #nav .navinner.kulshi-six-nav button span{font-size:17px!important}}
+</style>
+
+<style id="kulshi-menu-page-four-column-v1">
+#appView #mainSectionsPage .main-sections-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important;margin:10px 0!important;padding:8px!important;border:1px solid #dce8f3!important;border-radius:15px!important;background:#fff!important}
+#appView #mainSectionsPage .main-section-card{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:6px!important;min-width:0!important;min-height:88px!important;padding:7px 3px!important;border:1px solid #dce8f3!important;border-radius:12px!important;background:#f5f9ff!important;color:#163b68!important;text-align:center!important}
+#appView #mainSectionsPage .main-section-card>span{display:grid!important;place-items:center!important;width:35px!important;height:35px!important;border-radius:11px!important;background:#e4f2ff!important;color:#1e40af!important;font-size:21px!important}
+#appView #mainSectionsPage .main-section-card>b{display:block!important;width:100%!important;font-size:clamp(9px,2.7vw,11px)!important;line-height:1.35!important;font-weight:900!important;white-space:normal!important;overflow-wrap:anywhere!important}
 </style>
