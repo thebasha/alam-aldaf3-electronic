@@ -30,8 +30,44 @@
     updateBackVisibility();
    });
   }
+  let messenger=$("kulshiMessengerEntry");
+  if(!messenger){
+   messenger=document.createElement("button");messenger.type="button";messenger.id="kulshiMessengerEntry";messenger.className="kulshi-messenger-entry";messenger.textContent="💬 المراسلات";
+   messenger.setAttribute("aria-label","دخول المراسلات والاتصال");messenger.title="المراسلات والاتصال";
+   messenger.addEventListener("click",openMessenger);
+  }
+  if(messenger.parentElement!==actions)actions.appendChild(messenger);
   updateBackVisibility();
   return !!menu;
+ }
+ async function openMessenger(){
+  const user=(typeof auth!=="undefined"&&auth&&auth.currentUser)||(window.auth&&window.auth.currentUser);
+  if(!user){
+   if(typeof window.presentLoginScreen==="function")window.presentLoginScreen();
+   const message=$("authMessage");if(message)message.textContent="سجّل الدخول أو أنشئ حساباً موثقاً أولاً لاستخدام المراسلات.";
+   const sign=$("signInPanel");if(sign)sign.classList.remove("hidden");
+   const signup=$("signUpPanel");if(signup)signup.classList.add("hidden");
+   return;
+  }
+  const button=$("kulshiMessengerEntry");if(button)button.disabled=true;
+  try{
+   await user.reload();
+   const fresh=(typeof auth!=="undefined"&&auth&&auth.currentUser)||user;
+   const store=(typeof db!=="undefined"&&db)||window.db;
+   const snap=await store.collection("users").doc(fresh.uid).get();
+   const profile=snap.exists?snap.data():{};
+   const state=String(profile.accountStatus||"active").toLowerCase();
+   const approved=["active","approved","verified"].includes(state);
+   const verified=!!fresh.phoneNumber||fresh.emailVerified===true||profile.phoneVerified===true||profile.emailVerified===true||profile.verified===true;
+   if(!verified||!approved){
+    if(typeof window.presentLoginScreen==="function")window.presentLoginScreen();
+    const message=$("authMessage");if(message)message.textContent=!verified?"أكمل التحقق من رقم الهاتف أو البريد الإلكتروني أولاً.":"حسابك بانتظار الاعتماد ولا يمكنه دخول المراسلات بعد.";
+    return;
+   }
+   if(typeof window.showPage==="function")window.showPage("fridayMarketPage");
+   const chat=$("friday-group-chat-v1");if(chat)setTimeout(()=>chat.scrollIntoView({behavior:"smooth",block:"start"}),120);
+  }catch(error){console.error("[Kulshi messenger] access check failed",error);const message=$("authMessage");if(message)message.textContent="تعذر التحقق من الحساب. تحقق من الإنترنت وحاول مجدداً.";}
+  finally{if(button)button.disabled=false;}
  }
  function updateBackVisibility(){
   const back=$("kulshiHeaderBack");if(!back)return;
