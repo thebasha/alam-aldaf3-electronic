@@ -57,3 +57,12 @@ body:has(#appView:not(.hidden)) .shell>.top{
   #bashaMenuToggle.kulshi-header-menu-button,#kulshiHeaderBack{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important}
   #appView #home #kulshiHomeCategoryGrid{gap:5px!important}
 }
+
+.shell>.top .kulshi-messenger-entry{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ min-height:38px!important;padding:7px 10px!important;border:1px solid #d5ad42!important;
+ border-radius:11px!important;background:linear-gradient(135deg,#0d7040,#125a37)!important;
+ color:#fff!important;font-size:11px!important;font-weight:900!important;white-space:nowrap!important;
+}
+.shell>.top .kulshi-messenger-entry:disabled{opacity:.65!important}
+@media(max-width:390px){.shell>.top .kulshi-messenger-entry{min-height:35px!important;padding:6px 7px!important;font-size:10px!important}}
