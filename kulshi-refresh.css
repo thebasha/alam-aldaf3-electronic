@@ -281,3 +281,43 @@ body:has(#appView:not(.hidden)) #kulshiOfficialDock{display:grid}
  #appView #home.page.active #kulshiHomeCategoryGrid{gap:5px!important;padding:5px!important}
  #appView #home.page.active #kulshiHomeCategoryGrid .kulshi-category-icon{flex-basis:32px!important;width:32px!important;height:32px!important;min-width:32px!important;font-size:19px!important}
 }
+
+
+/* Official school-style entry and category directory */
+#loginView #kulshiSchoolRoleGate{direction:rtl;margin:0 auto 14px;max-width:560px;padding:18px 14px 16px;border:1px solid #c7d9eb;border-radius:22px;background:linear-gradient(155deg,#fff,#edf5fc);box-shadow:0 8px 24px #123b5b12;color:#173451}
+#kulshiSchoolRoleGate .school-gate-head{text-align:center;margin:0 0 14px}
+#kulshiSchoolRoleGate .school-gate-head>span{display:inline-block;padding:5px 13px;border-radius:30px;background:#0b3d70;color:#fff;font-size:12px;font-weight:900}
+#kulshiSchoolRoleGate .school-gate-head h2{margin:10px 0 4px;font-size:22px;color:#0b2d50;font-weight:900}
+#kulshiSchoolRoleGate .school-gate-head p{margin:0;color:#60778e;font-size:12px;line-height:1.7}
+#kulshiSchoolRoleGate .school-role-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#kulshiSchoolRoleGate .school-role-card{min-width:0;min-height:104px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid #cbdceb;border-radius:15px;background:#fff;color:#123b62;box-shadow:0 3px 10px #16395b0b}
+#kulshiSchoolRoleGate .school-role-card:first-child{grid-column:1/-1;min-height:88px}
+#kulshiSchoolRoleGate .school-role-card>span{font-size:27px;line-height:1.1}
+#kulshiSchoolRoleGate .school-role-card>b{font-size:14px;font-weight:900}
+#kulshiSchoolRoleGate .school-role-card>small{font-size:10px;color:#667d93;text-align:center;line-height:1.4}
+#kulshiSchoolRoleGate .school-role-card:active,#kulshiSchoolRoleGate .school-medical-grid button:active{transform:scale(.98);background:#e8f3fc}
+#kulshiSchoolRoleGate .school-role-subchoices{margin-top:14px;padding:13px;border:1px solid #cbdceb;border-radius:15px;background:#f6faff}
+#kulshiSchoolRoleGate .school-role-subchoices h3{margin:0 0 10px;color:#0b2d50;font-size:15px}
+#kulshiSchoolRoleGate .school-medical-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#kulshiSchoolRoleGate .school-medical-grid button{min-height:74px;padding:8px 4px;border:1px solid #cbdceb;border-radius:12px;background:#fff;color:#123b62;font-size:12px;font-weight:900}
+#kulshiSchoolRoleGate .school-gate-back,#signInPanel .school-change-role{margin-top:10px;padding:8px 12px;border:1px solid #cbdceb;border-radius:10px;background:#eaf2f9;color:#17456e;font-size:11px;font-weight:800}
+#signInPanel .school-change-role{display:block;margin-inline-start:auto}
+#kulshiSchoolRoleGate[hidden]{display:none!important}
+#appView #mainSectionsPage .phone-section-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+#appView #mainSectionsPage .phone-section-icon.school-main-icon{min-width:0;min-height:96px;padding:10px 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border:1px solid #cbdceb;border-radius:16px;background:linear-gradient(145deg,#fff,#f1f7fc);color:#123b62;box-shadow:0 3px 10px #16395b0b}
+#appView #mainSectionsPage .school-main-icon>span{width:43px;height:43px;display:grid;place-items:center;border-radius:13px;background:#e6f1fa;font-size:25px}
+#appView #mainSectionsPage .school-main-icon>b{font-size:10px;line-height:1.35;text-align:center;color:#173b60}
+#kulshiSchoolSectionPage{padding:12px 10px 22px;direction:rtl}
+#kulshiSchoolSectionPage .school-detail-head{display:flex;align-items:center;gap:12px;margin:0 0 13px;padding:12px;border:1px solid #cbdceb;border-radius:15px;background:linear-gradient(120deg,#0b2d50,#145080);color:#fff}
+#kulshiSchoolSectionPage .school-detail-head>div{min-width:0}
+#kulshiSchoolSectionPage .school-detail-head>div>span{font-size:23px}
+#kulshiSchoolSectionPage .school-detail-head h2{display:inline-block;margin:0 8px;font-size:17px;color:#fff}
+#kulshiSchoolSectionPage .school-detail-head p{margin:3px 0 0;font-size:10px;color:#d8e7f5}
+#kulshiSchoolSectionPage .school-detail-head .secondary{flex:0 0 auto;padding:8px 10px;background:#fff;color:#123b62}
+#kulshiSchoolSectionPage .school-subcategory-rail{display:flex;flex-flow:row nowrap;gap:8px;overflow-x:auto;overflow-y:hidden;padding:5px 2px 12px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+#kulshiSchoolSectionPage .school-subcategory-rail button{flex:0 0 116px;min-width:116px;min-height:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:9px 7px;border:1px solid #cbdceb;border-radius:13px;background:#fff;color:#17456e;box-shadow:0 2px 8px #123b5b0b;scroll-snap-align:start}
+#kulshiSchoolSectionPage .school-subcategory-rail button span{font-size:19px;color:#d1a12b}
+#kulshiSchoolSectionPage .school-subcategory-rail button b{font-size:11px;line-height:1.4;text-align:center}
+#kulshiSchoolSectionPage .school-detail-note{margin-top:8px;padding:13px;border:1px dashed #c3d5e6;border-radius:13px;background:#f7fbff;color:#60778e;font-size:12px;line-height:1.8}
+@media(max-width:360px){#appView #mainSectionsPage .phone-section-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}#appView #mainSectionsPage .phone-section-icon.school-main-icon{min-height:88px}#kulshiSchoolSectionPage .school-subcategory-rail button{flex-basis:104px;min-width:104px}}
+@media(min-width:700px){#appView #mainSectionsPage .phone-section-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}#kulshiSchoolSectionPage{max-width:900px;margin:auto}}
