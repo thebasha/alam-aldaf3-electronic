@@ -3,10 +3,12 @@ name: Build Android APK (Debug)
 on:
   workflow_dispatch:
   pull_request:
-    branches: [ main ]
+    branches: [ main, feature/complete-hardening-rebased ]
     paths:
       - 'index.html'
       - 'kulshi-home-square-layout.css'
+      - 'kulshi-home-rows.js'
+      - 'kulshi-home-rows.css'
       - 'www/**'
       - 'android/**'
       - 'android-version.json'
@@ -18,7 +20,7 @@ on:
       - 'scripts/**'
       - '.github/workflows/build-android-debug.yml'
   push:
-    branches: [main]
+    branches: [main, feature/complete-hardening-rebased]
     paths:
       - 'index.html'
       - 'www/**'
@@ -33,6 +35,7 @@ on:
       - 'scripts/**'
       - 'tests/ota-update-policy.test.js'
       - 'tests/canonical-ui.test.js'
+      - 'tests/home-rows.test.js'
       - '.github/workflows/build-android-debug.yml'
 
 permissions:
@@ -71,6 +74,9 @@ jobs:
 
       - name: Run canonical UI conflict regression tests
         run: npm run test:ui
+
+      - name: Run home rows and personal ordering tests
+        run: npm run test:home-rows
 
       - name: Build OTA-compatible Android assets
         run: npm run build:ota && npx cap sync android
