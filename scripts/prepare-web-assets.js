@@ -23,6 +23,8 @@ const files = [
   "kulshi-canonical-ui.css",
   "kulshi-personal-features.js",
   "kulshi-personal-features.css",
+  "kulshi-home-rows.js",
+  "kulshi-home-rows.css",
   "friday-market-reels.js",
   "friday-market-reels.css",
   "kulshi-visual-editor.js",

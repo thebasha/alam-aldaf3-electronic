@@ -3,7 +3,7 @@ name: Deploy Firestore security rules
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, feature/complete-hardening-rebased]
     paths:
       - 'firestore.rules'
       - 'storage.rules'

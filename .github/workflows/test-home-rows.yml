@@ -1,0 +1,35 @@
+name: Validate Kulshi home rows
+
+on:
+  pull_request:
+    branches: [ feature/complete-hardening-rebased ]
+    paths:
+      - 'index.html'
+      - 'kulshi-home-rows.js'
+      - 'kulshi-home-rows.css'
+      - 'firestore.rules'
+      - 'tests/home-rows.test.js'
+      - 'package.json'
+      - '.github/workflows/test-home-rows.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Validate category rows, Firestore allowlist, and layout behavior
+        run: |
+          npm run test:home-rows
+          npm run test:ui
+      - name: Install project dependencies
+        run: npm install --no-audit --no-fund
+      - name: Build web bundles and prepare Android assets
+        run: |
+          npm run build:web
+          npm run prepare:web-assets
