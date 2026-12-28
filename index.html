@@ -3932,7 +3932,7 @@ body:has(#appView:not(.hidden)) .basha-side-tools{display:flex}
  function installSideMenu(){
   if(!$id("appView")||$id("bashaSideTools"))return;
   const tools=document.createElement("div");tools.id="bashaSideTools";tools.className="basha-side-tools";
-  tools.innerHTML='<button type="button" id="bashaMenuToggle" aria-label="فتح القائمة الجانبية" title="القائمة">☰</button><button type="button" id="bashaTopProfile" aria-label="الملف الشخصي" title="الملف الشخصي">👤</button>';
+  tools.innerHTML='<button type="button" id="bashaMenuToggle" aria-label="فتح القائمة الجانبية" title="القائمة">☰</button><button type="button" id="bashaTopNotifications" aria-label="التنبيهات والتحديثات" title="التنبيهات">🔔</button>';
   const brand=$id("appView").closest(".shell")?.querySelector(".toprow .brand");
   const brandLogo=brand?.querySelector(".logo");
   if(brand)brand.parentElement.insertBefore(tools,brand);else document.body.appendChild(tools);
@@ -3971,7 +3971,7 @@ body:has(#appView:not(.hidden)) .basha-side-tools{display:flex}
   const close=()=>{drawer.classList.remove("open");backdrop.classList.remove("open");};
   const open=()=>{drawer.classList.add("open");backdrop.classList.add("open");};
   $id("bashaMenuToggle").addEventListener("click",open);
-  $id("bashaTopProfile").addEventListener("click",()=>{if(typeof window.showPage==="function")window.showPage("profile");else document.querySelector("#profile")?.scrollIntoView({behavior:"smooth",block:"start"});});
+  $id("bashaTopNotifications").addEventListener("click",()=>{if(typeof window.showPage==="function")window.showPage("bashaUpdatesPage");document.dispatchEvent(new Event("basha:updates-opened"));});
   drawer.addEventListener("click",e=>{const item=e.target.closest("[data-kulshi-menu]");if(!item)return;const action=item.dataset.kulshiMenu;close();if(action==="home"){window.showPage("home");return;}if(action==="doctor"){window.dispatchEvent(new Event("kulshi:open-doctor-directory"));return;}if(action==="trader"){window.openCommunityListings?window.openCommunityListings("trader"):window.showPage("communityListingsPage");return;}if(action==="office"){window.openCommunityListings?window.openCommunityListings("office"):window.showPage("officeCommunityListingsPage");return;}if(action==="teachers"){window.showPage("profile");setTimeout(()=>document.getElementById("teacherClassroomPanel")?.scrollIntoView({behavior:"smooth",block:"start"}),250);return;}if(action==="stadiums"){window.showPage("stadiumsPage");window.loadStadiumsPage&&window.loadStadiumsPage();return;}if(action==="transport"){window.showPage("transport");return;}if(action==="posts"){window.showPage("customer-ads");return;}if(action==="restaurants"||action==="jobs"||action==="store"){window.showPage("customer-ads");return;}});
   
   $id("bashaDrawerClose").addEventListener("click",close);backdrop.addEventListener("click",close);
@@ -14554,4 +14554,34 @@ body:has(#appView:not(.hidden)) #appView.content{padding:0 8px calc(86px + env(s
 #appView #mainSectionsPage .section-head h3{color:#174ea6!important;font-size:17px!important}
 @media(max-width:360px){#appView #mainSectionsPage .kulshi-main-app-drawer{gap:9px 6px!important;padding:5px 2px!important}#appView #mainSectionsPage .kulshi-main-app-drawer .phone-section-icon{min-height:86px!important;padding:8px 2px!important}#appView #mainSectionsPage .kulshi-main-app-drawer .phone-section-icon span{width:40px!important;height:40px!important;min-width:40px!important;font-size:23px!important}#appView #mainSectionsPage .kulshi-main-app-drawer .phone-section-icon b{font-size:10px!important}}
 @media(min-width:700px){#appView #mainSectionsPage .kulshi-main-app-drawer{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:15px!important;max-width:980px!important;margin-inline:auto!important}#appView #mainSectionsPage .kulshi-main-app-drawer .phone-section-icon{min-height:112px!important}}
+
+/* FINAL APPROVED KULSHI HEADER + SINGLE DIRECTORY — 2026-12-28 */
+body:has(#appView:not(.hidden)){background:#f4f6fa!important;background-image:none!important;color:#172b45!important}
+body:has(#appView:not(.hidden)) .shell{max-width:1180px!important;padding-bottom:88px!important}
+body:has(#appView:not(.hidden)) .top{background:linear-gradient(115deg,#16358f 0%,#1e40af 65%,#2563eb 100%)!important;border:0!important;border-radius:0 0 18px 18px!important;padding:10px 14px!important;box-shadow:0 4px 16px #123a6418!important}
+body:has(#appView:not(.hidden)) .toprow{display:grid!important;grid-template-columns:1fr auto 1fr!important;align-items:center!important;min-height:52px!important;gap:8px!important;direction:rtl!important}
+body:has(#appView:not(.hidden)) .basha-side-tools{display:contents!important}
+body:has(#appView:not(.hidden)) #bashaMenuToggle{grid-column:1!important;grid-row:1!important;justify-self:start!important;position:relative!important;width:42px!important;height:42px!important;border:1px solid #ffffff55!important;border-radius:12px!important;background:#ffffff18!important;color:#fff!important;font-size:22px!important;box-shadow:none!important}
+body:has(#appView:not(.hidden)) #bashaTopNotifications{grid-column:3!important;grid-row:1!important;justify-self:end!important;position:relative!important;width:42px!important;height:42px!important;border:1px solid #ffffff55!important;border-radius:12px!important;background:#ffffff18!important;color:#fff!important;font-size:20px!important;box-shadow:none!important}
+body:has(#appView:not(.hidden)) #bashaUpdatesBadge{top:-5px!important;right:-5px!important;border-color:#1e40af!important}
+body:has(#appView:not(.hidden)) .toprow .brand{grid-column:2!important;grid-row:1!important;justify-self:center!important;display:flex!important;align-items:center!important;justify-content:center!important;margin:0!important}
+body:has(#appView:not(.hidden)) .toprow .brand .logo{width:48px!important;height:48px!important;border-radius:14px!important;background:#f5bd32!important;box-shadow:0 2px 9px #081f5633!important}
+body:has(#appView:not(.hidden)) .toprow .brand .logo img{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important}
+body:has(#appView:not(.hidden)) #kulshiSocialMenuToggle,
+body:has(#appView:not(.hidden)) .kulshi-home-heading{display:none!important}
+body:has(#appView:not(.hidden)) #appView.content{padding:12px 12px 26px!important;background:#f4f6fa!important;color:#172b45!important}
+body:has(#appView:not(.hidden)) #mainSectionsPage.page.active{display:block!important;min-height:0!important;padding:8px 4px 24px!important;background:transparent!important}
+body:has(#appView:not(.hidden)) #mainSectionsPage .section-head{display:flex!important;align-items:center!important;justify-content:space-between!important;margin:4px 2px 12px!important}
+body:has(#appView:not(.hidden)) #mainSectionsPage .section-head h3{color:#16358f!important;font-size:17px!important;font-weight:900!important}
+body:has(#appView:not(.hidden)) #mainSectionsPage .kulshi-main-app-drawer{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-flow:row!important;gap:9px!important;width:100%!important;max-width:100%!important;margin:0!important;padding:0!important;overflow:visible!important}
+body:has(#appView:not(.hidden)) #mainSectionsPage .kulshi-main-app-drawer .phone-section-icon{display:flex!important;min-width:0!important;min-height:92px!important;height:auto!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:7px!important;padding:9px 4px!important;border:1px solid #dbe5f2!important;border-radius:14px!important;background:#fff!important;color:#173b65!important;box-shadow:0 2px 8px #173e6810!important;text-align:center!important}
+body:has(#appView:not(.hidden)) #mainSectionsPage .kulshi-main-app-drawer .phone-section-icon span{display:grid!important;place-items:center!important;width:40px!important;height:40px!important;min-width:40px!important;border-radius:12px!important;background:#eaf1ff!important;color:#1e40af!important;font-size:23px!important;line-height:1!important}
+body:has(#appView:not(.hidden)) #mainSectionsPage .kulshi-main-app-drawer .phone-section-icon b{display:block!important;width:100%!important;color:#173b65!important;font-size:10px!important;font-weight:900!important;line-height:1.35!important;white-space:normal!important;overflow-wrap:anywhere!important}
+body:has(#appView:not(.hidden)) #mainSectionsPage .kulshi-main-app-drawer .phone-section-icon:active{transform:scale(.97)!important}
+body:has(#appView:not(.hidden)) .nav{background:#fff!important;border-top:1px solid #e2e8f0!important;box-shadow:0 -4px 18px #0f172a0d!important}
+body:has(#appView:not(.hidden)) .nav button{color:#64748b!important}
+body:has(#appView:not(.hidden)) .nav button.active{color:#1e40af!important}
+body:has(#appView:not(.hidden)) .nav button b{font-size:10px!important;font-weight:800!important}
+@media(max-width:380px){body:has(#appView:not(.hidden)) #appView.content{padding-inline:8px!important}body:has(#appView:not(.hidden)) #mainSectionsPage .kulshi-main-app-drawer{gap:6px!important}body:has(#appView:not(.hidden)) #mainSectionsPage .kulshi-main-app-drawer .phone-section-icon{min-height:82px!important;padding:7px 2px!important}body:has(#appView:not(.hidden)) #mainSectionsPage .kulshi-main-app-drawer .phone-section-icon span{width:34px!important;height:34px!important;min-width:34px!important;font-size:20px!important}body:has(#appView:not(.hidden)) #mainSectionsPage .kulshi-main-app-drawer .phone-section-icon b{font-size:9px!important}}
+@media(min-width:700px){body:has(#appView:not(.hidden)) #mainSectionsPage .kulshi-main-app-drawer{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:14px!important;max-width:1000px!important;margin-inline:auto!important}body:has(#appView:not(.hidden)) #mainSectionsPage .kulshi-main-app-drawer .phone-section-icon{min-height:108px!important}}
 </style>
