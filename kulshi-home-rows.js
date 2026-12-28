@@ -68,7 +68,25 @@
       "شحن التطبيقات": "appsSectionPage",
       "الرشق والترويج": "promotionSectionPage"
     };
+    if (label === "العمل والوظائف") {
+      page("alamWorkTransportPage");
+      window.setTimeout(() => document.querySelector('[data-aw-mode="jobs"]')?.click(), 120);
+      return;
+    }
     if (quickRoutes[label]) { page(quickRoutes[label]); return; }
+    const filters = {
+      "موبايلات":"accessories","كفرات":"accessories","إكسسوارات":"accessories",
+      "سماعات وشواحن":"accessories","شاشات":"spare_parts","قطع غيار":"spare_parts",
+      "مواد غذائية":"food","سيارات":"vehicles","دراجات":"vehicles",
+      "بيع عقارات":"property","إيجار منازل":"property",
+      "عطور":"cosmetics","مكياج":"cosmetics","مستحضرات التجميل":"cosmetics",
+      "مواد إنشائية":"construction","كهربائيات":"construction"
+    };
+    if (filters[label]) {
+      page("customer-ads");
+      window.setTimeout(() => document.querySelector('#homeListingTabs [data-home-cat="' + filters[label] + '"]')?.click(), 120);
+      return;
+    }
     openCategory(key, sourceButton);
   }
 
