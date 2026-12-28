@@ -38,6 +38,8 @@ test("personal ordering uses the existing per-user profile field and long press"
   const js = read("kulshi-home-rows.js");
   assert.match(js, /collection\("users"\)\.doc\(user\.uid\)/);
   assert.match(js, /homeCategoryOrder/);
+  assert.match(js, /homeSubcategoryOrder/);
+  assert.match(rules, /homeSubcategoryOrder/);
   assert.match(js, /}, 450\)/);
   assert.match(js, /استعادة الترتيب الأصلي/);
 });
