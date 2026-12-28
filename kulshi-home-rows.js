@@ -32,7 +32,7 @@
     if (document.querySelector('link[data-kulshi-home-rows="1"]')) return;
     const link = document.createElement("link");
     link.rel = "stylesheet";
-    link.href = new URL("./kulshi-home-rows.css?v=1", document.baseURI).href;
+    link.href = new URL("./kulshi-home-rows.css?v=2", document.baseURI).href;
     link.dataset.kulshiHomeRows = "1";
     document.head.appendChild(link);
   }
