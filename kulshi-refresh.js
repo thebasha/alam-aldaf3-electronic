@@ -148,6 +148,7 @@
   window.__kulshiRefreshStarted=true;
   /* Keep the canonical home, store and #nav markup from index.html. Do not inject duplicate dashboards, storefronts or bottom navigation. */
   installScanner();
+  installStorefront();
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
 })();
