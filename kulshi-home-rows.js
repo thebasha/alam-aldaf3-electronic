@@ -60,10 +60,17 @@
 
   function buildRows() {
     const pageEl = byId("mainSectionsPage");
-    const grid = pageEl && pageEl.querySelector(".kulshi-main-app-drawer");
-    if (!grid || grid.dataset.rowsBuilt === "1") return;
-    grid.dataset.rowsBuilt = "1";
-    const originalButtons = Array.from(grid.querySelectorAll(".phone-section-icon"));
+    const sourceGrid = pageEl && pageEl.querySelector(".kulshi-main-app-drawer");
+    const home = byId("home");
+    if (!sourceGrid || !home || byId("kulshiHomeCategoryRows")) return;
+    const originalButtons = Array.from(sourceGrid.querySelectorAll(".phone-section-icon"));
+    const grid = document.createElement("div");
+    grid.id = "kulshiHomeCategoryRows";
+    grid.className = "kulshi-home-rows-list";
+    grid.dir = "rtl";
+    const anchor = home.querySelector(".kulshi-sections-box");
+    if (anchor) anchor.insertAdjacentElement("afterend", grid);
+    else home.appendChild(grid);
     const rows = new Map();
     CATEGORIES.forEach(category => {
       const source = category.match ? originalButtons.find(button => category.match.test(button.textContent || "")) : null;
@@ -104,18 +111,25 @@
       rows.set(category.key, row);
     });
     originalButtons.forEach(button => button.remove());
-    grid.classList.add("kulshi-home-rows-list");
+    sourceGrid.hidden = true;
+    const directoryHead = pageEl.querySelector(".section-head");
+    if (directoryHead && !pageEl.querySelector(".kulshi-home-rows-directory-note")) {
+      const note = document.createElement("p");
+      note.className = "kulshi-home-rows-directory-note";
+      note.textContent = "جميع الصفوف والأقسام أصبحت في الصفحة الرئيسية. يمكنك الرجوع إليها من زر الرئيسية.";
+      directoryHead.insertAdjacentElement("afterend", note);
+    }
     grid.replaceChildren(...CATEGORIES.map(category => rows.get(category.key)));
     installReorder(grid);
     loadOrder();
   }
 
   function orderedKeys() {
-    const grid = document.querySelector("#mainSectionsPage .kulshi-home-rows-list");
+    const grid = byId("kulshiHomeCategoryRows");
     return grid ? Array.from(grid.children).filter(x=>x.matches(".kulshi-home-row")).map(x=>x.dataset.categoryKey) : DEFAULT_ORDER.slice();
   }
   function applyOrder(order) {
-    const grid = document.querySelector("#mainSectionsPage .kulshi-home-rows-list");
+    const grid = byId("kulshiHomeCategoryRows");
     if (!grid) return;
     const valid = Array.isArray(order) ? order.filter(key => DEFAULT_ORDER.includes(key)) : [];
     const sequence = [...new Set(valid)];
