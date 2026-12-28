@@ -104,11 +104,11 @@
     grid.id = "kulshiHomeCategoryRows";
     grid.className = "kulshi-home-rows-list";
     grid.dir = "rtl";
+    const quickNav = document.createElement("nav");
     const anchor = home.querySelector(".kulshi-sections-box");
     if (anchor) anchor.insertAdjacentElement("afterend", quickNav);
     else home.appendChild(quickNav);
     quickNav.insertAdjacentElement("afterend", grid);
-    const quickNav = document.createElement("nav");
     quickNav.id = "kulshiHomeQuickNav";
     quickNav.setAttribute("aria-label", "الوصول السريع للأقسام");
     quickNav.dir = "rtl";
