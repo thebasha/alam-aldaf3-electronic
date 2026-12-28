@@ -275,7 +275,7 @@
         homeSubcategoryOrder: orderedSubcategories(),
         updatedAt: window.firebase.firestore.FieldValue.serverTimestamp()
       }, {merge:true});
-      announce("تم حفظ ترتيب الأقسام في حسابك فقط.");
+      announce("تم حفظ ترتيب الأقسام والفروع في حسابك فقط.");
     } catch (error) {
       console.error("KULSHI personal home order:", error);
       announce("تعذر حفظ الترتيب. بقي ترتيبك الحالي على هذه الصفحة.");
