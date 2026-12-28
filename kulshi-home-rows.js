@@ -1,0 +1,234 @@
+/* KULSHI official vertical category rows + per-user ordering. */
+(function () {
+  "use strict";
+  if (window.__kulshiHomeRowsInstalled) return;
+  window.__kulshiHomeRowsInstalled = true;
+
+  const DEFAULT_ORDER = ["doctors","education","commerce","offices","taxi","sports","restaurants","announcements","electronics","vehicles","realestate","solar","cosmetics","construction"];
+  const CATEGORIES = [
+    {key:"doctors",label:"الصحة والطب",icon:"🩺",match:/الأطباء/,subs:["أطباء","صيدليات","دليل الأطباء","عيادات","مختبرات"]},
+    {key:"education",label:"التعليم والمدرسون",icon:"🎓",match:/المدرسون/,subs:["ابتدائي","متوسط","إعدادي","معاهد","جامعات وكليات","دروس خصوصية"]},
+    {key:"commerce",label:"التجارة والأسواق",icon:"🏪",match:/التجار/,subs:["مواد غذائية","ملابس وأزياء","أجهزة منزلية","بطاقات وأرصدة","منتجات متنوعة"]},
+    {key:"offices",label:"المكاتب والخدمات",icon:"🏢",match:/المكاتب/,subs:["مكاتب خدمات","خدمات إلكترونية","طباعة وتصوير","خدمات عامة"]},
+    {key:"taxi",label:"التكسي والنقل",icon:"🚕",match:/التكسي/,subs:["تكسي عادي","تكسي VIP","سيارات عائلية","توصيل طلبات","شاحنات ونقليات","حفارات وشفلات"]},
+    {key:"sports",label:"الملاعب والقاعات",icon:"⚽",match:/الملاعب/,subs:["ملاعب كرة قدم","صالات رياضية","قاعات مناسبات","قاعات اجتماعات","حجز بالساعة"]},
+    {key:"restaurants",label:"المطاعم والأطعمة",icon:"🍽️",match:/المطاعم/,subs:["مطاعم","وجبات سريعة","حلويات","مخابز","مواد غذائية"]},
+    {key:"announcements",label:"الإعلانات والمنشورات",icon:"📢",match:/المنشورات/,subs:["منشورات عامة","إعلانات","عروض","الرشق والترويج"]},
+    {key:"electronics",label:"الموبايلات والإلكترونيات",icon:"📱",match:/تصليح الهواتف|الشحن الإلكتروني/,subs:["موبايلات","كفرات","إكسسوارات","شاشات","قطع غيار","سماعات وشواحن","شحن ألعاب وتطبيقات"]},
+    {key:"vehicles",label:"السيارات والدراجات",icon:"🚗",match:/السيارات/,subs:["سيارات","دراجات","قطع غيار","إطارات","زيوت","صيانة"]},
+    {key:"realestate",label:"العقارات والمنازل",icon:"🏠",match:/العقارات/,subs:["بيع عقارات","إيجار منازل","أراضٍ","محلات ومكاتب"]},
+    {key:"solar",label:"الطاقة الشمسية",icon:"☀️",match:null,subs:["منظومات شمسية","ألواح","بطاريات","إنفرترات","صيانة"]},
+    {key:"cosmetics",label:"مستحضرات التجميل",icon:"💄",match:null,subs:["عطور","مكياج","عناية بالبشرة","عناية بالشعر"]},
+    {key:"construction",label:"المواد الإنشائية والكهربائية",icon:"🧱",match:null,subs:["مواد إنشائية","كهربائيات","أدوات صحية","أصباغ","عدد وأدوات"]}
+  ];
+
+  const byId = id => document.getElementById(id);
+  const getAuth = () => (typeof auth !== "undefined" ? auth : window.auth);
+  const getDb = () => (typeof db !== "undefined" ? db : window.db);
+  const page = id => { if (typeof window.showPage === "function") window.showPage(id); };
+  let activePointer = null, holdTimer = null, dragging = false, startY = 0, activeRow = null;
+
+  function injectCss() {
+    if (document.querySelector('link[data-kulshi-home-rows="1"]')) return;
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = new URL("./kulshi-home-rows.css?v=1", document.baseURI).href;
+    link.dataset.kulshiHomeRows = "1";
+    document.head.appendChild(link);
+  }
+
+  function openCategory(key, sourceButton) {
+    if (sourceButton && sourceButton !== null) { sourceButton.click(); return; }
+    const routes = {
+      doctors:() => page("doctorDirectoryPage"),
+      education:() => { page("profile"); window.setTimeout(() => { const p=byId("teacherClassroomPanel"); if(p){p.classList.remove("hidden");p.scrollIntoView({behavior:"smooth",block:"start"});} },250); },
+      commerce:() => { if(typeof window.openCommunityListings==="function")window.openCommunityListings("trader");else page("customer-ads"); },
+      offices:() => { if(typeof window.openCommunityListings==="function")window.openCommunityListings("office");else page("customer-ads"); },
+      taxi:() => page("transport"),
+      sports:() => { page("stadiumsPage"); if(window.loadStadiumsPage)window.loadStadiumsPage(); },
+      restaurants:() => { page("customer-ads"); const b=document.querySelector('#homeListingTabs [data-home-cat="food"]');if(b)b.click(); },
+      announcements:() => page("fridayMarketPage"),
+      electronics:() => page("spareParts"),
+      vehicles:() => { page("customer-ads");const b=document.querySelector('#homeListingTabs [data-home-cat="vehicles"]');if(b)b.click(); },
+      realestate:() => { page("customer-ads");const b=document.querySelector('#homeListingTabs [data-home-cat="property"]');if(b)b.click(); },
+      solar:() => page("customer-ads"),
+      cosmetics:() => { page("customer-ads");const b=document.querySelector('#homeListingTabs [data-home-cat="cosmetics"]');if(b)b.click(); },
+      construction:() => { page("customer-ads");const b=document.querySelector('#homeListingTabs [data-home-cat="construction"]');if(b)b.click(); }
+    };
+    (routes[key] || (()=>page("customer-ads")))();
+  }
+
+  function buildRows() {
+    const pageEl = byId("mainSectionsPage");
+    const grid = pageEl && pageEl.querySelector(".kulshi-main-app-drawer");
+    if (!grid || grid.dataset.rowsBuilt === "1") return;
+    grid.dataset.rowsBuilt = "1";
+    const originalButtons = Array.from(grid.querySelectorAll(".phone-section-icon"));
+    const rows = new Map();
+    CATEGORIES.forEach(category => {
+      const source = category.match ? originalButtons.find(button => category.match.test(button.textContent || "")) : null;
+      const row = document.createElement("article");
+      row.className = "kulshi-home-row";
+      row.dataset.categoryKey = category.key;
+      const head = document.createElement("div");
+      head.className = "kulshi-home-row-head";
+      const title = document.createElement("strong");
+      title.className = "kulshi-home-row-title";
+      title.textContent = category.icon + "  " + category.label;
+      const open = document.createElement("button");
+      open.type = "button";
+      open.className = "kulshi-home-row-open";
+      open.textContent = "عرض القسم";
+      open.addEventListener("click", () => openCategory(category.key, source));
+      head.append(title, open);
+      const rail = document.createElement("div");
+      rail.className = "kulshi-home-row-rail";
+      rail.setAttribute("aria-label", "الأقسام الفرعية: " + category.label);
+      category.subs.forEach(sub => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "kulshi-home-subcategory-chip";
+        chip.textContent = sub;
+        chip.addEventListener("click", () => openCategory(category.key, source));
+        rail.appendChild(chip);
+      });
+      const move = document.createElement("div");
+      move.className = "kulshi-home-row-move";
+      move.innerHTML = '<button type="button" data-row-move="-1" aria-label="تحريك للأعلى">↑</button><button type="button" data-row-move="1" aria-label="تحريك للأسفل">↓</button>';
+      move.addEventListener("click", event => {
+        const button = event.target.closest("[data-row-move]");
+        if (!button) return;
+        moveRow(row, Number(button.dataset.rowMove));
+      });
+      row.append(head, rail, move);
+      rows.set(category.key, row);
+    });
+    originalButtons.forEach(button => button.remove());
+    grid.classList.add("kulshi-home-rows-list");
+    grid.replaceChildren(...CATEGORIES.map(category => rows.get(category.key)));
+    installReorder(grid);
+    loadOrder();
+  }
+
+  function orderedKeys() {
+    const grid = document.querySelector("#mainSectionsPage .kulshi-home-rows-list");
+    return grid ? Array.from(grid.children).filter(x=>x.matches(".kulshi-home-row")).map(x=>x.dataset.categoryKey) : DEFAULT_ORDER.slice();
+  }
+  function applyOrder(order) {
+    const grid = document.querySelector("#mainSectionsPage .kulshi-home-rows-list");
+    if (!grid) return;
+    const valid = Array.isArray(order) ? order.filter(key => DEFAULT_ORDER.includes(key)) : [];
+    const sequence = [...new Set(valid)];
+    DEFAULT_ORDER.forEach(key => { if (!sequence.includes(key)) sequence.push(key); });
+    sequence.forEach(key => {
+      const row = grid.querySelector('[data-category-key="' + key + '"]');
+      if (row) grid.appendChild(row);
+    });
+  }
+  async function saveOrder() {
+    const user = getAuth() && getAuth().currentUser;
+    if (!user || !getDb()) return;
+    try {
+      await getDb().collection("users").doc(user.uid).set({
+        homeCategoryOrder: orderedKeys(),
+        updatedAt: window.firebase.firestore.FieldValue.serverTimestamp()
+      }, {merge:true});
+      announce("تم حفظ ترتيب الأقسام في حسابك فقط.");
+    } catch (error) {
+      console.error("KULSHI personal home order:", error);
+      announce("تعذر حفظ الترتيب. بقي ترتيبك الحالي على هذه الصفحة.");
+    }
+  }
+  async function loadOrder() {
+    const user = getAuth() && getAuth().currentUser;
+    if (!user || !getDb()) { applyOrder(DEFAULT_ORDER); return; }
+    try {
+      const snapshot = await getDb().collection("users").doc(user.uid).get();
+      const data = snapshot.exists ? snapshot.data() : {};
+      applyOrder(Array.isArray(data.homeCategoryOrder) ? data.homeCategoryOrder : DEFAULT_ORDER);
+    } catch (error) {
+      console.warn("KULSHI home order load:", error);
+      applyOrder(DEFAULT_ORDER);
+    }
+  }
+  function announce(message) {
+    let node = byId("kulshiHomeRowsStatus");
+    if (!node) { node=document.createElement("div");node.id="kulshiHomeRowsStatus";node.setAttribute("role","status");document.body.appendChild(node); }
+    node.textContent=message;node.classList.add("show");
+    window.setTimeout(()=>node.classList.remove("show"),2400);
+  }
+  function moveRow(row, direction) {
+    const sibling = direction < 0 ? row.previousElementSibling : row.nextElementSibling;
+    if (!sibling) return;
+    if (direction < 0) row.parentElement.insertBefore(row,sibling);
+    else row.parentElement.insertBefore(sibling,row);
+    saveOrder();
+  }
+  function installReorder(grid) {
+    const tools = document.createElement("div");
+    tools.className = "kulshi-home-order-tools";
+    tools.innerHTML = '<button type="button" id="kulshiHomeOrderToggle">ترتيب أقسامي</button><button type="button" id="kulshiHomeOrderReset">استعادة الترتيب الأصلي</button><span>اضغط مطولاً على الصف واسحبه، أو استخدم الأسهم.</span>';
+    grid.insertAdjacentElement("beforebegin", tools);
+    byId("kulshiHomeOrderToggle").addEventListener("click", () => {
+      const enabled = grid.classList.toggle("kulshi-reorder-enabled");
+      byId("kulshiHomeOrderToggle").textContent = enabled ? "إنهاء الترتيب" : "ترتيب أقسامي";
+      announce(enabled ? "اسحب الصفوف لتغيير ترتيبها." : "تم إنهاء ترتيب الأقسام.");
+    });
+    byId("kulshiHomeOrderReset").addEventListener("click", () => {
+      applyOrder(DEFAULT_ORDER);
+      saveOrder();
+      announce("تمت استعادة الترتيب الافتراضي.");
+    });
+    grid.addEventListener("pointerdown", event => {
+      if (!grid.classList.contains("kulshi-reorder-enabled")) return;
+      const row = event.target.closest(".kulshi-home-row");
+      if (!row || event.target.closest("button")) return;
+      activePointer = event.pointerId; activeRow = row; startY = event.clientY; dragging = false;
+      holdTimer = window.setTimeout(() => {
+        if (activeRow && activePointer !== null) {
+          dragging = true; activeRow.classList.add("kulshi-row-dragging");
+          if (navigator.vibrate) navigator.vibrate(25);
+        }
+      }, 450);
+    });
+    grid.addEventListener("pointermove", event => {
+      if (activePointer !== event.pointerId || !activeRow) return;
+      if (!dragging && Math.abs(event.clientY-startY)>12) { window.clearTimeout(holdTimer); activeRow=null; activePointer=null; return; }
+      if (!dragging) return;
+      event.preventDefault();
+      const target = document.elementFromPoint(event.clientX,event.clientY)?.closest(".kulshi-home-row");
+      if (!target || target===activeRow || target.parentElement!==grid) return;
+      const rect=target.getBoundingClientRect();
+      grid.insertBefore(activeRow,event.clientY < rect.top+rect.height/2 ? target : target.nextSibling);
+    });
+    const finish = async event => {
+      if (activePointer !== event.pointerId) return;
+      window.clearTimeout(holdTimer);
+      const changed=dragging;
+      if (activeRow) activeRow.classList.remove("kulshi-row-dragging");
+      activePointer=null;activeRow=null;dragging=false;
+      if (changed) await saveOrder();
+    };
+    grid.addEventListener("pointerup",finish);
+    grid.addEventListener("pointercancel",finish);
+    grid.addEventListener("lostpointercapture",finish);
+  }
+
+  function init() {
+    injectCss();
+    buildRows();
+    const auth = getAuth();
+    if (auth && !window.__kulshiHomeRowsAuthBound && typeof auth.onAuthStateChanged === "function") {
+      window.__kulshiHomeRowsAuthBound = true;
+      auth.onAuthStateChanged(user => {
+        if (user) loadOrder();
+        else applyOrder(DEFAULT_ORDER);
+      });
+    }
+    window.addEventListener("pageshow", buildRows);
+    window.setTimeout(buildRows, 500);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, {once:true});
+  else init();
+  window.addEventListener("load", init);
+})();
