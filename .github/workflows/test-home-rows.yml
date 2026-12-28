@@ -24,4 +24,6 @@ jobs:
         with:
           node-version: 20
       - name: Validate category rows, Firestore allowlist, and layout behavior
-        run: npm run test:home-rows
+        run: |
+          npm run test:home-rows
+          npm run test:ui
