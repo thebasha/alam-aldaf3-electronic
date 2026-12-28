@@ -58,3 +58,7 @@
 
 #appView #mainSectionsPage .kulshi-home-rows-directory-note{margin:12px;padding:12px;border:1px solid #dce6f1;border-radius:12px;background:#f7faff;color:#36536f;font-size:12px;line-height:1.7}
 #appView #mainSectionsPage .kulshi-main-app-drawer[hidden]{display:none!important}
+
+/* Retire the old launcher grid so the new rows are the only homepage category navigator. */
+#appView #home .kulshi-sections-box{display:none!important;visibility:hidden!important;height:0!important;max-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important}
+#appView #home #kulshiHomeCategoryRows{display:flex!important;flex-direction:column!important}
