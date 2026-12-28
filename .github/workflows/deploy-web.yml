@@ -2,7 +2,7 @@ name: Deploy Web App and Feature Preview to GitHub Pages
 
 on:
   push:
-    branches: [ main, feature/complete-hardening-rebased ]
+    branches: [ main, feature/complete-hardening-rebased, fix/kulshi-stability-2026-12-28 ]
   workflow_dispatch:
 
 permissions:
@@ -38,7 +38,7 @@ jobs:
       - name: Checkout isolated feature preview
         uses: actions/checkout@v7
         with:
-          ref: feature/complete-hardening-rebased
+          ref: ${{ github.ref }}
           path: preview
 
       - name: Build feature preview
