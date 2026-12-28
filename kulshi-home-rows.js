@@ -105,8 +105,26 @@
     grid.className = "kulshi-home-rows-list";
     grid.dir = "rtl";
     const anchor = home.querySelector(".kulshi-sections-box");
-    if (anchor) anchor.insertAdjacentElement("afterend", grid);
-    else home.appendChild(grid);
+    if (anchor) anchor.insertAdjacentElement("afterend", quickNav);
+    else home.appendChild(quickNav);
+    quickNav.insertAdjacentElement("afterend", grid);
+    const quickNav = document.createElement("nav");
+    quickNav.id = "kulshiHomeQuickNav";
+    quickNav.setAttribute("aria-label", "الوصول السريع للأقسام");
+    quickNav.dir = "rtl";
+    [
+      ["🚕","التكسي","transport"],
+      ["📦","المنتجات","customer-ads"],
+      ["🧾","الطلبات","cart"],
+      ["🛍️","المتجر","customer-ads"]
+    ].forEach(([icon,label,target]) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "kulshi-home-quick-link";
+      button.innerHTML = '<span aria-hidden="true">'+icon+'</span><b>'+label+'</b>';
+      button.addEventListener("click", () => page(target));
+      quickNav.appendChild(button);
+    });
     const rows = new Map();
     CATEGORIES.forEach(category => {
       const source = category.match ? originalButtons.find(button => category.match.test(button.textContent || "")) : null;
