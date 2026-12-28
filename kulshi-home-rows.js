@@ -8,13 +8,13 @@
   const CATEGORIES = [
     {key:"doctors",label:"الصحة والطب",icon:"🩺",match:/الأطباء/,subs:["أطباء","صيدليات","دليل الأطباء","عيادات","مختبرات"]},
     {key:"education",label:"التعليم والمدرسون",icon:"🎓",match:/المدرسون/,subs:["ابتدائي","متوسط","إعدادي","معاهد","جامعات وكليات","دروس خصوصية"]},
-    {key:"commerce",label:"التجارة والأسواق",icon:"🏪",match:/التجار/,subs:["مواد غذائية","ملابس وأزياء","أجهزة منزلية","بطاقات وأرصدة","منتجات متنوعة"]},
-    {key:"offices",label:"المكاتب والخدمات",icon:"🏢",match:/المكاتب/,subs:["مكاتب خدمات","خدمات إلكترونية","طباعة وتصوير","خدمات عامة"]},
+    {key:"commerce",label:"التجارة والأسواق",icon:"🏪",match:/التجار/,subs:["مواد غذائية","ملابس وأزياء","أجهزة منزلية","بطاقات وأرصدة","منتجات متنوعة","المتجر","سلة الطلبات"]},
+    {key:"offices",label:"المكاتب والخدمات",icon:"🏢",match:/المكاتب/,subs:["مكاتب خدمات","خدمات إلكترونية","طباعة وتصوير","خدمات عامة","العمل والوظائف"]},
     {key:"taxi",label:"التكسي والنقل",icon:"🚕",match:/التكسي/,subs:["تكسي عادي","تكسي VIP","سيارات عائلية","توصيل طلبات","شاحنات ونقليات","حفارات وشفلات"]},
-    {key:"sports",label:"الملاعب والقاعات",icon:"⚽",match:/الملاعب/,subs:["ملاعب كرة قدم","صالات رياضية","قاعات مناسبات","قاعات اجتماعات","حجز بالساعة"]},
+    {key:"sports",label:"الملاعب والقاعات",icon:"⚽",match:/الملاعب/,subs:["ملاعب كرة قدم","صالات رياضية","قاعات مناسبات","قاعات اجتماعات","حجز بالساعة","الحجوزات"]},
     {key:"restaurants",label:"المطاعم والأطعمة",icon:"🍽️",match:/المطاعم/,subs:["مطاعم","وجبات سريعة","حلويات","مخابز","مواد غذائية"]},
     {key:"announcements",label:"الإعلانات والمنشورات",icon:"📢",match:/المنشورات/,subs:["منشورات عامة","إعلانات","عروض","الرشق والترويج"]},
-    {key:"electronics",label:"الموبايلات والإلكترونيات",icon:"📱",match:/تصليح الهواتف|الشحن الإلكتروني/,subs:["موبايلات","كفرات","إكسسوارات","شاشات","قطع غيار","سماعات وشواحن","شحن ألعاب وتطبيقات"]},
+    {key:"electronics",label:"الموبايلات والإلكترونيات",icon:"📱",match:/تصليح الهواتف|الشحن الإلكتروني/,subs:["موبايلات","كفرات","إكسسوارات","شاشات","قطع غيار","سماعات وشواحن","الشحن الإلكتروني","شحن الألعاب","شحن التطبيقات"]},
     {key:"vehicles",label:"السيارات والدراجات",icon:"🚗",match:/السيارات/,subs:["سيارات","دراجات","قطع غيار","إطارات","زيوت","صيانة"]},
     {key:"realestate",label:"العقارات والمنازل",icon:"🏠",match:/العقارات/,subs:["بيع عقارات","إيجار منازل","أراضٍ","محلات ومكاتب"]},
     {key:"solar",label:"الطاقة الشمسية",icon:"☀️",match:null,subs:["منظومات شمسية","ألواح","بطاريات","إنفرترات","صيانة"]},
@@ -58,6 +58,20 @@
     (routes[key] || (()=>page("customer-ads")))();
   }
 
+  function openSubcategory(key, label, sourceButton) {
+    const quickRoutes = {
+      "المتجر": "customer-ads",
+      "سلة الطلبات": "cart",
+      "الحجوزات": "bookings",
+      "الشحن الإلكتروني": "shippingSectionPage",
+      "شحن الألعاب": "gamesSectionPage",
+      "شحن التطبيقات": "appsSectionPage",
+      "الرشق والترويج": "promotionSectionPage"
+    };
+    if (quickRoutes[label]) { page(quickRoutes[label]); return; }
+    openCategory(key, sourceButton);
+  }
+
   function buildRows() {
     const pageEl = byId("mainSectionsPage");
     const sourceGrid = pageEl && pageEl.querySelector(".kulshi-main-app-drawer");
@@ -96,7 +110,7 @@
         chip.type = "button";
         chip.className = "kulshi-home-subcategory-chip";
         chip.textContent = sub;
-        chip.addEventListener("click", () => openCategory(category.key, source));
+        chip.addEventListener("click", () => openSubcategory(category.key, sub, source));
         rail.appendChild(chip);
       });
       const move = document.createElement("div");
