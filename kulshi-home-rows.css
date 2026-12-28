@@ -143,3 +143,81 @@ body:has(#appView:not(.hidden)) .toprow .brand{grid-column:2!important;grid-row:
  #appView #home #kulshiHomeQuickNav{gap:5px!important}
  #appView #home .kulshi-home-quick-link{gap:4px!important;padding-inline:2px!important}
 }
+
+
+/* Final responsive frame + right-side hamburger + compact top-flow pages. */
+html,body{width:100%!important;max-width:100%!important;min-width:0!important;overflow-x:hidden!important}
+body:has(#appView:not(.hidden)) .shell{
+  width:100%!important;max-width:1240px!important;min-width:0!important;
+  min-height:100svh!important;min-height:100dvh!important;margin-inline:auto!important;
+  padding-bottom:calc(70px + env(safe-area-inset-bottom))!important;
+}
+body:has(#appView:not(.hidden)) .shell>.top{
+  width:100%!important;max-width:100%!important;position:relative!important;
+  box-sizing:border-box!important;padding:7px 10px!important;
+}
+body:has(#appView:not(.hidden)) .shell>.top .toprow{
+  display:grid!important;grid-template-columns:46px minmax(0,1fr) auto!important;
+  grid-template-rows:minmax(44px,auto)!important;direction:rtl!important;
+  align-items:center!important;gap:8px!important;width:100%!important;min-width:0!important;
+}
+body:has(#appView:not(.hidden)) .shell>.top .toprow #bashaSideTools{
+  grid-column:1!important;grid-row:1!important;order:0!important;
+  position:static!important;inset:auto!important;display:flex!important;
+  visibility:visible!important;opacity:1!important;pointer-events:auto!important;
+  width:44px!important;height:44px!important;min-width:44px!important;
+  flex:0 0 44px!important;margin:0!important;justify-self:start!important;
+}
+body:has(#appView:not(.hidden)) .shell>.top .toprow #bashaMenuToggle{
+  display:grid!important;place-items:center!important;width:42px!important;height:42px!important;
+  min-width:42px!important;border:1px solid #c5d7e9!important;border-radius:11px!important;
+  background:#fff!important;color:#123f78!important;font-size:27px!important;
+  font-weight:900!important;line-height:1!important;box-shadow:0 2px 8px #102b4a18!important;
+}
+body:has(#appView:not(.hidden)) .shell>.top .toprow .brand{
+  grid-column:2!important;grid-row:1!important;justify-self:center!important;
+  min-width:0!important;max-width:100%!important;margin:0!important;
+}
+body:has(#appView:not(.hidden)) #appView.content{
+  display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;
+  margin:0 auto!important;padding:10px clamp(8px,2vw,22px) calc(76px + env(safe-area-inset-bottom))!important;
+  box-sizing:border-box!important;overflow-x:hidden!important;
+}
+body:has(#appView:not(.hidden)) #appView>.page{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+body:has(#appView:not(.hidden)) #appView>.page.active{
+  display:block!important;position:relative!important;inset:auto!important;
+  height:auto!important;min-height:0!important;max-height:none!important;
+  margin:0!important;padding-top:0!important;overflow:visible!important;
+}
+body:has(#appView:not(.hidden)) #appView .store-head{
+  position:relative!important;inset:auto!important;margin:0 0 10px!important;
+  padding:12px!important;border-radius:13px!important;
+}
+body:has(#appView:not(.hidden)) #appView .section-head{margin:9px 2px 7px!important}
+body:has(#appView:not(.hidden)) #appView #transport,
+body:has(#appView:not(.hidden)) #appView #customer-ads,
+body:has(#appView:not(.hidden)) #appView #orders,
+body:has(#appView:not(.hidden)) #appView #store{
+  position:relative!important;top:auto!important;bottom:auto!important;
+  transform:none!important;float:none!important;clear:both!important;
+  margin-top:0!important;padding-top:0!important;
+}
+body:has(#appView:not(.hidden)) #appView #transport>*,
+body:has(#appView:not(.hidden)) #appView #customer-ads>*,
+body:has(#appView:not(.hidden)) #appView #orders>*,
+body:has(#appView:not(.hidden)) #appView #store>*{max-width:100%;min-width:0}
+body:has(#appView:not(.hidden)) #appView #transport .panel,
+body:has(#appView:not(.hidden)) #appView #customer-ads .panel,
+body:has(#appView:not(.hidden)) #appView #orders .panel,
+body:has(#appView:not(.hidden)) #appView #store .panel{margin-top:8px!important}
+#appView #home #kulshiHomeCategoryRows{margin:6px 0 14px!important;gap:8px!important}
+#appView #home .kulshi-home-row{margin:0!important}
+@media(min-width:700px){
+ body:has(#appView:not(.hidden)) #appView.content{padding:14px 22px 30px!important}
+ body:has(#appView:not(.hidden)) #appView>.page.active{max-width:1160px!important;margin-inline:auto!important}
+}
+@media(max-width:480px){
+ body:has(#appView:not(.hidden)) .shell>.top .toprow{grid-template-columns:42px minmax(0,1fr) 42px!important;gap:4px!important}
+ body:has(#appView:not(.hidden)) .shell>.top .toprow #bashaSideTools{width:40px!important;height:40px!important;min-width:40px!important;flex-basis:40px!important}
+ body:has(#appView:not(.hidden)) .shell>.top .toprow #bashaMenuToggle{width:38px!important;height:38px!important;min-width:38px!important;font-size:25px!important}
+}
