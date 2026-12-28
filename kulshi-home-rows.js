@@ -6,7 +6,7 @@
 
   const DEFAULT_ORDER = ["doctors","education","commerce","offices","taxi","sports","restaurants","announcements","electronics","vehicles","realestate","solar","cosmetics","construction"];
   const CATEGORIES = [
-    {key:"doctors",label:"الصحة والطب",icon:"🩺",match:/الأطباء/,subs:["أطباء","صيدليات","دليل الأطباء","عيادات","مختبرات","مستشفيات","أسنان","عيون","علاج طبيعي"]},
+    {key:"doctors",label:"الصحة والطب",icon:"🩺",match:/الأطباء/,subs:["أطباء","صيدليات","دليل الأطباء","حجز طبي","عيادات","مختبرات","مستشفيات","أسنان","عيون","علاج طبيعي"]},
     {key:"education",label:"التعليم والمدرسون",icon:"🎓",match:/المدرسون/,subs:["ابتدائي","متوسط","إعدادي","معاهد","جامعات وكليات","دروس خصوصية","لغات","دورات مهنية","مناهج وكتب"]},
     {key:"commerce",label:"التجارة والأسواق",icon:"🏪",match:/التجار/,subs:["مواد غذائية","ملابس رجالية","ملابس نسائية","ملابس أطفال","أحذية","حقائب وساعات","أثاث منزلي","أجهزة منزلية","أدوات منزلية","مفروشات","أواني ومطبخ","مواد تنظيف","طيور ودواجن","زراعة ومواشي","بطاقات وأرصدة","منتجات متنوعة","المتجر","سلة الطلبات"]},
     {key:"offices",label:"المكاتب والخدمات",icon:"🏢",match:/المكاتب/,subs:["مكاتب خدمات","خدمات إلكترونية","طباعة وتصوير","استنساخ","شحن وتوصيل","صيانة وخدمات","العمل والوظائف"]},
@@ -60,7 +60,11 @@
 
   function openSubcategory(key, label, sourceButton) {
     const quickRoutes = {
-      "المتجر": "customer-ads",
+      "المتجر": "store",
+      "صيدليات": "pharmacyDirectoryPage",
+      "أطباء": "doctorDirectoryPage",
+      "دليل الأطباء": "doctorDirectoryPage",
+      "حجز طبي": "bookings",
       "سلة الطلبات": "cart",
       "الحجوزات": "bookings",
       "الشحن الإلكتروني": "shippingSectionPage",
