@@ -283,7 +283,11 @@
   }
   async function loadOrder() {
     const user = getAuth() && getAuth().currentUser;
-    if (!user || !getDb()) { applyOrder(DEFAULT_ORDER); return; }
+    if (!user || !getDb()) {
+      applyOrder(DEFAULT_ORDER);
+      applySubcategoryOrder(Object.fromEntries(CATEGORIES.map(category => [category.key, category.subs])));
+      return;
+    }
     try {
       const snapshot = await getDb().collection("users").doc(user.uid).get();
       const data = snapshot.exists ? snapshot.data() : {};
@@ -373,7 +377,10 @@
       window.__kulshiHomeRowsAuthBound = true;
       auth.onAuthStateChanged(user => {
         if (user) loadOrder();
-        else applyOrder(DEFAULT_ORDER);
+        else {
+          applyOrder(DEFAULT_ORDER);
+          applySubcategoryOrder(Object.fromEntries(CATEGORIES.map(category => [category.key, category.subs])));
+        }
       });
     }
     window.addEventListener("pageshow", buildRows);
