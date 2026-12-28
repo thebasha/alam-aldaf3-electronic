@@ -36,6 +36,7 @@ test("subcategory rails scroll horizontally and category rows stack vertically",
 
 test("personal ordering uses the existing per-user profile field and long press", () => {
   const js = read("kulshi-home-rows.js");
+  const rules = read("firestore.rules");
   assert.match(js, /collection\("users"\)\.doc\(user\.uid\)/);
   assert.match(js, /homeCategoryOrder/);
   assert.match(js, /homeSubcategoryOrder/);
