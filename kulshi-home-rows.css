@@ -78,3 +78,5 @@
 #appView #home .kulshi-home-subcategory-chip.kulshi-subcategory-dragging{
   opacity:.45;outline:2px solid #d5a52b;
 }
+
+#appView #home .kulshi-home-row-title{flex:1 1 auto;min-width:0}
