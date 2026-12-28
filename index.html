@@ -3886,6 +3886,12 @@ body:has(#appView:not(.hidden)) .basha-side-tools{display:flex}
  body:has(#appView:not(.hidden)) .basha-side-tools{display:flex!important;}
  .basha-side-tools button{width:42px!important;height:42px!important;border-radius:13px!important;font-size:20px!important;}
 }
+
+/* Remove the duplicate shortcut/category strips directly above the fixed bottom navigation. Keep the real home category content and the single six-item bottom navigation. */
+#appView #home .home-icon-shortcuts-top,
+#appView #home #alamHomeNavAdBar,
+#appView #home .alam-home-quick-links,
+#appView #home .home-quick-shortcuts{display:none!important;}
 </style>
 <script id="basha-ui-refresh-script">
 (function(){
