@@ -216,6 +216,8 @@
     tools.innerHTML = '<button type="button" id="kulshiHomeOrderToggle">ترتيب أقسامي</button><button type="button" id="kulshiHomeOrderReset">استعادة الترتيب الأصلي</button><span>اضغط «ترتيب أقسامي» ثم اضغط مطولاً على الصف واسحبه، أو استخدم الأسهم.</span>';
     grid.insertAdjacentElement("beforebegin", tools);
     byId("kulshiHomeOrderToggle").addEventListener("click", () => {
+      const user = getAuth() && getAuth().currentUser;
+      if (!user) { announce("سجّل الدخول لتخصيص ترتيب أقسامك."); return; }
       const enabled = grid.classList.toggle("kulshi-reorder-enabled");
       byId("kulshiHomeOrderToggle").textContent = enabled ? "إنهاء الترتيب" : "ترتيب أقسامي";
       announce(enabled ? "اسحب الصفوف لتغيير ترتيبها." : "تم إنهاء ترتيب الأقسام.");
