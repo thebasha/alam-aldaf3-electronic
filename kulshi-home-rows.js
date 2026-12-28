@@ -213,7 +213,7 @@
   function installReorder(grid) {
     const tools = document.createElement("div");
     tools.className = "kulshi-home-order-tools";
-    tools.innerHTML = '<button type="button" id="kulshiHomeOrderToggle">ترتيب أقسامي</button><button type="button" id="kulshiHomeOrderReset">استعادة الترتيب الأصلي</button><span>اضغط مطولاً على الصف واسحبه، أو استخدم الأسهم.</span>';
+    tools.innerHTML = '<button type="button" id="kulshiHomeOrderToggle">ترتيب أقسامي</button><button type="button" id="kulshiHomeOrderReset">استعادة الترتيب الأصلي</button><span>اضغط «ترتيب أقسامي» ثم اضغط مطولاً على الصف واسحبه، أو استخدم الأسهم.</span>';
     grid.insertAdjacentElement("beforebegin", tools);
     byId("kulshiHomeOrderToggle").addEventListener("click", () => {
       const enabled = grid.classList.toggle("kulshi-reorder-enabled");
@@ -226,6 +226,7 @@
       announce("تمت استعادة الترتيب الافتراضي.");
     });
     grid.addEventListener("pointerdown", event => {
+      if (!grid.classList.contains("kulshi-reorder-enabled")) return;
       const row = event.target.closest(".kulshi-home-row");
       if (!row || event.target.closest("button")) return;
       activePointer = event.pointerId; activeRow = row; startY = event.clientY; dragging = false;
