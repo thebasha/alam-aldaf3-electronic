@@ -80,3 +80,12 @@
 }
 
 #appView #home .kulshi-home-row-title{flex:1 1 auto;min-width:0}
+
+
+/* Login viewport cleanup: no app navigation or leftover bottom shell on sign-in. */
+body:has(#loginView:not(.hidden)) .shell{min-height:100svh;min-height:100dvh;padding-bottom:0!important;overflow-x:hidden}
+body:has(#loginView:not(.hidden)) .nav{display:none!important}
+body:has(#loginView:not(.hidden)) #loginView{width:100%;min-height:100svh;min-height:100dvh;padding-bottom:max(14px,env(safe-area-inset-bottom))!important}
+body:has(#loginView:not(.hidden)) #loginView iframe{max-width:100%;border:0}
+body:has(#loginView:not(.hidden)) #loginView .grecaptcha-badge{visibility:hidden!important}
+body:has(#loginView:not(.hidden)) #loginView .auth-card{margin-bottom:0}
