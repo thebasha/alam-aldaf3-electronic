@@ -3892,6 +3892,39 @@ body:has(#appView:not(.hidden)) .basha-side-tools{display:flex}
 #appView #home #alamHomeNavAdBar,
 #appView #home .alam-home-quick-links,
 #appView #home .home-quick-shortcuts{display:none!important;}
+
+/* Main sections page: native phone-app launcher grid with touch-sized app tiles. */
+#appView #mainSectionsPage.page.active{display:block!important;padding:12px 10px 90px!important}
+#appView #mainSectionsPage .section-head{margin:0 0 12px!important;text-align:right}
+#appView #mainSectionsPage .kulshi-main-app-drawer{
+ display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ gap:10px!important;align-items:stretch!important;
+}
+#appView #mainSectionsPage .phone-section-icon{
+ min-width:0!important;min-height:104px!important;padding:11px 5px!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;
+ justify-content:center!important;gap:9px!important;
+ border:1px solid #d8e5f3!important;border-radius:18px!important;
+ background:linear-gradient(160deg,#fff 0%,#f1f7ff 100%)!important;
+ box-shadow:0 3px 10px #173e6815!important;color:#173b60!important;
+ white-space:normal!important;text-align:center!important;
+}
+#appView #mainSectionsPage .phone-section-icon span{
+ width:48px!important;height:48px!important;display:grid!important;place-items:center!important;
+ border-radius:15px!important;background:#e5f1ff!important;font-size:27px!important;
+}
+#appView #mainSectionsPage .phone-section-icon b{
+ font-size:11px!important;line-height:1.45!important;font-weight:800!important;
+}
+#appView #mainSectionsPage .phone-section-icon:active{transform:scale(.96)}
+@media(max-width:360px){
+ #appView #mainSectionsPage .kulshi-main-app-drawer{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+}
+@media(min-width:700px){
+ #appView #mainSectionsPage .kulshi-main-app-drawer{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:14px!important}
+}
+/* Keep the dedicated top-right side-menu control; remove the duplicate header menu trigger. */
+#appView #kulshiSocialMenuToggle{display:none!important;visibility:hidden!important;pointer-events:none!important}
 </style>
 <script id="basha-ui-refresh-script">
 (function(){
