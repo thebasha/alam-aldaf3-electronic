@@ -27,6 +27,7 @@ test("homepage uses fourteen vertical category rows with horizontal subcategory 
 test("personal ordering is isolated to the signed-in user's existing profile", () => {
   assert.match(rows, /collection\("users"\)\.doc\(user\.uid\)/);
   assert.match(rows, /homeCategoryOrder/);
+  assert.match(rows, /homeSubcategoryOrder/);
   assert.match(rows, /}, 450\)/);
   assert.match(rows, /استعادة الترتيب الأصلي/);
   assert.match(rules, /'homeCategoryOrder' in request\.resource\.data/);
