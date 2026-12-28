@@ -1,49 +1,49 @@
 /* Official KULSHI YAMAK phone-style category rows */
-#appView #mainSectionsPage .kulshi-main-app-drawer.kulshi-home-rows-list {
+#appView #home #kulshiHomeCategoryRows {
   display:flex!important; flex-direction:column!important; gap:12px!important;
   width:100%!important; max-width:100%!important; margin:10px 0 20px!important;
   padding:0 0 18px!important; overflow:visible!important;
 }
-#appView #mainSectionsPage .kulshi-home-row {
+#appView #home .kulshi-home-row {
   display:flex; flex-direction:column; gap:9px; min-width:0; width:100%;
   padding:11px 12px; border:1px solid #dce6f1; border-radius:14px;
   background:#fff; box-shadow:0 2px 9px rgba(20,55,90,.06);
   direction:rtl; touch-action:pan-y; box-sizing:border-box;
 }
-#appView #mainSectionsPage .kulshi-home-row-head {
+#appView #home .kulshi-home-row-head {
   display:flex; align-items:center; justify-content:space-between; gap:8px; min-width:0;
 }
-#appView #mainSectionsPage .kulshi-home-row-title {
+#appView #home .kulshi-home-row-title {
   color:#173b65; font-size:14px; font-weight:900; line-height:1.4;
 }
-#appView #mainSectionsPage .kulshi-home-row-open,
-#appView #mainSectionsPage .kulshi-home-order-tools button {
+#appView #home .kulshi-home-row-open,
+#appView #home .kulshi-home-order-tools button {
   border:1px solid #d3e0ef; border-radius:9px; background:#edf4fc; color:#174a83;
   padding:7px 10px; min-height:34px; font:inherit; font-size:11px; font-weight:800;
 }
-#appView #mainSectionsPage .kulshi-home-row-rail {
+#appView #home .kulshi-home-row-rail {
   display:flex; flex-flow:row nowrap; align-items:center; gap:7px; width:100%;
   overflow-x:auto; overflow-y:hidden; padding:2px 1px 7px; direction:rtl;
   overscroll-behavior-x:contain; -webkit-overflow-scrolling:touch; scrollbar-width:thin;
 }
-#appView #mainSectionsPage .kulshi-home-subcategory-chip {
+#appView #home .kulshi-home-subcategory-chip {
   flex:0 0 auto; min-height:38px; max-width:170px; padding:7px 12px;
   border:1px solid #dce6f1; border-radius:20px; background:#f5f8fc;
   color:#294966; white-space:nowrap; font:inherit; font-size:11px; font-weight:700;
 }
-#appView #mainSectionsPage .kulshi-home-row-move { display:none; gap:6px; justify-content:flex-start; }
-#appView #mainSectionsPage .kulshi-reorder-enabled .kulshi-home-row-move { display:flex; }
-#appView #mainSectionsPage .kulshi-home-row-move button {
+#appView #home .kulshi-home-row-move { display:none; gap:6px; justify-content:flex-start; }
+#appView #home .kulshi-reorder-enabled .kulshi-home-row-move { display:flex; }
+#appView #home .kulshi-home-row-move button {
   width:36px; height:34px; border:1px solid #e1c46b; border-radius:9px;
   background:#fff7df; color:#684c08; font-size:18px; font-weight:900;
 }
-#appView #mainSectionsPage .kulshi-home-order-tools {
+#appView #home .kulshi-home-order-tools {
   display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:10px 0;
   padding:10px; border:1px solid #dce6f1; border-radius:12px; background:#f8fbff;
 }
-#appView #mainSectionsPage .kulshi-home-order-tools span { flex:1 1 100%; color:#64748b; font-size:11px; }
-#appView #mainSectionsPage .kulshi-reorder-enabled .kulshi-home-row { cursor:grab; border-style:dashed; border-color:#d4ae45; }
-#appView #mainSectionsPage .kulshi-home-row-dragging { opacity:.48; outline:2px solid #d5a52b; }
+#appView #home .kulshi-home-order-tools span { flex:1 1 100%; color:#64748b; font-size:11px; }
+#appView #home .kulshi-reorder-enabled .kulshi-home-row { cursor:grab; border-style:dashed; border-color:#d4ae45; }
+#appView #home .kulshi-home-row-dragging { opacity:.48; outline:2px solid #d5a52b; }
 #kulshiHomeRowsStatus {
   position:fixed; z-index:25000; bottom:calc(env(safe-area-inset-bottom,0px) + 80px);
   left:50%; transform:translate(-50%,12px); opacity:0; pointer-events:none;
@@ -52,6 +52,9 @@
 }
 #kulshiHomeRowsStatus.show { opacity:1; transform:translate(-50%,0); }
 @media(min-width:700px) {
-  #appView #mainSectionsPage .kulshi-home-row { padding:14px 16px; }
-  #appView #mainSectionsPage .kulshi-home-row-title { font-size:16px; }
+  #appView #home .kulshi-home-row { padding:14px 16px; }
+  #appView #home .kulshi-home-row-title { font-size:16px; }
 }
+
+#appView #mainSectionsPage .kulshi-home-rows-directory-note{margin:12px;padding:12px;border:1px solid #dce6f1;border-radius:12px;background:#f7faff;color:#36536f;font-size:12px;line-height:1.7}
+#appView #mainSectionsPage .kulshi-main-app-drawer[hidden]{display:none!important}
