@@ -5,7 +5,7 @@ on:
   pull_request:
     branches: [ main ]
   push:
-    branches: [ main, feature/complete-hardening-rebased, feature/friday-market-private-chat, fix/friday-market-feed-query, fix/ota-native-version-alignment ]
+    branches: [ main, feature/complete-hardening-rebased, feature/friday-market-private-chat, fix/friday-market-feed-query, fix/ota-native-version-alignment, fix/kulshi-stability-2026-12-28 ]
 
 permissions:
   contents: write
