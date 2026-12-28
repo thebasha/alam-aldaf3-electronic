@@ -27,3 +27,9 @@ jobs:
         run: |
           npm run test:home-rows
           npm run test:ui
+      - name: Install project dependencies
+        run: npm install --no-audit --no-fund
+      - name: Build web bundles and prepare Android assets
+        run: |
+          npm run build:web
+          npm run prepare:web-assets
