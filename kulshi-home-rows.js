@@ -230,6 +230,7 @@
       const row = event.target.closest(".kulshi-home-row");
       if (!row || event.target.closest("button")) return;
       activePointer = event.pointerId; activeRow = row; startY = event.clientY; dragging = false;
+      try { grid.setPointerCapture(event.pointerId); } catch (_) {}
       holdTimer = window.setTimeout(() => {
         if (activeRow && activePointer !== null) {
           dragging = true;
