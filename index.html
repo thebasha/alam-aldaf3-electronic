@@ -3871,6 +3871,21 @@ body:has(#appView:not(.hidden)) .basha-side-tools{display:flex}
 #profile .basha-purchases .muted{font-size:14px}
 @media(max-width:420px){.basha-side-tools{right:7px;top:72px}.basha-side-tools button{width:40px;height:40px}.basha-drawer{width:min(290px,88vw)}}
 @media print{body *{visibility:hidden!important}.basha-print-area,.basha-print-area *{visibility:visible!important}.basha-print-area{display:block!important;position:absolute;inset:0;width:100%;padding:24px;color:#111;background:#fff;font-family:Tahoma,Arial,sans-serif}.basha-print-area h2{font-size:24px}.basha-print-area p{font-size:18px}.basha-print-area table{width:100%;border-collapse:collapse;margin-top:18px}.basha-print-area th,.basha-print-area td{border:1px solid #777;padding:12px;text-align:right;font-size:18px}}
+
+/* Kulshi centered brand with menu and profile actions at the upper-right */
+@media (min-width:0px){
+ .shell>.top{position:relative;padding-top:calc(16px + env(safe-area-inset-top));}
+ .shell>.top .toprow{min-height:58px;justify-content:center;position:relative;}
+ .shell>.top .toprow .brand{position:absolute;left:50%;transform:translateX(-50%);justify-content:center;}
+ .shell>.top .toprow .brand .logo{width:48px;height:48px;}
+ .shell>.top .toprow #kulshiSocialMenuToggle{position:absolute;left:8px;}
+ .shell>.top .kulshi-home-heading{display:block;text-align:center;margin:5px auto 0;padding:0 62px;}
+ .shell>.top .kulshi-home-heading h1{margin:0;font-size:19px;font-weight:900;}
+ .shell>.top .kulshi-home-heading small{display:block;margin-top:3px;}
+ .basha-side-tools{position:absolute!important;top:calc(12px + env(safe-area-inset-top))!important;right:10px!important;left:auto!important;display:none!important;flex-direction:row!important;gap:6px!important;z-index:120!important;}
+ body:has(#appView:not(.hidden)) .basha-side-tools{display:flex!important;}
+ .basha-side-tools button{width:42px!important;height:42px!important;border-radius:13px!important;font-size:20px!important;}
+}
 </style>
 <script id="basha-ui-refresh-script">
 (function(){
@@ -3878,7 +3893,7 @@ body:has(#appView:not(.hidden)) .basha-side-tools{display:flex}
  function installSideMenu(){
   if(!$id("appView")||$id("bashaSideTools"))return;
   const tools=document.createElement("div");tools.id="bashaSideTools";tools.className="basha-side-tools";
-  tools.innerHTML='<button type="button" id="bashaMenuToggle" aria-label="فتح القائمة" title="القائمة">☰</button>';
+  tools.innerHTML='<button type="button" id="bashaMenuToggle" aria-label="فتح القائمة الجانبية" title="القائمة">☰</button><button type="button" id="bashaTopProfile" aria-label="الملف الشخصي" title="الملف الشخصي">👤</button>';
   const brand=$id("appView").closest(".shell")?.querySelector(".toprow .brand");
   const brandLogo=brand?.querySelector(".logo");
   if(brand)brand.parentElement.insertBefore(tools,brand);else document.body.appendChild(tools);
@@ -3917,6 +3932,7 @@ body:has(#appView:not(.hidden)) .basha-side-tools{display:flex}
   const close=()=>{drawer.classList.remove("open");backdrop.classList.remove("open");};
   const open=()=>{drawer.classList.add("open");backdrop.classList.add("open");};
   $id("bashaMenuToggle").addEventListener("click",open);
+  $id("bashaTopProfile").addEventListener("click",()=>{if(typeof window.showPage==="function")window.showPage("profile");else document.querySelector("#profile")?.scrollIntoView({behavior:"smooth",block:"start"});});
   drawer.addEventListener("click",e=>{const item=e.target.closest("[data-kulshi-menu]");if(!item)return;const action=item.dataset.kulshiMenu;close();if(action==="home"){window.showPage("home");return;}if(action==="doctor"){window.dispatchEvent(new Event("kulshi:open-doctor-directory"));return;}if(action==="trader"){window.openCommunityListings?window.openCommunityListings("trader"):window.showPage("communityListingsPage");return;}if(action==="office"){window.openCommunityListings?window.openCommunityListings("office"):window.showPage("officeCommunityListingsPage");return;}if(action==="teachers"){window.showPage("profile");setTimeout(()=>document.getElementById("teacherClassroomPanel")?.scrollIntoView({behavior:"smooth",block:"start"}),250);return;}if(action==="stadiums"){window.showPage("stadiumsPage");window.loadStadiumsPage&&window.loadStadiumsPage();return;}if(action==="transport"){window.showPage("transport");return;}if(action==="posts"){window.showPage("customer-ads");return;}if(action==="restaurants"||action==="jobs"||action==="store"){window.showPage("customer-ads");return;}});
   
   $id("bashaDrawerClose").addEventListener("click",close);backdrop.addEventListener("click",close);
