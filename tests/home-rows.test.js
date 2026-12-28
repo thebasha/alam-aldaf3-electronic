@@ -44,3 +44,11 @@ test("personal ordering uses the existing per-user profile field and long press"
   assert.match(js, /}, 450\)/);
   assert.match(js, /استعادة الترتيب الأصلي/);
 });
+
+test("quick navigation is initialized before it is inserted during startup", () => {
+  const js = read("kulshi-home-rows.js");
+  const declaration = js.indexOf('const quickNav = document.createElement("nav")');
+  const firstUse = js.indexOf('insertAdjacentElement("afterend", quickNav)');
+  assert.ok(declaration >= 0, "quickNav declaration exists");
+  assert.ok(firstUse > declaration, "quickNav is declared before any use");
+});
