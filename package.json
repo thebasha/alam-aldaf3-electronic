@@ -14,7 +14,8 @@
     "package:ota": "node scripts/package-ota.js",
     "test:ota": "node --test tests/ota-update-policy.test.js",
     "test:ui": "node --test tests/canonical-ui.test.js",
-    "test:v2": "node --test tests/v2-shell.test.js"
+    "test:v2": "node --test tests/v2-shell.test.js",
+    "test:home-rows": "node --test tests/home-rows.test.js"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",
