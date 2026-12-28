@@ -226,13 +226,16 @@
       announce("تمت استعادة الترتيب الافتراضي.");
     });
     grid.addEventListener("pointerdown", event => {
-      if (!grid.classList.contains("kulshi-reorder-enabled")) return;
       const row = event.target.closest(".kulshi-home-row");
       if (!row || event.target.closest("button")) return;
       activePointer = event.pointerId; activeRow = row; startY = event.clientY; dragging = false;
       holdTimer = window.setTimeout(() => {
         if (activeRow && activePointer !== null) {
-          dragging = true; activeRow.classList.add("kulshi-row-dragging");
+          dragging = true;
+          grid.classList.add("kulshi-reorder-enabled");
+          const toggle = byId("kulshiHomeOrderToggle");
+          if (toggle) toggle.textContent = "إنهاء الترتيب";
+          activeRow.classList.add("kulshi-row-dragging");
           if (navigator.vibrate) navigator.vibrate(25);
         }
       }, 450);
