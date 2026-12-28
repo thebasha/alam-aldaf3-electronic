@@ -142,7 +142,15 @@
         chip.dataset.subcategoryLabel = sub;
         chip.textContent = sub;
         chip.tabIndex = 0;
-        chip.addEventListener("click", () => openSubcategory(category.key, sub, source));
+        chip.addEventListener("click", event => {
+          if (chip.dataset.justDragged === "1") {
+            delete chip.dataset.justDragged;
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            return;
+          }
+          openSubcategory(category.key, sub, source);
+        });
         rail.appendChild(chip);
       });
       installSubcategoryReorder(rail);
@@ -230,7 +238,13 @@
       if (pointer !== event.pointerId) return;
       window.clearTimeout(timer);
       const changed = moving;
-      if (source) source.classList.remove("kulshi-subcategory-dragging");
+      if (source) {
+        source.classList.remove("kulshi-subcategory-dragging");
+        if (changed) {
+          source.dataset.justDragged = "1";
+          window.setTimeout(() => delete source.dataset.justDragged, 700);
+        }
+      }
       pointer = null; source = null; moving = false;
       if (changed) await saveOrder();
     };
