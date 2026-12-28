@@ -143,10 +143,100 @@
   apply();
  }
 
+
+ function installRoleGate(){
+  const root=$("#loginView"),signIn=$("#signInPanel"),signUp=$("#signUpPanel"),phone=$("#phoneLoginPanel");
+  if(!root||!signIn||root.dataset.schoolRoleGate==="v1")return;
+  root.dataset.schoolRoleGate="v1";
+  const gate=document.createElement("section");gate.id="kulshiSchoolRoleGate";gate.className="kulshi-school-role-gate";gate.dir="rtl";
+  const roles=[
+   ["consumer","🛒","مستهلك","تسوق وشراء ومتابعة الطلبات"],
+   ["trader","🏪","تاجر","عرض المنتجات وإدارة المتجر"],
+   ["office","🏢","محل أو مكتب","الخدمات والمكاتب المحلية"],
+   ["taxi","🚕","تكسي ونقل","التوصيل والنقل والخدمات الميدانية"],
+   ["medical","🩺","القطاع الطبي","طبيب أو صيدلية أو دليل الأطباء"]
+  ];
+  gate.innerHTML='<div class="school-gate-head"><span>كلشي يمك</span><h2>اختر اختصاصك</h2><p>حدد المجال للمتابعة إلى تسجيل الدخول أو إنشاء الحساب.</p></div><div class="school-role-grid">'+roles.map(r=>'<button type="button" class="school-role-card" data-school-role="'+r[0]+'"><span>'+r[1]+'</span><b>'+r[2]+'</b><small>'+r[3]+'</small></button>').join("")+'</div><div class="school-role-subchoices" id="schoolMedicalChoices" hidden><h3>اختر التخصص الطبي</h3><div class="school-medical-grid"><button type="button" data-school-role="pharmacy">💊 الصيدلية</button><button type="button" data-school-role="doctor">🩺 الطبيب</button><button type="button" data-school-role="directory">📖 دليل الأطباء</button></div><button type="button" class="school-gate-back" data-school-back>رجوع للاختصاصات</button></div>';
+  signIn.insertAdjacentElement("beforebegin",gate);
+  signIn.classList.add("hidden");if(signUp)signUp.classList.add("hidden");if(phone)phone.classList.add("hidden");
+  let selected="";
+  const selectRole=role=>{
+   selected=role==="directory"?"consumer":role;
+   try{sessionStorage.setItem("kulshiSelectedRole",selected);if(role==="directory")sessionStorage.setItem("kulshiPostLoginIntent","doctorDirectoryPage");else sessionStorage.removeItem("kulshiPostLoginIntent");}catch(_){}
+   const select=$("#signupRole");if(select){select.value=selected;if(typeof window.refreshSignupRoleFields==="function")window.refreshSignupRoleFields();}
+   gate.classList.add("hidden");signIn.classList.remove("hidden");if(signUp)signUp.classList.add("hidden");if(phone)phone.classList.add("hidden");
+   if(!signIn.querySelector("[data-school-change-role]")){const change=document.createElement("button");change.type="button";change.className="school-change-role";change.dataset.schoolChangeRole="1";change.textContent="تغيير الاختصاص";signIn.appendChild(change);}
+  };
+  gate.addEventListener("click",e=>{
+   const back=e.target.closest("[data-school-back]");if(back){$("#schoolMedicalChoices").hidden=true;gate.querySelector(".school-role-grid").hidden=false;return;}
+   const b=e.target.closest("[data-school-role]");if(!b)return;
+   if(b.dataset.schoolRole==="medical"){gate.querySelector(".school-role-grid").hidden=true;$("#schoolMedicalChoices").hidden=false;return;}
+   selectRole(b.dataset.schoolRole);
+  });
+  signIn.addEventListener("click",e=>{if(e.target.closest("[data-school-change-role]")){signIn.classList.add("hidden");if(signUp)signUp.classList.add("hidden");if(phone)phone.classList.add("hidden");gate.classList.remove("hidden");}});
+  document.addEventListener("click",e=>{
+   if(e.target.closest("#showSignupBtn")&&selected){const s=$("#signupRole");if(s){s.value=selected;if(typeof window.refreshSignupRoleFields==="function")window.refreshSignupRoleFields();}}
+   if(e.target.closest("#backToEmailLoginBtn")){if(!selected){gate.classList.remove("hidden");signIn.classList.add("hidden");}else signIn.classList.remove("hidden");}
+  },true);
+  const app=$("#appView");
+  if(app&&window.MutationObserver){let pending=true;const mo=new MutationObserver(()=>{if(!pending||app.classList.contains("hidden"))return;pending=false;mo.disconnect();let intent="";try{intent=sessionStorage.getItem("kulshiPostLoginIntent")||"";sessionStorage.removeItem("kulshiPostLoginIntent");}catch(_){}if(intent)setTimeout(()=>page(intent),180);});mo.observe(app,{attributes:true,attributeFilter:["class"]});}
+ }
+ function installSchoolDirectory(){
+  const app=$("#appView"),sections=$("#mainSectionsPage");if(!app||!sections||$("#kulshiSchoolSectionPage"))return;
+  const grid=$(".phone-section-grid",sections);if(!grid)return;
+  const data=[
+   {id:"mobile",icon:"📱",name:"الموبايلات",subs:[["الموبايلات","accessories"],["الكفرات","accessories"],["الإكسسوارات","accessories"],["الشاشات","spare_parts"],["قطع الغيار","spare_parts"]]},
+   {id:"medical",icon:"🩺",name:"الطب والصحة",subs:[["الصيدليات","pharmacy"],["الأطباء","doctor"],["دليل الأطباء","directory"]]},
+   {id:"trade",icon:"🏪",name:"التجارة والأسواق",subs:[["المتاجر","trader"],["المواد الغذائية","food"],["المواد الإنشائية","construction"],["الكهربائيات","electrical"],["الملابس والمنزل","other"]]},
+   {id:"offices",icon:"🏢",name:"المحال والمكاتب",subs:[["المكاتب","office"],["الطباعة والاستنساخ","office"],["الخدمات العامة","other"]]},
+   {id:"transport",icon:"🚕",name:"التكسي والنقل",subs:[["التكسي","taxi"],["التوصيل","taxi"],["النقليات","taxi"],["الحفارات والشفلات","taxi"],["سيارات الحمل","taxi"]]},
+   {id:"sports",icon:"⚽",name:"الملاعب والقاعات",subs:[["ملاعب سباعي","stadium"],["ملاعب سداسي","stadium"],["قاعات مناسبات","hall"],["قاعات اجتماعات","hall"]]},
+   {id:"education",icon:"🎓",name:"التعليم والمدرسون",subs:[["المدرسون","teacher"],["الدروس الخصوصية","teacher"],["الدورات التعليمية","teacher"],["الغرف التعليمية","teacher"]]},
+   {id:"restaurants",icon:"🍽️",name:"المطاعم والأطعمة",subs:[["مطاعم","food"],["وجبات","food"],["حلويات ومخبوزات","food"]]},
+   {id:"ads",icon:"📢",name:"الإعلانات والمنشورات",subs:[["المنشورات العامة","posts"],["إعلانات العملاء","all"],["العروض","all"]]},
+   {id:"vehicles",icon:"🚗",name:"السيارات والدراجات",subs:[["السيارات","vehicles"],["الدراجات","vehicles"],["قطع الغيار","vehicles"]]},
+   {id:"property",icon:"🏠",name:"العقارات والمنازل",subs:[["بيع العقارات","property"],["إيجار المنازل","property"],["الأراضي","property"]]},
+   {id:"solar",icon:"☀️",name:"الطاقة الشمسية",subs:[["الألواح الشمسية","electrical"],["البطاريات","electrical"],["الإنفرترات","electrical"]]},
+   {id:"beauty",icon:"💄",name:"مستحضرات التجميل",subs:[["العناية بالبشرة","cosmetics"],["العطور","cosmetics"],["المكياج","cosmetics"]]},
+   {id:"digital",icon:"🎮",name:"الشحن والألعاب",subs:[["شحن الألعاب بالـID","games_id"],["الشحن المباشر","games_direct"],["شحن البرامج","apps"],["البطاقات الإلكترونية","cards"]]},
+   {id:"mesh",icon:"📡",name:"شبكة KULSHI MESH",subs:[["شبكة التواصل","mesh"],["الغرف العامة","mesh"],["المراسلة الخاصة","mesh"]]}
+  ];
+  grid.innerHTML=data.map(x=>'<button class="phone-section-icon school-main-icon" type="button" data-school-section="'+x.id+'"><span>'+x.icon+'</span><b>'+x.name+'</b></button>').join("");
+  let detail=$("#kulshiSchoolSectionPage");
+  if(!detail){detail=document.createElement("section");detail.id="kulshiSchoolSectionPage";detail.className="page";detail.dir="rtl";app.appendChild(detail);}
+  const openDetail=id=>{
+   const item=data.find(x=>x.id===id);if(!item)return;
+   detail.innerHTML='<div class="school-detail-head"><button type="button" class="secondary" data-school-home>↩ الأقسام</button><div><span>'+item.icon+'</span><h2>'+item.name+'</h2><p>اختر تصنيفاً فرعياً من الشريط الأفقي.</p></div></div><div class="school-subcategory-rail" role="group" aria-label="التصنيفات الفرعية">'+item.subs.map((s,i)=>'<button type="button" data-school-sub="'+i+'"><span>›</span><b>'+s[0]+'</b></button>').join("")+'</div><div class="school-detail-note">تظهر المنتجات والخدمات داخل التصنيف المختار، مع الاحتفاظ ببيانات المتجر والمنشورات.</div>';
+   detail.dataset.schoolSection=id;detail.dataset.schoolSubs=JSON.stringify(item.subs);page("kulshiSchoolSectionPage");
+  };
+  grid.addEventListener("click",e=>{const b=e.target.closest("[data-school-section]");if(b)openDetail(b.dataset.schoolSection);});
+  detail.addEventListener("click",e=>{
+   if(e.target.closest("[data-school-home]")){page("mainSectionsPage");return;}
+   const b=e.target.closest("[data-school-sub]");if(!b)return;
+   const subs=JSON.parse(detail.dataset.schoolSubs||"[]"),sub=subs[Number(b.dataset.schoolSub)];if(!sub)return;
+   const key=sub[1];
+   if(key==="doctor"||key==="directory"){page("doctorDirectoryPage");if(typeof window.directory==="function")window.directory("doctor");return;}
+   if(key==="pharmacy"){page("doctorDirectoryPage");if(typeof window.directory==="function")window.directory("pharmacy");return;}
+   if(key==="teacher"){page("profile");setTimeout(()=>{const p=$("#teacherClassroomPanel");if(p){p.classList.remove("hidden");p.scrollIntoView({behavior:"smooth",block:"start"});}},250);return;}
+   if(key==="stadium"||key==="hall"){page("stadiumsPage");if(typeof window.loadStadiumsPage==="function")window.loadStadiumsPage();return;}
+   if(key==="taxi"){page("transport");return;}
+   if(key==="office"){if(typeof window.openCommunityListings==="function")window.openCommunityListings("office");else page("officeCommunityListingsPage");return;}
+   if(key==="trader"){if(typeof window.openCommunityListings==="function")window.openCommunityListings("trader");else page("communityListingsPage");return;}
+   if(key==="posts"){page("fridayMarketPage");return;}
+   if(key==="mesh"){page("fridayMarketPage");return;}
+   const cats=$("#homeListingTabs"),tab=cats&&cats.querySelector('[data-home-cat="'+key+'"]');
+   page("home");
+   if(tab){setTimeout(()=>{tab.click();const target=$("#homeCustomerListings");if(target)target.scrollIntoView({behavior:"smooth",block:"start"});},120);}
+   else {const target=$("#homeCustomerListings");if(target)setTimeout(()=>target.scrollIntoView({behavior:"smooth",block:"start"}),120);}
+  });
+ }
+
  function start(){
   if(window.__kulshiRefreshStarted)return;
   window.__kulshiRefreshStarted=true;
   /* Keep the canonical home, store and #nav markup from index.html. Do not inject duplicate dashboards, storefronts or bottom navigation. */
+  installRoleGate();
+  installSchoolDirectory();
   installScanner();
   installStorefront();
  }
