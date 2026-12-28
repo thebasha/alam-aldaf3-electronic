@@ -64,3 +64,17 @@
 #appView #home #kulshiHomeCategoryRows{display:flex!important;flex-direction:column!important}
 
 #appView #home .kulshi-reorder-enabled .kulshi-home-row{touch-action:none!important;user-select:none;-webkit-user-select:none}
+
+#appView #home .kulshi-home-row-suborder-toggle{
+  border:1px solid #e3d39d;border-radius:9px;background:#fff9e8;color:#72530b;
+  padding:7px 9px;min-height:34px;font:inherit;font-size:10px;font-weight:800;white-space:nowrap;
+}
+#appView #home .kulshi-home-row-rail.kulshi-suborder-enabled{
+  touch-action:none!important;user-select:none;-webkit-user-select:none;
+}
+#appView #home .kulshi-home-row-rail.kulshi-suborder-enabled .kulshi-home-subcategory-chip{
+  touch-action:none!important;cursor:grab;
+}
+#appView #home .kulshi-home-subcategory-chip.kulshi-subcategory-dragging{
+  opacity:.45;outline:2px solid #d5a52b;
+}
