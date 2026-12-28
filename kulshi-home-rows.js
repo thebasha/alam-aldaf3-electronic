@@ -123,7 +123,15 @@
       open.className = "kulshi-home-row-open";
       open.textContent = "عرض القسم";
       open.addEventListener("click", () => openCategory(category.key, source));
-      head.append(title, open);
+      const suborder = document.createElement("button");
+      suborder.type = "button";
+      suborder.className = "kulshi-home-row-suborder-toggle";
+      suborder.textContent = "ترتيب الفروع";
+      suborder.addEventListener("click", () => {
+        const enabled = rail.classList.toggle("kulshi-suborder-enabled");
+        suborder.textContent = enabled ? "إنهاء ترتيب الفروع" : "ترتيب الفروع";
+      });
+      head.append(title, suborder, open);
       const rail = document.createElement("div");
       rail.className = "kulshi-home-row-rail";
       rail.setAttribute("aria-label", "الأقسام الفرعية: " + category.label);
@@ -131,10 +139,13 @@
         const chip = document.createElement("button");
         chip.type = "button";
         chip.className = "kulshi-home-subcategory-chip";
+        chip.dataset.subcategoryLabel = sub;
         chip.textContent = sub;
+        chip.tabIndex = 0;
         chip.addEventListener("click", () => openSubcategory(category.key, sub, source));
         rail.appendChild(chip);
       });
+      installSubcategoryReorder(rail);
       const move = document.createElement("div");
       move.className = "kulshi-home-row-move";
       move.innerHTML = '<button type="button" data-row-move="-1" aria-label="تحريك للأعلى">↑</button><button type="button" data-row-move="1" aria-label="تحريك للأسفل">↓</button>';
@@ -160,6 +171,86 @@
     loadOrder();
   }
 
+  function orderedSubcategories() {
+    const result = {};
+    const grid = byId("kulshiHomeCategoryRows");
+    if (!grid) return result;
+    grid.querySelectorAll(".kulshi-home-row").forEach(row => {
+      const key = row.dataset.categoryKey;
+      const rail = row.querySelector(".kulshi-home-row-rail");
+      result[key] = Array.from(rail.querySelectorAll(".kulshi-home-subcategory-chip")).map(chip => chip.dataset.subcategoryLabel);
+    });
+    return result;
+  }
+
+  function applySubcategoryOrder(saved) {
+    const grid = byId("kulshiHomeCategoryRows");
+    if (!grid || !saved || typeof saved !== "object") return;
+    grid.querySelectorAll(".kulshi-home-row").forEach(row => {
+      const key = row.dataset.categoryKey;
+      const rail = row.querySelector(".kulshi-home-row-rail");
+      const chips = new Map(Array.from(rail.querySelectorAll(".kulshi-home-subcategory-chip")).map(chip => [chip.dataset.subcategoryLabel, chip]));
+      const order = Array.isArray(saved[key]) ? saved[key].filter(label => chips.has(label)) : [];
+      const sequence = [...new Set(order)];
+      Array.from(chips.keys()).forEach(label => { if (!sequence.includes(label)) sequence.push(label); });
+      sequence.forEach(label => rail.appendChild(chips.get(label)));
+    });
+  }
+
+  function installSubcategoryReorder(rail) {
+    let pointer = null, timer = null, source = null, startX = 0, moving = false;
+    rail.addEventListener("pointerdown", event => {
+      if (!rail.classList.contains("kulshi-suborder-enabled")) return;
+      const chip = event.target.closest(".kulshi-home-subcategory-chip");
+      if (!chip) return;
+      pointer = event.pointerId; source = chip; startX = event.clientX; moving = false;
+      try { rail.setPointerCapture(event.pointerId); } catch (_) {}
+      timer = window.setTimeout(() => {
+        if (source && pointer !== null) {
+          moving = true;
+          source.classList.add("kulshi-subcategory-dragging");
+          if (navigator.vibrate) navigator.vibrate(20);
+        }
+      }, 420);
+    });
+    rail.addEventListener("pointermove", event => {
+      if (pointer !== event.pointerId || !source) return;
+      if (!moving && Math.abs(event.clientX - startX) > 10) {
+        window.clearTimeout(timer); source = null; pointer = null; return;
+      }
+      if (!moving) return;
+      event.preventDefault();
+      const target = document.elementFromPoint(event.clientX, event.clientY)?.closest(".kulshi-home-subcategory-chip");
+      if (!target || target === source || target.parentElement !== rail) return;
+      const rect = target.getBoundingClientRect();
+      const insertAfter = event.clientX < rect.left + rect.width / 2;
+      rail.insertBefore(source, insertAfter ? target.nextSibling : target);
+    });
+    const finish = async event => {
+      if (pointer !== event.pointerId) return;
+      window.clearTimeout(timer);
+      const changed = moving;
+      if (source) source.classList.remove("kulshi-subcategory-dragging");
+      pointer = null; source = null; moving = false;
+      if (changed) await saveOrder();
+    };
+    rail.addEventListener("pointerup", finish);
+    rail.addEventListener("pointercancel", finish);
+    rail.addEventListener("lostpointercapture", finish);
+    rail.addEventListener("keydown", event => {
+      if (!rail.classList.contains("kulshi-suborder-enabled") || !["ArrowLeft","ArrowRight"].includes(event.key)) return;
+      const chip = event.target.closest(".kulshi-home-subcategory-chip");
+      if (!chip) return;
+      event.preventDefault();
+      const direction = event.key === "ArrowLeft" ? 1 : -1;
+      const sibling = direction > 0 ? chip.nextElementSibling : chip.previousElementSibling;
+      if (!sibling) return;
+      if (direction > 0) rail.insertBefore(sibling, chip);
+      else rail.insertBefore(chip, sibling);
+      saveOrder();
+    });
+  }
+
   function orderedKeys() {
     const grid = byId("kulshiHomeCategoryRows");
     return grid ? Array.from(grid.children).filter(x=>x.matches(".kulshi-home-row")).map(x=>x.dataset.categoryKey) : DEFAULT_ORDER.slice();
@@ -181,6 +272,7 @@
     try {
       await getDb().collection("users").doc(user.uid).set({
         homeCategoryOrder: orderedKeys(),
+        homeSubcategoryOrder: orderedSubcategories(),
         updatedAt: window.firebase.firestore.FieldValue.serverTimestamp()
       }, {merge:true});
       announce("تم حفظ ترتيب الأقسام في حسابك فقط.");
@@ -196,6 +288,7 @@
       const snapshot = await getDb().collection("users").doc(user.uid).get();
       const data = snapshot.exists ? snapshot.data() : {};
       applyOrder(Array.isArray(data.homeCategoryOrder) ? data.homeCategoryOrder : DEFAULT_ORDER);
+      applySubcategoryOrder(data.homeSubcategoryOrder);
     } catch (error) {
       console.warn("KULSHI home order load:", error);
       applyOrder(DEFAULT_ORDER);
@@ -228,6 +321,7 @@
     });
     byId("kulshiHomeOrderReset").addEventListener("click", () => {
       applyOrder(DEFAULT_ORDER);
+      applySubcategoryOrder(Object.fromEntries(CATEGORIES.map(category => [category.key, category.subs])));
       saveOrder();
       announce("تمت استعادة الترتيب الافتراضي.");
     });
