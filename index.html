@@ -5102,7 +5102,7 @@ button{font-size:14px;line-height:1.4}
  const stray=new Set(["\\n\\n","\\n","n\\n","n\\\\n","n\\n\\","n\\\\n\\\\"]);
  function clean(){const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);const remove=[];while(walker.nextNode()){const node=walker.currentNode,value=String(node.nodeValue||"").trim();if(stray.has(value)||/^(?:\\n)+$/i.test(value)||/^n(?:\\+n)+$/i.test(value))remove.push(node);}remove.forEach(node=>node.parentNode&&node.parentNode.removeChild(node));}
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",clean,{once:true});else clean();
- new MutationObserver(clean).observe(document.body,{childList:true,subtree:true});
+ // One-time cleanup only: avoid walking the full document on every DOM mutation.
 })();
 </script>
 
@@ -8523,7 +8523,7 @@ html,body,#appView{
    });
   }catch(e){}
  }
- function start(){disablePopups();install();new MutationObserver(install).observe(document.body,{childList:true,subtree:true,characterData:true});}
+ function start(){disablePopups();install();} // Static header; no document-wide mutation observer.
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
 })();
 </script>
