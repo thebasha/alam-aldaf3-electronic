@@ -1728,7 +1728,7 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
   <div id="signInPanel">
    <div class="auth-title"><h2>تسجيل الدخول</h2><p>أدخل بيانات حسابك للمتابعة</p></div>
    <div class="auth-role-switch" role="group" aria-label="نوع الدخول"><button type="button" id="memberModeBtn" class="active" aria-pressed="true">👥 عضو <small>جميع الأقسام</small></button><button type="button" id="adminModeBtn" aria-label="فتح صفحة دخول المالك" onclick="window.location.href=new URL('./owner-center.html?v=4',document.baseURI).href">🛡️ مدير <small>مركز إدارة المالك</small></button></div>
-   <div class="field"><label for="username">البريد الإلكتروني</label><input id="username" type="email" autocomplete="username" maxlength="120" placeholder="أدخل بريدك الإلكتروني"></div>
+   <div class="field"><label for="username">البريد الإلكتروني أو رقم الهاتف</label><input id="username" type="text" inputmode="email" autocapitalize="none" autocomplete="username" maxlength="120" placeholder="example@email.com أو 07xxxxxxxxx"><small class="auth-field-hint">البريد مع كلمة المرور، أو الهاتف عبر رمز تحقق SMS.</small></div>
    <div class="field password-field"><label for="password">كلمة المرور</label><div class="password-control"><input id="password" type="password" autocomplete="current-password" maxlength="128" placeholder="أدخل كلمة المرور"><button type="button" id="togglePasswordBtn" aria-label="إظهار كلمة المرور" aria-pressed="false">◉</button></div></div>
    <div class="auth-options"><label class="auth-remember"><input id="rememberLogin" type="checkbox" checked> <span>حفظ معلومات الدخول حتى تسجيل الخروج</span></label><button class="smalllink auth-link" id="forgotPasswordBtn" type="button">نسيت كلمة المرور؟</button></div>
    <button class="primary full auth-login" id="loginBtn" type="button">دخول　➜</button>
@@ -1739,6 +1739,16 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
     <button class="auth-provider pending" id="instagramLoginBtn" type="button" disabled aria-disabled="true" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.8" r="1.2" fill="currentColor"/></svg></button>
    </div>
    <button class="secondary full auth-register" id="showSignupBtn" type="button">＋ إنشاء حساب جديد</button>
+   <div class="auth-quick-register" aria-label="إنشاء حساب حسب الاختصاص"><p>إنشاء سريع حسب الاختصاص</p><div class="auth-quick-grid">
+    <button type="button" data-signup-role="consumer"><span>🛒</span><b>مستهلك</b></button>
+    <button type="button" data-signup-role="trader"><span>🏪</span><b>تاجر</b></button>
+    <button type="button" data-signup-role="office"><span>🏢</span><b>مكتب / محل</b></button>
+    <button type="button" data-signup-role="taxi"><span>🚕</span><b>تكسي</b></button>
+    <button type="button" data-signup-role="teacher"><span>🎓</span><b>مدرس</b></button>
+    <button type="button" data-signup-role="stadium"><span>⚽</span><b>ملعب</b></button>
+    <button type="button" data-signup-role="doctor"><span>🩺</span><b>طبيب</b></button>
+    <button type="button" data-signup-role="pharmacy"><span>💊</span><b>صيدلية</b></button>
+   </div></div>
    <button class="smalllink auth-link" id="showPhoneLoginBtn" type="button">الدخول برقم الهاتف ورمز التحقق</button>
   </div>
   <div id="phoneLoginPanel" class="hidden">
@@ -2960,10 +2970,20 @@ function setLoginStatus(text,type){
 }
 async function login(){
  adminLoginRequested=!!(window.__kulshiRequestedAdminLogin||$("adminModeBtn")?.classList.contains("active"));window.__kulshiRequestedAdminLogin=false;
- const u=$("username").value.trim().toLowerCase(),p=$("password").value;
+ const rawIdentifier=$("username").value.trim(),u=rawIdentifier.toLowerCase(),p=$("password").value;
  const button=$("loginBtn");
  if(loginInProgress)return;
  if(!u||!p){setLoginStatus(t("required"),"error");return;}
+ const phoneIdentifier=normalizeIraqiPhone(rawIdentifier);
+ if(phoneIdentifier){
+  $("loginPhone").value=rawIdentifier;
+  $("signInPanel").classList.add("hidden");
+  $("phoneLoginPanel").classList.remove("hidden");
+  setLoginStatus("الدخول برقم الهاتف متاح حالياً برمز تحقق SMS؛ أدخل الرمز لإكمال الدخول. تسجيل الدخول بكلمة مرور للهاتف غير مفعّل في النظام الحالي.","info");
+  $("loginPhone").focus();
+  return;
+ }
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(u)){setLoginStatus("أدخل بريداً إلكترونياً صحيحاً أو رقم هاتف عراقي صالحاً.","error");return;}
  if(!auth||!auth.signInWithEmailAndPassword){setLoginStatus("خدمة تسجيل الدخول غير جاهزة. أعد تحميل الصفحة وتحقق من اتصال الإنترنت.","error");return;}
  loginInProgress=true;
  if(button){button.disabled=true;button.setAttribute("aria-busy","true");}
@@ -3729,13 +3749,14 @@ $("signupRole").addEventListener("change",refreshSignupRoleFields);
 $("signupVerifyMethod").addEventListener("change",()=>{signupPhoneConfirmation=null;$("signupOtpArea").classList.add("hidden");if(signupRecaptcha){try{signupRecaptcha.clear();}catch(_){}signupRecaptcha=null;}refreshSignupVerificationUI();});
 $("showLoginBtn").addEventListener("click",()=>{$("signUpPanel").classList.add("hidden");$("signInPanel").classList.remove("hidden");$("phoneLoginPanel").classList.add("hidden");$("authMessage").textContent="🔒 أمان حسابك وبياناتك أولويتنا";});
 $("showPhoneLoginBtn").addEventListener("click",()=>{$("signInPanel").classList.add("hidden");$("phoneLoginPanel").classList.remove("hidden");$("authMessage").textContent="أدخل رقم الهاتف المرتبط بحسابك.";});
+document.querySelectorAll("[data-signup-role]").forEach(choice=>choice.addEventListener("click",()=>{const role=choice.dataset.signupRole,select=$("signupRole");if(!select||![...select.options].some(option=>option.value===role)){setLoginStatus("هذا الاختصاص غير متاح للتسجيل حالياً.","error");return;}select.value=role;refreshSignupRoleFields();$("signInPanel").classList.add("hidden");$("phoneLoginPanel").classList.add("hidden");$("signUpPanel").classList.remove("hidden");$("authMessage").textContent="أكمل بيانات التسجيل الخاصة باختصاصك.";$("signupName").focus();}));
 $("backToEmailLoginBtn").addEventListener("click",()=>{$("phoneLoginPanel").classList.add("hidden");$("signInPanel").classList.remove("hidden");$("authMessage").textContent="سجّل الدخول بالبريد الإلكتروني وكلمة المرور.";});
 $("sendLoginCodeBtn").addEventListener("click",sendLoginPhoneCode);
 $("confirmLoginCodeBtn").addEventListener("click",confirmLoginPhoneCode);
 $("signUpPanel").addEventListener("submit",registerAccount);
 $("linkProfilePhoneBtn").addEventListener("click",startProfilePhoneLink);
 $("confirmProfilePhoneBtn").addEventListener("click",confirmProfilePhoneLink);
-$("forgotPasswordBtn").addEventListener("click",async()=>{const email=$("username").value.trim();if(!email){$("authMessage").textContent="اكتب بريدك الإلكتروني أولاً ثم اضغط نسيت كلمة المرور.";return;}try{await auth.sendPasswordResetEmail(email);$("authMessage").textContent="تم إرسال رابط استعادة كلمة المرور إلى بريدك إذا كان مسجلاً.";}catch(e){$("authMessage").textContent="تعذر إرسال رابط الاستعادة. تحقق من البريد وإعدادات Firebase.";console.error(e);}});
+$("forgotPasswordBtn").addEventListener("click",async()=>{const identifier=$("username").value.trim();if(!identifier){$("authMessage").textContent="أدخل البريد الإلكتروني أولاً لاستعادة كلمة المرور.";return;}if(normalizeIraqiPhone(identifier)){$("authMessage").textContent="استعادة كلمة المرور عبر الهاتف غير مفعّلة حالياً. يمكنك الدخول برقم الهاتف باستخدام رمز SMS أو استخدام البريد المرتبط بالحساب.";return;}try{await auth.sendPasswordResetEmail(identifier);$("authMessage").textContent="إذا كان البريد مسجلاً، فسيصلك رابط استعادة كلمة المرور.";}catch(e){$("authMessage").textContent="تعذر إرسال رابط الاستعادة. تحقق من البريد وإعدادات Firebase.";console.error(e);}});
 $("loginBtn").addEventListener("click",()=>{adminLoginRequested=$("adminModeBtn").classList.contains("active");login();});
 $("memberModeBtn").addEventListener("click",()=>{adminLoginRequested=false;$("memberModeBtn").classList.add("active");$("adminModeBtn").classList.remove("active");$("memberModeBtn").setAttribute("aria-pressed","true");$("adminModeBtn").setAttribute("aria-pressed","false");});
 // The role button has one navigation target in its inline handler; do not register a competing stale URL.
@@ -13696,4 +13717,16 @@ body:has(#appView:not(.hidden)) #appView .page.active .empty{
  display:flex!important;visibility:visible!important;
 }
 #appView .page:not(#home) .alam-revenue-ad-bar{display:none!important;visibility:hidden!important}
+
+/* Login phase 1: compact role shortcuts and clear identifier guidance */
+.auth-field-hint{display:block;margin:6px 2px 0;color:#b9d5ef;font-size:11px;line-height:1.6}
+.auth-quick-register{margin:16px 0 8px;padding:12px;border:1px solid #ffffff24;border-radius:16px;background:#041a33aa}
+.auth-quick-register>p{margin:0 0 10px;text-align:center;color:#d9eaff;font-size:12px;font-weight:800}
+.auth-quick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.auth-quick-grid button{min-width:0;min-height:68px;padding:7px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:12px;border:1px solid #2d6592;background:linear-gradient(145deg,#0a3158,#061a34);color:#f4f8ff;font:inherit;cursor:pointer}
+.auth-quick-grid button:focus-visible{outline:2px solid #ffd36b;outline-offset:2px}
+.auth-quick-grid button span{font-size:21px;line-height:1.2}
+.auth-quick-grid button b{font-size:10px;white-space:normal}
+.auth-role-switch{gap:8px}
+@media(max-width:360px){.auth-quick-grid{gap:5px}.auth-quick-grid button{min-height:62px}.auth-quick-grid button b{font-size:9px}}
 </style>
