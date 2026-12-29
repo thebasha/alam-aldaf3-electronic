@@ -9688,11 +9688,15 @@ function install(){
    if(typeof window.showPage==="function"&&bookings){window.showPage("bookings");bookings.scrollIntoView({behavior:"smooth",block:"start"});}
    else {const msg=document.getElementById("authMessage");if(msg)msg.textContent="قسم الحجوزات غير جاهز حالياً. أعد تحميل التطبيق.";}
   });
-  document.getElementById("kulshiStudentEntry").addEventListener("click",function(){
-   if(typeof window.showPage==="function"){window.showPage("profile");}
-   const panel=document.getElementById("teacherClassroomPanel");
-   if(panel){panel.classList.remove("hidden");panel.scrollIntoView({behavior:"smooth",block:"start"});}
-   else {const msg=document.getElementById("authMessage");if(msg)msg.textContent="دخول الطلاب متاح من غرفة المدرس بعد تسجيل الدخول بحسابك.";}
+  document.getElementById("kulshiStudentEntry").addEventListener("click",function(event){
+   event.preventDefault();event.stopPropagation();
+   // Open the dedicated student credential flow, not the teacher profile.
+   const toggle=document.getElementById("studentLoginToggle");
+   if(toggle){toggle.click();return;}
+   const panel=document.getElementById("studentLoginPanel");
+   if(panel){panel.classList.remove("hidden");return;}
+   const msg=document.getElementById("authMessage");
+   if(msg)msg.textContent="خدمة دخول الطالب لم تكتمل تهيئتها. أعد تحميل التطبيق ثم حاول مجدداً.";
   });
  }
 }
