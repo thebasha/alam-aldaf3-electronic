@@ -566,8 +566,8 @@ body:has(#loginView:not(.hidden)) .auth-register{width:100%;max-width:100%}
 </style>
 <script src="./firebase.bundle.js?v=20261208-1"></script>
 <script async src="./auth-login-standalone.js?v=20261221-3"></script>
-<script defer src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<!-- Optional barcode reader: async so a third-party CDN cannot block initial rendering. --><script async src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
+<!-- Optional QR renderer: async so QR service availability cannot block app startup. --><script async src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 
 <style id="basha-approved-brand-system-v1">
 /* Unified approved navy, electric-blue and gold identity across authentication, notices and app surfaces. */
