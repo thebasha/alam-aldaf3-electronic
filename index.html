@@ -4703,11 +4703,11 @@ button{font-size:14px;line-height:1.4}
    }
   }
   if(!ticker.dataset.rotationReady){
+   // Keep the first announcement static during startup. Rewriting the ticker
+   // and forcing layout every 10 seconds can stall slower Android WebViews.
+   // Remote ad updates still arrive through the Firestore listener below.
    showMessage(0);
    ticker.dataset.rotationReady="1";
-   timer=setInterval(()=>showMessage((current+1)%messages.length),10000);
-   ticker.addEventListener("mouseenter",()=>{if(timer){clearInterval(timer);timer=null;}});
-   ticker.addEventListener("mouseleave",()=>{if(!timer)timer=setInterval(()=>showMessage((current+1)%messages.length),10000);});
   }
   if(!ticker.dataset.remoteAdsBound){
    ticker.dataset.remoteAdsBound="1";
