@@ -35,9 +35,32 @@ function errorDetails(error) {
   return [code, message].filter(Boolean).join(': ').slice(0, 180);
 }
 
+function isHomePageActive() {
+  const home = document.getElementById('home');
+  return !!(home && home.classList.contains('active'));
+}
+
 function clearResponseTimer() {
   if (responseTimer) clearTimeout(responseTimer);
   responseTimer = null;
+}
+
+async function stopBannerOutsideHome() {
+  if (retryTimer) clearTimeout(retryTimer);
+  retryTimer = null;
+  clearResponseTimer();
+  document.body.classList.remove('alam-admob-banner-active');
+  if (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) {
+    try { await AdMob.hideBanner(); } catch (error) { console.info('AdMob: banner already hidden or unavailable.', error); }
+  }
+}
+
+function syncBannerWithPage() {
+  if (isHomePageActive()) {
+    startAdMob();
+  } else {
+    stopBannerOutsideHome();
+  }
 }
 
 function markNativeBannerVisible() {
@@ -61,6 +84,10 @@ function scheduleRetry() {
 }
 
 async function startAdMob() {
+  if (!isHomePageActive()) {
+    await stopBannerOutsideHome();
+    return false;
+  }
   if (!window.Capacitor || typeof window.Capacitor.isNativePlatform !== 'function' || !window.Capacitor.isNativePlatform()) {
     setAdStatus('إعلانات Google تظهر داخل تطبيق Android فقط.');
     return false;
@@ -149,9 +176,20 @@ async function startAdMob() {
 }
 
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && !document.body.classList.contains('alam-admob-banner-active')) {
-    startAdMob();
-  }
+  if (document.visibilityState === 'visible') syncBannerWithPage();
 });
+
+const homePageObserver = new MutationObserver(syncBannerWithPage);
+function observeAppPages() {
+  document.querySelectorAll('.page').forEach(page => {
+    homePageObserver.observe(page, { attributes: true, attributeFilter: ['class'] });
+  });
+  syncBannerWithPage();
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', observeAppPages, { once: true });
+} else {
+  observeAppPages();
+}
 
 window.startAdMob = startAdMob;
