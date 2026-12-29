@@ -10042,6 +10042,47 @@ window.addEventListener("pageshow",init);
 
 <link rel="stylesheet" href="kulshi-ui-rebuild.css?v=20261228-1">
 
+
+<!-- KULSHI-SIDEBAR-SOCIALS-AND-CLEAN-HEADER-20261229 -->
+<style id="kulshi-sidebar-socials-clean-header-20261229">
+/* Keep the logo, hide the duplicated app name in the top header, and move social links into the drawer. */
+.toprow .brand .kulshi-header-brand-name,
+.toprow .brand>div:not(.logo),
+.toprow .brand h1,
+.toprow .brand small,
+.top .kulshi-header-socials,
+.top .kulshi-header-social-popover,
+.top .quick-social-menu,
+.top #kulshiSocialMenuToggle{display:none!important;visibility:hidden!important;pointer-events:none!important}
+#bashaDrawer .kulshi-drawer-socials{display:grid;gap:8px;margin:14px 0 6px;padding:13px;border:1px solid #dce6f2;border-radius:14px;background:#f7faff;direction:rtl}
+#bashaDrawer .kulshi-drawer-socials strong{font-size:14px;color:#173b63}
+#bashaDrawer .kulshi-drawer-socials a{display:flex;align-items:center;gap:10px;min-height:42px;padding:8px 10px;border-radius:10px;background:#fff;color:#18324d;text-decoration:none;font-weight:800;border:1px solid #e4ebf3}
+#bashaDrawer .kulshi-drawer-socials a span{width:28px;height:28px;display:grid;place-items:center;border-radius:50%;color:#fff;font-weight:900}
+#bashaDrawer .kulshi-drawer-socials .fb span{background:#1877f2}
+#bashaDrawer .kulshi-drawer-socials .wa span{background:#20a464}
+#bashaDrawer .kulshi-drawer-socials .ig span{background:linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045)}
+</style>
+<script id="kulshi-sidebar-socials-clean-header-script-20261229">
+(function(){
+ "use strict";
+ function moveSocialLinks(){
+  var drawer=document.getElementById("bashaDrawer");
+  if(!drawer)return;
+  if(!drawer.querySelector(".kulshi-drawer-socials")){
+   var box=document.createElement("section");
+   box.className="kulshi-drawer-socials";
+   box.setAttribute("aria-label","روابط التواصل الاجتماعي");
+   box.innerHTML='<strong>تابعنا وتواصل معنا</strong><a class="fb" href="https://www.facebook.com/share/1KUSvyqZHv/" target="_blank" rel="noopener noreferrer"><span>f</span> Facebook</a><a class="wa" href="https://wa.me/qr/AQ667FF66V7HF1" target="_blank" rel="noopener noreferrer"><span>◉</span> WhatsApp</a><a class="ig" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer"><span>◎</span> Instagram</a>';
+   var host=drawer.querySelector(".kulshi-drawer-scroll")||drawer.querySelector("nav")||drawer;
+   host.appendChild(box);
+  }
+  drawer.querySelectorAll(".kulshi-drawer-socials a").forEach(function(a){a.addEventListener("click",function(){drawer.classList.remove("open");document.getElementById("bashaDrawerBackdrop")?.classList.remove("open");},{once:true});});
+ }
+ function start(){moveSocialLinks();if(!document.getElementById("bashaDrawer"))return; }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(start,0);},{once:true});
+ else setTimeout(start,0);
+})();
+</script>
 </body>
 
 <style id="alam-home-main-sections-unified-v4">
