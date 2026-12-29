@@ -1,0 +1,52 @@
+name: Validate V2 isolated app
+
+on:
+  push:
+    branches: [fix/stability-menu-cleanup-2026-12-30]
+    paths:
+      - "v2/**"
+      - "tests/v2-shell.test.js"
+      - "functions/index.js"
+      - "firestore.rules"
+      - "firebase.json"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/validate-v2.yml"
+  pull_request:
+    paths:
+      - "v2/**"
+      - "tests/v2-shell.test.js"
+      - "functions/index.js"
+      - "firestore.rules"
+      - "firebase.json"
+      - "package.json"
+      - "package-lock.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Run V2 contract tests
+        run: npm run test:v2
+      - name: Check V2 JavaScript syntax
+        run: |
+          for file in v2/*.js; do
+            node --check "$file"
+          done
+      - name: Check JSON configuration
+        run: |
+          node -e "JSON.parse(require('fs').readFileSync('firebase.json','utf8'))"
+          node -e "JSON.parse(require('fs').readFileSync('package.json','utf8'))"
