@@ -1696,6 +1696,7 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
 <link rel="stylesheet" href="./kulshi-home-frame.css?v=20261226-1">
  <link rel="stylesheet" href="kulshi-header-shell-fix.css?v=1">
  <link rel="stylesheet" href="kulshi-jobs-page.css?v=1">
+<style id="kulshi-login-nav-visibility-fix-v1">body:has(#loginView:not(.hidden)) #nav{display:none!important}</style>
 </head>
 <body>
 <style id="sadaqa-shortcut-style">
@@ -1858,8 +1859,29 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
 
  </section>
 <section id="mainSectionsPage" class="page" dir="rtl">
- <div class="section-head"><h3>الأقسام الرئيسية</h3><span class="muted">الأقسام معروضة في الصفحة الرئيسية فقط.</span></div>
- <div class="panel" role="status"><p>للوصول إلى الأقسام العشرين، انتقل إلى الصفحة الرئيسية. لن تُكرر قائمة الأقسام في هذه الصفحة.</p><button class="primary" type="button" onclick="showPage('home');setTimeout(()=>document.getElementById('kulshiHomeCategoryGrid')?.scrollIntoView({behavior:'smooth',block:'start'}),80)">الانتقال إلى أقسام الرئيسية</button></div>
+ <div class="section-head"><h3>قائمة أقسام كلشي يمك</h3><span class="muted">اختر القسم لفتح خدماته مباشرة</span></div>
+ <div class="main-sections-grid" aria-label="قائمة أقسام كلشي يمك">
+     <button class="main-section-card" type="button" onclick="showPage('doctorDirectoryPage');directory('doctor')"><span>🩺</span><b>الأطباء والصيدليات</b></button>
+    <button class="main-section-card" type="button" onclick="openCommunityListings('trader')"><span>🏪</span><b>التجار والمحلات</b></button>
+    <button class="main-section-card" type="button" onclick="openCommunityListings('office')"><span>🏢</span><b>المكاتب والخدمات</b></button>
+    <button class="main-section-card" type="button" onclick="showPage('profile');setTimeout(()=>{const p=document.getElementById('teacherClassroomPanel');if(p){p.classList.remove('hidden');p.scrollIntoView({behavior:'smooth',block:'start'});}},350)"><span>🎓</span><b>المدرسون والطلاب</b></button>
+    <button class="main-section-card" type="button" onclick="showPage('transport')"><span>🚕</span><b>التكسي والتوصيل والنقليات</b></button>
+    <button class="main-section-card" type="button" onclick="showPage('stadiumsPage');window.loadStadiumsPage&&window.loadStadiumsPage()"><span>⚽</span><b>الملاعب والحجوزات</b></button>
+    <button class="main-section-card" type="button" onclick="window.openKulshiJobsPage&&window.openKulshiJobsPage()"><span>💼</span><b>العمل والوظائف</b></button>
+    <button class="main-section-card" type="button" onclick="showPage('customer-ads')"><span>🛍️</span><b>التسوق والمنتجات</b></button>
+    <button class="main-section-card" type="button" onclick="showPage('spareParts')"><span>🛠️</span><b>تصليح الهواتف وقطع الغيار</b></button>
+    <button class="main-section-card" type="button" onclick="showPage('customer-ads');setTimeout(()=>document.querySelector('[data-home-cat=property]')?.click(),120)"><span>🏠</span><b>العقارات والمنازل</b></button>
+    <button class="main-section-card" type="button" onclick="showPage('customer-ads');setTimeout(()=>document.querySelector('[data-home-cat=vehicles]')?.click(),120)"><span>🚗</span><b>السيارات والدراجات</b></button>
+    <button class="main-section-card" type="button" onclick="showPage('fridayMarketPage')"><span>📰</span><b>سوق الجمعة والمنشورات</b></button>
+<button class="main-section-card" type="button" onclick="openService(0)"><span>💸</span><b>خدمات الدفع</b></button>
+<button class="main-section-card" type="button" onclick="openService(1)"><span>💳</span><b>البطاقات الإلكترونية</b></button>
+<button class="main-section-card" type="button" onclick="openService(2)"><span>🎮</span><b>ترفيه وألعاب</b></button>
+<button class="main-section-card" type="button" onclick="openService(3)"><span>📡</span><b>اتصالات وباقات</b></button>
+<button class="main-section-card" type="button" onclick="openService(5)"><span>🎮</span><b>شحن الألعاب</b></button>
+<button class="main-section-card" type="button" onclick="openService(6)"><span>📲</span><b>شحن البرامج والتطبيقات</b></button>
+<button class="main-section-card" type="button" onclick="openSpecialService('promotion-marketing','الرشق والترويج','طلب خدمات الرشق والترويج ومتابعة التنفيذ بعد مراجعة الطلب.')"><span>📣</span><b>الرشق والترويج</b></button>
+<button class="main-section-card" type="button" onclick="openSpecialService('free-calling','الاتصال المجاني','تقديم طلب الاستفسار عن خدمات الاتصال المجاني المتاحة ومراجعتها قبل التفعيل.')"><span>📞</span><b>الاتصال المجاني</b></button>
+   </div>
 </section>
 <section id="communityListingsPage" class="page"><div class="section-head"><h3 id="communityListingsTitle">قسم التجار</h3><button class="secondary" type="button" onclick="showPage('home')">الرئيسية</button></div><p id="communityListingsIntro" class="muted"></p><div class="store-search"><input id="communityListingsSearch" type="search" placeholder="ابحث بالاسم أو المنتج أو المنطقة"></div><div id="communityCategoryTabs" class="store-tabs"></div><div id="communityListingsResults" class="list"></div></section><section id="officeCommunityListingsPage" class="page"><div class="section-head"><h3 id="officeCommunityListingsTitle">قسم المحال والمكاتب</h3><button class="secondary" type="button" onclick="showPage('home')">الرئيسية</button></div><p id="officeCommunityListingsIntro" class="muted"></p><div class="store-search"><input id="officeCommunityListingsSearch" type="search" placeholder="ابحث باسم المحل أو الخدمة أو المنطقة"></div><div id="officeCommunityCategoryTabs" class="store-tabs"></div><div id="officeCommunityListingsResults" class="list"></div></section><section id="store" class="page" aria-hidden="true">
   <div class="hidden" aria-hidden="true">
@@ -2338,12 +2360,13 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
  <div class="field"><label data-i="phoneRef">رقم الهاتف أو مرجع العملية</label><input id="walletReference" maxlength="120"></div>
  <button class="primary full" id="sendWalletRequest" data-i="sendRequest">إرسال الطلب</button></div>
 </div>
-<nav id="nav" class="nav hidden" aria-label="التنقل الرئيسي"><div class="navinner" dir="rtl">
-  <button type="button" data-go="home"><span>⌂</span><b>الرئيسية</b></button>
-  <button type="button" data-go="customer-ads"><span>🛍️</span><b>المتجر</b></button>
-  <button type="button" id="alamBottomPublishButton" onclick="openPublishPage()"><span>＋</span><b>نشر أونلاين</b></button>
-  <button type="button" data-go="mainSectionsPage"><span>▦</span><b>الأقسام</b></button>
-  <button type="button" data-go="orders"><span>📋</span><b>الطلبات والتفاصيل</b></button>
+<nav id="nav" class="nav hidden" aria-label="التنقل الرئيسي"><div class="navinner kulshi-six-nav" dir="rtl">
+  <button type="button" id="kulshiNavBack" onclick="goBackPage()" aria-label="رجوع"><span>↩</span><b>رجوع</b></button>
+  <button type="button" data-go="mainSectionsPage" aria-label="القائمة"><span>☷</span><b>قائمة</b></button>
+  <button type="button" data-go="bookings" aria-label="الحجز"><span>📅</span><b>الحجز</b></button>
+  <button type="button" data-go="customer-ads" aria-label="المتجر"><span>🛍️</span><b>المتجر</b></button>
+  <button type="button" data-go="transport" aria-label="التكسي"><span>🚕</span><b>التكسي</b></button>
+  <button type="button" data-go="cart" aria-label="السلة"><span>🛒</span><b>السلة</b></button>
  </div></nav>
 
 <div class="quick-tools" aria-label="أدوات مساعدة">
@@ -13696,4 +13719,138 @@ body:has(#appView:not(.hidden)) #appView .page.active .empty{
  display:flex!important;visibility:visible!important;
 }
 #appView .page:not(#home) .alam-revenue-ad-bar{display:none!important;visibility:hidden!important}
+</style>
+
+<style id="kulshi-approved-six-bottom-nav-v1">
+/* Approved bottom navigation: right-to-left Back, Menu, Booking, Store, Taxi, Cart. */
+#appView #nav.nav{display:block!important;z-index:12000!important;background:#fff!important;border-top:1px solid #dce5f0!important;box-shadow:0 -5px 18px rgba(15,40,75,.10)!important}
+#appView #nav .navinner.kulshi-six-nav{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;align-items:stretch!important;justify-content:initial!important;width:100%!important;max-width:none!important;gap:2px!important;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))!important;direction:rtl!important}
+#appView #nav .navinner.kulshi-six-nav button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;min-width:0!important;width:100%!important;min-height:52px!important;padding:4px 1px!important;border:0!important;border-radius:10px!important;background:transparent!important;color:#53657c!important;font-size:10px!important;white-space:nowrap!important}
+#appView #nav .navinner.kulshi-six-nav button span{font-size:19px!important;line-height:21px!important}
+#appView #nav .navinner.kulshi-six-nav button b{font-size:10px!important;font-weight:800!important;line-height:1.25!important}
+#appView #nav .navinner.kulshi-six-nav button.active{background:#edf4ff!important;color:#1e40af!important}
+#appView #nav .navinner.kulshi-six-nav #kulshiNavBack{color:#1e40af!important}
+@media(max-width:360px){#appView #nav .navinner.kulshi-six-nav{gap:0!important;padding-inline:2px!important}#appView #nav .navinner.kulshi-six-nav button b{font-size:9px!important}#appView #nav .navinner.kulshi-six-nav button span{font-size:17px!important}}
+</style>
+
+<style id="kulshi-menu-page-four-column-v1">
+#appView #mainSectionsPage .main-sections-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important;margin:10px 0!important;padding:8px!important;border:1px solid #dce8f3!important;border-radius:15px!important;background:#fff!important}
+#appView #mainSectionsPage .main-section-card{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:6px!important;min-width:0!important;min-height:88px!important;padding:7px 3px!important;border:1px solid #dce8f3!important;border-radius:12px!important;background:#f5f9ff!important;color:#163b68!important;text-align:center!important}
+#appView #mainSectionsPage .main-section-card>span{display:grid!important;place-items:center!important;width:35px!important;height:35px!important;border-radius:11px!important;background:#e4f2ff!important;color:#1e40af!important;font-size:21px!important}
+#appView #mainSectionsPage .main-section-card>b{display:block!important;width:100%!important;font-size:clamp(9px,2.7vw,11px)!important;line-height:1.35!important;font-weight:900!important;white-space:normal!important;overflow-wrap:anywhere!important}
+</style>
+
+<style id="kulshi-responsive-unified-layout-v1">
+/* One full-viewport layout for login, inner pages and category directory. */
+:root{--kulshi-blue:#1e40af;--kulshi-blue-deep:#16358f;--kulshi-yellow:#f5bd32;--kulshi-line:#dce6f1;--kulshi-page:#f4f7fb}
+html,body{width:100%;min-width:0;min-height:100%;margin:0;overflow-x:hidden}
+body{background:var(--kulshi-page)}
+.shell{width:100%!important;max-width:none!important;min-height:100dvh!important;margin:0!important;padding:0 0 calc(76px + env(safe-area-inset-bottom,0px))!important;overflow-x:clip!important;background:#fff!important;box-shadow:none!important}
+#appView.content{width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;padding:0 0 calc(82px + env(safe-area-inset-bottom,0px))!important;overflow-x:clip!important;background:#fff!important}
+#appView .top{width:100%!important;max-width:none!important;margin:0!important;border:0!important;border-radius:0!important;padding:10px clamp(12px,2.5vw,34px) 14px!important;box-shadow:none!important}
+#appView .toprow{width:100%!important;max-width:none!important}
+#appView .page,#appView .page.active{width:100%!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important}
+#appView .page.active{padding:clamp(10px,1.8vw,24px)!important;margin:0!important}
+#appView #home.page.active{padding:0!important}
+#appView #mainSectionsPage.page.active{padding:clamp(12px,2vw,28px)!important}
+#appView .page :is(img,video,canvas,iframe){max-width:100%}
+#appView .page :is(input,select,textarea){max-width:100%;min-width:0}
+#appView .page .section-head{width:100%;max-width:none;box-sizing:border-box}
+#appView .page .panel,#appView .page .profile,#appView .page .formbox,#appView .page .order{min-width:0;max-width:100%;box-sizing:border-box}
+#appView .page .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#appView .page .list{min-width:0;width:100%}
+#appView #mainSectionsPage .main-sections-grid{
+ display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ width:100%!important;max-width:none!important;min-width:0!important;
+ gap:clamp(6px,1vw,12px)!important;margin:12px 0!important;padding:clamp(7px,1.2vw,14px)!important;
+ border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+}
+#appView #mainSectionsPage .main-section-card{
+ min-width:0!important;min-height:clamp(82px,10vw,118px)!important;
+ padding:clamp(6px,1vw,12px)!important;gap:clamp(4px,.8vw,9px)!important;
+ border:1px solid var(--kulshi-line)!important;border-radius:14px!important;
+ background:#fff!important;color:#173b68!important;
+ box-shadow:0 3px 12px rgba(20,54,91,.06)!important;
+}
+#appView #mainSectionsPage .main-section-card>span{
+ width:clamp(30px,3.6vw,44px)!important;height:clamp(30px,3.6vw,44px)!important;
+ border-radius:12px!important;background:#edf4ff!important;font-size:clamp(18px,2.2vw,25px)!important;
+}
+#appView #mainSectionsPage .main-section-card>b{
+ font-size:clamp(9px,1.1vw,13px)!important;line-height:1.4!important;
+ overflow-wrap:break-word!important;word-break:normal!important;
+}
+#appView #nav.nav{position:fixed!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;max-width:none!important;margin:0!important;border-radius:0!important}
+#appView #nav .navinner.kulshi-six-nav{width:100%!important;max-width:none!important;margin:0!important}
+#appView .footer{display:none!important}
+body:has(#loginView:not(.hidden)){width:100%!important;min-height:100dvh!important;background:#f2f6fb!important;overflow-x:hidden!important}
+body:has(#loginView:not(.hidden)) .shell{width:100%!important;max-width:none!important;min-height:100dvh!important;margin:0!important;padding:0!important;background:linear-gradient(180deg,#edf4fc 0%,#f8fbff 100%)!important;box-shadow:none!important}
+body:has(#loginView:not(.hidden)) #loginView{
+ width:100%!important;max-width:560px!important;min-height:100dvh!important;
+ margin:0 auto!important;padding:clamp(18px,5vh,52px) clamp(14px,3vw,28px) 28px!important;
+ display:flex!important;flex-direction:column!important;justify-content:center!important;
+ box-sizing:border-box!important;
+}
+body:has(#loginView:not(.hidden)) .kulshi-login-clean-brand{width:100%!important;justify-content:center!important;margin:0 auto 8px!important}
+body:has(#loginView:not(.hidden)) .loginbox.auth-card{width:100%!important;max-width:100%!important;margin:0!important;box-sizing:border-box!important}
+body:has(#loginView:not(.hidden)) #signUpPanel,
+body:has(#loginView:not(.hidden)) #phoneLoginPanel{width:100%!important;min-width:0!important}
+body:has(#loginView:not(.hidden)) .auth-options{flex-wrap:wrap!important}
+@media(min-width:600px){
+ #appView .page .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #appView #mainSectionsPage .main-sections-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+ body:has(#loginView:not(.hidden)) #loginView{max-width:600px!important;padding-top:32px!important;padding-bottom:32px!important}
+}
+@media(min-width:900px){
+ #appView .page.active{padding:22px clamp(20px,3vw,48px)!important}
+ #appView #home.page.active{padding:0!important}
+ #appView #mainSectionsPage.page.active{padding:24px clamp(24px,3vw,52px)!important}
+ #appView #mainSectionsPage .main-sections-grid{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:14px!important}
+ #appView .page .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #appView .page .section-head{margin-top:8px!important}
+ #appView #nav .navinner.kulshi-six-nav{max-width:100%!important}
+}
+@media(min-width:1400px){
+ #appView #mainSectionsPage .main-sections-grid{grid-template-columns:repeat(7,minmax(0,1fr))!important}
+}
+@media(max-width:380px){
+ #appView #mainSectionsPage.page.active{padding:8px!important}
+ #appView #mainSectionsPage .main-sections-grid{gap:5px!important;padding:3px!important}
+ #appView #mainSectionsPage .main-section-card{min-height:78px!important;padding:5px 2px!important;border-radius:10px!important}
+ #appView #mainSectionsPage .main-section-card>b{font-size:9px!important}
+ #appView .page.active{padding:8px!important}
+ body:has(#loginView:not(.hidden)) #loginView{padding:14px 12px 20px!important;justify-content:flex-start!important}
+}
+@media(orientation:landscape) and (max-height:520px){
+ body:has(#loginView:not(.hidden)) #loginView{min-height:100dvh!important;padding:10px 14px!important;justify-content:flex-start!important}
+ body:has(#loginView:not(.hidden)) .kulshi-login-clean-brand{padding:0!important;margin:0 0 4px!important}
+ body:has(#loginView:not(.hidden)) .kulshi-login-clean-brand img{width:38px!important;height:38px!important;flex-basis:38px!important}
+ body:has(#loginView:not(.hidden)) .loginbox.auth-card{padding:12px!important}
+ body:has(#loginView:not(.hidden)) .auth-title{margin-bottom:7px!important}
+ body:has(#loginView:not(.hidden)) .auth-card .field{margin:7px 0!important}
+}
+@media(prefers-reduced-motion:reduce){#appView *,#loginView *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style>
+
+<style id="kulshi-drawer-device-fit-v1">
+/* Side drawer fills the viewport cleanly and scrolls within its own surface. */
+#bashaDrawer{
+ width:min(360px,90vw)!important;max-width:100vw!important;height:100dvh!important;
+ height:100vh!important;height:100dvh!important;top:0!important;right:0!important;
+ padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(16px + env(safe-area-inset-bottom,0px))!important;
+ border:0!important;border-left:1px solid rgba(245,189,50,.45)!important;
+ border-radius:0!important;box-sizing:border-box!important;overflow:hidden!important;
+ display:flex!important;flex-direction:column!important;
+}
+#bashaDrawer .basha-drawer-head{flex:0 0 auto!important;margin:0 0 10px!important}
+#bashaDrawer .kulshi-drawer-scroll{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;padding:0 1px 10px!important}
+#bashaDrawer .kulshi-drawer-group{min-width:0!important;margin:10px 0!important;padding:10px!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:13px!important;background:rgba(255,255,255,.06)!important}
+#bashaDrawer .kulshi-drawer-group button{display:block!important;width:100%!important;min-height:42px!important;margin:5px 0!important;padding:9px 11px!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:10px!important;background:rgba(255,255,255,.08)!important;color:#fff!important;text-align:right!important;white-space:normal!important;overflow-wrap:anywhere!important;font-size:13px!important}
+#bashaDrawer .kulshi-drawer-group button:active,#bashaDrawer .kulshi-drawer-group button:focus-visible{background:var(--kulshi-yellow)!important;color:#18324d!important}
+#bashaDrawer .kulshi-drawer-group h3{margin:0 0 7px!important;font-size:14px!important;color:#ffdc82!important}
+#bashaDrawer .kulshi-drawer-group p{font-size:12px!important;line-height:1.65!important;color:#dce9f7!important}
+#bashaDrawerBackdrop{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;z-index:1500!important}
+#bashaDrawer{z-index:1501!important}
+@media(min-width:900px){#bashaDrawer{width:min(390px,34vw)!important;padding-inline:18px!important}}
+@media(max-height:500px) and (orientation:landscape){#bashaDrawer{padding-top:8px!important;padding-bottom:8px!important}#bashaDrawer .basha-drawer-head{margin-bottom:5px!important}#bashaDrawer .kulshi-drawer-group{margin:5px 0!important;padding:7px!important}#bashaDrawer .kulshi-drawer-group button{min-height:36px!important;padding:6px 9px!important}}
 </style>
