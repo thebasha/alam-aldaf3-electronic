@@ -1282,6 +1282,15 @@ body:has(#loginView:not(.hidden)) .auth-message{color:#e4d6b8}
   <button class="phone-section-icon kulshi-section-coming" type="button" disabled aria-disabled="true" title="الميزة غير مفعلة في النسخة الحالية"><span>📡</span><b>KULSHI MESH</b><small>قيد التجهيز</small></button>
  </div>
 </section>
+<section id="bookings" class="page" dir="rtl">
+ <div class="store-head"><h2>📅 الحجوزات</h2><p>جميع الخدمات القابلة للحجز في مكان واحد، مع تفاصيل الموعد ومقدم الخدمة.</p></div>
+ <div class="phone-section-grid">
+  <button class="phone-section-icon" type="button" onclick="showPage('stadiumsPage');window.loadStadiumsPage&&window.loadStadiumsPage()"><span>⚽</span><b>حجز الملاعب والقاعات</b></button>
+  <button class="phone-section-icon" type="button" onclick="showPage('doctorDirectoryPage');directory('doctor')"><span>🩺</span><b>حجز الأطباء</b></button>
+  <button class="phone-section-icon" type="button" onclick="showPage('pharmacyDirectoryPage')"><span>💊</span><b>الصيدليات</b></button>
+  <button class="phone-section-icon" type="button" onclick="showPage('medicalRequestsPage')"><span>📋</span><b>حجوزاتي الطبية</b></button>
+ </div>
+</section>
 <section id="communityListingsPage" class="page"><div class="section-head"><h3 id="communityListingsTitle">قسم التجار</h3><button class="secondary" type="button" onclick="showPage('home')">الرئيسية</button></div><p id="communityListingsIntro" class="muted"></p><div class="store-search"><input id="communityListingsSearch" type="search" placeholder="ابحث بالاسم أو المنتج أو المنطقة"></div><div id="communityCategoryTabs" class="store-tabs"></div><div id="communityListingsResults" class="list"></div></section><section id="officeCommunityListingsPage" class="page"><div class="section-head"><h3 id="officeCommunityListingsTitle">قسم المحال والمكاتب</h3><button class="secondary" type="button" onclick="showPage('home')">الرئيسية</button></div><p id="officeCommunityListingsIntro" class="muted"></p><div class="store-search"><input id="officeCommunityListingsSearch" type="search" placeholder="ابحث باسم المحل أو الخدمة أو المنطقة"></div><div id="officeCommunityCategoryTabs" class="store-tabs"></div><div id="officeCommunityListingsResults" class="list"></div></section><section id="store" class="page" aria-hidden="true">
   <div class="hidden" aria-hidden="true">
    <button id="openCustomerCart" type="button"></button><span id="customerCartCount">0</span>
@@ -8749,34 +8758,7 @@ window.loadStadiumsPage=loadStadiumsPage;
  strip.innerHTML='<div><span>🩺</span><b>الأطباء</b></div><div><span>🏪</span><b>التجار</b></div><div><span>🏢</span><b>المكاتب</b></div><div><span>🚕</span><b>العمل والتاكسي</b></div><div><span>🛍️</span><b>المختلط</b></div>';
 })();
 </script>
-<style id="kulshi-final-layout-only-20261229">
-/* Layout-only update: preserve existing business logic, Firebase data and account flows. */
-#appView #mainSectionsPage.page.active{display:block!important;padding:12px 10px calc(92px + env(safe-area-inset-bottom))!important}
-#appView #mainSectionsPage .kulshi-main-app-drawer{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:11px!important;direction:rtl!important;align-items:stretch!important}
-#appView #mainSectionsPage .phone-section-icon{min-width:0!important;min-height:104px!important;padding:10px 5px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:8px!important;border:1px solid #dce6f2!important;border-radius:17px!important;background:linear-gradient(155deg,#fff,#f3f7fd)!important;color:#17365a!important;box-shadow:0 4px 14px #173e6812!important;text-align:center!important}
-#appView #mainSectionsPage .phone-section-icon>span{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:#e7f0ff;font-size:27px}
-#appView #mainSectionsPage .phone-section-icon>b{font-size:11px!important;line-height:1.4!important;font-weight:800!important}
-#appView #mainSectionsPage .phone-section-icon>small{font-size:9px;color:#718096}
-#appView #mainSectionsPage .phone-section-icon:active{transform:scale(.97)}
-#appView #mainSectionsPage .kulshi-section-coming{opacity:.65;cursor:not-allowed}
-#appView #home .kulshi-sections-box,#appView #home #kulshiHomeSubcategoryRail{display:none!important}
-#appView #home #kulshiHomeCategoryGrid{visibility:hidden!important;height:0!important;max-height:0!important;min-height:0!important;overflow:hidden!important;margin:0!important;padding:0!important;border:0!important}
-#nav .navinner{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:2px!important;width:100%;max-width:1100px}
-#nav .navinner>button{min-width:0!important;padding:6px 2px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;border-radius:11px!important;font-size:10px!important;white-space:nowrap}
-#nav .navinner>button>span{font-size:19px!important;line-height:22px!important}
-#nav .navinner>button>b{font-size:9px!important;font-weight:800!important}
-#nav .navinner>button.active{color:#1767c5!important;background:#eaf2ff!important}
-#bashaDrawer .kulshi-drawer-scroll{padding-bottom:12px}
-#bashaDrawer .basha-accordion{margin:7px 0!important;border:1px solid #ffffff20!important;border-radius:13px!important;overflow:hidden!important;background:#ffffff08!important}
-#bashaDrawer .basha-accordion-toggle{min-height:47px!important;padding:10px 12px!important;font-size:13px!important}
-#bashaDrawer .basha-accordion-panel{padding:4px 8px 8px!important}
-#bashaDrawer .basha-accordion-panel button{min-height:39px!important;font-size:12px!important}
-#bashaSideTools{direction:rtl!important}
-#bashaSideTools #bashaMenuToggle{order:1!important}
-#bashaSideTools #bashaTopNotifications{order:2!important}
-@media(max-width:380px){#appView #mainSectionsPage .kulshi-main-app-drawer{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}#appView #mainSectionsPage .phone-section-icon{min-height:96px!important}#nav .navinner>button>b{font-size:8px!important}}
-@media(min-width:760px){#appView #mainSectionsPage .kulshi-main-app-drawer{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:14px!important}}
-</style>
+
 </body>
 
 <style id="alam-home-main-sections-unified-v4">
@@ -9704,3 +9686,31 @@ if(typeof MutationObserver!=="undefined"){
 }
 </style>
 <script src="kulshi-feedback.js" defer></script>
+<style id="kulshi-final-layout-only-20261229">
+/* Layout-only update: preserve existing business logic, Firebase data and account flows. */
+#appView #mainSectionsPage.page.active{display:block!important;padding:12px 10px calc(92px + env(safe-area-inset-bottom))!important}
+#appView #mainSectionsPage .kulshi-main-app-drawer{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:11px!important;direction:rtl!important;align-items:stretch!important}
+#appView #mainSectionsPage .phone-section-icon{min-width:0!important;min-height:104px!important;padding:10px 5px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:8px!important;border:1px solid #dce6f2!important;border-radius:17px!important;background:linear-gradient(155deg,#fff,#f3f7fd)!important;color:#17365a!important;box-shadow:0 4px 14px #173e6812!important;text-align:center!important}
+#appView #mainSectionsPage .phone-section-icon>span{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:#e7f0ff;font-size:27px}
+#appView #mainSectionsPage .phone-section-icon>b{font-size:11px!important;line-height:1.4!important;font-weight:800!important}
+#appView #mainSectionsPage .phone-section-icon>small{font-size:9px;color:#718096}
+#appView #mainSectionsPage .phone-section-icon:active{transform:scale(.97)}
+#appView #mainSectionsPage .kulshi-section-coming{opacity:.65;cursor:not-allowed}
+#appView #home .kulshi-sections-box,#appView #home #kulshiHomeSubcategoryRail{display:none!important}
+#appView #home #kulshiHomeCategoryGrid{visibility:hidden!important;height:0!important;max-height:0!important;min-height:0!important;overflow:hidden!important;margin:0!important;padding:0!important;border:0!important}
+#nav .navinner{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:2px!important;width:100%;max-width:1100px}
+#nav .navinner>button{min-width:0!important;padding:6px 2px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;border-radius:11px!important;font-size:10px!important;white-space:nowrap}
+#nav .navinner>button>span{font-size:19px!important;line-height:22px!important}
+#nav .navinner>button>b{font-size:9px!important;font-weight:800!important}
+#nav .navinner>button.active{color:#1767c5!important;background:#eaf2ff!important}
+#bashaDrawer .kulshi-drawer-scroll{padding-bottom:12px}
+#bashaDrawer .basha-accordion{margin:7px 0!important;border:1px solid #ffffff20!important;border-radius:13px!important;overflow:hidden!important;background:#ffffff08!important}
+#bashaDrawer .basha-accordion-toggle{min-height:47px!important;padding:10px 12px!important;font-size:13px!important}
+#bashaDrawer .basha-accordion-panel{padding:4px 8px 8px!important}
+#bashaDrawer .basha-accordion-panel button{min-height:39px!important;font-size:12px!important}
+#bashaSideTools{direction:rtl!important}
+#bashaSideTools #bashaMenuToggle{order:1!important}
+#bashaSideTools #bashaTopNotifications{order:2!important}
+@media(max-width:380px){#appView #mainSectionsPage .kulshi-main-app-drawer{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}#appView #mainSectionsPage .phone-section-icon{min-height:96px!important}#nav .navinner>button>b{font-size:8px!important}}
+@media(min-width:760px){#appView #mainSectionsPage .kulshi-main-app-drawer{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:14px!important}}
+</style>
