@@ -1620,6 +1620,27 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
 })();
 </script>
 
+<style id="kulshi-signup-first-screen-2026">
+#loginView .loginbox.auth-card{background:linear-gradient(155deg,#071a35,#0b2d50 72%,#10466d);border:1px solid #e4bd53;border-radius:24px;padding:clamp(18px,4vw,28px);box-shadow:0 18px 48px #071a3530}
+#loginView .kulshi-login-clean-brand{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 auto 12px;text-align:right}
+#loginView .kulshi-login-clean-brand img{width:54px;height:54px;object-fit:contain}
+#loginView .kulshi-login-clean-brand h1{margin:0;color:#0b2d50;font-size:25px;font-weight:950}
+#loginView .kulshi-login-clean-brand p{margin:3px 0 0;color:#64748b;font-size:12px}
+#signUpPanel .auth-title h2{color:#fff;font-size:23px;font-weight:950}
+#signUpPanel .auth-title p{color:#d8e8f8}
+#signUpPanel .field label{color:#f4f8ff;font-weight:800}
+#signUpPanel .field input,#signUpPanel .field select{background:#fff;color:#15263b;border:1px solid #cbd9e8;border-radius:13px;min-height:49px}
+#signUpPanel .password-control{display:flex;gap:6px}
+#signUpPanel .password-control input{flex:1;min-width:0}
+#signupTogglePasswordBtn{min-width:48px;background:#e8f1fb;color:#123e6a;border:1px solid #b7cbe0;border-radius:12px}
+#signUpPanel .auth-provider-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:16px 0 12px}
+#signUpPanel .auth-provider{min-height:48px;border-radius:13px;display:flex;align-items:center;justify-content:center}
+#signUpPanel .auth-provider svg{width:23px;height:23px}
+#signUpPanel #signupSubmitBtn{min-height:52px;border-radius:14px;font-weight:950;font-size:16px;background:linear-gradient(135deg,#ffe27a,#f2bd35);color:#102b49;border:1px solid #dca92e}
+#signUpPanel #showLoginBtn{display:block;width:100%;margin-top:8px;color:#dbeafe}
+#signInPanel,#phoneLoginPanel{display:none!important}
+@media(max-width:480px){#loginView .loginbox.auth-card{padding:16px!important}#signUpPanel .auth-title h2{font-size:21px}#signUpPanel .auth-provider-list{gap:7px}}
+</style>
 </head>
 <body>
 <style id="sadaqa-shortcut-style">
@@ -1654,7 +1675,7 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
 <div id="loginView" class="loginwrap">
  <div class="kulshi-login-clean-brand" dir="rtl"><img src="assets/kulshi-icon.svg" alt="كلشي يمك"><div><h1>كلشي يمك</h1><p>كل خدماتك في مكان واحد</p></div></div>
  <div class="loginbox auth-card">
-  <div id="signInPanel">
+  <div id="signInPanel" class="hidden">
    <div class="auth-title"><h2>تسجيل الدخول</h2><p>أدخل بيانات حسابك للمتابعة</p></div>
    <div class="auth-role-switch" role="group" aria-label="نوع الدخول"><button type="button" id="memberModeBtn" class="active" aria-pressed="true">👥 عضو <small>جميع الأقسام</small></button><button type="button" id="adminModeBtn" aria-label="فتح صفحة دخول المالك" onclick="window.location.href=new URL('./owner-center.html?v=4',document.baseURI).href">🛡️ مدير <small>مركز إدارة المالك</small></button></div>
    <div class="field"><label for="username">البريد الإلكتروني أو رقم الهاتف</label><input id="username" type="text" inputmode="email" autocomplete="username" maxlength="120" placeholder="example@email.com أو 07xxxxxxxxx"></div>
@@ -1662,13 +1683,6 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
    <div class="auth-options"><label class="auth-remember"><input id="rememberLogin" type="checkbox" checked> <span>حفظ معلومات الدخول حتى تسجيل الخروج</span></label><button class="smalllink auth-link" id="forgotPasswordBtn" type="button">نسيت كلمة المرور؟</button></div>
    <button class="primary full auth-login" id="loginBtn" type="button">دخول　➜</button>
    <button class="secondary full" id="adminLoginBtn" type="button" hidden aria-hidden="true">دخول المدير</button>
-   <div class="auth-provider-list kulshi-social-icons" role="group" aria-label="تسجيل الدخول عبر الشبكات الاجتماعية">
-    <button class="auth-provider facebook" id="facebookLoginBtn" type="button" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-8.2h2.8l.4-3.2h-3.2V7.5c0-.9.3-1.5 1.6-1.5h1.7V3.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H7.3v3.2h2.8V21z"/></svg></button>
-    <a class="auth-provider whatsapp" id="whatsappLoginBtn" href="https://wa.me/qr/AQ667FF66V7HF1" target="_blank" rel="noopener noreferrer" aria-label="التواصل عبر WhatsApp" title="التواصل عبر WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a9.7 9.7 0 0 0-8.4 14.5L2.3 22l5.7-1.3A10 10 0 1 0 12 2m0 17.9a8 8 0 0 1-4.1-1.1l-.3-.2-3.4.8.9-3.3-.2-.3A8 8 0 1 1 12 19.9m4.4-6c-.2-.1-1.4-.7-1.6-.8s-.4-.1-.5.1-.6.8-.8 1-.3.2-.5.1a6.5 6.5 0 0 1-1.9-1.2 7.2 7.2 0 0 1-1.3-1.6c-.1-.2 0-.3.1-.4l.4-.5.2-.4c.1-.1 0-.3 0-.4l-.7-1.7c-.2-.4-.4-.4-.5-.4h-.5c-.2 0-.4.1-.6.3s-.8.8-.8 1.9.8 2.2.9 2.4a9.4 9.4 0 0 0 3.6 3.2c.5.2.9.4 1.2.5.5.2 1 .2 1.3.1.4-.1 1.4-.6 1.6-1.1s.2-1 .1-1.1-.2-.2-.4-.3"/></svg></a>
-    <a class="auth-provider instagram" id="instagramLoginBtn" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="فتح Instagram" title="فتح Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.8" r="1.2" fill="currentColor"/></svg></a>
-    <!-- Instagram and WhatsApp are contact shortcuts, not authentication providers. -->
-
-   </div>
    <button class="secondary full auth-register" id="showSignupBtn" type="button">＋ إنشاء حساب جديد</button>
    <button class="smalllink auth-link" id="showPhoneLoginBtn" type="button">الدخول برقم الهاتف ورمز التحقق</button>
   </div>
@@ -1680,14 +1694,14 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
    <div id="loginOtpArea" class="hidden"><div class="field"><label for="loginPhoneCode">رمز التحقق</label><input id="loginPhoneCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="أدخل الرمز المكوّن من 6 أرقام"></div><button class="primary full" id="confirmLoginCodeBtn" type="button">تأكيد الرمز والدخول</button></div>
    <button class="smalllink auth-link" id="backToEmailLoginBtn" type="button">العودة للدخول بالبريد الإلكتروني</button>
   </div>
-  <form id="signUpPanel" class="hidden">
-   <div class="auth-title"><h2>إنشاء حساب جديد</h2><p>أنشئ حسابك وابدأ باستخدام خدماتنا</p></div>
+  <form id="signUpPanel">
+   <div class="auth-title"><h2>إنشاء حسابك في كلشي يمك</h2><p>اختر نوع الحساب وأدخل معلوماتك للبدء</p></div>
    <div class="field"><label for="signupName">الاسم الكامل</label><input id="signupName" maxlength="80" autocomplete="name" required placeholder="اكتب اسمك"></div>
-   <div class="field"><label for="signupVerifyMethod">طريقة تأكيد الحساب</label><select id="signupVerifyMethod" required><option value="email">📧 البريد الإلكتروني — رمز/رابط تحقق</option><option value="phone">📱 رقم الهاتف — رمز SMS</option></select></div>
+   <div class="field hidden" aria-hidden="true"><label for="signupVerifyMethod">طريقة تأكيد الحساب</label><select id="signupVerifyMethod" required><option value="email" selected>البريد الإلكتروني</option><option value="phone">رقم الهاتف</option></select></div>
    <div class="field" id="signupEmailField"><label for="signupEmail">البريد الإلكتروني</label><input id="signupEmail" type="email" maxlength="120" autocomplete="email" placeholder="example@email.com"></div>
-   <div class="field" id="signupPasswordField"><label for="signupPassword">كلمة المرور</label><input id="signupPassword" type="password" minlength="6" maxlength="128" autocomplete="new-password" placeholder="6 أحرف على الأقل"></div>
-   <div class="field" id="signupPhoneField"><label for="signupPhone">رقم الهاتف للتأكيد (أدخل الرقم المحلي فقط)</label><input id="signupPhone" type="tel" maxlength="25" autocomplete="tel" placeholder="+9647xxxxxxxxx"></div>
-   <div class="field"><label for="signupRole">نوع الحساب</label><select id="signupRole" required onchange="refreshSignupRoleFields()"><option value="consumer">🛒 مستهلك / زبون — تسوق وشراء</option><option value="teacher">🎓 مدرس — الدروس والطلاب والدورات</option><option value="stadium">⚽ صاحب ملعب — إدارة الملعب والحجوزات</option><option value="trader">🏪 تاجر — عرض المنتجات واستقبال الطلبات</option><option value="office">🖨️ مكتب استنساخ — استقبال المستمسكات والطباعة</option><option value="doctor">🩺 دكتور — الحجوزات ومواعيد المرضى</option><option value="pharmacy">💊 صيدلية — عرض المنتجات واستقبال الطلبات</option><option value="taxi">🚕 صاحب تكسي — استقبال طلبات التوصيل</option></select></div>
+   <div class="field password-field" id="signupPasswordField"><label for="signupPassword">كلمة المرور</label><div class="password-control"><input id="signupPassword" type="password" minlength="6" maxlength="128" autocomplete="new-password" placeholder="6 أحرف على الأقل"><button type="button" id="signupTogglePasswordBtn" aria-label="إظهار كلمة المرور" aria-pressed="false">◉</button></div></div>
+   <div class="field hidden" id="signupPhoneField"><label for="signupPhone">رقم الهاتف للتأكيد</label><input id="signupPhone" type="tel" maxlength="25" autocomplete="tel" placeholder="07xxxxxxxxx"></div>
+   <div class="field"><label for="signupRole">نوع الحساب</label><select id="signupRole" required onchange="refreshSignupRoleFields()"><option value="consumer">👤 عضو</option><option value="manager">🛡️ مدير (طلب صلاحية)</option><option value="student">🎓 طالب</option></select></div>
    <div id="signupTraderFields" class="panel hidden" style="margin:10px 0;padding:13px;background:#082747;border:1px solid #d9ae45">
     <strong style="color:#ffd36b">بيانات المتجر أو النشاط التجاري</strong>
     <p class="muted" style="color:#d8e7f7!important;margin:5px 0 10px">أكمل هذه المعلومات حتى نجهز ملف التاجر. صلاحية البيع والنشر تُفعّل وفق اعتماد الإدارة والاشتراك.</p>
@@ -1712,10 +1726,18 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
    </div>
    <div id="signupTeacherFields" class="panel hidden" style="margin:10px 0;padding:13px;background:#082747;border:1px solid #d9ae45"><strong style="color:#ffd36b">بيانات المدرس التعليمية</strong><p class="muted" style="color:#d8e7f7!important;margin:5px 0 10px">حدد اختصاصك والمرحلة التي تدرّسها. ستتمكن من إنشاء غرف ودورات وإدارة طلابك من ملفك الشخصي.</p><div class="field"><label for="signupTeacherSubject">المادة أو الاختصاص</label><input id="signupTeacherSubject" maxlength="100" placeholder="مثال: رياضيات، إنكليزي، فيزياء"></div><div class="field"><label for="signupTeacherStage">المرحلة الدراسية</label><select id="signupTeacherStage"><option value="">اختر المرحلة</option><option>ابتدائية</option><option>متوسطة</option><option>إعدادية</option><option>جامعية</option><option>دورات عامة ومهنية</option><option>أكثر من مرحلة</option></select></div><div class="field"><label for="signupTeacherInstitution">المدرسة أو المؤسسة (اختياري)</label><input id="signupTeacherInstitution" maxlength="120" placeholder="اسم المدرسة أو المعهد"></div></div>
 <div id="signupStadiumFields" class="panel hidden" style="margin:10px 0;padding:13px;background:#082747;border:1px solid #d9ae45"><strong style="color:#ffd36b">بيانات الملعب</strong><p class="muted" style="color:#d8e7f7!important;margin:5px 0 10px">أدخل تفاصيل ملعبك ليُضاف إلى دليل الملاعب بعد إنشاء الحساب، ويظل الإعلان قيد المراجعة حتى اعتماد الإدارة.</p><div class="field"><label for="signupStadiumName">اسم الملعب</label><input id="signupStadiumName" maxlength="100" placeholder="مثال: ملعب الأبطال"></div><div class="field"><label for="signupStadiumType">نوع الملعب</label><select id="signupStadiumType"><option value="seven">سباعي</option><option value="six">سداسي</option></select></div><div class="field"><label for="signupStadiumGovernorate">المحافظة</label><input id="signupStadiumGovernorate" maxlength="50" placeholder="مثال: الأنبار"></div><div class="field"><label for="signupStadiumCity">المدينة / المنطقة</label><input id="signupStadiumCity" maxlength="80" placeholder="مثال: الرمادي"></div><div class="field"><label for="signupStadiumAddress">العنوان التفصيلي</label><input id="signupStadiumAddress" maxlength="180" placeholder="اسم الشارع أو أقرب نقطة دالة"></div><div class="field"><label for="signupStadiumPhone">رقم التواصل</label><input id="signupStadiumPhone" type="tel" maxlength="30" placeholder="07xxxxxxxxx"></div><div class="field"><label for="signupStadiumPrice">سعر الساعة بالدينار العراقي</label><input id="signupStadiumPrice" type="number" min="1000" max="500000" step="500" placeholder="مثال: 25000"></div><div class="field"><label for="signupStadiumDescription">وصف ومميزات الملعب</label><textarea id="signupStadiumDescription" maxlength="500" placeholder="الإضاءة، العشب، غرف تبديل الملابس، المرافق..."></textarea></div></div>
-<div id="signupRecaptcha"></div>
+   <div class="auth-provider-list kulshi-social-icons" role="group" aria-label="تسجيل الدخول عبر الشبكات الاجتماعية">
+    <button class="auth-provider facebook" id="facebookLoginBtn" type="button" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-8.2h2.8l.4-3.2h-3.2V7.5c0-.9.3-1.5 1.6-1.5h1.7V3.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H7.3v3.2h2.8V21z"/></svg></button>
+    <a class="auth-provider whatsapp" id="whatsappLoginBtn" href="https://wa.me/qr/AQ667FF66V7HF1" target="_blank" rel="noopener noreferrer" aria-label="التواصل عبر WhatsApp" title="التواصل عبر WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a9.7 9.7 0 0 0-8.4 14.5L2.3 22l5.7-1.3A10 10 0 1 0 12 2m0 17.9a8 8 0 0 1-4.1-1.1l-.3-.2-3.4.8.9-3.3-.2-.3A8 8 0 1 1 12 19.9m4.4-6c-.2-.1-1.4-.7-1.6-.8s-.4-.1-.5.1-.6.8-.8 1-.3.2-.5.1a6.5 6.5 0 0 1-1.9-1.2 7.2 7.2 0 0 1-1.3-1.6c-.1-.2 0-.3.1-.4l.4-.5.2-.4c.1-.1 0-.3 0-.4l-.7-1.7c-.2-.4-.4-.4-.5-.4h-.5c-.2 0-.4.1-.6.3s-.8.8-.8 1.9.8 2.2.9 2.4a9.4 9.4 0 0 0 3.6 3.2c.5.2.9.4 1.2.5.5.2 1 .2 1.3.1.4-.1 1.4-.6 1.6-1.1s.2-1 .1-1.1-.2-.2-.4-.3"/></svg></a>
+    <a class="auth-provider instagram" id="instagramLoginBtn" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="فتح Instagram" title="فتح Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.8" r="1.2" fill="currentColor"/></svg></a>
+    <!-- Instagram and WhatsApp are contact shortcuts, not authentication providers. -->
+
+   </div>
+
+   <div id="signupRecaptcha"></div>
    <div id="signupOtpArea" class="hidden"><div class="field"><label for="signupPhoneCode">رمز التحقق المرسل إلى هاتفك</label><input id="signupPhoneCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="أدخل الرمز المكوّن من 6 أرقام"></div></div>
    <button class="primary full auth-login" id="signupSubmitBtn" type="submit">إنشاء الحساب / إرسال رمز التحقق</button>
-   <button class="smalllink auth-link" id="showLoginBtn" type="button">لديك حساب؟ تسجيل الدخول</button>
+   <button class="smalllink auth-link" id="showLoginBtn" type="button">لديك حساب بالفعل؟ تسجيل الدخول</button>
   </form>
   <p id="authMessage" class="auth-message" aria-live="polite">🔒 أمان حسابك وبياناتك أولويتنا</p>
    <section id="appDownloadQrPanel" class="app-download-qr" aria-labelledby="appDownloadQrTitle">
@@ -3616,7 +3638,7 @@ async function registerAccount(event){
    await user.sendEmailVerification();
   }
   await user.updateProfile({displayName:name});
-  const userData={uid:user.uid,displayName:name,email:method==="email"?email:"",phone:method==="phone"?phone:(professionalRole?traderPhone:role==="taxi"?taxiPhone:""),verificationMethod:method,phoneVerified:method==="phone",emailVerified:method==="email"?false:null,accountType:({trader:"trader_pending",office:"office_pending",doctor:"doctor_pending",pharmacy:"pharmacy_pending",taxi:"taxi_pending",teacher:"teacher_pending",stadium:"stadium_pending"})[role]||"consumer",requestedRole:role,...(teacherRole?{teacherSubject,teacherStage,teacherInstitution}:{}),...(stadiumRole?{stadiumName,stadiumType,stadiumGovernorate,stadiumCity,stadiumAddress,stadiumPhone,stadiumPricePerHourIQD:stadiumPrice,stadiumDescription}:{}),capabilities:role==="taxi"?["taxi_delivery","delivery"]:["request","purchase","delivery"],...(professionalRole?{shopName,phone:traderPhone,governorate,city,businessActivity,roleSpecificDetail}:{}),...(role==="taxi"?{taxiVehicle,taxiPlate,taxiGovernorate,taxiCity,phone:taxiPhone,subscriptionStatus:"inactive"}:{}),createdAt:firebase.firestore.FieldValue.serverTimestamp()};
+  const userData={uid:user.uid,displayName:name,email:method==="email"?email:"",phone:method==="phone"?phone:(professionalRole?traderPhone:role==="taxi"?taxiPhone:""),verificationMethod:method,phoneVerified:method==="phone",emailVerified:method==="email"?false:null,accountType:({manager:"manager_pending",student:"student_pending"})[role]||"consumer",requestedRole:role,...(teacherRole?{teacherSubject,teacherStage,teacherInstitution}:{}),...(stadiumRole?{stadiumName,stadiumType,stadiumGovernorate,stadiumCity,stadiumAddress,stadiumPhone,stadiumPricePerHourIQD:stadiumPrice,stadiumDescription}:{}),capabilities:role==="taxi"?["taxi_delivery","delivery"]:["request","purchase","delivery"],...(professionalRole?{shopName,phone:traderPhone,governorate,city,businessActivity,roleSpecificDetail}:{}),...(role==="taxi"?{taxiVehicle,taxiPlate,taxiGovernorate,taxiCity,phone:taxiPhone,subscriptionStatus:"inactive"}:{}),createdAt:firebase.firestore.FieldValue.serverTimestamp()};
   await db.collection("users").doc(user.uid).set(userData,{merge:true});
   let stadiumListingLinked=false;
   if(stadiumRole){try{await db.collection("stadiums").add({ownerUid:user.uid,name:stadiumName,fieldType:stadiumType,governorate:stadiumGovernorate,city:stadiumCity,address:stadiumAddress,phone:stadiumPhone,pricePerHourIQD:stadiumPrice,description:stadiumDescription,published:false,createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});stadiumListingLinked=true;}catch(stadiumError){console.error("Stadium profile listing:",stadiumError);}}
@@ -3627,7 +3649,7 @@ async function registerAccount(event){
    message.textContent=stadiumRole?(stadiumListingLinked?"تم تأكيد الحساب وإضافة ملعبك إلى قائمة مراجعة الإدارة.":"تم تأكيد الحساب وحفظ بيانات الملعب؛ يمكنك إرسال الإعلان من صفحة الملاعب."): "تم تأكيد رقم الهاتف وإنشاء حسابك بنجاح." ;
   }else{
    await auth.signOut();
-   message.textContent=stadiumRole?(stadiumListingLinked?"تم إنشاء حساب صاحب الملعب وإضافة الملعب إلى قائمة المراجعة. سيظهر بعد اعتماد الإدارة.":"تم إنشاء حساب صاحب الملعب وحفظ التفاصيل؛ يمكنك إعادة إرسال إعلان الملعب من صفحة الملاعب بعد الدخول."):teacherRole?"تم إنشاء حساب المدرس وإرسال رسالة التحقق. بعد تأكيد الحساب ستظهر لك أدوات التدريس وإدارة الطلاب.":professionalRole?("تم إنشاء حساب "+({trader:"التاجر",office:"مكتب الاستنساخ",doctor:"الدكتور",pharmacy:"الصيدلية"}[role])+" وإرسال رسالة التحقق. يمكنك اختيار اشتراك حسابك بعد تأكيد الحساب."):role==="taxi"?"تم إنشاء حساب التكسي وإرسال رسالة التحقق.":"تم إنشاء حساب الزبون وإرسال رسالة التحقق. افتح الرسالة وأكّد بريدك ثم سجّل الدخول."; 
+   message.textContent=role==="manager"?"تم إنشاء الحساب كطلب صلاحية مدير. ستبقى صلاحيات الإدارة موقوفة حتى اعتماد المسؤول.":role==="student"?"تم إنشاء حساب الطالب وإرسال رسالة التحقق. بعد تأكيد البريد يمكنك متابعة الدخول الطلابي.":stadiumRole?(stadiumListingLinked?"تم إنشاء حساب صاحب الملعب وإضافة الملعب إلى قائمة المراجعة. سيظهر بعد اعتماد الإدارة.":"تم إنشاء حساب صاحب الملعب وحفظ التفاصيل؛ يمكنك إعادة إرسال إعلان الملعب من صفحة الملاعب بعد الدخول."):teacherRole?"تم إنشاء حساب المدرس وإرسال رسالة التحقق. بعد تأكيد الحساب ستظهر لك أدوات التدريس وإدارة الطلاب.":professionalRole?("تم إنشاء حساب "+({trader:"التاجر",office:"مكتب الاستنساخ",doctor:"الدكتور",pharmacy:"الصيدلية"}[role])+" وإرسال رسالة التحقق. يمكنك اختيار اشتراك حسابك بعد تأكيد الحساب."):role==="taxi"?"تم إنشاء حساب التكسي وإرسال رسالة التحقق.":"تم إنشاء حساب الزبون وإرسال رسالة التحقق. افتح الرسالة وأكّد بريدك ثم سجّل الدخول."; 
    $("signupSubmitBtn").textContent="إنشاء الحساب وإرسال رسالة التحقق";
   }
  }catch(error){
@@ -3638,6 +3660,7 @@ async function registerAccount(event){
   if(method==="phone"&&!signupPhoneConfirmation){if(signupRecaptcha){try{signupRecaptcha.clear();}catch(_){}signupRecaptcha=null;}$("signupOtpArea").classList.add("hidden");$("signupPhoneCode").value="";}
  }finally{accountRegistrationInProgress=false;button.disabled=false;refreshSignupVerificationUI();}
 }
+document.addEventListener("click",function(event){const button=event.target.closest("#signupTogglePasswordBtn");if(!button)return;const input=document.getElementById("signupPassword");if(!input)return;const reveal=input.type==="password";input.type=reveal?"text":"password";button.setAttribute("aria-pressed",String(reveal));button.setAttribute("aria-label",reveal?"إخفاء كلمة المرور":"إظهار كلمة المرور");});
 window.registerAccount = registerAccount;
 window.refreshSignupVerificationUI = refreshSignupVerificationUI;
 async function sendLoginPhoneCode(){
