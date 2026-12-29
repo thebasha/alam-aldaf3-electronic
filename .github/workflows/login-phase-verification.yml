@@ -24,6 +24,8 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Build web assets
         run: npm run build:web
+      - name: Run login phase regression tests
+        run: node --test tests/login-phase.test.js
       - name: Run UI regression tests
         run: npm run test:ui
       - name: Run V2 regression tests
