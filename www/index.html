@@ -1258,16 +1258,29 @@ body:has(#loginView:not(.hidden)) .auth-message{color:#e4d6b8}
 
  </section>
 <section id="mainSectionsPage" class="page" dir="rtl">
- <div class="section-head"><h3>📚 الأقسام الرئيسية</h3><span class="muted">اختر القسم لفتح صفحته</span></div>
- <div class="main-sections-grid">
-  <button class="main-section-card" type="button" onclick="showPage('doctorDirectoryPage');directory('doctor')"><span>🩺</span><strong>قسم الأطباء</strong><small>اختصاصات الأطباء والعيادات والحجوزات</small></button>
-  <button class="main-section-card" type="button" onclick="openCommunityListings('trader')"><span>🏪</span><strong>قسم التجار</strong><small>متاجر ومنتجات وعروض التجار</small></button>
-  <button class="main-section-card" type="button" onclick="openCommunityListings('office')"><span>🏢</span><strong>قسم المكاتب والمحال</strong><small>المكاتب والخدمات والمحلات</small></button>
-  <button class="main-section-card" type="button" onclick="showPage('alamWorkTransportPage');setTimeout(()=>document.querySelector('[data-aw-mode=jobs]')?.click(),100)"><span>💼</span><strong>قسم العمل</strong><small>وظائف وفرص عمل وطلبات توظيف</small></button>
-  <button class="main-section-card" type="button" onclick="showPage('transport')"><span>🚕</span><strong>قسم التكسي والنقل</strong><small>تكسي وتوصيل ونقل أشخاص وبضائع</small></button>
-  <button class="main-section-card" type="button" onclick="showPage('customer-ads')"><span>🛍️</span><strong>المتجر المختلط</strong><small>مساحة موحدة للمنتجات والإعلانات</small></button>
+ <div class="section-head"><h3>📱 الأقسام الرئيسية</h3><span class="muted">كل قسم تطبيق مستقل — اختر للدخول</span></div>
+ <div class="phone-section-grid kulshi-main-app-drawer" aria-label="تطبيقات الأقسام الرئيسية">
+  <button class="phone-section-icon" type="button" data-section-app="health" onclick="showPage('doctorDirectoryPage');directory('doctor')"><span>🩺</span><b>الأطباء والصحة</b></button>
+  <button class="phone-section-icon" type="button" data-section-app="education" onclick="showPage('profile');setTimeout(()=>{const p=document.getElementById('teacherClassroomPanel');if(p){p.classList.remove('hidden');p.scrollIntoView({behavior:'smooth',block:'start'});}},250)"><span>🎓</span><b>التعليم والتدريس</b></button>
+  <button class="phone-section-icon" type="button" data-section-app="commerce" onclick="openCommunityListings('trader')"><span>🛍️</span><b>التجارة والأسواق</b></button>
+  <button class="phone-section-icon" type="button" data-section-app="offices" onclick="openCommunityListings('office')"><span>🏢</span><b>المكاتب والخدمات</b></button>
+  <button class="phone-section-icon" type="button" data-section-app="sports" onclick="showPage('stadiumsPage');window.loadStadiumsPage&&window.loadStadiumsPage()"><span>⚽</span><b>الرياضة والملاعب</b></button>
+  <button class="phone-section-icon" type="button" data-section-app="restaurants" onclick="showPage('customer-ads');setTimeout(()=>document.querySelector('#homeListingTabs [data-home-cat=food]')?.click(),120)"><span>🍽️</span><b>المطاعم والأطعمة</b></button>
+  <button class="phone-section-icon" type="button" data-section-app="posts" onclick="showPage('fridayMarketPage')"><span>📰</span><b>الإعلانات والمنشورات</b></button>
+  <button class="phone-section-icon" type="button" data-section-app="electronics" onclick="showPage('customer-ads');setTimeout(()=>document.querySelector('#homeListingTabs [data-home-cat=accessories]')?.click(),120)"><span>📱</span><b>الإلكترونيات والهواتف</b></button>
+  <button class="phone-section-icon" type="button" data-section-app="vehicles" onclick="showPage('customer-ads');setTimeout(()=>document.querySelector('#homeListingTabs [data-home-cat=vehicles]')?.click(),120)"><span>🚗</span><b>السيارات والدراجات</b></button>
+  <button class="phone-section-icon" type="button" data-section-app="property" onclick="showPage('customer-ads');setTimeout(()=>document.querySelector('#homeListingTabs [data-home-cat=property]')?.click(),120)"><span>🏠</span><b>العقارات والمنازل</b></button>
+  <button class="phone-section-icon" type="button" data-section-app="energy" onclick="showPage('customer-ads');setTimeout(()=>{const t=document.querySelector('#homeListingTabs [data-home-cat=electrical],#homeListingTabs [data-home-cat=solar]');if(t)t.click();else{const q=document.getElementById('homeListingSearch');if(q){q.value='الكهرباء والطاقة الشمسية';q.dispatchEvent(new Event('input',{bubbles:true}));}}},120)"><span>☀️</span><b>الكهرباء والطاقة الشمسية</b></button>
+  <button class="phone-section-icon" type="button" data-section-app="cosmetics" onclick="showPage('customer-ads');setTimeout(()=>document.querySelector('#homeListingTabs [data-home-cat=cosmetics]')?.click(),120)"><span>💄</span><b>مستحضرات التجميل</b></button>
+  <button class="phone-section-icon" type="button" data-section-app="construction" onclick="showPage('customer-ads');setTimeout(()=>document.querySelector('#homeListingTabs [data-home-cat=construction]')?.click(),120)"><span>🧱</span><b>المواد الإنشائية</b></button>
+  <button class="phone-section-icon" type="button" data-section-app="games" onclick="showPage('gamesSectionPage')"><span>🎮</span><b>الشحن والألعاب</b></button>
+  <button class="phone-section-icon" type="button" data-section-app="promotion" onclick="showPage('promotionSectionPage')"><span>📣</span><b>الرشق والترويج</b></button>
+  <button class="phone-section-icon" type="button" data-section-app="clothing" onclick="showPage('customer-ads');setTimeout(()=>{const q=document.getElementById('homeListingSearch');if(q){q.value='ملابس وإكسسوارات رجال ونساء';q.dispatchEvent(new Event('input',{bubbles:true}));}},120)"><span>👕</span><b>الملابس والإكسسوارات</b></button>
+  <button class="phone-section-icon" type="button" data-section-app="government" onclick="showPage('customer-ads');setTimeout(()=>{const q=document.getElementById('homeListingSearch');if(q){q.value='خدمات حكومية';q.dispatchEvent(new Event('input',{bubbles:true}));}},120)"><span>🏛️</span><b>دوائر الحكومة</b></button>
+  <button class="phone-section-icon" type="button" data-section-app="jobs" onclick="showPage('alamWorkTransportPage');setTimeout(()=>document.querySelector('[data-aw-mode=jobs]')?.click(),120)"><span>💼</span><b>العمل والوظائف</b></button>
+  <button class="phone-section-icon" type="button" data-section-app="pets" onclick="showPage('customer-ads');setTimeout(()=>document.querySelector('#homeListingTabs [data-home-cat=pets]')?.click(),120)"><span>🐾</span><b>الحيوانات الأليفة</b></button>
+  <button class="phone-section-icon kulshi-section-coming" type="button" disabled aria-disabled="true" title="الميزة غير مفعلة في النسخة الحالية"><span>📡</span><b>KULSHI MESH</b><small>قيد التجهيز</small></button>
  </div>
- <div class="notice" style="margin-top:14px">لكل قسم صفحة مستقلة، ويمكن الرجوع إلى الأقسام من هذا المكان في أي وقت.</div>
 </section>
 <section id="communityListingsPage" class="page"><div class="section-head"><h3 id="communityListingsTitle">قسم التجار</h3><button class="secondary" type="button" onclick="showPage('home')">الرئيسية</button></div><p id="communityListingsIntro" class="muted"></p><div class="store-search"><input id="communityListingsSearch" type="search" placeholder="ابحث بالاسم أو المنتج أو المنطقة"></div><div id="communityCategoryTabs" class="store-tabs"></div><div id="communityListingsResults" class="list"></div></section><section id="officeCommunityListingsPage" class="page"><div class="section-head"><h3 id="officeCommunityListingsTitle">قسم المحال والمكاتب</h3><button class="secondary" type="button" onclick="showPage('home')">الرئيسية</button></div><p id="officeCommunityListingsIntro" class="muted"></p><div class="store-search"><input id="officeCommunityListingsSearch" type="search" placeholder="ابحث باسم المحل أو الخدمة أو المنطقة"></div><div id="officeCommunityCategoryTabs" class="store-tabs"></div><div id="officeCommunityListingsResults" class="list"></div></section><section id="store" class="page" aria-hidden="true">
   <div class="hidden" aria-hidden="true">
@@ -1761,13 +1774,13 @@ body:has(#loginView:not(.hidden)) .auth-message{color:#e4d6b8}
  <div class="field"><label data-i="phoneRef">رقم الهاتف أو مرجع العملية</label><input id="walletReference" maxlength="120"></div>
  <button class="primary full" id="sendWalletRequest" data-i="sendRequest">إرسال الطلب</button></div>
 </div>
-<nav id="nav" class="nav hidden" aria-label="التنقل الرئيسي"><div class="navinner">
-  <button id="alamBottomBackButton" type="button" aria-label="رجوع" title="رجوع" onclick="goBackPage()"><span aria-hidden="true">→</span><b>رجوع</b></button>
-  <button class="active" data-go="home" type="button"><span aria-hidden="true">⌂</span><b>الرئيسية</b></button>
-  <button data-go="mainSectionsPage" type="button"><span aria-hidden="true">▦</span><b>الأقسام</b></button>
-  <button data-go="customer-ads" type="button"><span aria-hidden="true">🛍️</span><b>المتجر</b></button>
-  <button data-go="fridayMarketPage" type="button"><span aria-hidden="true">📰</span><b>المنشورات</b></button>
-  <button data-go="profile" type="button"><span aria-hidden="true">👤</span><b>حسابي</b></button>
+<nav id="nav" class="nav hidden" aria-label="التنقل الرئيسي"><div class="navinner" dir="rtl">
+  <button type="button" onclick="goBackPage()" aria-label="رجوع" title="رجوع"><span>↩</span><b>رجوع</b></button>
+  <button type="button" data-go="mainSectionsPage" aria-label="القائمة"><span>▦</span><b>القائمة</b></button>
+  <button type="button" data-go="customer-ads" aria-label="المنتجات"><span>🛍️</span><b>المنتجات</b></button>
+  <button type="button" data-go="bookings" aria-label="الحجوزات"><span>📅</span><b>الحجوزات</b></button>
+  <button type="button" data-go="transport" aria-label="التكسي"><span>🚕</span><b>التكسي</b></button>
+  <button type="button" data-go="orders" aria-label="الطلبات"><span>📦</span><b>الطلبات</b></button>
  </div></nav>
 
 <div class="quick-tools" aria-label="أدوات مساعدة">
@@ -3344,12 +3357,13 @@ body:has(#appView:not(.hidden)) .basha-side-tools{display:flex}
 <script id="compact-navigation-script">
 (function(){
  const groups=[
-  {title:"الإدارة",icon:"🛡️",items:[["لوحة المدير","action:admin"],["تعديل ترتيب الأقسام","services"],["إدارة الإعلانات","alam-ad-manager"],["إدارة الاشتراكات","adminSubscriptionPricingPanel"]],admin:true},
-  {title:"التجارة والبيع",icon:"🛍️",items:[["نشر منتج","publish"],["المتجر","store"],["قطع الغيار","spareParts"]]},
-  {title:"الطلبات والمشتريات",icon:"📦",items:[["الطلبات","orders"],["سلة المشتريات","cart"],["مشترياتي والفواتير","bashaPurchaseHistory"]]},
-  {title:"الخدمات والتنقل",icon:"🚕",items:[["الخدمات","services"],["النقل والتوصيل","transport"]]},
-  {title:"الحسابات والاشتراكات",icon:"💳",items:[["المحفظة","wallet"],["الاشتراك","traderSubscriptionCard"],["الفواتير","bashaPurchaseHistory"]]},
-  {title:"الدعم والتواصل",icon:"🎧",items:[["الدعم","action:support"],["الشكاوى والمقترحات","action:feedback"],["دعوة الأصدقاء","action:invite"],["حول التطبيق","action:about"]]}
+  {title:"الملف الشخصي",icon:"👤",items:[["عرض الملف الشخصي","profile"],["تعديل بيانات الحساب","profile"],["منتجاتي وإعلاناتي","myStoreProducts"],["الغرف التعليمية والطلاب","teacherClassroomPanel"]]},
+  {title:"كشف الحساب والمحفظة",icon:"👛",items:[["كشف الحساب","wallet"],["المحفظة الرقمية وحركاتها","wallet"],["الطلبات والمعاملات","orders"],["سلة المشتريات","cart"]]},
+  {title:"البيع والشراء",icon:"🛍️",items:[["مشترياتي وفواتيري","bashaPurchaseHistory"],["المبيعات والمنتجات المنشورة","myStoreProducts"],["نشر منتج أو إعلان","publish"],["تصفح المنتجات","customer-ads"]]},
+  {title:"الأقسام وترتيبها",icon:"▦",items:[["قائمة الأقسام الرئيسية","mainSectionsPage"],["ترتيب الأقسام والتصنيفات","services"]]},
+  {title:"إعدادات التطبيق والملف",icon:"⚙️",items:[["إعدادات الملف الشخصي","profile"],["إعدادات التطبيق","action:settings"],["معلومات التطبيق والشعارات","action:about"]]},
+  {title:"الدعم والإشعارات",icon:"🔔",items:[["التنبيهات والتحديثات","bashaUpdatesPage"],["الدعم الفني","action:support"],["الشكاوى والمقترحات","action:feedback"],["دعوة الأصدقاء","action:invite"]]},
+  {title:"الإدارة",icon:"🛡️",items:[["مركز إدارة التطبيق","action:admin"],["إدارة الإعلانات","alam-ad-manager"],["إدارة الاشتراكات","adminSubscriptionPricingPanel"]],admin:true}
  ];
  const orderKey="alam_fb_menu_group_order_v1";
  const itemKey=id=>"alam_fb_menu_items_"+id+"_v1";
@@ -8735,6 +8749,34 @@ window.loadStadiumsPage=loadStadiumsPage;
  strip.innerHTML='<div><span>🩺</span><b>الأطباء</b></div><div><span>🏪</span><b>التجار</b></div><div><span>🏢</span><b>المكاتب</b></div><div><span>🚕</span><b>العمل والتاكسي</b></div><div><span>🛍️</span><b>المختلط</b></div>';
 })();
 </script>
+<style id="kulshi-final-layout-only-20261229">
+/* Layout-only update: preserve existing business logic, Firebase data and account flows. */
+#appView #mainSectionsPage.page.active{display:block!important;padding:12px 10px calc(92px + env(safe-area-inset-bottom))!important}
+#appView #mainSectionsPage .kulshi-main-app-drawer{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:11px!important;direction:rtl!important;align-items:stretch!important}
+#appView #mainSectionsPage .phone-section-icon{min-width:0!important;min-height:104px!important;padding:10px 5px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:8px!important;border:1px solid #dce6f2!important;border-radius:17px!important;background:linear-gradient(155deg,#fff,#f3f7fd)!important;color:#17365a!important;box-shadow:0 4px 14px #173e6812!important;text-align:center!important}
+#appView #mainSectionsPage .phone-section-icon>span{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:#e7f0ff;font-size:27px}
+#appView #mainSectionsPage .phone-section-icon>b{font-size:11px!important;line-height:1.4!important;font-weight:800!important}
+#appView #mainSectionsPage .phone-section-icon>small{font-size:9px;color:#718096}
+#appView #mainSectionsPage .phone-section-icon:active{transform:scale(.97)}
+#appView #mainSectionsPage .kulshi-section-coming{opacity:.65;cursor:not-allowed}
+#appView #home .kulshi-sections-box,#appView #home #kulshiHomeSubcategoryRail{display:none!important}
+#appView #home #kulshiHomeCategoryGrid{visibility:hidden!important;height:0!important;max-height:0!important;min-height:0!important;overflow:hidden!important;margin:0!important;padding:0!important;border:0!important}
+#nav .navinner{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:2px!important;width:100%;max-width:1100px}
+#nav .navinner>button{min-width:0!important;padding:6px 2px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;border-radius:11px!important;font-size:10px!important;white-space:nowrap}
+#nav .navinner>button>span{font-size:19px!important;line-height:22px!important}
+#nav .navinner>button>b{font-size:9px!important;font-weight:800!important}
+#nav .navinner>button.active{color:#1767c5!important;background:#eaf2ff!important}
+#bashaDrawer .kulshi-drawer-scroll{padding-bottom:12px}
+#bashaDrawer .basha-accordion{margin:7px 0!important;border:1px solid #ffffff20!important;border-radius:13px!important;overflow:hidden!important;background:#ffffff08!important}
+#bashaDrawer .basha-accordion-toggle{min-height:47px!important;padding:10px 12px!important;font-size:13px!important}
+#bashaDrawer .basha-accordion-panel{padding:4px 8px 8px!important}
+#bashaDrawer .basha-accordion-panel button{min-height:39px!important;font-size:12px!important}
+#bashaSideTools{direction:rtl!important}
+#bashaSideTools #bashaMenuToggle{order:1!important}
+#bashaSideTools #bashaTopNotifications{order:2!important}
+@media(max-width:380px){#appView #mainSectionsPage .kulshi-main-app-drawer{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}#appView #mainSectionsPage .phone-section-icon{min-height:96px!important}#nav .navinner>button>b{font-size:8px!important}}
+@media(min-width:760px){#appView #mainSectionsPage .kulshi-main-app-drawer{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:14px!important}}
+</style>
 </body>
 
 <style id="alam-home-main-sections-unified-v4">
