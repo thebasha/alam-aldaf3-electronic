@@ -10,6 +10,8 @@ let listenersRegistered = false;
 let retryTimer = null;
 let responseTimer = null;
 let initialized = false;
+let bannerRequested = false;
+let stopPromise = null;
 let consentConfigurationMissing = false;
 
 function setAdStatus(message, isError = false) {
@@ -49,10 +51,14 @@ async function stopBannerOutsideHome() {
   if (retryTimer) clearTimeout(retryTimer);
   retryTimer = null;
   clearResponseTimer();
-  document.body.classList.remove('alam-admob-banner-active');
-  if (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) {
+  if (!bannerRequested && !document.body.classList.contains('alam-admob-banner-active')) return;
+  if (stopPromise) return stopPromise;
+  stopPromise = (async () => {
+    document.body.classList.remove('alam-admob-banner-active');
     try { await AdMob.hideBanner(); } catch (error) { console.info('AdMob: banner already hidden or unavailable.', error); }
-  }
+    bannerRequested = false;
+  })();
+  try { await stopPromise; } finally { stopPromise = null; }
 }
 
 function syncBannerWithPage() {
@@ -144,6 +150,11 @@ async function startAdMob() {
         margin: 78,
         isTesting: false
       });
+      bannerRequested = true;
+      if (!isHomePageActive()) {
+        await stopBannerOutsideHome();
+        return false;
+      }
       console.info('AdMob: showBanner request sent (production mode).');
       clearResponseTimer();
       responseTimer = setTimeout(() => {
