@@ -10631,11 +10631,28 @@ window.addEventListener("pageshow",init);
  function install(){
   isolateAdminFromProfile();
   createPrivateRoom();
+ }
+ function installInitial(){
+  install();
+  // Scan the existing page once. Do not rescan the entire document for every
+  // character-data mutation; that caused repeated full-page TreeWalker work.
   hideTechnicalBranding(document.body);
  }
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install,{once:true});else install();
- const observer=new MutationObserver(()=>install());
- observer.observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",installInitial,{once:true});else installInitial();
+ let queued=false;
+ const observer=new MutationObserver(records=>{
+  // Sanitize only newly-added element subtrees. Text replacements are not
+  // observed, preventing the sanitizer from retriggering itself.
+  for(const record of records){
+   for(const node of record.addedNodes){
+    if(node&&node.nodeType===Node.ELEMENT_NODE)hideTechnicalBranding(node);
+   }
+  }
+  if(queued)return;
+  queued=true;
+  window.requestAnimationFrame(()=>{queued=false;install();});
+ });
+ observer.observe(document.documentElement,{childList:true,subtree:true});
  window.setTimeout(()=>observer.disconnect(),30000);
 })();
 </script>
