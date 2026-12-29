@@ -10,7 +10,6 @@ on:
       - "firestore.rules"
       - "firebase.json"
       - "package.json"
-      - "package-lock.json"
       - ".github/workflows/validate-v2.yml"
   pull_request:
     paths:
@@ -20,7 +19,6 @@ on:
       - "firestore.rules"
       - "firebase.json"
       - "package.json"
-      - "package-lock.json"
   workflow_dispatch:
 
 permissions:
@@ -36,7 +34,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-                - name: Install dependencies
+      - name: Install dependencies
         run: npm install --ignore-scripts --no-audit --no-fund
       - name: Run V2 contract tests
         run: npm run test:v2
