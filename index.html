@@ -1696,6 +1696,38 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
 <link rel="stylesheet" href="./kulshi-home-frame.css?v=20261226-1">
  <link rel="stylesheet" href="kulshi-header-shell-fix.css?v=1">
  <link rel="stylesheet" href="kulshi-jobs-page.css?v=1">
+<style id="kulshi-auth-stage-polish-v1">
+/* Login and account creation: presentation-only refinements.
+   Existing Firebase handlers, field IDs, role values and validation remain unchanged. */
+body:has(#loginView:not(.hidden)) .kulshi-login-clean-brand,
+body:has(#loginView:not(.hidden)) .kulshi-home-heading{display:none!important}
+body:has(#loginView:not(.hidden)) #loginView{box-sizing:border-box;width:100%;max-width:700px;margin-inline:auto;padding:clamp(10px,3vw,22px)!important}
+body:has(#loginView:not(.hidden)) #loginView .auth-card{box-sizing:border-box;width:100%;max-width:100%;margin-inline:auto}
+body:has(#loginView:not(.hidden)) #loginView .auth-title{text-align:center;margin-bottom:18px}
+body:has(#loginView:not(.hidden)) #loginView .auth-title h2{letter-spacing:-.2px}
+body:has(#loginView:not(.hidden)) #loginView .field{margin-block:12px}
+body:has(#loginView:not(.hidden)) #loginView .field input,
+body:has(#loginView:not(.hidden)) #loginView .field select,
+body:has(#loginView:not(.hidden)) #loginView .field textarea{box-sizing:border-box;width:100%;min-height:49px;border-radius:13px;transition:border-color .16s ease,box-shadow .16s ease}
+body:has(#loginView:not(.hidden)) #loginView .field input:focus-visible,
+body:has(#loginView:not(.hidden)) #loginView .field select:focus-visible,
+body:has(#loginView:not(.hidden)) #loginView .field textarea:focus-visible{outline:3px solid #4ca6ff66;outline-offset:1px;border-color:#1474dc}
+body:has(#loginView:not(.hidden)) #signUpPanel .auth-title{margin-bottom:16px}
+body:has(#loginView:not(.hidden)) #signUpPanel label{font-weight:800}
+body:has(#loginView:not(.hidden)) #signUpPanel #signupRole{min-height:54px;border:2px solid #e0b62e;border-radius:14px;background-color:#fff;color:#102f61;font-weight:800}
+body:has(#loginView:not(.hidden)) #signUpPanel .panel{border-radius:15px!important}
+body:has(#loginView:not(.hidden)) #signUpPanel #signupSubmitBtn{min-height:52px;border-radius:14px;font-weight:900}
+body:has(#loginView:not(.hidden)) #loginView button:focus-visible{outline:3px solid #f2c52e;outline-offset:3px}
+@media(max-width:480px){
+ body:has(#loginView:not(.hidden)) #loginView{padding:8px 10px 18px!important}
+ body:has(#loginView:not(.hidden)) #loginView .auth-card{padding:15px!important;border-radius:19px!important}
+ body:has(#loginView:not(.hidden)) #loginView .auth-title h2{font-size:22px}
+ body:has(#loginView:not(.hidden)) #signUpPanel .panel{padding:10px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ body:has(#loginView:not(.hidden)) #loginView *{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
+</style>
 </head>
 <body>
 <style id="sadaqa-shortcut-style">
