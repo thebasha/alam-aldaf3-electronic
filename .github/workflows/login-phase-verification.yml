@@ -1,0 +1,30 @@
+name: Login phase verification
+
+on:
+  push:
+    branches:
+      - rebuild/login-first-2026-12-29
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-login-phase:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out branch
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Build web assets
+        run: npm run build:web
+      - name: Run UI regression tests
+        run: npm run test:ui
+      - name: Run V2 regression tests
+        run: npm run test:v2
