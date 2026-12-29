@@ -290,7 +290,9 @@ body:has(#appView:not(.hidden)) #kulshiOfficialDock{display:grid}
 #kulshiSchoolRoleGate .school-gate-head h2{margin:10px 0 4px;font-size:22px;color:#0b2d50;font-weight:900}
 #kulshiSchoolRoleGate .school-gate-head p{margin:0;color:#60778e;font-size:12px;line-height:1.7}
 #kulshiSchoolRoleGate .school-role-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-#kulshiSchoolRoleGate .school-role-card{min-width:0;min-height:104px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid #cbdceb;border-radius:15px;background:#fff;color:#123b62;box-shadow:0 3px 10px #16395b0b}
+#kulshiSchoolRoleGate .school-role-card{position:relative;z-index:1;min-width:0;min-height:104px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid #cbdceb;border-radius:15px;background:#fff;color:#123b62;box-shadow:0 3px 10px #16395b0b;pointer-events:auto;touch-action:manipulation;opacity:1;-webkit-tap-highlight-color:transparent}
+#kulshiSchoolRoleGate .school-gate-head h2,#kulshiSchoolRoleGate .school-gate-head p{opacity:1!important;visibility:visible!important}
+#kulshiSchoolRoleGate .school-role-card:disabled{opacity:1!important;cursor:pointer}
 #kulshiSchoolRoleGate .school-role-card:first-child{grid-column:1/-1;min-height:88px}
 #kulshiSchoolRoleGate .school-role-card>span{font-size:27px;line-height:1.1}
 #kulshiSchoolRoleGate .school-role-card>b{font-size:14px;font-weight:900}
