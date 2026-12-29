@@ -2339,6 +2339,20 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
   document.addEventListener("keydown",function(event){if(event.key==="Escape")dialog.classList.remove("open");});
  }
 })();
+/* Keep signup navigation responsive even if later Firebase/app initialization fails. */
+document.addEventListener("click",function(event){
+ const trigger=event.target.closest("#showSignupBtn");
+ if(!trigger)return;
+ event.preventDefault();
+ const login=document.getElementById("signInPanel");
+ const phone=document.getElementById("phoneLoginPanel");
+ const signup=document.getElementById("signUpPanel");
+ const message=document.getElementById("authMessage");
+ if(login)login.classList.add("hidden");
+ if(phone)phone.classList.add("hidden");
+ if(signup)signup.classList.remove("hidden");
+ if(message)message.textContent="اختر نوع الحساب وطريقة تأكيده.";
+},{capture:true});
 /* Navigation is deliberately independent of Firebase so menu taps still work if Firebase loading fails. */
 window.showPage = function(id){
  document.querySelectorAll(".page").forEach(function(page){page.classList.toggle("active",page.id===id);});
@@ -3649,7 +3663,7 @@ async function confirmLoginPhoneCode(){
  catch(e){console.error(e);message.textContent=e.code==="auth/invalid-verification-code"?"رمز التحقق غير صحيح.":e.code==="auth/code-expired"?"انتهت صلاحية الرمز. اطلب رمزاً جديداً.":"تعذر تسجيل الدخول: "+(e.message||e.code);}
  finally{button.disabled=false;}
 }
-$("showSignupBtn").addEventListener("click",()=>{$("signInPanel").classList.add("hidden");$("phoneLoginPanel").classList.add("hidden");$("signUpPanel").classList.remove("hidden");$("authMessage").textContent="اختر نوع الحساب وطريقة تأكيده.";refreshSignupRoleFields();});
+// Signup panel is handled by the early, Firebase-independent delegated listener.
 function refreshSignupRoleFields(){
  const role=$("signupRole").value,pro=["trader","office","doctor","pharmacy"].includes(role);
  $("signupTraderFields").classList.toggle("hidden",!pro);
