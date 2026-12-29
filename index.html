@@ -4329,11 +4329,10 @@ body:has(#loginView:not(.hidden)) .auth-message{margin:10px 0 0;padding-top:10px
   keep.hidden=false;
   keep.removeAttribute("aria-hidden");
  }
+ // Run once after the page markup is ready. Avoid observing the entire
+ // document: repeated full-page scans during Firebase rendering can stall
+ // slower phones and embedded Android WebViews.
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",keepOne,{once:true});else keepOne();
- if(typeof MutationObserver!=="undefined"){
-  const observer=new MutationObserver(keepOne);
-  observer.observe(document.documentElement,{childList:true,subtree:true});
- }
 })();
 </script>
 
