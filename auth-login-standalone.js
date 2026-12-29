@@ -194,8 +194,16 @@
 
   async function signIn() {
     if (busy) return;
-    const email = (byId("username")?.value || "").trim().toLowerCase();
+    const identifier = (byId("username")?.value || "").trim();
+    const email = identifier.toLowerCase();
     const password = byId("password")?.value || "";
+    if (identifier && !identifier.includes("@")) {
+      const phone = byId("loginPhone");
+      if (phone) phone.value = identifier;
+      showPanel("phoneLoginPanel");
+      status("للدخول برقم الهاتف، أدخل الرقم ثم اضغط «إرسال رمز التحقق».", "info");
+      return;
+    }
     if (!email || !password) {
       status("أدخل البريد الإلكتروني وكلمة المرور أولاً.", "error");
       if (!email) byId("username")?.focus();
@@ -296,6 +304,19 @@
       if (button) { button.disabled = false; button.removeAttribute("aria-busy"); }
     }
   }
+
+  // Accessible password visibility and member/manager selector.
+  document.addEventListener("click", function (event) {
+    const toggle = event.target && event.target.closest ? event.target.closest("#togglePasswordBtn") : null;
+    if (toggle) {
+      event.preventDefault(); event.stopImmediatePropagation();
+      const input = byId("password");
+      if (input) { const visible = input.type === "password"; input.type = visible ? "text" : "password"; toggle.textContent = visible ? "◉̸" : "◉"; toggle.setAttribute("aria-label", visible ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"); toggle.setAttribute("aria-pressed", visible ? "true" : "false"); }
+      return;
+    }
+    const member = event.target && event.target.closest ? event.target.closest("#memberModeBtn") : null;
+    if (member) { event.preventDefault(); event.stopImmediatePropagation(); member.classList.add("active"); member.setAttribute("aria-pressed","true"); byId("adminModeBtn")?.classList.remove("active"); byId("adminModeBtn")?.setAttribute("aria-pressed","false"); return; }
+  }, true);
 
   // Capture phase intentionally takes ownership before any legacy click handlers.
   document.addEventListener("click", function (event) {
