@@ -1672,19 +1672,22 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
 #loginView{position:relative;z-index:30;isolation:isolate}#loginView .auth-card{position:relative;z-index:31;overflow:visible}#loginView button,#loginView a,#loginView input{pointer-events:auto;touch-action:manipulation}#loginView .auth-role-switch{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 18px}#loginView .auth-role-switch button{min-height:58px;border:1px solid #4ba9ed;border-radius:14px;background:#0a376e;color:#fff;font-weight:800}#loginView .auth-role-switch button.active{background:linear-gradient(180deg,#ffe47c,#ffbd25);color:#08244a;border-color:#ffe47c}#loginView .password-control{display:flex;gap:7px;align-items:center}#loginView .password-control input{flex:1;min-width:0}#loginView #togglePasswordBtn{width:52px;min-width:52px;min-height:50px;border-radius:12px;background:#e6f3ff;color:#07356c;border:1px solid #8abce7;font-size:20px;font-weight:900}#loginView .auth-login,#loginView .auth-register,#kulshiLoginEntryActions button{min-height:54px;font-size:16px;font-weight:900;touch-action:manipulation}#kulshiLoginEntryActions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0;position:relative;z-index:32}#kulshiLoginEntryActions button{border-radius:13px;border:1px solid #62b9f4;background:#0b477f;color:white;padding:12px 8px}#kulshiLoginEntryActions .kulshi-login-booking{background:linear-gradient(180deg,#ffe47c,#ffbd25);color:#09264b;border-color:#ffe47c}#loginView .auth-provider-list{position:relative;z-index:32}#loginView .auth-provider{display:inline-flex;align-items:center;justify-content:center;min-width:48px;min-height:48px;pointer-events:auto;touch-action:manipulation}
 </style>
 
+<style id="kulshi-login-role-social-v2">#loginView .auth-role-switch{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0 16px}#loginView .auth-role-switch button{min-height:48px;border:1px solid #cbd8e8;border-radius:12px;background:#f5f8fc;color:#173653;font-weight:800}#loginView .auth-role-switch button.active{background:#0d5db5;color:#fff;border-color:#f0c34d;box-shadow:0 3px 10px #0d5db533}#loginView .auth-provider-list{display:grid;grid-template-columns:1fr;gap:8px;margin:12px 0}#loginView .auth-provider{min-height:44px;text-decoration:none;border-radius:11px}#loginView .auth-provider.instagram{background:#752d83;color:#fff}#loginView .auth-provider.whatsapp{background:#128c55;color:#fff}#loginView .auth-provider.facebook{background:#1877f2;color:#fff;cursor:pointer}#loginView .auth-provider:disabled{opacity:.6}</style>
 <div id="loginView" class="loginwrap">
  <div class="kulshi-login-clean-brand" dir="rtl"><img src="assets/kulshi-icon.svg" alt="كلشي يمك"><div><h1>كلشي يمك</h1><p>كل خدماتك في مكان واحد</p></div></div>
  <div class="loginbox auth-card">
   <div id="signInPanel" class="hidden">
    <div class="auth-title"><h2>تسجيل الدخول</h2><p>أدخل بيانات حسابك للمتابعة</p></div>
-   <div class="auth-role-switch" role="group" aria-label="نوع الدخول"><button type="button" id="memberModeBtn" class="active" aria-pressed="true">👥 عضو <small>جميع الأقسام</small></button><button type="button" id="adminModeBtn" aria-label="فتح صفحة دخول المالك" onclick="window.location.href=new URL('./owner-center.html?v=4',document.baseURI).href">🛡️ مدير <small>مركز إدارة المالك</small></button></div>
-   <div class="field"><label for="username">البريد الإلكتروني أو رقم الهاتف</label><input id="username" type="text" inputmode="email" autocomplete="username" maxlength="120" placeholder="example@email.com أو 07xxxxxxxxx"></div>
+   <div class="auth-role-switch" role="group" aria-label="نوع الحساب"><button type="button" id="memberModeBtn" class="active" aria-pressed="true">👤 عضو</button><button type="button" id="studentModeBtn" aria-pressed="false">🎓 طالب</button></div>
+   <div class="field"><label for="username">البريد الإلكتروني أو رقم الهاتف</label><input id="username" type="text" inputmode="email" autocomplete="username" maxlength="120" placeholder="example@email.com"></div>
    <div class="field password-field"><label for="password">كلمة المرور</label><div class="password-control"><input id="password" type="password" autocomplete="current-password" maxlength="128" placeholder="أدخل كلمة المرور"><button type="button" id="togglePasswordBtn" aria-label="إظهار كلمة المرور" aria-pressed="false">◉</button></div></div>
    <div class="auth-options"><label class="auth-remember"><input id="rememberLogin" type="checkbox" checked> <span>حفظ معلومات الدخول حتى تسجيل الخروج</span></label><button class="smalllink auth-link" id="forgotPasswordBtn" type="button">نسيت كلمة المرور؟</button></div>
    <button class="primary full auth-login" id="loginBtn" type="button">دخول　➜</button>
    <button class="secondary full" id="adminLoginBtn" type="button" hidden aria-hidden="true">دخول المدير</button>
    <button class="secondary full auth-register" id="showSignupBtn" type="button">＋ إنشاء حساب جديد</button>
-   <button class="smalllink auth-link" id="showPhoneLoginBtn" type="button">الدخول برقم الهاتف ورمز التحقق</button>
+   <button class="smalllink auth-link" id="showPhoneLoginBtn" type="button">الدخول برقم الهاتف عبر رمز التحقق</button>
+   <div class="auth-provider-list kulshi-social-icons" role="group" aria-label="التواصل والمتابعة"><button class="auth-provider facebook" id="loginFacebookBtn" type="button"><span>f</span> المتابعة عبر Facebook</button><a class="auth-provider whatsapp" href="https://wa.me/qr/AQ667FF66V7HF1" target="_blank" rel="noopener noreferrer">☏ التواصل عبر WhatsApp</a><a class="auth-provider instagram" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">◎ Instagram</a></div>
+   <a class="smalllink auth-link" href="./owner-center.html?v=4">دخول مالك التطبيق</a>
   </div>
   <div id="phoneLoginPanel" class="hidden">
    <div class="auth-title"><h2>الدخول برقم الهاتف</h2><p>أرسل رمز تحقق إلى رقمك المسجل</p></div>
@@ -2934,6 +2937,14 @@ function renderOrders(){const orders=getOrders();const html=orders.length?orders
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 let loginInProgress = false;
 let adminLoginRequested = false;
+let selectedLoginRole = "member";
+async function enforceSelectedLoginRole(user){
+ const snap=await db.collection("users").doc(user.uid).get();
+ const profile=snap.exists?snap.data():{};
+ const isStudent=profile.requestedRole==="student"||profile.accountType==="student"||profile.accountType==="student_pending";
+ if(selectedLoginRole==="student"&&!isStudent){await auth.signOut();throw new Error("هذا الحساب ليس مسجلاً كطالب. اختر دخول عضو أو استخدم حساب الطالب الصحيح.");}
+ if(selectedLoginRole==="member"&&isStudent){await auth.signOut();throw new Error("هذا حساب طالب. اختر وضع دخول طالب للمتابعة.");}
+}
 function setLoginStatus(text,type){
  const message=$("authMessage");
  if(!message)return;
@@ -2943,7 +2954,7 @@ function setLoginStatus(text,type){
  message.setAttribute("aria-live","polite");
 }
 async function login(){
- adminLoginRequested=!!(window.__kulshiRequestedAdminLogin||$("adminModeBtn")?.classList.contains("active"));window.__kulshiRequestedAdminLogin=false;
+ adminLoginRequested=false;window.__kulshiRequestedAdminLogin=false;
  const u=$("username").value.trim().toLowerCase(),p=$("password").value;
  const button=$("loginBtn");
  if(loginInProgress)return;
@@ -2954,7 +2965,9 @@ async function login(){
  setLoginStatus("جارٍ الاتصال والتحقق من بيانات الدخول…","loading");
  try{
   await authPersistenceReady;
+  if(!u.includes("@"))throw new Error("تسجيل الدخول بكلمة المرور يتطلب البريد الإلكتروني. للدخول برقم الهاتف استخدم خيار رمز التحقق أسفل النموذج.");
   await auth.signInWithEmailAndPassword(u,p);
+  await enforceSelectedLoginRole(auth.currentUser);
   if(adminLoginRequested){
    const adminToken=await auth.currentUser.getIdTokenResult(true);
    const isPrimaryAdmin=auth.currentUser.uid==="Aigy7fJ5lsa4p4PCcmdAG76jGx63";
@@ -3721,13 +3734,15 @@ $("confirmLoginCodeBtn").addEventListener("click",confirmLoginPhoneCode);
 $("signUpPanel").addEventListener("submit",registerAccount);
 $("linkProfilePhoneBtn").addEventListener("click",startProfilePhoneLink);
 $("confirmProfilePhoneBtn").addEventListener("click",confirmProfilePhoneLink);
-$("forgotPasswordBtn").addEventListener("click",async()=>{const email=$("username").value.trim();if(!email){$("authMessage").textContent="اكتب بريدك الإلكتروني أولاً ثم اضغط نسيت كلمة المرور.";return;}try{await auth.sendPasswordResetEmail(email);$("authMessage").textContent="تم إرسال رابط استعادة كلمة المرور إلى بريدك إذا كان مسجلاً.";}catch(e){$("authMessage").textContent="تعذر إرسال رابط الاستعادة. تحقق من البريد وإعدادات Firebase.";console.error(e);}});
-$("loginBtn").addEventListener("click",()=>{adminLoginRequested=$("adminModeBtn").classList.contains("active");login();});
-$("memberModeBtn").addEventListener("click",()=>{adminLoginRequested=false;$("memberModeBtn").classList.add("active");$("adminModeBtn").classList.remove("active");$("memberModeBtn").setAttribute("aria-pressed","true");$("adminModeBtn").setAttribute("aria-pressed","false");});
-// The role button has one navigation target in its inline handler; do not register a competing stale URL.
+$("forgotPasswordBtn").addEventListener("click",async()=>{const email=$("username").value.trim();if(!email||!email.includes("@")){$("authMessage").textContent="لاستعادة كلمة المرور أدخل البريد الإلكتروني المسجل. إذا كان حسابك برقم الهاتف فاستخدم تسجيل الدخول برمز SMS.";return;}try{await auth.sendPasswordResetEmail(email);$("authMessage").textContent="إذا كان البريد مسجلاً، فسيصلك رابط استعادة كلمة المرور.";}catch(e){$("authMessage").textContent="تعذر إرسال رابط الاستعادة. تحقق من البريد وإعدادات Firebase.";console.error(e);}});
+$("loginBtn").addEventListener("click",()=>{adminLoginRequested=false;login();});
+function setLoginRole(role){selectedLoginRole=role;const member=$("memberModeBtn"),student=$("studentModeBtn");member.classList.toggle("active",role==="member");student.classList.toggle("active",role==="student");member.setAttribute("aria-pressed",String(role==="member"));student.setAttribute("aria-pressed",String(role==="student"));$("authMessage").textContent=role==="student"?"دخول حسابات الطلاب المعتمدة.":"دخول الأعضاء وأصحاب الأقسام المعتمدة.";}
+$("memberModeBtn").addEventListener("click",()=>setLoginRole("member"));
+$("studentModeBtn").addEventListener("click",()=>setLoginRole("student"));
 $("togglePasswordBtn").addEventListener("click",()=>{const p=$("password"),b=$("togglePasswordBtn");const show=p.type==="password";p.type=show?"text":"password";b.textContent=show?"◎":"◉";b.setAttribute("aria-label",show?"إخفاء كلمة المرور":"إظهار كلمة المرور");b.setAttribute("aria-pressed",String(show));});
+$("loginFacebookBtn").addEventListener("click",async()=>{const b=$("loginFacebookBtn");if(!firebase.auth.FacebookAuthProvider){setLoginStatus("تسجيل Facebook غير متاح في نسخة Firebase الحالية.","error");return;}b.disabled=true;try{const provider=new firebase.auth.FacebookAuthProvider();const result=await auth.signInWithPopup(provider);await ensureUserProfile(result.user);await enforceSelectedLoginRole(result.user);await showApp();setLoginStatus("تم تسجيل الدخول عبر Facebook.","success");}catch(e){console.error("Facebook login:",e);setLoginStatus(e.message||"تعذر تسجيل الدخول عبر Facebook. تحقق من تفعيل موفر Facebook وإعداد Meta في Firebase.","error");}finally{b.disabled=false;}});
 
-$("adminLoginBtn").addEventListener("click",async e=>{e.preventDefault();if(loginInProgress)return;const adminButton=$("adminLoginBtn");adminLoginRequested=true;if(adminButton){adminButton.disabled=true;adminButton.setAttribute("aria-busy","true");adminButton.textContent="جارٍ التحقق من حساب المدير…";}try{await login();}finally{if(adminButton){adminButton.disabled=false;adminButton.removeAttribute("aria-busy");adminButton.textContent="🛡️ دخول المدير";}}});$("password").addEventListener("keydown",e=>{if(e.key==="Enter"){adminLoginRequested=$("adminModeBtn").classList.contains("active");login();}});const logoutButton=$("logoutBtn");if(logoutButton)logoutButton.addEventListener("click",logout);
+$("adminLoginBtn").addEventListener("click",async e=>{e.preventDefault();if(loginInProgress)return;const adminButton=$("adminLoginBtn");adminLoginRequested=true;if(adminButton){adminButton.disabled=true;adminButton.setAttribute("aria-busy","true");adminButton.textContent="جارٍ التحقق من حساب المدير…";}try{await login();}finally{if(adminButton){adminButton.disabled=false;adminButton.removeAttribute("aria-busy");adminButton.textContent="🛡️ دخول المدير";}}});$("password").addEventListener("keydown",e=>{if(e.key==="Enter"){adminLoginRequested=false;login();}});const logoutButton=$("logoutBtn");if(logoutButton)logoutButton.addEventListener("click",logout);
 $("langBtn").addEventListener("click",()=>{lang=lang==="ar"?"en":"ar";localStorage.setItem("alam_lang",lang);applyLang();});
 document.addEventListener("click",e=>{const go=e.target.closest("[data-go]");if(go)showPage(go.dataset.go);const wa=e.target.closest("[data-wallet]");if(wa){walletAction=wa.dataset.wallet;$("walletModalTitle").textContent=walletAction==="deposit"?t("depositTitle"):t("withdrawTitle");$("walletModal").classList.remove("hidden");$("walletModal").style.display="grid";}});
 $("closeModal").addEventListener("click",()=>{$("walletModal").classList.add("hidden");$("walletModal").style.display="none"});
