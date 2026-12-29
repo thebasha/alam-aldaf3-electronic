@@ -252,7 +252,7 @@
   if(window.__kulshiRefreshStarted)return;
   window.__kulshiRefreshStarted=true;
   /* Keep the canonical home, store and #nav markup from index.html. Do not inject duplicate dashboards, storefronts or bottom navigation. */
-  installRoleGate();
+  /* Login is handled by the explicit member/manager panel in index.html. */
   installSchoolDirectory();
   installScanner();
   installStorefront();
