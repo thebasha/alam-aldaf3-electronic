@@ -10698,33 +10698,6 @@ body:has(#loginView:not(.hidden)) #loginView .entry-ad small{font-size:9px!impor
 #appView #nav .navinner button b{font-size:9px!important;line-height:1.15!important;white-space:nowrap!important}
 @media(max-width:380px){#appView #nav .navinner button b{font-size:8px!important}#appView #nav .navinner button>span{font-size:15px!important}#appView #nav .navinner button :is(svg,img,i){width:15px!important;height:15px!important;font-size:14px!important}}
 </style>
-<script id="kulshi-remove-exact-duplicate-menu-items-v1">
-(function(){
-"use strict";
-function clean(root){
- if(!root)return;
- const seen=new Set();
- root.querySelectorAll("button,a,[role=button]").forEach(el=>{
-  if(!el.isConnected)return;
-  const label=(el.getAttribute("aria-label")||el.innerText||el.textContent||"").replace(/\s+/g," ").trim();
-  const action=el.getAttribute("data-page")||el.getAttribute("data-action")||el.getAttribute("data-target")||el.getAttribute("href")||el.getAttribute("onclick")||"";
-  if(!label||!action)return;
-  const key=label+"|"+action;
-  if(seen.has(key)){el.remove();return}
-  seen.add(key);
- });
-}
-function run(){clean(document.querySelector("#bashaDrawer nav"));clean(document.querySelector("#nav .navinner"))}
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run,{once:true});else run();
-if(typeof MutationObserver!=="undefined"){
- const observer=new MutationObserver(run),drawer=document.getElementById("bashaDrawer"),nav=document.getElementById("nav");
- if(drawer)observer.observe(drawer,{childList:true,subtree:true});
- if(nav)observer.observe(nav,{childList:true,subtree:true});
-}
-})();
-</script>
-
-
 <style id="kulshi-compact-sections-and-friday-vertical-feed">
 /* Keep section icons aligned with the compact home-screen icon size. */
 #appView #serviceListingCategories .service-icon,
@@ -10771,70 +10744,6 @@ if(typeof MutationObserver!=="undefined"){
   #appView #nav .nav button b{font-size:8px!important}
 }
 </style>
-<script id="kulshi-friday-video-autoplay-v1">
-(function(){
- "use strict";
- function install(){
-  var feed=document.getElementById("fmPosts");
-  if(!feed||feed.dataset.kulshiVerticalFeed==="ready")return;
-  feed.dataset.kulshiVerticalFeed="ready";
-  var observer=null;
-  function pauseAll(except){
-   feed.querySelectorAll("video.fm-media").forEach(function(video){if(video!==except)video.pause();});
-  }
-  function syncVideos(){
-   var videos=Array.from(feed.querySelectorAll("video.fm-media"));
-   videos.forEach(function(video){
-    video.muted=true;
-    video.loop=true;
-    video.autoplay=true;
-    video.playsInline=true;
-    video.setAttribute("muted","");
-    video.setAttribute("autoplay","");
-    video.setAttribute("loop","");
-    video.setAttribute("playsinline","");
-    video.setAttribute("webkit-playsinline","");
-   });
-   if(observer)observer.disconnect();
-   if(typeof IntersectionObserver==="undefined"){
-    pauseAll();
-    return;
-   }
-   observer=new IntersectionObserver(function(entries){
-    entries.forEach(function(entry){
-     var video=entry.target;
-     if(entry.isIntersecting&&entry.intersectionRatio>=0.65&&!document.hidden){
-      pauseAll(video);
-      var attempt=video.play();
-      if(attempt&&typeof attempt.catch==="function")attempt.catch(function(){});
-     }else video.pause();
-    });
-   },{root:feed,threshold:[0,0.25,0.65,0.9]});
-   videos.forEach(function(video){observer.observe(video);});
-  }
-  var mutations=new MutationObserver(syncVideos);
-  mutations.observe(feed,{childList:true,subtree:true});
-  document.addEventListener("visibilitychange",function(){
-   if(document.hidden)pauseAll();
-   else syncVideos();
-  });
-  feed.addEventListener("click",function(event){
-   var video=event.target.closest("video.fm-media");
-   if(video&&video.paused&&!document.hidden){
-    pauseAll(video);
-    var attempt=video.play();
-    if(attempt&&typeof attempt.catch==="function")attempt.catch(function(){});
-   }
-  });
-  syncVideos();
- }
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install,{once:true});
- else install();
- var observer=new MutationObserver(install);
- observer.observe(document.documentElement,{childList:true,subtree:true});
-})();
-</script>
-
 <style id="kulshi-final-compact-nav-and-friday-reels-v3">
 /* Compact category icons and cards, including the unified five-section home strip. */
 #appView #alamHomeUnifiedCategories{min-height:46px!important;height:46px!important;gap:0!important}
