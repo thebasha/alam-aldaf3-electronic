@@ -167,12 +167,29 @@
    gate.classList.add("hidden");signIn.classList.remove("hidden");if(signUp)signUp.classList.add("hidden");if(phone)phone.classList.add("hidden");
    if(!signIn.querySelector("[data-school-change-role]")){const change=document.createElement("button");change.type="button";change.className="school-change-role";change.dataset.schoolChangeRole="1";change.textContent="تغيير الاختصاص";signIn.appendChild(change);}
   };
-  gate.addEventListener("click",e=>{
-   const back=e.target.closest("[data-school-back]");if(back){$("#schoolMedicalChoices").hidden=true;gate.querySelector(".school-role-grid").hidden=false;return;}
-   const b=e.target.closest("[data-school-role]");if(!b)return;
-   if(b.dataset.schoolRole==="medical"){gate.querySelector(".school-role-grid").hidden=true;$("#schoolMedicalChoices").hidden=false;return;}
-   selectRole(b.dataset.schoolRole);
+  // Bind each role button directly for reliable taps in Android WebView.
+  gate.style.position="relative";gate.style.zIndex="20";
+  const handleRole=(role)=>{
+   if(role==="medical"){
+    const grid=gate.querySelector(".school-role-grid"),choices=$("#schoolMedicalChoices");
+    if(grid)grid.hidden=true;if(choices)choices.hidden=false;
+    return;
+   }
+   selectRole(role);
+  };
+  gate.querySelectorAll("[data-school-role]").forEach(button=>{
+   button.style.pointerEvents="auto";button.style.touchAction="manipulation";
+   button.addEventListener("click",event=>{
+    event.preventDefault();event.stopPropagation();
+    handleRole(button.dataset.schoolRole);
+   },{passive:false});
   });
+  const backButton=gate.querySelector("[data-school-back]");
+  if(backButton)backButton.addEventListener("click",event=>{
+   event.preventDefault();event.stopPropagation();
+   const choices=$("#schoolMedicalChoices"),grid=gate.querySelector(".school-role-grid");
+   if(choices)choices.hidden=true;if(grid)grid.hidden=false;
+  },{passive:false});
   signIn.addEventListener("click",e=>{if(e.target.closest("[data-school-change-role]")){signIn.classList.add("hidden");if(signUp)signUp.classList.add("hidden");if(phone)phone.classList.add("hidden");gate.classList.remove("hidden");}});
   document.addEventListener("click",e=>{
    if(e.target.closest("#showSignupBtn")&&selected){const s=$("#signupRole");if(s){s.value=selected;if(typeof window.refreshSignupRoleFields==="function")window.refreshSignupRoleFields();}}
