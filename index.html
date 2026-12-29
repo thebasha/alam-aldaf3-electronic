@@ -4970,7 +4970,7 @@ button{font-size:14px;line-height:1.4}
  });
  function boot(){installUserRequest();installAdminPanel();const admin=$("adminDashboard");if(admin&&admin.classList.contains("active"))loadAdminRoleRequests();}
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot,{once:true});else boot();
- const observer=new MutationObserver(()=>{boot();const admin=$("adminDashboard");if(admin&&admin.classList.contains("active"))loadAdminRoleRequests();});
+ let adminWasActive=false; const observer=new MutationObserver(()=>{boot();const admin=$("adminDashboard"),isActive=!!(admin&&admin.classList.contains("active"));if(isActive&&!adminWasActive)loadAdminRoleRequests();adminWasActive=isActive;});
  observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});setTimeout(()=>observer.disconnect(),60000);
  auth.onAuthStateChanged(user=>{if(user)setTimeout(()=>{installUserRequest();loadMyRoleRequest();},250);});
 })();
