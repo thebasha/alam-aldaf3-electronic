@@ -11,7 +11,7 @@
    const bell=frame.querySelector(".kulshi-frame-bell");
    if(bell){
     const panel=document.createElement("div");panel.className="kulshi-frame-notifications";panel.hidden=true;panel.dir="rtl";
-    panel.innerHTML='<strong>الإشعارات والطلبات</strong><button type="button" data-notify-page="orders">📦 الطلبات</button><button type="button" data-notify-page="transport">🚕 التكسي والدلفري</button><button type="button" data-notify-page="fridayMarketPage">📰 المنشورات</button><button type="button" data-notify-page="customer-ads">🛍️ المتجر</button>';
+    panel.innerHTML='<strong>الإشعارات والطلبات</strong><button type="button" data-notify-page="orders">📦 الطلبات</button><button type="button" data-notify-page="transport">🚕 التكسي والدلفري</button><button type="button" data-notify-page="fridayMarketPage">📰 المنشورات</button><button type="button" data-notify-page="store">🛍️ المتجر</button>';
     frame.appendChild(panel);
     bell.addEventListener("click",()=>{panel.hidden=!panel.hidden;});
     panel.addEventListener("click",event=>{const item=event.target.closest("[data-notify-page]");if(!item)return;panel.hidden=true;if(typeof window.showPage==="function")window.showPage(item.dataset.notifyPage);});
