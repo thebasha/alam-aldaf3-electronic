@@ -1073,3 +1073,6 @@ exports.setTransportProviderFee = onCall(async (request) => {
   }, { merge: true });
   return { success: true, feeIQD };
 });
+
+// Delivery pickup, completion and consent-based live location endpoints.
+Object.assign(exports, require("./delivery-tracking"));
