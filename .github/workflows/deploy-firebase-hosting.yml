@@ -27,25 +27,34 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
+      - name: Read the native version currently distributed to users
+        id: ota-version
+        run: echo "code=$(node -p "require('./ota/native-version.json').versionCode")" >> "$GITHUB_OUTPUT"
+
       - name: Build the web Firebase runtime
         run: |
-          VERSION_CODE="$(node -p "require('./android-version.json').versionCode")"
-          OTA_NATIVE_VERSION_CODE="$VERSION_CODE" npm run build:ota
-          OTA_NATIVE_VERSION_CODE="$VERSION_CODE" npm run package:ota
+          OTA_NATIVE_VERSION_CODE="$OTA_NATIVE_VERSION_CODE" npm run build:ota
+          OTA_NATIVE_VERSION_CODE="$OTA_NATIVE_VERSION_CODE" npm run package:ota
         env:
+          OTA_NATIVE_VERSION_CODE: ${{ steps.ota-version.outputs.code }}
           OTA_ENABLED: 'true'
 
-      - name: Verify the OTA manifest matches the installed Android binary
+      - name: Verify the OTA manifest matches the currently distributed Android binary
         run: |
-          OTA_NATIVE_VERSION_CODE="$(node -p "require('./android-version.json').versionCode")" node - <<'NODE'
+          node - <<'NODE'
           const fs = require('node:fs');
           const manifest = JSON.parse(fs.readFileSync('ota/manifest.json', 'utf8'));
           const expected = Number(process.env.OTA_NATIVE_VERSION_CODE);
           if (manifest.enabled !== true || manifest.nativeVersionCode !== expected || expected < 3) {
             throw new Error(`OTA manifest/native version mismatch: enabled=${manifest.enabled}, manifest=${manifest.nativeVersionCode}, expected=${expected}`);
           }
-          console.log(`OTA manifest verified for native version ${expected}.`);
+          if (!/^[a-f0-9]{40}$/i.test(manifest.bundleId) || !/^[a-f0-9]{64}$/i.test(manifest.sha256)) {
+            throw new Error('OTA manifest is missing a valid bundle ID or SHA-256 checksum.');
+          }
+          console.log(`OTA manifest verified for distributed native version ${expected}.`);
           NODE
+        env:
+          OTA_NATIVE_VERSION_CODE: ${{ steps.ota-version.outputs.code }}
 
       - name: Authenticate to the existing Firebase project
         uses: google-github-actions/auth@v2
@@ -54,3 +63,23 @@ jobs:
 
       - name: Deploy Hosting only
         run: npx firebase-tools deploy --only hosting --project alam-aldaf3-electronic-922f5 --non-interactive
+
+      - name: Verify the deployed manifest and downloadable bundle
+        env:
+          OTA_NATIVE_VERSION_CODE: ${{ steps.ota-version.outputs.code }}
+        run: |
+          curl --fail --silent --show-error --retry 3 --retry-delay 2 --max-time 30 \
+            https://alam-aldaf3-electronic-922f5.web.app/ota/manifest.json \
+            --output /tmp/kulshi-ota-manifest.json
+          BUNDLE_URL="$(node -p "JSON.parse(require('fs').readFileSync('/tmp/kulshi-ota-manifest.json','utf8')).bundleUrl")"
+          EXPECTED_SHA="$(node -p "JSON.parse(require('fs').readFileSync('/tmp/kulshi-ota-manifest.json','utf8')).sha256")"
+          ACTUAL_VERSION="$(node -p "JSON.parse(require('fs').readFileSync('/tmp/kulshi-ota-manifest.json','utf8')).nativeVersionCode")"
+          ENABLED="$(node -p "JSON.parse(require('fs').readFileSync('/tmp/kulshi-ota-manifest.json','utf8')).enabled")"
+          test "$ENABLED" = "true"
+          test "$ACTUAL_VERSION" = "$OTA_NATIVE_VERSION_CODE"
+          curl --fail --silent --show-error --retry 3 --retry-delay 2 --max-time 120 \
+            "$BUNDLE_URL" --output /tmp/kulshi-ota-bundle.zip
+          ACTUAL_SHA="$(sha256sum /tmp/kulshi-ota-bundle.zip | cut -d ' ' -f 1)"
+          test "$ACTUAL_SHA" = "$EXPECTED_SHA"
+          unzip -tq /tmp/kulshi-ota-bundle.zip
+          echo "Deployed OTA manifest and ZIP verified for Android version $ACTUAL_VERSION."

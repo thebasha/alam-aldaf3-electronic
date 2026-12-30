@@ -47,4 +47,16 @@ function validateOtaManifest(manifest, nativeVersionCode) {
   };
 }
 
-module.exports = { OTA_APP_ID, OTA_MANIFEST_URL, validateOtaManifest };
+function shouldStageOtaBundle(bundleId, currentBundleId, stagedBundleId, blockedBundleIds) {
+  if (typeof bundleId !== "string" || !/^[a-f0-9]{40}$/i.test(bundleId)) return false;
+  if (bundleId === currentBundleId || bundleId === stagedBundleId) return false;
+  const blocked = Array.isArray(blockedBundleIds) ? blockedBundleIds : [];
+  return !blocked.includes(bundleId);
+}
+
+module.exports = {
+  OTA_APP_ID,
+  OTA_MANIFEST_URL,
+  validateOtaManifest,
+  shouldStageOtaBundle
+};

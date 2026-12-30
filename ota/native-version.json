@@ -1,0 +1,5 @@
+{
+  "versionCode": 1264,
+  "versionName": "1.0.1264",
+  "note": "OTA compatibility target for the currently distributed Android app. Change only after a newer native binary has actually been released to users."
+}
