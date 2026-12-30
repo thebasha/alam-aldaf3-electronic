@@ -11,7 +11,7 @@ function directoryStatus(message){const el=$("nearbyDirectoryStatus");if(el)el.t
 function directoryDistance(a,b){const r=n=>n*Math.PI/180,dl=r(b.lat-a.lat),dn=r(b.lng-a.lng),q=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dn/2)**2;return 6371*2*Math.atan2(Math.sqrt(q),Math.sqrt(1-q));}
 function initDirectoryMap(){
  const el=$("nearbyDirectoryMap");if(!el||!window.L)return;
- if(!nearbyDirectoryMap){nearbyDirectoryMap=L.map(el,{zoomControl:true}).setView([33.3152,44.3661],6);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(nearbyDirectoryMap);nearbyDirectoryMarkers=L.layerGroup().addTo(nearbyDirectoryMap);}
+ if(!nearbyDirectoryMap){nearbyDirectoryMap=L.map(el,{zoomControl:true}).setView([20,0],2);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(nearbyDirectoryMap);nearbyDirectoryMarkers=L.layerGroup().addTo(nearbyDirectoryMap);}
  setTimeout(()=>nearbyDirectoryMap&&nearbyDirectoryMap.invalidateSize(true),250);
  renderDirectory();
 }
