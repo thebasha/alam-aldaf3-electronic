@@ -1109,3 +1109,175 @@ exports.setTransportProviderFee = onCall(async (request) => {
   }, { merge: true });
   return { success: true, feeIQD };
 });
+
+
+// -----------------------------------------------------------------------------
+// Member points cards: prepaid, non-transferable credits for platform fees only.
+// SuperQi receipt verification remains a manual manager action until an official
+// merchant API is connected. These points are never wallet cash or product funds.
+// -----------------------------------------------------------------------------
+const POINTS_CARD_PACKAGES = Object.freeze({
+  points_5: { points: 5, priceIQD: 5500 },
+  points_10: { points: 10, priceIQD: 10500 },
+  points_15: { points: 15, priceIQD: 15500 }
+});
+
+exports.requestPointsCardPurchase = onCall(async (request) => {
+  const uid = requireUser(request);
+  const { packageId, paymentReference, requestId } = request.data || {};
+  const pack = POINTS_CARD_PACKAGES[packageId];
+  if (!pack || !validRequestId(requestId) || typeof paymentReference !== "string" ||
+      paymentReference.trim().length < 3 || paymentReference.trim().length > 120) {
+    throw new HttpsError("invalid-argument", "اختر فئة صحيحة وأدخل مرجع دفع SuperQi ورقم الطلب.");
+  }
+  const id = crypto.createHash("sha256").update(uid + ":points-card:" + requestId).digest("hex");
+  const ref = db.doc("pointsCardPurchases/" + id);
+  await db.runTransaction(async (tx) => {
+    const prior = await tx.get(ref);
+    if (prior.exists) {
+      const old = prior.data();
+      if (old.packageId !== packageId || old.paymentReference !== paymentReference.trim()) {
+        throw new HttpsError("already-exists", "رقم الطلب مستخدم لطلب بطاقة مختلف.");
+      }
+      return;
+    }
+    tx.create(ref, {
+      uid, packageId, points: pack.points, priceIQD: pack.priceIQD,
+      currency: CURRENCY, paymentMethod: "superqi",
+      paymentReference: paymentReference.trim(), status: "pending_review",
+      createdAt: FieldValue.serverTimestamp()
+    });
+  });
+  return { success: true, purchaseId: id, status: "pending_review", points: pack.points, priceIQD: pack.priceIQD, currency: CURRENCY };
+});
+
+exports.getMyPointsBalance = onCall(async (request) => {
+  const uid = requireUser(request);
+  const [balanceSnap, ledgerSnap, purchasesSnap] = await Promise.all([
+    db.doc("memberPoints/" + uid).get(),
+    db.collection("memberPointsLedger").where("uid", "==", uid).orderBy("createdAt", "desc").limit(20).get(),
+    db.collection("pointsCardPurchases").where("uid", "==", uid).orderBy("createdAt", "desc").limit(10).get()
+  ]);
+  return {
+    balancePoints: balanceSnap.exists ? Number(balanceSnap.data().balancePoints || 0) : 0,
+    ledger: ledgerSnap.docs.map(doc => ({ id: doc.id, ...doc.data() })),
+    purchases: purchasesSnap.docs.map(doc => ({ id: doc.id, ...doc.data() }))
+  };
+});
+
+exports.listPointsCardPurchaseQueue = onCall(async (request) => {
+  requireAdmin(request);
+  const snap = await db.collection("pointsCardPurchases").where("status", "==", "pending_review").orderBy("createdAt", "asc").limit(100).get();
+  return { purchases: snap.docs.map(doc => ({ id: doc.id, ...doc.data() })) };
+});
+
+exports.reviewPointsCardPurchase = onCall(async (request) => {
+  const adminUid = requireAdmin(request);
+  const { purchaseId, decision, receivedConfirmed, receivedAmountIQD, receivedReference } = request.data || {};
+  if (typeof purchaseId !== "string" || !/^[a-f0-9]{64}$/.test(purchaseId) || !["approve", "reject"].includes(decision)) {
+    throw new HttpsError("invalid-argument", "طلب البطاقة غير صالح.");
+  }
+  if (decision === "approve" && (receivedConfirmed !== true || !validAmount(receivedAmountIQD) ||
+      typeof receivedReference !== "string" || receivedReference.trim().length < 3 || receivedReference.trim().length > 120)) {
+    throw new HttpsError("failed-precondition", "لا تمنح النقاط قبل تأكيد استلام المبلغ فعلياً وإدخال مرجع SuperQi.");
+  }
+  const purchaseRef = db.doc("pointsCardPurchases/" + purchaseId);
+  await db.runTransaction(async (tx) => {
+    const purchaseSnap = await tx.get(purchaseRef);
+    if (!purchaseSnap.exists) throw new HttpsError("not-found", "طلب شراء البطاقة غير موجود.");
+    const purchase = purchaseSnap.data();
+    if (purchase.status !== "pending_review") throw new HttpsError("failed-precondition", "تمت مراجعة هذا الطلب مسبقاً.");
+    const pack = POINTS_CARD_PACKAGES[purchase.packageId];
+    if (!pack || purchase.points !== pack.points || purchase.priceIQD !== pack.priceIQD) {
+      throw new HttpsError("failed-precondition", "بيانات فئة البطاقة غير مطابقة للتسعير المعتمد.");
+    }
+    if (decision === "reject") {
+      tx.update(purchaseRef, { status: "rejected", reviewedBy: adminUid, reviewedAt: FieldValue.serverTimestamp() });
+      return;
+    }
+    if (receivedAmountIQD !== pack.priceIQD) {
+      throw new HttpsError("failed-precondition", "المبلغ المستلم لا يطابق سعر البطاقة. لم تتم إضافة النقاط.");
+    }
+    const normalizedReference = receivedReference.trim();
+    const referenceId = crypto.createHash("sha256").update("superqi:" + normalizedReference).digest("hex");
+    const referenceRef = db.doc("pointsCardPaymentReferences/" + referenceId);
+    const balanceRef = db.doc("memberPoints/" + purchase.uid);
+    const [referenceSnap, balanceSnap] = await Promise.all([tx.get(referenceRef), tx.get(balanceRef)]);
+    if (referenceSnap.exists) throw new HttpsError("already-exists", "مرجع SuperQi مستخدم مسبقاً لبطاقة أخرى.");
+    const oldBalance = balanceSnap.exists ? Number(balanceSnap.data().balancePoints || 0) : 0;
+    if (!Number.isSafeInteger(oldBalance) || oldBalance < 0 || oldBalance > 100000000) {
+      throw new HttpsError("failed-precondition", "رصيد النقاط الحالي غير صالح؛ أوقفنا الإضافة للمراجعة.");
+    }
+    const now = FieldValue.serverTimestamp();
+    tx.create(referenceRef, { purchaseId, uid: purchase.uid, reference: normalizedReference, confirmedBy: adminUid, createdAt: now });
+    tx.set(balanceRef, {
+      uid: purchase.uid, balancePoints: oldBalance + pack.points,
+      totalGrantedPoints: (balanceSnap.exists ? Number(balanceSnap.data().totalGrantedPoints || 0) : 0) + pack.points,
+      updatedAt: now
+    }, { merge: true });
+    tx.create(db.doc("memberPointsLedger/" + purchaseId), {
+      uid: purchase.uid, type: "card_purchase_credit", points: pack.points,
+      balanceAfterPoints: oldBalance + pack.points, purchaseId, packageId: purchase.packageId,
+      priceIQD: pack.priceIQD, paymentMethod: "superqi",
+      receivedAmountIQD, receivedReference: normalizedReference, receivedConfirmed: true,
+      createdBy: adminUid, createdAt: now
+    });
+    tx.update(purchaseRef, {
+      status: "credited", receivedAmountIQD, receivedReference: normalizedReference,
+      receivedConfirmed: true, creditedPoints: pack.points,
+      reviewedBy: adminUid, reviewedAt: now, creditedAt: now
+    });
+  });
+  return { success: true, decision, status: decision === "approve" ? "credited" : "rejected" };
+});
+
+function normalizeManagerRole(value) {
+  const role = String(value || "").trim().toLowerCase();
+  if (["taxi", "taxi_driver", "driver", "delivery", "مندوب", "تكسي"].includes(role)) return "taxi";
+  if (["doctor", "medical", "طبيب"].includes(role)) return "doctors";
+  if (["pharmacy", "صيدلية"].includes(role)) return "pharmacies";
+  if (["trader", "merchant", "shop", "seller", "تاجر", "محل"].includes(role)) return "traders";
+  if (["consumer", "customer", "user", "مستهلك", "زبون"].includes(role)) return "consumers";
+  if (["stadium", "sports", "ملعب"].includes(role)) return "stadiums";
+  if (["office", "مكتب"].includes(role)) return "offices";
+  if (["teacher", "مدرس"].includes(role)) return "teachers";
+  if (["restaurant", "مطعم"].includes(role)) return "restaurants";
+  return "other";
+}
+exports.listManagerMembers = onCall(async (request) => {
+  requireAdmin(request);
+  const [usersSnap, providersSnap] = await Promise.all([
+    db.collection("users").limit(500).get(),
+    db.collection("providerProfiles").limit(500).get()
+  ]);
+  const byUid = new Map();
+  const add = (uid, data, sourceRole) => {
+    if (typeof uid !== "string" || !uid) return;
+    const prior = byUid.get(uid) || { uid, roles: [], sources: [] };
+    const role = normalizeManagerRole(sourceRole || data.requestedRole || data.accountType || data.role);
+    if (!prior.roles.includes(role)) prior.roles.push(role);
+    const displayName = data.displayName || data.name || data.nickname || data.businessName;
+    if (displayName && !prior.displayName) prior.displayName = String(displayName).slice(0, 100);
+    if (data.phone && !prior.phone) prior.phone = String(data.phone).slice(0, 32);
+    if (data.accountType && !prior.accountType) prior.accountType = String(data.accountType).slice(0, 60);
+    if (data.requestedRole && !prior.requestedRole) prior.requestedRole = String(data.requestedRole).slice(0, 60);
+    if (data.verificationStatus && !prior.verificationStatus) prior.verificationStatus = String(data.verificationStatus).slice(0, 40);
+    if (data.status && !prior.status) prior.status = String(data.status).slice(0, 40);
+    if (data.subscriptionStatus && !prior.subscriptionStatus) prior.subscriptionStatus = String(data.subscriptionStatus).slice(0, 40);
+    if (data.createdAt && !prior.createdAt) prior.createdAt = data.createdAt;
+    if (!prior.sources.includes(sourceRole ? "providerProfiles" : "users")) prior.sources.push(sourceRole ? "providerProfiles" : "users");
+    byUid.set(uid, prior);
+  };
+  usersSnap.docs.forEach(doc => add(doc.id, doc.data(), doc.data().requestedRole || doc.data().accountType || doc.data().role));
+  providersSnap.docs.forEach(doc => {
+    const data = doc.data();
+    add(data.uid || doc.id, data, data.role);
+  });
+  const groups = { taxi: [], doctors: [], pharmacies: [], traders: [], consumers: [], stadiums: [], offices: [], teachers: [], restaurants: [], other: [] };
+  for (const member of byUid.values()) {
+    const targets = member.roles.filter(role => groups[role]);
+    (targets.length ? targets : ["other"]).forEach(role => groups[role].push(member));
+  }
+  Object.values(groups).forEach(list => list.sort((a, b) => String(a.displayName || a.phone || a.uid).localeCompare(String(b.displayName || b.phone || b.uid), "ar")));
+  return { groups, totalMembers: byUid.size, truncated: usersSnap.size === 500 || providersSnap.size === 500 };
+});
