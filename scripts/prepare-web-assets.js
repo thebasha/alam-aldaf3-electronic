@@ -14,6 +14,7 @@ const files = [
   "kulshi-home-frame.js",
   "kulshi-approved-unified.css",
   "kulshi-approved-unified.js",
+  "points-cards-admin.js",
   "owner-center.html",
   "owner-center.css",
   "owner-center.js",
