@@ -6,6 +6,8 @@ const target = path.join(root, "www");
 const files = [
   "index.html",
   "kulshi-feedback.js",
+  "kulshi-smart-search.js",
+  "kulshi-smart-search.css",
   "kulshi-ops-scanner.js",
   "kulshi-ops-scanner.css",
   "kulshi-home-frame.css",
