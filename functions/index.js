@@ -358,7 +358,6 @@ exports.payStadiumBooking = onCall(async (request) => {
     if (feePaymentMethod === "points" && !customerPaysFee) {
       throw new HttpsError("failed-precondition", "يمكن للعضو دفع عمولة الحجز بالنقاط عندما تكون العمولة مستحقة عليه؛ عمولة صاحب الملعب تبقى على صاحبها.");
     }
-    const pointsDebit = feePaymentMethod === "points" ? pointsRequiredForFeeIQD(bookingFeeIQD) : 0;
     const customerDebitIQD = booking.totalIQD + (customerPaysFee && feePaymentMethod === "wallet" ? bookingFeeIQD : 0);
     const ownerFeeDebitIQD = customerPaysFee ? 0 : bookingFeeIQD;
     if (!Number.isSafeInteger(customerDebitIQD) || !customerWalletSnap.exists ||
