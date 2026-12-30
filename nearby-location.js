@@ -1,7 +1,6 @@
 (function () {
   "use strict";
   const KEY = "kulshi_nearby_location_v1";
-  const IRAQ_GOVERNORATES = ["بغداد","الأنبار","البصرة","نينوى","أربيل","السليمانية","دهوك","كركوك","ديالى","صلاح الدين","بابل","كربلاء","النجف","القادسية","المثنى","ذي قار","ميسان","واسط","حلبجة"];
   const $ = id => document.getElementById(id);
   let userLocation = null;
 
@@ -55,10 +54,10 @@
     const status = $("kulshiNearbyStatus");
     if (!status) return;
     if (userLocation) {
-      const place = [userLocation.governorate, userLocation.area].filter(Boolean).join(" – ");
+      const place = [userLocation.country, userLocation.governorate, userLocation.area].filter(Boolean).join(" – ");
       status.textContent = "موقعك: " + (place || "تم تحديد الموقع") + (Number.isFinite(userLocation.lat) && Number.isFinite(userLocation.lng) ? " · ترتيب الأقرب أولاً" : " · تم اختيار المنطقة يدوياً");
     } else {
-      status.textContent = "حدد موقعك لعرض الخدمات والإعلانات القريبة أولاً.";
+      status.textContent = "حدد موقعك في أي دولة لعرض الخدمات والإعلانات القريبة أولاً.";
     }
   }
   function createPanel() {
@@ -71,13 +70,13 @@
     panel.innerHTML =
       '<div class="rowitem"><strong>📍 الخدمات القريبة منك</strong><span class="muted" id="kulshiNearbyStatus">حدد موقعك لعرض الأقرب أولاً.</span></div>' +
       '<div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:9px">' +
-      '<select id="kulshiNearbyGovernorate" aria-label="اختر المحافظة"><option value="">اختر المحافظة يدوياً</option>' +
-      IRAQ_GOVERNORATES.map(name => '<option value="' + name + '">' + name + '</option>').join("") + '</select>' +
-      '<input id="kulshiNearbyArea" maxlength="80" placeholder="القضاء / المنطقة (مثال: الكرمة)" aria-label="القضاء أو المنطقة">' +
+      '<input id="kulshiNearbyCountry" maxlength="80" placeholder="الدولة (تُحدد تلقائياً)" aria-label="الدولة">' +
+      '<input id="kulshiNearbyGovernorate" maxlength="80" placeholder="المحافظة / الولاية / الإقليم" aria-label="المحافظة أو الولاية">' +
+      '<input id="kulshiNearbyArea" maxlength="80" placeholder="المدينة / القضاء / المنطقة" aria-label="المدينة أو المنطقة">' +
       '</div><div class="grid" style="grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">' +
       '<button type="button" class="primary" id="kulshiNearbyUseGps">📍 تحديد موقعي تلقائياً</button>' +
       '<button type="button" class="secondary" id="kulshiNearbySaveArea">حفظ المنطقة يدوياً</button></div>' +
-      '<p class="muted" style="margin:7px 0 0">لا يُشارك موقعك الدقيق مع الآخرين. يُستخدم على هذا الجهاز لترتيب النتائج التي تتوفر لها إحداثيات موقع.</p>';
+      '<p class="muted" style="margin:7px 0 0">الخدمة متاحة عالمياً. لا يُشارك موقعك الدقيق مع الآخرين؛ يُستخدم على هذا الجهاز لترتيب النتائج التي تتوفر لها إحداثيات.</p>';
     const anchor = home.querySelector("#kulshiHomeCategoryGrid") || home.firstElementChild;
     if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(panel, anchor);
     else home.prepend(panel);
@@ -90,7 +89,8 @@
     status.textContent = "بانتظار إذن الموقع وتحديد موقعك…";
     navigator.geolocation.getCurrentPosition(async position => {
       const coords = { lat: position.coords.latitude, lng: position.coords.longitude };
-      let governorate = $("kulshiNearbyGovernorate")?.value || "";
+      let country = $("kulshiNearbyCountry")?.value.trim() || "";
+      let governorate = $("kulshiNearbyGovernorate")?.value.trim() || "";
       let area = $("kulshiNearbyArea")?.value.trim() || "";
       try {
         const url = "https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&lat=" +
@@ -98,30 +98,29 @@
         const response = await fetch(url, { headers: { Accept: "application/json" } });
         if (response.ok) {
           const data = await response.json(), a = data.address || {};
-          governorate = governorate || a.state || a.governorate || a.region || "";
-          area = area || a.suburb || a.neighbourhood || a.town || a.city_district || a.city || a.village || "";
+          country = country || a.country || "";
+          governorate = governorate || a.state || a.governorate || a.region || a.county || "";
+          area = area || a.suburb || a.neighbourhood || a.town || a.city_district || a.city || a.village || a.municipality || "";
         }
       } catch (_) {}
-      if (governorate && !IRAQ_GOVERNORATES.includes(governorate)) {
-        const match = IRAQ_GOVERNORATES.find(name => governorate.includes(name));
-        if (match) governorate = match;
-      }
-      $("kulshiNearbyGovernorate").value = IRAQ_GOVERNORATES.includes(governorate) ? governorate : "";
+      $("kulshiNearbyCountry").value = country;
+      $("kulshiNearbyGovernorate").value = governorate;
       $("kulshiNearbyArea").value = area;
-      save({ ...coords, governorate, area, updatedAt: Date.now(), source: "gps" });
+      save({ ...coords, country, governorate, area, updatedAt: Date.now(), source: "gps" });
       button.disabled = false;
     }, error => {
-      status.textContent = error.code === 1 ? "لم تسمح بإذن الموقع. اختر المحافظة والمنطقة يدوياً أو فعّل الإذن." :
+      status.textContent = error.code === 1 ? "لم تسمح بإذن الموقع. أدخل الدولة والمدينة يدوياً أو فعّل الإذن." :
         error.code === 2 ? "تعذر تحديد موقعك. تحقق من تشغيل GPS." : "انتهت مهلة تحديد الموقع؛ حاول مجدداً.";
       button.disabled = false;
     }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 300000 });
   }
   function saveManual() {
-    const governorate = $("kulshiNearbyGovernorate")?.value || "";
+    const country = $("kulshiNearbyCountry")?.value.trim() || "";
+    const governorate = $("kulshiNearbyGovernorate")?.value.trim() || "";
     const area = $("kulshiNearbyArea")?.value.trim() || "";
-    if (!governorate) { $("kulshiNearbyStatus").textContent = "اختر المحافظة أولاً."; return; }
-    save({ governorate, area, updatedAt: Date.now(), source: "manual" });
-    $("kulshiNearbyStatus").textContent = "تم حفظ " + governorate + (area ? " – " + area : "") + ". الترتيب بالمسافة يحتاج إحداثيات GPS.";
+    if (!country && !governorate && !area) { $("kulshiNearbyStatus").textContent = "أدخل الدولة أو المدينة أو المنطقة أولاً."; return; }
+    save({ country, governorate, area, updatedAt: Date.now(), source: "manual" });
+    $("kulshiNearbyStatus").textContent = "تم حفظ " + [country, governorate, area].filter(Boolean).join(" – ") + ". للترتيب الدقيق حسب المسافة فعّل GPS.";
   }
   document.addEventListener("click", event => {
     const gps = event.target.closest("#kulshiNearbyUseGps");
