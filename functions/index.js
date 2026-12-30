@@ -309,9 +309,9 @@ exports.reviewWalletWithdrawal = onCall(async (request) => {
 
 exports.payStadiumBooking = onCall(async (request) => {
   const uid = requireUser(request);
-  const { bookingId, requestId } = request.data || {};
-  if (typeof bookingId !== "string" || !/^[A-Za-z0-9_-]{15,80}$/.test(bookingId) || !validRequestId(requestId)) {
-    throw new HttpsError("invalid-argument", "بيانات الحجز غير صالحة.");
+  const { bookingId, requestId, feePaymentMethod = "wallet" } = request.data || {};
+  if (typeof bookingId !== "string" || !/^[A-Za-z0-9_-]{15,80}$/.test(bookingId) || !validRequestId(requestId) || !["wallet","points"].includes(feePaymentMethod)) {
+    throw new HttpsError("invalid-argument", "بيانات الحجز أو طريقة دفع العمولة غير صالحة.");
   }
   const paymentId = crypto.createHash("sha256").update(uid + ":stadium:" + requestId).digest("hex");
   const paymentRef = db.doc("walletPayments/" + paymentId);
@@ -355,11 +355,15 @@ exports.payStadiumBooking = onCall(async (request) => {
     }
     const bookingFeeIQD = DEFAULT_FEE_IQD;
     const customerPaysFee = feePayerUid === uid;
-    const customerDebitIQD = booking.totalIQD + (customerPaysFee ? bookingFeeIQD : 0);
+    if (feePaymentMethod === "points" && !customerPaysFee) {
+      throw new HttpsError("failed-precondition", "يمكن للعضو دفع عمولة الحجز بالنقاط عندما تكون العمولة مستحقة عليه؛ عمولة صاحب الملعب تبقى على صاحبها.");
+    }
+    const pointsDebit = feePaymentMethod === "points" ? pointsRequiredForFeeIQD(bookingFeeIQD) : 0;
+    const customerDebitIQD = booking.totalIQD + (customerPaysFee && feePaymentMethod === "wallet" ? bookingFeeIQD : 0);
     const ownerFeeDebitIQD = customerPaysFee ? 0 : bookingFeeIQD;
     if (!Number.isSafeInteger(customerDebitIQD) || !customerWalletSnap.exists ||
         customerWalletSnap.data().status !== "active" || customerWalletSnap.data().balanceIQD < customerDebitIQD) {
-      throw new HttpsError("failed-precondition", "رصيد الزبون غير كافٍ لمبلغ الحجز. إجمالي الخصم: " + customerDebitIQD + " د.ع.");
+      throw new HttpsError("failed-precondition", "رصيد المحفظة غير كافٍ لمبلغ الحجز. إجمالي الخصم النقدي: " + customerDebitIQD + " د.ع.");
     }
     if (ownerFeeDebitIQD > 0 && (!feeWalletSnap.exists || feeWalletSnap.data().status !== "active" || feeWalletSnap.data().balanceIQD < ownerFeeDebitIQD)) {
       throw new HttpsError("failed-precondition", "رصيد صاحب الملعب لا يكفي لدفع رسم التطبيق 500 د.ع.");
@@ -375,6 +379,10 @@ exports.payStadiumBooking = onCall(async (request) => {
     });
     if (collision) throw new HttpsError("already-exists", "هذا الموعد حُجز بالفعل. اختر وقتاً آخر.");
     const now = FieldValue.serverTimestamp();
+    let pointsDebit = { points: 0, balanceAfterPoints: null };
+    if (feePaymentMethod === "points") {
+      pointsDebit = await debitMemberPointsInTransaction(tx, feePayerUid, bookingFeeIQD, "stadium_booking_fee", bookingId, "عمولة حجز ملعب");
+    }
     tx.update(customerWalletRef, { balanceIQD: customerWalletSnap.data().balanceIQD - customerDebitIQD, updatedAt: now });
     if (ownerFeeDebitIQD > 0) {
       tx.update(feeWalletRef, { balanceIQD: feeWalletSnap.data().balanceIQD - ownerFeeDebitIQD, updatedAt: now });
@@ -382,13 +390,13 @@ exports.payStadiumBooking = onCall(async (request) => {
     const totalDebitIQD = customerDebitIQD + ownerFeeDebitIQD;
     tx.update(bookingRef, {
       status: "confirmed", paymentStatus: "paid", paidAt: now, paymentId,
-      feePayerUid, feePayerRole, bookingFeeIQD, customerDebitIQD, ownerFeeDebitIQD,
+      feePayerUid, feePayerRole, bookingFeeIQD, feePaymentMethod, pointsDebited: pointsDebit.points, customerDebitIQD, ownerFeeDebitIQD,
       totalDebitIQD, updatedAt: now
     });
     tx.create(paymentRef, {
       uid, amountIQD: totalDebitIQD, customerAmountIQD: customerDebitIQD,
       providerAmountIQD: booking.totalIQD, bookingFeeIQD, feePayerUid, feePayerRole,
-      purpose: "stadium_booking", reference: bookingId, status: "paid", createdAt: now
+      purpose: "stadium_booking", reference: bookingId, feePaymentMethod, pointsDebited: pointsDebit.points, status: "paid", createdAt: now
     });
     tx.create(db.doc("walletTransactions/" + paymentId + "_payment"), {
       uid, type: "stadium_booking_payment", amountIQD: -customerDebitIQD,
@@ -408,25 +416,43 @@ exports.payStadiumBooking = onCall(async (request) => {
 
 exports.payWithWallet = onCall(async (request) => {
   const uid = requireUser(request);
-  const { amountIQD, purpose, reference, requestId } = request.data || {};
-  if (!validAmount(amountIQD) || !validRequestId(requestId) || !["subscription","product"].includes(purpose) || typeof reference !== "string" || reference.trim().length < 2 || reference.trim().length > 120) {
+  const { amountIQD, purpose, reference, requestId, paymentMethod = "wallet" } = request.data || {};
+  if (!validAmount(amountIQD) || !validRequestId(requestId) || !["subscription","product"].includes(purpose) ||
+      !["wallet","points"].includes(paymentMethod) || (paymentMethod === "points" && purpose !== "subscription") ||
+      typeof reference !== "string" || reference.trim().length < 2 || reference.trim().length > 120) {
     throw new HttpsError("invalid-argument", "بيانات الدفع غير صالحة.");
   }
   const id = crypto.createHash("sha256").update(uid + ":" + requestId).digest("hex");
   const paymentRef = db.doc("walletPayments/" + id);
   const walletRef = db.doc("wallets/" + uid);
   await db.runTransaction(async (tx) => {
-    await requireVerifiedWallet(uid, tx);
     const prior = await tx.get(paymentRef);
-    if (prior.exists) return;
+    if (prior.exists) {
+      if (prior.data().reference !== reference.trim() || prior.data().purpose !== purpose) {
+        throw new HttpsError("already-exists", "رقم العملية مستخدم لعملية دفع مختلفة.");
+      }
+      return;
+    }
+    if (paymentMethod === "points") {
+      const debit = await debitMemberPointsInTransaction(tx, uid, amountIQD, "subscription_payment", id, "دفع اشتراك التطبيق");
+      tx.create(paymentRef, {
+        uid, amountIQD, purpose, paymentMethod: "points", pointsDebited: debit.points,
+        pointsValueIQD: POINT_VALUE_IQD, reference: reference.trim(), status: "paid",
+        createdAt: FieldValue.serverTimestamp()
+      });
+      return;
+    }
+    await requireVerifiedWallet(uid, tx);
     const walletSnap = await tx.get(walletRef);
-    if (!walletSnap.exists || walletSnap.data().status !== "active" || walletSnap.data().balanceIQD < amountIQD) throw new HttpsError("failed-precondition", "رصيد المحفظة غير كافٍ.");
+    if (!walletSnap.exists || walletSnap.data().status !== "active" || walletSnap.data().balanceIQD < amountIQD) {
+      throw new HttpsError("failed-precondition", "رصيد المحفظة غير كافٍ.");
+    }
     const now = FieldValue.serverTimestamp();
     tx.update(walletRef, { balanceIQD: walletSnap.data().balanceIQD - amountIQD, updatedAt: now });
-    tx.create(paymentRef, { uid, amountIQD, purpose, reference: reference.trim(), status: "paid", createdAt: now });
+    tx.create(paymentRef, { uid, amountIQD, purpose, paymentMethod: "wallet", reference: reference.trim(), status: "paid", createdAt: now });
     tx.create(db.doc("walletTransactions/" + id + "_payment"), { uid, type: purpose === "subscription" ? "subscription_payment" : "product_payment", amountIQD: -amountIQD, paymentId: id, createdAt: now });
   });
-  return { success: true, amountIQD };
+  return { success: true, amountIQD, paymentMethod };
 });
 
 
@@ -982,9 +1008,9 @@ exports.submitTransportProviderOffer = onCall(async (request) => {
   const providerUid = requireUser(request);
   const profile = await assertTransportProvider(providerUid);
   if (profile.driverOnline !== true) throw new HttpsError("failed-precondition", "فعّل استقبال الطلبات قبل إرسال عرض الأجرة.");
-  const { requestId, fareIQD } = request.data || {};
-  if (!transportRequestId(requestId) || !Number.isSafeInteger(fareIQD) || fareIQD < 1000 || fareIQD > 50000000) {
-    throw new HttpsError("invalid-argument", "أدخل أجرة صحيحة بين 1,000 و50,000,000 دينار.");
+  const { requestId, fareIQD, feePaymentMethod = "wallet" } = request.data || {};
+  if (!transportRequestId(requestId) || !Number.isSafeInteger(fareIQD) || fareIQD < 1000 || fareIQD > 50000000 || !["wallet","points"].includes(feePaymentMethod)) {
+    throw new HttpsError("invalid-argument", "أدخل أجرة صحيحة وحدد طريقة دفع عمولة التطبيق.");
   }
   const requestRef = db.doc("transportRequests/" + requestId);
   const offerRef = requestRef.collection("offers").doc(providerUid);
@@ -1002,7 +1028,7 @@ exports.submitTransportProviderOffer = onCall(async (request) => {
     }
     const payload = {
       providerUid, providerName: String(profile.displayName || profile.name || "مقدم خدمة").slice(0, 80),
-      providerRole: profile.requestedRole, fareIQD, currency: CURRENCY, status: "pending",
+      providerRole: profile.requestedRole, fareIQD, feePaymentMethod, currency: CURRENCY, status: "pending",
       createdAt: offerSnap.exists ? offerSnap.data().createdAt : FieldValue.serverTimestamp(),
       updatedAt: FieldValue.serverTimestamp()
     };
@@ -1041,7 +1067,11 @@ exports.acceptTransportProviderOffer = onCall(async (request) => {
     const billingMode = walletSnap.data().billingMode || "per_order";
     const feeIQD = settingsSnap.exists && Number.isSafeInteger(settingsSnap.data().feeIQD) ? settingsSnap.data().feeIQD : TRANSPORT_PROVIDER_FEE_IQD;
     let balanceIQD = Number(walletSnap.data().balanceIQD || 0);
-    if (billingMode === "per_order") {
+    const feePaymentMethod = offerSnap.data().feePaymentMethod || "wallet";
+    let pointsDebit = { points: 0, balanceAfterPoints: null };
+    if (billingMode === "per_order" && feePaymentMethod === "points") {
+      pointsDebit = await debitMemberPointsInTransaction(tx, providerUid, feeIQD, "taxi_order_fee", requestId, "عمولة طلب تكسي أو توصيل");
+    } else if (billingMode === "per_order") {
       if (!Number.isSafeInteger(feeIQD) || feeIQD < 0 || balanceIQD < feeIQD) {
         throw new HttpsError("failed-precondition", "رصيد مقدم الخدمة لا يكفي لرسم التطبيق البالغ " + feeIQD + " د.ع.");
       }
@@ -1061,7 +1091,8 @@ exports.acceptTransportProviderOffer = onCall(async (request) => {
     tx.update(requestRef, {
       status: "accepted", driverUid: providerUid, acceptedBy: providerUid,
       agreedFareIQD: offer.fareIQD, fareCurrency: CURRENCY, fareApprovedBy: customerUid,
-      feeIQD: chargedFee, feePayerUid: providerUid,
+      feeIQD: chargedFee, feePayerUid: providerUid, feePaymentMethod: billingMode === "per_order" ? feePaymentMethod : "subscription",
+      pointsDebited: pointsDebit.points,
       feeStatus: billingMode === "per_order" ? "charged" : "covered_by_subscription",
       acceptedAt: now, updatedAt: now
     });
@@ -1069,7 +1100,8 @@ exports.acceptTransportProviderOffer = onCall(async (request) => {
     tx.create(ledger.ref, {
       uid: providerUid, requestCollection: "transportRequests", requestId,
       type: billingMode === "per_order" ? "order_fee" : "subscription_covered_order",
-      billingMode, feeIQD: chargedFee, balanceAfterIQD: balanceIQD, createdAt: now
+      billingMode, feeIQD: chargedFee, feePaymentMethod: billingMode === "per_order" ? feePaymentMethod : "subscription",
+      pointsDebited: pointsDebit.points, balanceAfterIQD: balanceIQD, createdAt: now
     });
     return { duplicate: false, fareIQD: offer.fareIQD, feeIQD: chargedFee, balanceIQD };
   });
@@ -1116,7 +1148,43 @@ exports.setTransportProviderFee = onCall(async (request) => {
 // SuperQi receipt verification remains a manual manager action until an official
 // merchant API is connected. These points are never wallet cash or product funds.
 // -----------------------------------------------------------------------------
-const POINT_VALUE_IQD = 250; // One member point covers 250 IQD in eligible app fees.\nconst pointsRequiredForFeeIQD = (feeIQD) => {\n  if (!Number.isSafeInteger(feeIQD) || feeIQD < 0) throw new HttpsError("invalid-argument", "قيمة العمولة غير صالحة.");\n  return Math.ceil(feeIQD / POINT_VALUE_IQD);\n};\n\nconst POINTS_CARD_PACKAGES = Object.freeze({
+const POINT_VALUE_IQD = 250; // One member point covers exactly 250 IQD in eligible app fees.
+const pointsRequiredForFeeIQD = (feeIQD) => {
+  if (!Number.isSafeInteger(feeIQD) || feeIQD < 0 || feeIQD % POINT_VALUE_IQD !== 0) {
+    throw new HttpsError("failed-precondition", "قيمة الرسوم يجب أن تكون من مضاعفات 250 دينار حتى لا يُخصم من العضو أكثر من المستحق.");
+  }
+  return feeIQD / POINT_VALUE_IQD;
+};
+
+async function debitMemberPointsInTransaction(tx, uid, feeIQD, sourceType, sourceId, description) {
+  const points = pointsRequiredForFeeIQD(feeIQD);
+  if (points === 0) return { points: 0, balanceAfterPoints: null, debitId: null };
+  const debitId = crypto.createHash("sha256").update(uid + ":" + sourceType + ":" + sourceId).digest("hex");
+  const balanceRef = db.doc("memberPoints/" + uid);
+  const ledgerRef = db.doc("memberPointsLedger/" + debitId);
+  const [balanceSnap, ledgerSnap] = await Promise.all([tx.get(balanceRef), tx.get(ledgerRef)]);
+  if (ledgerSnap.exists) throw new HttpsError("already-exists", "تم استقطاع نقاط هذه العملية مسبقاً.");
+  const oldBalance = balanceSnap.exists ? Number(balanceSnap.data().balancePoints || 0) : 0;
+  if (!Number.isSafeInteger(oldBalance) || oldBalance < points) {
+    throw new HttpsError("failed-precondition", "رصيد النقاط غير كافٍ. اشترِ بطاقة نقاط ثم أعد المحاولة.");
+  }
+  const balanceAfterPoints = oldBalance - points;
+  const now = FieldValue.serverTimestamp();
+  tx.set(balanceRef, {
+    uid, balancePoints: balanceAfterPoints,
+    totalDebitedPoints: (balanceSnap.exists ? Number(balanceSnap.data().totalDebitedPoints || 0) : 0) + points,
+    updatedAt: now
+  }, { merge: true });
+  tx.create(ledgerRef, {
+    uid, type: "platform_fee_debit", points: -points,
+    amountEquivalentIQD: feeIQD, balanceAfterPoints, sourceType, sourceId,
+    description: String(description || "رسوم خدمة التطبيق").slice(0, 120),
+    createdAt: now
+  });
+  return { points, balanceAfterPoints, debitId };
+}
+
+const POINTS_CARD_PACKAGES = Object.freeze({
   points_5: { points: 5, priceIQD: 5500 },
   points_10: { points: 10, priceIQD: 10500 },
   points_15: { points: 15, priceIQD: 15500 }
@@ -1159,7 +1227,8 @@ exports.getMyPointsBalance = onCall(async (request) => {
     db.collection("pointsCardPurchases").where("uid", "==", uid).limit(10).get()
   ]);
   return {
-    balancePoints: balanceSnap.exists ? Number(balanceSnap.data().balancePoints || 0) : 0,\n    pointValueIQD: POINT_VALUE_IQD,
+    balancePoints: balanceSnap.exists ? Number(balanceSnap.data().balancePoints || 0) : 0,
+    pointValueIQD: POINT_VALUE_IQD,
     ledger: ledgerSnap.docs.map(doc => ({ id: doc.id, ...doc.data() })),
     purchases: purchasesSnap.docs.map(doc => ({ id: doc.id, ...doc.data() }))
   };
@@ -1229,6 +1298,70 @@ exports.reviewPointsCardPurchase = onCall(async (request) => {
     });
   });
   return { success: true, decision, status: decision === "approve" ? "credited" : "rejected" };
+});
+
+exports.activateMemberSubscription = onCall(async (request) => {
+  const adminUid = requireAdmin(request);
+  const { subscriptionId, paymentMethod, requestId, receivedConfirmed, receivedAmountIQD, receivedReference } = request.data || {};
+  if (typeof subscriptionId !== "string" || subscriptionId.length < 1 || subscriptionId.length > 128 ||
+      !validRequestId(requestId) || !["points","receipt"].includes(paymentMethod)) {
+    throw new HttpsError("invalid-argument", "بيانات تفعيل الاشتراك غير صالحة.");
+  }
+  if (paymentMethod === "receipt" && (receivedConfirmed !== true || !validAmount(receivedAmountIQD) ||
+      typeof receivedReference !== "string" || receivedReference.trim().length < 3 || receivedReference.trim().length > 120)) {
+    throw new HttpsError("failed-precondition", "أكد استلام المبلغ فعلياً وأدخل المبلغ والمرجع المتحقق منه.");
+  }
+  const subscriptionRef = db.doc("subscriptions/" + subscriptionId);
+  const userRef = db.doc("users/" + subscriptionId);
+  let result = { duplicate: false, pointsDebited: 0, priceIQD: 0 };
+  await db.runTransaction(async (tx) => {
+    const [subscriptionSnap, userSnap] = await Promise.all([tx.get(subscriptionRef), tx.get(userRef)]);
+    if (!subscriptionSnap.exists) throw new HttpsError("not-found", "طلب الاشتراك غير موجود.");
+    const current = subscriptionSnap.data();
+    if (current.lastPaymentRequestId === requestId && current.status === "active") {
+      result = { duplicate: true, pointsDebited: Number(current.pointsDebited || 0), priceIQD: Number(current.lastPaymentIQD || 0) };
+      return;
+    }
+    if (["active","trial"].includes(current.status) && current.paymentStatus === "paid") {
+      throw new HttpsError("failed-precondition", "الاشتراك مفعل ومدفوع مسبقاً؛ لا يمكن خصم رسوم جديدة من دون طلب تجديد جديد.");
+    }
+    const planPriceIQD = Number(current.planPriceIQD || 10000);
+    const planDays = Math.max(1, Math.min(365, Number(current.planDays || 30)));
+    if (!validAmount(planPriceIQD) || !Number.isSafeInteger(planDays)) {
+      throw new HttpsError("failed-precondition", "سعر أو مدة الاشتراك غير صالحة.");
+    }
+    let pointsDebited = 0;
+    let normalizedReference = null;
+    if (paymentMethod === "points") {
+      const debit = await debitMemberPointsInTransaction(tx, subscriptionId, planPriceIQD, "member_subscription", requestId, "تفعيل اشتراك التطبيق");
+      pointsDebited = debit.points;
+    } else {
+      if (receivedAmountIQD !== planPriceIQD) {
+        throw new HttpsError("failed-precondition", "المبلغ المستلم لا يطابق سعر الاشتراك؛ لم يتم التفعيل.");
+      }
+      normalizedReference = receivedReference.trim();
+      const refId = crypto.createHash("sha256").update("subscription:" + normalizedReference).digest("hex");
+      const receiptRef = db.doc("subscriptionPaymentReferences/" + refId);
+      if ((await tx.get(receiptRef)).exists) throw new HttpsError("already-exists", "مرجع استلام الاشتراك مستخدم مسبقاً.");
+      tx.create(receiptRef, { subscriptionId, uid: subscriptionId, reference: normalizedReference, confirmedBy: adminUid, createdAt: FieldValue.serverTimestamp() });
+    }
+    const now = FieldValue.serverTimestamp();
+    const expiresAt = new Date(Date.now() + planDays * 86400000);
+    tx.set(subscriptionRef, {
+      status: "active", paymentStatus: "paid", paymentMethod,
+      lastPaymentIQD: planPriceIQD, pointsDebited, lastPaymentRequestId: requestId,
+      receivedConfirmed: paymentMethod === "receipt", receivedAmountIQD: paymentMethod === "receipt" ? receivedAmountIQD : null,
+      receivedReference: normalizedReference, activatedPlanDays: planDays,
+      activatedAt: now, expiresAt, reviewedBy: adminUid, updatedAt: now
+    }, { merge: true });
+    tx.set(userRef, {
+      subscriptionStatus: "active", subscriptionStatusUpdatedAt: now,
+      ...(current.role === "taxi" ? { accountType: "taxi" } : {}),
+      updatedAt: now
+    }, { merge: true });
+    result = { duplicate: false, pointsDebited, priceIQD: planPriceIQD, expiresAt: expiresAt.toISOString() };
+  });
+  return { success: true, ...result };
 });
 
 function normalizeManagerRole(value) {
