@@ -3454,7 +3454,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-sub-
  else if(action==="trial")await ref.update({status:"trial",paymentStatus:"not_required",trialStartedAt:firebase.firestore.FieldValue.serverTimestamp(),trialEndsAt:expires,adminMessage:"منحك المدير فترة تجريبية لمدة 30 يوماً.",adminMessageAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
  else{await ref.update({status:"expired",paymentStatus:"unpaid",expiresAt:firebase.firestore.Timestamp.now(),adminMessage:"تم إيقاف الاشتراك من قبل المدير.",adminMessageAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});if(currentPlan.role==="taxi")await db.collection("users").doc(uid).update({subscriptionStatus:"inactive",subscriptionStatusUpdatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});}
  await loadAdminSubscriptions();
- }catch(err){console.error(err);alert("تعذر تعديل الاشتراك. تحقق من قواعد Firestore.");}finally{b.disabled=false;}
+ }catch(err){console.error(err);alert((err&&err.message?err.message:"تعذر تعديل الاشتراك.")+" إذا كان رصيد النقاط غير كافٍ، افتح المحفظة واشترِ بطاقة نقاط ثم أعد التفعيل.");}finally{b.disabled=false;}
 });
 
 document.addEventListener("click",async e=>{
