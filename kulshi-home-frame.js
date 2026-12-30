@@ -24,7 +24,13 @@
   }
   const languageButton=document.getElementById("langBtn");
   const frameActions=frame.querySelector(".kulshi-frame-actions");
-  if(languageButton&&frameActions&&languageButton.parentElement!==frameActions){frameActions.insertBefore(languageButton,frameActions.firstChild);}
+  if(languageButton&&frameActions){
+   if(!app.classList.contains("hidden")&&languageButton.parentElement!==frameActions){frameActions.insertBefore(languageButton,frameActions.firstChild);}
+   else if(app.classList.contains("hidden")){
+    const loginView=document.getElementById("loginView");
+    if(loginView&&languageButton.parentElement!==loginView){loginView.insertBefore(languageButton,loginView.firstChild);}
+   }
+  }
   const menu=document.getElementById("bashaSideTools");
   const menuSlot=frame.querySelector(".kulshi-frame-menu");
   if(menu&&menuSlot&&menu.parentElement!==menuSlot){menu.classList.add("kulshi-frame-menu");menuSlot.appendChild(menu);}
@@ -45,5 +51,7 @@
  }
  const observer=new MutationObserver(()=>install());
  document.addEventListener("DOMContentLoaded",()=>observer.observe(document.body,{childList:true,subtree:true}),{once:true});
+ const appRoot=document.getElementById("appView");
+ if(appRoot){const appStateObserver=new MutationObserver(()=>install());appStateObserver.observe(appRoot,{attributes:true,attributeFilter:["class"]});}
  setTimeout(install,250);setTimeout(install,900);
 })();
