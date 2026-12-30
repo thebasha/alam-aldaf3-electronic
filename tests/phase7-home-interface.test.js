@@ -68,3 +68,10 @@ test("the language switch is mounted on login first, then relocated to the visib
   assert.ok(html.includes("mount.insertBefore(langToggleButton,mount.firstChild);"));
   assert.ok(homeFrameCss.includes("#loginView>#langBtn{display:inline-flex!important"));
 });
+
+
+test("the language toggle stays on login until the app opens and returns on logout", () => {
+  assert.match(homeFrame, /!app\.classList\.contains\("hidden"\).*languageButton\.parentElement!==frameActions/);
+  assert.match(homeFrame, /else if\(app\.classList\.contains\("hidden"\)\)/);
+  assert.match(homeFrame, /appStateObserver\.observe\(appRoot,\{attributes:true,attributeFilter:\["class"\]\}\)/);
+});
