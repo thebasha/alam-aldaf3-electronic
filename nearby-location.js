@@ -38,7 +38,8 @@
     const records = getListings();
     const byId = new Map(records.map(item => [String(item.id), item]));
     document.querySelectorAll("#homeCustomerListings .store-grid, #homeCustomerListingsPreview .store-grid, #storeGrid .store-grid").forEach(grid => {
-      const cards = Array.from(grid.querySelectorAll("[data-product-id]"));
+      const currentCards = Array.from(grid.querySelectorAll("[data-product-id]"));
+      const cards = currentCards.slice();
       cards.sort((a, b) => {
         const pa = listingPoint(byId.get(a.getAttribute("data-product-id")));
         const pb = listingPoint(byId.get(b.getAttribute("data-product-id")));
@@ -47,7 +48,7 @@
         if (pb) return 1;
         return 0;
       });
-      cards.forEach(card => grid.appendChild(card));
+      if (cards.some((card, index) => card !== currentCards[index])) cards.forEach(card => grid.appendChild(card));
     });
   }
   function updateStatus() {
