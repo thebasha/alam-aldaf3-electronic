@@ -5,3 +5,10 @@
 #alamWorkTransportPage .kulshi-jobs-form h3{margin:0 0 12px}
 #alamWorkTransportPage .kulshi-job-card{margin:0 0 9px}
 #alamWorkTransportPage .kulshi-job-card a{color:#087eaa;font-weight:800;text-decoration:none}
+
+#alamWorkTransportPage .kulshi-construction-panel{margin:16px 0;border:1px solid #b9d5e8;background:linear-gradient(145deg,#fff,#f2f8fc)}
+#alamWorkTransportPage .kulshi-construction-panel h3,#alamWorkTransportPage .kulshi-construction-manager h3{margin:0 0 8px;color:#0b4772}
+#alamWorkTransportPage .kulshi-construction-manager{margin:16px 0;border:1px solid #d8b65b;background:#fffdf7}
+#alamWorkTransportPage .kc-manager-card{margin:0 0 12px;border:1px solid #d8e3ed}
+#alamWorkTransportPage .kc-manager-card .field{margin:9px 0}
+#alamWorkTransportPage .kc-estimate{font-weight:900;color:#087eaa;background:#eaf6fa;border-radius:10px;padding:10px}
