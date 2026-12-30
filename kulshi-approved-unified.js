@@ -42,4 +42,11 @@ const observer=new MutationObserver(()=>apply());
 document.addEventListener("DOMContentLoaded",()=>observer.observe(document.body,{childList:true,subtree:true}),{once:true});
 window.addEventListener("pageshow",apply);
 window.addEventListener("load",apply,{once:true});
+function loadPointsCardAdmin(){
+ if(document.querySelector('script[data-kulshi-points-admin="1"]'))return;
+ const s=document.createElement("script");s.src="./points-cards-admin.js";s.defer=true;s.dataset.kulshiPointsAdmin="1";
+ s.onerror=()=>console.warn("تعذر تحميل واجهة بطاقات النقاط حالياً.");
+ document.head.appendChild(s);
+}
+loadPointsCardAdmin();
 })();
