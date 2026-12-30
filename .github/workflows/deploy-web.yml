@@ -2,7 +2,7 @@ name: Deploy Web App and Feature Preview to GitHub Pages
 
 on:
   push:
-    branches: [ main, feature/complete-hardening-rebased, fix/kulshi-stability-2026-12-28, fix/stability-menu-cleanup-2026-12-30 ]
+    branches: [ main, feature/complete-hardening-rebased, fix/kulshi-stability-2026-12-28, fix/stability-menu-cleanup-2026-12-30, fix/kulshi-inline-stability-2026-12-30 ]
   workflow_dispatch:
 
 permissions:
