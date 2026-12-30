@@ -56,3 +56,9 @@ test("the login interface is expanded and responsive instead of constrained to t
  assert.match(css,/min-height:58px!important/);
  assert.match(css,/@media\(max-width:600px\)/);
 });
+
+test("the private drawer and app header actions stay out of the standalone login screen",()=>{
+ assert.match(css,/body:has\(#loginView:not\(\.hidden\)\) #bashaSideTools/);
+ assert.match(css,/body:has\(#loginView:not\(\.hidden\)\) #bashaDrawer/);
+ assert.match(css,/body:has\(#loginView:not\(\.hidden\)\) \.kulshi-header-actions/);
+});
