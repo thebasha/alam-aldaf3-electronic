@@ -1232,7 +1232,7 @@ exports.reviewPointsCardPurchase = onCall(async (request) => {
 });
 
 function normalizeManagerRole(value) {
-  const role = String(value || "").trim().toLowerCase();
+  const role = String(value || "").trim().toLowerCase().replace(/_(pending|approved|active|owner)$/g, "");
   if (["taxi", "taxi_driver", "driver", "delivery", "مندوب", "تكسي"].includes(role)) return "taxi";
   if (["doctor", "medical", "طبيب"].includes(role)) return "doctors";
   if (["pharmacy", "صيدلية"].includes(role)) return "pharmacies";
