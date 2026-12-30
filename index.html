@@ -613,7 +613,7 @@ body:has(#loginView:not(.hidden)) #loginView{max-width:540px!important;padding:c
 </style>
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" media="print" onload="this.media='all'" crossorigin="anonymous"><style>
-.taxi-map-panel{margin-top:14px;padding:12px}.taxi-map-actions{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.taxi-map-actions button{font-size:12px;padding:9px 11px}#taxiMap{height:340px;width:100%;border-radius:14px;overflow:hidden;border:1px solid #168bd4;background:#dce7ed;z-index:1}.taxi-map-panel .leaflet-container{font-family:Tahoma,Arial,sans-serif;z-index:1}.taxi-map-panel .leaflet-control-attribution{font-size:9px}@media(max-width:420px){#taxiMap{height:290px}.taxi-map-actions button{flex:1 1 45%}}
+.taxi-directory-panel{margin:14px 0;padding:12px}.taxi-directory-panel #nearbyDirectoryMap{height:390px;width:100%;margin-top:10px;border:1px solid #b7d5e8;border-radius:14px;overflow:hidden;background:#e5eef4;z-index:1}.taxi-directory-panel .leaflet-container{font-family:Tahoma,Arial,sans-serif;z-index:1}.taxi-directory-panel .rowitem{gap:8px}.taxi-directory-panel .rowitem>div{min-width:0}.taxi-directory-panel .rowitem strong{overflow-wrap:anywhere}.taxi-directory-panel .list .panel{margin-bottom:7px}.taxi-directory-panel .taxi-map-actions button{flex:1 1 42%}@media(max-width:480px){.taxi-directory-panel #nearbyDirectoryMap{height:320px}.taxi-directory-panel .grid{grid-template-columns:1fr!important}.taxi-directory-panel .rowitem{flex-wrap:wrap}}.taxi-map-panel{margin-top:14px;padding:12px}.taxi-map-actions{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.taxi-map-actions button{font-size:12px;padding:9px 11px}#taxiMap{height:340px;width:100%;border-radius:14px;overflow:hidden;border:1px solid #168bd4;background:#dce7ed;z-index:1}.taxi-map-panel .leaflet-container{font-family:Tahoma,Arial,sans-serif;z-index:1}.taxi-map-panel .leaflet-control-attribution{font-size:9px}@media(max-width:420px){#taxiMap{height:290px}.taxi-map-actions button{flex:1 1 45%}}
 </style><style id="alam-download-qr-style">
 .app-download-qr{margin:16px 0 4px;padding:14px;border:1px solid #d8ad4d;border-radius:16px;background:linear-gradient(145deg,#092544,#06152b);color:#fff;text-align:center}
 .app-download-qr strong{display:block;color:#ffda79;font-size:14px}
@@ -1696,6 +1696,48 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
 <link rel="stylesheet" href="./kulshi-home-frame.css?v=20261226-1">
  <link rel="stylesheet" href="kulshi-header-shell-fix.css?v=1">
  <link rel="stylesheet" href="kulshi-jobs-page.css?v=1">
+
+<style id="kulshi-official-login-design-v2">
+body:has(#loginView:not(.hidden)){background:#f7f9fc!important;background-image:none!important;color:#111827!important}
+body:has(#loginView:not(.hidden)) .shell{max-width:560px!important;padding:0 0 20px!important}
+body:has(#loginView:not(.hidden)) .top{display:none!important}
+body:has(#loginView:not(.hidden)) #loginView{max-width:560px!important;margin:0 auto!important;padding:22px 22px 28px!important}
+body:has(#loginView:not(.hidden)) .loginbox.auth-card{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important;color:#111827!important}
+body:has(#loginView:not(.hidden)) .auth-title{text-align:center!important;margin:0 0 26px!important}
+body:has(#loginView:not(.hidden)) .auth-title h2{font-size:30px!important;color:#111827!important;text-shadow:none!important;margin:0!important}
+body:has(#loginView:not(.hidden)) .auth-title p{display:none!important}
+body:has(#loginView:not(.hidden)) .official-login-modes{display:grid!important;grid-template-columns:1fr 1fr!important;gap:14px!important;margin:0 0 26px!important}
+body:has(#loginView:not(.hidden)) .official-login-modes button{min-height:58px!important;border:1px solid #d7dee8!important;border-radius:17px!important;background:#fff!important;color:#172033!important;font-size:17px!important;font-weight:800!important;box-shadow:none!important}
+body:has(#loginView:not(.hidden)) .official-login-modes button.active{border-color:#1d5bd7!important;box-shadow:inset 0 0 0 1px #1d5bd7!important}
+body:has(#loginView:not(.hidden)) .official-login-modes button small{display:none!important}
+body:has(#loginView:not(.hidden)) .auth-card .field{margin:16px 0 20px!important}
+body:has(#loginView:not(.hidden)) .auth-card .field label{color:#111827!important;font-size:16px!important;font-weight:800!important}
+body:has(#loginView:not(.hidden)) .auth-card .field input{background:#fff!important;color:#111827!important;border:1.5px solid #d8e0e9!important;border-radius:16px!important;min-height:58px!important;padding:14px 16px!important}
+body:has(#loginView:not(.hidden)) .auth-card .field input::placeholder{color:#9aa5b5!important}
+body:has(#loginView:not(.hidden)) .auth-options{color:#334155!important}
+body:has(#loginView:not(.hidden)) .auth-login{background:#2055d6!important;color:#fff!important;border:0!important;border-radius:17px!important;min-height:62px!important;font-size:21px!important;font-weight:800!important;box-shadow:none!important}
+body:has(#loginView:not(.hidden)) .auth-register{background:transparent!important;border:0!important;color:#111827!important;font-size:19px!important;font-weight:900!important;padding:18px 8px 12px!important;box-shadow:none!important}
+body:has(#loginView:not(.hidden)) .official-quick-roles{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:16px 12px!important;margin:8px 0 22px!important}
+body:has(#loginView:not(.hidden)) .official-quick-roles button{display:flex!important;align-items:center!important;justify-content:center!important;flex-direction:column!important;gap:8px!important;border:0!important;background:transparent!important;color:#111827!important;font-weight:800!important;font-size:14px!important;padding:0!important;min-width:0!important}
+body:has(#loginView:not(.hidden)) .official-quick-roles button span{display:grid!important;place-items:center!important;width:76px!important;height:76px!important;border-radius:20px!important;background:#2055d6!important;color:#fff!important;font-size:31px!important;box-shadow:none!important}
+body:has(#loginView:not(.hidden)) .official-quick-roles button:nth-child(1) span{background:#16834b!important}
+body:has(#loginView:not(.hidden)) .official-quick-roles button:nth-child(2) span{background:#2055d6!important}
+body:has(#loginView:not(.hidden)) .official-quick-roles button:nth-child(3) span{background:#c4430d!important}
+body:has(#loginView:not(.hidden)) .official-quick-roles button:nth-child(4) span{background:#b51b61!important}
+body:has(#loginView:not(.hidden)) .official-quick-roles button:nth-child(5) span{background:#087e79!important}
+body:has(#loginView:not(.hidden)) .official-quick-roles button:nth-child(6) span{background:#7026c8!important}
+body:has(#loginView:not(.hidden)) .official-quick-roles button:nth-child(7) span{background:#b51d2a!important}
+body:has(#loginView:not(.hidden)) .official-quick-roles button:nth-child(8) span{background:#a56a08!important}
+body:has(#loginView:not(.hidden)) .kulshi-social-icons{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;margin:10px 0 0!important}
+body:has(#loginView:not(.hidden)) .kulshi-social-icons .auth-provider{height:56px!important;border:0!important;border-radius:15px!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;color:#fff!important;font-size:14px!important;font-weight:800!important;opacity:1!important}
+body:has(#loginView:not(.hidden)) .kulshi-social-icons .auth-provider svg{width:18px!important;height:18px!important}
+body:has(#loginView:not(.hidden)) .kulshi-social-icons .facebook{background:#2055d6!important}
+body:has(#loginView:not(.hidden)) .kulshi-social-icons .pending{background:#16834b!important}
+body:has(#loginView:not(.hidden)) .kulshi-social-icons .instagram{background:#b51b61!important}
+body:has(#loginView:not(.hidden)) .kulshi-social-icons .social-label{display:inline!important}
+body:has(#loginView:not(.hidden)) #showPhoneLoginBtn{display:block!important;margin:12px auto!important;color:#2456bb!important}
+@media(max-width:420px){body:has(#loginView:not(.hidden)) #loginView{padding:18px 16px 24px!important}.official-quick-roles{gap:14px 8px!important}.official-quick-roles button span{width:64px!important;height:64px!important;border-radius:17px!important}}
+</style>
 </head>
 <body>
 <style id="sadaqa-shortcut-style">
@@ -1723,22 +1765,26 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
 
 </header>
 <div id="loginView" class="loginwrap">
- <div class="kulshi-login-clean-brand" dir="rtl"><img src="assets/kulshi-icon.svg" alt="كلشي يمك"><div><h1>كلشي يمك</h1><p>كل خدماتك في مكان واحد</p></div></div>
+ 
  <div class="loginbox auth-card">
   <div id="signInPanel">
-   <div class="auth-title"><h2>تسجيل الدخول</h2><p>أدخل بيانات حسابك للمتابعة</p></div>
-   <div class="auth-role-switch" role="group" aria-label="نوع الدخول"><button type="button" id="memberModeBtn" class="active" aria-pressed="true">👥 عضو <small>جميع الأقسام</small></button><button type="button" id="adminModeBtn" aria-label="فتح صفحة دخول المالك" onclick="window.location.href=new URL('./owner-center.html?v=4',document.baseURI).href">🛡️ مدير <small>مركز إدارة المالك</small></button></div>
-   <div class="field"><label for="username">البريد الإلكتروني</label><input id="username" type="email" autocomplete="username" maxlength="120" placeholder="أدخل بريدك الإلكتروني"></div>
+   <div class="auth-title"><h2>تسجيل الدخول</h2></div>
+   <div class="auth-role-switch official-login-modes" role="group" aria-label="نوع الدخول"><button type="button" id="memberModeBtn" class="active" aria-pressed="true">دخول عضو</button><button type="button" id="studentModeBtn" aria-pressed="false">دخول طالب</button></div>
+   <div class="field"><label for="username">البريد الإلكتروني أو رقم الهاتف</label><input id="username" type="text" autocomplete="username" maxlength="120" placeholder="البريد الإلكتروني أو رقم الهاتف"></div>
    <div class="field password-field"><label for="password">كلمة المرور</label><div class="password-control"><input id="password" type="password" autocomplete="current-password" maxlength="128" placeholder="أدخل كلمة المرور"><button type="button" id="togglePasswordBtn" aria-label="إظهار كلمة المرور" aria-pressed="false">◉</button></div></div>
    <div class="auth-options"><label class="auth-remember"><input id="rememberLogin" type="checkbox" checked> <span>حفظ معلومات الدخول حتى تسجيل الخروج</span></label><button class="smalllink auth-link" id="forgotPasswordBtn" type="button">نسيت كلمة المرور؟</button></div>
    <button class="primary full auth-login" id="loginBtn" type="button">دخول　➜</button>
    <button class="secondary full" id="adminLoginBtn" type="button" hidden aria-hidden="true">دخول المدير</button>
    <div class="auth-provider-list kulshi-social-icons" role="group" aria-label="تسجيل الدخول عبر الشبكات الاجتماعية">
-    <button class="auth-provider facebook" id="facebookLoginBtn" type="button" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-8.2h2.8l.4-3.2h-3.2V7.5c0-.9.3-1.5 1.6-1.5h1.7V3.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H7.3v3.2h2.8V21z"/></svg></button>
-    <button class="auth-provider pending" id="whatsappLoginBtn" type="button" disabled aria-disabled="true" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a9.7 9.7 0 0 0-8.4 14.5L2.3 22l5.7-1.3A10 10 0 1 0 12 2m0 17.9a8 8 0 0 1-4.1-1.1l-.3-.2-3.4.8.9-3.3-.2-.3A8 8 0 1 1 12 19.9m4.4-6c-.2-.1-1.4-.7-1.6-.8s-.4-.1-.5.1-.6.8-.8 1-.3.2-.5.1a6.5 6.5 0 0 1-1.9-1.2 7.2 7.2 0 0 1-1.3-1.6c-.1-.2 0-.3.1-.4l.4-.5.2-.4c.1-.1 0-.3 0-.4l-.7-1.7c-.2-.4-.4-.4-.5-.4h-.5c-.2 0-.4.1-.6.3s-.8.8-.8 1.9.8 2.2.9 2.4a9.4 9.4 0 0 0 3.6 3.2c.5.2.9.4 1.2.5.5.2 1 .2 1.3.1.4-.1 1.4-.6 1.6-1.1s.2-1 .1-1.1-.2-.2-.4-.3"/></svg></button>
-    <button class="auth-provider pending" id="instagramLoginBtn" type="button" disabled aria-disabled="true" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.8" r="1.2" fill="currentColor"/></svg></button>
+    <button class="auth-provider facebook" id="facebookLoginBtn" type="button" aria-label="Facebook" title="Facebook"><span class="social-label">فيسبوك</span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-8.2h2.8l.4-3.2h-3.2V7.5c0-.9.3-1.5 1.6-1.5h1.7V3.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H7.3v3.2h2.8V21z"/></svg></button>
+    <button class="auth-provider pending" id="whatsappLoginBtn" type="button" disabled aria-disabled="true" aria-label="WhatsApp" title="WhatsApp"><span class="social-label">واتساب</span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a9.7 9.7 0 0 0-8.4 14.5L2.3 22l5.7-1.3A10 10 0 1 0 12 2m0 17.9a8 8 0 0 1-4.1-1.1l-.3-.2-3.4.8.9-3.3-.2-.3A8 8 0 1 1 12 19.9m4.4-6c-.2-.1-1.4-.7-1.6-.8s-.4-.1-.5.1-.6.8-.8 1-.3.2-.5.1a6.5 6.5 0 0 1-1.9-1.2 7.2 7.2 0 0 1-1.3-1.6c-.1-.2 0-.3.1-.4l.4-.5.2-.4c.1-.1 0-.3 0-.4l-.7-1.7c-.2-.4-.4-.4-.5-.4h-.5c-.2 0-.4.1-.6.3s-.8.8-.8 1.9.8 2.2.9 2.4a9.4 9.4 0 0 0 3.6 3.2c.5.2.9.4 1.2.5.5.2 1 .2 1.3.1.4-.1 1.4-.6 1.6-1.1s.2-1 .1-1.1-.2-.2-.4-.3"/></svg></button>
+    <button class="auth-provider pending instagram" id="instagramLoginBtn" type="button" disabled aria-disabled="true" aria-label="Instagram" title="Instagram"><span class="social-label">إنستغرام</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.8" r="1.2" fill="currentColor"/></svg></button>
    </div>
-   <button class="secondary full auth-register" id="showSignupBtn" type="button">＋ إنشاء حساب جديد</button>
+   <button class="secondary full auth-register" id="showSignupBtn" type="button">إنشاء حساب سريع</button>
+   <div class="official-quick-roles" role="group" aria-label="أنواع الحسابات السريعة">
+    <button type="button" data-signup-role="stadium"><span>⚽</span>ملعب</button><button type="button" data-signup-role="office"><span>▦</span>مكتب</button><button type="button" data-signup-role="trader"><span>▣</span>تاجر</button><button type="button" data-signup-role="consumer"><span>🛒</span>مستهلك</button>
+    <button type="button" data-signup-role="teacher"><span>🎓</span>مدرس</button><button type="button" data-signup-role="pharmacy"><span>✚</span>صيدلية</button><button type="button" data-signup-role="doctor"><span>✚</span>طبيب</button><button type="button" data-signup-role="taxi"><span>🚕</span>تكسي</button>
+   </div>
    <button class="smalllink auth-link" id="showPhoneLoginBtn" type="button">الدخول برقم الهاتف ورمز التحقق</button>
   </div>
   <div id="phoneLoginPanel" class="hidden">
@@ -2959,7 +3005,7 @@ function setLoginStatus(text,type){
  message.setAttribute("aria-live","polite");
 }
 async function login(){
- adminLoginRequested=!!(window.__kulshiRequestedAdminLogin||$("adminModeBtn")?.classList.contains("active"));window.__kulshiRequestedAdminLogin=false;
+ adminLoginRequested=!!window.__kulshiRequestedAdminLogin;window.__kulshiRequestedAdminLogin=false;
  const u=$("username").value.trim().toLowerCase(),p=$("password").value;
  const button=$("loginBtn");
  if(loginInProgress)return;
@@ -3623,7 +3669,7 @@ async function registerAccount(event){
  if(!name){message.textContent="أدخل الاسم الكامل.";return;}
  if(method==="email"&&(!email||password.length<6)){message.textContent="أدخل بريداً إلكترونياً صحيحاً وكلمة مرور لا تقل عن 6 أحرف.";return;}
  if(method==="phone"&&!phone){message.textContent="أدخل رقم هاتف عراقي صحيحاً، مثال 07800000000 أو 07700000000.";return;}
-  if(professionalRole&&(!shopName||!traderPhone||!governorate||!city||!businessActivity||!roleSpecificDetail)){message.textContent="أكمل بيانات النشاط والتفاصيل المهنية الخاصة بالقسم.";return;}
+  if(professionalRole&&(!shopName||!traderPhone||!governorate||!city||!businessActivity||!roleSpecificDetail)){message.textContent=role==="doctor"?"أكمل اسم العيادة ورقم التواصل والمحافظة والمدينة والاختصاص والخدمات الطبية.":role==="pharmacy"?"أكمل اسم الصيدلية ورقم التواصل والمحافظة والمدينة ونوع الصيدلية وخدماتها.":role==="office"?"أكمل اسم المكتب ورقم التواصل والمحافظة والمدينة وخدمات المكتب.":"أكمل اسم المتجر ورقم التواصل والمحافظة والمدينة ونوع النشاط والمنتجات.";return;}
  if(role==="taxi"&&(!taxiPhone||!taxiVehicle||!taxiPlate||!taxiGovernorate||!taxiCity)){message.textContent="أكمل رقم الهاتف ونوع المركبة ورقم اللوحة والمحافظة ومنطقة العمل.";return;}
   if(teacherRole&&(!teacherSubject||!teacherStage)){message.textContent="أدخل مادة أو اختصاص التدريس وحدد المرحلة الدراسية.";return;}
  if(stadiumRole&&(!stadiumName||!["seven","six"].includes(stadiumType)||!stadiumGovernorate||!stadiumCity||!stadiumAddress||!stadiumPhone||!phone||!Number.isSafeInteger(stadiumPrice)||stadiumPrice<1000||stadiumPrice>500000)){message.textContent="أكمل اسم الملعب ونوعه والمحافظة والمدينة والعنوان ورقم التواصل وسعر الساعة (من 1,000 إلى 500,000 دينار).";return;}
@@ -3715,6 +3761,19 @@ function refreshSignupRoleFields(){
   trader:{title:"معلومات النشاط التجاري",label:"أهم المنتجات أو مجال التجارة",placeholder:"مثال: هواتف، ملابس، مواد غذائية"}
  };
  const cfg=specificRoles[role],box=$("signupRoleSpecificFields"),detail=$("signupRoleDetail");
+ const activity=$("signupBusinessActivity");
+ const activityOptions={
+  trader:["هواتف وإكسسوارات","مواد غذائية","مواد إنشائية","بطاقات وأرصدة وخدمات رقمية","ملابس ومنزل","سيارات وقطع غيار","أخرى"],
+  office:["استنساخ وطباعة","قرطاسية وتجهيزات مدرسية","خدمات إلكترونية","ترجمة وكتابة","معاملات وخدمات عامة","أخرى"],
+  doctor:["عيادة طبية خاصة","مركز طبي","استشارات طبية","اختصاص طبي داخل مؤسسة","أخرى"],
+  pharmacy:["صيدلية أهلية","صيدلية مناوبة","مستلزمات وأجهزة طبية","مستلزمات رعاية صحية","أخرى"]
+ };
+ if(activity&&activityOptions[role]){
+  const previous=activity.value;
+  activity.innerHTML='<option value="">اختر نوع النشاط</option>'+activityOptions[role].map(value=>'<option></option>').join("");
+  Array.from(activity.options).slice(1).forEach((option,index)=>{option.value=activityOptions[role][index];option.textContent=activityOptions[role][index];});
+  if(activityOptions[role].includes(previous))activity.value=previous;
+ }else if(activity&&role==="consumer"){activity.value="";}
  box.classList.toggle("hidden",!cfg);
  detail.required=!!cfg;
  if(cfg){$("signupRoleSpecificTitle").textContent=cfg.title;$("signupRoleDetailLabel").textContent=cfg.label;detail.placeholder=cfg.placeholder;}
@@ -3736,12 +3795,24 @@ $("signUpPanel").addEventListener("submit",registerAccount);
 $("linkProfilePhoneBtn").addEventListener("click",startProfilePhoneLink);
 $("confirmProfilePhoneBtn").addEventListener("click",confirmProfilePhoneLink);
 $("forgotPasswordBtn").addEventListener("click",async()=>{const email=$("username").value.trim();if(!email){$("authMessage").textContent="اكتب بريدك الإلكتروني أولاً ثم اضغط نسيت كلمة المرور.";return;}try{await auth.sendPasswordResetEmail(email);$("authMessage").textContent="تم إرسال رابط استعادة كلمة المرور إلى بريدك إذا كان مسجلاً.";}catch(e){$("authMessage").textContent="تعذر إرسال رابط الاستعادة. تحقق من البريد وإعدادات Firebase.";console.error(e);}});
-$("loginBtn").addEventListener("click",()=>{adminLoginRequested=$("adminModeBtn").classList.contains("active");login();});
-$("memberModeBtn").addEventListener("click",()=>{adminLoginRequested=false;$("memberModeBtn").classList.add("active");$("adminModeBtn").classList.remove("active");$("memberModeBtn").setAttribute("aria-pressed","true");$("adminModeBtn").setAttribute("aria-pressed","false");});
+$("loginBtn").addEventListener("click",()=>{adminLoginRequested=false;login();});
+let selectedLoginAudience="member";
+$("memberModeBtn").addEventListener("click",()=>{selectedLoginAudience="member";adminLoginRequested=false;$("memberModeBtn").classList.add("active");$("studentModeBtn").classList.remove("active");$("memberModeBtn").setAttribute("aria-pressed","true");$("studentModeBtn").setAttribute("aria-pressed","false");});
+$("studentModeBtn").addEventListener("click",()=>{selectedLoginAudience="student";adminLoginRequested=false;$("studentModeBtn").classList.add("active");$("memberModeBtn").classList.remove("active");$("studentModeBtn").setAttribute("aria-pressed","true");$("memberModeBtn").setAttribute("aria-pressed","false");});
+document.querySelectorAll("[data-signup-role]").forEach(button=>button.addEventListener("click",()=>{
+ const role=button.dataset.signupRole;
+ if(!["consumer","teacher","stadium","trader","office","doctor","pharmacy","taxi"].includes(role))return;
+ $("signupRole").value=role;
+ $("showSignupBtn").click();
+ refreshSignupRoleFields();
+ const firstField=({consumer:"signupName",teacher:"signupTeacherSubject",stadium:"signupStadiumName",trader:"signupShopName",office:"signupShopName",doctor:"signupShopName",pharmacy:"signupShopName",taxi:"signupTaxiPhone"})[role];
+ const target=$(firstField);
+ if(target){target.scrollIntoView({behavior:"smooth",block:"center"});target.focus({preventScroll:true});}
+}));
 // The role button has one navigation target in its inline handler; do not register a competing stale URL.
 $("togglePasswordBtn").addEventListener("click",()=>{const p=$("password"),b=$("togglePasswordBtn");const show=p.type==="password";p.type=show?"text":"password";b.textContent=show?"◎":"◉";b.setAttribute("aria-label",show?"إخفاء كلمة المرور":"إظهار كلمة المرور");b.setAttribute("aria-pressed",String(show));});
 
-$("adminLoginBtn").addEventListener("click",async e=>{e.preventDefault();if(loginInProgress)return;const adminButton=$("adminLoginBtn");adminLoginRequested=true;if(adminButton){adminButton.disabled=true;adminButton.setAttribute("aria-busy","true");adminButton.textContent="جارٍ التحقق من حساب المدير…";}try{await login();}finally{if(adminButton){adminButton.disabled=false;adminButton.removeAttribute("aria-busy");adminButton.textContent="🛡️ دخول المدير";}}});$("password").addEventListener("keydown",e=>{if(e.key==="Enter"){adminLoginRequested=$("adminModeBtn").classList.contains("active");login();}});const logoutButton=$("logoutBtn");if(logoutButton)logoutButton.addEventListener("click",logout);
+$("adminLoginBtn").addEventListener("click",async e=>{e.preventDefault();if(loginInProgress)return;const adminButton=$("adminLoginBtn");adminLoginRequested=true;if(adminButton){adminButton.disabled=true;adminButton.setAttribute("aria-busy","true");adminButton.textContent="جارٍ التحقق من حساب المدير…";}try{await login();}finally{if(adminButton){adminButton.disabled=false;adminButton.removeAttribute("aria-busy");adminButton.textContent="🛡️ دخول المدير";}}});$("password").addEventListener("keydown",e=>{if(e.key==="Enter"){adminLoginRequested=false;login();}});const logoutButton=$("logoutBtn");if(logoutButton)logoutButton.addEventListener("click",logout);
 $("langBtn").addEventListener("click",()=>{lang=lang==="ar"?"en":"ar";localStorage.setItem("alam_lang",lang);applyLang();});
 document.addEventListener("click",e=>{const go=e.target.closest("[data-go]");if(go)showPage(go.dataset.go);const wa=e.target.closest("[data-wallet]");if(wa){walletAction=wa.dataset.wallet;$("walletModalTitle").textContent=walletAction==="deposit"?t("depositTitle"):t("withdrawTitle");$("walletModal").classList.remove("hidden");$("walletModal").style.display="grid";}});
 $("closeModal").addEventListener("click",()=>{$("walletModal").classList.add("hidden");$("walletModal").style.display="none"});
@@ -4822,7 +4893,8 @@ button{font-size:14px;line-height:1.4}
 </script>
 
 <script defer src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" crossorigin="anonymous"></script>
-<script defer src="taxi-delivery.js"></script>
+<script defer src="nearby-location.js?v=20261230-1"></script>
+<script defer src="taxi-delivery.js?v=20261230-nearby-map-2"></script>
 
 <script id="basha-trader-published-products-ar">
 (function(){

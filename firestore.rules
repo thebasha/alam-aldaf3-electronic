@@ -200,6 +200,29 @@ service cloud.firestore {
       && request.resource.data.updatedAt == request.time;
     }
 
+    // Public, opt-in business/service locations. Never expose private user profiles.
+    match /publicLocations/{uid} {
+      allow read: if signedIn();
+      allow create, update: if owns(uid)
+        && exists(/databases/$(database)/documents/users/$(uid))
+        && get(/databases/$(database)/documents/users/$(uid)).data.get('locationSharingEnabled', false) == true
+        && get(/databases/$(database)/documents/users/$(uid)).data.get('accountType', '') in ['taxi', 'trader', 'doctor', 'pharmacy', 'teacher', 'stadium', 'office']
+        && request.resource.data.keys().hasOnly(['uid','title','category','accountType','governorate','city','area','lat','lng','active','updatedAt'])
+        && request.resource.data.uid == uid
+        && request.resource.data.title is string && request.resource.data.title.size() <= 80
+        && request.resource.data.category in ['taxi','trader','restaurant','doctor','pharmacy','teacher','stadium','office']
+        && request.resource.data.accountType in ['taxi','trader','doctor','pharmacy','teacher','stadium','office']
+        && (request.resource.data.category == request.resource.data.accountType || (request.resource.data.category == 'restaurant' && request.resource.data.accountType == 'trader'))
+        && request.resource.data.governorate is string && request.resource.data.governorate.size() <= 50
+        && request.resource.data.city is string && request.resource.data.city.size() <= 80
+        && request.resource.data.area is string && request.resource.data.area.size() <= 80
+        && request.resource.data.lat is number && request.resource.data.lat >= -90 && request.resource.data.lat <= 90
+        && request.resource.data.lng is number && request.resource.data.lng >= -180 && request.resource.data.lng <= 180
+        && request.resource.data.active == true
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if owns(uid) || isAdmin();
+    }
+
     match /users/{uid} {
       allow create: if owns(uid) && validUserProfile(uid);
       allow read: if owns(uid) || isAdmin();
@@ -868,6 +891,33 @@ service cloud.firestore {
         && request.resource.data.contact is string && request.resource.data.contact.size() >= 7 && request.resource.data.contact.size() <= 40
         && request.resource.data.status in ['active','closed']);
       allow delete: if isAdmin() || (signedIn() && resource.data.ownerUid == request.auth.uid);
+    }
+
+    // Private construction/contracting requests. Only the owner can submit; only app admins can read/manage.
+    match /constructionRequests/{requestId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['ownerUid','ownerName','workType','country','city','areaSqm','details','startDate','contact','status','createdAt'])
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerName is string && request.resource.data.ownerName.size() <= 80
+        && request.resource.data.workType in ['building','plastering','painting','gypsum','multiple']
+        && request.resource.data.country is string && request.resource.data.country.size() > 0 && request.resource.data.country.size() <= 80
+        && request.resource.data.city is string && request.resource.data.city.size() > 0 && request.resource.data.city.size() <= 140
+        && request.resource.data.areaSqm is number && request.resource.data.areaSqm >= 1 && request.resource.data.areaSqm <= 100000
+        && request.resource.data.details is string && request.resource.data.details.size() >= 5 && request.resource.data.details.size() <= 2000
+        && request.resource.data.startDate is string && request.resource.data.startDate.size() <= 20
+        && request.resource.data.contact is string && request.resource.data.contact.size() >= 7 && request.resource.data.contact.size() <= 40
+        && request.resource.data.status == 'new'
+        && request.resource.data.createdAt == request.time;
+      allow read: if isAdmin();
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ratePerSqm','estimatedTotal','crewName','managerNotes','status','updatedAt'])
+        && request.resource.data.ratePerSqm is number && request.resource.data.ratePerSqm >= 0 && request.resource.data.ratePerSqm <= 100000000
+        && request.resource.data.estimatedTotal is number && request.resource.data.estimatedTotal >= 0 && request.resource.data.estimatedTotal <= 10000000000000
+        && request.resource.data.crewName is string && request.resource.data.crewName.size() <= 120
+        && request.resource.data.managerNotes is string && request.resource.data.managerNotes.size() <= 1500
+        && request.resource.data.status in ['new','reviewing','quoted','agreed','assigned','in_progress','completed','cancelled']
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if isAdmin();
     }
 
     match /jobListings/{listingId} {
