@@ -272,7 +272,7 @@ document.addEventListener("click",async e=>{
  const accept=e.target.closest("[data-taxi-accept]");if(accept){acceptRequest(accept.dataset.taxiAccept,accept);return;}
  if(e.target.closest("#taxiEnableNotifications")){if(!("Notification" in window)){alert("الإشعارات غير مدعومة في هذا المتصفح.");return;}const p=await Notification.requestPermission();alert(p==="granted"?"تم تفعيل التنبيهات أثناء استخدام التطبيق.":"لم يتم السماح بالتنبيهات.");return;}
  if(e.target.closest("#taxiSaveCommission,#taxiSaveCommissionAdmin")){saveCommission();return;}
- const activate=e.target.closest("[data-taxi-activate]");if(activate){if(!confirm("تفعيل حساب التكسي والسماح له باستقبال الطلبات؟"))return;activate.disabled=true;try{await db.collection("users").doc(activate.dataset.taxiActivate).update({accountType:"taxi",subscriptionStatus:"active",updatedAt:stamp()});await managerLoad();}catch(err){alert("تعذر تفعيل حساب التكسي. "+err.message);activate.disabled=false;}return;}
+ const activate=e.target.closest("[data-taxi-activate]");if(activate){if(!confirm("تفعيل حساب التكسي والسماح له باستقبال الطلبات؟"))return;activate.disabled=true;try{await db.collection("users").doc(activate.dataset.taxiActivate).update({accountType:"taxi",updatedAt:stamp()});await managerLoad();}catch(err){alert("تعذر تفعيل حساب التكسي. "+err.message);activate.disabled=false;}return;}
 });
 document.addEventListener("input",e=>{if(e.target&&e.target.id==="taxiFare")showCommission();if(e.target&&e.target.id==="nearbyDirectorySearch")renderDirectory();});
 document.addEventListener("change",e=>{if(e.target&&e.target.id==="nearbyDirectoryCategory")renderDirectory();});
