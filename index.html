@@ -3669,7 +3669,7 @@ async function registerAccount(event){
  if(!name){message.textContent="أدخل الاسم الكامل.";return;}
  if(method==="email"&&(!email||password.length<6)){message.textContent="أدخل بريداً إلكترونياً صحيحاً وكلمة مرور لا تقل عن 6 أحرف.";return;}
  if(method==="phone"&&!phone){message.textContent="أدخل رقم هاتف عراقي صحيحاً، مثال 07800000000 أو 07700000000.";return;}
-  if(professionalRole&&(!shopName||!traderPhone||!governorate||!city||!businessActivity||!roleSpecificDetail)){message.textContent="أكمل بيانات النشاط والتفاصيل المهنية الخاصة بالقسم.";return;}
+  if(professionalRole&&(!shopName||!traderPhone||!governorate||!city||!businessActivity||!roleSpecificDetail)){message.textContent=role==="doctor"?"أكمل اسم العيادة ورقم التواصل والمحافظة والمدينة والاختصاص والخدمات الطبية.":role==="pharmacy"?"أكمل اسم الصيدلية ورقم التواصل والمحافظة والمدينة ونوع الصيدلية وخدماتها.":role==="office"?"أكمل اسم المكتب ورقم التواصل والمحافظة والمدينة وخدمات المكتب.":"أكمل اسم المتجر ورقم التواصل والمحافظة والمدينة ونوع النشاط والمنتجات.";return;}
  if(role==="taxi"&&(!taxiPhone||!taxiVehicle||!taxiPlate||!taxiGovernorate||!taxiCity)){message.textContent="أكمل رقم الهاتف ونوع المركبة ورقم اللوحة والمحافظة ومنطقة العمل.";return;}
   if(teacherRole&&(!teacherSubject||!teacherStage)){message.textContent="أدخل مادة أو اختصاص التدريس وحدد المرحلة الدراسية.";return;}
  if(stadiumRole&&(!stadiumName||!["seven","six"].includes(stadiumType)||!stadiumGovernorate||!stadiumCity||!stadiumAddress||!stadiumPhone||!phone||!Number.isSafeInteger(stadiumPrice)||stadiumPrice<1000||stadiumPrice>500000)){message.textContent="أكمل اسم الملعب ونوعه والمحافظة والمدينة والعنوان ورقم التواصل وسعر الساعة (من 1,000 إلى 500,000 دينار).";return;}
@@ -3761,6 +3761,19 @@ function refreshSignupRoleFields(){
   trader:{title:"معلومات النشاط التجاري",label:"أهم المنتجات أو مجال التجارة",placeholder:"مثال: هواتف، ملابس، مواد غذائية"}
  };
  const cfg=specificRoles[role],box=$("signupRoleSpecificFields"),detail=$("signupRoleDetail");
+ const activity=$("signupBusinessActivity");
+ const activityOptions={
+  trader:["هواتف وإكسسوارات","مواد غذائية","مواد إنشائية","بطاقات وأرصدة وخدمات رقمية","ملابس ومنزل","سيارات وقطع غيار","أخرى"],
+  office:["استنساخ وطباعة","قرطاسية وتجهيزات مدرسية","خدمات إلكترونية","ترجمة وكتابة","معاملات وخدمات عامة","أخرى"],
+  doctor:["عيادة طبية خاصة","مركز طبي","استشارات طبية","اختصاص طبي داخل مؤسسة","أخرى"],
+  pharmacy:["صيدلية أهلية","صيدلية مناوبة","مستلزمات وأجهزة طبية","مستلزمات رعاية صحية","أخرى"]
+ };
+ if(activity&&activityOptions[role]){
+  const previous=activity.value;
+  activity.innerHTML='<option value="">اختر نوع النشاط</option>'+activityOptions[role].map(value=>'<option></option>').join("");
+  Array.from(activity.options).slice(1).forEach((option,index)=>{option.value=activityOptions[role][index];option.textContent=activityOptions[role][index];});
+  if(activityOptions[role].includes(previous))activity.value=previous;
+ }else if(activity&&role==="consumer"){activity.value="";}
  box.classList.toggle("hidden",!cfg);
  detail.required=!!cfg;
  if(cfg){$("signupRoleSpecificTitle").textContent=cfg.title;$("signupRoleDetailLabel").textContent=cfg.label;detail.placeholder=cfg.placeholder;}
@@ -3786,7 +3799,16 @@ $("loginBtn").addEventListener("click",()=>{adminLoginRequested=false;login();})
 let selectedLoginAudience="member";
 $("memberModeBtn").addEventListener("click",()=>{selectedLoginAudience="member";adminLoginRequested=false;$("memberModeBtn").classList.add("active");$("studentModeBtn").classList.remove("active");$("memberModeBtn").setAttribute("aria-pressed","true");$("studentModeBtn").setAttribute("aria-pressed","false");});
 $("studentModeBtn").addEventListener("click",()=>{selectedLoginAudience="student";adminLoginRequested=false;$("studentModeBtn").classList.add("active");$("memberModeBtn").classList.remove("active");$("studentModeBtn").setAttribute("aria-pressed","true");$("memberModeBtn").setAttribute("aria-pressed","false");});
-document.querySelectorAll("[data-signup-role]").forEach(button=>button.addEventListener("click",()=>{$("signupRole").value=button.dataset.signupRole;$("showSignupBtn").click();refreshSignupRoleFields();}));
+document.querySelectorAll("[data-signup-role]").forEach(button=>button.addEventListener("click",()=>{
+ const role=button.dataset.signupRole;
+ if(!["consumer","teacher","stadium","trader","office","doctor","pharmacy","taxi"].includes(role))return;
+ $("signupRole").value=role;
+ $("showSignupBtn").click();
+ refreshSignupRoleFields();
+ const firstField=({consumer:"signupName",teacher:"signupTeacherSubject",stadium:"signupStadiumName",trader:"signupShopName",office:"signupShopName",doctor:"signupShopName",pharmacy:"signupShopName",taxi:"signupTaxiPhone"})[role];
+ const target=$(firstField);
+ if(target){target.scrollIntoView({behavior:"smooth",block:"center"});target.focus({preventScroll:true});}
+}));
 // The role button has one navigation target in its inline handler; do not register a competing stale URL.
 $("togglePasswordBtn").addEventListener("click",()=>{const p=$("password"),b=$("togglePasswordBtn");const show=p.type==="password";p.type=show?"text":"password";b.textContent=show?"◎":"◉";b.setAttribute("aria-label",show?"إخفاء كلمة المرور":"إظهار كلمة المرور");b.setAttribute("aria-pressed",String(show));});
 
