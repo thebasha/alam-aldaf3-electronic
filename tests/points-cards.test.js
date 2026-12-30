@@ -12,7 +12,7 @@ const unified = fs.readFileSync(path.join(root, "kulshi-approved-unified.js"), "
 
 const block = backend.slice(backend.indexOf("const POINTS_CARD_PACKAGES"), backend.indexOf("function normalizeManagerRole"));
 
-test("approved points card packages preserve the three exact IQD prices and points", () => {
+test("one member point equals 250 IQD and app fees convert to whole points", () => {\n  assert.match(backend, /const POINT_VALUE_IQD = 250/);\n  assert.match(backend, /Math\\.ceil\\(feeIQD \\/ POINT_VALUE_IQD\\)/);\n  assert.match(ui, /كل نقطة تساوي 250/);\n  assert.match(ui, /تعادل /);\n});\n\ntest("approved points card packages preserve the three exact IQD prices and points", () => {
   assert.match(block, /points_5:\s*\{ points: 5, priceIQD: 5500 \}/);
   assert.match(block, /points_10:\s*\{ points: 10, priceIQD: 10500 \}/);
   assert.match(block, /points_15:\s*\{ points: 15, priceIQD: 15500 \}/);
