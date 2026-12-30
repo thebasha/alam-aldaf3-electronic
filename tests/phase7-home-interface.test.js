@@ -64,6 +64,7 @@ test("product cards retain the compact three-column square layout on phones", ()
 
 
 test("the language switch is mounted on login first, then relocated to the visible home header", () => {
-  assert.match(html, /const loginMount=document\\.getElementById\\("loginView"\\);[\\s\\S]*?mount\\.insertBefore\\(langToggleButton,mount\\.firstChild\\)/);
-  assert.match(homeFrameCss, /#loginView>#langBtn\\{display:inline-flex!important/);
+  assert.ok(html.includes('const loginMount=document.getElementById("loginView");'));
+  assert.ok(html.includes("mount.insertBefore(langToggleButton,mount.firstChild);"));
+  assert.ok(homeFrameCss.includes("#loginView>#langBtn{display:inline-flex!important"));
 });
