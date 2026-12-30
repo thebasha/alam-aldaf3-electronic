@@ -8,7 +8,7 @@
   function readSaved() {
     try {
       const value = JSON.parse(localStorage.getItem(KEY) || "null");
-      if (value && Number.isFinite(value.lat) && Number.isFinite(value.lng)) return value;
+      if (value && (Number.isFinite(value.lat) && Number.isFinite(value.lng) || value.source === "manual" && typeof value.governorate === "string")) return value;
     } catch (_) {}
     return null;
   }
@@ -34,7 +34,7 @@
   }
   function getListings() { return Array.isArray(window.__approvedListings) ? window.__approvedListings : []; }
   function sortVisibleListings() {
-    if (!userLocation) return;
+    if (!userLocation || !Number.isFinite(userLocation.lat) || !Number.isFinite(userLocation.lng)) return;
     const records = getListings();
     const byId = new Map(records.map(item => [String(item.id), item]));
     document.querySelectorAll("#homeCustomerListings .store-grid, #homeCustomerListingsPreview .store-grid, #storeGrid .store-grid").forEach(grid => {
@@ -55,7 +55,7 @@
     if (!status) return;
     if (userLocation) {
       const place = [userLocation.governorate, userLocation.area].filter(Boolean).join(" – ");
-      status.textContent = "موقعك: " + (place || "تم تحديد الموقع") + " · ترتيب الأقرب أولاً";
+      status.textContent = "موقعك: " + (place || "تم تحديد الموقع") + (Number.isFinite(userLocation.lat) && Number.isFinite(userLocation.lng) ? " · ترتيب الأقرب أولاً" : " · تم اختيار المنطقة يدوياً");
     } else {
       status.textContent = "حدد موقعك لعرض الخدمات والإعلانات القريبة أولاً.";
     }
