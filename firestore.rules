@@ -216,8 +216,8 @@ service cloud.firestore {
         && request.resource.data.governorate is string && request.resource.data.governorate.size() <= 50
         && request.resource.data.city is string && request.resource.data.city.size() <= 80
         && request.resource.data.area is string && request.resource.data.area.size() <= 80
-        && request.resource.data.lat is number && request.resource.data.lat >= 29 && request.resource.data.lat <= 38
-        && request.resource.data.lng is number && request.resource.data.lng >= 38 && request.resource.data.lng <= 49
+        && request.resource.data.lat is number && request.resource.data.lat >= -90 && request.resource.data.lat <= 90
+        && request.resource.data.lng is number && request.resource.data.lng >= -180 && request.resource.data.lng <= 180
         && request.resource.data.active == true
         && request.resource.data.updatedAt == request.time;
       allow delete: if owns(uid) || isAdmin();
