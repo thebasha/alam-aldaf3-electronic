@@ -1197,6 +1197,12 @@ service cloud.firestore {
     match /pointsCardPaymentReferences/{referenceId} {
       allow read, write: if false;
     }
+    match /subscriptionPaymentReferences/{referenceId} {
+      allow read, write: if false;
+    }
+    match /transportProviderSubscriptionPayments/{paymentId} {
+      allow read, write: if false;
+    }
 
     match /wallets/{uid} {
       allow read: if owns(uid) || isAdmin();
