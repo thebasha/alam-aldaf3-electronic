@@ -1155,8 +1155,8 @@ exports.getMyPointsBalance = onCall(async (request) => {
   const uid = requireUser(request);
   const [balanceSnap, ledgerSnap, purchasesSnap] = await Promise.all([
     db.doc("memberPoints/" + uid).get(),
-    db.collection("memberPointsLedger").where("uid", "==", uid).orderBy("createdAt", "desc").limit(20).get(),
-    db.collection("pointsCardPurchases").where("uid", "==", uid).orderBy("createdAt", "desc").limit(10).get()
+    db.collection("memberPointsLedger").where("uid", "==", uid).limit(20).get(),
+    db.collection("pointsCardPurchases").where("uid", "==", uid).limit(10).get()
   ]);
   return {
     balancePoints: balanceSnap.exists ? Number(balanceSnap.data().balancePoints || 0) : 0,
