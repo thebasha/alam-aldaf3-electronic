@@ -1107,6 +1107,66 @@ exports.acceptTransportProviderOffer = onCall(async (request) => {
   return { success: true, ...outcome };
 });
 
+exports.acceptTaxiRequest = onCall(async (request) => {
+  const providerUid = requireUser(request);
+  const { requestId, paymentMethod = "wallet" } = request.data || {};
+  if (typeof requestId !== "string" || !/^[A-Za-z0-9_-]{15,100}$/.test(requestId) || !["wallet","points"].includes(paymentMethod)) {
+    throw new HttpsError("invalid-argument", "رقم الطلب أو طريقة دفع العمولة غير صالحة.");
+  }
+  const requestRef = db.doc("taxiRequests/" + requestId);
+  const userRef = db.doc("users/" + providerUid);
+  const settingsRef = db.doc("appSettings/taxiDelivery");
+  const walletRef = db.doc("wallets/" + providerUid);
+  const outcome = await db.runTransaction(async (tx) => {
+    const [requestSnap, userSnap, settingsSnap] = await Promise.all([
+      tx.get(requestRef), tx.get(userRef), tx.get(settingsRef)
+    ]);
+    if (!requestSnap.exists) throw new HttpsError("not-found", "طلب التكسي غير موجود.");
+    const data = requestSnap.data();
+    if (data.status === "accepted" && data.acceptedBy === providerUid) return { duplicate: true, feeIQD: Number(data.commissionIQD || 0), pointsDebited: Number(data.pointsDebited || 0) };
+    if (data.status !== "pending") throw new HttpsError("failed-precondition", "تم قبول الطلب أو لم يعد متاحاً.");
+    const profile = userSnap.exists ? userSnap.data() : {};
+    if (profile.accountType !== "taxi" || profile.subscriptionStatus !== "active") {
+      throw new HttpsError("permission-denied", "استقبال الطلبات متاح لصاحب التكسي المعتمد واشتراكه فعال فقط.");
+    }
+    const percent = settingsSnap.exists ? Number(settingsSnap.data().commissionPercent) : NaN;
+    if (!Number.isFinite(percent) || percent < 0 || percent > 50 || !Number.isSafeInteger(data.fareIQD) || data.fareIQD < 1) {
+      throw new HttpsError("failed-precondition", "إعدادات العمولة أو أجرة الطلب غير صالحة.");
+    }
+    const feeIQD = Math.round(data.fareIQD * percent / 100);
+    if (data.commissionIQD !== feeIQD) throw new HttpsError("failed-precondition", "تغيرت العمولة أو بيانات الطلب؛ حدّث الطلب قبل القبول.");
+    let pointsDebit = { points: 0, balanceAfterPoints: null };
+    if (paymentMethod === "points") {
+      pointsDebit = await debitMemberPointsInTransaction(tx, providerUid, feeIQD, "taxi_request_fee", requestId, "عمولة طلب تكسي");
+    } else {
+      await requireVerifiedWallet(providerUid, tx);
+      const walletSnap = await tx.get(walletRef);
+      if (!walletSnap.exists || walletSnap.data().status !== "active" || Number(walletSnap.data().balanceIQD || 0) < feeIQD) {
+        throw new HttpsError("failed-precondition", "رصيد محفظة صاحب التكسي لا يكفي لدفع العمولة.");
+      }
+      const now = FieldValue.serverTimestamp();
+      tx.update(walletRef, { balanceIQD: walletSnap.data().balanceIQD - feeIQD, updatedAt: now });
+      tx.create(db.doc("walletTransactions/taxi_" + crypto.createHash("sha256").update(requestId + ":" + providerUid).digest("hex")), {
+        uid: providerUid, type: "taxi_platform_fee", amountIQD: -feeIQD, requestId, createdAt: now
+      });
+    }
+    const now = FieldValue.serverTimestamp();
+    tx.update(requestRef, {
+      status: "accepted", acceptedBy: providerUid, feePaymentMethod: paymentMethod,
+      feePaidIQD: feeIQD, pointsDebited: pointsDebit.points,
+      taxiPhone: String(profile.phone || "").slice(0, 40), acceptedAt: now, updatedAt: now
+    });
+    const revenueRef = db.doc("walletPlatformRevenue/main");
+    const revenueSnap = await tx.get(revenueRef);
+    tx.set(revenueRef, {
+      totalIQD: (revenueSnap.exists ? Number(revenueSnap.data().totalIQD || 0) : 0) + feeIQD,
+      currency: CURRENCY, updatedAt: now
+    }, { merge: true });
+    return { duplicate: false, feeIQD, pointsDebited: pointsDebit.points };
+  });
+  return { success: true, ...outcome };
+});
+
 exports.acceptTransportProviderRequest = onCall(async () => {
   throw new HttpsError("failed-precondition", "تم إيقاف القبول المباشر. يجب على مقدم الخدمة إرسال عرض أجرة، ثم يوافق الزبون قبل تثبيت الرحلة واحتساب رسم التطبيق.");
 });
