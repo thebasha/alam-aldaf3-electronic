@@ -1,6 +1,6 @@
 import { Capacitor } from "@capacitor/core";
 import { LiveUpdate } from "@capawesome/capacitor-live-update";
-import { OTA_MANIFEST_URL, validateOtaManifest } from "./ota-update-policy.js";
+import { OTA_MANIFEST_URL, validateOtaManifest, shouldStageOtaBundle } from "./ota-update-policy.js";
 
 function showUpdateReadyNotice() {
   if (document.getElementById("alamOtaReadyNotice")) return;
@@ -34,7 +34,7 @@ async function startSafeUpdater() {
   if (!Capacitor.isNativePlatform() || updateCheckPromise) return updateCheckPromise;
 
   updateCheckPromise = (async () => {
-    // Complete the current bundle's rollback check before considering an update.
+    // Mark the running bundle healthy before checking or changing any bundle.
     try {
       if (!readyPromise) {
         readyPromise = LiveUpdate.ready().catch(error => {
@@ -71,7 +71,24 @@ async function startSafeUpdater() {
       }
 
       const current = await LiveUpdate.getCurrentBundle();
-      if (current?.bundleId === validation.bundleId || stagedBundleId === validation.bundleId) return;
+      let blockedBundleIds = [];
+      // Rolled-back bundles must never be selected again by this self-hosted updater.
+      // Guard the method for older plugin builds that do not expose getBlockedBundles().
+      if (typeof LiveUpdate.getBlockedBundles === "function") {
+        const blocked = await LiveUpdate.getBlockedBundles();
+        blockedBundleIds = Array.isArray(blocked?.bundleIds) ? blocked.bundleIds : [];
+      }
+      if (!shouldStageOtaBundle(
+        validation.bundleId,
+        current?.bundleId,
+        stagedBundleId,
+        blockedBundleIds
+      )) {
+        if (blockedBundleIds.includes(validation.bundleId)) {
+          console.warn("[OTA] This bundle was rolled back previously and remains blocked.");
+        }
+        return;
+      }
 
       const downloaded = await LiveUpdate.getBundles();
       if (!downloaded.bundleIds.includes(validation.bundleId)) {
