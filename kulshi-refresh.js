@@ -95,7 +95,7 @@
    dock.innerHTML=
     '<button type="button" data-kulshi-page="home"><span>⌂</span><b>الرئيسية</b></button>'+
     '<button type="button" data-kulshi-page="fridayMarketPage"><span>▤</span><b>المنشورات</b></button>'+
-    '<button type="button" data-kulshi-page="customer-ads"><span>▣</span><b>المتجر</b></button>'+
+    '<button type="button" data-kulshi-page="store"><span>▣</span><b>المتجر</b></button>'+
     '<button type="button" data-kulshi-page="transport"><span>🚕</span><b>التكسي</b></button>'+
     '<button type="button" data-kulshi-page="cart"><span>🛒</span><b>سلة الطلبات</b></button>';
    (old||app).insertAdjacentElement(old?"afterend":"beforeend",dock);
