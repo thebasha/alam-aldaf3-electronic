@@ -29,3 +29,12 @@ body:has(#appView:not(.hidden)) .kulshi-home-heading{display:none!important}
 #appView #home .kulshi-frame-notifications strong{font-size:13px!important;font-weight:900!important}
 #appView #home .kulshi-frame-notifications button{width:100%!important;padding:10px!important;border:1px solid #e1eaf3!important;border-radius:9px!important;background:#f5f9ff!important;color:#17324d!important;text-align:right!important;font-size:12px!important;font-weight:800!important}
 @media(max-width:380px){#appView #home .kulshi-frame-brand-copy small{font-size:9px!important}#appView #home .kulshi-frame-bell{width:32px!important;height:32px!important;flex-basis:32px!important}}
+
+
+/* Keep the Arabic/English switch visible in the approved in-app home header. */
+#appView #home .kulshi-home-frame .kulshi-frame-actions #langBtn{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-width:54px!important;height:36px!important;padding:0 9px!important;border:1px solid #ffffff66!important;border-radius:10px!important;background:#ffffff18!important;color:#fff!important;font-size:11px!important;font-weight:900!important;white-space:nowrap!important;}
+#appView #home .kulshi-home-frame .kulshi-frame-actions #langBtn:focus-visible{outline:2px solid #ffe08a!important;outline-offset:2px!important;}
+@media(max-width:380px){#appView #home .kulshi-home-frame .kulshi-frame-actions #langBtn{min-width:48px!important;height:32px!important;padding:0 6px!important;font-size:10px!important}}
+
+body:has(#loginView:not(.hidden)) #loginView>#langBtn{display:inline-flex!important;align-items:center!important;justify-content:center!important;align-self:flex-end!important;min-width:66px!important;height:36px!important;margin:0 0 8px!important;padding:0 12px!important;border:1px solid #8ab7e7!important;border-radius:10px!important;background:#edf5ff!important;color:#16447a!important;font-size:12px!important;font-weight:900!important;}
+body:has(#loginView:not(.hidden)) #loginView>#langBtn:focus-visible{outline:2px solid #f5bd32!important;outline-offset:2px!important;}
