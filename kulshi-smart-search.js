@@ -116,7 +116,7 @@ function render(rows,kind){
  });
 }
 async function searchText(){
- const query=$("kulshiSmartSearchInput")?.value||"";state.query=query;state.imageHash=null;
+ const query=$("kulshiSmartSearchInput")?.value||"";state.searchToken++;state.query=query;state.imageHash=null;
  if(!norm(query)){status("اكتب اسم المنتج أو الشركة أو الموديل أو رقم القطعة للبحث.");return;}
  const all=products();
  if(!all.length){status("قائمة المنتجات غير متاحة الآن. سجّل الدخول وانتظر اكتمال مزامنة المنتجات ثم أعد المحاولة.");return;}
