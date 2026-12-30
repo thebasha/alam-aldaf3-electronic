@@ -157,9 +157,13 @@ exports.requestWalletDeposit = onCall(async (request) => {
 
 exports.reviewWalletDeposit = onCall(async (request) => {
   const adminUid = requireAdmin(request);
-  const { depositId, decision } = request.data || {};
+  const { depositId, decision, receivedConfirmed, receivedAmountIQD, receivedReference } = request.data || {};
   if (typeof depositId !== "string" || !/^[a-f0-9]{64}$/.test(depositId) || !["approve","reject"].includes(decision)) {
     throw new HttpsError("invalid-argument", "طلب مراجعة غير صالح.");
+  }
+  if (decision === "approve" && (receivedConfirmed !== true || !validAmount(receivedAmountIQD) ||
+      typeof receivedReference !== "string" || receivedReference.trim().length < 3 || receivedReference.trim().length > 120)) {
+    throw new HttpsError("failed-precondition", "لا يمكن إضافة الرصيد قبل تأكيد استلام المبلغ فعلياً وإدخال مرجع التحويل.");
   }
   const depositRef = db.doc("walletDepositRequests/" + depositId);
   await db.runTransaction(async (tx) => {
@@ -182,12 +186,15 @@ exports.reviewWalletDeposit = onCall(async (request) => {
           d.commissionIQD !== commissionIQD || d.totalDueIQD !== totalDueIQD) {
         throw new HttpsError("failed-precondition", "طلب التعبئة لا يحتوي عرضاً مالياً موثقاً. راجعه يدوياً قبل الاعتماد.");
       }
+      if (receivedAmountIQD !== totalDueIQD) {
+        throw new HttpsError("failed-precondition", "المبلغ المستلم لا يطابق إجمالي المبلغ المطلوب مع العمولة. لم تتم إضافة الرصيد.");
+      }
       const now = FieldValue.serverTimestamp();
       // The customer receives the full requested top-up; the quoted fee is additional and credited to platform revenue.
       tx.update(walletRef, { balanceIQD: walletSnap.data().balanceIQD + d.amountIQD, updatedAt: now });
-      tx.create(db.doc("walletTransactions/" + depositId + "_deposit"), { uid: d.uid, type: "deposit", amountIQD: d.amountIQD, grossAmountIQD: d.amountIQD, commissionIQD, commissionRatePercent: ratePercent, totalPaidIQD: totalDueIQD, depositId, createdAt: now });
+      tx.create(db.doc("walletTransactions/" + depositId + "_deposit"), { uid: d.uid, type: "deposit", amountIQD: d.amountIQD, grossAmountIQD: d.amountIQD, commissionIQD, commissionRatePercent: ratePercent, totalPaidIQD: totalDueIQD, receivedAmountIQD, receivedReference: receivedReference.trim(), receivedConfirmed: true, depositId, createdAt: now });
       tx.set(revenueRef, { totalIQD: (revenueSnap.exists ? Number(revenueSnap.data().totalIQD || 0) : 0) + commissionIQD, currency: CURRENCY, updatedAt: now }, { merge: true });
-      tx.update(depositRef, { status: "approved", grossAmountIQD: totalDueIQD, topUpAmountIQD: d.amountIQD, commissionIQD, commissionRatePercent: ratePercent, totalPaidIQD: totalDueIQD, creditedAmountIQD: d.amountIQD, reviewedBy: adminUid, reviewedAt: now });
+      tx.update(depositRef, { status: "approved", grossAmountIQD: totalDueIQD, topUpAmountIQD: d.amountIQD, commissionIQD, commissionRatePercent: ratePercent, totalPaidIQD: totalDueIQD, receivedAmountIQD, receivedReference: receivedReference.trim(), receivedConfirmed: true, creditedAmountIQD: d.amountIQD, reviewedBy: adminUid, reviewedAt: now });
     } else {
       tx.update(depositRef, { status: "rejected", reviewedBy: adminUid, reviewedAt: FieldValue.serverTimestamp() });
     }
