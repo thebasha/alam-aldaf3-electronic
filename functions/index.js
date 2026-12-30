@@ -1118,8 +1118,9 @@ exports.acceptTaxiRequest = onCall(async (request) => {
   const settingsRef = db.doc("appSettings/taxiDelivery");
   const walletRef = db.doc("wallets/" + providerUid);
   const outcome = await db.runTransaction(async (tx) => {
-    const [requestSnap, userSnap, settingsSnap] = await Promise.all([
-      tx.get(requestRef), tx.get(userRef), tx.get(settingsRef)
+    const revenueRef = db.doc("walletPlatformRevenue/main");
+    const [requestSnap, userSnap, settingsSnap, revenueSnap] = await Promise.all([
+      tx.get(requestRef), tx.get(userRef), tx.get(settingsRef), tx.get(revenueRef)
     ]);
     if (!requestSnap.exists) throw new HttpsError("not-found", "طلب التكسي غير موجود.");
     const data = requestSnap.data();
@@ -1156,8 +1157,6 @@ exports.acceptTaxiRequest = onCall(async (request) => {
       feePaidIQD: feeIQD, pointsDebited: pointsDebit.points,
       taxiPhone: String(profile.phone || "").slice(0, 40), acceptedAt: now, updatedAt: now
     });
-    const revenueRef = db.doc("walletPlatformRevenue/main");
-    const revenueSnap = await tx.get(revenueRef);
     tx.set(revenueRef, {
       totalIQD: (revenueSnap.exists ? Number(revenueSnap.data().totalIQD || 0) : 0) + feeIQD,
       currency: CURRENCY, updatedAt: now
