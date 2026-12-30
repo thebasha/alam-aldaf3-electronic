@@ -100,3 +100,20 @@ test("stadium and taxi platform fees can use points without charging product or 
   assert.match(taxi, /debitMemberPointsInTransaction\(tx, providerUid, feeIQD/);
   assert.match(taxi, /agreedFareIQD: offer.fareIQD/);
 });
+
+test("taxi acceptance uses server-side fee validation and atomic points or wallet settlement", () => {
+  const fn = backend.slice(backend.indexOf("exports.acceptTaxiRequest"), backend.indexOf("exports.acceptTransportProviderRequest"));
+  assert.match(fn, /requireUser\(request\)/);
+  assert.match(fn, /appSettings\/taxiDelivery/);
+  assert.match(fn, /data\.commissionIQD !== feeIQD/);
+  assert.match(fn, /debitMemberPointsInTransaction\(tx, providerUid, feeIQD/);
+  assert.match(fn, /walletTransactions\/taxi_/);
+  assert.match(fn, /status: "accepted"/);
+});
+
+test("subscription payment with points is separate from product payments", () => {
+  const fn = backend.slice(backend.indexOf("exports.payWithWallet"), backend.indexOf("Wallet identity verification"));
+  assert.match(fn, /paymentMethod === "points"/);
+  assert.match(fn, /purpose !== "subscription"/);
+  assert.match(fn, /debitMemberPointsInTransaction\(tx, uid, amountIQD/);
+});
