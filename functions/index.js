@@ -1116,7 +1116,7 @@ exports.setTransportProviderFee = onCall(async (request) => {
 // SuperQi receipt verification remains a manual manager action until an official
 // merchant API is connected. These points are never wallet cash or product funds.
 // -----------------------------------------------------------------------------
-const POINTS_CARD_PACKAGES = Object.freeze({
+const POINT_VALUE_IQD = 250; // One member point covers 250 IQD in eligible app fees.\nconst pointsRequiredForFeeIQD = (feeIQD) => {\n  if (!Number.isSafeInteger(feeIQD) || feeIQD < 0) throw new HttpsError("invalid-argument", "قيمة العمولة غير صالحة.");\n  return Math.ceil(feeIQD / POINT_VALUE_IQD);\n};\n\nconst POINTS_CARD_PACKAGES = Object.freeze({
   points_5: { points: 5, priceIQD: 5500 },
   points_10: { points: 10, priceIQD: 10500 },
   points_15: { points: 15, priceIQD: 15500 }
@@ -1159,7 +1159,7 @@ exports.getMyPointsBalance = onCall(async (request) => {
     db.collection("pointsCardPurchases").where("uid", "==", uid).limit(10).get()
   ]);
   return {
-    balancePoints: balanceSnap.exists ? Number(balanceSnap.data().balancePoints || 0) : 0,
+    balancePoints: balanceSnap.exists ? Number(balanceSnap.data().balancePoints || 0) : 0,\n    pointValueIQD: POINT_VALUE_IQD,
     ledger: ledgerSnap.docs.map(doc => ({ id: doc.id, ...doc.data() })),
     purchases: purchasesSnap.docs.map(doc => ({ id: doc.id, ...doc.data() }))
   };
