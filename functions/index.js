@@ -986,22 +986,35 @@ exports.upsertTransportProviderPackage = onCall(async (request) => {
 });
 exports.grantTransportProviderSubscription = onCall(async (request) => {
   const adminUid = requireAdmin(request);
-  const { uid, packageId } = request.data || {};
+  const { uid, packageId, requestId } = request.data || {};
   if (typeof uid !== "string" || uid.length < 1 || uid.length > 128 ||
-      typeof packageId !== "string" || !/^[a-z0-9_-]{3,40}$/.test(packageId)) {
-    throw new HttpsError("invalid-argument", "بيانات تفعيل الاشتراك غير صالحة.");
+      typeof packageId !== "string" || !/^[a-z0-9_-]{3,40}$/.test(packageId) || !validRequestId(requestId)) {
+    throw new HttpsError("invalid-argument", "بيانات تفعيل الاشتراك أو رقم العملية غير صالحة.");
   }
-  const ref = transportProviderWallet(uid), packageRef = db.doc("transportProviderPackages/" + packageId);
-  const [wallet, pack] = await Promise.all([ref.get(), packageRef.get()]);
-  if (!wallet.exists || !pack.exists || pack.data().enabled !== true) throw new HttpsError("failed-precondition", "المحفظة أو الباقة غير متاحة.");
-  const durationDays = Number(pack.data().durationDays);
-  if (!Number.isSafeInteger(durationDays) || durationDays < 1 || durationDays > 365) throw new HttpsError("failed-precondition", "مدة الباقة غير صالحة.");
-  const expiresAt = new Date(Date.now() + durationDays * 86400000);
-  await ref.set({
-    billingMode: "subscription", subscriptionStatus: "active", packageId,
-    subscriptionExpiresAt: expiresAt, updatedBy: adminUid, updatedAt: FieldValue.serverTimestamp()
-  }, { merge: true });
-  return { success: true, subscriptionStatus: "active", expiresAt: expiresAt.toISOString() };
+  const walletRef = transportProviderWallet(uid), packageRef = db.doc("transportProviderPackages/" + packageId);
+  const paymentId = crypto.createHash("sha256").update(uid + ":transport-subscription:" + requestId).digest("hex");
+  const paymentRef = db.doc("transportProviderSubscriptionPayments/" + paymentId);
+  const outcome = await db.runTransaction(async (tx) => {
+    const [walletSnap, packSnap, priorSnap] = await Promise.all([tx.get(walletRef), tx.get(packageRef), tx.get(paymentRef)]);
+    if (priorSnap.exists) return { duplicate: true, pointsDebited: Number(priorSnap.data().pointsDebited || 0), expiresAt: priorSnap.data().expiresAt };
+    if (!walletSnap.exists || walletSnap.data().status !== "active" || !packSnap.exists || packSnap.data().enabled !== true) {
+      throw new HttpsError("failed-precondition", "المحفظة أو باقة الاشتراك غير متاحة.");
+    }
+    const pack = packSnap.data(), durationDays = Number(pack.durationDays), priceIQD = Number(pack.priceIQD);
+    if (!Number.isSafeInteger(durationDays) || durationDays < 1 || durationDays > 365 || !validAmount(priceIQD)) {
+      throw new HttpsError("failed-precondition", "سعر أو مدة باقة الاشتراك غير صالحة.");
+    }
+    const debit = await debitMemberPointsInTransaction(tx, uid, priceIQD, "transport_provider_subscription", paymentId, "اشتراك مقدم خدمة النقل");
+    const expiresAt = new Date(Date.now() + durationDays * 86400000);
+    const now = FieldValue.serverTimestamp();
+    tx.set(walletRef, {
+      billingMode: "subscription", subscriptionStatus: "active", packageId,
+      subscriptionExpiresAt: expiresAt, updatedBy: adminUid, updatedAt: now
+    }, { merge: true });
+    tx.create(paymentRef, { uid, packageId, priceIQD, paymentMethod: "points", pointsDebited: debit.points, status: "paid", expiresAt, approvedBy: adminUid, createdAt: now });
+    return { duplicate: false, pointsDebited: debit.points, expiresAt: expiresAt.toISOString() };
+  });
+  return { success: true, subscriptionStatus: "active", ...outcome };
 });
 exports.submitTransportProviderOffer = onCall(async (request) => {
   const providerUid = requireUser(request);
@@ -1383,7 +1396,8 @@ exports.activateMemberSubscription = onCall(async (request) => {
     if (["active","trial"].includes(current.status) && current.paymentStatus === "paid") {
       throw new HttpsError("failed-precondition", "الاشتراك مفعل ومدفوع مسبقاً؛ لا يمكن خصم رسوم جديدة من دون طلب تجديد جديد.");
     }
-    const planPriceIQD = Number(current.planPriceIQD || 10000);
+    const defaultPriceByRole = { trader: 20000, office: 15000, doctor: 20000, pharmacy: 20000, taxi: 10000, teacher: 15000, stadium: 20000 };
+    const planPriceIQD = Number(current.planPriceIQD || defaultPriceByRole[current.role] || 20000);
     const planDays = Math.max(1, Math.min(365, Number(current.planDays || 30)));
     if (!validAmount(planPriceIQD) || !Number.isSafeInteger(planDays)) {
       throw new HttpsError("failed-precondition", "سعر أو مدة الاشتراك غير صالحة.");
@@ -1405,12 +1419,16 @@ exports.activateMemberSubscription = onCall(async (request) => {
     }
     const now = FieldValue.serverTimestamp();
     const expiresAt = new Date(Date.now() + planDays * 86400000);
+    const startAt = new Date();
+    const adminMessage = "تم تفعيل الاشتراك بعد اعتماد الدفع. بداية الاشتراك: " + startAt.toLocaleString("ar-IQ") +
+      "، تاريخ الانتهاء: " + expiresAt.toLocaleString("ar-IQ") + "، المدة: " + planDays + " يوماً.";
     tx.set(subscriptionRef, {
       status: "active", paymentStatus: "paid", paymentMethod,
       lastPaymentIQD: planPriceIQD, pointsDebited, lastPaymentRequestId: requestId,
       receivedConfirmed: paymentMethod === "receipt", receivedAmountIQD: paymentMethod === "receipt" ? receivedAmountIQD : null,
       receivedReference: normalizedReference, activatedPlanDays: planDays,
-      activatedAt: now, expiresAt, reviewedBy: adminUid, updatedAt: now
+      activatedAt: now, expiresAt, adminMessage, adminMessageAt: now,
+      reviewedBy: adminUid, updatedAt: now
     }, { merge: true });
     tx.set(userRef, {
       subscriptionStatus: "active", subscriptionStatusUpdatedAt: now,
