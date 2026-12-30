@@ -5,7 +5,7 @@ const esc = value => String(value == null ? "" : value).replace(/[&<>"']/g,c=>({
 const stamp = () => firebase.firestore.FieldValue.serverTimestamp();
 let currentUser=null, profile={}, pickup=null, destination=null, taxiUnsub=null, customerUnsub=null, lastTaxiIds=new Set(), commissionRate=null;
 
-let nearbyDirectoryMap=null, nearbyDirectoryMarkers=null, nearbyDirectoryUserMarker=null, nearbyDirectoryItems=[], nearbyDirectoryPoint=null, nearbyDirectoryUnsub=null;
+let nearbyDirectoryMap=null, nearbyDirectoryMarkers=null, nearbyDirectoryUserMarker=null, nearbyDirectoryItems=[], nearbyDirectoryPoint=(window.__kulshiNearbyLocation&&Number.isFinite(window.__kulshiNearbyLocation.lat)?{lat:window.__kulshiNearbyLocation.lat,lng:window.__kulshiNearbyLocation.lng}:null), nearbyDirectoryUnsub=null;
 const DIRECTORY_ROLE_LABELS={taxi:"تكسي وتوصيل",trader:"متجر / تاجر",restaurant:"مطعم",stadium:"ملعب",doctor:"طبيب",pharmacy:"صيدلية",teacher:"مدرس",office:"مكتب"};
 function directoryStatus(message){const el=$("nearbyDirectoryStatus");if(el)el.textContent=message;}
 function directoryDistance(a,b){const r=n=>n*Math.PI/180,dl=r(b.lat-a.lat),dn=r(b.lng-a.lng),q=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dn/2)**2;return 6371*2*Math.atan2(Math.sqrt(q),Math.sqrt(1-q));}
@@ -66,7 +66,7 @@ function page(){
  const section=document.createElement("section");section.id="taxiDeliveryPage";section.className="page";
  section.innerHTML='<div class="store-head"><h2>🚕 التكسي والتوصيل والنقل</h2><p>خدمة موحدة لطلب التكسي وتوصيل الطلبات ونقل الأغراض للأعضاء والزبائن، مع تحديد المسار على الخريطة واستقبال الطلبات من أصحاب التكسي المشتركين.</p></div>'+
  '<section class="panel taxi-directory-panel" dir="rtl"><div class="rowitem"><strong>🗺️ خريطة أقرب الأقسام والحسابات</strong><span class="muted" id="nearbyDirectoryStatus">حدد موقعك للبحث عن الأقرب</span></div>'+
- '<div class="taxi-map-actions"><button class="primary" id="nearbyDirectoryLocate" type="button">📍 موقعي الحالي</button><button class="secondary" id="nearbyDirectoryPublish" type="button">تثبيت موقع حسابي على الخريطة</button></div>'+
+ '<div class="taxi-map-actions"><button class="primary" id="nearbyDirectoryLocate" type="button">📍 موقعي الحالي</button><button class="secondary" id="nearbyDirectoryPublish" type="button">تثبيت موقع حسابي على الخريطة</button><button class="secondary" id="nearbyDirectoryHide" type="button">إخفاء موقعي من الخريطة</button></div>'+
  '<div class="grid" style="grid-template-columns:1fr 1fr;gap:8px"><select id="nearbyDirectoryCategory" aria-label="نوع القسم"><option value="all">كل الأقسام</option><option value="taxi">تكسي وتوصيل</option><option value="trader">متاجر وتجار</option><option value="restaurant">مطاعم</option><option value="stadium">ملاعب</option><option value="doctor">أطباء</option><option value="pharmacy">صيدليات</option><option value="teacher">مدرسون</option><option value="office">مكاتب</option></select><input id="nearbyDirectorySearch" type="search" maxlength="80" placeholder="ابحث عن اسم أو قسم أو منطقة"></div>'+
  '<div id="nearbyDirectoryMap" role="application" aria-label="خريطة مواقع الأقسام والحسابات المسجلة"></div><div id="nearbyDirectoryResults" class="list" style="margin-top:10px"><div class="panel empty">اسمح بتحديد موقعك لعرض الأقرب، أو استعرض الحسابات المثبتة.</div></div>'+
  '<p class="muted">تثبيت موقع الحساب اختياري ويُظهر موقع النشاط للآخرين داخل التطبيق بصورة تقريبية. لا تثبّت عنوان السكن الخاص.</p></section>'+
@@ -263,6 +263,7 @@ async function saveCommission(){
 document.addEventListener("click",async e=>{
  const dirLocate=e.target.closest("#nearbyDirectoryLocate");if(dirLocate){locateDirectoryUser();return;}
  if(e.target.closest("#nearbyDirectoryPublish")){publishDirectoryLocation();return;}
+ if(e.target.closest("#nearbyDirectoryHide")){unpublishDirectoryLocation();return;}
  const dirShow=e.target.closest("[data-directory-show]");if(dirShow){const x=nearbyDirectoryItems.find(v=>v.uid===dirShow.dataset.directoryShow);if(x&&nearbyDirectoryMap){nearbyDirectoryMap.setView([x.lat,x.lng],16);L.popup().setLatLng([x.lat,x.lng]).setContent(esc(x.title||"حساب مسجل")).openOn(nearbyDirectoryMap);}return;}
  const gps=e.target.closest("#taxiPickupGps,#taxiDestinationGps");if(gps){capture(gps.id==="taxiPickupGps"?"pickup":"destination");return;}
  if(e.target.closest("#taxiMapPickup")){mapTarget="pickup";mapStatus("اضغط على الخريطة لتحديد الاستلام");return;}
