@@ -189,12 +189,25 @@ exports.reviewWalletDeposit = onCall(async (request) => {
       if (receivedAmountIQD !== totalDueIQD) {
         throw new HttpsError("failed-precondition", "المبلغ المستلم لا يطابق إجمالي المبلغ المطلوب مع العمولة. لم تتم إضافة الرصيد.");
       }
+      const normalizedReceivedReference = receivedReference.trim();
+      const receivedReferenceId = crypto.createHash("sha256")
+        .update(String(d.method || "unknown") + ":" + normalizedReceivedReference)
+        .digest("hex");
+      const receivedReferenceRef = db.doc("walletDepositReferences/" + receivedReferenceId);
+      const priorReceivedReference = await tx.get(receivedReferenceRef);
+      if (priorReceivedReference.exists) {
+        throw new HttpsError("already-exists", "مرجع الاستلام مستخدم مسبقاً في طلب تعبئة آخر.");
+      }
       const now = FieldValue.serverTimestamp();
+      tx.create(receivedReferenceRef, {
+        depositId, uid: d.uid, method: d.method || "unknown",
+        reference: normalizedReceivedReference, confirmedBy: adminUid, createdAt: now
+      });
       // The customer receives the full requested top-up; the quoted fee is additional and credited to platform revenue.
       tx.update(walletRef, { balanceIQD: walletSnap.data().balanceIQD + d.amountIQD, updatedAt: now });
-      tx.create(db.doc("walletTransactions/" + depositId + "_deposit"), { uid: d.uid, type: "deposit", amountIQD: d.amountIQD, grossAmountIQD: d.amountIQD, commissionIQD, commissionRatePercent: ratePercent, totalPaidIQD: totalDueIQD, receivedAmountIQD, receivedReference: receivedReference.trim(), receivedConfirmed: true, depositId, createdAt: now });
+      tx.create(db.doc("walletTransactions/" + depositId + "_deposit"), { uid: d.uid, type: "deposit", amountIQD: d.amountIQD, grossAmountIQD: d.amountIQD, commissionIQD, commissionRatePercent: ratePercent, totalPaidIQD: totalDueIQD, receivedAmountIQD, receivedReference: normalizedReceivedReference, receivedConfirmed: true, depositId, createdAt: now });
       tx.set(revenueRef, { totalIQD: (revenueSnap.exists ? Number(revenueSnap.data().totalIQD || 0) : 0) + commissionIQD, currency: CURRENCY, updatedAt: now }, { merge: true });
-      tx.update(depositRef, { status: "approved", grossAmountIQD: totalDueIQD, topUpAmountIQD: d.amountIQD, commissionIQD, commissionRatePercent: ratePercent, totalPaidIQD: totalDueIQD, receivedAmountIQD, receivedReference: receivedReference.trim(), receivedConfirmed: true, creditedAmountIQD: d.amountIQD, reviewedBy: adminUid, reviewedAt: now });
+      tx.update(depositRef, { status: "approved", grossAmountIQD: totalDueIQD, topUpAmountIQD: d.amountIQD, commissionIQD, commissionRatePercent: ratePercent, totalPaidIQD: totalDueIQD, receivedAmountIQD, receivedReference: normalizedReceivedReference, receivedConfirmed: true, creditedAmountIQD: d.amountIQD, reviewedBy: adminUid, reviewedAt: now });
     } else {
       tx.update(depositRef, { status: "rejected", reviewedBy: adminUid, reviewedAt: FieldValue.serverTimestamp() });
     }

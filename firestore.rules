@@ -1200,6 +1200,9 @@ service cloud.firestore {
       allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
       allow write: if false;
     }
+    match /walletDepositReferences/{referenceId} {
+      allow read, write: if false;
+    }
     match /walletWithdrawalRequests/{requestId} {
       allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
       allow write: if false;
