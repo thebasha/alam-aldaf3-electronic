@@ -45,6 +45,7 @@ jobs:
         working-directory: preview
         run: |
           npm install --no-audit --no-fund
+          npm run test:inline
           npm run build:web
           rm -rf node_modules
 
