@@ -12,7 +12,16 @@ const unified = fs.readFileSync(path.join(root, "kulshi-approved-unified.js"), "
 
 const block = backend.slice(backend.indexOf("const POINTS_CARD_PACKAGES"), backend.indexOf("function normalizeManagerRole"));
 
-test("one member point equals 250 IQD and app fees convert to whole points", () => {\n  assert.match(backend, /const POINT_VALUE_IQD = 250/);\n  assert.match(backend, /Math\\.ceil\\(feeIQD \\/ POINT_VALUE_IQD\\)/);\n  assert.match(ui, /كل نقطة تساوي 250/);\n  assert.match(ui, /تعادل /);\n});\n\ntest("approved points card packages preserve the three exact IQD prices and points", () => {
+test("one member point equals exactly 250 IQD without rounding up fees", () => {
+  assert.match(backend, /const POINT_VALUE_IQD = 250/);
+  assert.match(backend, /feeIQD % POINT_VALUE_IQD !== 0/);
+  assert.match(backend, /return feeIQD \/ POINT_VALUE_IQD/);
+  assert.match(backend, /async function debitMemberPointsInTransaction/);
+  assert.match(ui, /كل نقطة تساوي 250/);
+  assert.match(ui, /تعادل /);
+});
+
+test("approved points card packages preserve the three exact IQD prices and points", () => {
   assert.match(block, /points_5:\s*\{ points: 5, priceIQD: 5500 \}/);
   assert.match(block, /points_10:\s*\{ points: 10, priceIQD: 10500 \}/);
   assert.match(block, /points_15:\s*\{ points: 15, priceIQD: 15500 \}/);
@@ -72,4 +81,22 @@ test("points purchase and manager interfaces are included in web and OTA assets"
   assert.match(ui, /reviewPointsCardPurchase/);
   assert.match(prep, /\"points-cards-admin\.js\"/);
   assert.match(unified, /points-cards-admin\.js/);
+});
+
+test("subscription activation debits points atomically or verifies exact received receipt", () => {
+  const fn = backend.slice(backend.indexOf("exports.activateMemberSubscription"), backend.indexOf("function normalizeManagerRole"));
+  assert.match(fn, /requireAdmin\(request\)/);
+  assert.match(fn, /debitMemberPointsInTransaction\(tx, subscriptionId, planPriceIQD/);
+  assert.match(fn, /receivedAmountIQD !== planPriceIQD/);
+  assert.match(fn, /subscriptionPaymentReferences/);
+  assert.match(fn, /lastPaymentRequestId/);
+});
+
+test("stadium and taxi platform fees can use points without charging product or fare amounts", () => {
+  const stadium = backend.slice(backend.indexOf("exports.payStadiumBooking"), backend.indexOf("exports.payWithWallet"));
+  const taxi = backend.slice(backend.indexOf("exports.acceptTransportProviderOffer"), backend.indexOf("exports.acceptTransportProviderRequest"));
+  assert.match(stadium, /debitMemberPointsInTransaction\(tx, feePayerUid, bookingFeeIQD/);
+  assert.match(stadium, /customerDebitIQD = booking.totalIQD/);
+  assert.match(taxi, /debitMemberPointsInTransaction\(tx, providerUid, feeIQD/);
+  assert.match(taxi, /agreedFareIQD: offer.fareIQD/);
 });
