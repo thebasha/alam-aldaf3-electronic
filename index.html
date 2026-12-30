@@ -2382,7 +2382,9 @@ body:has(#loginView:not(.hidden)) #showPhoneLoginBtn{display:block!important;mar
  <div class="formbox" style="width:min(440px,100%)"><div class="rowitem"><h3 id="walletModalTitle"></h3><button class="smalllink" id="closeModal">✕</button></div>
  <div class="field"><label data-i="amountLabel">المبلغ بالدينار العراقي</label><input id="walletAmount" type="number" min="250" step="250"></div>
  <div id="walletDepositFeePreview" class="notice hidden" aria-live="polite" style="margin:8px 0">عمولة التعبئة 1% تُضاف فوق مبلغ التعبئة. سيصل مبلغ التعبئة كاملاً إلى محفظتك.</div>
- <div class="field"><label data-i="paymentMethod">طريقة الدفع</label><select id="walletMethod"><option>زين كاش</option><option value="card_recharge">بطاقة تعبئة</option><option value="visa">Visa Card / VISA</option><option value="mastercard">Master Card</option><option value="fib">FIB</option><option value="s_provider">S</option><option value="asiapay">AsiaPay</option><option value="fastpay">FastPay</option><option value="superqi">Super Qi / سوبر كي</option><option value="paypal_transfer">PayPal</option><option value="moneygram">MoneyGram / موني كرام</option><option>تحويل يدوي</option></select><div id="paypalTransferInfo" class="notice hidden" style="margin-top:8px">تُعرض تعليمات الدفع المعتمدة للمستخدم بعد تسجيل الدخول والتحقق من الطلب. لا ترسل كلمات المرور أو رموز التحقق.</div></div>
+ <div class="field"><label for="walletPaymentMode">اختر طريقة الدفع</label><select id="walletPaymentMode"><option value="electronic">💳 الدفع الإلكتروني</option><option value="manual">🏦 الدفع اليدوي / التحويل المباشر</option></select><small class="muted">اختر إحدى الطريقتين. طلبات الدفع الإلكتروني في الوقت الحالي تُسجل للمراجعة ولا تنفذ خصماً آلياً حتى ربط بوابة معتمدة.</small></div>
+ <div class="field" id="walletProviderField"><label data-i="paymentMethod" for="walletMethod">مزود الدفع الإلكتروني</label><select id="walletMethod"><option value="zaincash">زين كاش</option><option value="superqi">Super Qi / سوبر كي</option><option value="fib">FIB</option><option value="fastpay">FastPay</option><option value="asiapay">AsiaPay</option><option value="qi_card">Qi Card</option><option value="visa">Visa / Mastercard</option><option value="paypal_transfer">PayPal</option><option value="moneygram">MoneyGram</option></select><div id="paypalTransferInfo" class="notice hidden" style="margin-top:8px">تُعرض تعليمات الدفع المعتمدة للمستخدم بعد تسجيل الدخول والتحقق من الطلب. لا ترسل كلمات المرور أو رموز التحقق.</div></div>
+ <div id="walletManualInfo" class="notice hidden" style="margin-top:8px">الدفع اليدوي: استخدم بيانات التحويل الرسمية التي تظهر لك بعد اعتمادها، ثم أدخل رقم العملية/مرجع التحويل. يضاف الرصيد بعد مراجعة الإدارة والتحقق من وصول المبلغ فعلياً.</div>
  <div class="field"><label data-i="phoneRef">رقم الهاتف أو مرجع العملية</label><input id="walletReference" maxlength="120"></div>
  <button class="primary full" id="sendWalletRequest" data-i="sendRequest">إرسال الطلب</button></div>
 </div>
@@ -3827,8 +3829,16 @@ $("orderForm").addEventListener("submit",async e=>{
  else alert(lang==="ar"?"حُفظ الطلب على هذا الجهاز فقط ولم يصل إلى الخادم. احتفظ بالبيانات وأعد المحاولة بعد إصلاح صلاحيات Firebase.":"The request is saved on this device only and did not reach the server. Keep the details and retry after fixing Firebase permissions.");
  showPage("orders");
 });
-const walletMethodSelect=$("walletMethod"),paypalInfo=$("paypalTransferInfo");
-if(walletMethodSelect&&paypalInfo){const updatePaypalInfo=()=>paypalInfo.classList.toggle("hidden",walletMethodSelect.value!=="paypal_transfer");walletMethodSelect.addEventListener("change",updatePaypalInfo);updatePaypalInfo();}
+const walletMethodSelect=$("walletMethod"),paypalInfo=$("paypalTransferInfo"),walletPaymentMode=$("walletPaymentMode"),walletProviderField=$("walletProviderField"),walletManualInfo=$("walletManualInfo");
+function updateWalletPaymentMode(){
+ const manual=walletPaymentMode?.value==="manual";
+ if(walletProviderField)walletProviderField.classList.toggle("hidden",manual);
+ if(walletManualInfo)walletManualInfo.classList.toggle("hidden",!manual);
+ if(paypalInfo)paypalInfo.classList.toggle("hidden",manual||walletMethodSelect?.value!=="paypal_transfer");
+}
+if(walletMethodSelect&&paypalInfo){walletMethodSelect.addEventListener("change",updateWalletPaymentMode);}
+if(walletPaymentMode)walletPaymentMode.addEventListener("change",updateWalletPaymentMode);
+updateWalletPaymentMode();
 const walletAmountInput=$("walletAmount"),walletDepositFeePreview=$("walletDepositFeePreview");
 function updateWalletDepositFeePreview(){
  if(!walletAmountInput||!walletDepositFeePreview)return;
@@ -3851,10 +3861,11 @@ $("sendWalletRequest").addEventListener("click",async()=>{
  if(walletAction==="deposit"){
   if(!confirm("تفاصيل شحن المحفظة:\\nمبلغ الشحن: "+amountIQD.toLocaleString("en-US")+" د.ع\\nعمولة التطبيق 1%: "+commissionIQD.toLocaleString("en-US")+" د.ع\\nالإجمالي المطلوب دفعه: "+totalWithFeeIQD.toLocaleString("en-US")+" د.ع\\nسيضاف إلى محفظتك: "+amountIQD.toLocaleString("en-US")+" د.ع\\nهل تؤكد إرسال الطلب؟"))return;
  }else if(!confirm("تفاصيل السحب:\\nالمبلغ المطلوب استلامه: "+amountIQD.toLocaleString("en-US")+" د.ع\\nعمولة التطبيق 1%: "+commissionIQD.toLocaleString("en-US")+" د.ع\\nإجمالي الخصم من محفظتك: "+totalWithFeeIQD.toLocaleString("en-US")+" د.ع\\nهل تؤكد إرسال الطلب؟"))return;
- const selectedMethod=$("walletMethod").value;
- const providerLabel=$("walletMethod").selectedOptions[0]?.textContent||selectedMethod;
+ const manualPayment=walletPaymentMode?.value==="manual";
+ const selectedMethod=manualPayment?"bank_transfer":$("walletMethod").value;
+ const providerLabel=manualPayment?"تحويل يدوي":($("walletMethod").selectedOptions[0]?.textContent||selectedMethod);
  const methodMap={"زين كاش":"zaincash","سوبر كي":"superqi","تحويل يدوي":"bank_transfer","paypal_transfer":"paypal_transfer"};
- const method=methodMap[selectedMethod]||"other";
+ const method=methodMap[selectedMethod]||selectedMethod;
  const depositReference=walletAction==="deposit"?(providerLabel+" | "+reference):reference;
  try{
   const callable=walletAction==="deposit"?"requestWalletDeposit":"requestWalletWithdrawal";
