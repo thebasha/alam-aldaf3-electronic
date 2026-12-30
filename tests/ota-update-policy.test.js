@@ -1,6 +1,10 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { validateOtaManifest, OTA_APP_ID } = require("../ota-update-policy.js");
+const {
+  validateOtaManifest,
+  shouldStageOtaBundle,
+  OTA_APP_ID
+} = require("../ota-update-policy.js");
 
 const bundleId = "a".repeat(40);
 const checksum = "b".repeat(64);
@@ -50,4 +54,21 @@ test("rejects malformed bundle identifiers and checksums", () => {
 test("rejects malformed manifests", () => {
   assert.equal(validateOtaManifest(null, 1264).ok, false);
   assert.equal(validateOtaManifest([], 1264).ok, false);
+});
+
+test("does not stage the bundle already running or already staged", () => {
+  assert.equal(shouldStageOtaBundle(bundleId, bundleId, null, []), false);
+  assert.equal(shouldStageOtaBundle(bundleId, null, bundleId, []), false);
+});
+
+test("does not retry a bundle that the native updater blocked after rollback", () => {
+  assert.equal(shouldStageOtaBundle(bundleId, null, null, [bundleId]), false);
+});
+
+test("allows a new, valid bundle when it is not current, staged or blocked", () => {
+  assert.equal(shouldStageOtaBundle(bundleId, "c".repeat(40), null, ["d".repeat(40)]), true);
+});
+
+test("rejects malformed bundle identifiers before staging", () => {
+  assert.equal(shouldStageOtaBundle("../bad", null, null, []), false);
 });
