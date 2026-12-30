@@ -22,7 +22,7 @@ const valid = {
 test("OTA compatibility target is a valid released Android version", () => {
   assert.ok(Number.isInteger(otaNativeVersion.versionCode));
   assert.ok(otaNativeVersion.versionCode >= 3);
-  assert.match(otaNativeVersion.versionName, /^1\\.0\\.\\d+$/);
+  assert.match(otaNativeVersion.versionName, /^1\.0\.\d+$/);
 });
 
 test("accepts only a valid bundle for this app and native version", () => {
