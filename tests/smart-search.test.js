@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
+import vm from "node:vm";
 const html=readFileSync("index.html","utf8"),js=readFileSync("kulshi-smart-search.js","utf8"),css=readFileSync("kulshi-smart-search.css","utf8"),prep=readFileSync("scripts/prepare-web-assets.js","utf8");
 test("smart search is wired into web and Android packaging",()=>{for(const source of [html,prep]){assert.ok(source.includes("kulshi-smart-search.js"));assert.ok(source.includes("kulshi-smart-search.css"));}});
 test("text search indexes approved product names, categories, descriptions and part identifiers",()=>{for(const field of ["window.__approvedListings","p.title","p.description","p.category","p.listingSubcategory","p.sparePartCategory","p.phoneModel","p.partNumber","p.sku"])assert.ok(js.includes(field),field);assert.ok(js.includes("kulshiSmartSearchInput"));});
@@ -8,3 +9,5 @@ test("image search supports camera capture and uploaded images",()=>{assert.ok(j
 test("image search processes the full loaded listing set with bounded concurrency",()=>{assert.ok(js.includes("all.length"));assert.ok(js.includes("Math.min(4,all.length)"));assert.ok(!js.includes("all.slice(0,150)"));});
 test("image results disclose approximate visual similarity, not AI certainty",()=>{assert.ok(js.includes("تشابه بصري تقريبي"));assert.ok(js.includes("hamming"));assert.ok(js.includes("ليست نسبة يقين"));});
 test("selected result opens the existing product detail view",()=>{assert.ok(js.includes("window.showProductDetails"));assert.ok(css.includes(".kss-result"));});
+test("Arabic normalization, English model search and part-number search return useful scores",()=>{const window={__kulshiSmartSearchInstalled:false};const document={readyState:"loading",addEventListener(){}};vm.runInNewContext(js,{window,document,URL,Image:function(){},fetch(){}});const product={id:"p1",title:"آيفون 15 برو",description:"هاتف ذكي",category:"موبايلات",phoneModel:"iPhone 15 Pro",partNumber:"AB-123"};assert.equal(window.KulshiSmartSearch.textScore(product,"ايفون 15 برو"),100);assert.equal(window.KulshiSmartSearch.textScore(product,"iPhone 15 Pro"),100);assert.ok(window.KulshiSmartSearch.textScore(product,"AB 123")>0);});
+test("perceptual hash comparison returns 100 for identical hashes and 0 for opposites",()=>{const window={__kulshiSmartSearchInstalled:false};const document={readyState:"loading",addEventListener(){}};vm.runInNewContext(js,{window,document,URL,Image:function(){},fetch(){}});assert.equal(window.KulshiSmartSearch.hamming("1".repeat(64),"1".repeat(64)),100);assert.equal(window.KulshiSmartSearch.hamming("1".repeat(64),"0".repeat(64)),0);});
