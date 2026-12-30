@@ -893,6 +893,33 @@ service cloud.firestore {
       allow delete: if isAdmin() || (signedIn() && resource.data.ownerUid == request.auth.uid);
     }
 
+    // Private construction/contracting requests. Only the owner can submit; only app admins can read/manage.
+    match /constructionRequests/{requestId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['ownerUid','ownerName','workType','country','city','areaSqm','details','startDate','contact','status','createdAt'])
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerName is string && request.resource.data.ownerName.size() <= 80
+        && request.resource.data.workType in ['building','plastering','painting','gypsum','multiple']
+        && request.resource.data.country is string && request.resource.data.country.size() > 0 && request.resource.data.country.size() <= 80
+        && request.resource.data.city is string && request.resource.data.city.size() > 0 && request.resource.data.city.size() <= 140
+        && request.resource.data.areaSqm is number && request.resource.data.areaSqm >= 1 && request.resource.data.areaSqm <= 100000
+        && request.resource.data.details is string && request.resource.data.details.size() >= 5 && request.resource.data.details.size() <= 2000
+        && request.resource.data.startDate is string && request.resource.data.startDate.size() <= 20
+        && request.resource.data.contact is string && request.resource.data.contact.size() >= 7 && request.resource.data.contact.size() <= 40
+        && request.resource.data.status == 'new'
+        && request.resource.data.createdAt == request.time;
+      allow read: if isAdmin();
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ratePerSqm','estimatedTotal','crewName','managerNotes','status','updatedAt'])
+        && request.resource.data.ratePerSqm is number && request.resource.data.ratePerSqm >= 0 && request.resource.data.ratePerSqm <= 100000000
+        && request.resource.data.estimatedTotal is number && request.resource.data.estimatedTotal >= 0 && request.resource.data.estimatedTotal <= 10000000000000
+        && request.resource.data.crewName is string && request.resource.data.crewName.size() <= 120
+        && request.resource.data.managerNotes is string && request.resource.data.managerNotes.size() <= 1500
+        && request.resource.data.status in ['new','reviewing','quoted','agreed','assigned','in_progress','completed','cancelled']
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if isAdmin();
+    }
+
     match /jobListings/{listingId} {
       allow read: if signedIn() && (resource.data.status == 'active' || resource.data.ownerUid == request.auth.uid || isAdmin());
       allow create: if signedIn()
