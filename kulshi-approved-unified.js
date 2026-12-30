@@ -9,7 +9,7 @@ function ensureAds(home){
  if(!ad){ad=document.createElement("section");ad.className="alam-ad-banner";ad.setAttribute("aria-label","إعلانات Google AdMob");}
  if(google&&google.parentElement!==ad)ad.appendChild(google);
  if(!google){const slot=document.createElement("div");slot.className="alam-ad-google-slot";slot.innerHTML="<span>مساحة إعلانات Google AdMob</span>";ad.appendChild(slot);}
- if(promo.parentElement!==home)home.insertBefore(promo,home.firstElementChild);
+ if(promo.parentElement!==home){const frame=home.querySelector(".kulshi-home-frame");home.insertBefore(promo,frame?frame.nextSibling:home.firstElementChild);}
  if(ad.parentElement!==home)home.insertBefore(ad,promo.nextSibling);
  const ticker=byId("bashaNewsTicker");
  let member=home.querySelector(".kulshi-member-ads");
