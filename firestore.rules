@@ -210,8 +210,9 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['uid','title','category','accountType','governorate','city','area','lat','lng','active','updatedAt'])
         && request.resource.data.uid == uid
         && request.resource.data.title is string && request.resource.data.title.size() <= 80
-        && request.resource.data.category in ['taxi','trader','doctor','pharmacy','teacher','stadium','office']
-        && request.resource.data.accountType == request.resource.data.category
+        && request.resource.data.category in ['taxi','trader','restaurant','doctor','pharmacy','teacher','stadium','office']
+        && request.resource.data.accountType in ['taxi','trader','doctor','pharmacy','teacher','stadium','office']
+        && (request.resource.data.category == request.resource.data.accountType || (request.resource.data.category == 'restaurant' && request.resource.data.accountType == 'trader'))
         && request.resource.data.governorate is string && request.resource.data.governorate.size() <= 50
         && request.resource.data.city is string && request.resource.data.city.size() <= 80
         && request.resource.data.area is string && request.resource.data.area.size() <= 80
