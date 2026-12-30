@@ -178,3 +178,12 @@ html body:has(#loginView:not(.hidden)) #loginView .kulshi-login-v4-card .auth-re
   html body:has(#loginView:not(.hidden)) #loginView .kulshi-login-v4-services span{min-height:66px!important;font-size:10px!important}
   html body:has(#loginView:not(.hidden)) #loginView .kulshi-login-v4-card{padding:20px 16px!important}
 }
+
+/* Do not let authenticated drawer controls overlay or push down the standalone login screen. */
+html body:has(#loginView:not(.hidden)) #bashaSideTools,
+html body:has(#loginView:not(.hidden)) #bashaDrawer,
+html body:has(#loginView:not(.hidden)) #bashaDrawerBackdrop,
+html body:has(#loginView:not(.hidden)) #kulshiHeaderBack,
+html body:has(#loginView:not(.hidden)) .kulshi-header-actions{
+  display:none!important;visibility:hidden!important;pointer-events:none!important;
+}
