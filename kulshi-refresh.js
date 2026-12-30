@@ -87,34 +87,47 @@
  
  function installOfficialNavigation(){
   const app=$("#appView"),old=$("#nav");
-  if(!app||$("#kulshiOfficialDock"))return;
-  const dock=document.createElement("nav");dock.id="kulshiOfficialDock";dock.className="kulshi-official-dock";dock.setAttribute("aria-label","التنقل الرئيسي");
-  dock.innerHTML='<button type="button" data-kulshi-page="back" aria-label="رجوع"><span>↩</span><b>رجوع</b></button>'+
-   '<button type="button" data-kulshi-page="home"><span>⌂</span><b>الرئيسية</b></button>'+
-   '<button type="button" data-kulshi-page="sections"><span>▦</span><b>الأقسام</b></button>'+
-   '<button type="button" data-kulshi-page="store"><span>▣</span><b>المتجر</b></button>'+
-   '<button type="button" data-kulshi-page="fridayMarketPage"><span>▤</span><b>المنشورات</b></button>'+
-   '<button type="button" data-kulshi-page="profile"><span>♙</span><b>الملف الشخصي</b></button>';
-  (old||app).insertAdjacentElement(old?"afterend":"beforeend",dock);
+  if(!app)return;
+  let dock=$("#kulshiOfficialDock");
+  if(!dock){
+   dock=document.createElement("nav");dock.id="kulshiOfficialDock";dock.className="kulshi-official-dock";
+   dock.setAttribute("aria-label","التنقل الرئيسي");
+   dock.innerHTML=
+    '<button type="button" data-kulshi-page="home"><span>⌂</span><b>الرئيسية</b></button>'+
+    '<button type="button" data-kulshi-page="fridayMarketPage"><span>▤</span><b>المنشورات</b></button>'+
+    '<button type="button" data-kulshi-page="customer-ads"><span>▣</span><b>المتجر</b></button>'+
+    '<button type="button" data-kulshi-page="transport"><span>🚕</span><b>التكسي</b></button>'+
+    '<button type="button" data-kulshi-page="cart"><span>🛒</span><b>سلة الطلبات</b></button>';
+   (old||app).insertAdjacentElement(old?"afterend":"beforeend",dock);
+  }
   if(old)old.classList.add("kulshi-legacy-nav-hidden");
+  if(!document.getElementById("kulshi-official-dock-style")){
+   const style=document.createElement("style");style.id="kulshi-official-dock-style";
+   style.textContent=
+    '#appView .nav.kulshi-legacy-nav-hidden{display:none!important}'+
+    '#kulshiOfficialDock.kulshi-official-dock{position:fixed!important;inset-inline:0!important;bottom:0!important;z-index:10070!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:3px!important;width:100%!important;max-width:900px!important;margin-inline:auto!important;padding:6px 7px calc(7px + env(safe-area-inset-bottom))!important;box-sizing:border-box!important;direction:rtl!important;background:rgba(255,255,255,.97)!important;border-top:1px solid #d9e4ef!important;box-shadow:0 -5px 22px rgba(12,42,72,.13)!important;backdrop-filter:blur(14px)!important}'+
+    '#kulshiOfficialDock button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;min-width:0!important;min-height:54px!important;padding:4px 2px!important;border:0!important;border-radius:12px!important;background:transparent!important;color:#52677e!important;font:inherit!important}'+
+    '#kulshiOfficialDock button>span{font-size:21px!important;line-height:1.15!important}'+
+    '#kulshiOfficialDock button>b{display:block!important;max-width:100%!important;font-size:10px!important;line-height:1.25!important;font-weight:900!important;white-space:nowrap!important}'+
+    '#kulshiOfficialDock button.active{background:#e8f1ff!important;color:#1457a6!important;box-shadow:inset 0 -2px #e0ae3c!important}'+
+    'body:has(#appView:not(.hidden)) #appView.content{padding-bottom:calc(76px + env(safe-area-inset-bottom))!important}'+
+    '@media(min-width:901px){#kulshiOfficialDock.kulshi-official-dock{left:50%!important;right:auto!important;transform:translateX(-50%)!important;border-inline:1px solid #e1e8ef!important;border-radius:16px 16px 0 0!important}}';
+   document.head.appendChild(style);
+  }
+  const sync=()=>{const active=$(".page.active")?.id||"home";dock.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.kulshiPage===active));};
   dock.addEventListener("click",e=>{
    const b=e.target.closest("[data-kulshi-page]");if(!b)return;
    const id=b.dataset.kulshiPage;
-   if(id==="back"){if(typeof window.goBackPage==="function")window.goBackPage();else page("home");setTimeout(sync,0);return;}
-   if(id==="sections"){
-    page("home");
-    const sections=$("#kulshiHomeCategoryGrid")||$("#kulshi-approved-home-sections")||$("#kulshiHomeCategoryDetails");
-    if(sections)setTimeout(()=>sections.scrollIntoView({behavior:"smooth",block:"start"}),80);
-    dock.querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));
-    return;
-   }
-   page(id);
-   dock.querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));
+   if(typeof window.showPage==="function")window.showPage(id);else page(id);
+   sync();
   });
-  const sync=()=>{const active=$(".page.active")?.id||"home";dock.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.kulshiPage===active));};
-  document.addEventListener("click",e=>{if(e.target.closest(".page,.nav"))setTimeout(sync,0);});
-  document.addEventListener("alam:listings-live-updated",sync);
-  window.addEventListener("popstate",()=>setTimeout(sync,0));
+  if(!dock.dataset.kulshiSyncBound){
+   dock.dataset.kulshiSyncBound="1";
+   document.addEventListener("click",e=>{if(e.target.closest(".page,.nav"))setTimeout(sync,0);});
+   document.addEventListener("alam:listings-live-updated",sync);
+   window.addEventListener("popstate",()=>setTimeout(sync,0));
+   window.addEventListener("pageshow",sync);
+  }
   sync();
  }
  function installStorefront(){
