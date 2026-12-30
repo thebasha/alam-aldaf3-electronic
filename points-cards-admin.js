@@ -34,7 +34,7 @@ function addPointsCardShop(){
  const wallet=document.getElementById("wallet");if(!wallet||document.getElementById("kulshiPointsCards"))return;
  const panel=el("section","panel");panel.id="kulshiPointsCards";panel.dir="rtl";
  panel.append(el("h3","","🎟️ بطاقات نقاط وعمولات كلشي يمك"));
- panel.append(el("p","muted","النقاط مخصصة لعمولات التطبيق والحجوزات والتكسي والاشتراكات المشمولة فقط. لا يمكن تحويلها إلى عضو آخر أو استخدامها لشراء منتجات الأعضاء."));
+ panel.append(el("p","muted","كل نقطة تساوي 250 د.ع. مثال: عمولة 500 د.ع = نقطتين. النقاط مخصصة لعمولات التطبيق والحجوزات والتكسي والاشتراكات المشمولة فقط. لا يمكن تحويلها إلى عضو آخر أو استخدامها لشراء منتجات الأعضاء."));
  const balance=el("p","notice","رصيد نقاطك: جارٍ التحميل…");balance.id="kulshiPointsBalance";panel.append(balance);
  const grid=el("div","points-pack-grid");let selected=PACKS[0];
  PACKS.forEach(pack=>{const b=el("button","points-pack");b.type="button";b.setAttribute("aria-pressed",String(pack.id===selected.id));b.append(el("span","",pack.label));b.append(el("small","",money(pack.priceIQD)));b.addEventListener("click",()=>{selected=pack;grid.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.pack===pack.id)));});b.dataset.pack=pack.id;grid.append(b);});
@@ -46,7 +46,7 @@ function addPointsCardShop(){
  const history=el("div","list");history.id="kulshiPointsHistory";panel.append(history);
  wallet.append(panel);
  async function refresh(){
-  try{const data=await functions().httpsCallable("getMyPointsBalance")({});balance.textContent="رصيد نقاطك: "+Number(data.data.balancePoints||0)+" نقطة";
+  try{const data=await functions().httpsCallable("getMyPointsBalance")({});balance.textContent="رصيد نقاطك: "+Number(data.data.balancePoints||0)+" نقطة · تعادل "+(Number(data.data.balancePoints||0)*250).toLocaleString("en-US")+" د.ع للعمولات";
    history.textContent="";(data.data.purchases||[]).slice(0,5).forEach(p=>{const row=el("div","kulshi-manager-member");row.append(el("b","",Number(p.points||0)+" نقاط · "+money(p.priceIQD)));row.append(el("small","", "الحالة: "+String(p.status||"قيد المراجعة")));history.append(row);});
   }catch(e){balance.textContent=e.message||"تعذر تحميل رصيد النقاط.";}
  }
