@@ -53,7 +53,9 @@ test("member points, purchases and ledger are server-write-only and owner-readab
     ["memberPoints", /match \/memberPoints\/\{uid\} \{[\s\S]*?\n    \}/],
     ["memberPointsLedger", /match \/memberPointsLedger\/\{entryId\} \{[\s\S]*?\n    \}/],
     ["pointsCardPurchases", /match \/pointsCardPurchases\/\{purchaseId\} \{[\s\S]*?\n    \}/],
-    ["pointsCardPaymentReferences", /match \/pointsCardPaymentReferences\/\{referenceId\} \{[\s\S]*?\n    \}/]
+    ["pointsCardPaymentReferences", /match \/pointsCardPaymentReferences\/\{referenceId\} \{[\s\S]*?\n    \}/],
+    ["subscriptionPaymentReferences", /match \/subscriptionPaymentReferences\/\{referenceId\} \{[\s\S]*?\n    \}/],
+    ["transportProviderSubscriptionPayments", /match \/transportProviderSubscriptionPayments\/\{paymentId\} \{[\s\S]*?\n    \}/]
   ]) {
     const match = rules.match(pattern);
     assert.ok(match, "missing rules for " + name);
