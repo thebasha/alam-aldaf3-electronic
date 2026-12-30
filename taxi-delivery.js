@@ -228,15 +228,13 @@ async function submitRequest(){
 }
 async function acceptRequest(id,button){
  if(profile.accountType!=="taxi"||profile.subscriptionStatus!=="active"){alert("استقبال الطلبات متاح لحساب التكسي المعتمد والاشتراك الفعّال فقط.");return;}
+ const usePoints=confirm("هل تريد دفع عمولة التطبيق من رصيد نقاطك؟\nموافق = نقاط البطاقة، إلغاء = محفظة صاحب التكسي.");
  button.disabled=true;
  try{
-  await db.runTransaction(async tx=>{
-   const ref=db.collection("taxiRequests").doc(id),snap=await tx.get(ref);
-   if(!snap.exists||snap.data().status!=="pending")throw new Error("تم قبول هذا الطلب من صاحب تكسي آخر أو لم يعد متاحاً.");
-   tx.update(ref,{status:"accepted",acceptedBy:currentUser.uid,taxiPhone:profile.phone||"",acceptedAt:stamp(),updatedAt:stamp()});
-  });
-  alert("تم قبول الطلب بنجاح.");
- }catch(e){alert(e.message||"تعذر قبول الطلب.");}finally{button.disabled=false;}
+  if(!window.firebase||!firebase.functions)throw new Error("خدمة قبول الطلبات الآمنة غير متاحة حالياً؛ يجب نشر وظائف Firebase أولاً.");
+  await firebase.functions().httpsCallable("acceptTaxiRequest")({requestId:id,paymentMethod:usePoints?"points":"wallet"});
+  alert("تم قبول الطلب واحتساب عمولة التطبيق بنجاح.");
+ }catch(e){alert(e.message||"تعذر قبول الطلب. إذا كان رصيد النقاط غير كافٍ، اشترِ بطاقة نقاط من المحفظة.");}finally{button.disabled=false;}
 }
 async function managerLoad(){
  if(!currentUser)return;
