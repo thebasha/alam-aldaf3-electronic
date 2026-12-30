@@ -6,6 +6,15 @@ on:
     branches: [ main ]
   push:
     branches: [ main, feature/complete-hardening-rebased, feature/friday-market-private-chat, fix/friday-market-feed-query, fix/ota-native-version-alignment ]
+    # Web-only OTA releases must not publish a new APK. Build one only for native/runtime packaging changes.
+    paths:
+      - 'android/**'
+      - 'capacitor.config.json'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'android-version.json'
+      - 'scripts/apply-android-branding.js'
+      - 'assets/**'
 
 permissions:
   contents: write
