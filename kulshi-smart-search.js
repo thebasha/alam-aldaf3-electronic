@@ -150,11 +150,13 @@ async function searchImage(file){
   if(!matches.length)status("لم تتوفر صور منتجات قابلة للمقارنة. قد تكون بعض الصور غير قابلة للقراءة بسبب إعدادات المصدر؛ جرّب البحث النصي.");
  }catch(error){if(token===state.searchToken)status("تعذرت قراءة الصورة أو مقارنتها. اختر صورة JPG أو PNG وحاول مجدداً.");}
 }
-function open(){
+function open(query){
  if(typeof window.showPage==="function")window.showPage("kulshiSmartSearchPage");
  else document.querySelectorAll("#appView .page").forEach(p=>p.classList.toggle("active",p.id==="kulshiSmartSearchPage"));
  $("bashaDrawer")?.classList.remove("open");$("bashaDrawerBackdrop")?.classList.remove("open");
- $("kulshiSmartSearchInput")?.focus();
+ const input=$("kulshiSmartSearchInput");
+ if(input&&typeof query==="string"&&query.trim()){input.value=query;searchText();}
+ else input?.focus();
 }
 function goHome(){if(typeof window.showPage==="function")window.showPage("home");}
 function init(){
@@ -164,9 +166,11 @@ function init(){
  app.append(page);
  const grid=$("kulshiHomeCategoryGrid");
  if(grid&&!$("kulshiSmartSearchLauncher")){
-  const launch=document.createElement("button");launch.id="kulshiSmartSearchLauncher";launch.type="button";
-  launch.className="kss-launch";launch.textContent="🔎 ابحث عن أي منتج بالاسم أو الصورة";
-  launch.onclick=open;grid.parentNode.insertBefore(launch,grid);
+  const bar=document.createElement("form");bar.id="kulshiSmartSearchLauncher";bar.className="kss-home-search";bar.dir="rtl";
+  bar.innerHTML='<input id="kulshiHomeSmartSearchInput" type="search" aria-label="ابحث عن منتج" placeholder="ابحث عن منتج أو موديل أو رقم قطعة"><button type="submit">بحث</button><label>📷 صورة<input id="kulshiHomeSmartSearchImage" type="file" accept="image/*" capture="environment" hidden></label>';
+  bar.addEventListener("submit",event=>{event.preventDefault();open($("kulshiHomeSmartSearchInput")?.value||"");});
+  $("kulshiHomeSmartSearchImage").onchange=event=>{const file=event.target.files?.[0];event.target.value="";if(file){open();searchImage(file);}};
+  grid.parentNode.insertBefore(bar,grid);
  }
  const drawer=$("bashaDrawer")?.querySelector(".kulshi-drawer-scroll");
  if(drawer&&!$("kssDrawerEntry")){
