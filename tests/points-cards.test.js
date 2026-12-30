@@ -119,3 +119,11 @@ test("subscription payment with points is separate from product payments", () =>
   assert.match(fn, /purpose !== "subscription"/);
   assert.match(fn, /debitMemberPointsInTransaction\(tx, uid, amountIQD/);
 });
+
+test("transport provider subscription grants debit points in the same transaction", () => {
+  const fn = backend.slice(backend.indexOf("exports.grantTransportProviderSubscription"), backend.indexOf("exports.submitTransportProviderOffer"));
+  assert.match(fn, /validRequestId\(requestId\)/);
+  assert.match(fn, /debitMemberPointsInTransaction\(tx, uid, priceIQD/);
+  assert.match(fn, /transportProviderSubscriptionPayments/);
+  assert.match(fn, /subscriptionStatus: "active"/);
+});
