@@ -48,7 +48,7 @@ test("member points, purchases and ledger are server-write-only and owner-readab
   ]) {
     const match = rules.match(pattern);
     assert.ok(match, "missing rules for " + name);
-    assert.match(match[0], /allow write: if false/);
+    assert.match(match[0], /allow (?:read, )?write: if false/);
   }
 });
 
