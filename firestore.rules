@@ -1181,6 +1181,23 @@ service cloud.firestore {
           && request.resource.data.status == 'cancelled' && request.resource.data.updatedAt == request.time);
       allow delete: if isAdmin();
     }
+    // Prepaid member points are private, non-transferable and server-managed.
+    match /memberPoints/{uid} {
+      allow read: if owns(uid) || isAdmin();
+      allow write: if false;
+    }
+    match /memberPointsLedger/{entryId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /pointsCardPurchases/{purchaseId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /pointsCardPaymentReferences/{referenceId} {
+      allow read, write: if false;
+    }
+
     match /wallets/{uid} {
       allow read: if owns(uid) || isAdmin();
       allow write: if false;
