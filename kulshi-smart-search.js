@@ -100,7 +100,7 @@ function render(rows,kind){
  if(!rows.length){const empty=document.createElement("p");empty.className="kos-status";
   empty.textContent="لا توجد نتائج مناسبة حالياً. جرّب اسماً أو موديلًا آخر أو صورة أوضح.";root.append(empty);return;}
  const summary=document.createElement("p");summary.className="kss-disclaimer";
- summary.textContent="عدد النتائج المعروضة: "+rows.length;root.append(summary);
+ summary.textContent=kind==="image"&&rows[0].score<60?"هذه أقرب النتائج المتاحة، ولم يظهر تطابق بصري قوي. جرّب صورة أوضح أو زاوية أخرى.":"عدد النتائج المعروضة: "+rows.length;root.append(summary);
  rows.slice(0,30).forEach(({p,score})=>{
   const card=document.createElement("button");card.type="button";card.className="kss-result";
   const img=document.createElement("img");img.alt="";img.loading="lazy";
@@ -146,7 +146,7 @@ async function searchImage(file){
   if(token!==state.searchToken)return;
   const matches=rows.filter(Boolean).sort((a,b)=>b.score-a.score||Number(b.p.createdAtMs||0)-Number(a.p.createdAtMs||0));
   state.imageHash=target;
-  render(matches.filter(x=>x.score>=42),"image");
+  render(matches.slice(0,18),"image");
   if(!matches.length)status("لم تتوفر صور منتجات قابلة للمقارنة. قد تكون بعض الصور غير قابلة للقراءة بسبب إعدادات المصدر؛ جرّب البحث النصي.");
  }catch(error){if(token===state.searchToken)status("تعذرت قراءة الصورة أو مقارنتها. اختر صورة JPG أو PNG وحاول مجدداً.");}
 }
