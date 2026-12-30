@@ -15,3 +15,17 @@ body:has(#appView:not(.hidden)) .shell>header.top{display:none!important}
 body:has(#appView:not(.hidden)) .kulshi-home-heading{display:none!important}
 #appView #home .kulshi-home-frame .kulshi-social-popover{position:absolute!important;top:58px!important;left:10px!important;z-index:15000!important}
 @media(max-width:380px){#appView #home .kulshi-home-frame{gap:6px;padding:9px 8px;margin-inline:-8px}#appView #home .kulshi-frame-logo{width:37px;height:37px;flex-basis:37px}#appView #home .kulshi-frame-name{font-size:15px}#appView #home .kulshi-frame-actions{gap:4px}#appView #home .kulshi-frame-social{width:30px;height:30px;flex-basis:30px;font-size:15px}#appView #home .kulshi-frame-call{font-size:10px;padding:6px 7px}#appView #home .kulshi-frame-menu button,#appView #home .kulshi-home-frame .basha-side-tools button{width:34px!important;height:34px!important}}
+
+/* Approved brand header: three-line menu, app identity, notification bell on the left. */
+#appView #home .kulshi-home-frame{position:relative!important;direction:rtl!important;justify-content:space-between!important}
+#appView #home .kulshi-frame-right{gap:8px!important}
+#appView #home .kulshi-frame-brand-copy{display:flex!important;flex-direction:column!important;gap:2px!important;min-width:0!important}
+#appView #home .kulshi-frame-brand-copy small{font-size:10px!important;font-weight:700!important;color:#d9eaff!important;white-space:nowrap!important}
+#appView #home .kulshi-frame-menu{order:0!important}
+#appView #home .kulshi-frame-actions{margin-inline-start:auto!important}
+#appView #home .kulshi-frame-bell{position:relative!important;display:grid!important;place-items:center!important;width:36px!important;height:36px!important;flex:0 0 36px!important;border:1px solid #ffffff66!important;border-radius:11px!important;background:#ffffff18!important;color:#fff!important;font-size:19px!important}
+#appView #home .kulshi-frame-notifications{position:absolute!important;top:58px!important;left:8px!important;z-index:15010!important;display:grid!important;gap:6px!important;width:min(260px,78vw)!important;padding:12px!important;border:1px solid #d7e3ef!important;border-radius:14px!important;background:#fff!important;color:#17324d!important;box-shadow:0 12px 30px #00172b35!important}
+#appView #home .kulshi-frame-notifications[hidden]{display:none!important}
+#appView #home .kulshi-frame-notifications strong{font-size:13px!important;font-weight:900!important}
+#appView #home .kulshi-frame-notifications button{width:100%!important;padding:10px!important;border:1px solid #e1eaf3!important;border-radius:9px!important;background:#f5f9ff!important;color:#17324d!important;text-align:right!important;font-size:12px!important;font-weight:800!important}
+@media(max-width:380px){#appView #home .kulshi-frame-brand-copy small{font-size:9px!important}#appView #home .kulshi-frame-bell{width:32px!important;height:32px!important;flex-basis:32px!important}}
