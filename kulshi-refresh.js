@@ -97,6 +97,7 @@
     '<button type="button" data-kulshi-page="fridayMarketPage"><span>▤</span><b>المنشورات</b></button>'+
     '<button type="button" data-kulshi-page="store"><span>▣</span><b>المتجر</b></button>'+
     '<button type="button" data-kulshi-page="transport"><span>🚕</span><b>التكسي</b></button>'+
+    '<button type="button" data-kulshi-page="bookings"><span>📅</span><b>الحجوزات</b></button>'+
     '<button type="button" data-kulshi-page="cart"><span>🛒</span><b>سلة الطلبات</b></button>';
    (old||app).insertAdjacentElement(old?"afterend":"beforeend",dock);
   }
@@ -105,7 +106,7 @@
    const style=document.createElement("style");style.id="kulshi-official-dock-style";
    style.textContent=
     '#appView .nav.kulshi-legacy-nav-hidden{display:none!important}'+
-    '#kulshiOfficialDock.kulshi-official-dock{position:fixed!important;inset-inline:0!important;bottom:0!important;z-index:10070!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:3px!important;width:100%!important;max-width:900px!important;margin-inline:auto!important;padding:6px 7px calc(7px + env(safe-area-inset-bottom))!important;box-sizing:border-box!important;direction:rtl!important;background:rgba(255,255,255,.97)!important;border-top:1px solid #d9e4ef!important;box-shadow:0 -5px 22px rgba(12,42,72,.13)!important;backdrop-filter:blur(14px)!important}'+
+    '#kulshiOfficialDock.kulshi-official-dock{position:fixed!important;inset-inline:0!important;bottom:0!important;z-index:10070!important;display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:3px!important;width:100%!important;max-width:900px!important;margin-inline:auto!important;padding:6px 7px calc(7px + env(safe-area-inset-bottom))!important;box-sizing:border-box!important;direction:rtl!important;background:rgba(255,255,255,.97)!important;border-top:1px solid #d9e4ef!important;box-shadow:0 -5px 22px rgba(12,42,72,.13)!important;backdrop-filter:blur(14px)!important}'+
     '#kulshiOfficialDock button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;min-width:0!important;min-height:54px!important;padding:4px 2px!important;border:0!important;border-radius:12px!important;background:transparent!important;color:#52677e!important;font:inherit!important}'+
     '#kulshiOfficialDock button>span{font-size:21px!important;line-height:1.15!important}'+
     '#kulshiOfficialDock button>b{display:block!important;max-width:100%!important;font-size:10px!important;line-height:1.25!important;font-weight:900!important;white-space:nowrap!important}'+
