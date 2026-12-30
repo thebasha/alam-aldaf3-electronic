@@ -43,3 +43,16 @@ test("verified messenger entry remains available from the top header",()=>{
  assert.match(js,/fresh\.phoneNumber/);
  assert.match(js,/accountStatus/);
 });
+
+test("the side-menu button is anchored in the visible top header beside the app logo and name",()=>{
+ assert.match(css,/\.toprow\{[\s\S]*?direction:rtl!important/);
+ assert.match(css,/#bashaSideTools\.kulshi-header-menu/);
+ assert.match(css,/#bashaMenuToggle\.kulshi-header-menu-button/);
+ assert.match(css,/\.kulshi-brand-name/);
+});
+test("the login interface is expanded and responsive instead of constrained to the old narrow shell",()=>{
+ assert.match(css,/max-width:920px!important/);
+ assert.match(css,/max-width:860px!important/);
+ assert.match(css,/min-height:58px!important/);
+ assert.match(css,/@media\(max-width:600px\)/);
+});
