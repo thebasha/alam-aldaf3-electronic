@@ -200,6 +200,28 @@ service cloud.firestore {
       && request.resource.data.updatedAt == request.time;
     }
 
+    // Public, opt-in business/service locations. Never expose private user profiles.
+    match /publicLocations/{uid} {
+      allow read: if signedIn();
+      allow create, update: if owns(uid)
+        && exists(/databases/$(database)/documents/users/$(uid))
+        && get(/databases/$(database)/documents/users/$(uid)).data.get('locationSharingEnabled', false) == true
+        && get(/databases/$(database)/documents/users/$(uid)).data.get('accountType', '') in ['taxi', 'trader', 'doctor', 'pharmacy', 'teacher', 'stadium', 'office']
+        && request.resource.data.keys().hasOnly(['uid','title','category','accountType','governorate','city','area','lat','lng','active','updatedAt'])
+        && request.resource.data.uid == uid
+        && request.resource.data.title is string && request.resource.data.title.size() <= 80
+        && request.resource.data.category in ['taxi','trader','doctor','pharmacy','teacher','stadium','office']
+        && request.resource.data.accountType == request.resource.data.category
+        && request.resource.data.governorate is string && request.resource.data.governorate.size() <= 50
+        && request.resource.data.city is string && request.resource.data.city.size() <= 80
+        && request.resource.data.area is string && request.resource.data.area.size() <= 80
+        && request.resource.data.lat is number && request.resource.data.lat >= 29 && request.resource.data.lat <= 38
+        && request.resource.data.lng is number && request.resource.data.lng >= 38 && request.resource.data.lng <= 49
+        && request.resource.data.active == true
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if owns(uid) || isAdmin();
+    }
+
     match /users/{uid} {
       allow create: if owns(uid) && validUserProfile(uid);
       allow read: if owns(uid) || isAdmin();
