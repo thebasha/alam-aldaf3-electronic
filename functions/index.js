@@ -389,7 +389,7 @@ exports.payStadiumBooking = onCall(async (request) => {
     const totalDebitIQD = customerDebitIQD + ownerFeeDebitIQD;
     tx.update(bookingRef, {
       status: "confirmed", paymentStatus: "paid", paidAt: now, paymentId,
-      feePayerUid, feePayerRole, bookingFeeIQD, feePaymentMethod, pointsDebited: pointsDebit.points, customerDebitIQD, ownerFeeDebitIQD,
+      feePayerUid, feePayerRole, bookingFeeIQD, customerDebitIQD, ownerFeeDebitIQD, feePaymentMethod, pointsDebited: pointsDebit.points,
       totalDebitIQD, updatedAt: now
     });
     tx.create(paymentRef, {
