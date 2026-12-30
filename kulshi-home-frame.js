@@ -22,6 +22,9 @@
     else if(typeof window.showPage==="function")window.showPage("free-calling");
    });
   }
+  const languageButton=document.getElementById("langBtn");
+  const frameActions=frame.querySelector(".kulshi-frame-actions");
+  if(languageButton&&frameActions&&languageButton.parentElement!==frameActions){frameActions.insertBefore(languageButton,frameActions.firstChild);}
   const menu=document.getElementById("bashaSideTools");
   const menuSlot=frame.querySelector(".kulshi-frame-menu");
   if(menu&&menuSlot&&menu.parentElement!==menuSlot){menu.classList.add("kulshi-frame-menu");menuSlot.appendChild(menu);}
