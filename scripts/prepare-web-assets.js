@@ -5,7 +5,11 @@ const root = process.cwd();
 const target = path.join(root, "www");
 const files = [
   "index.html",
-  "kulshi-feedback.js",\n  "kulshi-home-frame.css",\n  "kulshi-home-frame.js",\n  "kulshi-approved-unified.css",\n  "kulshi-approved-unified.js",
+  "kulshi-feedback.js",
+  "kulshi-home-frame.css",
+  "kulshi-home-frame.js",
+  "kulshi-approved-unified.css",
+  "kulshi-approved-unified.js",
   "owner-center.html",
   "owner-center.css",
   "owner-center.js",
