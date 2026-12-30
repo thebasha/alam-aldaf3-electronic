@@ -61,3 +61,9 @@ test("product cards retain the compact three-column square layout on phones", ()
   assert.match(refreshCss, /grid-template-columns:repeat\(3,minmax\(0,1fr\)\)!important/);
   assert.match(refreshCss, /aspect-ratio:1\/1!important/);
 });
+
+
+test("the language switch is mounted on login first, then relocated to the visible home header", () => {
+  assert.match(html, /const loginMount=document\\.getElementById\\("loginView"\\);[\\s\\S]*?mount\\.insertBefore\\(langToggleButton,mount\\.firstChild\\)/);
+  assert.match(homeFrameCss, /#loginView>#langBtn\\{display:inline-flex!important/);
+});
