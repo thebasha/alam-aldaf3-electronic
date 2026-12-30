@@ -613,7 +613,7 @@ body:has(#loginView:not(.hidden)) #loginView{max-width:540px!important;padding:c
 </style>
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" media="print" onload="this.media='all'" crossorigin="anonymous"><style>
-.taxi-map-panel{margin-top:14px;padding:12px}.taxi-map-actions{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.taxi-map-actions button{font-size:12px;padding:9px 11px}#taxiMap{height:340px;width:100%;border-radius:14px;overflow:hidden;border:1px solid #168bd4;background:#dce7ed;z-index:1}.taxi-map-panel .leaflet-container{font-family:Tahoma,Arial,sans-serif;z-index:1}.taxi-map-panel .leaflet-control-attribution{font-size:9px}@media(max-width:420px){#taxiMap{height:290px}.taxi-map-actions button{flex:1 1 45%}}
+.taxi-directory-panel{margin:14px 0;padding:12px}.taxi-directory-panel #nearbyDirectoryMap{height:390px;width:100%;margin-top:10px;border:1px solid #b7d5e8;border-radius:14px;overflow:hidden;background:#e5eef4;z-index:1}.taxi-directory-panel .leaflet-container{font-family:Tahoma,Arial,sans-serif;z-index:1}.taxi-directory-panel .rowitem{gap:8px}.taxi-directory-panel .rowitem>div{min-width:0}.taxi-directory-panel .rowitem strong{overflow-wrap:anywhere}.taxi-directory-panel .list .panel{margin-bottom:7px}.taxi-directory-panel .taxi-map-actions button{flex:1 1 42%}@media(max-width:480px){.taxi-directory-panel #nearbyDirectoryMap{height:320px}.taxi-directory-panel .grid{grid-template-columns:1fr!important}.taxi-directory-panel .rowitem{flex-wrap:wrap}}.taxi-map-panel{margin-top:14px;padding:12px}.taxi-map-actions{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.taxi-map-actions button{font-size:12px;padding:9px 11px}#taxiMap{height:340px;width:100%;border-radius:14px;overflow:hidden;border:1px solid #168bd4;background:#dce7ed;z-index:1}.taxi-map-panel .leaflet-container{font-family:Tahoma,Arial,sans-serif;z-index:1}.taxi-map-panel .leaflet-control-attribution{font-size:9px}@media(max-width:420px){#taxiMap{height:290px}.taxi-map-actions button{flex:1 1 45%}}
 </style><style id="alam-download-qr-style">
 .app-download-qr{margin:16px 0 4px;padding:14px;border:1px solid #d8ad4d;border-radius:16px;background:linear-gradient(145deg,#092544,#06152b);color:#fff;text-align:center}
 .app-download-qr strong{display:block;color:#ffda79;font-size:14px}
@@ -4894,7 +4894,7 @@ button{font-size:14px;line-height:1.4}
 
 <script defer src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" crossorigin="anonymous"></script>
 <script defer src="nearby-location.js?v=20261230-1"></script>
-<script defer src="taxi-delivery.js"></script>
+<script defer src="taxi-delivery.js?v=20261230-nearby-map-2"></script>
 
 <script id="basha-trader-published-products-ar">
 (function(){
