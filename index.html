@@ -3825,8 +3825,10 @@ if(!langToggleButton){
  langToggleButton.className="kulshi-language-toggle";
  langToggleButton.setAttribute("aria-label","تبديل لغة التطبيق");
  langToggleButton.textContent=lang==="ar"?"English":"العربية";
+ const loginMount=document.getElementById("loginView");
  const headerRow=document.querySelector(".shell>.top .toprow");
- (headerRow||document.body).appendChild(langToggleButton);
+ const mount=loginMount||headerRow||document.body;
+ mount.insertBefore(langToggleButton,mount.firstChild);
 }
 langToggleButton.addEventListener("click",()=>{lang=lang==="ar"?"en":"ar";localStorage.setItem("alam_lang",lang);applyLang();});
 document.addEventListener("click",e=>{const go=e.target.closest("[data-go]");if(go)showPage(go.dataset.go);const wa=e.target.closest("[data-wallet]");if(wa){walletAction=wa.dataset.wallet;$("walletModalTitle").textContent=walletAction==="deposit"?t("depositTitle"):t("withdrawTitle");$("walletModal").classList.remove("hidden");$("walletModal").style.display="grid";updateWalletDepositFeePreview();}});
