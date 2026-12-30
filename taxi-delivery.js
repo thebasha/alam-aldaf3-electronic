@@ -4,6 +4,60 @@ const $ = id => document.getElementById(id);
 const esc = value => String(value == null ? "" : value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const stamp = () => firebase.firestore.FieldValue.serverTimestamp();
 let currentUser=null, profile={}, pickup=null, destination=null, taxiUnsub=null, customerUnsub=null, lastTaxiIds=new Set(), commissionRate=null;
+
+let nearbyDirectoryMap=null, nearbyDirectoryMarkers=null, nearbyDirectoryUserMarker=null, nearbyDirectoryItems=[], nearbyDirectoryPoint=null, nearbyDirectoryUnsub=null;
+const DIRECTORY_ROLE_LABELS={taxi:"تكسي وتوصيل",trader:"متجر / تاجر",restaurant:"مطعم",stadium:"ملعب",doctor:"طبيب",pharmacy:"صيدلية",teacher:"مدرس",office:"مكتب"};
+function directoryStatus(message){const el=$("nearbyDirectoryStatus");if(el)el.textContent=message;}
+function directoryDistance(a,b){const r=n=>n*Math.PI/180,dl=r(b.lat-a.lat),dn=r(b.lng-a.lng),q=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dn/2)**2;return 6371*2*Math.atan2(Math.sqrt(q),Math.sqrt(1-q));}
+function initDirectoryMap(){
+ const el=$("nearbyDirectoryMap");if(!el||!window.L)return;
+ if(!nearbyDirectoryMap){nearbyDirectoryMap=L.map(el,{zoomControl:true}).setView([33.3152,44.3661],6);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(nearbyDirectoryMap);nearbyDirectoryMarkers=L.layerGroup().addTo(nearbyDirectoryMap);}
+ setTimeout(()=>nearbyDirectoryMap&&nearbyDirectoryMap.invalidateSize(true),250);
+ renderDirectory();
+}
+function directoryCategory(item){return item.category||item.accountType||"other";}
+function renderDirectory(){
+ if(!nearbyDirectoryMap||!nearbyDirectoryMarkers)return;
+ nearbyDirectoryMarkers.clearLayers();
+ const filter=$("nearbyDirectoryCategory")?.value||"all", query=($("nearbyDirectorySearch")?.value||"").trim().toLowerCase();
+ const rows=nearbyDirectoryItems.filter(x=>{const cat=directoryCategory(x);const hay=[x.title,x.governorate,x.city,x.area, DIRECTORY_ROLE_LABELS[cat]||cat].join(" ").toLowerCase();return(filter==="all"||cat===filter||(filter==="taxi"&&cat==="delivery"))&&(!query||hay.includes(query));});
+ if(nearbyDirectoryPoint){nearbyDirectoryUserMarker=L.circleMarker([nearbyDirectoryPoint.lat,nearbyDirectoryPoint.lng],{radius:9,color:"#075985",fillColor:"#38bdf8",fillOpacity:.9,weight:3}).addTo(nearbyDirectoryMap).bindPopup("موقعك الحالي");}
+ const sorted=rows.map(x=>({...x,distance:nearbyDirectoryPoint?directoryDistance(nearbyDirectoryPoint,{lat:x.lat,lng:x.lng}):null})).sort((a,b)=>a.distance==null?0:b.distance==null?-1:a.distance-b.distance);
+ sorted.forEach(x=>{const marker=L.marker([x.lat,x.lng]).addTo(nearbyDirectoryMarkers);const title=esc(x.title||DIRECTORY_ROLE_LABELS[directoryCategory(x)]||"حساب مسجل");marker.bindPopup("<strong>"+title+"</strong><br>"+esc(DIRECTORY_ROLE_LABELS[directoryCategory(x)]||directoryCategory(x))+"<br>"+esc([x.governorate,x.city,x.area].filter(Boolean).join(" – "))+(x.distance==null?"":"<br>يبعد "+x.distance.toFixed(1)+" كم"));});
+ const root=$("nearbyDirectoryResults");if(root)root.innerHTML=sorted.length?sorted.slice(0,60).map(x=>'<article class="panel rowitem"><div><strong>'+esc(x.title||DIRECTORY_ROLE_LABELS[directoryCategory(x)]||"حساب مسجل")+'</strong><div class="muted">'+esc(DIRECTORY_ROLE_LABELS[directoryCategory(x)]||directoryCategory(x))+' · '+esc([x.governorate,x.city,x.area].filter(Boolean).join(" – "))+'</div></div><strong>'+(x.distance==null?"":x.distance.toFixed(1)+" كم")+'</strong><button class="secondary" type="button" data-directory-show="'+esc(x.uid)+'">عرض</button></article>').join(""):'<div class="panel empty">لا توجد نتائج مطابقة حالياً.</div>';
+ directoryStatus(nearbyDirectoryPoint?"تم ترتيب "+sorted.length+" موقعاً حسب الأقرب":"تظهر "+sorted.length+" حسابات مثبتة على الخريطة");
+}
+async function loadDirectoryLocations(){
+ if(!db||!currentUser)return;
+ if(nearbyDirectoryUnsub)nearbyDirectoryUnsub();
+ nearbyDirectoryUnsub=db.collection("publicLocations").where("active","==",true).limit(500).onSnapshot(snap=>{nearbyDirectoryItems=snap.docs.map(d=>({uid:d.id,...d.data()})).filter(x=>Number.isFinite(Number(x.lat))&&Number.isFinite(Number(x.lng)));renderDirectory();},err=>{console.warn("Public location directory unavailable",err);directoryStatus("تعذر تحميل المواقع؛ تحقق من صلاحيات Firestore.");});
+}
+async function locateDirectoryUser(){
+ try{const p=await getPosition();nearbyDirectoryPoint={lat:p.lat,lng:p.lng};if(nearbyDirectoryMap)nearbyDirectoryMap.setView([p.lat,p.lng],13);renderDirectory();directoryStatus("تم تحديد موقعك وترتيب الأقرب أولاً");}
+ catch(e){directoryStatus(e.message);}
+}
+async function publishDirectoryLocation(){
+ if(!currentUser){directoryStatus("سجّل الدخول أولاً.");return;}
+ const role=profile.accountType;
+ if(!["taxi","trader","doctor","pharmacy","teacher","stadium","office"].includes(role)){directoryStatus("تثبيت المواقع متاح لحسابات الخدمات المعتمدة فقط.");return;}
+ if(!confirm("سيظهر موقع نشاط حسابك للآخرين داخل خريطة التطبيق بصورة تقريبية. استخدم موقع مقر العمل أو نقطة الخدمة، وليس عنوان السكن. هل توافق؟"))return;
+ try{
+  directoryStatus("جارٍ تحديد موقع النشاط…");const p=await getPosition();
+  const lat=Number((p.lat).toFixed(3)),lng=Number((p.lng).toFixed(3));
+  const title=profile.stadiumName||profile.shopName||profile.displayName||profile.nickname||DIRECTORY_ROLE_LABELS[role];
+  const data={uid:currentUser.uid,title:String(title).slice(0,80),category:role,accountType:role,governorate:String(profile.governorate||profile.taxiGovernorate||profile.stadiumGovernorate||"").slice(0,50),city:String(profile.city||profile.taxiCity||profile.stadiumCity||"").slice(0,80),area:"",lat,lng,active:true,updatedAt:stamp()};
+  await db.collection("users").doc(currentUser.uid).update({locationSharingEnabled:true,locationPrecision:"approx",updatedAt:stamp()});
+  await db.collection("publicLocations").doc(currentUser.uid).set(data,{merge:true});
+  profile.locationSharingEnabled=true;nearbyDirectoryPoint={lat,lng};if(nearbyDirectoryMap)nearbyDirectoryMap.setView([lat,lng],13);
+  directoryStatus("تم تثبيت موقع نشاط حسابك على الخريطة بصورة تقريبية.");loadDirectoryLocations();
+ }catch(e){console.error(e);directoryStatus("تعذر تثبيت الموقع: "+(e.code==="permission-denied"?"تحقق من اعتماد الحساب ونشر قواعد Firestore.":e.message));}
+}
+async function unpublishDirectoryLocation(){
+ if(!currentUser)return;
+ try{await db.collection("publicLocations").doc(currentUser.uid).delete();await db.collection("users").doc(currentUser.uid).update({locationSharingEnabled:false,updatedAt:stamp()});profile.locationSharingEnabled=false;directoryStatus("تم إخفاء موقع حسابك من الخريطة.");loadDirectoryLocations();}
+ catch(e){directoryStatus("تعذر إخفاء الموقع. "+e.message);}
+}
+
 function money(n){return new Intl.NumberFormat("ar-IQ").format(Math.round(Number(n)||0))+" د.ع";}
 function page(){
  if($("taxiDeliveryPage"))return $("taxiDeliveryPage");
@@ -11,6 +65,11 @@ function page(){
  if(!main)return null;
  const section=document.createElement("section");section.id="taxiDeliveryPage";section.className="page";
  section.innerHTML='<div class="store-head"><h2>🚕 التكسي والتوصيل والنقل</h2><p>خدمة موحدة لطلب التكسي وتوصيل الطلبات ونقل الأغراض للأعضاء والزبائن، مع تحديد المسار على الخريطة واستقبال الطلبات من أصحاب التكسي المشتركين.</p></div>'+
+ '<section class="panel taxi-directory-panel" dir="rtl"><div class="rowitem"><strong>🗺️ خريطة أقرب الأقسام والحسابات</strong><span class="muted" id="nearbyDirectoryStatus">حدد موقعك للبحث عن الأقرب</span></div>'+
+ '<div class="taxi-map-actions"><button class="primary" id="nearbyDirectoryLocate" type="button">📍 موقعي الحالي</button><button class="secondary" id="nearbyDirectoryPublish" type="button">تثبيت موقع حسابي على الخريطة</button></div>'+
+ '<div class="grid" style="grid-template-columns:1fr 1fr;gap:8px"><select id="nearbyDirectoryCategory" aria-label="نوع القسم"><option value="all">كل الأقسام</option><option value="taxi">تكسي وتوصيل</option><option value="trader">متاجر وتجار</option><option value="restaurant">مطاعم</option><option value="stadium">ملاعب</option><option value="doctor">أطباء</option><option value="pharmacy">صيدليات</option><option value="teacher">مدرسون</option><option value="office">مكاتب</option></select><input id="nearbyDirectorySearch" type="search" maxlength="80" placeholder="ابحث عن اسم أو قسم أو منطقة"></div>'+
+ '<div id="nearbyDirectoryMap" role="application" aria-label="خريطة مواقع الأقسام والحسابات المسجلة"></div><div id="nearbyDirectoryResults" class="list" style="margin-top:10px"><div class="panel empty">اسمح بتحديد موقعك لعرض الأقرب، أو استعرض الحسابات المثبتة.</div></div>'+
+ '<p class="muted">تثبيت موقع الحساب اختياري ويُظهر موقع النشاط للآخرين داخل التطبيق بصورة تقريبية. لا تثبّت عنوان السكن الخاص.</p></section>'+
  '<div class="field"><label>نوع الخدمة المطلوبة</label><select id="taxiServiceType"><option value="taxi">طلب تكسي للأشخاص</option><option value="delivery">توصيل طلب أو مشتريات</option><option value="transport">نقل أغراض أو حمولة</option></select></div>'+
  '<div class="panel"><div class="field"><label>رقم التواصل</label><input id="taxiCustomerPhone" type="tel" maxlength="40" placeholder="07xxxxxxxxx"></div>'+
  '<div class="field"><label>مكان الاستلام بالتفصيل</label><input id="taxiPickupText" maxlength="180" placeholder="المحافظة، القضاء، الحي، أقرب نقطة"></div>'+
@@ -202,6 +261,9 @@ async function saveCommission(){
  catch(e){state.textContent="تعذر الحفظ. تأكد من صلاحية المدير.";console.error(e);}
 }
 document.addEventListener("click",async e=>{
+ const dirLocate=e.target.closest("#nearbyDirectoryLocate");if(dirLocate){locateDirectoryUser();return;}
+ if(e.target.closest("#nearbyDirectoryPublish")){publishDirectoryLocation();return;}
+ const dirShow=e.target.closest("[data-directory-show]");if(dirShow){const x=nearbyDirectoryItems.find(v=>v.uid===dirShow.dataset.directoryShow);if(x&&nearbyDirectoryMap){nearbyDirectoryMap.setView([x.lat,x.lng],16);L.popup().setLatLng([x.lat,x.lng]).setContent(esc(x.title||"حساب مسجل")).openOn(nearbyDirectoryMap);}return;}
  const gps=e.target.closest("#taxiPickupGps,#taxiDestinationGps");if(gps){capture(gps.id==="taxiPickupGps"?"pickup":"destination");return;}
  if(e.target.closest("#taxiMapPickup")){mapTarget="pickup";mapStatus("اضغط على الخريطة لتحديد الاستلام");return;}
  if(e.target.closest("#taxiMapDestination")){mapTarget="destination";mapStatus("اضغط على الخريطة لتحديد الوصول");return;}
@@ -213,19 +275,20 @@ document.addEventListener("click",async e=>{
  if(e.target.closest("#taxiSaveCommission,#taxiSaveCommissionAdmin")){saveCommission();return;}
  const activate=e.target.closest("[data-taxi-activate]");if(activate){if(!confirm("تفعيل حساب التكسي والسماح له باستقبال الطلبات؟"))return;activate.disabled=true;try{await db.collection("users").doc(activate.dataset.taxiActivate).update({accountType:"taxi",subscriptionStatus:"active",updatedAt:stamp()});await managerLoad();}catch(err){alert("تعذر تفعيل حساب التكسي. "+err.message);activate.disabled=false;}return;}
 });
-document.addEventListener("input",e=>{if(e.target&&e.target.id==="taxiFare")showCommission();});
+document.addEventListener("input",e=>{if(e.target&&e.target.id==="taxiFare")showCommission();if(e.target&&e.target.id==="nearbyDirectorySearch")renderDirectory();});
+document.addEventListener("change",e=>{if(e.target&&e.target.id==="nearbyDirectoryCategory")renderDirectory();});
 async function setup(user){
  currentUser=user||null;
- if(!user){profile={};if(taxiUnsub)taxiUnsub();if(customerUnsub)customerUnsub();taxiUnsub=customerUnsub=null;return;}
+ if(!user){profile={};if(taxiUnsub)taxiUnsub();if(customerUnsub)customerUnsub();if(nearbyDirectoryUnsub)nearbyDirectoryUnsub();taxiUnsub=customerUnsub=nearbyDirectoryUnsub=null;return;}
  try{const snap=await db.collection("users").doc(user.uid).get();profile=snap.exists?snap.data():{};}catch(e){console.warn(e);profile={};}
- page();addHomeCard();addTaxiDrawerItem();initTaxiMap();await loadCommission();listenCustomer();
+ page();addHomeCard();addTaxiDrawerItem();initTaxiMap();initDirectoryMap();await loadCommission();listenCustomer();loadDirectoryLocations();
  const driver=$("taxiDriverPanel");if(driver){driver.classList.toggle("hidden",profile.accountType!=="taxi");}
  if(profile.accountType==="taxi")listenTaxi();
  const manager=$("taxiManagerPanel");if(manager)manager.classList.toggle("hidden",!(await user.getIdTokenResult()).claims.admin===true);
  if((await user.getIdTokenResult()).claims.admin===true){managerLoad();}
 }
 function init(){
- page();addHomeCard();initTaxiMap();
+ page();addHomeCard();initTaxiMap();initDirectoryMap();
  if(typeof auth!=="undefined"&&auth&&auth.onAuthStateChanged)auth.onAuthStateChanged(setup);
  const observer=new MutationObserver(()=>{addHomeCard();addTaxiDrawerItem();if(!$("taxiDeliveryPage"))page();});
  observer.observe(document.body,{childList:true,subtree:true});setTimeout(()=>observer.disconnect(),30000);
