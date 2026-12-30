@@ -148,8 +148,8 @@ test("stadium booking fee can be assigned to the customer or stadium owner", () 
 });
 
 test("fixed /app URL keeps its route and static asset base", () => {
-  assert.ok(hosting.rewrites.some(rule => rule.source === "/app" && rule.destination === "/v2/index.html"));
-  assert.ok(hosting.rewrites.some(rule => rule.source === "/app/" && rule.destination === "/v2/index.html"));
+  assert.ok(hosting.rewrites.some(rule => rule.source === "/app" && rule.destination === "/index.html"));
+  assert.ok(hosting.rewrites.some(rule => rule.source === "/app/" && rule.destination === "/index.html"));
   assert.ok(html.includes('<base href="/v2/">'));
   assert.ok(html.includes('<title>كلشي يمك</title>'));
 });
