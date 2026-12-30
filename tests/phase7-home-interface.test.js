@@ -34,7 +34,8 @@ test("homepage ad and member ticker placement is scoped to Home and keeps the ad
   assert.match(approved, /home\.insertBefore\(ad,promo\.nextSibling\)/);
   assert.match(approved, /home\.insertBefore\(member,ad\.nextSibling\)/);
   assert.match(approvedCss, /\.page:not\(#home\) \.kulshi-app-promo-banner,#appView \.page:not\(#home\) \.kulshi-member-ads\{display:none!important\}/);
-  assert.match(html, /#home \.alam-unified-ad-zone\s*\{[\s\S]*?position: static !important/);
+  assert.ok(html.includes("#home .alam-unified-ad-zone,"));
+  assert.match(html, /#home \.alam-unified-ad-zone,[\s\S]*?position: static !important/);
 });
 
 test("Arabic and English switching has a real control before the app binds its click handler", () => {
@@ -51,7 +52,8 @@ test("the home header keeps the app identity, language control, notification bel
   assert.match(homeFrame, /kulshi-frame-bell/);
   assert.match(homeFrame, /bashaSideTools/);
   assert.match(login, /installLoginRefresh/);
-  assert.match(login, /signInWithPhoneNumber/);
+  assert.match(login, /getAuth/);
+  assert.match(html, /signInWithPhoneNumber/);
   assert.match(login, /كلشي/);
   assert.match(header, /kulshiHeaderBack/);
   assert.match(header, /window\.goBackPage/);
