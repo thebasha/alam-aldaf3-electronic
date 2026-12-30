@@ -266,8 +266,8 @@ exports.reviewWalletWithdrawal = onCall(async (request) => {
       if (payoutAmountConfirmedIQD !== payoutAmountIQD) {
         throw new HttpsError("failed-precondition", "المبلغ المدفوع فعلياً لا يطابق مبلغ السحب المطلوب.");
       }
-      const payoutReference = payoutReference.trim();
-      const payoutRefId = crypto.createHash("sha256").update(payoutReference).digest("hex");
+      const normalizedPayoutReference = payoutReference.trim();
+      const payoutRefId = crypto.createHash("sha256").update(normalizedPayoutReference).digest("hex");
       const payoutRef = db.doc("walletPayoutReferences/" + payoutRefId);
       const priorPayoutRef = await tx.get(payoutRef);
       if (priorPayoutRef.exists) throw new HttpsError("already-exists", "مرجع الدفع مستخدم في عملية سحب أخرى.");
@@ -275,14 +275,14 @@ exports.reviewWalletWithdrawal = onCall(async (request) => {
         if (walletSnap.data().balanceIQD < totalDebitIQD) throw new HttpsError("failed-precondition", "الرصيد لا يكفي لمبلغ السحب والعمولة.");
         tx.update(walletRef, { balanceIQD: walletSnap.data().balanceIQD - totalDebitIQD, updatedAt: now });
       }
-      tx.create(payoutRef, { withdrawalId, uid: d.uid, payoutAmountIQD, reference: payoutReference, confirmedBy: adminUid, createdAt: now });
+      tx.create(payoutRef, { withdrawalId, uid: d.uid, payoutAmountIQD, reference: normalizedPayoutReference, confirmedBy: adminUid, createdAt: now });
       tx.create(db.doc("walletTransactions/" + withdrawalId + "_withdraw"), {
         uid: d.uid, type: "withdrawal", amountIQD: -totalDebitIQD, payoutAmountIQD,
         commissionRatePercent, commissionIQD, totalDebitIQD, payoutConfirmed: true,
-        payoutAmountConfirmedIQD, payoutReference, withdrawalId, createdAt: now
+        payoutAmountConfirmedIQD, payoutReference: normalizedPayoutReference, withdrawalId, createdAt: now
       });
       tx.set(revenueRef, { totalIQD: (revenueSnap.exists ? Number(revenueSnap.data().totalIQD || 0) : 0) + commissionIQD, currency: CURRENCY, updatedAt: now }, { merge: true });
-      tx.update(ref, { status: "approved", payoutAmountIQD, commissionRatePercent, commissionIQD, totalDebitIQD, payoutConfirmed: true, payoutAmountConfirmedIQD, payoutReference, reviewedBy: adminUid, reviewedAt: now });
+      tx.update(ref, { status: "approved", payoutAmountIQD, commissionRatePercent, commissionIQD, totalDebitIQD, payoutConfirmed: true, payoutAmountConfirmedIQD, payoutReference: normalizedPayoutReference, reviewedBy: adminUid, reviewedAt: now });
     } else {
       if (d.reservedAt) {
         tx.update(walletRef, { balanceIQD: Number(walletSnap.data().balanceIQD || 0) + totalDebitIQD, updatedAt: now });
