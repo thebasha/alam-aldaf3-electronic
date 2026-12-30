@@ -3816,7 +3816,7 @@ $("togglePasswordBtn").addEventListener("click",()=>{const p=$("password"),b=$("
 
 $("adminLoginBtn").addEventListener("click",async e=>{e.preventDefault();if(loginInProgress)return;const adminButton=$("adminLoginBtn");adminLoginRequested=true;if(adminButton){adminButton.disabled=true;adminButton.setAttribute("aria-busy","true");adminButton.textContent="جارٍ التحقق من حساب المدير…";}try{await login();}finally{if(adminButton){adminButton.disabled=false;adminButton.removeAttribute("aria-busy");adminButton.textContent="🛡️ دخول المدير";}}});$("password").addEventListener("keydown",e=>{if(e.key==="Enter"){adminLoginRequested=false;login();}});const logoutButton=$("logoutBtn");if(logoutButton)logoutButton.addEventListener("click",logout);
 $("langBtn").addEventListener("click",()=>{lang=lang==="ar"?"en":"ar";localStorage.setItem("alam_lang",lang);applyLang();});
-document.addEventListener("click",e=>{const go=e.target.closest("[data-go]");if(go)showPage(go.dataset.go);const wa=e.target.closest("[data-wallet]");if(wa){walletAction=wa.dataset.wallet;$("walletModalTitle").textContent=walletAction==="deposit"?t("depositTitle"):t("withdrawTitle");$("walletModal").classList.remove("hidden");$("walletModal").style.display="grid";}});
+document.addEventListener("click",e=>{const go=e.target.closest("[data-go]");if(go)showPage(go.dataset.go);const wa=e.target.closest("[data-wallet]");if(wa){walletAction=wa.dataset.wallet;$("walletModalTitle").textContent=walletAction==="deposit"?t("depositTitle"):t("withdrawTitle");$("walletModal").classList.remove("hidden");$("walletModal").style.display="grid";updateWalletDepositFeePreview();}});
 $("closeModal").addEventListener("click",()=>{$("walletModal").classList.add("hidden");$("walletModal").style.display="none"});
  document.querySelectorAll("#nav button[data-go]").forEach(button=>button.addEventListener("click",()=>showPage(button.dataset.go)));
 $("orderForm").addEventListener("submit",async e=>{
@@ -3832,21 +3832,25 @@ if(walletMethodSelect&&paypalInfo){const updatePaypalInfo=()=>paypalInfo.classLi
 const walletAmountInput=$("walletAmount"),walletDepositFeePreview=$("walletDepositFeePreview");
 function updateWalletDepositFeePreview(){
  if(!walletAmountInput||!walletDepositFeePreview)return;
- const visible=walletAction==="deposit";
- walletDepositFeePreview.classList.toggle("hidden",!visible);
+ const isDeposit=walletAction==="deposit";
+ walletDepositFeePreview.classList.toggle("hidden",!(isDeposit||walletAction==="withdraw"));
  const amount=Number(walletAmountInput.value);
- if(!visible)return;
- if(!Number.isSafeInteger(amount)||amount<250){walletDepositFeePreview.textContent="عمولة التعبئة 1% تُضاف فوق مبلغ التعبئة. أدخل المبلغ لعرض الإجمالي.";return;}
+ if(!Number.isSafeInteger(amount)||amount<250){
+  walletDepositFeePreview.textContent=isDeposit?"عمولة شحن المحفظة 1% تُضاف فوق مبلغ الشحن. أدخل المبلغ لعرض الإجمالي.":"عمولة السحب 1% تُضاف إلى مبلغ السحب. أدخل المبلغ لعرض إجمالي الخصم.";
+  return;
+ }
  const fee=Math.round(amount*0.01),total=amount+fee;
- walletDepositFeePreview.textContent="مبلغ التعبئة: "+amount.toLocaleString("en-US")+" د.ع · عمولة 1%: "+fee.toLocaleString("en-US")+" د.ع · الإجمالي للدفع: "+total.toLocaleString("en-US")+" د.ع. سيصل إلى محفظتك: "+amount.toLocaleString("en-US")+" د.ع.";
+ walletDepositFeePreview.textContent=isDeposit
+  ?"مبلغ الشحن: "+amount.toLocaleString("en-US")+" د.ع · عمولة 1%: "+fee.toLocaleString("en-US")+" د.ع · الإجمالي المطلوب: "+total.toLocaleString("en-US")+" د.ع · سيضاف إلى محفظتك: "+amount.toLocaleString("en-US")+" د.ع."
+  :"المبلغ المطلوب استلامه: "+amount.toLocaleString("en-US")+" د.ع · عمولة 1%: "+fee.toLocaleString("en-US")+" د.ع · إجمالي الخصم من المحفظة: "+total.toLocaleString("en-US")+" د.ع.";
 }
 if(walletAmountInput)walletAmountInput.addEventListener("input",updateWalletDepositFeePreview);
 $("sendWalletRequest").addEventListener("click",async()=>{
  const amountIQD=Number($("walletAmount").value),reference=$("walletReference").value.trim();if(!Number.isSafeInteger(amountIQD)||amountIQD<250||!reference){alert(t("required"));return;}updateWalletDepositFeePreview();
+ const commissionIQD=Math.round(amountIQD*0.01),totalWithFeeIQD=amountIQD+commissionIQD;
  if(walletAction==="deposit"){
-  const commissionIQD=Math.round(amountIQD*0.01),totalDueIQD=amountIQD+commissionIQD;
-  if(!confirm("تفاصيل تعبئة المحفظة:\\nمبلغ التعبئة: "+amountIQD.toLocaleString("en-US")+" د.ع\\nعمولة التطبيق 1%: "+commissionIQD.toLocaleString("en-US")+" د.ع\\nالإجمالي المطلوب دفعه: "+totalDueIQD.toLocaleString("en-US")+" د.ع\\nسيصل إلى محفظتك: "+amountIQD.toLocaleString("en-US")+" د.ع\\nهل تؤكد إرسال الطلب؟"))return;
- }
+  if(!confirm("تفاصيل شحن المحفظة:\\nمبلغ الشحن: "+amountIQD.toLocaleString("en-US")+" د.ع\\nعمولة التطبيق 1%: "+commissionIQD.toLocaleString("en-US")+" د.ع\\nالإجمالي المطلوب دفعه: "+totalWithFeeIQD.toLocaleString("en-US")+" د.ع\\nسيضاف إلى محفظتك: "+amountIQD.toLocaleString("en-US")+" د.ع\\nهل تؤكد إرسال الطلب؟"))return;
+ }else if(!confirm("تفاصيل السحب:\\nالمبلغ المطلوب استلامه: "+amountIQD.toLocaleString("en-US")+" د.ع\\nعمولة التطبيق 1%: "+commissionIQD.toLocaleString("en-US")+" د.ع\\nإجمالي الخصم من محفظتك: "+totalWithFeeIQD.toLocaleString("en-US")+" د.ع\\nهل تؤكد إرسال الطلب؟"))return;
  const selectedMethod=$("walletMethod").value;
  const providerLabel=$("walletMethod").selectedOptions[0]?.textContent||selectedMethod;
  const methodMap={"زين كاش":"zaincash","سوبر كي":"superqi","تحويل يدوي":"bank_transfer","paypal_transfer":"paypal_transfer"};
