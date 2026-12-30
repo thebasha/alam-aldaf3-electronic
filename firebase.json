@@ -97,12 +97,12 @@
     "rewrites": [
       {
         "source": "/app",
-        "destination": "/v2/index.html"
+        "destination": "/index.html"
       },
       {
         "source": "/app/",
-        "destination": "/v2/index.html"
+        "destination": "/index.html"
       }
     ]
   }
-}
+}\n
