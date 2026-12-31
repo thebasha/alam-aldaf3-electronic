@@ -5,41 +5,6 @@
  const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  function page(id){ if(typeof window.showPage==="function") window.showPage(id); else { $$(".page").forEach(x=>x.classList.toggle("active",x.id===id)); } }
  function toast(msg){let n=$("#kulshiRefreshToast");if(!n){n=document.createElement("div");n.id="kulshiRefreshToast";n.setAttribute("role","status");document.body.appendChild(n);}n.textContent=msg;n.classList.add("show");setTimeout(()=>n.classList.remove("show"),2600);}
- function installHome(){
-  const home=$("#home");if(!home||$("#kulshiHomeDashboard"))return;
-  const dashboard=document.createElement("section");dashboard.id="kulshiHomeDashboard";dashboard.dir="rtl";
-  dashboard.innerHTML='<div class="kulshi-home-title"><strong>كلشي يمك</strong><span>كل خدماتك في مكان واحد</span></div><div class="kulshi-home-grid">'+
-   '<button data-kulshi-go="sections"><i>▦</i><b>استخدام الأقسام</b></button>'+
-   '<button data-kulshi-go="offers"><i>📢</i><b>الإعلانات والعروض</b></button>'+
-   '<button data-kulshi-go="apps"><i>📲</i><b>البرامج والألعاب</b></button>'+
-   '<button data-kulshi-go="popular"><i>🔥</i><b>الأكثر مبيعاً</b></button>'+
-   '<button data-kulshi-go="wallet"><i>💳</i><b>الرصيد</b></button>'+
-   '<button data-kulshi-go="internet"><i>🌐</i><b>الإنترنت</b></button>'+
-   '<button data-kulshi-go="services"><i>🏢</i><b>خدمات</b></button>'+
-   '<button data-kulshi-go="games"><i>🎮</i><b>ألعاب</b></button>'+
-   '<button data-kulshi-go="entertainment"><i>🎬</i><b>الترفيه</b></button>'+
-   '<button data-kulshi-go="donations"><i>❤️</i><b>التبرعات</b></button>'+
-   '</div>';
-  const brand=$(".alam-home-brand",home), hub=$(".community-hub",home);
-  if(brand)brand.insertAdjacentElement("afterend",dashboard); else if(hub)hub.insertAdjacentElement("beforebegin",dashboard); else home.prepend(dashboard);
-  dashboard.addEventListener("click",e=>{
-   const b=e.target.closest("[data-kulshi-go]");if(!b)return;
-   const key=b.dataset.kulshiGo;
-   if(key==="sections"){page("mainSectionsPage");return;}
-   if(key==="offers"){page("customer-ads");return;}
-   if(key==="wallet"){page("wallet");return;}
-   if(key==="popular"){const p=$("#homeCustomerListingsPreview");if(p)p.scrollIntoView({behavior:"smooth",block:"start"});return;}
-   if(key==="services"||key==="apps"||key==="games"||key==="internet"||key==="entertainment"){page("services");const t=$("#serviceListingCategories");if(t)t.scrollIntoView({behavior:"smooth",block:"start"});toast("اختر الخدمة أو القسم المتاح من القائمة.");return;}
-   if(key==="donations"){toast("قسم التبرعات قيد التجهيز، ولن نستقبل أي مبالغ قبل تفعيل جهة موثوقة.");return;}
-  });
-  const adbar=$("#alamHomeNavAdBar",home), ad= $(".alam-ad-banner",home);
-  if(adbar){dashboard.insertAdjacentElement("afterend",adbar);}
-  else if(ad){dashboard.insertAdjacentElement("afterend",ad);}
-  const wallet=$(".home-wallet-shortcut",home);
-  if(wallet){wallet.classList.remove("home-wallet-in-ad");wallet.style.display="flex";wallet.style.position="static";wallet.style.width="100%";dashboard.insertAdjacentElement("afterend",wallet);}
-  const offers=$(".alam-home-offers-card",home);
-  if(offers){offers.style.display="flex";offers.style.position="static";offers.style.width="100%";}
- }
  function installScanner(){
   const app=$("#appView");if(!app||$("#documentScannerPage"))return;
   const pageEl=document.createElement("section");pageEl.id="documentScannerPage";pageEl.className="page";pageEl.dir="rtl";
@@ -161,7 +126,7 @@
   apply();
  }
 
- function start(){installHome();installScanner();installOfficialNavigation();installStorefront();}
+ function start(){installScanner();installOfficialNavigation();installStorefront();}
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
  window.addEventListener("load",start);setTimeout(start,500);setTimeout(start,1600);
 })();
