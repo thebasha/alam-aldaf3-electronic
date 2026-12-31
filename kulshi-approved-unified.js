@@ -31,7 +31,7 @@ function ensureStore(){
 }
 function apply(){
  const home=byId("home");if(!home)return false;
- const rail=byId("kulshiHomeSubcategoryRail");if(rail){rail.hidden=true;rail.setAttribute("aria-hidden","true");}
+ const rail=byId("kulshiHomeSubcategoryRail");if(rail)rail.remove();
  ensureAds(home);ensureStore();
  const grid=byId("kulshiHomeCategoryGrid");if(grid)grid.setAttribute("data-kulshi-approved-layout","four-columns");
  const login=byId("loginView");if(login&&!login.classList.contains("hidden")){const shell=document.querySelector(".shell");if(shell)shell.classList.add("kulshi-login-clean");}
