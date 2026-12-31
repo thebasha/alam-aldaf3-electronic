@@ -1567,11 +1567,7 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
   {id:"mastercard",icon:"💳",title:"خدمات Mastercard",desc:"طلبات خدمات وبطاقات Mastercard"},
   {id:"global-earnings",icon:"🌍",title:"سحب أرباح المواقع العالمية",desc:"تقديم طلبات سحب الأرباح بعد التحقق"},
   {id:"promotion",icon:"📣",title:"الرشق والترويج",desc:"خدمات الترويج والحملات ومتابعة الطلبات",special:"promotion-marketing"},
-  {id:"free-calling",icon:"📞",title:"الاتصال المجاني",desc:"الاستفسار عن خدمات الاتصال المجاني المتاحة",special:"free-calling"},
-  {id:"phone-repair",icon:"🛠️",title:"تصليح الهواتف",desc:"تسجيل طلب صيانة ومتابعة حالته",page:"spareParts"},
-  {id:"app-guide",icon:"📘",title:"شرح التطبيق وميزاته",desc:"تعرف على الحسابات والخدمات وطريقة الاستخدام"},
-  {id:"taxi-delivery",icon:"🚕",title:"طلب تكسي لخدمة التوصيل",desc:"تحديد الموقع ومتابعة السائق",page:"transport"},
-  {id:"accessories",icon:"📱",title:"الإكسسوارات والهواتف",desc:"هواتف ذكية وإكسسوارات وقطع غيار",filter:"accessories"}
+  {id:"free-calling",icon:"📞",title:"الاتصال المجاني",desc:"الاستفسار عن خدمات الاتصال المجاني المتاحة",special:"free-calling"}
  ];
  const root=document.getElementById("kulshiHomeSubcategoryTrack");
  if(!root)return;
@@ -1874,7 +1870,7 @@ body:has(#loginView:not(.hidden)) #showPhoneLoginBtn{display:block!important;mar
     <button class="phone-section-icon" type="button" onclick="showPage('customer-ads');setTimeout(()=>document.querySelector('[data-home-cat=vehicles]')?.click(),120)"><span>🚗</span><b>السيارات والدراجات</b></button>
     <button class="phone-section-icon" type="button" onclick="showPage('fridayMarketPage')"><span>📰</span><b>سوق الجمعة والمنشورات</b></button>
     <button class="phone-section-icon" type="button" onclick="window.KulshiSmartSearch&&window.KulshiSmartSearch.open()"><span>🔎</span><b>البحث الذكي بالاسم والصورة</b></button>
-    <button class="phone-section-icon" type="button" onclick="openService(0)"><span>💳</span><b>الخدمات الرقمية والبطاقات</b></button>
+    <button class="phone-section-icon" type="button" onclick="showPage('customer-ads');setTimeout(()=>document.querySelector('[data-home-cat=pets]')?.click(),120)"><span>🐦</span><b>الطيور والحيوانات الأليفة</b></button>
    </div>
   </section>
 
