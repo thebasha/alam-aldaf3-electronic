@@ -1181,6 +1181,77 @@ service cloud.firestore {
           && request.resource.data.status == 'cancelled' && request.resource.data.updatedAt == request.time);
       allow delete: if isAdmin();
     }
+    // Spark-compatible prepaid points: members can only submit a pending request.
+    // Only the trusted manager identity can approve and credit a points balance.
+    match /pointsCardPurchases/{purchaseId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid','packageId','points','priceIQD','currency','paymentMethod','paymentReference','status','createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.currency == 'IQD'
+        && request.resource.data.paymentMethod == 'superqi'
+        && request.resource.data.status == 'pending_review'
+        && request.resource.data.paymentReference is string
+        && request.resource.data.paymentReference.size() >= 3
+        && request.resource.data.paymentReference.size() <= 120
+        && request.resource.data.createdAt == request.time
+        && (
+          (request.resource.data.packageId == 'points_5' && request.resource.data.points == 5 && request.resource.data.priceIQD == 5500)
+          || (request.resource.data.packageId == 'points_10' && request.resource.data.points == 10 && request.resource.data.priceIQD == 10500)
+          || (request.resource.data.packageId == 'points_15' && request.resource.data.points == 15 && request.resource.data.priceIQD == 15500)
+        );
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update: if isAdmin()
+        && resource.data.status == 'pending_review'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','receivedAmountIQD','receivedReference','reviewedBy','reviewedAt'])
+        && request.resource.data.status in ['approved','rejected']
+        && request.resource.data.reviewedBy == request.auth.uid
+        && request.resource.data.reviewedAt == request.time
+        && (request.resource.data.status == 'rejected'
+          || (request.resource.data.receivedAmountIQD == resource.data.priceIQD
+            && request.resource.data.receivedReference is string
+            && request.resource.data.receivedReference.size() >= 3
+            && request.resource.data.receivedReference.size() <= 120));
+      allow delete: if false;
+    }
+    match /memberPoints/{uid} {
+      allow read: if owns(uid) || isAdmin();
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['uid','balancePoints','totalGrantedPoints','totalDebitedPoints','updatedAt'])
+        && request.resource.data.uid == uid
+        && request.resource.data.balancePoints is int
+        && request.resource.data.balancePoints >= 0
+        && request.resource.data.balancePoints <= 100000000
+        && request.resource.data.totalGrantedPoints is int
+        && request.resource.data.totalGrantedPoints >= 0
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+    match /memberPointsLedger/{entryId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['uid','type','points','amountEquivalentIQD','balanceAfterPoints','purchaseId','priceIQD','createdAt'])
+        && request.resource.data.uid is string
+        && request.resource.data.type == 'card_purchase_credit'
+        && request.resource.data.points is int
+        && request.resource.data.points > 0
+        && request.resource.data.amountEquivalentIQD == request.resource.data.points * 250
+        && request.resource.data.balanceAfterPoints is int
+        && request.resource.data.purchaseId is string
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
+    match /pointsCardPaymentReferences/{referenceId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['purchaseId','uid','reference','confirmedBy','createdAt'])
+        && request.resource.data.purchaseId is string
+        && request.resource.data.uid is string
+        && request.resource.data.reference is string
+        && request.resource.data.confirmedBy == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
+
     match /wallets/{uid} {
       allow read: if owns(uid) || isAdmin();
       allow write: if false;
