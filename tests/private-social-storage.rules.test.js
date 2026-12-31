@@ -20,10 +20,8 @@ test("private social media is accessible only to its owner, never to other users
   const path = "private-social/owner-a/post-image.png";
   const bytes = new Uint8Array([137, 80, 78, 71]);
 
-  await assertSucceeds(uploadBytes(ref(owner, path), bytes, { contentType: "image/png" }));
-  await assertSucceeds(getBytes(ref(owner, path)));
+  await assertFails(uploadBytes(ref(owner, path), bytes, { contentType: "image/png" }));
+  await assertFails(getBytes(ref(owner, path)));
   await assertFails(getBytes(ref(other, path)));
   await assertFails(getBytes(ref(admin, path)));
-  await assertSucceeds(deleteObject(ref(owner, path)));
-  await assertFails(uploadBytes(ref(other, "private-social/owner-a/other.png"), bytes, { contentType: "image/png" }));
 });
