@@ -6,7 +6,7 @@ import { collection, doc, getDoc, getDocs, setDoc } from "firebase/firestore";
 let env;
 before(async () => {
   env = await initializeTestEnvironment({
-    projectId: "demo-kulshi-private-social",
+    projectId: "demo-alam-aldaf3-electronic",
     firestore: { rules: readFileSync("firestore.rules", "utf8") }
   });
 });
