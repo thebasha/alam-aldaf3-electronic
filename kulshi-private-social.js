@@ -304,11 +304,18 @@
     const userAuth = currentAuth();
     const database = currentDb();
     const user = userAuth && userAuth.currentUser;
-    if (!user || !database) {
+    if (!user) {
       activeUid = "";
       renderAccounts([]);
       renderPosts([]);
       setState("سجّل الدخول لعرض مساحتك الخاصة.", true);
+      return;
+    }
+    if (!database) {
+      activeUid = user.uid;
+      renderAccounts([]);
+      await refreshLocalPosts();
+      setState("تعذر الاتصال بخدمة الحسابات؛ مسوداتك المحلية ما زالت محفوظة على هذا الجهاز.", true);
       return;
     }
     if (busy) return;
@@ -324,8 +331,8 @@
       setState("الحسابات مرتبطة بحسابك. منشوراتك وصورك المحفوظة هنا تبقى في ذاكرة جهازك ولا تُرفع إلى Firebase.");
     } catch (error) {
       renderAccounts([]);
-      renderPosts([]);
-      setState("تعذر تحميل المحتوى الخاص. تحقق من اتصالك وصلاحيات الحساب.", true);
+      await refreshLocalPosts();
+      setState("تعذر تحديث بيانات الحسابات. بقيت مسوداتك المحلية محفوظة على هذا الجهاز.", true);
       console.warn("Private social hub load failed:", error);
     } finally {
       busy = false;
