@@ -13,7 +13,8 @@
     "build:ota": "npm run build:web && npm run prepare:web-assets",
     "package:ota": "node scripts/package-ota.js",
     "test:ota": "node --test tests/ota-update-policy.test.js",
-    "test:ui": "node --test tests/phase7-home-interface.test.js tests/canonical-ui.test.js tests/header-navigation.test.js tests/jobs-page.test.js tests/ops-document-scanner.test.js tests/smart-search.test.js tests/wallet-fee-consistency.test.js tests/wallet-receipt-confirmation.test.js tests/wallet-transfer-ledger.test.js tests/wallet-withdrawal-settlement.test.js tests/wallet-deposit-reference-uniqueness.test.js tests/home-sections-unification.test.js",
+    "test:points": "node --test tests/spark-points-cards.test.js",
+    "test:ui": "node --test tests/spark-points-cards.test.js tests/phase7-home-interface.test.js tests/canonical-ui.test.js tests/header-navigation.test.js tests/jobs-page.test.js tests/ops-document-scanner.test.js tests/smart-search.test.js tests/wallet-fee-consistency.test.js tests/wallet-receipt-confirmation.test.js tests/wallet-transfer-ledger.test.js tests/wallet-withdrawal-settlement.test.js tests/wallet-deposit-reference-uniqueness.test.js tests/home-sections-unification.test.js",
     "test:v2": "node --test tests/v2-shell.test.js"
   },
   "dependencies": {
