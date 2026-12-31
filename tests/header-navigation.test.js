@@ -67,5 +67,5 @@ test("the side drawer has one placement owner and is not moved into competing he
  assert.doesNotMatch(js,/actions\.appendChild\(menu\)/);
  const frame=readFileSync("kulshi-home-frame.js","utf8");
  assert.doesNotMatch(frame,/menuSlot\.appendChild\(menu\)/);
- assert.match(html,/toprow\)top\.insertBefore\(tools,top\.firstChild\)/);
+ assert.match(html,/tools\.parentElement!==top\)top\.insertBefore\(tools,top\.firstChild\)/);
 });
