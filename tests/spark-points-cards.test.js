@@ -73,7 +73,7 @@ test("the member interface clearly keeps point spending disabled until trusted f
 });
 
 test("manager segmentation groups consumers and the required provider types without duplicating UIDs", () => {
-  for (const role of ["taxi","doctors","pharmacies","traders","consumers","stadiums","offices","teachers","restaurants"]) {
+  for (const role of ["taxi","delivery","doctors","pharmacies","traders","consumers","stadiums","offices","teachers","restaurants"]) {
     assert.ok(ui.includes('["' + role + '"'), "missing member group " + role);
   }
   assert.match(ui, /const byUid=new Map\(\)/);
