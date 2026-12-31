@@ -8,6 +8,7 @@ const rules = fs.readFileSync(path.join(root, "firestore.rules"), "utf8");
 const ui = fs.readFileSync(path.join(root, "points-cards-admin.js"), "utf8");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const prep = fs.readFileSync(path.join(root, "scripts", "prepare-web-assets.js"), "utf8");
+const androidWorkflow = fs.readFileSync(path.join(root, ".github", "workflows", "build-android.yml"), "utf8");
 
 function ruleBlock(name, next) {
   const start = rules.indexOf("match /" + name + "/{");
@@ -84,4 +85,11 @@ test("manager segmentation groups consumers and the required provider types with
 test("points UI is loaded and copied into Android and OTA web assets", () => {
   assert.match(html, /points-cards-admin\.js/);
   assert.match(prep, /"points-cards-admin\.js"/);
+});
+
+test("APK releases require a protected keystore and matching installed-app certificate", () => {
+  assert.match(androidWorkflow, /ANDROID_DEBUG_KEYSTORE_BASE64/);
+  assert.match(androidWorkflow, /ANDROID_RELEASE_CERT_SHA256/);
+  assert.match(androidWorkflow, /release_eligible == 'true'/);
+  assert.doesNotMatch(androidWorkflow, /actions\/cache@v4/);
 });
