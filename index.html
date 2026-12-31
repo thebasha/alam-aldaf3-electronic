@@ -13728,11 +13728,13 @@ html[lang="ar"] body{direction:rtl;text-align:right}
   white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important;
 }
 @media(min-width:700px){
-  #appView #home.page.active > #kulshiHomeCategoryGrid{
-    grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:10px!important;
+  #appView #home #kulshiHomeCategoryGrid{
+    display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+    grid-auto-flow:row!important;grid-auto-rows:minmax(78px,auto)!important;
+    gap:7px!important;overflow:visible!important;
   }
-  #appView #home.page.active > #kulshiHomeCategoryGrid > .kulshi-home-category-card{
-    min-height:100px!important;
+  #appView #home #kulshiHomeCategoryGrid>.phone-section-icon{
+    min-height:78px!important;
   }
 }
 </style>
