@@ -11,11 +11,11 @@ const refreshCss = readFileSync("kulshi-refresh.css", "utf8");
 const login = readFileSync("auth-login-standalone.js", "utf8");
 const header = readFileSync("kulshi-header-shell-fix.js", "utf8");
 
-test("the homepage remains the sole owner of the twenty original section launchers", () => {
+test("the homepage remains the sole owner of the nineteen homepage section launchers", () => {
   const start = html.indexOf('id="kulshiHomeCategoryGrid"');
   const end = html.indexOf("</div>", start);
   assert.ok(start >= 0 && end > start);
-  assert.equal((html.slice(start, end).match(/class="phone-section-icon"/g) || []).length, 20);
+  assert.equal((html.slice(start, end).match(/class="phone-section-icon"/g) || []).length, 19);
   const sectionsStart = html.indexOf('<section id="mainSectionsPage"');
   const sectionsEnd = html.indexOf("</section>", sectionsStart);
   assert.ok(sectionsStart >= 0 && sectionsEnd > sectionsStart);
