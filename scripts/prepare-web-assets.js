@@ -3,7 +3,7 @@ const path = require("node:path");
 
 const root = process.cwd();
 const target = path.join(root, "www");
-const files = [
+const requiredFiles = [
   "index.html",
   "kulshi-feedback.js",
   "kulshi-smart-search.js",
@@ -24,6 +24,9 @@ const files = [
   "android-lifecycle.bundle.js",
   "aipos.js",
   "taxi-delivery.js",
+  "nearby-location.js",
+  "teacher-classrooms.js",
+  "kulshi-razer-storefront.css",
   "kulshi-refresh.js",
   "kulshi-refresh.css",
   "kulshi-reference-design.css",
@@ -42,13 +45,42 @@ const files = [
   "site.webmanifest"
 ];
 
+function localReferences(html) {
+  const refs = new Set();
+  const pattern = /<(?:script|link)\b[^>]*?\b(?:src|href)=["']([^"']+)["'][^>]*>/gi;
+  for (const match of html.matchAll(pattern)) {
+    let value = match[1].trim().split(/[?#]/, 1)[0];
+    if (!value || /^(?:[a-z]+:|\/\/|#|data:)/i.test(value)) continue;
+    value = value.replace(/^\.\//, "").replace(/^\//, "");
+    if (!value || value.startsWith("assets/")) continue;
+    refs.add(value);
+  }
+  return [...refs];
+}
+
+function assertInsideRoot(file) {
+  const resolved = path.resolve(root, file);
+  if (resolved !== root && !resolved.startsWith(root + path.sep)) {
+    throw new Error(`Referenced asset escapes the project root: ${file}`);
+  }
+  return resolved;
+}
+
+const htmlPath = path.join(root, "index.html");
+if (!fs.existsSync(htmlPath)) throw new Error("The canonical index.html is missing.");
+const html = fs.readFileSync(htmlPath, "utf8");
+const discoveredFiles = localReferences(html);
+const files = [...new Set([...requiredFiles, ...discoveredFiles])];
+
 fs.mkdirSync(target, { recursive: true });
 for (const file of files) {
-  const source = path.join(root, file);
-  if (!fs.existsSync(source)) {
-    throw new Error(`Required web asset is missing: ${file}`);
+  const source = assertInsideRoot(file);
+  if (!fs.existsSync(source) || !fs.statSync(source).isFile()) {
+    throw new Error(`Required or referenced web asset is missing: ${file}`);
   }
-  fs.copyFileSync(source, path.join(target, file));
+  const destination = path.join(target, file);
+  fs.mkdirSync(path.dirname(destination), { recursive: true });
+  fs.copyFileSync(source, destination);
 }
 
 const assets = path.join(root, "assets");
@@ -56,16 +88,17 @@ if (!fs.existsSync(assets) || !fs.statSync(assets).isDirectory()) {
   throw new Error("Required assets directory is missing.");
 }
 fs.cpSync(assets, path.join(target, "assets"), { recursive: true, force: true });
-const homeLayout = path.join(target, "kulshi-home-square-layout.css");
-if (!fs.existsSync(homeLayout) || fs.statSync(homeLayout).size === 0) {
-  throw new Error("Android home layout stylesheet was not copied.");
-}
-const html = fs.readFileSync(path.join(target, "index.html"), "utf8");
-if (!html.includes("kulshi-home-square-layout.css") || !html.includes("kulshi-personal-features.js")) {
-  throw new Error("Android entry point does not reference the home layout stylesheet.");
+
+for (const file of discoveredFiles) {
+  const copied = path.join(target, file);
+  if (!fs.existsSync(copied) || !fs.statSync(copied).isFile() || fs.statSync(copied).size === 0) {
+    throw new Error(`Referenced asset was not copied into Android/OTA bundle: ${file}`);
+  }
 }
 for (const file of ["owner-center.html", "owner-center.css", "owner-center.js"]) {
   const copied = path.join(target, file);
-  if (!fs.existsSync(copied) || fs.statSync(copied).size === 0) throw new Error(`Owner portal asset was not copied: ${file}`);
+  if (!fs.existsSync(copied) || fs.statSync(copied).size === 0) {
+    throw new Error(`Owner portal asset was not copied: ${file}`);
+  }
 }
-console.log("Prepared web assets for Android and OTA bundles, including the protected owner portal.");
+console.log(`Prepared ${files.length} root web assets and all image/font assets for Android and OTA bundles.`);
