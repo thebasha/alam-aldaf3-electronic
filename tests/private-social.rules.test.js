@@ -32,7 +32,11 @@ test("social accounts, imported posts, and messages are readable only by their o
     "privateSocialPosts/user-a/posts/post-1",
     "privateSocialMessages/user-a/threads/thread-1/messages/message-1"
   ]) {
-    await assertSucceeds(getDoc(doc(owner, path)));
+    if (path.startsWith("privateSocialPosts/")) {
+      await assertFails(getDoc(doc(owner, path)));
+    } else {
+      await assertSucceeds(getDoc(doc(owner, path)));
+    }
     await assertFails(getDoc(doc(other, path)));
     await assertFails(getDoc(doc(admin, path)));
     await assertFails(getDoc(doc(guest, path)));
@@ -42,6 +46,7 @@ test("social accounts, imported posts, and messages are readable only by their o
 
   await assertSucceeds(getDocs(collection(owner, "privateSocialAccounts/user-a/accounts")));
   await assertFails(getDocs(collection(other, "privateSocialAccounts/user-a/accounts")));
+  await assertFails(getDocs(collection(owner, "privateSocialPosts/user-a/posts")));
   await assertFails(getDoc(doc(owner, "privateSocialTokens/user-a/providers/facebook")));
   await assertFails(getDoc(doc(admin, "privateSocialTokens/user-a/providers/facebook")));
   await assertFails(getDoc(doc(other, "privateSocialTokens/user-a/providers/facebook")));
