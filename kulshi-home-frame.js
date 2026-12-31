@@ -31,9 +31,8 @@
     if(loginView&&languageButton.parentElement!==loginView){loginView.insertBefore(languageButton,loginView.firstChild);}
    }
   }
-  const menu=document.getElementById("bashaSideTools");
-  const menuSlot=frame.querySelector(".kulshi-frame-menu");
-  if(menu&&menuSlot&&menu.parentElement!==menuSlot){menu.classList.add("kulshi-frame-menu");menuSlot.appendChild(menu);}
+  // The global .toprow header is the single owner of the side drawer.
+  // Do not relocate #bashaSideTools into this home-only frame.
   const oldSocial=document.getElementById("kulshiSocialMenuToggle");
   if(oldSocial){oldSocial.setAttribute("aria-hidden","true");oldSocial.tabIndex=-1;oldSocial.style.display="none";}
   const pop=document.getElementById("kulshiSocialPopover");
