@@ -77,3 +77,15 @@ test("the language toggle stays on login until the app opens and returns on logo
   assert.match(homeFrame, /else if\(app\.classList\.contains\("hidden"\)\)/);
   assert.match(homeFrame, /appStateObserver\.observe\(appRoot,\{attributes:true,attributeFilter:\["class"\]\}\)/);
 });
+
+test("login stays focused: no stale dated update banner or duplicate service/benefit panels", () => {
+  assert.doesNotMatch(login, /20\/12\/2026|kulshiLoginV4Update|kulshi-login-v4-benefits/);
+  assert.doesNotMatch(login, /kulshi-login-v4-services/);
+  assert.match(login, /Keep the sign-in surface focused on authentication controls/);
+  assert.match(login, /getAuth/);
+  assert.match(html, /id="memberModeBtn"/);
+  assert.match(html, /id="studentModeBtn"/);
+  assert.match(html, /id="username"/);
+  assert.match(html, /id="password"/);
+  assert.match(html, /id="togglePasswordBtn"/);
+});
