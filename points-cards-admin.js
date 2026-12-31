@@ -38,13 +38,13 @@ function ensureShop(){
  panel.append(node("h3","","🎟️ بطاقات نقاط وعمولات كلشي يمك"));
  panel.append(node("p","muted","كل نقطة تساوي 250 د.ع. النقاط مخصصة لرسوم التطبيق والعمولات والاشتراكات المشمولة فقط، وليست رصيداً نقدياً ولا يمكن تحويلها أو شراء منتجات الأعضاء بها."));
  const balance=node("p","notice","رصيد نقاطك: جارٍ التحميل…");balance.id="kulshiPointsBalance";panel.append(balance);
- const grid=node("div","points-pack-grid");let selected=PACKS[0],prices={...DEFAULT_PRICES},pricesLoaded=false;
+ const grid=node("div","points-pack-grid");let selected=PACKS[0],prices={...DEFAULT_PRICES},pricesLoaded=false,purchasesEnabled=false;
  const renderPacks=()=>{grid.textContent="";PACKS.forEach(pack=>{const b=node("button","points-pack");b.type="button";b.dataset.pack=pack.id;b.setAttribute("aria-pressed",String(pack===selected));b.append(node("span","",pack.label),node("small","",money(prices[pack.id])));b.addEventListener("click",()=>{selected=pack;grid.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.pack===pack.id)));});grid.append(b);});};renderPacks();
  panel.append(grid);
  panel.append(node("p","muted","بعد تحويل مبلغ البطاقة إلى حساب متجر الباشا المعتمد في SuperQi، أدخل مرجع العملية. لا تُمنح النقاط إلا بعد مراجعة المدير وتأكيد وصول المبلغ فعلياً."));
  const ref=node("input");ref.id="kulshiPointsPaymentReference";ref.maxLength=120;ref.placeholder="مرجع عملية SuperQi";ref.autocomplete="off";panel.append(ref);
- const submit=node("button","primary full","إرسال طلب شراء البطاقة");submit.type="button";submit.disabled=true;panel.append(submit);
- const note=node("p","muted","تنبيه: شراء النقاط وإضافتها بعد التحقق متاحان عبر المراجعة اليدوية. استخدامها للخصم التلقائي من الرسوم لم يُفعّل بعد، حفاظاً على أمان العمليات إلى حين توفر خدمة خلفية موثوقة.");note.id="kulshiPointsSpendingNotice";panel.append(note);
+ const submit=node("button","secondary full","شراء البطاقات غير متاح حالياً");submit.type="button";submit.disabled=true;panel.append(submit);
+ const note=node("p","muted","لا تحوّل أي مبلغ ولا ترسل طلب شراء حالياً. سيتم فتح شراء البطاقات بعد تفعيل خصم النقاط من الرسوم عبر خدمة خلفية موثوقة واختبارها.");note.id="kulshiPointsSpendingNotice";panel.append(note);
  const status=node("p","muted","");status.id="kulshiPointsPurchaseStatus";status.setAttribute("aria-live","polite");panel.append(status);
  const history=node("div","list");history.id="kulshiPointsHistory";panel.append(history);wallet.append(panel);
  async function refresh(){
@@ -56,7 +56,7 @@ function ensureShop(){
     d.collection("pointsCardPurchases").where("uid","==",uid()).orderBy("createdAt","desc").limit(10).get()
    ]);
    const points=bal.exists?Number(bal.data().balancePoints||0):0;
-   const priceSnap=await d.collection("appSettings").doc("pointsCardPricing").get();prices={...DEFAULT_PRICES,...(priceSnap.exists?priceSnap.data():{})};pricesLoaded=true;renderPacks();submit.disabled=false;
+   const priceSnap=await d.collection("appSettings").doc("pointsCardPricing").get();prices={...DEFAULT_PRICES,...(priceSnap.exists?priceSnap.data():{})};purchasesEnabled=!!(priceSnap.exists&&priceSnap.data().salesEnabled===true&&priceSnap.data().redemptionEnabled===true);pricesLoaded=true;renderPacks();submit.disabled=!purchasesEnabled;submit.textContent=purchasesEnabled?"إرسال طلب شراء البطاقة":"شراء البطاقات غير متاح حالياً";
    balance.textContent="رصيد نقاطك: "+points+" نقطة · القيمة المحاسبية للرسوم: "+money(points*250);
    history.textContent="";
    purchases.docs.forEach(doc=>{const p=doc.data(),row=node("div","kulshi-manager-member");row.append(node("b","",Number(p.points||0)+" نقاط · "+money(p.priceIQD)),node("small","","الحالة: "+({pending_review:"بانتظار تأكيد الاستلام",approved:"تمت الموافقة وإضافة النقاط",rejected:"مرفوض"}[p.status]||p.status)));history.append(row);});
@@ -69,6 +69,7 @@ function ensureShop(){
    const paymentReference=ref.value.trim();if(paymentReference.length<3)throw new Error("أدخل مرجع عملية SuperQi أولاً.");
    if(!uid())throw new Error("سجّل الدخول أولاً.");
    if(!pricesLoaded)throw new Error("انتظر تحميل أسعار البطاقات أولاً.");
+   if(!purchasesEnabled)throw new Error("شراء النقاط متوقف حالياً حتى يكتمل تفعيل الصرف الآمن للعمولات.");
    const pack=selected;
    const latest=await db().collection("appSettings").doc("pointsCardPricing").get();
    const latestPrices={...DEFAULT_PRICES,...(latest.exists?latest.data():{})};
