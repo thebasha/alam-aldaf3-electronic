@@ -70,7 +70,12 @@ function ensureShop(){
    if(!uid())throw new Error("سجّل الدخول أولاً.");
    if(!pricesLoaded)throw new Error("انتظر تحميل أسعار البطاقات أولاً.");
    const pack=selected;
-   const doc=await db().collection("pointsCardPurchases").add({uid:uid(),packageId:pack.id,points:pack.points,priceIQD:prices[pack.id],currency:"IQD",paymentMethod:"superqi",paymentReference,status:"pending_review",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+   const latest=await db().collection("appSettings").doc("pointsCardPricing").get();
+   const latestPrices={...DEFAULT_PRICES,...(latest.exists?latest.data():{})};
+   const purchasePrice=latestPrices[pack.id];
+   if(!Number.isSafeInteger(purchasePrice)||purchasePrice<1000||purchasePrice>1000000||purchasePrice%250!==0)throw new Error("سعر البطاقة غير صالح حالياً؛ تواصل مع الإدارة.");
+   prices[pack.id]=purchasePrice;renderPacks();
+   const doc=await db().collection("pointsCardPurchases").add({uid:uid(),packageId:pack.id,points:pack.points,priceIQD:purchasePrice,currency:"IQD",paymentMethod:"superqi",paymentReference,status:"pending_review",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
    status.textContent="تم تسجيل طلب البطاقة "+doc.id.slice(0,10)+". ستضاف النقاط بعد تأكيد المدير استلام المبلغ.";
    ref.value="";await refresh();
   }catch(e){status.textContent=e.message||"تعذر إرسال الطلب.";}
