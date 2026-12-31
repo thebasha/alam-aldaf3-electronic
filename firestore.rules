@@ -1185,6 +1185,9 @@ service cloud.firestore {
     // Only the trusted manager identity can approve and credit a points balance.
     match /pointsCardPurchases/{purchaseId} {
       allow create: if signedIn()
+        && exists(/databases/$(database)/documents/appSettings/pointsCardPricing)
+        && get(/databases/$(database)/documents/appSettings/pointsCardPricing).data.get('salesEnabled', false) == true
+        && get(/databases/$(database)/documents/appSettings/pointsCardPricing).data.get('redemptionEnabled', false) == true
         && request.resource.data.keys().hasOnly(['uid','packageId','points','priceIQD','currency','paymentMethod','paymentReference','status','createdAt'])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.currency == 'IQD'
