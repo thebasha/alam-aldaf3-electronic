@@ -65,27 +65,12 @@
         <div><h1>كلشي <span>يمك</span></h1><p>عالم الدفع الإلكتروني</p></div>
       </div>
       <div class="kulshi-login-v4-slogan">كل ما تحتاجه .. في مكان واحد</div>
-      <div class="kulshi-login-v4-services">
-        <span><b>🛒</b>السوق والمنتجات</span>
-        <span><b>🚕</b>خدمة التوصيل</span>
-        <span><b>🩺</b>الصحة والطب والأدوية</span>
-        <span><b>💼</b>وظائف وفرص عمل</span>
-      </div>`;
+`;
     view.insertBefore(header, card);
     card.classList.add("kulshi-login-v4-card");
 
-    const message = byId("authMessage");
-    if (message && !byId("kulshiLoginV4Update")) {
-      const update = document.createElement("section");
-      update.id = "kulshiLoginV4Update";
-      update.className = "kulshi-login-v4-update";
-      update.innerHTML = "<strong>⚡ آخر تحديث للتطبيق · 20/12/2026</strong><span>تحسين الأداء وتجربة الدخول وإضافة مزايا جديدة</span>";
-      message.insertAdjacentElement("afterend", update);
-      const benefits = document.createElement("div");
-      benefits.className = "kulshi-login-v4-benefits";
-      benefits.innerHTML = "<span><b>🛡️</b>حماية وأمان</span><span><b>⚡</b>أداء أسرع</span><span><b>👛</b>محفظة إلكترونية</span><span><b>🔄</b>تحديثات مستمرة</span>";
-      update.insertAdjacentElement("afterend", benefits);
-    }
+    // Keep the sign-in surface focused on authentication controls.
+    // Do not append dated promotional panels or duplicate service shortcuts.
   }
 
   if (document.readyState === "loading") {
