@@ -1,0 +1,25 @@
+.kulshi-private-social{margin:14px 0!important;padding:14px!important;border:1px solid #b9d8ef!important;background:linear-gradient(150deg,#fff,#f2f8ff)!important;color:#102c4a!important}
+.kps-head,.kps-title,.kps-account-top,.kps-post-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.kps-head h3{margin:0 0 5px;font-size:16px;color:#0b3762}
+.kps-head p{margin:0;line-height:1.7}
+.kps-lock{flex:0 0 auto;padding:5px 10px;border-radius:30px;background:#e6f6ed;color:#176b49;font-size:11px;font-weight:800}
+.kps-security{margin:12px 0;padding:10px;border:1px solid #c6e5d5;border-radius:11px;background:#effaf4;color:#176342;font-size:12px;line-height:1.8}
+.kps-title{margin:14px 0 9px}
+.kps-title strong{font-size:14px}
+.kps-accounts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kps-account,.kps-post{min-width:0;padding:11px;border:1px solid #dbe8f4;border-radius:12px;background:#fff}
+.kps-account-top{align-items:flex-start;flex-wrap:wrap}
+.kps-account-top strong{font-size:12px;color:#153e67}
+.kps-connected,.kps-pending{font-size:10px;font-weight:700}
+.kps-connected{color:#13764d}.kps-pending{color:#7a6470}
+.kps-account .muted{margin:7px 0;font-size:11px;overflow-wrap:anywhere}
+.kps-open{width:100%;margin-top:8px;padding:8px 10px;font-size:11px}
+.kps-posts{display:grid;gap:8px}
+.kps-post-head strong{font-size:12px;color:#17466f}
+.kps-post-head small{font-size:10px;color:#74869a}
+.kps-post p{margin:9px 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.8;color:#20354b}
+.kps-post a{color:#075db1;font-size:12px;font-weight:700}
+.kps-note{margin-top:12px;padding:10px;border-radius:10px;background:#fff7e8;border:1px solid #f0dfb6;color:#70551b;font-size:11px;line-height:1.8}
+#kpsState{margin:10px 0 0;line-height:1.7}.kps-error{color:#b42318!important}
+.kps-about{margin-top:14px;line-height:1.9}.kps-about h3{margin:0 0 8px;color:#0b3762}.kps-about p{font-size:13px}
+@media(max-width:360px){.kps-accounts{grid-template-columns:1fr}.kulshi-private-social{padding:11px!important}}
