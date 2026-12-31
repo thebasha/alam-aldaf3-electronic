@@ -111,10 +111,12 @@ test("homepage category grid and feed media regression guard remain in the final
   assert.match(launcher, /#appView #home #kulshiUnifiedFeed #fmPosts,#appView #fridayMarketPage #fmPosts\{display:grid!important/);
 });
 
-test("side drawer retains the organized shopping, top-up, and extra-service groups", () => {
-  assert.match(launcher, /🎮 البطاقات والشحن والاتصالات/);
-  assert.match(launcher, /📣 خدمات إضافية/);
-  for (const action of ["game-topup", "apps", "promotion", "free-calling", "telecom", "cards"]) {
-    assert.ok(launcher.includes(`data-kulshi-menu="${action}"`), `missing drawer action: ${action}`);
+test("side drawer retains its financial services and account controls", () => {
+  assert.match(launcher, /الخدمات المالية والرقمية/);
+  for (const service of ["12", "4", "1", "0"]) {
+    assert.ok(launcher.includes(`data-basha-service="${service}"`), `missing financial service: ${service}`);
   }
+  assert.ok(launcher.includes('data-basha-go="orders"'));
+  assert.ok(launcher.includes('data-basha-go="profile"'));
+  assert.ok(launcher.includes('data-basha-action="logout"'));
 });
