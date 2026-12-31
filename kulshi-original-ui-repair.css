@@ -43,3 +43,6 @@ body:has(#appView:not(.hidden)) #appView .page.active .store-grid{gap:8px}
  #appView .store-item{padding:5px;gap:5px}
 }
 @media(prefers-reduced-motion:reduce){#bashaDrawer,#bashaDrawerBackdrop{transition:none}}
+
+/* App header keeps the logo and menu; the obsolete text banner is not repeated. */
+body:has(#appView:not(.hidden)) .top .kulshi-home-heading{display:none!important}
