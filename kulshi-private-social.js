@@ -248,7 +248,7 @@
     if (!rows.length) {
       const empty = document.createElement("div");
       empty.className = "empty";
-      empty.textContent = "لا توجد منشورات اجتماعية خاصة مستوردة لهذا الحساب حالياً.";
+      empty.textContent = "لا توجد مسودات محفوظة محلياً على هذا الجهاز.";
       host.appendChild(empty);
       return;
     }
@@ -261,7 +261,7 @@
       const source = document.createElement("strong");
       source.textContent = (provider ? provider.icon + " " + provider.name : "منشور اجتماعي");
       const date = document.createElement("small");
-      date.textContent = formatDate(post.createdAt);
+      date.textContent = formatDate(post.createdAt || post.updatedAt);
       heading.append(source, date);
       card.appendChild(heading);
       const body = document.createElement("p");
@@ -340,8 +340,8 @@
     section.className = "panel kps-about";
     section.innerHTML =
       "<h3>التواصل الاجتماعي</h3>" +
-      "<p>يوفر كلشي يمك مساحة خاصة لصاحب الحساب لإدارة حساباته الاجتماعية وعرض المحتوى المرتبط بها في مكان واحد، مع إتاحة النشر والتفاعل والرسائل بحسب واجهات الربط الرسمية وسياسات كل منصة.</p>" +
-      "<p><strong>الخصوصية:</strong> الحسابات المرتبطة والمنشورات المستوردة والرسائل الخاصة لا تظهر للآخرين. الوصول إليها مقصور على صاحب الحساب، وتُفرض الحماية في قواعد قاعدة البيانات والتخزين، وليس بإخفاء العناصر من الواجهة فقط.</p>" +
+      "<p>يوفر كلشي يمك مساحة خاصة لصاحب الحساب لإدارة حساباته الاجتماعية ومشاركة منشوراته بعد اختياره للمنصات وتأكيده قبل الإرسال، مع إتاحة النشر والتفاعل والرسائل بحسب واجهات الربط الرسمية وسياسات كل منصة.</p>" +
+      "<p><strong>الخصوصية والتخزين:</strong> الحسابات المرتبطة وبيانات التفويض فقط تُدار بصلاحيات خاصة. نصوص منشوراتك وصورك ومسوداتك تحفظ محلياً في ذاكرة جهازك ولا تُرفع إلى Firebase أو مخزن مركزي تابع للتطبيق. لا تتم مشاركة أي محتوى دون تأكيدك.</p>" +
       "<p class='muted'>تختلف إمكانات Facebook وInstagram وWhatsApp وTikTok وX وSnapchat. لا تُفعّل أي ميزة قبل اكتمال التفويض الرسمي ومراجعة صلاحيات المنصة.</p>";
     page.appendChild(section);
   }
