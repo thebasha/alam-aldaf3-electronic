@@ -42,6 +42,13 @@ test("electrical and solar category can be opened from the homepage shortcut", (
   assert.match(html, /data-home-cat="electrical"/);
 });
 
+test("the final desktop override preserves the four-column section grid", () => {
+  const desktop = html.lastIndexOf("@media(min-width:700px){");
+  assert.ok(desktop >= 0);
+  const tail = html.slice(desktop, html.indexOf("</style>", desktop));
+  assert.match(tail, /#appView #home #kulshiHomeCategoryGrid\{grid-template-columns:repeat\(4,minmax\(0,1fr\)\)!important\}/);
+});
+
 test("digital service rail remains available and the sections directory has no duplicate grid", () => {
   assert.match(html, /id="kulshiHomeSubcategoryRail"/);
   const directory = html.match(/<section id="mainSectionsPage"[^>]*>[\s\S]*?<\/section>/);
