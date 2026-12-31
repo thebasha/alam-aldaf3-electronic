@@ -37,9 +37,11 @@ test("restored sections point to existing pages or existing feature entry points
   assert.match(smartSearch, /window\.KulshiSmartSearch=\{searchText,searchImage,open/);
 });
 
-test("electrical and solar category can be opened from the homepage shortcut", () => {
+test("electrical, solar and pet categories can be opened from homepage shortcuts", () => {
   assert.match(homeGrid(), /data-home-cat=electrical/);
   assert.match(html, /data-home-cat="electrical"/);
+  assert.match(homeGrid(), /data-home-cat=pets/);
+  assert.match(html, /data-home-cat="pets"/);
 });
 
 test("the final desktop override preserves the four-column section grid", () => {
@@ -58,8 +60,14 @@ test("promotion and free-calling remain available in the horizontal rail", () =>
   assert.ok(html.includes('item.special&&typeof window.openSpecialService==="function"'));
 });
 
-test("digital service rail remains available and the sections directory has no duplicate grid", () => {
+test("digital service rail remains complete without duplicating main home sections", () => {
   assert.match(html, /id="kulshiHomeSubcategoryRail"/);
+  for (const id of ["cards","entertainment","telecom","digital","game-topup","apps","google-play","app-store","mobile-recharge","zain-cash","mastercard","global-earnings"]) {
+    assert.ok(html.includes('id:"' + id + '"'), "missing digital service rail item " + id);
+  }
+  for (const duplicate of ['id:"taxi-delivery"','id:"phone-repair"','id:"accessories"']) {
+    assert.ok(!html.includes(duplicate), "duplicate shortcut remains in the digital rail: " + duplicate);
+  }
   const directory = html.match(/<section id="mainSectionsPage"[^>]*>[\s\S]*?<\/section>/);
   assert.ok(directory);
   assert.doesNotMatch(directory[0], /phone-section-icon|main-sections-grid/);
