@@ -2,7 +2,7 @@
 
 ## Current implementation
 
-The private social area is mounted inside the signed-in user's own profile. It reads only these UID-scoped paths:
+The private social area is mounted inside the signed-in user's own profile. It reads only the owner's linked-account metadata from this UID-scoped path:
 
 - privateSocialAccounts/{uid}/accounts/{accountId}
 - privateSocialPosts/{uid}/posts/{postId}
@@ -45,4 +45,4 @@ Do not mark the integration live until all of the following are complete:
 6. Provider-specific tests pass with consenting test accounts.
 7. A review confirms no social tokens or private feed data are exposed in public collections, logs, analytics, or app settings.
 
-The current profile section and owner-only data boundaries are a secure foundation, not proof that provider OAuth or unified publishing is already live.
+The current profile section, local-first draft storage, explicit share confirmation, and owner-only account metadata are a foundation, not proof that provider OAuth or unified publishing is already live.
