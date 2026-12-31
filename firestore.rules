@@ -189,6 +189,7 @@ service cloud.firestore {
       && request.resource.data.section in ['accessories', 'spare_parts', 'phones', 'cards', 'games', 'telecom', 'internet', 'property', 'vehicles', 'pets', 'food', 'construction', 'electrical', 'solar_energy', 'cosmetics', 'other']
       && request.resource.data.category is string
       && request.resource.data.category.size() <= 60
+      && request.resource.data.category == request.resource.data.section
       && request.resource.data.title is string
       && request.resource.data.title.size() > 0
       && request.resource.data.title.size() <= 100
@@ -637,6 +638,7 @@ service cloud.firestore {
           && hasValidTraderSubscription(request.auth.uid)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
             'category', 'title', 'description', 'barcode', 'priceIQD', 'quantity', 'status', 'city', 'contact',
+          && request.resource.data.category == resource.data.section
             'imagePaths', 'updatedAt'
           ])
           && request.resource.data.status in ['approved', 'sold_out']
