@@ -6,7 +6,7 @@ const PACKS=[
  {id:"points_15",points:15,priceIQD:15500,label:"15 نقطة"}
 ];
 const GROUPS=[
- ["taxi","أصحاب التكسي"],["doctors","الأطباء"],["pharmacies","الصيدليات"],
+ ["taxi","أصحاب التكسي"],["delivery","أصحاب الدلفري"],["doctors","الأطباء"],["pharmacies","الصيدليات"],
  ["traders","التجار والمحلات"],["consumers","المستهلكون"],["stadiums","أصحاب الملاعب"],
  ["offices","أصحاب المكاتب"],["teachers","المدرسون"],["restaurants","المطاعم"],["other","أعضاء آخرون"]
 ];
@@ -86,7 +86,8 @@ function ensureShop(){
 }
 function normalizeRole(value){
  const role=String(value||"").trim().toLowerCase().replace(/_(pending|approved|active|owner)$/g,"");
- if(["taxi","taxi_driver","driver","delivery","مندوب","تكسي"].includes(role))return "taxi";
+ if(["taxi","taxi_driver","driver","تكسي"].includes(role))return "taxi";
+ if(["delivery","delivery_driver","courier","مندوب","دلفري"].includes(role))return "delivery";
  if(["doctor","medical","طبيب"].includes(role))return "doctors";
  if(["pharmacy","صيدلية"].includes(role))return "pharmacies";
  if(["trader","merchant","shop","seller","تاجر","محل"].includes(role))return "traders";
@@ -137,7 +138,7 @@ function ensureManager(){
    function add(id,data,role){if(!id)return;const prior=byUid.get(id)||{uid:id,roles:[]};const normalized=normalizeRole(role||data.requestedRole||data.accountType||data.role);if(!prior.roles.includes(normalized))prior.roles.push(normalized);prior.displayName=prior.displayName||data.displayName||data.name||data.nickname||data.businessName;prior.phone=prior.phone||data.phone;prior.accountType=prior.accountType||data.accountType;prior.requestedRole=prior.requestedRole||data.requestedRole;prior.verificationStatus=prior.verificationStatus||data.verificationStatus;prior.status=prior.status||data.status;byUid.set(id,prior);}
    users.docs.forEach(doc=>add(doc.id,doc.data(),doc.data().requestedRole||doc.data().accountType||doc.data().role));
    providers.docs.forEach(doc=>{const data=doc.data();add(data.uid||doc.id,data,data.role);});
-   groups={taxi:[],doctors:[],pharmacies:[],traders:[],consumers:[],stadiums:[],offices:[],teachers:[],restaurants:[],other:[]};
+   groups={taxi:[],delivery:[],doctors:[],pharmacies:[],traders:[],consumers:[],stadiums:[],offices:[],teachers:[],restaurants:[],other:[]};
    byUid.forEach(m=>{const roles=m.roles.filter(x=>groups[x]);(roles.length?roles:["other"]).forEach(role=>groups[role].push(m));});
    Object.values(groups).forEach(rows=>rows.sort((a,b)=>String(a.displayName||a.phone||"").localeCompare(String(b.displayName||b.phone||""),"ar")));
    total.textContent="إجمالي الحسابات الفريدة: "+byUid.size+(users.size===500||providers.size===500?" · النتائج محدودة بأول 500 سجل من كل مصدر":"");
