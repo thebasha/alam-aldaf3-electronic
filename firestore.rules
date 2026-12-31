@@ -638,9 +638,9 @@ service cloud.firestore {
           && hasValidTraderSubscription(request.auth.uid)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
             'category', 'title', 'description', 'barcode', 'priceIQD', 'quantity', 'status', 'city', 'contact',
-          && request.resource.data.category == resource.data.section
             'imagePaths', 'updatedAt'
           ])
+          && request.resource.data.category == resource.data.section
           && request.resource.data.status in ['approved', 'sold_out']
           && request.resource.data.quantity is int
           && request.resource.data.quantity >= 0
