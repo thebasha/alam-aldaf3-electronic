@@ -50,6 +50,14 @@ test("the final desktop override preserves the four-column section grid", () => 
   assert.match(tail, /#appView #home #kulshiHomeCategoryGrid>\.phone-section-icon/);
 });
 
+test("promotion and free-calling remain available in the horizontal rail", () => {
+  assert.ok(html.includes('id:"promotion"'));
+  assert.ok(html.includes('special:"promotion-marketing"'));
+  assert.ok(html.includes('id:"free-calling"'));
+  assert.ok(html.includes('special:"free-calling"'));
+  assert.ok(html.includes('item.special&&typeof window.openSpecialService==="function"'));
+});
+
 test("digital service rail remains available and the sections directory has no duplicate grid", () => {
   assert.match(html, /id="kulshiHomeSubcategoryRail"/);
   const directory = html.match(/<section id="mainSectionsPage"[^>]*>[\s\S]*?<\/section>/);
