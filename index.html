@@ -1642,7 +1642,7 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
   #appView #home #kulshiHomeCategoryGrid{gap:9px!important}
 }
 </style>
-<style id="kulshi-home-20-sections-and-feed-media-fix-v1">
+<style id="kulshi-home-19-sections-and-feed-media-fix-v1">
 #appView #home #kulshiHomeCategoryGrid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:7px!important;margin:8px 0 12px!important;padding:7px!important;width:100%!important;min-height:0!important;height:auto!important;align-items:stretch!important;overflow:visible!important}
 #appView #home #kulshiHomeCategoryGrid>.phone-section-icon{display:flex!important;visibility:visible!important;opacity:1!important;min-width:0!important;min-height:82px!important;height:auto!important;margin:0!important;padding:8px 4px!important;gap:6px!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;border-radius:12px!important;overflow:visible!important}
 #appView #home #kulshiHomeCategoryGrid>.phone-section-icon>span{display:grid!important;place-items:center!important;width:34px!important;height:34px!important;flex:0 0 34px!important;font-size:21px!important;border-radius:10px!important}
@@ -1907,7 +1907,7 @@ body:has(#loginView:not(.hidden)) #showPhoneLoginBtn{display:block!important;mar
  </section>
 <section id="mainSectionsPage" class="page" dir="rtl">
  <div class="section-head"><h3>الأقسام الرئيسية</h3><span class="muted">الأقسام معروضة في الصفحة الرئيسية فقط.</span></div>
- <div class="panel" role="status"><p>للوصول إلى الأقسام العشرين، انتقل إلى الصفحة الرئيسية. لن تُكرر قائمة الأقسام في هذه الصفحة.</p><button class="primary" type="button" onclick="showPage('home');setTimeout(()=>document.getElementById('kulshiHomeCategoryGrid')?.scrollIntoView({behavior:'smooth',block:'start'}),80)">الانتقال إلى أقسام الرئيسية</button></div>
+ <div class="panel" role="status"><p>للوصول إلى الأقسام التسعة عشر، انتقل إلى الصفحة الرئيسية. لن تُكرر قائمة الأقسام في هذه الصفحة.</p><button class="primary" type="button" onclick="showPage('home');setTimeout(()=>document.getElementById('kulshiHomeCategoryGrid')?.scrollIntoView({behavior:'smooth',block:'start'}),80)">الانتقال إلى أقسام الرئيسية</button></div>
 </section>
 <section id="communityListingsPage" class="page"><div class="section-head"><h3 id="communityListingsTitle">قسم التجار</h3><button class="secondary" type="button" onclick="showPage('home')">الرئيسية</button></div><p id="communityListingsIntro" class="muted"></p><div class="store-search"><input id="communityListingsSearch" type="search" placeholder="ابحث بالاسم أو المنتج أو المنطقة"></div><div id="communityCategoryTabs" class="store-tabs"></div><div id="communityListingsResults" class="list"></div></section><section id="officeCommunityListingsPage" class="page"><div class="section-head"><h3 id="officeCommunityListingsTitle">قسم المحال والمكاتب</h3><button class="secondary" type="button" onclick="showPage('home')">الرئيسية</button></div><p id="officeCommunityListingsIntro" class="muted"></p><div class="store-search"><input id="officeCommunityListingsSearch" type="search" placeholder="ابحث باسم المحل أو الخدمة أو المنطقة"></div><div id="officeCommunityCategoryTabs" class="store-tabs"></div><div id="officeCommunityListingsResults" class="list"></div></section><section id="store" class="page" aria-hidden="true">
   <div class="hidden" aria-hidden="true">
