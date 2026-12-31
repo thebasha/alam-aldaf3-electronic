@@ -102,7 +102,8 @@ function normalizeRole(value){
 }
 async function referenceId(value){
  if(!window.crypto||!crypto.subtle)throw new Error("تعذر إنشاء مرجع آمن على هذا الجهاز.");
- const bytes=new TextEncoder().encode("superqi:"+value.trim());
+ const normalized=String(value||"").trim().replace(/\\s+/g,"").toUpperCase();
+ const bytes=new TextEncoder().encode("superqi:"+normalized);
  const digest=await crypto.subtle.digest("SHA-256",bytes);
  return Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,"0")).join("");
 }
@@ -168,10 +169,11 @@ function ensureManager(){
     approve.addEventListener("click",async()=>{
      const amount=Number(prompt("أدخل المبلغ الذي استلمته فعلياً. المطلوب: "+money(p.priceIQD)));
      if(amount!==Number(p.priceIQD)){alert("المبلغ غير مطابق؛ لم تُمنح النقاط.");return;}
-     const receivedReference=prompt("أدخل مرجع الاستلام الذي تحققت منه داخل SuperQi:");if(!receivedReference||receivedReference.trim().length<3)return;
+     const receivedReference=prompt("أدخل مرجع الاستلام الذي تحققت منه داخل SuperQi:");if(!receivedReference||receivedReference.trim().replace(/\\s+/g,"").length<3)return;
+     const normalizedReference=receivedReference.trim().replace(/\\s+/g,"").toUpperCase();
      approve.disabled=true;
      try{
-      const refId=await referenceId(receivedReference),d=db(),purchaseRef=d.collection("pointsCardPurchases").doc(doc.id),refRef=d.collection("pointsCardPaymentReferences").doc(refId),balanceRef=d.collection("memberPoints").doc(p.uid),ledgerRef=d.collection("memberPointsLedger").doc(doc.id);
+      const refId=await referenceId(normalizedReference),d=db(),purchaseRef=d.collection("pointsCardPurchases").doc(doc.id),refRef=d.collection("pointsCardPaymentReferences").doc(refId),balanceRef=d.collection("memberPoints").doc(p.uid),ledgerRef=d.collection("memberPointsLedger").doc(doc.id);
       await d.runTransaction(async tx=>{
        const [purchaseSnap,referenceSnap,balanceSnap]=await Promise.all([tx.get(purchaseRef),tx.get(refRef),tx.get(balanceRef)]);
        if(!purchaseSnap.exists||purchaseSnap.data().status!=="pending_review")throw new Error("تمت مراجعة هذا الطلب مسبقاً.");
@@ -182,8 +184,8 @@ function ensureManager(){
        const now=firebase.firestore.FieldValue.serverTimestamp();
        tx.set(balanceRef,{uid:p.uid,balancePoints:old+pack.points,totalGrantedPoints:(Number(balanceSnap.data()?.totalGrantedPoints)||0)+pack.points,updatedAt:now},{merge:true});
        tx.set(ledgerRef,{uid:p.uid,type:"card_purchase_credit",points:pack.points,amountEquivalentIQD:pack.points*250,balanceAfterPoints:old+pack.points,purchaseId:doc.id,priceIQD:pack.priceIQD,createdAt:now});
-       tx.set(refRef,{purchaseId:doc.id,uid:p.uid,reference:receivedReference.trim(),confirmedBy:uid(),createdAt:now});
-       tx.update(purchaseRef,{status:"approved",receivedAmountIQD:amount,receivedReference:receivedReference.trim(),reviewedBy:uid(),reviewedAt:now});
+       tx.set(refRef,{purchaseId:doc.id,uid:p.uid,reference:normalizedReference,confirmedBy:uid(),createdAt:now});
+       tx.update(purchaseRef,{status:"approved",receivedAmountIQD:amount,receivedReference:normalizedReference,reviewedBy:uid(),reviewedAt:now});
       });
       alert("تم تأكيد الاستلام وإضافة النقاط.");
       qbtn.click();
