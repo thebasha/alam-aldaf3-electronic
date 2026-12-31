@@ -45,6 +45,7 @@ test("تاجر الطاقة الشمسية والكهربائيات ينشر ف�
   await assertSucceeds(setDoc(doc(db, "listings/solar-ok"), listing("solar-trader", "solar_energy")));
   await assertSucceeds(setDoc(doc(db, "listings/electrical-ok"), listing("solar-trader", "electrical")));
   await assertFails(setDoc(doc(db, "listings/cosmetics-blocked"), listing("solar-trader", "cosmetics")));
+  await assertFails(setDoc(doc(db, "listings/category-mismatch"), { ...listing("solar-trader", "electrical"), category: "cosmetics" }));
 });
 
 test("تاجر مستحضرات التجميل لا ينشر في قسم الطاقة أو الكهربائيات", async () => {
