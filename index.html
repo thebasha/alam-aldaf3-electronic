@@ -3405,6 +3405,9 @@ async function canTraderPublish(){
     $("listingSaveState").textContent="لا يمكن النشر خارج اختصاص متجرك. اختر قسماً من الأقسام المحددة لك.";
     return false;
    }
+  }else{
+   Array.from($("listingCategory")?.options||[]).forEach(option=>{option.hidden=false;option.disabled=false;});
+   window.__traderAllowedListingSections=null;
   }
   if(approvedRole!=="trader"&&approvedRole!=="office"){
    $("listingSaveState").textContent="يمكنك النشر في المتجر المختلط بحسابك. تخضع الإعلانات لقواعد النشر العامة.";
