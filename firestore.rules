@@ -1703,6 +1703,28 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Private social data: only the owning user may read it. Client writes are disabled;
+    // trusted OAuth/backend functions use the Admin SDK. Admin claims do not bypass privacy.
+    match /privateSocialAccounts/{uid}/accounts/{accountId} {
+      allow read: if owns(uid);
+      allow write: if false;
+    }
+    // User posts and media are device-local. Firebase must never store or serve them.
+    match /privateSocialPosts/{uid}/posts/{postId} {
+      allow read, write: if false;
+    }
+    match /privateSocialMessages/{uid}/threads/{threadId}/messages/{messageId} {
+      allow read: if owns(uid);
+      allow write: if false;
+    }
+    // OAuth access/refresh tokens and transient OAuth state are server-only, including for the owner.
+    match /privateSocialTokens/{uid}/providers/{providerId} {
+      allow read, write: if false;
+    }
+    match /privateSocialOAuthSessions/{uid}/sessions/{sessionId} {
+      allow read, write: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

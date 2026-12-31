@@ -1,0 +1,41 @@
+name: Private Social Hub Security and Build Checks
+
+on:
+  push:
+    branches: [ feature/private-social-hub-20261231 ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Check private social JavaScript syntax
+        run: node --check kulshi-private-social.js
+
+      - name: Run UI regression tests
+        run: npm run test:ui
+
+      - name: Run Firestore and Storage security rules tests
+        run: npx firebase emulators:exec --project demo-alam-aldaf3-electronic --only firestore,storage "npm run test:rules"
+
+      - name: Build web bundles and prepare Android web assets
+        run: |
+          npm run build:web
+          npm run prepare:web-assets
+          cmp -s index.html www/index.html
+          test -s www/kulshi-private-social.js
+          test -s www/kulshi-private-social.css

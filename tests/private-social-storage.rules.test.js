@@ -1,0 +1,27 @@
+import test, { before, after } from "node:test";
+import { readFileSync } from "node:fs";
+import { initializeTestEnvironment, assertFails, assertSucceeds } from "@firebase/rules-unit-testing";
+import { ref, uploadBytes, getBytes, deleteObject } from "firebase/storage";
+
+let env;
+before(async () => {
+  env = await initializeTestEnvironment({
+    projectId: "demo-alam-aldaf3-electronic",
+    storage: { rules: readFileSync("storage.rules", "utf8") }
+  });
+});
+after(async () => { await env?.cleanup(); });
+
+test("Firebase Storage rejects all private social media for every user", async () => {
+  await env.clearStorage();
+  const owner = env.authenticatedContext("owner-a").storage();
+  const other = env.authenticatedContext("owner-b").storage();
+  const admin = env.authenticatedContext("admin-a", { admin: true }).storage();
+  const path = "private-social/owner-a/post-image.png";
+  const bytes = new Uint8Array([137, 80, 78, 71]);
+
+  await assertFails(uploadBytes(ref(owner, path), bytes, { contentType: "image/png" }));
+  await assertFails(getBytes(ref(owner, path)));
+  await assertFails(getBytes(ref(other, path)));
+  await assertFails(getBytes(ref(admin, path)));
+});
