@@ -8707,7 +8707,11 @@ window.loadStadiumsPage=loadStadiumsPage;
   const posts=$("fmPosts");if(posts&&posts.parentElement!==feed)feed.appendChild(posts);
   const oldAll=$("alamHomeAllPosts");if(oldAll&&oldAll!==feed)oldAll.style.display="none";
   ["alamHomeCleanSections","alamHomeCleanNav","alamHomeUnifiedCategories","homeMainTabs","homeListingTabs","marketplaceTypeTabs","alamAlibabaCategoryBrowse"].forEach(id=>{const el=$(id);if(el)el.style.setProperty("display","none","important");});
-  home.querySelectorAll(".community-hub,.home-friday-preview").forEach(el=>el.style.setProperty("display","none","important"));
+  home.querySelectorAll(".community-hub,.home-friday-preview,.alam-home-shortcuts-modern,.service-listing-categories,#medicalHomeShortcuts").forEach(el=>el.style.setProperty("display","none","important"));
+  /* Keep the unified category launcher above the feed; never leave legacy category grids after posts. */
+  const legacyAfterFeed=feed.querySelectorAll(".community-hub,.home-friday-preview,.alam-home-shortcuts-modern,.service-listing-categories,#medicalHomeShortcuts");
+  legacyAfterFeed.forEach(el=>el.style.setProperty("display","none","important"));
+  if(home.lastElementChild!==feed)home.appendChild(feed);
  }
  function showDetails(id){
   const c=categories.find(x=>x.id===id),box=$("kulshiHomeCategoryDetails");if(!c||!box)return;
