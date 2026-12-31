@@ -1,0 +1,48 @@
+/* Original-base UI repairs for Kulshi Mesh — 2026-12-31
+   Shared responsive rules; no changes to authentication or business logic. */
+:root{--kulshi-ui-gap:10px}
+body:has(#loginView:not(.hidden)){overflow-x:hidden;overflow-y:auto}
+body:has(#loginView:not(.hidden)) .shell{height:auto;min-height:100svh;min-height:100dvh;overflow:visible;padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+body:has(#loginView:not(.hidden)) #loginView{box-sizing:border-box;width:100%;max-width:560px;min-width:0;margin-inline:auto;padding:clamp(12px,3vw,22px)}
+body:has(#loginView:not(.hidden)) #loginView .auth-card{box-sizing:border-box;width:100%;max-width:100%;min-width:0;margin:0;padding:clamp(14px,3vw,22px);border-radius:18px}
+#loginView .field{min-width:0;margin-block:10px}
+#loginView .field input,#loginView .field select,#loginView .password-control{box-sizing:border-box;width:100%;max-width:100%;min-width:0;min-height:46px}
+#loginView .password-control{display:flex;align-items:stretch;gap:6px}
+#loginView .password-control input{flex:1 1 0;width:1%;min-width:0}
+#loginView .password-control button{flex:0 0 46px;min-width:46px}
+#loginView .auth-options{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#loginView button{max-width:100%;white-space:normal}
+@media(max-width:390px){body:has(#loginView:not(.hidden)) #loginView{padding-inline:8px}body:has(#loginView:not(.hidden)) #loginView .auth-card{padding:12px}#loginView .auth-title{margin-bottom:8px}}
+/* The dynamically-created menu control belongs to the top row, not a floating layer. */
+body:has(#appView:not(.hidden)) .top{position:sticky;top:0;z-index:1400;padding:8px 12px 10px}
+body:has(#appView:not(.hidden)) .toprow{display:flex;align-items:center;gap:10px;min-height:48px;direction:rtl}
+body:has(#appView:not(.hidden)) .toprow .brand{order:2;flex:1;min-width:0;display:flex;justify-content:center;margin:0}
+body:has(#appView:not(.hidden)) .toprow #bashaSideTools{order:1;position:static;display:flex;flex:0 0 46px;width:46px;height:46px;margin:0;z-index:1402}
+body:has(#appView:not(.hidden)) .toprow #bashaMenuToggle{width:46px;height:46px;border-radius:12px;display:grid;place-items:center}
+body:has(#appView:not(.hidden)) .toprow #kulshiSocialMenuToggle{order:3;flex:0 0 42px}
+#bashaDrawer{position:fixed;inset:0 0 0 auto;z-index:1501;width:min(340px,88vw);height:100dvh;max-height:100dvh;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;visibility:hidden;pointer-events:none;transform:translateX(102%);transition:transform .22s ease,visibility .22s ease}
+#bashaDrawer.open{visibility:visible;pointer-events:auto;transform:translateX(0)}
+#bashaDrawerBackdrop{position:fixed;inset:0;z-index:1500;opacity:0;pointer-events:none;transition:opacity .22s ease}
+#bashaDrawerBackdrop.open{opacity:1;pointer-events:auto}
+#bashaDrawer .basha-drawer-head{position:sticky;top:0;z-index:2;min-height:58px;margin:0;padding:10px 12px;background:inherit}
+#bashaDrawer .kulshi-drawer-scroll{padding:10px 12px 24px}
+#bashaDrawer nav,#bashaDrawer .kulshi-drawer-group{min-width:0}
+#bashaDrawer button{touch-action:manipulation}
+body:has(#appView:not(.hidden)) #appView .page.active{margin-block-start:0;scroll-margin-top:70px}
+body:has(#appView:not(.hidden)) #appView .page.active>.section-head{margin:8px 0 10px}
+body:has(#appView:not(.hidden)) #appView .page.active .panel,
+body:has(#appView:not(.hidden)) #appView .page.active .store-head{margin-block:8px}
+body:has(#appView:not(.hidden)) #appView .page.active .store-grid{gap:8px}
+#appView .store-grid{align-items:stretch}
+#appView .store-item{min-width:0;overflow:hidden}
+#appView .store-item img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;object-position:center;background:#edf2f7;border-radius:10px}
+#appView .store-item img[src=""],#appView .store-item img:not([src]){display:none}
+#appView .store-item .product-image-placeholder{display:grid;place-items:center;aspect-ratio:1/1;background:#edf2f7;color:#718096;border-radius:10px;font-size:28px}
+@media(max-width:480px){
+ #appView #storeGrid .store-grid,#appView #homeCustomerListings .store-grid,#appView #homeCustomerListingsPreview .store-grid,#appView #customerProductsGrid .store-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ #appView .store-item{padding:5px;gap:5px}
+}
+@media(prefers-reduced-motion:reduce){#bashaDrawer,#bashaDrawerBackdrop{transition:none}}
+
+/* App header keeps the logo and menu; the obsolete text banner is not repeated. */
+body:has(#appView:not(.hidden)) .top .kulshi-home-heading{display:none!important}
