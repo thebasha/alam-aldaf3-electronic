@@ -16,7 +16,11 @@ test("private social hub is mounted as a personal-profile feature and documented
 
 test("private social client reads only uid-scoped private collections and does not write credentials", () => {
   assert.match(moduleSource, /collection\("privateSocialAccounts"\)\.doc\(user\.uid\)/);
-  assert.match(moduleSource, /collection\("privateSocialPosts"\)\.doc\(user\.uid\)/);
-  assert.doesNotMatch(moduleSource, /setDoc\(|addDoc\(|updateDoc\(|accessToken|refreshToken/);
+  assert.match(moduleSource, /indexedDB\.open\(localDbName, 1\)/);
+  assert.match(moduleSource, /function shareDraft\(\)/);
+  assert.match(moduleSource, /window\.confirm\(/);
+  assert.match(moduleSource, /navigator\.share/);
+  assert.doesNotMatch(moduleSource, /collection\("privateSocialPosts"\)/);
+  assert.doesNotMatch(moduleSource, /setDoc\(|addDoc\(|updateDoc\(|accessToken|refreshToken|collection\("privateSocialPosts"\)/);
   assert.match(css, /\.kulshi-private-social/);
 });
