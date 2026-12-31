@@ -30,7 +30,7 @@ jobs:
         run: npm run test:ui
 
       - name: Run Firestore and Storage security rules tests
-        run: npx firebase emulators:exec --project demo-kulshi-private-social --only firestore,storage "npm run test:rules"
+        run: npx firebase emulators:exec --project demo-alam-aldaf3-electronic --only firestore,storage "npm run test:rules"
 
       - name: Build web bundles and prepare Android web assets
         run: |
