@@ -1,5 +1,5 @@
 {
-  "versionCode": 1264,
-  "versionName": "1.0.1264",
-  "note": "OTA compatibility target for the currently distributed Android app. Change only after a newer native binary has actually been released to users."
+  "versionCode": 1266,
+  "versionName": "1.0.1266",
+  "note": "One-time migration release. Install the signed 1266 APK once; subsequent compatible web-only updates use OTA."
 }
