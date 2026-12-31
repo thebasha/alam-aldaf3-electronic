@@ -40,14 +40,9 @@ service firebase.storage {
       allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
     }
     // Private social media is strictly owner-only. Admin claims do not grant read access.
+    // Social posts and images are stored on the owner's device, never in Firebase Storage.
     match /private-social/{uid}/{allPaths=**} {
-      allow read: if signedIn() && request.auth.uid == uid;
-      allow create, update: if signedIn()
-        && request.auth.uid == uid
-        && request.resource.size > 0
-        && request.resource.size < 50 * 1024 * 1024
-        && request.resource.contentType.matches('(image/(jpeg|png|webp)|video/(mp4|webm|quicktime))');
-      allow delete: if signedIn() && request.auth.uid == uid;
+      allow read, write: if false;
     }
 
     // Friday Market media: signed-in members may view; owners upload/delete their own media and admins can delete any.
