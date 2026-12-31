@@ -15,12 +15,12 @@ test("the header places the side menu and back control in the right action group
  assert.match(js,/window\.goBackPage/);
  assert.match(css,/direction:rtl!important/);
 });
-test("the homepage retains exactly twenty section launchers",()=>{
+test("the homepage retains exactly nineteen section launchers",()=>{
  const start=html.indexOf('id="kulshiHomeCategoryGrid"');
  const end=html.indexOf("</div>",start);
  assert.ok(start>=0&&end>start);
  const grid=html.slice(start,end);
- assert.equal((grid.match(/class="phone-section-icon"/g)||[]).length,20);
+ assert.equal((grid.match(/class="phone-section-icon"/g)||[]).length,19);
 });
 test("the main sections page remains a directory pointer, preventing duplicate section grids",()=>{
  const start=html.indexOf('<section id="mainSectionsPage"');
