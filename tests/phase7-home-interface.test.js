@@ -25,7 +25,7 @@ test("the homepage remains the sole owner of the nineteen homepage section launc
 
 test("the legacy horizontal category rail stays hidden while the canonical four-column grid remains visible", () => {
   assert.match(approved, /if\(rail\)rail\.remove\(\)/);
-  assert.match(approvedCss, /#appView #home #kulshiHomeSubcategoryRail\{display:none!important\}/);
+  assert.doesNotMatch(approvedCss, /#appView #home #kulshiHomeSubcategoryRail\s*\{/);
   assert.match(approvedCss, /#appView #home #kulshiHomeCategoryGrid\{display:grid!important;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)!important/);
 });
 
@@ -98,4 +98,12 @@ test("legacy service rail is removed while the canonical shortcuts and financial
     assert.ok(html.includes(label), "missing financial service in the side drawer: " + label);
   }
   assert.match(html, /class="kulshi-drawer-group"><h3>الخدمات المالية والرقمية<\/h3>/);
+});
+
+
+test("legacy injected dashboard cannot recreate duplicate homepage shortcuts or reorder the ad area", () => {
+  const refresh = readFileSync("kulshi-refresh.js", "utf8");
+  assert.doesNotMatch(refresh, /kulshiHomeDashboard/);
+  assert.doesNotMatch(refresh, /function start\(\)\{installHome\(\)/);
+  assert.match(refresh, /function start\(\)\{installScanner\(\);installOfficialNavigation\(\);installStorefront\(\);\}/);
 });
