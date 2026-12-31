@@ -153,6 +153,20 @@ service cloud.firestore {
           ));
     }
 
+    function traderListingSectionAllowed(profile) {
+      let activity = profile.get('businessActivity', '');
+      let section = request.resource.data.section;
+      return (activity == 'هواتف وإكسسوارات' && section in ['accessories', 'spare_parts'])
+        || (activity == 'مواد غذائية' && section == 'food')
+        || (activity == 'مواد إنشائية' && section == 'construction')
+        || (activity == 'بطاقات وأرصدة وخدمات رقمية' && section in ['cards', 'games', 'telecom', 'internet'])
+        || (activity == 'ملابس ومنزل' && section in ['property', 'other'])
+        || (activity == 'سيارات وقطع غيار' && section == 'vehicles')
+        || (activity == 'الطاقة الشمسية والكهربائيات' && section in ['electrical', 'solar_energy'])
+        || (activity == 'مستحضرات التجميل' && section == 'cosmetics')
+        || (activity == 'أخرى' && section == 'other');
+    }
+
     function validListing() {
       return request.resource.data.keys().hasOnly([
         'ownerUid', 'sellerName', 'sellerUsername', 'sellerRole', 'priceKind', 'section', 'category', 'sparePartCategory', 'phoneModel', 'title', 'description', 'barcode', 'priceIQD',
@@ -171,7 +185,8 @@ service cloud.firestore {
       && request.resource.data.sellerRole == (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountType in ['trader', 'office'] ? get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountType : 'consumer')
       && request.resource.data.priceKind == (request.resource.data.sellerRole == 'trader' ? 'wholesale' : 'retail')
       && (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountType in ['trader', 'office'] ? hasValidTraderSubscription(request.auth.uid) : true)
-      && request.resource.data.section in ['accessories', 'spare_parts', 'phones', 'cards', 'games', 'telecom', 'internet', 'property', 'vehicles', 'pets', 'food', 'construction', 'other']
+      && (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountType != 'trader' || traderListingSectionAllowed(get(/databases/$(database)/documents/users/$(request.auth.uid)).data))
+      && request.resource.data.section in ['accessories', 'spare_parts', 'phones', 'cards', 'games', 'telecom', 'internet', 'property', 'vehicles', 'pets', 'food', 'construction', 'electrical', 'solar_energy', 'cosmetics', 'other']
       && request.resource.data.category is string
       && request.resource.data.category.size() <= 60
       && request.resource.data.title is string
