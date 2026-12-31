@@ -161,7 +161,7 @@ function ensureManager(){
        const now=firebase.firestore.FieldValue.serverTimestamp();
        tx.set(balanceRef,{uid:p.uid,balancePoints:old+pack.points,totalGrantedPoints:(Number(balanceSnap.data()?.totalGrantedPoints)||0)+pack.points,updatedAt:now},{merge:true});
        tx.set(ledgerRef,{uid:p.uid,type:"card_purchase_credit",points:pack.points,amountEquivalentIQD:pack.points*250,balanceAfterPoints:old+pack.points,purchaseId:doc.id,priceIQD:pack.priceIQD,createdAt:now});
-       tx.create(refRef,{purchaseId:doc.id,uid:p.uid,reference:receivedReference.trim(),confirmedBy:uid(),createdAt:now});
+       tx.set(refRef,{purchaseId:doc.id,uid:p.uid,reference:receivedReference.trim(),confirmedBy:uid(),createdAt:now});
        tx.update(purchaseRef,{status:"approved",receivedAmountIQD:amount,receivedReference:receivedReference.trim(),reviewedBy:uid(),reviewedAt:now});
       });
       alert("تم تأكيد الاستلام وإضافة النقاط.");
