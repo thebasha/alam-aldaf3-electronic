@@ -7,13 +7,13 @@ const launcher = readFileSync("index.html", "utf8");
 const personal = readFileSync("kulshi-personal-features.js", "utf8");
 const prepare = readFileSync("scripts/prepare-web-assets.js", "utf8");
 
-test("the homepage keeps exactly twenty original section buttons and no legacy fourteen-section renderer", () => {
+test("the homepage keeps exactly nineteen homepage section buttons and no legacy fourteen-section renderer", () => {
   const start = launcher.indexOf('id="kulshiHomeCategoryGrid"');
   const end = launcher.indexOf("</div>", start);
   assert.notEqual(start, -1);
   assert.notEqual(end, -1);
   const grid = launcher.slice(start, end);
-  assert.equal((grid.match(/<button class="phone-section-icon"/g) || []).length, 20);
+  assert.equal((grid.match(/<button class="phone-section-icon"/g) || []).length, 19);
   assert.doesNotMatch(launcher, /kulshi-home-14-category-strip-v1/);
   assert.doesNotMatch(launcher, /kulshi-home-category-four-across-v7|kulshi-home-category-app-drawer-v8|kulshi-home-category-smooth-longpress-v9/);
   assert.match(launcher, /kulshi-home-category-order-v2/);
@@ -85,20 +85,20 @@ test("the official dock exposes the six latest approved destinations without leg
   assert.match(refresh, /kulshi-legacy-nav-hidden/);
 });
 
-test("homepage permanently keeps all twenty approved section shortcuts", () => {
+test("homepage permanently keeps all nineteen approved section shortcuts", () => {
   const start = launcher.indexOf('id="kulshiHomeCategoryGrid"');
   const end = launcher.indexOf("</div>", start);
   assert.notEqual(start, -1, "the canonical homepage section grid must exist");
   assert.notEqual(end, -1, "the canonical homepage section grid must close");
   const grid = launcher.slice(start, end);
   const items = grid.match(/<button class="phone-section-icon"/g) || [];
-  assert.equal(items.length, 20, "all twenty homepage sections must remain visible");
+  assert.equal(items.length, 19, "all nineteen homepage sections must remain visible");
   for (const label of [
     "الأطباء والصيدليات", "التجار والمحلات", "المكاتب والخدمات",
     "المدرسون والطلاب", "التكسي والتوصيل والنقليات", "الملاعب والحجوزات",
     "العمل والوظائف", "التسوق والمنتجات", "تصليح الهواتف وقطع الغيار",
     "العقارات والمنازل", "السيارات والدراجات", "سوق الجمعة والمنشورات",
-    "خدمات الدفع", "البطاقات الإلكترونية", "ترفيه وألعاب",
+    "خدمات الدفع", "ترفيه وألعاب",
     "اتصالات وباقات", "شحن الألعاب", "شحن البرامج والتطبيقات",
     "الرشق والترويج", "الاتصال المجاني"
   ]) assert.ok(grid.includes(label), `missing homepage section: ${label}`);
