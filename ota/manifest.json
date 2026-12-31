@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "enabled": false,
   "appId": "com.alamaldaf3.electronic",
-  "nativeVersionCode": 1,
+  "nativeVersionCode": 1266,
   "bundleId": "",
   "bundleUrl": "",
   "sha256": "",
-  "releaseNotes": "التحديثات الداخلية متوقفة إلى حين تثبيت نسخة Android التي تحتوي على محرك التحديث واختبارها."
+  "releaseNotes": "التحديثات الداخلية متوقفة إلى حين تثبيت نسخة Android 1.0.1266 والتحقق من التوقيع والتوافق على جهاز فعلي."
 }
