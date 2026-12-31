@@ -29,9 +29,6 @@
       .kulshi-login-v4-brand h1 span{color:#ffd22e}
       .kulshi-login-v4-brand p{font-size:14px;font-weight:700;margin:4px 0 0;color:#e7f3ff}
       .kulshi-login-v4-slogan{display:inline-block;margin:12px auto 13px;padding:8px 18px;border-radius:30px;background:linear-gradient(180deg,#ffe66b,#ffc51b);color:#092d67;font-size:14px;font-weight:900;box-shadow:0 3px 0 #bd8510}
-      .kulshi-login-v4-services{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
-      .kulshi-login-v4-services span{display:flex;min-height:66px;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px 4px;border:1px solid #8bc8ff66;border-radius:13px;background:#ffffff18;color:#fff;font-size:11px;font-weight:800;line-height:1.35}
-      .kulshi-login-v4-services b{font-size:22px;line-height:1.2}
       .kulshi-login-v4-card{margin-top:12px!important;padding:clamp(16px,4vw,25px)!important;border:1px solid #c4d9f5!important;border-radius:24px!important;background:linear-gradient(160deg,#fff,#edf4ff)!important;color:#092b61!important;box-shadow:0 14px 34px #001c4b55!important}
       .kulshi-login-v4-card .auth-title h2{color:#073c91!important;font-size:25px!important;font-weight:900!important}
       .kulshi-login-v4-card .auth-title p{color:#405b7e!important}
@@ -46,13 +43,6 @@
       .kulshi-login-v4-card .auth-provider{width:48px!important;height:48px!important;min-height:48px!important;border-radius:50%!important;display:grid!important;place-items:center!important}
       .kulshi-login-v4-card .auth-provider svg{width:25px!important;height:25px!important}
       .kulshi-login-v4-card #authMessage{background:#eaf3ff!important;color:#123d75!important;border:1px solid #c3d8f3!important}
-      .kulshi-login-v4-update{margin-top:11px;padding:11px 13px;border:1px solid #7fb4ff;border-radius:15px;background:linear-gradient(110deg,#062d70,#074aa2);color:#fff;text-align:center}
-      .kulshi-login-v4-update strong{display:block;color:#ffdc42;font-size:14px}
-      .kulshi-login-v4-update span{display:block;margin-top:3px;color:#e6f2ff;font-size:11px}
-      .kulshi-login-v4-benefits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:9px;padding:10px 7px;border:1px solid #78a9eb;border-radius:15px;background:#e7f0ff;color:#0a3476}
-      .kulshi-login-v4-benefits span{text-align:center;font-size:10px;font-weight:800;line-height:1.4}
-      .kulshi-login-v4-benefits b{display:block;font-size:19px;margin-bottom:2px}
-      @media(max-width:390px){.kulshi-login-v4-header{padding:14px 10px 11px}.kulshi-login-v4-brand img{width:52px;height:52px}.kulshi-login-v4-brand h1{font-size:25px}.kulshi-login-v4-services span{font-size:9px;min-height:59px}.kulshi-login-v4-services b{font-size:19px}.kulshi-login-v4-card{padding:14px!important}.kulshi-login-v4-benefits span{font-size:9px}}
     `;
     document.head.appendChild(style);
 
