@@ -62,6 +62,11 @@ test("promotion and free-calling remain available in the horizontal rail", () =>
 
 test("digital service rail remains complete without duplicating main home sections", () => {
   assert.match(html, /id="kulshiHomeSubcategoryRail"/);
+  const railStart = html.indexOf("const items=[", html.indexOf("kulshiHomeSubcategoryTrack") - 10000);
+  const railEnd = html.indexOf("];", railStart);
+  assert.ok(railStart >= 0 && railEnd > railStart);
+  const railItems = html.slice(railStart, railEnd);
+  assert.equal([...railItems.matchAll(/\\{id:"/g)].length, 14);
   for (const id of ["cards","entertainment","telecom","digital","game-topup","apps","google-play","app-store","mobile-recharge","zain-cash","mastercard","global-earnings"]) {
     assert.ok(html.includes('id:"' + id + '"'), "missing digital service rail item " + id);
   }
