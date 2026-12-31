@@ -15,10 +15,10 @@ function showUpdateReadyNotice() {
     "display:flex", "align-items:center", "gap:10px"
   ].join(";");
   const message = document.createElement("span");
-  message.textContent = "تم تنزيل التحديث والتحقق منه. سيُفعّل تلقائياً عند فتح التطبيق القادم، دون حذف بياناتك أو إعادة تثبيته.";
+  message.textContent = "يوجد تحديث جديد وتم تنزيله والتحقق منه. تنبيه: عند إغلاق التطبيق وفتحه مجدداً سيُطبّق التحديث وقد يتوقف التطبيق ويُعاد تشغيله لفترة قصيرة. لن تُحذف بياناتك. يمكنك إغلاق هذا التنبيه والمتابعة الآن.";
   const close = document.createElement("button");
   close.type = "button";
-  close.textContent = "إغلاق";
+  close.textContent = "متابعة الآن";
   close.setAttribute("aria-label", "إغلاق إشعار التحديث");
   close.style.cssText = "border:0;border-radius:9px;padding:7px 10px;background:#d8f3df;color:#174b2b;font-weight:700";
   close.addEventListener("click", () => notice.remove(), { once: true });
