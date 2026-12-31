@@ -1,0 +1,50 @@
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const root = path.join(__dirname, "..");
+const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+const smartSearch = fs.readFileSync(path.join(root, "kulshi-smart-search.js"), "utf8");
+const jobs = fs.readFileSync(path.join(root, "kulshi-jobs-page.js"), "utf8");
+
+function homeGrid() {
+  const match = html.match(/<div class="phone-section-grid kulshi-phone-launcher" id="kulshiHomeCategoryGrid"[^>]*>[\s\S]*?<\/div>/);
+  assert.ok(match, "the homepage must contain its canonical section grid");
+  return match[0];
+}
+
+test("homepage has exactly 20 canonical sections and puts taxi and orders first", () => {
+  const grid = homeGrid();
+  const buttons = [...grid.matchAll(/<button class="phone-section-icon"[^>]*onclick="([^"]+)"[^>]*>[\s\S]*?<b>([^<]+)<\/b>[\s\S]*?<\/button>/g)];
+  assert.equal(buttons.length, 20);
+  assert.match(buttons[0][1], /showPage\('transport'\)/);
+  assert.match(buttons[0][2], /تكسي وتوصيل/);
+  assert.match(buttons[1][1], /showPage\('orders'\)/);
+  assert.match(buttons[1][2], /الطلبات/);
+});
+
+test("restored sections point to existing pages or existing feature entry points", () => {
+  const grid = homeGrid();
+  for (const page of ["transport", "orders", "customer-ads", "doctorDirectoryPage", "profile", "stadiumsPage", "pharmacyDirectoryPage", "medicalRequestsPage", "spareParts", "fridayMarketPage"]) {
+    assert.match(html, new RegExp('<section id="' + page + '"'));
+  }
+  assert.match(html, /function\s+openCommunityListings|window\.openCommunityListings/);
+  assert.match(jobs, /openKulshiJobsPage/);
+  assert.match(html, /function\s+openService|openService\s*=/);
+  assert.match(grid, /window\.KulshiSmartSearch&&window\.KulshiSmartSearch\.open\(\)/);
+  assert.match(smartSearch, /window\.KulshiSmartSearch=\{searchText,searchImage,open/);
+});
+
+test("electrical and solar category can be opened from the homepage shortcut", () => {
+  assert.match(homeGrid(), /data-home-cat=electrical/);
+  assert.match(html, /data-home-cat="electrical"/);
+});
+
+test("digital service rail remains available and the sections directory has no duplicate grid", () => {
+  assert.match(html, /id="kulshiHomeSubcategoryRail"/);
+  const directory = html.match(/<section id="mainSectionsPage"[^>]*>[\s\S]*?<\/section>/);
+  assert.ok(directory);
+  assert.doesNotMatch(directory[0], /phone-section-icon|main-sections-grid/);
+});
