@@ -17,6 +17,10 @@ function ruleBlock(name, next) {
   return rules.slice(start, end < 0 ? rules.length : end);
 }
 
+test("points manager UI parses as valid JavaScript", () => {
+  assert.doesNotThrow(() => new Function(ui));
+});
+
 test("points packages preserve the approved values and 250 IQD accounting unit", () => {
   assert.match(ui, /points_5/);
   assert.match(ui, /points:5,priceIQD:5500/);
