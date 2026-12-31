@@ -13,7 +13,6 @@
 #appView #home .kulshi-frame-actions .kulshi-frame-social,#appView #home .kulshi-frame-actions .kulshi-frame-call{display:none!important}
 #appView #home .kulshi-frame-bell{display:grid!important;place-items:center!important;width:40px!important;height:40px!important;border:1px solid #ffffff55!important;border-radius:11px!important;background:#ffffff16!important;color:#fff!important;font-size:20px!important}
 #appView #home .kulshi-frame-notifications{top:48px!important;left:0!important}
-#appView #home #kulshiHomeSubcategoryRail{display:none!important}
 #appView #home .kulshi-sections-box{margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
 #appView #home #kulshiHomeCategoryGrid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-flow:row!important;grid-template-rows:none!important;gap:9px!important;width:100%!important;margin:0!important;padding:12px 0 6px!important;direction:rtl!important}
 #appView #home #kulshiHomeCategoryGrid>.phone-section-icon{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:7px!important;min-width:0!important;min-height:104px!important;height:auto!important;padding:9px 4px!important;border:1px solid #e1e4ec!important;border-radius:15px!important;background:linear-gradient(155deg,#fff,#f0eff7)!important;color:var(--ky-ink)!important;box-shadow:0 3px 10px #1a21400d!important;text-align:center!important}
@@ -41,7 +40,7 @@
 #appView #store #homeListingTabs{display:flex!important;flex-wrap:nowrap!important;gap:7px!important;overflow-x:auto!important;overflow-y:hidden!important;margin:8px 0 10px!important;padding:5px 1px 9px!important;direction:rtl!important;scrollbar-width:thin!important;-webkit-overflow-scrolling:touch!important}
 #appView #store #homeListingTabs button{flex:0 0 auto!important;min-width:max-content!important;padding:8px 13px!important;border:1px solid #d8d0e7!important;border-radius:999px!important;background:#fff!important;color:#49345f!important;font-size:11px!important;font-weight:800!important}
 #appView #store #homeListingTabs button.active{border-color:#7040b5!important;background:#7040b5!important;color:#fff!important}
-#appView #store #homeCustomerListings{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+#appView #store #homeCustomerListings{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px!important}
 #appView #store #homeCustomerListings .store-item{min-width:0!important}
 #appView #customer-ads #homeListingTabs,#appView #customer-ads #homeCustomerListings{display:none!important}
 #appView .page:not(#home) .kulshi-app-promo-banner,#appView .page:not(#home) .kulshi-member-ads{display:none!important}
