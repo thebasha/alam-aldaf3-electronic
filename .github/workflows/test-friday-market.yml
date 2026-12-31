@@ -2,7 +2,7 @@ name: Test Firestore and Storage security rules
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, fix/original-gradual-comprehensive-repair-2026-12-31]
     paths:
       - 'firestore.rules'
       - 'storage.rules'
