@@ -56,3 +56,17 @@ test("fare offers are readable only by the request customer and the offering pro
   }));
   await assertFails(updateDoc(doc(customer, offerPath), { fareIQD: 1 }));
 });
+
+
+test("transport provider fee settings are visible only to admins and remain server-write-only", async () => {
+  await env.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(), "transportProviderSettings/main"), {
+      feeIQD: 500, updatedBy: "admin-1"
+    });
+  });
+  const member = env.authenticatedContext("member-1").firestore();
+  const admin = env.authenticatedContext("admin-1", { admin: true }).firestore();
+  await assertFails(getDoc(doc(member, "transportProviderSettings/main")));
+  await assertSucceeds(getDoc(doc(admin, "transportProviderSettings/main")));
+  await assertFails(setDoc(doc(admin, "transportProviderSettings/main"), { feeIQD: 1 }));
+});
