@@ -15,11 +15,13 @@
   if(social&&social.parentElement!==cluster)cluster.appendChild(social);
   let actions=row.querySelector(".kulshi-header-actions");
   if(!actions){actions=document.createElement("div");actions.className="kulshi-header-actions";row.appendChild(actions);}
+  // The inline canonical header arranger owns the drawer's placement.
+  // Keep this script limited to header actions; moving the drawer here would
+  // compete with the home-frame and canonical header observers.
   const menu=$("bashaSideTools");
   if(menu){
    menu.classList.add("kulshi-header-menu");
    const toggle=$("bashaMenuToggle");if(toggle)toggle.classList.add("kulshi-header-menu-button");
-   if(menu.parentElement!==actions)actions.appendChild(menu);
   }
   let back=$("kulshiHeaderBack");
   if(!back){back=document.createElement("button");back.type="button";back.id="kulshiHeaderBack";back.textContent="→";back.setAttribute("aria-label","رجوع إلى الصفحة السابقة");back.title="رجوع";actions.appendChild(back);
