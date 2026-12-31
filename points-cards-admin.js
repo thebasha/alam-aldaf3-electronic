@@ -38,12 +38,12 @@ function ensureShop(){
  panel.append(node("h3","","🎟️ بطاقات نقاط وعمولات كلشي يمك"));
  panel.append(node("p","muted","كل نقطة تساوي 250 د.ع. النقاط مخصصة لرسوم التطبيق والعمولات والاشتراكات المشمولة فقط، وليست رصيداً نقدياً ولا يمكن تحويلها أو شراء منتجات الأعضاء بها."));
  const balance=node("p","notice","رصيد نقاطك: جارٍ التحميل…");balance.id="kulshiPointsBalance";panel.append(balance);
- const grid=node("div","points-pack-grid");let selected=PACKS[0],prices={...DEFAULT_PRICES};
+ const grid=node("div","points-pack-grid");let selected=PACKS[0],prices={...DEFAULT_PRICES},pricesLoaded=false;
  const renderPacks=()=>{grid.textContent="";PACKS.forEach(pack=>{const b=node("button","points-pack");b.type="button";b.dataset.pack=pack.id;b.setAttribute("aria-pressed",String(pack===selected));b.append(node("span","",pack.label),node("small","",money(prices[pack.id])));b.addEventListener("click",()=>{selected=pack;grid.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.pack===pack.id)));});grid.append(b);});};renderPacks();
  panel.append(grid);
  panel.append(node("p","muted","بعد تحويل مبلغ البطاقة إلى حساب متجر الباشا المعتمد في SuperQi، أدخل مرجع العملية. لا تُمنح النقاط إلا بعد مراجعة المدير وتأكيد وصول المبلغ فعلياً."));
  const ref=node("input");ref.id="kulshiPointsPaymentReference";ref.maxLength=120;ref.placeholder="مرجع عملية SuperQi";ref.autocomplete="off";panel.append(ref);
- const submit=node("button","primary full","إرسال طلب شراء البطاقة");submit.type="button";panel.append(submit);
+ const submit=node("button","primary full","إرسال طلب شراء البطاقة");submit.type="button";submit.disabled=true;panel.append(submit);
  const note=node("p","muted","تنبيه: شراء النقاط وإضافتها بعد التحقق متاحان عبر المراجعة اليدوية. استخدامها للخصم التلقائي من الرسوم لم يُفعّل بعد، حفاظاً على أمان العمليات إلى حين توفر خدمة خلفية موثوقة.");note.id="kulshiPointsSpendingNotice";panel.append(note);
  const status=node("p","muted","");status.id="kulshiPointsPurchaseStatus";status.setAttribute("aria-live","polite");panel.append(status);
  const history=node("div","list");history.id="kulshiPointsHistory";panel.append(history);wallet.append(panel);
@@ -56,18 +56,19 @@ function ensureShop(){
     d.collection("pointsCardPurchases").where("uid","==",uid()).orderBy("createdAt","desc").limit(10).get()
    ]);
    const points=bal.exists?Number(bal.data().balancePoints||0):0;
-   const priceSnap=await d.collection("appSettings").doc("pointsCardPricing").get();prices={...DEFAULT_PRICES,...(priceSnap.exists?priceSnap.data():{})};renderPacks();
+   const priceSnap=await d.collection("appSettings").doc("pointsCardPricing").get();prices={...DEFAULT_PRICES,...(priceSnap.exists?priceSnap.data():{})};pricesLoaded=true;renderPacks();submit.disabled=false;
    balance.textContent="رصيد نقاطك: "+points+" نقطة · القيمة المحاسبية للرسوم: "+money(points*250);
    history.textContent="";
    purchases.docs.forEach(doc=>{const p=doc.data(),row=node("div","kulshi-manager-member");row.append(node("b","",Number(p.points||0)+" نقاط · "+money(p.priceIQD)),node("small","","الحالة: "+({pending_review:"بانتظار تأكيد الاستلام",approved:"تمت الموافقة وإضافة النقاط",rejected:"مرفوض"}[p.status]||p.status)));history.append(row);});
    (ledger.docs||[]).slice(0,5).forEach(doc=>{const x=doc.data(),row=node("div","kulshi-manager-member");row.append(node("small","",(x.type==="card_purchase_credit"?"إضافة بطاقة":"حركة نقاط")+" · "+Number(x.points||0)+" نقطة"));history.append(row);});
-  }catch(e){balance.textContent=e.message||"تعذر تحميل رصيد النقاط.";}
+  }catch(e){balance.textContent=e.message||"تعذر تحميل رصيد النقاط.";submit.disabled=true;}
  }
  submit.addEventListener("click",async()=>{
   submit.disabled=true;status.textContent="جارٍ تسجيل طلب البطاقة…";
   try{
    const paymentReference=ref.value.trim();if(paymentReference.length<3)throw new Error("أدخل مرجع عملية SuperQi أولاً.");
    if(!uid())throw new Error("سجّل الدخول أولاً.");
+   if(!pricesLoaded)throw new Error("انتظر تحميل أسعار البطاقات أولاً.");
    const pack=selected;
    const doc=await db().collection("pointsCardPurchases").add({uid:uid(),packageId:pack.id,points:pack.points,priceIQD:prices[pack.id],currency:"IQD",paymentMethod:"superqi",paymentReference,status:"pending_review",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
    status.textContent="تم تسجيل طلب البطاقة "+doc.id.slice(0,10)+". ستضاف النقاط بعد تأكيد المدير استلام المبلغ.";
@@ -75,6 +76,7 @@ function ensureShop(){
   }catch(e){status.textContent=e.message||"تعذر إرسال الطلب.";}
   finally{submit.disabled=false;}
  });
+ window.kulshiRefreshPointsCardShop=refresh;
  refresh();
 }
 function normalizeRole(value){
@@ -195,7 +197,7 @@ function ensureManager(){
 function start(){if(!window.firebase||!firebase.apps||!firebase.apps.length)return;style();ensureShop();ensureManager();}
 function boot(){
  start();
- if(window.firebase&&firebase.auth)firebase.auth().onAuthStateChanged(()=>start());
+ if(window.firebase&&firebase.auth)firebase.auth().onAuthStateChanged(()=>{start();if(window.kulshiRefreshPointsCardShop)window.kulshiRefreshPointsCardShop();});
  const observer=new MutationObserver(()=>{ensureShop();ensureManager();});
  if(document.body)observer.observe(document.body,{childList:true,subtree:true});
  window.addEventListener("pageshow",start);
