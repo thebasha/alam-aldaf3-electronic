@@ -37,7 +37,7 @@ jobs:
           OTA_NATIVE_VERSION_CODE="$OTA_NATIVE_VERSION_CODE" npm run package:ota
         env:
           OTA_NATIVE_VERSION_CODE: ${{ steps.ota-version.outputs.code }}
-          OTA_ENABLED: 'true'
+          OTA_ENABLED: 'false'
 
       - name: Verify the OTA manifest matches the currently distributed Android binary
         run: |
@@ -45,8 +45,9 @@ jobs:
           const fs = require('node:fs');
           const manifest = JSON.parse(fs.readFileSync('ota/manifest.json', 'utf8'));
           const expected = Number(process.env.OTA_NATIVE_VERSION_CODE);
-          if (manifest.enabled !== true || manifest.nativeVersionCode !== expected || expected < 3) {
-            throw new Error(`OTA manifest/native version mismatch: enabled=${manifest.enabled}, manifest=${manifest.nativeVersionCode}, expected=${expected}`);
+          const expectedEnabled = String(process.env.OTA_EXPECT_ENABLED || "false").toLowerCase() === "true";
+          if (manifest.enabled !== expectedEnabled || manifest.nativeVersionCode !== expected || expected < 3) {
+            throw new Error(`OTA manifest/native version mismatch: enabled=${manifest.enabled}, expectedEnabled=${expectedEnabled}, manifest=${manifest.nativeVersionCode}, expected=${expected}`);
           }
           if (!/^[a-f0-9]{40}$/i.test(manifest.bundleId) || !/^[a-f0-9]{64}$/i.test(manifest.sha256)) {
             throw new Error('OTA manifest is missing a valid bundle ID or SHA-256 checksum.');
@@ -55,6 +56,7 @@ jobs:
           NODE
         env:
           OTA_NATIVE_VERSION_CODE: ${{ steps.ota-version.outputs.code }}
+          OTA_EXPECT_ENABLED: 'false'
 
       - name: Authenticate to the existing Firebase project
         uses: google-github-actions/auth@v2
@@ -67,19 +69,42 @@ jobs:
       - name: Verify the deployed manifest and downloadable bundle
         env:
           OTA_NATIVE_VERSION_CODE: ${{ steps.ota-version.outputs.code }}
+          OTA_EXPECT_ENABLED: 'false'
         run: |
-          curl --fail --silent --show-error --retry 3 --retry-delay 2 --max-time 30 \
-            https://alam-aldaf3-electronic-922f5.web.app/ota/manifest.json \
-            --output /tmp/kulshi-ota-manifest.json
+          for attempt in $(seq 1 10); do
+            curl --fail --silent --show-error --max-time 30 \
+              https://alam-aldaf3-electronic-922f5.web.app/ota/manifest.json \
+              --output /tmp/kulshi-ota-manifest.json || true
+            if node - <<'NODE'
+          const fs = require('node:fs');
+          try {
+            const manifest = JSON.parse(fs.readFileSync('/tmp/kulshi-ota-manifest.json', 'utf8'));
+            const expected = Number(process.env.OTA_NATIVE_VERSION_CODE);
+            if (manifest.enabled === false && manifest.nativeVersionCode === expected) process.exit(0);
+          } catch (_) {}
+          process.exit(1);
+          NODE
+            then
+              break
+            fi
+            sleep 3
+          done
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const manifest = JSON.parse(fs.readFileSync('/tmp/kulshi-ota-manifest.json', 'utf8'));
+          const expected = Number(process.env.OTA_NATIVE_VERSION_CODE);
+          if (manifest.enabled !== false || manifest.nativeVersionCode !== expected) {
+            throw new Error(`Deployed manifest mismatch: enabled=${manifest.enabled}, version=${manifest.nativeVersionCode}, expected disabled/version ${expected}.`);
+          }
+          if (!/^[a-f0-9]{40}$/i.test(manifest.bundleId) || !/^[a-f0-9]{64}$/i.test(manifest.sha256)) {
+            throw new Error('Deployed OTA bundle metadata is incomplete.');
+          }
+          NODE
           BUNDLE_URL="$(node -p "JSON.parse(require('fs').readFileSync('/tmp/kulshi-ota-manifest.json','utf8')).bundleUrl")"
           EXPECTED_SHA="$(node -p "JSON.parse(require('fs').readFileSync('/tmp/kulshi-ota-manifest.json','utf8')).sha256")"
-          ACTUAL_VERSION="$(node -p "JSON.parse(require('fs').readFileSync('/tmp/kulshi-ota-manifest.json','utf8')).nativeVersionCode")"
-          ENABLED="$(node -p "JSON.parse(require('fs').readFileSync('/tmp/kulshi-ota-manifest.json','utf8')).enabled")"
-          test "$ENABLED" = "true"
-          test "$ACTUAL_VERSION" = "$OTA_NATIVE_VERSION_CODE"
           curl --fail --silent --show-error --retry 3 --retry-delay 2 --max-time 120 \
             "$BUNDLE_URL" --output /tmp/kulshi-ota-bundle.zip
           ACTUAL_SHA="$(sha256sum /tmp/kulshi-ota-bundle.zip | cut -d ' ' -f 1)"
           test "$ACTUAL_SHA" = "$EXPECTED_SHA"
           unzip -tq /tmp/kulshi-ota-bundle.zip
-          echo "Deployed OTA manifest and ZIP verified for Android version $ACTUAL_VERSION."
+          echo "Deployed OTA bundle verified for Android version $OTA_NATIVE_VERSION_CODE; OTA remains disabled pending device compatibility verification."
