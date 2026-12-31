@@ -24,7 +24,7 @@ test("the homepage remains the sole owner of the twenty original section launche
 });
 
 test("the legacy horizontal category rail stays hidden while the canonical four-column grid remains visible", () => {
-  assert.match(approved, /rail\.hidden=true/);
+  assert.match(approved, /if\(rail\)rail\.remove\(\)/);
   assert.match(approvedCss, /#appView #home #kulshiHomeSubcategoryRail\{display:none!important\}/);
   assert.match(approvedCss, /#appView #home #kulshiHomeCategoryGrid\{display:grid!important;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)!important/);
 });
@@ -88,4 +88,14 @@ test("login stays focused: no stale dated update banner or duplicate service/ben
   assert.match(html, /id="username"/);
   assert.match(html, /id="password"/);
   assert.match(html, /id="togglePasswordBtn"/);
+});
+
+
+test("legacy service rail is removed while the canonical shortcuts and financial drawer entries remain", () => {
+  assert.match(approved, /if\(rail\)rail\.remove\(\)/);
+  assert.match(html, /id="kulshiHomeCategoryGrid"/);
+  for (const label of ["سحب الأرباح", "طلبات التحويل والطلبات", "الخدمات الرقمية والعروض", "البطاقات الإلكترونية"]) {
+    assert.ok(html.includes(label), "missing financial service in the side drawer: " + label);
+  }
+  assert.match(html, /class="kulshi-drawer-group"><h3>الخدمات المالية والرقمية<\/h3>/);
 });
