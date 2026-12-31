@@ -1094,6 +1094,7 @@ body:has(#loginView:not(.hidden)) .auth-message{color:#e4d6b8}
 @media(min-width:700px){#appView .community-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important}}
 </style>
 <link rel="stylesheet" href="./kulshi-home-frame.css?v=20261226-1">
+<link rel="stylesheet" href="./kulshi-original-ui-repair.css?v=20261231">
 </head>
 <body>
 <style id="sadaqa-shortcut-style">
@@ -1962,7 +1963,19 @@ $("listingLocationPrecision").addEventListener("change",()=>{pendingListingLocat
 $("locationSharingEnabled").addEventListener("change",e=>{
  if(!e.target.checked){$("listingShareLocation").checked=false;pendingListingLocation=null;$("listingLocationState").textContent="مشاركة الموقع متوقفة من إعدادات حسابك.";}
 });
-let approvedListingsUnsubscribe=[];
+function listingImageValue(value){
+  if(typeof value==="string"&&value.trim())return value.trim();
+  if(value&&typeof value==="object")return String(value.url||value.src||value.data||value.downloadURL||"").trim();
+  return "";
+ }
+ function resolveListingImages(item){
+  const raw=[...(Array.isArray(item.imageDataList)?item.imageDataList:[]),...(Array.isArray(item.images)?item.images:[]),item.imageData,item.imageUrl,item.image,item.photoURL];
+  const seen=new Set(),out=[];
+  raw.forEach(value=>{const src=listingImageValue(value);if(src&&!seen.has(src)){seen.add(src);out.push(src);}});
+  return out.length?out:["assets/product-placeholder.svg"];
+ }
+ function resolveListingImage(item){return resolveListingImages(item)[0];}
+ let approvedListingsUnsubscribe=[];
 function loadApprovedListings(){
  try{
   (approvedListingsUnsubscribe||[]).forEach(off=>{try{off();}catch(_){}});
@@ -3251,7 +3264,7 @@ body:has(#appView:not(.hidden)) .basha-side-tools{display:flex}
   const open=()=>{drawer.classList.add("open");backdrop.classList.add("open");};
   $id("bashaMenuToggle").addEventListener("click",open);
   
-  $id("bashaDrawerClose").addEventListener("click",close);backdrop.addEventListener("click",close);
+  
   drawer.querySelectorAll("[data-basha-go]").forEach(btn=>btn.addEventListener("click",()=>{const page=btn.dataset.bashaGo;if(typeof window.showPage==="function")window.showPage(page);else if(typeof showPage==="function")showPage(page);close();if(page==="profile")setTimeout(()=>{if(window.bashaLoadPurchases)window.bashaLoadPurchases();},120);}));
   document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
  }
