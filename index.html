@@ -1740,6 +1740,7 @@ body:has(#loginView:not(.hidden)) #showPhoneLoginBtn{display:block!important;mar
 </style>
 
 <link rel="stylesheet" href="./kulshi-ops-scanner.css?v=phase1-ops"><link rel="stylesheet" href="./kulshi-smart-search.css?v=phase1-search">
+<link rel="stylesheet" href="./kulshi-original-ui-repair.css?v=20261231">
 </head>
 <body>
 <style id="sadaqa-shortcut-style">
@@ -2595,7 +2596,19 @@ $("listingLocationPrecision").addEventListener("change",()=>{pendingListingLocat
 $("locationSharingEnabled").addEventListener("change",e=>{
  if(!e.target.checked){$("listingShareLocation").checked=false;pendingListingLocation=null;$("listingLocationState").textContent="مشاركة الموقع متوقفة من إعدادات حسابك.";}
 });
-let approvedListingsUnsubscribe=[];
+function listingImageValue(value){
+  if(typeof value==="string"&&value.trim())return value.trim();
+  if(value&&typeof value==="object")return String(value.url||value.src||value.data||value.downloadURL||"").trim();
+  return "";
+ }
+ function resolveListingImages(item){
+  const raw=[...(Array.isArray(item.imageDataList)?item.imageDataList:[]),...(Array.isArray(item.images)?item.images:[]),item.imageData,item.imageUrl,item.image,item.photoURL];
+  const seen=new Set(),out=[];
+  raw.forEach(value=>{const src=listingImageValue(value);if(src&&!seen.has(src)){seen.add(src);out.push(src);}});
+  return out.length?out:["assets/product-placeholder.svg"];
+ }
+ function resolveListingImage(item){return resolveListingImages(item)[0];}
+ let approvedListingsUnsubscribe=[];
 function loadApprovedListings(){
  try{
   (approvedListingsUnsubscribe||[]).forEach(off=>{try{off();}catch(_){}});
@@ -2609,7 +2622,7 @@ function loadApprovedListings(){
    firstListingsSnapshot=true;clearTimeout(firstListingsTimer);rows.clear();
    snap.docs.forEach(d=>{
     const x=d.data()||{},created=x.createdAt&&typeof x.createdAt.toMillis==="function"?x.createdAt.toMillis():Number(x.createdAtMs||0);
-    rows.set(d.id,{id:d.id,uid:x.ownerUid||"",sellerName:String(x.sellerName||"صاحب متجر"),sellerUsername:String(x.sellerUsername||""),sellerRole:x.sellerRole==="office"?"office":x.sellerRole==="trader"?"trader":x.sellerRole==="consumer"?"consumer":"legacy",priceKind:x.priceKind||"",category:normalizeListingCategory(x.section||x.category||"other"),listingSubcategory:x.listingSubcategory||"",sparePartCategory:x.sparePartCategory||"",phoneModel:x.phoneModel||"",title:x.title||"",description:x.description||"",price:Number(x.priceIQD||0),quantity:Number(x.quantity??0),image:x.imageData||((Array.isArray(x.imageDataList)?x.imageDataList.find(Boolean):"")||""),images:Array.isArray(x.imageDataList)&&x.imageDataList.length?x.imageDataList.filter(Boolean):[x.imageData||""],location:x.location||null,status:x.status,createdAtMs:created,city:x.city||""});
+    rows.set(d.id,{id:d.id,uid:x.ownerUid||"",sellerName:String(x.sellerName||"صاحب متجر"),sellerUsername:String(x.sellerUsername||""),sellerRole:x.sellerRole==="office"?"office":x.sellerRole==="trader"?"trader":x.sellerRole==="consumer"?"consumer":"legacy",priceKind:x.priceKind||"",category:normalizeListingCategory(x.section||x.category||"other"),listingSubcategory:x.listingSubcategory||"",sparePartCategory:x.sparePartCategory||"",phoneModel:x.phoneModel||"",title:x.title||"",description:x.description||"",price:Number(x.priceIQD||0),quantity:Number(x.quantity??0),image:resolveListingImage(x),images:resolveListingImages(x),location:x.location||null,status:x.status,createdAtMs:created,city:x.city||""});
    });
    window.__approvedListings=[...rows.values()].sort((a,b)=>b.createdAtMs-a.createdAtMs);
    renderStore();renderHomeCustomerListings();renderCustomerCart();
@@ -4102,7 +4115,7 @@ if(action==="jobs"){if(typeof window.openKulshiJobsPage==="function")window.open
 if(action==="restaurants"){window.showPage("customer-ads");setTimeout(()=>document.querySelector('[data-home-cat="food"]')?.click(),180);return;}
 if(action==="property"||action==="vehicles"||action==="pets"||action==="food"||action==="electrical"||action==="store"){window.showPage("customer-ads");setTimeout(()=>{const cat={property:"property",vehicles:"vehicles",pets:"pets",food:"food",electrical:"electrical"}[action];if(cat)document.querySelector('[data-home-cat="'+cat+'"]')?.click();},180);return;}});
   
-  $id("bashaDrawerClose").addEventListener("click",close);backdrop.addEventListener("click",close);
+  
   drawer.querySelectorAll("[data-basha-go]").forEach(btn=>btn.addEventListener("click",()=>{const page=btn.dataset.bashaGo;if(typeof window.showPage==="function")window.showPage(page);else if(typeof showPage==="function")showPage(page);close();if(page==="profile")setTimeout(()=>{if(window.bashaLoadPurchases)window.bashaLoadPurchases();},120);}));
   document.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
  }
