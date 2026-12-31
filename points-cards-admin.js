@@ -11,6 +11,7 @@ const GROUPS=[
  ["offices","أصحاب المكاتب"],["teachers","المدرسون"],["restaurants","المطاعم"],["other","أعضاء آخرون"]
 ];
 const money=n=>Number(n||0).toLocaleString("en-US")+" د.ع";
+const DEFAULT_PRICES={points_5:5500,points_10:10500,points_15:15500};
 const node=(tag,cls,value)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value!==undefined)n.textContent=value;return n;};
 const db=()=>{if(!window.firebase||!firebase.apps||!firebase.apps.length)throw new Error("خدمة الحساب غير جاهزة حالياً.");return firebase.firestore();};
 const uid=()=>firebase.auth().currentUser&&firebase.auth().currentUser.uid;
@@ -37,8 +38,8 @@ function ensureShop(){
  panel.append(node("h3","","🎟️ بطاقات نقاط وعمولات كلشي يمك"));
  panel.append(node("p","muted","كل نقطة تساوي 250 د.ع. النقاط مخصصة لرسوم التطبيق والعمولات والاشتراكات المشمولة فقط، وليست رصيداً نقدياً ولا يمكن تحويلها أو شراء منتجات الأعضاء بها."));
  const balance=node("p","notice","رصيد نقاطك: جارٍ التحميل…");balance.id="kulshiPointsBalance";panel.append(balance);
- const grid=node("div","points-pack-grid");let selected=PACKS[0];
- PACKS.forEach(pack=>{const b=node("button","points-pack");b.type="button";b.dataset.pack=pack.id;b.setAttribute("aria-pressed",String(pack===selected));b.append(node("span","",pack.label),node("small","",money(pack.priceIQD)));b.addEventListener("click",()=>{selected=pack;grid.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.pack===pack.id)));});grid.append(b);});
+ const grid=node("div","points-pack-grid");let selected=PACKS[0],prices={...DEFAULT_PRICES};
+ const renderPacks=()=>{grid.textContent="";PACKS.forEach(pack=>{const b=node("button","points-pack");b.type="button";b.dataset.pack=pack.id;b.setAttribute("aria-pressed",String(pack===selected));b.append(node("span","",pack.label),node("small","",money(prices[pack.id])));b.addEventListener("click",()=>{selected=pack;grid.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.pack===pack.id)));});grid.append(b);});};renderPacks();
  panel.append(grid);
  panel.append(node("p","muted","بعد تحويل مبلغ البطاقة إلى حساب متجر الباشا المعتمد في SuperQi، أدخل مرجع العملية. لا تُمنح النقاط إلا بعد مراجعة المدير وتأكيد وصول المبلغ فعلياً."));
  const ref=node("input");ref.id="kulshiPointsPaymentReference";ref.maxLength=120;ref.placeholder="مرجع عملية SuperQi";ref.autocomplete="off";panel.append(ref);
@@ -55,6 +56,7 @@ function ensureShop(){
     d.collection("pointsCardPurchases").where("uid","==",uid()).orderBy("createdAt","desc").limit(10).get()
    ]);
    const points=bal.exists?Number(bal.data().balancePoints||0):0;
+   const priceSnap=await d.collection("appSettings").doc("pointsCardPricing").get();prices={...DEFAULT_PRICES,...(priceSnap.exists?priceSnap.data():{})};renderPacks();
    balance.textContent="رصيد نقاطك: "+points+" نقطة · القيمة المحاسبية للرسوم: "+money(points*250);
    history.textContent="";
    purchases.docs.forEach(doc=>{const p=doc.data(),row=node("div","kulshi-manager-member");row.append(node("b","",Number(p.points||0)+" نقاط · "+money(p.priceIQD)),node("small","","الحالة: "+({pending_review:"بانتظار تأكيد الاستلام",approved:"تمت الموافقة وإضافة النقاط",rejected:"مرفوض"}[p.status]||p.status)));history.append(row);});
@@ -67,7 +69,7 @@ function ensureShop(){
    const paymentReference=ref.value.trim();if(paymentReference.length<3)throw new Error("أدخل مرجع عملية SuperQi أولاً.");
    if(!uid())throw new Error("سجّل الدخول أولاً.");
    const pack=selected;
-   const doc=await db().collection("pointsCardPurchases").add({uid:uid(),packageId:pack.id,points:pack.points,priceIQD:pack.priceIQD,currency:"IQD",paymentMethod:"superqi",paymentReference,status:"pending_review",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+   const doc=await db().collection("pointsCardPurchases").add({uid:uid(),packageId:pack.id,points:pack.points,priceIQD:prices[pack.id],currency:"IQD",paymentMethod:"superqi",paymentReference,status:"pending_review",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
    status.textContent="تم تسجيل طلب البطاقة "+doc.id.slice(0,10)+". ستضاف النقاط بعد تأكيد المدير استلام المبلغ.";
    ref.value="";await refresh();
   }catch(e){status.textContent=e.message||"تعذر إرسال الطلب.";}
@@ -97,6 +99,15 @@ async function referenceId(value){
 function ensureManager(){
  const root=document.getElementById("adminWalletPanel");
  if(!root||document.getElementById("kulshiManagerMembersPanel"))return;
+ const pricing=node("section","panel");pricing.id="kulshiPointsPricingPanel";pricing.dir="rtl";
+ pricing.append(node("h3","","⚙️ أسعار بطاقات النقاط"));
+ pricing.append(node("p","muted","يمكن للمدير رفع أو خفض سعر كل فئة بالدينار. تُحفظ الأسعار الجديدة للطلبات القادمة فقط، وتبقى طلبات الشراء السابقة على السعر الذي قُدّم به الطلب."));
+ const priceInputs={};PACKS.forEach(pack=>{const label=node("label","","سعر "+pack.label+" (د.ع)");label.htmlFor="kulshiPrice_"+pack.id;const input=node("input");input.id="kulshiPrice_"+pack.id;input.type="number";input.min="1000";input.max="1000000";input.step="250";input.value=DEFAULT_PRICES[pack.id];input.inputMode="numeric";pricing.append(label,input);priceInputs[pack.id]=input;});
+ const savePrices=node("button","primary full","حفظ أسعار البطاقات");savePrices.type="button";pricing.append(savePrices);
+ const pricingStatus=node("p","muted","");pricing.append(pricingStatus);
+ savePrices.addEventListener("click",async()=>{savePrices.disabled=true;try{const values={};for(const pack of PACKS){const value=Number(priceInputs[pack.id].value);if(!Number.isSafeInteger(value)||value<1000||value>1000000||value%250!==0)throw new Error("يجب أن يكون كل سعر رقماً صحيحاً بين 1,000 و1,000,000 ومن مضاعفات 250.");values[pack.id]=value;}await db().collection("appSettings").doc("pointsCardPricing").set({...values,updatedBy:uid(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});pricingStatus.textContent="تم حفظ أسعار البطاقات الجديدة."; }catch(e){pricingStatus.textContent=e.message||"تعذر حفظ الأسعار. تأكد من صلاحية المدير.";}finally{savePrices.disabled=false;}});
+ db().collection("appSettings").doc("pointsCardPricing").get().then(snap=>{if(snap.exists)PACKS.forEach(pack=>{if(Number.isSafeInteger(snap.data()[pack.id]))priceInputs[pack.id].value=snap.data()[pack.id];});}).catch(()=>{});
+ root.append(pricing);
  const members=node("section","panel");members.id="kulshiManagerMembersPanel";members.dir="rtl";
  members.append(node("h3","","👥 غرفة الأعضاء والمشتركين حسب القسم"));
  members.append(node("p","muted","تقسيم الحسابات إلى فئات مستقلة مع منع تكرار العضو داخل المجموعة."));
@@ -155,7 +166,7 @@ function ensureManager(){
        const [purchaseSnap,referenceSnap,balanceSnap]=await Promise.all([tx.get(purchaseRef),tx.get(refRef),tx.get(balanceRef)]);
        if(!purchaseSnap.exists||purchaseSnap.data().status!=="pending_review")throw new Error("تمت مراجعة هذا الطلب مسبقاً.");
        const purchase=purchaseSnap.data(),pack=PACKS.find(x=>x.id===purchase.packageId);
-       if(!pack||purchase.points!==pack.points||purchase.priceIQD!==pack.priceIQD||amount!==pack.priceIQD)throw new Error("بيانات البطاقة أو المبلغ غير مطابق.");
+       if(!pack||purchase.points!==pack.points||!Number.isSafeInteger(purchase.priceIQD)||purchase.priceIQD<1000||purchase.priceIQD>1000000||amount!==purchase.priceIQD)throw new Error("بيانات البطاقة أو المبلغ غير مطابق.");
        if(referenceSnap.exists)throw new Error("مرجع الاستلام مستخدم مسبقاً.");
        const old=balanceSnap.exists?Number(balanceSnap.data().balancePoints||0):0;if(!Number.isSafeInteger(old)||old<0||old>100000000)throw new Error("رصيد النقاط الحالي غير صالح.");
        const now=firebase.firestore.FieldValue.serverTimestamp();
