@@ -46,7 +46,8 @@ test("the final desktop override preserves the four-column section grid", () => 
   const desktop = html.lastIndexOf("@media(min-width:700px){");
   assert.ok(desktop >= 0);
   const tail = html.slice(desktop, html.indexOf("</style>", desktop));
-  assert.match(tail, /#appView #home #kulshiHomeCategoryGrid\{grid-template-columns:repeat\(4,minmax\(0,1fr\)\)!important\}/);
+  assert.match(tail, /#appView #home #kulshiHomeCategoryGrid\{[\s\S]*?grid-template-columns:repeat\(4,minmax\(0,1fr\)\)!important/);
+  assert.match(tail, /#appView #home #kulshiHomeCategoryGrid>\.phone-section-icon/);
 });
 
 test("digital service rail remains available and the sections directory has no duplicate grid", () => {
