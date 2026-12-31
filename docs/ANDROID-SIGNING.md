@@ -2,6 +2,14 @@
 
 The Android package ID is `com.alamaldaf3.electronic`. Android will reject an in-place APK update when the new APK is signed by a different certificate, even when the package ID and version are correct.
 
+Three published artifacts were inspected and have different certificate fingerprints:
+
+- `android-build-2003`: `EE0800F0488B10451699C74EAB501453EEDCDDD72522F0D1290CCB7B5CDECBFF`
+- `android-build-2018`: `AFBE01B071BE4EEB919B5E2423D5477596FCFD0A02E416E41C8458DE8B7C2413`
+- `latest-apk`: `A1085F2985E6612A2BDF1FC5DB3C50A66377B92D61C79BDCE4F6D184281AAF71`
+
+These fingerprints are not interchangeable. The correct secret must match the APK actually installed on the user's device, which may be an earlier build not listed above.
+
 ## Required repository Actions secrets
 
 Never commit a keystore or password to the repository.
