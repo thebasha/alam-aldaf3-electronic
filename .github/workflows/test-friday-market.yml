@@ -40,6 +40,15 @@ jobs:
           node-version: 24
           package-manager-cache: false
       - run: npm install
+      - name: Validate changed UI JavaScript syntax
+        run: |
+          node --check auth-login-standalone.js
+          node --check kulshi-header-shell-fix.js
+          node --check kulshi-home-frame.js
+          node --check kulshi-approved-unified.js
+          node --check kulshi-refresh.js
+      - name: Run UI regression tests
+        run: npm run test:ui
       - name: Validate V2 JavaScript and Cloud Functions syntax
         run: |
           node --check v2/firebase.js
