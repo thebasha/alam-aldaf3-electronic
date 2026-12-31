@@ -169,8 +169,9 @@ function ensureManager(){
     approve.addEventListener("click",async()=>{
      const amount=Number(prompt("أدخل المبلغ الذي استلمته فعلياً. المطلوب: "+money(p.priceIQD)));
      if(amount!==Number(p.priceIQD)){alert("المبلغ غير مطابق؛ لم تُمنح النقاط.");return;}
-     const receivedReference=prompt("أدخل مرجع الاستلام الذي تحققت منه داخل SuperQi:");if(!receivedReference||receivedReference.trim().replace(/\s+/g,"").length<3)return;
+     const receivedReference=prompt("أدخل مرجع الاستلام الذي تحققت منه داخل SuperQi:");if(!receivedReference)return;
      const normalizedReference=receivedReference.trim().replace(/\s+/g,"").toUpperCase();
+     if(normalizedReference.length<3||normalizedReference.length>120){alert("مرجع الاستلام يجب أن يكون بين 3 و120 حرفاً.");return;}
      approve.disabled=true;
      try{
       const refId=await referenceId(normalizedReference),d=db(),purchaseRef=d.collection("pointsCardPurchases").doc(doc.id),refRef=d.collection("pointsCardPaymentReferences").doc(refId),balanceRef=d.collection("memberPoints").doc(p.uid),ledgerRef=d.collection("memberPointsLedger").doc(doc.id);
