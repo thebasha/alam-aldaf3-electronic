@@ -35,7 +35,7 @@ function listing(ownerUid, section) {
     sellerRole: "trader", priceKind: "wholesale",
     section, category: section, title: "منتج اختبار", description: "",
     priceIQD: 1000, quantity: 1, city: "", contact: "",
-    imagePaths: [], imageData: "", status: "approved",
+    imagePaths: [], imageData: "", location: null, status: "approved",
     createdAt: serverTimestamp(), updatedAt: serverTimestamp()
   };
 }
