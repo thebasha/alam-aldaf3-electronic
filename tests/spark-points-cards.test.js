@@ -34,6 +34,8 @@ test("members can only create their own pending requests with exact fixed packag
   assert.match(block, /allow create: if signedIn\(\)/);
   assert.match(block, /request.resource.data.uid == request.auth.uid/);
   assert.match(block, /status == 'pending_review'/);
+  assert.match(block, /salesEnabled', false\) == true/);
+  assert.match(block, /redemptionEnabled', false\) == true/);
   assert.match(block, /points_5/);
   assert.match(block, /pointsCardPricing/);
   assert.match(block, /priceIQD % 250 == 0/);
@@ -73,7 +75,8 @@ test("manager credits happen in a single Firestore transaction after exact recei
 });
 
 test("the member interface clearly keeps point spending disabled until trusted fee settlement exists", () => {
-  assert.match(ui, /استخدامها للخصم التلقائي من الرسوم لم يُفعّل بعد/);
+  assert.match(ui, /لا تحوّل أي مبلغ ولا ترسل طلب شراء حالياً/);
+  assert.match(ui, /purchasesEnabled/);
   assert.doesNotMatch(ui, /httpsCallable/);
 });
 
