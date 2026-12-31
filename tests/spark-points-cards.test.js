@@ -30,9 +30,11 @@ test("members can only create their own pending requests with exact fixed packag
   assert.match(block, /request.resource.data.uid == request.auth.uid/);
   assert.match(block, /status == 'pending_review'/);
   assert.match(block, /points_5/);
-  assert.match(block, /priceIQD == 5500/);
-  assert.match(block, /priceIQD == 10500/);
-  assert.match(block, /priceIQD == 15500/);
+  assert.match(block, /pointsCardPricing/);
+  assert.match(block, /priceIQD % 250 == 0/);
+  assert.match(block, /5500/);
+  assert.match(block, /10500/);
+  assert.match(block, /15500/);
   assert.match(block, /allow read: if isAdmin\(\) \|\|/);
   assert.match(block, /allow update: if isAdmin\(\)/);
   assert.match(block, /allow delete: if false/);
@@ -60,6 +62,8 @@ test("manager credits happen in a single Firestore transaction after exact recei
   assert.match(ui, /tx\.set\(refRef/);
   assert.match(ui, /tx\.update\(purchaseRef/);
   assert.match(ui, /SHA-256/);
+  assert.match(ui, /kulshiPointsPricingPanel/);
+  assert.match(ui, /pointsCardPricing/);
   assert.match(ui, /confirmedBy:uid\(\)/);
 });
 
