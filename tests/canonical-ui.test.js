@@ -105,7 +105,7 @@ test("homepage permanently keeps all nineteen approved section shortcuts", () =>
 });
 
 test("homepage category grid and feed media regression guard remain in the final override stylesheet", () => {
-  assert.match(launcher, /<style id="kulshi-home-20-sections-and-feed-media-fix-v1">/);
+  assert.match(launcher, /<style id="kulshi-home-19-sections-and-feed-media-fix-v1">/);
   assert.match(launcher, /#appView #home #kulshiHomeCategoryGrid\{display:grid!important;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)!important/);
   assert.match(launcher, /#appView #home #kulshiUnifiedFeed \.fm-media,#appView #fridayMarketPage \.fm-media\{[^}]*width:100%!important;[^}]*min-height:220px!important/);
   assert.match(launcher, /#appView #home #kulshiUnifiedFeed #fmPosts,#appView #fridayMarketPage #fmPosts\{display:grid!important/);
