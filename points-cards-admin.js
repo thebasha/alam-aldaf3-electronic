@@ -15,6 +15,7 @@ const DEFAULT_PRICES={points_5:5500,points_10:10500,points_15:15500};
 const node=(tag,cls,value)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value!==undefined)n.textContent=value;return n;};
 const db=()=>{if(!window.firebase||!firebase.apps||!firebase.apps.length)throw new Error("خدمة الحساب غير جاهزة حالياً.");return firebase.firestore();};
 const uid=()=>firebase.auth().currentUser&&firebase.auth().currentUser.uid;
+const millis=value=>value&&typeof value.toMillis==="function"?value.toMillis():0;
 function style(){
  if(document.getElementById("kulshi-points-manager-style"))return;
  const s=node("style");s.id="kulshi-points-manager-style";
@@ -53,13 +54,13 @@ function ensureShop(){
    const d=db(),[bal,ledger,purchases]=await Promise.all([
     d.collection("memberPoints").doc(uid()).get(),
     d.collection("memberPointsLedger").where("uid","==",uid()).limit(20).get(),
-    d.collection("pointsCardPurchases").where("uid","==",uid()).orderBy("createdAt","desc").limit(10).get()
+    d.collection("pointsCardPurchases").where("uid","==",uid()).limit(10).get()
    ]);
    const points=bal.exists?Number(bal.data().balancePoints||0):0;
    const priceSnap=await d.collection("appSettings").doc("pointsCardPricing").get();prices={...DEFAULT_PRICES,...(priceSnap.exists?priceSnap.data():{})};purchasesEnabled=!!(priceSnap.exists&&priceSnap.data().salesEnabled===true&&priceSnap.data().redemptionEnabled===true);pricesLoaded=true;renderPacks();submit.disabled=!purchasesEnabled;submit.textContent=purchasesEnabled?"إرسال طلب شراء البطاقة":"شراء البطاقات غير متاح حالياً";
    balance.textContent="رصيد نقاطك: "+points+" نقطة · القيمة المحاسبية للرسوم: "+money(points*250);
    history.textContent="";
-   purchases.docs.forEach(doc=>{const p=doc.data(),row=node("div","kulshi-manager-member");row.append(node("b","",Number(p.points||0)+" نقاط · "+money(p.priceIQD)),node("small","","الحالة: "+({pending_review:"بانتظار تأكيد الاستلام",approved:"تمت الموافقة وإضافة النقاط",rejected:"مرفوض"}[p.status]||p.status)));history.append(row);});
+   purchases.docs.sort((a,b)=>millis(b.data().createdAt)-millis(a.data().createdAt)).forEach(doc=>{const p=doc.data(),row=node("div","kulshi-manager-member");row.append(node("b","",Number(p.points||0)+" نقاط · "+money(p.priceIQD)),node("small","","الحالة: "+({pending_review:"بانتظار تأكيد الاستلام",approved:"تمت الموافقة وإضافة النقاط",rejected:"مرفوض"}[p.status]||p.status)));history.append(row);});
    (ledger.docs||[]).slice(0,5).forEach(doc=>{const x=doc.data(),row=node("div","kulshi-manager-member");row.append(node("small","",(x.type==="card_purchase_credit"?"إضافة بطاقة":"حركة نقاط")+" · "+Number(x.points||0)+" نقطة"));history.append(row);});
   }catch(e){balance.textContent=e.message||"تعذر تحميل رصيد النقاط.";submit.disabled=true;}
  }
@@ -156,9 +157,9 @@ function ensureManager(){
  qbtn.addEventListener("click",async()=>{
   qbtn.disabled=true;queue.textContent="جارٍ تحميل الطلبات…";
   try{
-   const snap=await db().collection("pointsCardPurchases").where("status","==","pending_review").orderBy("createdAt","asc").limit(100).get();
+   const snap=await db().collection("pointsCardPurchases").where("status","==","pending_review").limit(100).get();
    queue.textContent="";
-   snap.docs.forEach(doc=>{
+   snap.docs.sort((a,b)=>millis(a.data().createdAt)-millis(b.data().createdAt)).forEach(doc=>{
     const p=doc.data(),row=node("article","kulshi-points-purchase");
     row.append(node("b","",Number(p.points)+" نقاط · "+money(p.priceIQD)));
     row.append(node("small","","الحساب: "+p.uid+" · مرجع العضو: "+p.paymentReference));
