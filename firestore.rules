@@ -707,7 +707,7 @@ service cloud.firestore {
         'subscriptionPricing', 'traderSubscriptions', 'officeSubscriptions',
         'taxiSubscriptions', 'doctorSubscriptions', 'pharmacySubscriptions',
         'verificationSettings', 'publicAds', 'fridayMarket', 'platformControls',
-        'branchInfo', 'remoteAppConfig', 'taxiDelivery',
+        'branchInfo', 'remoteAppConfig', 'taxiDelivery', 'pointsCardPricing',
         'stadiumBookingControls', 'medicalBookingControls'
       ]);
       allow list: if isAdmin();
@@ -1195,9 +1195,15 @@ service cloud.firestore {
         && request.resource.data.paymentReference.size() <= 120
         && request.resource.data.createdAt == request.time
         && (
-          (request.resource.data.packageId == 'points_5' && request.resource.data.points == 5 && request.resource.data.priceIQD == 5500)
-          || (request.resource.data.packageId == 'points_10' && request.resource.data.points == 10 && request.resource.data.priceIQD == 10500)
-          || (request.resource.data.packageId == 'points_15' && request.resource.data.points == 15 && request.resource.data.priceIQD == 15500)
+          (request.resource.data.packageId == 'points_5' && request.resource.data.points == 5
+            && request.resource.data.priceIQD == (exists(/databases/$(database)/documents/appSettings/pointsCardPricing)
+              ? get(/databases/$(database)/documents/appSettings/pointsCardPricing).data.get('points_5', 5500) : 5500))
+          || (request.resource.data.packageId == 'points_10' && request.resource.data.points == 10
+            && request.resource.data.priceIQD == (exists(/databases/$(database)/documents/appSettings/pointsCardPricing)
+              ? get(/databases/$(database)/documents/appSettings/pointsCardPricing).data.get('points_10', 10500) : 10500))
+          || (request.resource.data.packageId == 'points_15' && request.resource.data.points == 15
+            && request.resource.data.priceIQD == (exists(/databases/$(database)/documents/appSettings/pointsCardPricing)
+              ? get(/databases/$(database)/documents/appSettings/pointsCardPricing).data.get('points_15', 15500) : 15500))
         );
       allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
       allow update: if isAdmin()
