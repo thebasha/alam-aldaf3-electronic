@@ -1566,6 +1566,8 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
   {id:"zain-cash",icon:"💸",title:"زين كاش",desc:"طلبات تحويل وإيداع وسحب زين كاش"},
   {id:"mastercard",icon:"💳",title:"خدمات Mastercard",desc:"طلبات خدمات وبطاقات Mastercard"},
   {id:"global-earnings",icon:"🌍",title:"سحب أرباح المواقع العالمية",desc:"تقديم طلبات سحب الأرباح بعد التحقق"},
+  {id:"promotion",icon:"📣",title:"الرشق والترويج",desc:"خدمات الترويج والحملات ومتابعة الطلبات",special:"promotion-marketing"},
+  {id:"free-calling",icon:"📞",title:"الاتصال المجاني",desc:"الاستفسار عن خدمات الاتصال المجاني المتاحة",special:"free-calling"},
   {id:"phone-repair",icon:"🛠️",title:"تصليح الهواتف",desc:"تسجيل طلب صيانة ومتابعة حالته",page:"spareParts"},
   {id:"app-guide",icon:"📘",title:"شرح التطبيق وميزاته",desc:"تعرف على الحسابات والخدمات وطريقة الاستخدام"},
   {id:"taxi-delivery",icon:"🚕",title:"طلب تكسي لخدمة التوصيل",desc:"تحديد الموقع ومتابعة السائق",page:"transport"},
@@ -1580,6 +1582,7 @@ body:has(#appView:not(.hidden)) .page .order strong{color:#183f64!important}
   if(item.id==="app-guide"){const guide=document.querySelector('[data-app-guide],#appGuidePage,#helpPage');if(guide){if(typeof window.showPage==="function")window.showPage(guide.id);guide.scrollIntoView({behavior:"smooth",block:"start"});return;}}
   if(item.id==="payments"||item.id==="telecom"||item.id==="mobile-recharge"||item.id==="zain-cash"||item.id==="mastercard"||item.id==="global-earnings"){if(typeof window.showPage==="function")window.showPage("wallet");return;}
   if(item.page){if(typeof window.showPage==="function")window.showPage(item.page);return;}
+  if(item.special&&typeof window.openSpecialService==="function"){window.openSpecialService(item.special,item.title,item.desc);return;}
   if(typeof window.showPage==="function")window.showPage("customer-ads");
   setTimeout(()=>{
    const tab=item.filter?document.querySelector('#homeListingTabs [data-home-cat="'+item.filter+'"],#homeMainTabs [data-home-main-cat="'+item.filter+'"],[data-home-cat="'+item.filter+'"]'):null;
