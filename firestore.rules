@@ -1699,7 +1699,8 @@ service cloud.firestore {
       allow write: if false;
     }
     match /transportProviderSettings/{settingId} {
-      allow read: if signedIn();
+      // Fee configuration is consumed by trusted server code; never expose provider settings to members.
+      allow read: if isAdmin();
       allow write: if false;
     }
 
