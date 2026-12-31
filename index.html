@@ -11855,6 +11855,9 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
  function applyBlockOrder(){
   const home=$("home");if(!home)return;
   const present=stableBlocks(),saved=blockOrder.filter(id=>present.includes(id)),merged=[...saved,...present.filter(id=>!saved.includes(id))];
+  /* Main category launcher must precede the mixed posts/products feed, regardless of stale saved block order. */
+  const categoryIndex=merged.indexOf(gridId),feedIndex=merged.indexOf("kulshiUnifiedFeed");
+  if(categoryIndex>=0&&feedIndex>=0&&categoryIndex>feedIndex){const categoryId=merged.splice(categoryIndex,1)[0];merged.splice(merged.indexOf("kulshiUnifiedFeed"),0,categoryId);}
   merged.forEach((id,index)=>{const el=$(id),value=String(index+1);if(el&&el.style.order!==value)el.style.setProperty("order",value,"important");});
   blockOrder=merged;
  }
