@@ -13805,3 +13805,142 @@ body:has(#appView:not(.hidden)) #appView .page.active .empty{
 </style>
 
 <link rel="stylesheet" href="./kulshi-approved-unified.css?v=20261230-2">
+
+
+<style id="kulshi-prelogin-nav-mobile-polish-v1">
+/* Keep login actions visually simple while retaining the existing Firebase mode handlers. */
+body:has(#loginView:not(.hidden)) #loginView .official-login-modes{
+  display:none!important;
+}
+body:has(#loginView:not(.hidden)) #loginView .official-quick-roles button{
+  color:#fff!important;
+  text-shadow:0 1px 3px rgba(0,0,0,.45)!important;
+}
+body:has(#loginView:not(.hidden)) .shell{
+  padding-bottom:calc(76px + env(safe-area-inset-bottom))!important;
+}
+body:has(#loginView:not(.hidden)) #loginView{
+  width:100%!important;
+  max-width:560px!important;
+  min-width:0!important;
+  margin-inline:auto!important;
+  box-sizing:border-box!important;
+}
+body:has(#loginView:not(.hidden)) #loginView .auth-card,
+body:has(#loginView:not(.hidden)) #loginView .official-quick-roles{
+  min-width:0!important;
+  max-width:100%!important;
+}
+.kulshi-prelogin-nav{
+  position:fixed!important;
+  left:0!important;right:0!important;bottom:0!important;
+  z-index:1300!important;
+  display:block!important;
+  width:100%!important;
+  margin:0!important;
+  padding:4px 2px calc(4px + env(safe-area-inset-bottom))!important;
+  background:#fff!important;
+  border-top:1px solid #d8e3f0!important;
+  box-shadow:0 -4px 18px rgba(8,35,75,.14)!important;
+}
+.kulshi-prelogin-nav .navinner{
+  display:grid!important;
+  grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  direction:rtl!important;
+  gap:0!important;
+  width:100%!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:0!important;
+}
+.kulshi-prelogin-nav .navinner>button{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:3px!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:48px!important;
+  padding:3px 1px!important;
+  border:0!important;
+  border-radius:8px!important;
+  background:transparent!important;
+  color:#536780!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  font:inherit!important;
+}
+.kulshi-prelogin-nav .navinner>button>span{
+  display:block!important;font-size:18px!important;line-height:20px!important;
+}
+.kulshi-prelogin-nav .navinner>button>b{
+  display:block!important;max-width:100%!important;
+  color:#536780!important;font-size:clamp(7px,2.1vw,10px)!important;
+  line-height:1.2!important;font-weight:800!important;
+  white-space:nowrap!important;overflow:hidden!important;
+}
+.kulshi-prelogin-nav .navinner>button:active{
+  background:#edf4ff!important;color:#0755b8!important;
+}
+@media(max-width:380px){
+  body:has(#loginView:not(.hidden)) #loginView{padding-left:7px!important;padding-right:7px!important}
+  body:has(#loginView:not(.hidden)) #loginView .auth-card{padding:12px!important}
+  body:has(#loginView:not(.hidden)) #loginView .official-quick-roles{gap:10px 6px!important}
+  body:has(#loginView:not(.hidden)) #loginView .official-quick-roles button{font-size:12px!important}
+  body:has(#loginView:not(.hidden)) #loginView .official-quick-roles button span{width:58px!important;height:58px!important}
+  .kulshi-prelogin-nav .navinner>button{min-height:45px!important}
+  .kulshi-prelogin-nav .navinner>button>span{font-size:16px!important}
+  .kulshi-prelogin-nav .navinner>button>b{font-size:7px!important}
+}
+</style>
+<script id="kulshi-prelogin-nav-mobile-polish-script">
+(function(){
+  "use strict";
+  function init(){
+    var login=document.getElementById("loginView");
+    var source=document.getElementById("nav");
+    if(!login||!source)return;
+    var publicNav=null;
+    function showPublicNav(){
+      if(publicNav||login.classList.contains("hidden"))return;
+      publicNav=source.cloneNode(true);
+      publicNav.removeAttribute("id");
+      publicNav.classList.remove("hidden");
+      publicNav.classList.add("kulshi-prelogin-nav");
+      publicNav.setAttribute("aria-label","التنقل قبل تسجيل الدخول");
+      publicNav.querySelectorAll("[id]").forEach(function(node){node.removeAttribute("id");});
+      publicNav.querySelectorAll("button").forEach(function(button){
+        button.removeAttribute("onclick");
+        button.removeAttribute("data-go");
+        button.type="button";
+        button.addEventListener("click",function(){
+          var field=document.getElementById("username");
+          var message=document.getElementById("authMessage");
+          if(message){
+            message.textContent="سجّل الدخول أولاً لاستخدام أقسام التطبيق.";
+            message.classList.remove("hidden");
+            message.setAttribute("role","status");
+          }
+          if(field){
+            field.focus({preventScroll:true});
+            field.scrollIntoView({behavior:"smooth",block:"center"});
+          }
+        });
+      });
+      login.insertAdjacentElement("afterend",publicNav);
+    }
+    function hidePublicNav(){
+      if(publicNav){publicNav.remove();publicNav=null;}
+    }
+    function sync(){
+      if(login.classList.contains("hidden"))hidePublicNav();
+      else showPublicNav();
+    }
+    sync();
+    new MutationObserver(sync).observe(login,{attributes:true,attributeFilter:["class"]});
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});
+  else init();
+})();
+</script>
