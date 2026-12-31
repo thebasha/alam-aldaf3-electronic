@@ -6,13 +6,13 @@ import { ref, uploadBytes, getBytes, deleteObject } from "firebase/storage";
 let env;
 before(async () => {
   env = await initializeTestEnvironment({
-    projectId: "demo-kulshi-private-social-storage",
+    projectId: "demo-alam-aldaf3-electronic",
     storage: { rules: readFileSync("storage.rules", "utf8") }
   });
 });
 after(async () => { await env?.cleanup(); });
 
-test("private social media is accessible only to its owner, never to other users or admins", async () => {
+test("Firebase Storage rejects all private social media for every user", async () => {
   await env.clearStorage();
   const owner = env.authenticatedContext("owner-a").storage();
   const other = env.authenticatedContext("owner-b").storage();
