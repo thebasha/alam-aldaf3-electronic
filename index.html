@@ -12166,7 +12166,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
    }
    if(kind==="transport-mine"||kind==="transport-open"||kind==="transport-admin"){
     const type=String(x.kind||"taxi").toLowerCase();
-    return {...base,icon:type==="delivery"?"📦":"🚕",title:type==="delivery"?"طلب توصيل":type==="cargo"?"طلب نقل حمولة":"طلب تكسي / نقل",direction:kind==="transport-open"?"طلب وارد للسائق":"طلب أرسلته",details:[x.destination?"الوجهة: "+x.destination:"",x.notes||""].filter(Boolean).join(" · ")};
+    return {...base,icon:type==="delivery"?"📦":"🚕",title:type==="delivery"?"طلب توصيل":type==="cargo"?"طلب نقل حمولة":"طلب تكسي / نقل",direction:kind==="transport-open"?"طلب وارد للسائق":"طلب أرسلته",details:[x.requestedVehicleType?"المركبة المطلوبة: "+x.requestedVehicleType:"",x.destination?"الوجهة: "+x.destination:"",x.notes||""].filter(Boolean).join(" · ")};
    }
    if(kind==="service")return {...base,icon:"📋",title:x.title||x.serviceId||"طلب خدمة",direction:"طلب خدمة أرسلته",details:[x.info||"",x.notes||""].filter(Boolean).join(" · "),amount:Number(x.amount||0)?Number(x.amount).toLocaleString("en-US")+" د.ع":""};
    const seller=kind==="product-seller"||(kind==="product-all"&&x.sellerUid===uid);
