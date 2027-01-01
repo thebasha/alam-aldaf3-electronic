@@ -93,12 +93,12 @@
    dock=document.createElement("nav");dock.id="kulshiOfficialDock";dock.className="kulshi-official-dock";
    dock.setAttribute("aria-label","التنقل الرئيسي");
    dock.innerHTML=
-    '<button type="button" data-kulshi-page="home"><span>⌂</span><b>الرئيسية</b></button>'+
-    '<button type="button" data-kulshi-page="fridayMarketPage"><span>▤</span><b>المنشورات</b></button>'+
-    '<button type="button" data-kulshi-page="store"><span>▣</span><b>المتجر</b></button>'+
+    '<button type="button" data-kulshi-action="back" aria-label="رجوع"><span>↩</span><b>رجوع</b></button>'+
+    '<button type="button" data-kulshi-page="home" aria-label="قائمة الأقسام"><span>☰</span><b>قائمة</b></button>'+
+    '<button type="button" data-kulshi-page="bookings"><span>📅</span><b>الحجز</b></button>'+
+    '<button type="button" data-kulshi-page="store"><span>🛍️</span><b>المتجر</b></button>'+
     '<button type="button" data-kulshi-page="transport"><span>🚕</span><b>التكسي</b></button>'+
-    '<button type="button" data-kulshi-page="bookings"><span>📅</span><b>الحجوزات</b></button>'+
-    '<button type="button" data-kulshi-page="cart"><span>🛒</span><b>سلة الطلبات</b></button>';
+    '<button type="button" data-kulshi-page="cart"><span>🛒</span><b>السلة</b></button>';
    (old||app).insertAdjacentElement(old?"afterend":"beforeend",dock);
   }
   if(old)old.classList.add("kulshi-legacy-nav-hidden");
@@ -115,14 +115,25 @@
     '@media(min-width:901px){#kulshiOfficialDock.kulshi-official-dock{left:50%!important;right:auto!important;transform:translateX(-50%)!important;border-inline:1px solid #e1e8ef!important;border-radius:16px 16px 0 0!important}}';
    document.head.appendChild(style);
   }
-  const sync=()=>{const active=$(".page.active")?.id||"home";dock.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.kulshiPage===active));};
-  dock.addEventListener("click",e=>{
-   const b=e.target.closest("[data-kulshi-page]");if(!b)return;
-   const id=b.dataset.kulshiPage;
-   if(typeof window.showPage==="function")window.showPage(id);else page(id);
-   sync();
-  });
-  if(!dock.dataset.kulshiSyncBound){
+  const sync=()=>{const active=$("#appView .page.active")?.id||"home";dock.querySelectorAll("[data-kulshi-page]").forEach(b=>b.classList.toggle("active",b.dataset.kulshiPage===active));};
+  if(dock.dataset.kulshiClickBound!=="1"){
+   dock.dataset.kulshiClickBound="1";
+   dock.addEventListener("click",e=>{
+    const back=e.target.closest("[data-kulshi-action='back']");
+    if(back){
+     if(typeof window.goBackPage==="function")window.goBackPage();
+     else if(window.history.length>1)window.history.back();
+     else page("home");
+     setTimeout(sync,0);
+     return;
+    }
+    const b=e.target.closest("[data-kulshi-page]");if(!b)return;
+    const id=b.dataset.kulshiPage;
+    if(typeof window.showPage==="function")window.showPage(id);else page(id);
+    sync();
+   });
+  }
+  if(dock.dataset.kulshiSyncBound!=="1"){
    dock.dataset.kulshiSyncBound="1";
    document.addEventListener("click",e=>{if(e.target.closest(".page,.nav"))setTimeout(sync,0);});
    document.addEventListener("alam:listings-live-updated",sync);
