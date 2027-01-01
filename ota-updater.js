@@ -15,10 +15,10 @@ function showUpdateReadyNotice() {
     "display:flex", "align-items:center", "gap:10px"
   ].join(";");
   const message = document.createElement("span");
-  message.textContent = "تم تنزيل التحديث والتحقق منه. سيُفعّل تلقائياً عند فتح التطبيق القادم، دون حذف بياناتك أو إعادة تثبيته.";
+  message.textContent = "يوجد تحديث جديد وتم تنزيله والتحقق منه. عند إغلاق التطبيق وفتحه مجدداً سيُطبّق التحديث وقد يتوقف التطبيق ويُعاد تشغيله لفترة قصيرة. لن تُحذف بياناتك. يمكنك إغلاق هذا التنبيه والمتابعة الآن.";
   const close = document.createElement("button");
   close.type = "button";
-  close.textContent = "إغلاق";
+  close.textContent = "متابعة الآن";
   close.setAttribute("aria-label", "إغلاق إشعار التحديث");
   close.style.cssText = "border:0;border-radius:9px;padding:7px 10px;background:#d8f3df;color:#174b2b;font-weight:700";
   close.addEventListener("click", () => notice.remove(), { once: true });
@@ -115,10 +115,26 @@ async function startSafeUpdater() {
   return updateCheckPromise;
 }
 
-// Check at startup, as soon as connectivity returns, and periodically while online.
-void startSafeUpdater();
+// Keep network and native-plugin work away from the first interactive paint.
+let initialCheckScheduled = false;
+function scheduleInitialUpdateCheck() {
+  if (initialCheckScheduled) return;
+  initialCheckScheduled = true;
+  window.setTimeout(() => {
+    if (navigator.onLine) void startSafeUpdater();
+  }, 5000);
+}
+if (document.readyState === "complete") {
+  scheduleInitialUpdateCheck();
+} else {
+  window.addEventListener("load", scheduleInitialUpdateCheck, { once: true });
+}
+
+// Re-check after connectivity returns and periodically, without overlapping checks.
 window.addEventListener("online", () => {
-  window.setTimeout(() => { void startSafeUpdater(); }, 1200);
+  window.setTimeout(() => {
+    if (navigator.onLine) void startSafeUpdater();
+  }, 1500);
 });
 window.setInterval(() => {
   if (navigator.onLine) void startSafeUpdater();
