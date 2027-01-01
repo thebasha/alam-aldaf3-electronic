@@ -31,7 +31,7 @@
       .kulshi-simple-brand{text-align:center;margin:0 0 20px;color:#1877f2;font-size:34px;font-weight:800;letter-spacing:-1px}
       .kulshi-simple-brand small{display:block;margin-top:4px;color:#606770;font-size:14px;font-weight:400;letter-spacing:0}
       .kulshi-simple-title{margin:0 0 18px;text-align:center;color:#1c1e21;font-size:20px;font-weight:600}
-      #signInPanel .auth-role-switch,#signInPanel .auth-provider-list,#signInPanel .quick-entry-title,#signInPanel .quick-consumer-banner,#signInPanel .quick-entry-grid,#signInPanel #showPhoneLoginBtn{display:none!important}
+      #signInPanel .auth-role-switch,#signInPanel .quick-entry-title,#signInPanel .quick-consumer-banner,#signInPanel .quick-entry-grid,#signInPanel #showPhoneLoginBtn{display:none!important}
       #signInPanel .field{margin:12px 0!important}
       #signInPanel .field label{display:block;margin:0 0 6px;color:#606770!important;font-size:13px;font-weight:600}
       #signInPanel .field input{width:100%!important;min-height:50px!important;padding:12px 14px!important;border:1px solid #dddfe2!important;border-radius:7px!important;background:#f5f6f7!important;color:#1c1e21!important;font-size:16px!important;box-shadow:none!important}
@@ -69,6 +69,41 @@
     createButton.id = "showSignupBtn";
     createButton.textContent = "إنشاء حساب جديد";
     signIn.appendChild(createButton);
+
+    // Place the social sign-in choices directly beneath the create-account action.
+    // Facebook uses the existing Firebase OAuth flow; WhatsApp and Instagram stay
+    // visibly marked as unavailable until their supported authentication flows exist.
+    const socialChoices = signIn.querySelector(".kulshi-social-icons");
+    if (socialChoices) {
+      socialChoices.classList.add("kulshi-social-icons-under-signup");
+      const heading = document.createElement("div");
+      heading.className = "kulshi-social-heading";
+      heading.textContent = "أو المتابعة باستخدام";
+      createButton.insertAdjacentElement("afterend", heading);
+      heading.insertAdjacentElement("afterend", socialChoices);
+      socialChoices.querySelectorAll("button").forEach((button) => {
+        if (button.id === "whatsappLoginBtn") {
+          button.disabled = true;
+          button.setAttribute("aria-disabled", "true");
+          button.title = "الدخول عبر واتساب غير متاح حالياً";
+        }
+        if (button.id === "instagramLoginBtn") {
+          button.disabled = true;
+          button.setAttribute("aria-disabled", "true");
+          button.title = "الدخول عبر إنستغرام غير متاح حالياً";
+        }
+      });
+    }
+    style.textContent += `
+      #signInPanel .kulshi-social-heading{display:flex;align-items:center;gap:10px;margin:17px 0 10px;color:#606770;font-size:13px;font-weight:600}
+      #signInPanel .kulshi-social-heading:before,#signInPanel .kulshi-social-heading:after{content:"";height:1px;flex:1;background:#dadde1}
+      #signInPanel .kulshi-social-icons-under-signup{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:0!important}
+      #signInPanel .kulshi-social-icons-under-signup .auth-provider{min-width:0;min-height:58px;padding:8px 4px;border-radius:10px;display:flex;flex-direction:column;gap:4px;font-size:11px}
+      #signInPanel .kulshi-social-icons-under-signup .auth-provider svg{width:22px;height:22px}
+      #signInPanel .kulshi-social-icons-under-signup .auth-provider .social-label{font-size:11px;min-width:0}
+      #signInPanel .kulshi-social-icons-under-signup .auth-provider.pending{background:#f0f2f5!important;color:#65676b!important;border:1px solid #d8dade!important;opacity:1}
+      #signInPanel .kulshi-social-icons-under-signup .auth-provider.facebook{background:#1877f2!important;color:#fff!important}
+    `;
 
     // Registration begins with the existing account-type selector and its
     // matching information fields; no account data or Firebase flow is changed.
