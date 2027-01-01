@@ -9649,7 +9649,7 @@ body:has(#loginView:not(.hidden)) .auth-separator{display:none!important}
    feed.innerHTML='<div class="kulshi-feed-heading"><strong>📣 المنشورات العامة</strong><small>أحدث منشورات وتحديثات المشتركين</small></div>';
   }
   if(posts.parentElement!==feed)feed.appendChild(posts);
-  if(feed.parentElement!==home||cats.nextElementSibling!==feed)cats.insertAdjacentElement("afterend",feed);
+  if(feed.parentElement!==home)home.appendChild(feed); // Ordering is handled by the unified home arranger; avoid fighting its divider placement.
  }
  function start(){
   arrange();
