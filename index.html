@@ -565,7 +565,12 @@ body:has(#loginView:not(.hidden)) .auth-register{width:100%;max-width:100%}
 }
 
 </style>
-<script src="./firebase.bundle.js?v=20261208-1"></script>
+<!-- Load Firebase compat SDK modules directly; the previously referenced local firebase.bundle.js is absent from this repository. -->
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
 <script async src="./auth-login-standalone.js?v=20261221-3"></script>
 <script defer src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
