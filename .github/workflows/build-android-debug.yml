@@ -1,4 +1,5 @@
 name: Build Android APK (Debug)
+# Temporary CI debug keys are test-only; public release publishing stays certificate-gated.
 
 on:
   workflow_dispatch:
