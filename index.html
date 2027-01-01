@@ -8653,7 +8653,12 @@ html,body,#appView{
    });
   }catch(e){}
  }
- function start(){disablePopups();install();new MutationObserver(install).observe(document.body,{childList:true,subtree:true,characterData:true});}
+ function start(){
+  disablePopups();install();
+  var queued=false;
+  function scheduleInstall(){if(queued)return;queued=true;requestAnimationFrame(function(){queued=false;install();});}
+  new MutationObserver(scheduleInstall).observe(document.body,{childList:true,subtree:true});
+ }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
 })();
 </script>
@@ -12688,8 +12693,8 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
  function schedule(){if(queued)return;queued=true;requestAnimationFrame(function(){queued=false;arrange();});}
  function start(){
   arrange();[150,500,1000,1800,3000,5000].forEach(function(ms){setTimeout(arrange,ms);});
-  var root=document.getElementById("appView")||document.body;
-  if(root&&window.MutationObserver)new MutationObserver(schedule).observe(root,{childList:true,subtree:true});
+  var root=document.getElementById("home");
+  if(root&&window.MutationObserver)new MutationObserver(schedule).observe(root,{childList:true});
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
  window.addEventListener("load",arrange);
@@ -12926,7 +12931,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   new MutationObserver(function(){
    if(queued)return;queued=true;
    requestAnimationFrame(function(){queued=false;if(selectedHome())enforce();});
-  }).observe(app,{subtree:true,childList:true,attributes:true,attributeFilter:["class","hidden","style"]});
+  }).observe(app,{childList:true,attributes:true,attributeFilter:["class","hidden","style"]});
   if(nav)new MutationObserver(function(){if(selectedHome())requestAnimationFrame(enforce);})
    .observe(nav,{subtree:true,attributes:true,attributeFilter:["class"]});
  }
