@@ -165,10 +165,12 @@
       } catch (error) {
         console.error("Standalone auth startup:", error);
         if (authInstance && authInstance.currentUser) {
-          byId("loginView")?.classList.add("hidden");
-          byId("appView")?.classList.remove("hidden");
-          byId("nav")?.classList.remove("hidden");
-          status("تم تسجيل الدخول. بعض خدمات التطبيق لم تكتمل؛ أعد تحميل الصفحة إذا لم تظهر الأقسام.", "error");
+          // Never expose the partially initialized app shell after a startup failure.
+          // Keep the sign-in surface visible until the main app confirms readiness.
+          byId("loginView")?.classList.remove("hidden");
+          byId("appView")?.classList.add("hidden");
+          byId("nav")?.classList.add("hidden");
+          status("تم التحقق من الحساب، لكن تهيئة التطبيق لم تكتمل. أعد المحاولة بعد لحظات.", "error");
         } else {
           status("تعذر فتح التطبيق بعد التحقق. أعد المحاولة.", "error");
         }
