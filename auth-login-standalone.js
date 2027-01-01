@@ -19,40 +19,34 @@
     const style = document.createElement("style");
     style.id = "kulshi-login-v4-style";
     style.textContent = `
-      body:has(#loginView:not(.hidden)){background:#06265c!important;background-image:radial-gradient(ellipse at 50% 0%,#087be8 0,transparent 48%),linear-gradient(180deg,#063b91,#031a49)!important;color:#082b62!important}
-      body:has(#loginView:not(.hidden)) .shell{max-width:720px!important;background:transparent!important;box-shadow:none!important}
-      body:has(#loginView:not(.hidden)) #loginView{max-width:660px!important;padding:12px clamp(10px,3vw,22px) 20px!important}
-      .kulshi-login-v4-header{position:relative;overflow:hidden;padding:18px 16px 15px;border:1px solid #48b9ff;border-radius:24px 24px 14px 14px;background:radial-gradient(circle at 12% 30%,#178df0 0,transparent 35%),linear-gradient(135deg,#06357f,#0757b9 62%,#03245e);color:#fff;box-shadow:0 12px 28px #00143d55;text-align:center}
+      body:has(#loginView:not(.hidden)){background:#f2f6fc!important;background-image:none!important;color:#142b49!important}
+      body:has(#loginView:not(.hidden)) .shell{max-width:480px!important;background:transparent!important;box-shadow:none!important}
+      body:has(#loginView:not(.hidden)) #loginView{max-width:460px!important;margin:0 auto!important;padding:18px 14px 28px!important}
+      .kulshi-login-v4-header{padding:22px 16px 18px;border:0;border-radius:22px;background:linear-gradient(140deg,#07377c,#0875c9);color:#fff;box-shadow:0 8px 22px #123d7022;text-align:center}
       .kulshi-login-v4-brand{display:flex;align-items:center;justify-content:center;gap:12px}
-      .kulshi-login-v4-brand img{width:66px;height:66px;object-fit:contain;filter:drop-shadow(0 4px 8px #001b55)}
-      .kulshi-login-v4-brand h1{font-size:clamp(27px,6vw,38px);font-weight:900;line-height:1.2;margin:0;color:#fff}
-      .kulshi-login-v4-brand h1 span{color:#ffd22e}
-      .kulshi-login-v4-brand p{font-size:14px;font-weight:700;margin:4px 0 0;color:#e7f3ff}
-      .kulshi-login-v4-slogan{display:inline-block;margin:12px auto 13px;padding:8px 18px;border-radius:30px;background:linear-gradient(180deg,#ffe66b,#ffc51b);color:#092d67;font-size:14px;font-weight:900;box-shadow:0 3px 0 #bd8510}
-      .kulshi-login-v4-services{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
-      .kulshi-login-v4-services span{display:flex;min-height:66px;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px 4px;border:1px solid #8bc8ff66;border-radius:13px;background:#ffffff18;color:#fff;font-size:11px;font-weight:800;line-height:1.35}
-      .kulshi-login-v4-services b{font-size:22px;line-height:1.2}
-      .kulshi-login-v4-card{margin-top:12px!important;padding:clamp(16px,4vw,25px)!important;border:1px solid #c4d9f5!important;border-radius:24px!important;background:linear-gradient(160deg,#fff,#edf4ff)!important;color:#092b61!important;box-shadow:0 14px 34px #001c4b55!important}
-      .kulshi-login-v4-card .auth-title h2{color:#073c91!important;font-size:25px!important;font-weight:900!important}
-      .kulshi-login-v4-card .auth-title p{color:#405b7e!important}
-      .kulshi-login-v4-card .field label{color:#082f70!important;font-weight:800!important}
-      .kulshi-login-v4-card .field input{min-height:50px!important;background:#fff!important;color:#142f55!important;border:1px solid #b4cbed!important;border-radius:14px!important;box-shadow:inset 0 1px 3px #0b397010!important}
-      .kulshi-login-v4-card .field input::placeholder{color:#7589a4!important}
-      .kulshi-login-v4-card .auth-login{min-height:54px!important;background:linear-gradient(180deg,#ffe35d,#ffbf08)!important;color:#082b62!important;border:1px solid #e9ad00!important;border-radius:14px!important;font-size:18px!important;font-weight:900!important;box-shadow:0 4px 0 #c18c00!important}
-      .kulshi-login-v4-card .auth-register{min-height:50px!important;background:linear-gradient(110deg,#0d65d7,#073a9a)!important;color:#fff!important;border:1px solid #56baff!important;border-radius:14px!important;font-weight:900!important}
-      .kulshi-login-v4-card .auth-link{color:#0750b5!important;font-weight:800!important}
-      .kulshi-login-v4-card .auth-role-switch button{border-radius:12px!important}
-      .kulshi-login-v4-card .auth-provider-list{display:flex!important;justify-content:center!important;gap:13px!important;margin:12px 0!important}
-      .kulshi-login-v4-card .auth-provider{width:48px!important;height:48px!important;min-height:48px!important;border-radius:50%!important;display:grid!important;place-items:center!important}
-      .kulshi-login-v4-card .auth-provider svg{width:25px!important;height:25px!important}
-      .kulshi-login-v4-card #authMessage{background:#eaf3ff!important;color:#123d75!important;border:1px solid #c3d8f3!important}
-      .kulshi-login-v4-update{margin-top:11px;padding:11px 13px;border:1px solid #7fb4ff;border-radius:15px;background:linear-gradient(110deg,#062d70,#074aa2);color:#fff;text-align:center}
-      .kulshi-login-v4-update strong{display:block;color:#ffdc42;font-size:14px}
-      .kulshi-login-v4-update span{display:block;margin-top:3px;color:#e6f2ff;font-size:11px}
-      .kulshi-login-v4-benefits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:9px;padding:10px 7px;border:1px solid #78a9eb;border-radius:15px;background:#e7f0ff;color:#0a3476}
-      .kulshi-login-v4-benefits span{text-align:center;font-size:10px;font-weight:800;line-height:1.4}
-      .kulshi-login-v4-benefits b{display:block;font-size:19px;margin-bottom:2px}
-      @media(max-width:390px){.kulshi-login-v4-header{padding:14px 10px 11px}.kulshi-login-v4-brand img{width:52px;height:52px}.kulshi-login-v4-brand h1{font-size:25px}.kulshi-login-v4-services span{font-size:9px;min-height:59px}.kulshi-login-v4-services b{font-size:19px}.kulshi-login-v4-card{padding:14px!important}.kulshi-login-v4-benefits span{font-size:9px}}
+      .kulshi-login-v4-brand img{width:58px;height:58px;object-fit:contain}
+      .kulshi-login-v4-brand h1{font-size:30px;font-weight:900;line-height:1.2;margin:0;color:#fff}
+      .kulshi-login-v4-brand h1 span{color:#ffdc45}
+      .kulshi-login-v4-brand p{font-size:13px;font-weight:600;margin:5px 0 0;color:#e5f2ff}
+      .kulshi-login-v4-slogan{display:inline-block;margin:13px auto 0;padding:7px 14px;border-radius:30px;background:#ffffff1c;color:#fff;font-size:12px;font-weight:700}
+      .kulshi-login-v4-card{margin-top:14px!important;padding:22px!important;border:1px solid #e0e8f2!important;border-radius:22px!important;background:#fff!important;color:#142b49!important;box-shadow:0 8px 26px #173d6812!important}
+      .kulshi-login-v4-card .auth-title{margin-bottom:18px!important}
+      .kulshi-login-v4-card .auth-title h2{color:#123e78!important;font-size:23px!important;font-weight:900!important}
+      .kulshi-login-v4-card .auth-title p{color:#718198!important;font-size:13px!important}
+      .kulshi-login-v4-card .field{margin:13px 0!important}
+      .kulshi-login-v4-card .field label{color:#24466f!important;font-weight:800!important}
+      .kulshi-login-v4-card .field input{min-height:49px!important;background:#f8fafd!important;color:#142b49!important;border:1px solid #d8e2ef!important;border-radius:12px!important;box-shadow:none!important}
+      .kulshi-login-v4-card .field input:focus{border-color:#2583d8!important;box-shadow:0 0 0 3px #2583d81c!important}
+      .kulshi-login-v4-card .field input::placeholder{color:#8a9bb0!important}
+      .kulshi-login-v4-card .auth-login{min-height:51px!important;background:#ffce32!important;color:#17345b!important;border:0!important;border-radius:12px!important;font-size:17px!important;font-weight:900!important;box-shadow:0 3px 0 #d6a514!important}
+      .kulshi-login-v4-card .auth-register{min-height:49px!important;background:#0b65bd!important;color:#fff!important;border:0!important;border-radius:12px!important;font-weight:800!important}
+      .kulshi-login-v4-card .auth-link{color:#1268b9!important;font-weight:800!important}
+      .kulshi-login-v4-card .auth-provider-list{display:flex!important;justify-content:center!important;gap:12px!important;margin:12px 0!important}
+      .kulshi-login-v4-card .auth-provider{width:46px!important;height:46px!important;min-height:46px!important;border-radius:50%!important;display:grid!important;place-items:center!important}
+      .kulshi-login-v4-card #authMessage{background:#f1f6fc!important;color:#315477!important;border:1px solid #dce8f5!important;border-radius:11px!important;padding:10px!important}
+      .kulshi-login-v4-card .auth-separator{color:#8494a8!important}
+      .kulshi-login-v4-card .auth-separator:before,.kulshi-login-v4-card .auth-separator:after{background:#dce5ef!important}
+      @media(max-width:390px){body:has(#loginView:not(.hidden)) #loginView{padding:12px 10px 22px!important}.kulshi-login-v4-header{padding:18px 12px 15px}.kulshi-login-v4-brand img{width:50px;height:50px}.kulshi-login-v4-brand h1{font-size:26px}.kulshi-login-v4-card{padding:17px!important}}
     `;
     document.head.appendChild(style);
 
@@ -64,28 +58,11 @@
         <img src="assets/kulshi-logo.svg" alt="شعار كلشي يمك">
         <div><h1>كلشي <span>يمك</span></h1><p>عالم الدفع الإلكتروني</p></div>
       </div>
-      <div class="kulshi-login-v4-slogan">كل ما تحتاجه .. في مكان واحد</div>
-      <div class="kulshi-login-v4-services">
-        <span><b>🛒</b>السوق والمنتجات</span>
-        <span><b>🚕</b>خدمة التوصيل</span>
-        <span><b>🩺</b>الصحة والطب والأدوية</span>
-        <span><b>💼</b>وظائف وفرص عمل</span>
-      </div>`;
+      <div class="kulshi-login-v4-slogan">كل ما تحتاجه في مكان واحد</div>`;
     view.insertBefore(header, card);
     card.classList.add("kulshi-login-v4-card");
 
-    const message = byId("authMessage");
-    if (message && !byId("kulshiLoginV4Update")) {
-      const update = document.createElement("section");
-      update.id = "kulshiLoginV4Update";
-      update.className = "kulshi-login-v4-update";
-      update.innerHTML = "<strong>⚡ آخر تحديث للتطبيق · 20/12/2026</strong><span>تحسين الأداء وتجربة الدخول وإضافة مزايا جديدة</span>";
-      message.insertAdjacentElement("afterend", update);
-      const benefits = document.createElement("div");
-      benefits.className = "kulshi-login-v4-benefits";
-      benefits.innerHTML = "<span><b>🛡️</b>حماية وأمان</span><span><b>⚡</b>أداء أسرع</span><span><b>👛</b>محفظة إلكترونية</span><span><b>🔄</b>تحديثات مستمرة</span>";
-      update.insertAdjacentElement("afterend", benefits);
-    }
+
   }
 
   if (document.readyState === "loading") {
