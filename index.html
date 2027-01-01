@@ -566,7 +566,7 @@ body:has(#loginView:not(.hidden)) .auth-register{width:100%;max-width:100%}
 
 </style>
 <script defer src="./firebase.bundle.js?v=20261208-1"></script>
-<script async src="./auth-login-standalone.js?v=20261221-3"></script>
+<script defer src="./auth-login-standalone.js?v=20270101-1"></script>
 <script defer src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 
@@ -9784,6 +9784,18 @@ body:has(#loginView:not(.hidden)) .auth-register{background:#0756c9!important;co
 #loginView .quick-entry-grid button b{font-size:13px!important;color:#172b43!important}
 #loginView .quick-entry-grid button small{font-size:10px!important;line-height:1.4!important;color:#526783!important}
 @media(max-width:360px){#loginView .quick-entry-grid button{min-height:108px!important;padding:8px 4px!important}#loginView .quick-entry-grid button small{font-size:9px!important}}
+</style>
+
+<style id="kulshi-auth-visibility-final-v1">
+/* Authentication is a separate full-screen state; never show the app underneath it. */
+body:has(#loginView:not(.hidden)) #appView,
+body:has(#loginView:not(.hidden)) #nav,
+body:has(#loginView:not(.hidden)) .kulshi-official-dock{display:none!important;visibility:hidden!important;pointer-events:none!important}
+#appView.hidden,#nav.hidden{display:none!important;visibility:hidden!important}
+body:has(#loginView:not(.hidden)) .shell{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:center!important;width:100%!important;max-width:560px!important;min-height:100svh!important;min-height:100dvh!important;margin:0 auto!important;padding:12px!important}
+body:has(#loginView:not(.hidden)) #loginView{display:block!important;flex:0 0 auto!important;width:100%!important;max-width:100%!important;min-height:0!important;margin:auto!important;padding:0!important}
+body:has(#loginView:not(.hidden)) #loginView>.loginbox.auth-card{display:block!important;width:100%!important;max-width:100%!important;min-height:0!important;height:auto!important;margin:0!important;padding:clamp(20px,5vw,30px)!important;border-radius:22px!important;box-sizing:border-box!important}
+@media(max-width:480px){body:has(#loginView:not(.hidden)) .shell{padding:10px!important}body:has(#loginView:not(.hidden)) #loginView>.loginbox.auth-card{padding:20px 16px!important}}
 </style>
 </body>
 
