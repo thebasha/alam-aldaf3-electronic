@@ -12096,7 +12096,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
  function start(){
   place();
   const home=document.querySelector("#appView #home");
-  if(home&&window.MutationObserver)new MutationObserver(schedule).observe(home,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden","class","style"]});
+  if(home&&window.MutationObserver)new MutationObserver(schedule).observe(home,{childList:true,subtree:true}); // Do not observe attributes here: place() writes style/class/hidden and would retrigger itself.
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
  window.addEventListener("load",place);
