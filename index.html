@@ -1783,14 +1783,10 @@ body:has(#loginView:not(.hidden)) #showPhoneLoginBtn{display:block!important;mar
    </div>
    <button class="secondary full auth-register" id="showSignupBtn" type="button">إنشاء حساب سريع</button>
    <div class="quick-entry-title">ابدأ بسرعة — اختر نوع حسابك</div>
-    <div class="official-quick-roles quick-entry-grid" role="group" aria-label="اختصارات إنشاء الحساب">
-     <button type="button" class="quick-role-consumer" data-signup-role="consumer"><span>🛒</span><b>مستهلك</b><small>تسجيل مباشر وسهل</small></button>
-     <button type="button" data-signup-role="trader"><span>🏪</span><b>تاجر</b><small>متجر أو نشاط تجاري</small></button>
-     <button type="button" data-signup-role="taxi"><span>🚕</span><b>تكسي ونقليات</b><small>اختر نوع المركبة</small></button>
-     <button type="button" data-signup-role="office" data-signup-detail="خدمات عامة"><span>🧰</span><b>الخدمات</b><small>حجوزات ومكاتب وخدمات</small></button>
-    </div>
-    <div class="quick-service-types" aria-label="اختصارات مقدمي الخدمات">
-     <button type="button" data-signup-role="stadium">⚽ ملعب</button><button type="button" data-signup-role="doctor">🩺 طبيب</button><button type="button" data-signup-role="pharmacy">💊 صيدلية</button><button type="button" data-signup-role="office" data-signup-detail="قاعة احتفالات">🎉 قاعات</button><button type="button" data-signup-role="office" data-signup-detail="مطعم">🍽️ مطاعم</button><button type="button" data-signup-role="teacher">🎓 مدرس</button>
+    <div class="official-quick-roles quick-entry-grid" role="group" aria-label="اختصارات إنشاء الحساب السريع">
+     <button type="button" data-signup-role="trader"><span>🏪</span><b>تاجر</b><small>اختر نوع التجارة وأقسام النشر</small></button>
+     <button type="button" data-signup-role="office"><span>🏬</span><b>مكتب</b><small>مكاتب ومحلات وعقارات</small></button>
+     <button type="button" data-signup-role="taxi"><span>🚕</span><b>تكسي</b><small>حدد نوع المركبة والخدمة</small></button>
     </div>
    <button class="smalllink auth-link" id="showPhoneLoginBtn" type="button">الدخول برقم الهاتف ورمز التحقق</button>
   </div>
@@ -1809,7 +1805,7 @@ body:has(#loginView:not(.hidden)) #showPhoneLoginBtn{display:block!important;mar
    <div class="field" id="signupEmailField"><label for="signupEmail">البريد الإلكتروني</label><input id="signupEmail" type="email" maxlength="120" autocomplete="email" placeholder="example@email.com"></div>
    <div class="field" id="signupPasswordField"><label for="signupPassword">كلمة المرور</label><input id="signupPassword" type="password" minlength="6" maxlength="128" autocomplete="new-password" placeholder="6 أحرف على الأقل"></div>
    <div class="field" id="signupPhoneField"><label for="signupPhone">رقم الهاتف للتأكيد (أدخل الرقم المحلي فقط)</label><input id="signupPhone" type="tel" maxlength="25" autocomplete="tel" placeholder="+9647xxxxxxxxx"></div>
-   <div class="field"><label for="signupRole">نوع الحساب</label><select id="signupRole" required onchange="refreshSignupRoleFields()"><option value="consumer">🛒 مستهلك / زبون — تسوق وشراء</option><option value="teacher">🎓 مدرس — الدروس والطلاب والدورات</option><option value="stadium">⚽ صاحب ملعب — إدارة الملعب والحجوزات</option><option value="trader">🏪 تاجر — عرض المنتجات واستقبال الطلبات</option><option value="office">🖨️ مكتب استنساخ — استقبال المستمسكات والطباعة</option><option value="doctor">🩺 دكتور — الحجوزات ومواعيد المرضى</option><option value="pharmacy">💊 صيدلية — عرض المنتجات واستقبال الطلبات</option><option value="taxi">🚕 صاحب تكسي — استقبال طلبات التوصيل</option></select></div>
+   <div class="field"><label for="signupRole">نوع الحساب</label><select id="signupRole" required onchange="refreshSignupRoleFields()"><option value="consumer">🛒 مستهلك / زبون — تسوق وشراء</option><option value="teacher">🎓 مدرس — الدروس والطلاب والدورات</option><option value="stadium">⚽ صاحب ملعب — إدارة الملعب والحجوزات</option><option value="trader">🏪 تاجر — عرض المنتجات واستقبال الطلبات</option><option value="office">🏬 مكتب / محل / عقارات / استيراد منتجات</option><option value="doctor">🩺 دكتور — الحجوزات ومواعيد المرضى</option><option value="pharmacy">💊 صيدلية — عرض المنتجات واستقبال الطلبات</option><option value="taxi">🚕 صاحب تكسي — استقبال طلبات التوصيل</option></select></div>
    <div id="signupTraderFields" class="panel hidden" style="margin:10px 0;padding:13px;background:#082747;border:1px solid #d9ae45">
     <strong style="color:#ffd36b">بيانات المتجر أو النشاط التجاري</strong>
     <p class="muted" style="color:#d8e7f7!important;margin:5px 0 10px">أكمل هذه المعلومات حتى نجهز ملف التاجر. صلاحية البيع والنشر تُفعّل وفق اعتماد الإدارة والاشتراك.</p>
@@ -2974,7 +2970,7 @@ function renderServices(){
 }
 function openCardWalletTopup(){walletAction="deposit";$("walletMethod").value="Mastercard";$("walletModalTitle").textContent="طلب شحن المحفظة عبر البطاقة";$("walletModal").classList.remove("hidden");$("walletModal").style.display="grid";}
 function showCardLinkNotice(){alert(lang==="ar"?"ربط البطاقات غير مفعّل بعد. نحتاج أولاً بيانات بوابة دفع معتمدة ورابط واجهة آمنة لحفظ البطاقة برمز Token. عند تفعيلها ستتمكن من إضافة بطاقتك والدفع بها لدى المتاجر. لا ترسل رقم البطاقة أو CVV إلى الدعم أو داخل التطبيق.":"Card linking is not active yet. We first need an approved payment gateway and its secure tokenization flow. Never enter or send your card number or CVV in this app yet.");}
-function openPublishPage(){if(!auth.currentUser){alert("سجّل الدخول أولاً لنشر منتج أو إعلان.");return;}db.collection("users").doc(auth.currentUser.uid).get().then(s=>{const p=s.exists?s.data():{},r=p.requestedRole||(p.accountType==="office"?"office":p.accountType==="trader"?"trader":"consumer");const label=document.querySelector('label[for="listingPrice"]');if(label)label.textContent=r==="trader"?"سعر الجملة بالدينار العراقي":"سعر البيع للزبون بالدينار العراقي";}).catch(console.warn);showPage("publish");setTimeout(()=>{const f=$("productListingForm");if(f)f.scrollIntoView({behavior:"smooth",block:"start"});$("listingTitle").focus({preventScroll:true});},120);}
+function openPublishPage(){if(!auth.currentUser){alert("سجّل الدخول أولاً لنشر منتج أو إعلان.");return;}db.collection("users").doc(auth.currentUser.uid).get().then(s=>{const p=s.exists?s.data():{},r=p.requestedRole||(p.accountType==="office"?"office":p.accountType==="trader"?"trader":"consumer");const label=document.querySelector('label[for="listingPrice"]');if(label)label.textContent=r==="trader"?"سعر الجملة بالدينار العراقي":"سعر البيع للزبون بالدينار العراقي";const cat=$("listingCategory");if(cat&&Array.isArray(p.allowedListingCategories)&&p.allowedListingCategories.length){const allowed=p.allowedListingCategories;Array.from(cat.options).forEach(o=>{o.hidden=!allowed.includes("*")&&!allowed.includes(o.value);});if(cat.selectedOptions[0]?.hidden){const first=Array.from(cat.options).find(o=>!o.hidden);if(first)cat.value=first.value;}const hint=document.getElementById("listingRoleCategoryHint")||document.createElement("p");hint.id="listingRoleCategoryHint";hint.className="muted";hint.textContent="الأقسام المعروضة محددة حسب نوع نشاط حسابك: "+(p.businessActivity||"");cat.closest(".field")?.appendChild(hint);}}).catch(console.warn);showPage("publish");setTimeout(()=>{const f=$("productListingForm");if(f)f.scrollIntoView({behavior:"smooth",block:"start"});$("listingTitle").focus({preventScroll:true});},120);}
 const alamPageHistory=[];
 let alamSkipPageHistory=false;
 function showPage(id){if(!document.getElementById(id)?.classList.contains("page")){console.warn("Unknown app page; returning to home:",id);id="home";}const current=document.querySelector(".page.active");if(!alamSkipPageHistory&&current&&current.id!==id){alamPageHistory.push(current.id);if(alamPageHistory.length>40)alamPageHistory.shift();}document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.go===id));const backWrap=document.getElementById("alamSectionBackWrap");if(backWrap)backWrap.hidden=(id==="home");if(id==="cart"){try{renderCustomerCart();}catch(error){console.error("Cart rendering failed; keeping page available:",error);}}if(id==="home"){try{renderHomeCustomerListings();}catch(error){console.error("Homepage listings rendering failed; keeping home visible:",error);}}try{window.scrollTo({top:0,behavior:"smooth"});}catch(scrollError){console.warn("Page scroll unavailable:",scrollError);}}
@@ -3711,7 +3707,7 @@ async function registerAccount(event){
    await user.sendEmailVerification();
   }
   await user.updateProfile({displayName:name});
-  const userData={uid:user.uid,displayName:name,email:method==="email"?email:"",phone:method==="phone"?phone:(professionalRole?traderPhone:role==="taxi"?taxiPhone:""),verificationMethod:method,phoneVerified:method==="phone",emailVerified:method==="email"?false:null,accountType:({trader:"trader_pending",office:"office_pending",doctor:"doctor_pending",pharmacy:"pharmacy_pending",taxi:"taxi_pending",teacher:"teacher_pending",stadium:"stadium_pending"})[role]||"consumer",requestedRole:role,...(teacherRole?{teacherSubject,teacherStage,teacherInstitution}:{}),...(stadiumRole?{stadiumName,stadiumType,stadiumGovernorate,stadiumCity,stadiumAddress,stadiumPhone,stadiumPricePerHourIQD:stadiumPrice,stadiumDescription}:{}),capabilities:role==="taxi"?["taxi_delivery","delivery"]:["request","purchase","delivery"],...(professionalRole?{shopName,phone:traderPhone,governorate,city,businessActivity,roleSpecificDetail}:{}),...(role==="taxi"?{taxiVehicle,taxiPlate,taxiGovernorate,taxiCity,phone:taxiPhone,subscriptionStatus:"inactive"}:{}),createdAt:firebase.firestore.FieldValue.serverTimestamp()};
+  const userData={uid:user.uid,displayName:name,email:method==="email"?email:"",phone:method==="phone"?phone:(professionalRole?traderPhone:role==="taxi"?taxiPhone:""),verificationMethod:method,phoneVerified:method==="phone",emailVerified:method==="email"?false:null,accountType:({trader:"trader_pending",office:"office_pending",doctor:"doctor_pending",pharmacy:"pharmacy_pending",taxi:"taxi_pending",teacher:"teacher_pending",stadium:"stadium_pending"})[role]||"consumer",requestedRole:role,...(teacherRole?{teacherSubject,teacherStage,teacherInstitution}:{}),...(stadiumRole?{stadiumName,stadiumType,stadiumGovernorate,stadiumCity,stadiumAddress,stadiumPhone,stadiumPricePerHourIQD:stadiumPrice,stadiumDescription}:{}),capabilities:role==="taxi"?["taxi_delivery","delivery"]:["request","purchase","delivery"],...(professionalRole?{shopName,phone:traderPhone,governorate,city,businessActivity,roleSpecificDetail,...(role==="trader"?{allowedListingCategories:({ "هواتف وإكسسوارات":["accessories","spare_parts"],"مواد غذائية":["food"],"مواد إنشائية":["construction","electrical"],"بطاقات وأرصدة وخدمات رقمية":["cards","games"],"ملابس ومنزل":["other"],"سيارات وقطع غيار":["vehicles","spare_parts"],"أخرى":["other"]}[businessActivity]||["other"]):role==="office"?{allowedListingCategories:businessActivity==="عقارات ومنازل"?["property"]:businessActivity==="محل يستورد منتجات التجار"?["*"]:businessActivity==="محلات تجارية"?["accessories","food","cosmetics","other"]:["other"]}:{})}:{}),...(role==="taxi"?{taxiVehicle,taxiPlate,taxiGovernorate,taxiCity,phone:taxiPhone,subscriptionStatus:"inactive"}:{}),createdAt:firebase.firestore.FieldValue.serverTimestamp()};
   await db.collection("users").doc(user.uid).set(userData,{merge:true});
   let stadiumListingLinked=false;
   if(stadiumRole){try{await db.collection("stadiums").add({ownerUid:user.uid,name:stadiumName,fieldType:stadiumType,governorate:stadiumGovernorate,city:stadiumCity,address:stadiumAddress,phone:stadiumPhone,pricePerHourIQD:stadiumPrice,description:stadiumDescription,published:false,createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});stadiumListingLinked=true;}catch(stadiumError){console.error("Stadium profile listing:",stadiumError);}}
@@ -3768,14 +3764,14 @@ function refreshSignupRoleFields(){
  const specificRoles={
   doctor:{title:"المعلومات المهنية للطبيب",label:"الاختصاص الطبي",placeholder:"مثال: طب أطفال، قلب، جلدية"},
   pharmacy:{title:"معلومات الصيدلية",label:"نوع الصيدلية أو تخصصها",placeholder:"مثال: صيدلية عامة، مستلزمات طبية"},
-  office:{title:"معلومات المكتب",label:"الخدمات التي يقدمها المكتب",placeholder:"مثال: استنساخ، طباعة، خدمات إلكترونية"},
+  office:{title:"بيانات المكتب أو المحل",label:"نوع نشاط المكتب أو المحل",placeholder:"اختر نشاطك من القائمة أدناه"},
   trader:{title:"معلومات النشاط التجاري",label:"أهم المنتجات أو مجال التجارة",placeholder:"مثال: هواتف، ملابس، مواد غذائية"}
  };
  const cfg=specificRoles[role],box=$("signupRoleSpecificFields"),detail=$("signupRoleDetail");
  const activity=$("signupBusinessActivity");
  const activityOptions={
   trader:["هواتف وإكسسوارات","مواد غذائية","مواد إنشائية","بطاقات وأرصدة وخدمات رقمية","ملابس ومنزل","سيارات وقطع غيار","أخرى"],
-  office:["استنساخ وطباعة","قرطاسية وتجهيزات مدرسية","خدمات إلكترونية","ترجمة وكتابة","معاملات وخدمات عامة","أخرى"],
+  office:["مكاتب وخدمات عامة","محلات تجارية","عقارات ومنازل","محل يستورد منتجات التجار","أخرى"],
   doctor:["عيادة طبية خاصة","مركز طبي","استشارات طبية","اختصاص طبي داخل مؤسسة","أخرى"],
   pharmacy:["صيدلية أهلية","صيدلية مناوبة","مستلزمات وأجهزة طبية","مستلزمات رعاية صحية","أخرى"]
  };
@@ -3790,9 +3786,9 @@ function refreshSignupRoleFields(){
  if(cfg){$("signupRoleSpecificTitle").textContent=cfg.title;$("signupRoleDetailLabel").textContent=cfg.label;detail.placeholder=cfg.placeholder;}
  else {detail.required=false;detail.value="";}
  const title=$("signupTraderFields").querySelector("strong"),shopLabel=document.querySelector('label[for="signupShopName"]'),activityLabel=document.querySelector('label[for="signupBusinessActivity"]');
- if(title)title.textContent=role==="doctor"?"بيانات العيادة والطبيب":role==="pharmacy"?"بيانات الصيدلية":"بيانات "+(role==="office"?"مكتب الاستنساخ":"المتجر أو النشاط التجاري");
- if(shopLabel)shopLabel.textContent=role==="doctor"?"اسم العيادة أو المركز":role==="pharmacy"?"اسم الصيدلية":role==="office"?"اسم مكتب الاستنساخ":"اسم المتجر أو النشاط";
- if(activityLabel)activityLabel.textContent=role==="doctor"?"التخصص الطبي":role==="pharmacy"?"نوع الصيدلية أو نشاطها":role==="office"?"نوع خدمات المكتب":"نوع النشاط";
+ if(title)title.textContent=role==="doctor"?"بيانات العيادة والطبيب":role==="pharmacy"?"بيانات الصيدلية":"بيانات "+(role==="office"?"المكتب أو المحل":"المتجر أو النشاط التجاري");
+ if(shopLabel)shopLabel.textContent=role==="doctor"?"اسم العيادة أو المركز":role==="pharmacy"?"اسم الصيدلية":role==="office"?"اسم المكتب أو المحل":"اسم المتجر أو النشاط";
+ if(activityLabel)activityLabel.textContent=role==="doctor"?"التخصص الطبي":role==="pharmacy"?"نوع الصيدلية أو نشاطها":role==="office"?"نوع المكتب أو المحل":"نوع النشاط";
  refreshSignupVerificationUI();
 }
 $("signupRole").addEventListener("change",refreshSignupRoleFields);
