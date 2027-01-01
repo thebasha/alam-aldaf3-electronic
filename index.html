@@ -1782,10 +1782,16 @@ body:has(#loginView:not(.hidden)) #showPhoneLoginBtn{display:block!important;mar
     <button class="auth-provider pending instagram" id="instagramLoginBtn" type="button" disabled aria-disabled="true" aria-label="Instagram" title="Instagram"><span class="social-label">إنستغرام</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.8" r="1.2" fill="currentColor"/></svg></button>
    </div>
    <button class="secondary full auth-register" id="showSignupBtn" type="button">إنشاء حساب سريع</button>
-   <div class="official-quick-roles" role="group" aria-label="أنواع الحسابات السريعة">
-    <button type="button" data-signup-role="stadium"><span>⚽</span>ملعب</button><button type="button" data-signup-role="office"><span>▦</span>مكتب</button><button type="button" data-signup-role="trader"><span>▣</span>تاجر</button><button type="button" data-signup-role="consumer"><span>🛒</span>مستهلك</button>
-    <button type="button" data-signup-role="teacher"><span>🎓</span>مدرس</button><button type="button" data-signup-role="pharmacy"><span>✚</span>صيدلية</button><button type="button" data-signup-role="doctor"><span>✚</span>طبيب</button><button type="button" data-signup-role="taxi"><span>🚕</span>تكسي</button>
-   </div>
+   <div class="quick-entry-title">ابدأ بسرعة — اختر نوع حسابك</div>
+    <div class="official-quick-roles quick-entry-grid" role="group" aria-label="اختصارات إنشاء الحساب">
+     <button type="button" class="quick-role-consumer" data-signup-role="consumer"><span>🛒</span><b>مستهلك</b><small>تسجيل مباشر وسهل</small></button>
+     <button type="button" data-signup-role="trader"><span>🏪</span><b>تاجر</b><small>متجر أو نشاط تجاري</small></button>
+     <button type="button" data-signup-role="taxi"><span>🚕</span><b>تكسي ونقليات</b><small>اختر نوع المركبة</small></button>
+     <button type="button" data-signup-role="office" data-signup-detail="خدمات عامة"><span>🧰</span><b>الخدمات</b><small>حجوزات ومكاتب وخدمات</small></button>
+    </div>
+    <div class="quick-service-types" aria-label="اختصارات مقدمي الخدمات">
+     <button type="button" data-signup-role="stadium">⚽ ملعب</button><button type="button" data-signup-role="doctor">🩺 طبيب</button><button type="button" data-signup-role="pharmacy">💊 صيدلية</button><button type="button" data-signup-role="office" data-signup-detail="قاعة احتفالات">🎉 قاعات</button><button type="button" data-signup-role="office" data-signup-detail="مطعم">🍽️ مطاعم</button><button type="button" data-signup-role="teacher">🎓 مدرس</button>
+    </div>
    <button class="smalllink auth-link" id="showPhoneLoginBtn" type="button">الدخول برقم الهاتف ورمز التحقق</button>
   </div>
   <div id="phoneLoginPanel" class="hidden">
@@ -1821,7 +1827,7 @@ body:has(#loginView:not(.hidden)) #showPhoneLoginBtn{display:block!important;mar
     <strong style="color:#ffd36b">بيانات صاحب التكسي والمركبة</strong>
     <p class="muted" style="color:#d8e7f7!important;margin:5px 0 10px">أدخل بيانات التواصل والمركبة وموقع العمل. استقبال طلبات التوصيل مجاني افتراضياً، ويمكن للمدير تفعيل نظام الاشتراكات لاحقاً.</p>
     <div class="field"><label for="signupTaxiPhone">رقم الهاتف</label><input id="signupTaxiPhone" type="tel" maxlength="40" autocomplete="tel" placeholder="07xxxxxxxxx"></div>
-    <div class="field"><label for="signupTaxiVehicle">نوع المركبة</label><select id="signupTaxiVehicle"><option value="">اختر نوع المركبة</option><option>سيارة صالون</option><option>تاكسي عائلي</option><option>سيارة حمل صغيرة</option><option>رافعة شوكية</option><option>رافعة كبيرة</option><option>حفارة آبار</option><option>شفل</option><option>لوري حمل</option><option>أخرى</option></select></div>
+    <div class="field"><label for="signupTaxiVehicle">نوع المركبة</label><select id="signupTaxiVehicle"><option value="">اختر نوع المركبة</option><option>تكسي 4 ركاب</option><option>دراجة دلفري</option><option>دلفري دراجة نارية</option><option>كيه نقليات</option><option>سيارة حمل صغيرة</option><option>دلكتور</option><option>شفل</option><option>رافعة شوكية</option><option>حفار آبار</option><option>تريلة</option><option>سيارة صالون</option><option>تاكسي عائلي</option><option>أخرى</option></select></div>
     <div class="field"><label for="signupTaxiPlate">رقم لوحة المركبة</label><input id="signupTaxiPlate" maxlength="30" placeholder="رقم اللوحة"></div>
     <div class="field"><label for="signupTaxiGovernorate">المحافظة</label><select id="signupTaxiGovernorate"><option value="">اختر المحافظة</option><option>بغداد</option><option>الأنبار</option><option>نينوى</option><option>البصرة</option><option>أربيل</option><option>السليمانية</option><option>دهوك</option><option>كركوك</option><option>صلاح الدين</option><option>ديالى</option><option>بابل</option><option>كربلاء</option><option>النجف</option><option>واسط</option><option>ميسان</option><option>ذي قار</option><option>المثنى</option><option>القادسية</option><option>حلبجة</option></select></div>
     <div class="field"><label for="signupTaxiCity">المدينة أو منطقة العمل</label><input id="signupTaxiCity" maxlength="80" placeholder="اكتب المدينة أو المنطقة"></div>
@@ -9757,6 +9763,27 @@ body:has(#appView:not(.hidden)) .shell>header.top .kulshi-social-menu-toggle{
 <script src="./points-cards-admin.js?v=spark-points-20261231" defer></script>
 <script src="./kulshi-ops-scanner.js?v=phase1-ops" defer></script>
 <script src="./kulshi-smart-search.js?v=phase1-search" defer></script>
+
+<style id="kulshi-login-role-refresh-2027">
+#loginView .quick-entry-title{font-weight:900;font-size:15px;color:#173b69;text-align:center;margin:15px 0 10px}
+#loginView .quick-entry-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;margin:10px 0 12px!important}
+#loginView .quick-entry-grid button{min-height:112px!important;border:1px solid #d7e4f2!important;border-radius:17px!important;background:#fff!important;color:#173b69!important;box-shadow:0 5px 16px #173b6910!important;padding:12px!important;gap:5px!important}
+#loginView .quick-entry-grid button span{width:42px!important;height:42px!important;border-radius:13px!important;font-size:22px!important;background:#eaf2ff!important;color:#1756a6!important;box-shadow:none!important}
+#loginView .quick-entry-grid button b{font-size:14px}#loginView .quick-entry-grid button small{font-size:10px;color:#71849a;font-weight:500}
+#loginView .quick-entry-grid .quick-role-consumer{background:linear-gradient(135deg,#edf9f2,#fff)!important;border-color:#a8d9ba!important}
+#loginView .quick-entry-grid .quick-role-consumer span{background:#16834b!important;color:#fff!important}
+#loginView .quick-service-types{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:8px 0 14px}
+#loginView .quick-service-types button{background:#eef4fb;border:1px solid #d6e3f1;border-radius:20px;padding:8px 11px;color:#24466d;font-size:11px;font-weight:800}
+@media(max-width:360px){#loginView .quick-entry-grid button{min-height:100px!important;padding:9px!important}}
+</style>
+<script id="kulshi-login-role-refresh-2027-script">
+(()=>{const root=document.getElementById('loginView');if(!root||root.dataset.roleRefreshReady)return;root.dataset.roleRefreshReady='1';
+root.querySelectorAll('[data-signup-detail]').forEach(btn=>btn.addEventListener('click',()=>{const detail=btn.getAttribute('data-signup-detail');setTimeout(()=>{const field=document.getElementById('signupRoleDetail');if(field){field.value=detail;field.dispatchEvent(new Event('input',{bubbles:true}));}},0);}));
+const wa=document.getElementById('whatsappLoginBtn'),ig=document.getElementById('instagramLoginBtn');
+if(wa){wa.disabled=false;wa.removeAttribute('aria-disabled');wa.title='تواصل سريع عبر واتساب';wa.addEventListener('click',()=>window.open('https://wa.me/qr/AQ667FF66V7HF1','_blank','noopener,noreferrer'));}
+if(ig){ig.disabled=false;ig.removeAttribute('aria-disabled');ig.title='فتح إنستغرام';ig.addEventListener('click',()=>window.open('https://www.instagram.com/','_blank','noopener,noreferrer'));}
+})();
+</script>
 </body>
 
 <style id="alam-home-main-sections-unified-v4">
