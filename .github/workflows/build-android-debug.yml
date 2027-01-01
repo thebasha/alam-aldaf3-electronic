@@ -126,22 +126,35 @@ jobs:
         env:
           ANDROID_DEBUG_KEYSTORE_BASE64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_BASE64 }}
         run: |
+          set -eu
           mkdir -p "$HOME/.android"
+          KEYSTORE="$HOME/.android/debug.keystore"
+          RESTORED=false
           if [ -n "$ANDROID_DEBUG_KEYSTORE_BASE64" ]; then
-            printf '%s' "$ANDROID_DEBUG_KEYSTORE_BASE64" | base64 --decode > "$HOME/.android/debug.keystore"
-            keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey >/dev/null
-            echo "Using the protected repository signing key."
-          elif [ ! -s "$HOME/.android/debug.keystore" ]; then
+            TMP_KEYSTORE="$(mktemp)"
+            if printf '%s' "$ANDROID_DEBUG_KEYSTORE_BASE64" | base64 --decode > "$TMP_KEYSTORE" 2>/dev/null &&
+               keytool -list -keystore "$TMP_KEYSTORE" -storepass android -alias androiddebugkey >/dev/null 2>&1; then
+              install -m 600 "$TMP_KEYSTORE" "$KEYSTORE"
+              RESTORED=true
+              echo "Using the protected repository debug signing key."
+            else
+              echo "::warning::ANDROID_DEBUG_KEYSTORE_BASE64 is invalid or unreadable. A temporary CI-only debug key will be generated; public release publishing remains certificate-gated."
+            fi
+            rm -f "$TMP_KEYSTORE"
+          fi
+          if [ "$RESTORED" != true ]; then
+            rm -f "$KEYSTORE"
             keytool -genkeypair -v \
-              -keystore "$HOME/.android/debug.keystore" \
+              -keystore "$KEYSTORE" \
               -storepass android \
               -alias androiddebugkey \
               -keypass android \
               -keyalg RSA -keysize 2048 -validity 10000 \
-              -dname "CN=Android Debug,O=Android,C=US"
-            echo "::warning::No protected signing key is configured. This APK is for CI testing only."
+              -dname "CN=Android Debug CI,O=Android,C=US"
+            echo "::warning::APK signed with a temporary CI-only key. It cannot update an installation signed with the official key."
           fi
-          test -s "$HOME/.android/debug.keystore"
+          test -s "$KEYSTORE"
+          keytool -list -keystore "$KEYSTORE" -storepass android -alias androiddebugkey >/dev/null
 
       - name: Build debug APK
         run: |
