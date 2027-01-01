@@ -73,16 +73,19 @@ test("legacy styles cannot hide the canonical homepage grid or recreate an old d
   assert.match(refreshCss, /\.kulshi-official-dock/);
 });
 
-test("the official dock exposes the six latest approved destinations without legacy tabs", () => {
+test("the official dock uses the six approved Arabic destinations in RTL order and a working history back action", () => {
   const refresh = readFileSync("kulshi-refresh.js", "utf8");
-  for (const id of ["home","fridayMarketPage","store","transport","bookings","cart"]) {
+  for (const id of ["home","bookings","store","transport","cart"]) {
     assert.ok(refresh.includes('data-kulshi-page="'+id+'"'), "missing approved dock destination: "+id);
   }
-  for (const obsolete of ['data-kulshi-page="back"','data-kulshi-page="sections"','data-kulshi-page="profile"']) {
-    assert.ok(!refresh.includes(obsolete), "obsolete dock destination remains: "+obsolete);
+  for (const label of ["رجوع","قائمة","الحجز","المتجر","التكسي","السلة"]) {
+    assert.ok(refresh.includes("<b>"+label+"</b>"), "missing approved dock label: "+label);
   }
+  assert.match(refresh, /data-kulshi-action="back"/);
+  assert.match(refresh, /window\.goBackPage\(\)/);
   assert.match(refresh, /grid-template-columns:repeat\(6,minmax\(0,1fr\)\)/);
   assert.match(refresh, /kulshi-legacy-nav-hidden/);
+  assert.match(refresh, /kulshiClickBound/);
 });
 
 test("homepage permanently keeps all twenty approved section shortcuts", () => {
