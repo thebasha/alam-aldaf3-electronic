@@ -143,21 +143,30 @@ jobs:
           ANDROID_DEBUG_KEYSTORE_BASE64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_BASE64 }}
         run: |
           mkdir -p "$HOME/.android"
+          KEYSTORE="$HOME/.android/debug.keystore"
+          TEMP_KEYSTORE="$RUNNER_TEMP/android-debug-candidate.keystore"
           if [ -n "$ANDROID_DEBUG_KEYSTORE_BASE64" ]; then
-            printf '%s' "$ANDROID_DEBUG_KEYSTORE_BASE64" | base64 --decode > "$HOME/.android/debug.keystore"
-            keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey >/dev/null
-            echo "Using the protected repository signing key."
-          elif [ ! -s "$HOME/.android/debug.keystore" ]; then
+            if printf '%s' "$ANDROID_DEBUG_KEYSTORE_BASE64" | base64 --decode > "$TEMP_KEYSTORE" 2>/dev/null &&
+               keytool -list -keystore "$TEMP_KEYSTORE" -storepass android -alias androiddebugkey >/dev/null 2>&1; then
+              mv "$TEMP_KEYSTORE" "$KEYSTORE"
+              echo "Using the protected repository signing key."
+            else
+              rm -f "$TEMP_KEYSTORE"
+              echo "::warning::ANDROID_DEBUG_KEYSTORE_BASE64 is invalid or unreadable. Falling back to an ephemeral CI-only debug key; release publishing remains blocked unless the certificate matches."
+            fi
+          fi
+          if [ ! -s "$KEYSTORE" ]; then
             keytool -genkeypair -v \
-              -keystore "$HOME/.android/debug.keystore" \
+              -keystore "$KEYSTORE" \
               -storepass android \
               -alias androiddebugkey \
               -keypass android \
               -keyalg RSA -keysize 2048 -validity 10000 \
               -dname "CN=Android Debug,O=Android,C=US"
-            echo "::warning::No protected signing key is configured. This APK is for CI testing only."
+            echo "::warning::Using an ephemeral CI-only signing key. This APK cannot update an installation signed with the stable key."
           fi
-          test -s "$HOME/.android/debug.keystore"
+          test -s "$KEYSTORE"
+          keytool -list -keystore "$KEYSTORE" -storepass android -alias androiddebugkey >/dev/null
       - name: Build debug APK
         working-directory: android
         run: chmod +x gradlew && ./gradlew assembleDebug
