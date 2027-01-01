@@ -565,7 +565,7 @@ body:has(#loginView:not(.hidden)) .auth-register{width:100%;max-width:100%}
 }
 
 </style>
-<script src="./firebase.bundle.js?v=20261208-1"></script>
+<script defer src="./firebase.bundle.js?v=20261208-1"></script>
 <script async src="./auth-login-standalone.js?v=20261221-3"></script>
 <script defer src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
@@ -3291,7 +3291,7 @@ async function showApp(){if(window.__kulshiAppReady)return;if(window.__kulshiApp
  document.getElementById("sendDirectPushBtn").addEventListener("click",async()=>{const b=document.getElementById("sendDirectPushBtn"),state=document.getElementById("directPushState");b.disabled=true;state.textContent="جارٍ الإرسال…";try{const audience=document.getElementById("directPushAudience").value;const result=await walletFunctions.httpsCallable("sendAppPushNotification")({title:document.getElementById("directPushTitle").value,body:document.getElementById("directPushBody").value,audience,targetUid:document.getElementById("directPushUid").value.trim()});state.textContent="اكتمل الإرسال إلى "+result.data.sent+" جهاز، وتعذر الإرسال إلى "+result.data.failed+". الأجهزة المسجلة: "+result.data.registeredDevices+".";}catch(e){state.textContent=e.message||"تعذر إرسال الإشعار.";}finally{b.disabled=false;}});
 })();
 
-applyLang();const startupTasks=[["المنشورات",loadApprovedListings],["المحفظة الرقمية",loadWalletAccount],["الملف الشخصي",loadProfileEditor],["الرسائل والشكاوى",loadMyFeedback],["صلاحيات المدير",checkAdminAccess],["طلب معلومات التحقق",loadMemberVerificationRequest],["اشتراك التاجر",loadTraderSubscription]];startupTasks.forEach(([label,task])=>{Promise.resolve().then(task).catch(error=>console.error("App startup task failed ("+label+"):",error));});Promise.resolve().then(loadAppContentFeed).catch(error=>console.error("App content feed startup:",error));if(new URLSearchParams(window.location.search).get("openAdmin")==="1"){setTimeout(async()=>{try{if(await checkAdminAccess()){await loadAdminDashboard();showPage("adminDashboard");$("nav")?.classList.add("hidden");setLoginStatus("مرحباً بك في مركز إدارة كلشي يمك.","success");}}catch(error){console.error("Owner dashboard auto-open:",error);setLoginStatus(error.message||"تعذر فتح مركز الإدارة.","error");}},450);}if(window.startAdMob)try{window.startAdMob();}catch(error){console.error("AdMob startup:",error);}window.__kulshiAppReady=true;}catch(error){console.error("Application startup failed:",error);const appNode=document.getElementById("appView"),loginNode=document.getElementById("loginView"),navNode=document.getElementById("nav"),homeNode=document.getElementById("home");if(appNode&&homeNode&&homeNode.classList.contains("page")){loginNode?.classList.add("hidden");appNode.classList.remove("hidden");navNode?.classList.remove("hidden");document.querySelectorAll("#appView .page").forEach(page=>page.classList.toggle("active",page.id==="home"));window.__kulshiAppReady=true;let warning=document.getElementById("kulshiStartupWarning");if(!warning){warning=document.createElement("div");warning.id="kulshiStartupWarning";warning.setAttribute("role","status");warning.style.cssText="position:fixed;z-index:99999;top:8px;left:8px;right:8px;padding:9px 12px;border-radius:10px;background:#fff3cd;color:#664d03;border:1px solid #ffecb5;font-size:13px;text-align:center";document.body.appendChild(warning);}warning.textContent="تم فتح الصفحة الرئيسية مع تعذر خطوة تهيئة: "+String(error?.message||error||"خطأ غير معروف").slice(0,220);console.error("App startup recovered to home after initialization error:",error);}else{window.__kulshiAppReady=false;appNode?.classList.add("hidden");navNode?.classList.add("hidden");loginNode?.classList.remove("hidden");const message=document.getElementById("authMessage");if(message){message.textContent="تعذر فتح واجهة التطبيق. تحقق من الاتصال ثم أعد المحاولة.";message.dataset.state="error";}}throw error;}finally{window.__kulshiAppPromise=null;}})();return window.__kulshiAppPromise;}
+applyLang({renderPages:false});const startupTasks=[["المنشورات",loadApprovedListings],["المحفظة الرقمية",loadWalletAccount],["الملف الشخصي",loadProfileEditor],["الرسائل والشكاوى",loadMyFeedback],["صلاحيات المدير",checkAdminAccess],["طلب معلومات التحقق",loadMemberVerificationRequest],["اشتراك التاجر",loadTraderSubscription]];startupTasks.forEach(([label,task])=>{Promise.resolve().then(task).catch(error=>console.error("App startup task failed ("+label+"):",error));});Promise.resolve().then(loadAppContentFeed).catch(error=>console.error("App content feed startup:",error));if(new URLSearchParams(window.location.search).get("openAdmin")==="1"){setTimeout(async()=>{try{if(await checkAdminAccess()){await loadAdminDashboard();showPage("adminDashboard");$("nav")?.classList.add("hidden");setLoginStatus("مرحباً بك في مركز إدارة كلشي يمك.","success");}}catch(error){console.error("Owner dashboard auto-open:",error);setLoginStatus(error.message||"تعذر فتح مركز الإدارة.","error");}},450);}if(window.startAdMob)try{window.startAdMob();}catch(error){console.error("AdMob startup:",error);}window.__kulshiAppReady=true;}catch(error){console.error("Application startup failed:",error);const appNode=document.getElementById("appView"),loginNode=document.getElementById("loginView"),navNode=document.getElementById("nav"),homeNode=document.getElementById("home");if(appNode&&homeNode&&homeNode.classList.contains("page")){loginNode?.classList.add("hidden");appNode.classList.remove("hidden");navNode?.classList.remove("hidden");document.querySelectorAll("#appView .page").forEach(page=>page.classList.toggle("active",page.id==="home"));window.__kulshiAppReady=true;let warning=document.getElementById("kulshiStartupWarning");if(!warning){warning=document.createElement("div");warning.id="kulshiStartupWarning";warning.setAttribute("role","status");warning.style.cssText="position:fixed;z-index:99999;top:8px;left:8px;right:8px;padding:9px 12px;border-radius:10px;background:#fff3cd;color:#664d03;border:1px solid #ffecb5;font-size:13px;text-align:center";document.body.appendChild(warning);}warning.textContent="تم فتح الصفحة الرئيسية مع تعذر خطوة تهيئة: "+String(error?.message||error||"خطأ غير معروف").slice(0,220);console.error("App startup recovered to home after initialization error:",error);}else{window.__kulshiAppReady=false;appNode?.classList.add("hidden");navNode?.classList.add("hidden");loginNode?.classList.remove("hidden");const message=document.getElementById("authMessage");if(message){message.textContent="تعذر فتح واجهة التطبيق. تحقق من الاتصال ثم أعد المحاولة.";message.dataset.state="error";}}throw error;}finally{window.__kulshiAppPromise=null;}})();return window.__kulshiAppPromise;}
 async function checkAdminAccess(){
  const btn=$("openAdminBtn"),state=$("adminAccessState"),user=auth&&auth.currentUser;
  if(!user){
@@ -3988,7 +3988,7 @@ if(auth && typeof auth.onAuthStateChanged === "function"){
 #loginView input{user-select:text;-webkit-user-select:text}
 #loginView button:disabled{cursor:wait}
 </style>
-<script src="./admob.bundle.js"></script>
+<script defer src="./admob.bundle.js"></script>
 
 <style id="basha-ui-refresh">
 /* واجهة عصرية بخطوط متوازنة وزر القائمة في الزاوية العلوية */
@@ -4757,7 +4757,7 @@ button{font-size:14px;line-height:1.4}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
 
-<script src="./aipos.js"></script>
+<script defer src="./aipos.js"></script>
 
 
 <style id="basha-news-ticker-style">
@@ -8998,7 +8998,7 @@ window.loadStadiumsPage=loadStadiumsPage;
 </script>
 <!-- OTA updater is deferred; verified bundles are staged for the next launch. -->
 <script src="./ota-updater.bundle.js" defer></script>
-<script src="./teacher-classrooms.js?v=20261214-2"></script>
+<script defer src="./teacher-classrooms.js?v=20261214-2"></script>
 
 
 <script defer src="friday-market-reels.js?v=1"></script>
@@ -9742,7 +9742,7 @@ body:has(#appView:not(.hidden)) .shell>header.top .kulshi-social-menu-toggle{
 #appView #stadiumsPage [data-stadium-book]{min-height:48px;font-weight:900}
 @media(min-width:700px){#appView #stadiumsPage #stadiumList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#appView #stadiumsPage #stadiumList>.panel{margin:0}}
 </style>
-<script src="./kulshi-refresh.js?v=official-nav-1"></script>
+<script defer src="./kulshi-refresh.js?v=official-nav-1"></script>
 
 <!-- KULSHI OFFICIAL BOTTOM NAV v1 -->
 <!-- Removed duplicate injected bottom navigation; keep the existing approved #nav bar. -->
@@ -9754,10 +9754,10 @@ body:has(#appView:not(.hidden)) .shell>header.top .kulshi-social-menu-toggle{
 #appView #home #kulshiHomeCategoryGrid.is-arranging>.kulshi-home-category-card{outline:1px dashed #c79a25!important;background:#fff9e9!important}
 </style>
 <script src="./kulshi-home-frame.js?v=20261226-1" defer></script>
- <script src="kulshi-header-shell-fix.js?v=1"></script>
- <script src="kulshi-jobs-page.js?v=1"></script>
+ <script defer src="kulshi-header-shell-fix.js?v=1"></script>
+ <script defer src="kulshi-jobs-page.js?v=1"></script>
 
-<script src="./kulshi-approved-unified.js?v=20261230-2"></script>
+<script defer src="./kulshi-approved-unified.js?v=20261230-2"></script>
 <script src="./points-cards-admin.js?v=spark-points-20261231" defer></script>
 <script src="./kulshi-ops-scanner.js?v=phase1-ops" defer></script>
 <script src="./kulshi-smart-search.js?v=phase1-search" defer></script>
@@ -10422,7 +10422,7 @@ body:has(#loginView:not(.hidden)) #loginView .entry-ad small{font-size:9px!impor
 }
 </style>
 
-<script src="./android-lifecycle.bundle.js"></script>
+<script defer src="./android-lifecycle.bundle.js"></script>
 
 <style id="kulshi-compact-icons-and-navigation-v1">
 #appView .kulshi-home-category-card .kulshi-category-icon{flex-basis:30px!important;width:30px!important;height:30px!important;border-radius:9px!important;font-size:18px!important}
