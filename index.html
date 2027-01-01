@@ -1782,9 +1782,12 @@ body:has(#loginView:not(.hidden)) #showPhoneLoginBtn{display:block!important;mar
     <button class="auth-provider pending instagram" id="instagramLoginBtn" type="button" disabled aria-disabled="true" aria-label="Instagram" title="Instagram"><span class="social-label">إنستغرام</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.8" r="1.2" fill="currentColor"/></svg></button>
    </div>
    <button class="secondary full auth-register" id="showSignupBtn" type="button">إنشاء حساب سريع</button>
-   <div class="official-quick-roles" role="group" aria-label="أنواع الحسابات السريعة">
-    <button type="button" data-signup-role="stadium"><span>⚽</span>ملعب</button><button type="button" data-signup-role="office"><span>▦</span>مكتب</button><button type="button" data-signup-role="trader"><span>▣</span>تاجر</button><button type="button" data-signup-role="consumer"><span>🛒</span>مستهلك</button>
-    <button type="button" data-signup-role="teacher"><span>🎓</span>مدرس</button><button type="button" data-signup-role="pharmacy"><span>✚</span>صيدلية</button><button type="button" data-signup-role="doctor"><span>✚</span>طبيب</button><button type="button" data-signup-role="taxi"><span>🚕</span>تكسي</button>
+   <div class="quick-entry-title">إنشاء حساب سريع</div>
+   <button type="button" class="quick-consumer-banner" data-signup-role="consumer"><span class="quick-consumer-icon">🛒</span><span class="quick-consumer-copy"><b>مستهلك</b><small>للتسوق والشراء فقط — إنشاء حساب بسيط وسريع</small></span><strong class="quick-consumer-action">إنشاء حساب</strong></button>
+   <div class="official-quick-roles quick-entry-grid" role="group" aria-label="اختصارات إنشاء حسابات مقدمي الخدمات">
+    <button type="button" data-signup-role="trader"><span>🏪</span><b>تاجر</b><small>حدد نوع تجارتك وأقسام النشر</small></button>
+    <button type="button" data-signup-role="office"><span>🏬</span><b>مكتب</b><small>مكاتب ومحلات وعقارات واستيراد</small></button>
+    <button type="button" data-signup-role="taxi"><span>🚕</span><b>تكسي ونقليات</b><small>اختر نوع المركبة والخدمة</small></button>
    </div>
    <button class="smalllink auth-link" id="showPhoneLoginBtn" type="button">الدخول برقم الهاتف ورمز التحقق</button>
   </div>
@@ -1803,7 +1806,7 @@ body:has(#loginView:not(.hidden)) #showPhoneLoginBtn{display:block!important;mar
    <div class="field" id="signupEmailField"><label for="signupEmail">البريد الإلكتروني</label><input id="signupEmail" type="email" maxlength="120" autocomplete="email" placeholder="example@email.com"></div>
    <div class="field" id="signupPasswordField"><label for="signupPassword">كلمة المرور</label><input id="signupPassword" type="password" minlength="6" maxlength="128" autocomplete="new-password" placeholder="6 أحرف على الأقل"></div>
    <div class="field" id="signupPhoneField"><label for="signupPhone">رقم الهاتف للتأكيد (أدخل الرقم المحلي فقط)</label><input id="signupPhone" type="tel" maxlength="25" autocomplete="tel" placeholder="+9647xxxxxxxxx"></div>
-   <div class="field"><label for="signupRole">نوع الحساب</label><select id="signupRole" required onchange="refreshSignupRoleFields()"><option value="consumer">🛒 مستهلك / زبون — تسوق وشراء</option><option value="teacher">🎓 مدرس — الدروس والطلاب والدورات</option><option value="stadium">⚽ صاحب ملعب — إدارة الملعب والحجوزات</option><option value="trader">🏪 تاجر — عرض المنتجات واستقبال الطلبات</option><option value="office">🖨️ مكتب استنساخ — استقبال المستمسكات والطباعة</option><option value="doctor">🩺 دكتور — الحجوزات ومواعيد المرضى</option><option value="pharmacy">💊 صيدلية — عرض المنتجات واستقبال الطلبات</option><option value="taxi">🚕 صاحب تكسي — استقبال طلبات التوصيل</option></select></div>
+   <div class="field"><label for="signupRole">نوع الحساب</label><select id="signupRole" required onchange="refreshSignupRoleFields()"><option value="consumer">🛒 مستهلك / زبون — تسوق وشراء</option><option value="teacher">🎓 مدرس — الدروس والطلاب والدورات</option><option value="stadium">⚽ صاحب ملعب — إدارة الملعب والحجوزات</option><option value="trader">🏪 تاجر — عرض المنتجات واستقبال الطلبات</option><option value="office">🏬 مكتب / محل / عقارات / استيراد منتجات</option><option value="doctor">🩺 دكتور — الحجوزات ومواعيد المرضى</option><option value="pharmacy">💊 صيدلية — عرض المنتجات واستقبال الطلبات</option><option value="taxi">🚕 صاحب تكسي — استقبال طلبات التوصيل</option></select></div>
    <div id="signupTraderFields" class="panel hidden" style="margin:10px 0;padding:13px;background:#082747;border:1px solid #d9ae45">
     <strong style="color:#ffd36b">بيانات المتجر أو النشاط التجاري</strong>
     <p class="muted" style="color:#d8e7f7!important;margin:5px 0 10px">أكمل هذه المعلومات حتى نجهز ملف التاجر. صلاحية البيع والنشر تُفعّل وفق اعتماد الإدارة والاشتراك.</p>
@@ -1821,7 +1824,7 @@ body:has(#loginView:not(.hidden)) #showPhoneLoginBtn{display:block!important;mar
     <strong style="color:#ffd36b">بيانات صاحب التكسي والمركبة</strong>
     <p class="muted" style="color:#d8e7f7!important;margin:5px 0 10px">أدخل بيانات التواصل والمركبة وموقع العمل. استقبال طلبات التوصيل مجاني افتراضياً، ويمكن للمدير تفعيل نظام الاشتراكات لاحقاً.</p>
     <div class="field"><label for="signupTaxiPhone">رقم الهاتف</label><input id="signupTaxiPhone" type="tel" maxlength="40" autocomplete="tel" placeholder="07xxxxxxxxx"></div>
-    <div class="field"><label for="signupTaxiVehicle">نوع المركبة</label><select id="signupTaxiVehicle"><option value="">اختر نوع المركبة</option><option>سيارة صالون</option><option>تاكسي عائلي</option><option>سيارة حمل صغيرة</option><option>رافعة شوكية</option><option>رافعة كبيرة</option><option>حفارة آبار</option><option>شفل</option><option>لوري حمل</option><option>أخرى</option></select></div>
+    <div class="field"><label for="signupTaxiVehicle">نوع المركبة</label><select id="signupTaxiVehicle"><option value="">اختر نوع المركبة</option><option>تكسي 4 ركاب</option><option>دراجة دلفري</option><option>دلفري دراجة نارية</option><option>كيه نقليات</option><option>سيارة حمل صغيرة</option><option>دلكتور</option><option>شفل</option><option>رافعة شوكية</option><option>حفار آبار</option><option>تريلة</option><option>سيارة صالون</option><option>تاكسي عائلي</option><option>أخرى</option></select></div>
     <div class="field"><label for="signupTaxiPlate">رقم لوحة المركبة</label><input id="signupTaxiPlate" maxlength="30" placeholder="رقم اللوحة"></div>
     <div class="field"><label for="signupTaxiGovernorate">المحافظة</label><select id="signupTaxiGovernorate"><option value="">اختر المحافظة</option><option>بغداد</option><option>الأنبار</option><option>نينوى</option><option>البصرة</option><option>أربيل</option><option>السليمانية</option><option>دهوك</option><option>كركوك</option><option>صلاح الدين</option><option>ديالى</option><option>بابل</option><option>كربلاء</option><option>النجف</option><option>واسط</option><option>ميسان</option><option>ذي قار</option><option>المثنى</option><option>القادسية</option><option>حلبجة</option></select></div>
     <div class="field"><label for="signupTaxiCity">المدينة أو منطقة العمل</label><input id="signupTaxiCity" maxlength="80" placeholder="اكتب المدينة أو المنطقة"></div>
@@ -2001,6 +2004,7 @@ body:has(#loginView:not(.hidden)) #showPhoneLoginBtn{display:block!important;mar
   <div class="panel"><h3>📍 إنشاء طلب</h3>
    <div class="field"><label for="transportGovernorate">محافظة الطلب</label><select id="transportGovernorate"><option value="">اختر المحافظة</option><option>بغداد</option><option>الأنبار</option><option>نينوى</option><option>البصرة</option><option>أربيل</option><option>السليمانية</option><option>دهوك</option><option>كركوك</option><option>صلاح الدين</option><option>ديالى</option><option>واسط</option><option>بابل</option><option>كربلاء</option><option>النجف</option><option>القادسية</option><option>المثنى</option><option>ذي قار</option><option>ميسان</option><option>حلبجة</option></select></div>
    <div class="field"><label for="transportKind">نوع الخدمة</label><select id="transportKind"><option value="taxi">🚕 تكسي / نقل أشخاص</option><option value="delivery">📦 توصيل طلبات</option><option value="cargo">🚚 نقل حمولة</option><option value="forklift">🏗️ رافعة شوكية</option><option value="large_crane">🏗️ رافعة كبيرة</option><option value="well_drill">🛠️ حفارة آبار</option><option value="shovel">🚜 شفل</option><option value="truck">🚛 لوري حمل</option></select></div>
+   <div class="field"><label for="transportVehicleType">نوع المركبة المطلوبة</label><select id="transportVehicleType"><option value="">اختر نوع المركبة</option><option>تكسي 4 ركاب</option><option>تاكسي عائلي</option><option>سيارة صالون</option><option>دراجة دلفري</option><option>دلفري دراجة نارية</option><option>كيه نقليات</option><option>سيارة حمل صغيرة</option><option>نقل بضاعة / لوري</option><option>حفارة آبار</option><option>دلكتور</option><option>شفل</option><option>رافعة شوكية</option><option>رافعة كبيرة</option><option>تريلة</option></select></div>
    <div class="field"><label for="transportContact">رقم الهاتف</label><input id="transportContact" type="tel" maxlength="40" placeholder="07xxxxxxxxx"></div>
    <div class="field"><label>موقع الانطلاق</label><button class="secondary full" id="transportGetPickup" type="button">📍 تحديد موقعي الحالي</button><p id="transportPickupState" class="muted">لم يتم تحديد موقع الانطلاق.</p></div>
    <div class="field"><label for="transportDestination">الوجهة بالتفصيل</label><input id="transportDestination" maxlength="220" placeholder="المحافظة، القضاء، الحي، الشارع"></div>
@@ -2921,7 +2925,7 @@ $("productListingForm").addEventListener("submit",async function(e){
  state.textContent="جارٍ تجهيز الصورة وإرسال الإعلان…";
  try{
   const images=selectedListingImageDataList.length?selectedListingImageDataList:[selectedListingImageData||await compressListingImage(selectedListingImageFile||$("listingImage").files[0]||$("listingCamera").files[0])];const image=images[0];
-  const sellerProfile=await db.collection("users").doc(auth.currentUser.uid).get(),sellerData=sellerProfile.exists?sellerProfile.data():{},sellerRole=sellerData.accountType==="office"?"office":"trader";
+  const sellerProfile=await db.collection("users").doc(auth.currentUser.uid).get(),sellerData=sellerProfile.exists?sellerProfile.data():{},sellerRole=sellerData.accountType==="office"?"office":"trader";const allowedCats=Array.isArray(sellerData.allowedListingCategories)?sellerData.allowedListingCategories:[];if(allowedCats.length&&!allowedCats.includes("*")&&!allowedCats.includes($("listingCategory").value))throw new Error("هذا القسم غير متاح لنوع نشاط حسابك. اختر قسماً من الأقسام المحددة لنشاطك.");
   const item={id:"PRD-"+Date.now(),uid:auth.currentUser.uid,sellerRole,priceKind:sellerRole==="trader"?"wholesale":"retail",images,location:null,barcode:($("listingBarcode")?.value||"").trim(),category:$("listingCategory").value,listingSubcategory:window.__alamSelectedListingSubcategory||"",sparePartCategory:$("listingCategory").value==="spare_parts"?$("sparePartCategory").value:"",phoneModel:$("listingCategory").value==="spare_parts"?$("sparePhoneModel").value.trim():"",title:$("listingTitle").value.trim(),description:$("listingDescription").value.trim(),price:Math.trunc(Number($("listingPrice").value)),quantity:Math.trunc(Number($("listingQuantity").value)),image,status:"approved",createdAt:new Date().toISOString()};
   if(!item.title||!item.description||!Number.isInteger(item.price)||item.price<1||item.price>50000000||!Number.isInteger(item.quantity)||item.quantity<1||item.quantity>999999)throw new Error("تحقق من العنوان والسعر والكمية؛ أدخل كمية من 1 إلى 999,999 والسعر من 1 إلى 50,000,000 دينار.");
   let cloudSaved=false,cloudError=null;
@@ -2968,7 +2972,7 @@ function renderServices(){
 }
 function openCardWalletTopup(){walletAction="deposit";$("walletMethod").value="Mastercard";$("walletModalTitle").textContent="طلب شحن المحفظة عبر البطاقة";$("walletModal").classList.remove("hidden");$("walletModal").style.display="grid";}
 function showCardLinkNotice(){alert(lang==="ar"?"ربط البطاقات غير مفعّل بعد. نحتاج أولاً بيانات بوابة دفع معتمدة ورابط واجهة آمنة لحفظ البطاقة برمز Token. عند تفعيلها ستتمكن من إضافة بطاقتك والدفع بها لدى المتاجر. لا ترسل رقم البطاقة أو CVV إلى الدعم أو داخل التطبيق.":"Card linking is not active yet. We first need an approved payment gateway and its secure tokenization flow. Never enter or send your card number or CVV in this app yet.");}
-function openPublishPage(){if(!auth.currentUser){alert("سجّل الدخول أولاً لنشر منتج أو إعلان.");return;}db.collection("users").doc(auth.currentUser.uid).get().then(s=>{const p=s.exists?s.data():{},r=p.requestedRole||(p.accountType==="office"?"office":p.accountType==="trader"?"trader":"consumer");const label=document.querySelector('label[for="listingPrice"]');if(label)label.textContent=r==="trader"?"سعر الجملة بالدينار العراقي":"سعر البيع للزبون بالدينار العراقي";}).catch(console.warn);showPage("publish");setTimeout(()=>{const f=$("productListingForm");if(f)f.scrollIntoView({behavior:"smooth",block:"start"});$("listingTitle").focus({preventScroll:true});},120);}
+function openPublishPage(){if(!auth.currentUser){alert("سجّل الدخول أولاً لنشر منتج أو إعلان.");return;}db.collection("users").doc(auth.currentUser.uid).get().then(s=>{const p=s.exists?s.data():{},r=p.requestedRole||(p.accountType==="office"?"office":p.accountType==="trader"?"trader":"consumer");const label=document.querySelector('label[for="listingPrice"]');if(label)label.textContent=r==="trader"?"سعر الجملة بالدينار العراقي":"سعر البيع للزبون بالدينار العراقي";const cat=$("listingCategory");if(cat&&Array.isArray(p.allowedListingCategories)&&p.allowedListingCategories.length){const allowed=p.allowedListingCategories;Array.from(cat.options).forEach(o=>{o.hidden=!allowed.includes("*")&&!allowed.includes(o.value);});if(cat.selectedOptions[0]?.hidden){const first=Array.from(cat.options).find(o=>!o.hidden);if(first)cat.value=first.value;}const hint=document.getElementById("listingRoleCategoryHint")||document.createElement("p");hint.id="listingRoleCategoryHint";hint.className="muted";hint.textContent="الأقسام المعروضة محددة حسب نوع نشاط حسابك: "+(p.businessActivity||"");cat.closest(".field")?.appendChild(hint);}}).catch(console.warn);showPage("publish");setTimeout(()=>{const f=$("productListingForm");if(f)f.scrollIntoView({behavior:"smooth",block:"start"});$("listingTitle").focus({preventScroll:true});},120);}
 const alamPageHistory=[];
 let alamSkipPageHistory=false;
 function showPage(id){if(!document.getElementById(id)?.classList.contains("page")){console.warn("Unknown app page; returning to home:",id);id="home";}const current=document.querySelector(".page.active");if(!alamSkipPageHistory&&current&&current.id!==id){alamPageHistory.push(current.id);if(alamPageHistory.length>40)alamPageHistory.shift();}document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.go===id));const backWrap=document.getElementById("alamSectionBackWrap");if(backWrap)backWrap.hidden=(id==="home");if(id==="cart"){try{renderCustomerCart();}catch(error){console.error("Cart rendering failed; keeping page available:",error);}}if(id==="home"){try{renderHomeCustomerListings();}catch(error){console.error("Homepage listings rendering failed; keeping home visible:",error);}}try{window.scrollTo({top:0,behavior:"smooth"});}catch(scrollError){console.warn("Page scroll unavailable:",scrollError);}}
@@ -3705,7 +3709,7 @@ async function registerAccount(event){
    await user.sendEmailVerification();
   }
   await user.updateProfile({displayName:name});
-  const userData={uid:user.uid,displayName:name,email:method==="email"?email:"",phone:method==="phone"?phone:(professionalRole?traderPhone:role==="taxi"?taxiPhone:""),verificationMethod:method,phoneVerified:method==="phone",emailVerified:method==="email"?false:null,accountType:({trader:"trader_pending",office:"office_pending",doctor:"doctor_pending",pharmacy:"pharmacy_pending",taxi:"taxi_pending",teacher:"teacher_pending",stadium:"stadium_pending"})[role]||"consumer",requestedRole:role,...(teacherRole?{teacherSubject,teacherStage,teacherInstitution}:{}),...(stadiumRole?{stadiumName,stadiumType,stadiumGovernorate,stadiumCity,stadiumAddress,stadiumPhone,stadiumPricePerHourIQD:stadiumPrice,stadiumDescription}:{}),capabilities:role==="taxi"?["taxi_delivery","delivery"]:["request","purchase","delivery"],...(professionalRole?{shopName,phone:traderPhone,governorate,city,businessActivity,roleSpecificDetail}:{}),...(role==="taxi"?{taxiVehicle,taxiPlate,taxiGovernorate,taxiCity,phone:taxiPhone,subscriptionStatus:"inactive"}:{}),createdAt:firebase.firestore.FieldValue.serverTimestamp()};
+  const userData={uid:user.uid,displayName:name,email:method==="email"?email:"",phone:method==="phone"?phone:(professionalRole?traderPhone:role==="taxi"?taxiPhone:""),verificationMethod:method,phoneVerified:method==="phone",emailVerified:method==="email"?false:null,accountType:({trader:"trader_pending",office:"office_pending",doctor:"doctor_pending",pharmacy:"pharmacy_pending",taxi:"taxi_pending",teacher:"teacher_pending",stadium:"stadium_pending"})[role]||"consumer",requestedRole:role,...(teacherRole?{teacherSubject,teacherStage,teacherInstitution}:{}),...(stadiumRole?{stadiumName,stadiumType,stadiumGovernorate,stadiumCity,stadiumAddress,stadiumPhone,stadiumPricePerHourIQD:stadiumPrice,stadiumDescription}:{}),capabilities:role==="taxi"?["taxi_delivery","delivery"]:["request","purchase","delivery"],...(professionalRole?{shopName,phone:traderPhone,governorate,city,businessActivity,roleSpecificDetail,...(role==="trader"?{allowedListingCategories:({ "هواتف وإكسسوارات":["accessories","spare_parts"],"مواد غذائية":["food"],"مواد إنشائية":["construction","electrical"],"بطاقات وأرصدة وخدمات رقمية":["cards","games"],"ملابس ومنزل":["other"],"سيارات وقطع غيار":["vehicles","spare_parts"],"أخرى":["other"]}[businessActivity]||["other"]):role==="office"?{allowedListingCategories:businessActivity==="عقارات ومنازل"?["property"]:businessActivity==="محل يستورد منتجات التجار"?["*"]:businessActivity==="محلات تجارية"?["accessories","food","cosmetics","other"]:["other"]}:{})}:{}),...(role==="taxi"?{taxiVehicle,taxiPlate,taxiGovernorate,taxiCity,phone:taxiPhone,subscriptionStatus:"inactive"}:{}),createdAt:firebase.firestore.FieldValue.serverTimestamp()};
   await db.collection("users").doc(user.uid).set(userData,{merge:true});
   let stadiumListingLinked=false;
   if(stadiumRole){try{await db.collection("stadiums").add({ownerUid:user.uid,name:stadiumName,fieldType:stadiumType,governorate:stadiumGovernorate,city:stadiumCity,address:stadiumAddress,phone:stadiumPhone,pricePerHourIQD:stadiumPrice,description:stadiumDescription,published:false,createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});stadiumListingLinked=true;}catch(stadiumError){console.error("Stadium profile listing:",stadiumError);}}
@@ -3762,14 +3766,14 @@ function refreshSignupRoleFields(){
  const specificRoles={
   doctor:{title:"المعلومات المهنية للطبيب",label:"الاختصاص الطبي",placeholder:"مثال: طب أطفال، قلب، جلدية"},
   pharmacy:{title:"معلومات الصيدلية",label:"نوع الصيدلية أو تخصصها",placeholder:"مثال: صيدلية عامة، مستلزمات طبية"},
-  office:{title:"معلومات المكتب",label:"الخدمات التي يقدمها المكتب",placeholder:"مثال: استنساخ، طباعة، خدمات إلكترونية"},
+  office:{title:"بيانات المكتب أو المحل",label:"نوع نشاط المكتب أو المحل",placeholder:"اختر نشاطك من القائمة أدناه"},
   trader:{title:"معلومات النشاط التجاري",label:"أهم المنتجات أو مجال التجارة",placeholder:"مثال: هواتف، ملابس، مواد غذائية"}
  };
  const cfg=specificRoles[role],box=$("signupRoleSpecificFields"),detail=$("signupRoleDetail");
  const activity=$("signupBusinessActivity");
  const activityOptions={
   trader:["هواتف وإكسسوارات","مواد غذائية","مواد إنشائية","بطاقات وأرصدة وخدمات رقمية","ملابس ومنزل","سيارات وقطع غيار","أخرى"],
-  office:["استنساخ وطباعة","قرطاسية وتجهيزات مدرسية","خدمات إلكترونية","ترجمة وكتابة","معاملات وخدمات عامة","أخرى"],
+  office:["مكاتب وخدمات عامة","محلات تجارية","عقارات ومنازل","محل يستورد منتجات التجار","أخرى"],
   doctor:["عيادة طبية خاصة","مركز طبي","استشارات طبية","اختصاص طبي داخل مؤسسة","أخرى"],
   pharmacy:["صيدلية أهلية","صيدلية مناوبة","مستلزمات وأجهزة طبية","مستلزمات رعاية صحية","أخرى"]
  };
@@ -3784,9 +3788,9 @@ function refreshSignupRoleFields(){
  if(cfg){$("signupRoleSpecificTitle").textContent=cfg.title;$("signupRoleDetailLabel").textContent=cfg.label;detail.placeholder=cfg.placeholder;}
  else {detail.required=false;detail.value="";}
  const title=$("signupTraderFields").querySelector("strong"),shopLabel=document.querySelector('label[for="signupShopName"]'),activityLabel=document.querySelector('label[for="signupBusinessActivity"]');
- if(title)title.textContent=role==="doctor"?"بيانات العيادة والطبيب":role==="pharmacy"?"بيانات الصيدلية":"بيانات "+(role==="office"?"مكتب الاستنساخ":"المتجر أو النشاط التجاري");
- if(shopLabel)shopLabel.textContent=role==="doctor"?"اسم العيادة أو المركز":role==="pharmacy"?"اسم الصيدلية":role==="office"?"اسم مكتب الاستنساخ":"اسم المتجر أو النشاط";
- if(activityLabel)activityLabel.textContent=role==="doctor"?"التخصص الطبي":role==="pharmacy"?"نوع الصيدلية أو نشاطها":role==="office"?"نوع خدمات المكتب":"نوع النشاط";
+ if(title)title.textContent=role==="doctor"?"بيانات العيادة والطبيب":role==="pharmacy"?"بيانات الصيدلية":"بيانات "+(role==="office"?"المكتب أو المحل":"المتجر أو النشاط التجاري");
+ if(shopLabel)shopLabel.textContent=role==="doctor"?"اسم العيادة أو المركز":role==="pharmacy"?"اسم الصيدلية":role==="office"?"اسم المكتب أو المحل":"اسم المتجر أو النشاط";
+ if(activityLabel)activityLabel.textContent=role==="doctor"?"التخصص الطبي":role==="pharmacy"?"نوع الصيدلية أو نشاطها":role==="office"?"نوع المكتب أو المحل":"نوع النشاط";
  refreshSignupVerificationUI();
 }
 $("signupRole").addEventListener("change",refreshSignupRoleFields);
@@ -3808,6 +3812,7 @@ document.querySelectorAll("[data-signup-role]").forEach(button=>button.addEventL
  const role=button.dataset.signupRole;
  if(!["consumer","teacher","stadium","trader","office","doctor","pharmacy","taxi"].includes(role))return;
  $("signupRole").value=role;
+ $("signUpPanel").dataset.quickRole=role;
  $("showSignupBtn").click();
  refreshSignupRoleFields();
  const firstField=({consumer:"signupName",teacher:"signupTeacherSubject",stadium:"signupStadiumName",trader:"signupShopName",office:"signupShopName",doctor:"signupShopName",pharmacy:"signupShopName",taxi:"signupTaxiPhone"})[role];
@@ -5303,7 +5308,7 @@ button{font-size:14px;line-height:1.4}
    const profileSnap=await db.collection("users").doc(u.uid).get(),profile=profileSnap.exists?profileSnap.data():{},governorate=String(el("transportGovernorate")?.value||profile.governorate||profile.cityGovernorate||"").trim();
    if(!governorate)throw new Error("اختر المحافظة حتى يصل طلبك إلى سائقي محافظتك.");
    const lat=Number(el("transportDestLat").value),lng=Number(el("transportDestLng").value),valid=Number.isFinite(lat)&&Number.isFinite(lng)&&lat>=-90&&lat<=90&&lng>=-180&&lng<=180;
-   const ref=await db.collection("transportRequests").add({customerUid:u.uid,contact:phone,kind:el("transportKind").value,pickup,governorate,destination:dest,destinationCoords:valid?{lat,lng}:null,notes:el("transportNotes").value.trim().slice(0,500),status:"pending",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+   const requestedVehicleType=String(el("transportVehicleType")?.value||"").trim();if(!requestedVehicleType)throw new Error("اختر نوع المركبة المطلوبة حتى يصل طلبك إلى السائق المناسب.");const ref=await db.collection("transportRequests").add({customerUid:u.uid,contact:phone,kind:el("transportKind").value,requestedVehicleType,pickup,governorate,destination:dest,destinationCoords:valid?{lat,lng}:null,notes:el("transportNotes").value.trim().slice(0,500),status:"pending",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
    s.textContent="تم إرسال طلبك إلى سائقي محافظة "+governorate+"، وتظهر الأولوية للأقرب حسب موقعهم المباشر. رقم الطلب: "+ref.id;alertUser("تم إرسال الطلب","طلبك بانتظار أقرب سائق متاح.");el("transportDestination").value="";el("transportNotes").value="";
   }catch(e){s.textContent="تعذر إرسال الطلب: "+(e.code||e.message);}finally{b.disabled=false;}
  });
@@ -8653,7 +8658,12 @@ html,body,#appView{
    });
   }catch(e){}
  }
- function start(){disablePopups();install();new MutationObserver(install).observe(document.body,{childList:true,subtree:true,characterData:true});}
+ function start(){
+  disablePopups();install();
+  var queued=false;
+  function scheduleInstall(){if(queued)return;queued=true;requestAnimationFrame(function(){queued=false;install();});}
+  new MutationObserver(scheduleInstall).observe(document.body,{childList:true,subtree:true});
+ }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
 })();
 </script>
@@ -9752,6 +9762,56 @@ body:has(#appView:not(.hidden)) .shell>header.top .kulshi-social-menu-toggle{
 <script src="./points-cards-admin.js?v=spark-points-20261231" defer></script>
 <script src="./kulshi-ops-scanner.js?v=phase1-ops" defer></script>
 <script src="./kulshi-smart-search.js?v=phase1-search" defer></script>
+
+<style id="kulshi-login-role-refresh-2027">
+#loginView .quick-entry-title{font-weight:900;font-size:15px;color:#173b69;text-align:center;margin:15px 0 10px}
+#loginView .quick-entry-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;margin:10px 0 12px!important}
+#loginView .quick-entry-grid button{min-height:112px!important;border:1px solid #d7e4f2!important;border-radius:17px!important;background:#fff!important;color:#173b69!important;box-shadow:0 5px 16px #173b6910!important;padding:12px!important;gap:5px!important}
+#loginView .quick-entry-grid button span{width:42px!important;height:42px!important;border-radius:13px!important;font-size:22px!important;background:#eaf2ff!important;color:#1756a6!important;box-shadow:none!important}
+#loginView .quick-entry-grid button b{font-size:14px}#loginView .quick-entry-grid button small{font-size:10px;color:#71849a;font-weight:500}
+#loginView .quick-entry-grid .quick-role-consumer{background:linear-gradient(135deg,#edf9f2,#fff)!important;border-color:#a8d9ba!important}
+#loginView .quick-entry-grid .quick-role-consumer span{background:#16834b!important;color:#fff!important}
+#loginView .quick-service-types{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:8px 0 14px}
+#loginView .quick-service-types button{background:#eef4fb;border:1px solid #d6e3f1;border-radius:20px;padding:8px 11px;color:#24466d;font-size:11px;font-weight:800}
+@media(max-width:360px){#loginView .quick-entry-grid button{min-height:100px!important;padding:9px!important}}
+</style>
+<script id="kulshi-login-role-refresh-2027-script">
+(()=>{const root=document.getElementById('loginView');if(!root||root.dataset.roleRefreshReady)return;root.dataset.roleRefreshReady='1';
+root.querySelectorAll('[data-signup-detail]').forEach(btn=>btn.addEventListener('click',()=>{const detail=btn.getAttribute('data-signup-detail');setTimeout(()=>{const field=document.getElementById('signupRoleDetail');if(field){field.value=detail;field.dispatchEvent(new Event('input',{bubbles:true}));}},0);}));
+const wa=document.getElementById('whatsappLoginBtn'),ig=document.getElementById('instagramLoginBtn');
+if(wa){wa.disabled=false;wa.removeAttribute('aria-disabled');wa.title='تواصل سريع عبر واتساب';wa.addEventListener('click',()=>window.open('https://wa.me/qr/AQ667FF66V7HF1','_blank','noopener,noreferrer'));}
+if(ig){ig.disabled=false;ig.removeAttribute('aria-disabled');ig.title='فتح إنستغرام';ig.addEventListener('click',()=>window.open('https://www.instagram.com/','_blank','noopener,noreferrer'));}
+})();
+</script>
+<style id="kulshi-approved-login-concept-2027">
+ body:has(#loginView:not(.hidden)){background:#f2f7ff!important;background-image:linear-gradient(180deg,#e9f3ff,#fff 54%)!important;color:#172b43!important}
+ body:has(#loginView:not(.hidden)) .shell{max-width:100%!important;padding:0 10px 18px!important}
+ body:has(#loginView:not(.hidden)) #loginView{max-width:560px!important;padding:10px 8px 20px!important}
+ body:has(#loginView:not(.hidden)) .auth-card{background:#fff!important;color:#172b43!important;border:1px solid #dce8f7!important;border-radius:24px!important;box-shadow:0 12px 34px #174b8215!important;padding:clamp(15px,4vw,23px)!important}
+ body:has(#loginView:not(.hidden)) .auth-title h2{color:#0b4fb2!important}
+ body:has(#loginView:not(.hidden)) .auth-card .field label{color:#263d5a!important}
+ body:has(#loginView:not(.hidden)) .auth-card .field input{background:#fff!important;color:#172b43!important;border:1px solid #d5e2f2!important;box-shadow:none!important}
+ body:has(#loginView:not(.hidden)) .auth-card .field input::placeholder{color:#8291a5!important}
+ body:has(#loginView:not(.hidden)) .auth-login{background:linear-gradient(90deg,#0756c9,#087be5)!important;color:#fff!important;border:0!important;min-height:54px!important;border-radius:16px!important;box-shadow:0 5px 14px #0756c933!important}
+ body:has(#loginView:not(.hidden)) .auth-register{color:#0b4fb2!important;background:transparent!important}
+ #loginView .quick-entry-title{background:#ffc400;color:#182a43;border-radius:30px;padding:10px 18px;margin:16px auto 10px;max-width:260px;font-weight:900;font-size:17px;text-align:center}
+ #loginView .quick-consumer-banner{width:100%;display:flex;align-items:center;gap:12px;text-align:right;padding:12px 14px;margin:4px 0 12px;border:1px solid #c9c6ff;border-radius:18px;background:linear-gradient(110deg,#eeedff,#fff);color:#102f70;box-shadow:0 5px 16px #263b8310}
+ #loginView .quick-consumer-icon{font-size:34px;line-height:1}
+ #loginView .quick-consumer-copy{display:grid;gap:4px;flex:1;min-width:0}
+ #loginView .quick-consumer-copy b{font-size:17px;color:#101827}
+ #loginView .quick-consumer-copy small{font-size:11px;color:#344b70;line-height:1.5}
+ #loginView .quick-consumer-action{white-space:nowrap;background:#0756c9;color:#fff;border-radius:24px;padding:10px 13px;font-size:12px}
+ #loginView .quick-entry-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;margin:8px 0 14px!important}
+ #loginView .quick-entry-grid button{min-height:132px!important;padding:10px 6px!important;border-radius:17px!important;background:#fff!important;border:1px solid #d8e5f4!important;box-shadow:0 5px 16px #173b6910!important;color:#173b69!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:6px!important;min-width:0!important}
+ #loginView .quick-entry-grid button span{width:52px!important;height:52px!important;border-radius:15px!important;background:#eaf2ff!important;color:#1756a6!important;font-size:29px!important}
+ #loginView .quick-entry-grid button:nth-child(1){background:#fff8ef!important;border-color:#ffd5ad!important}
+ #loginView .quick-entry-grid button:nth-child(2){background:#f1faec!important;border-color:#c7e7b5!important}
+ #loginView .quick-entry-grid button:nth-child(3){background:#edf5ff!important;border-color:#c6dcfa!important}
+ #loginView .quick-entry-grid button b{font-size:13px!important;color:#172b43!important}
+ #loginView .quick-entry-grid button small{font-size:10px!important;line-height:1.4!important;color:#526783!important}
+ #loginView #signUpPanel[data-quick-role="consumer"] .field:has(#signupRole){display:none!important}
+ @media(max-width:360px){#loginView .quick-entry-grid button{min-height:116px!important;padding:8px 4px!important}#loginView .quick-entry-grid button small{font-size:9px!important}#loginView .quick-consumer-copy small{font-size:10px}}
+</style>
 </body>
 
 <style id="alam-home-main-sections-unified-v4">
@@ -12137,7 +12197,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
    }
    if(kind==="transport-mine"||kind==="transport-open"||kind==="transport-admin"){
     const type=String(x.kind||"taxi").toLowerCase();
-    return {...base,icon:type==="delivery"?"📦":"🚕",title:type==="delivery"?"طلب توصيل":type==="cargo"?"طلب نقل حمولة":"طلب تكسي / نقل",direction:kind==="transport-open"?"طلب وارد للسائق":"طلب أرسلته",details:[x.destination?"الوجهة: "+x.destination:"",x.notes||""].filter(Boolean).join(" · ")};
+    return {...base,icon:type==="delivery"?"📦":"🚕",title:type==="delivery"?"طلب توصيل":type==="cargo"?"طلب نقل حمولة":"طلب تكسي / نقل",direction:kind==="transport-open"?"طلب وارد للسائق":"طلب أرسلته",details:[x.requestedVehicleType?"المركبة المطلوبة: "+x.requestedVehicleType:"",x.destination?"الوجهة: "+x.destination:"",x.notes||""].filter(Boolean).join(" · ")};
    }
    if(kind==="service")return {...base,icon:"📋",title:x.title||x.serviceId||"طلب خدمة",direction:"طلب خدمة أرسلته",details:[x.info||"",x.notes||""].filter(Boolean).join(" · "),amount:Number(x.amount||0)?Number(x.amount).toLocaleString("en-US")+" د.ع":""};
    const seller=kind==="product-seller"||(kind==="product-all"&&x.sellerUid===uid);
@@ -12688,8 +12748,8 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
  function schedule(){if(queued)return;queued=true;requestAnimationFrame(function(){queued=false;arrange();});}
  function start(){
   arrange();[150,500,1000,1800,3000,5000].forEach(function(ms){setTimeout(arrange,ms);});
-  var root=document.getElementById("appView")||document.body;
-  if(root&&window.MutationObserver)new MutationObserver(schedule).observe(root,{childList:true,subtree:true});
+  var root=document.getElementById("home");
+  if(root&&window.MutationObserver)new MutationObserver(schedule).observe(root,{childList:true});
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
  window.addEventListener("load",arrange);
@@ -12926,7 +12986,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   new MutationObserver(function(){
    if(queued)return;queued=true;
    requestAnimationFrame(function(){queued=false;if(selectedHome())enforce();});
-  }).observe(app,{subtree:true,childList:true,attributes:true,attributeFilter:["class","hidden","style"]});
+  }).observe(app,{childList:true,attributes:true,attributeFilter:["class","hidden","style"]});
   if(nav)new MutationObserver(function(){if(selectedHome())requestAnimationFrame(enforce);})
    .observe(nav,{subtree:true,attributes:true,attributeFilter:["class"]});
  }
