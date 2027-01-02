@@ -67,14 +67,8 @@
       node.style.display = "none";
       node.setAttribute("aria-hidden", "true");
     });
-    // Remove an orphaned literal marker if an older page fragment injected it below login.
-    const walker = document.createTreeWalker(document.querySelector(".shell") || view, NodeFilter.SHOW_TEXT);
-    const strayNodes = [];
-    while (walker.nextNode()) {
-      const node = walker.currentNode;
-      if (/^\\s*n\\s*\\/\\s*n\\s*\\/?\\s*$/i.test(node.nodeValue || "")) strayNodes.push(node);
-    }
-    strayNodes.forEach((node) => node.parentNode && node.parentNode.removeChild(node));
+    // Avoid a synchronous walk of the entire application DOM during login startup.
+    // The obsolete decorative text marker is harmless and is not worth delaying input.
 
     const brand = document.createElement("div");
     brand.className = "kulshi-simple-brand";
@@ -401,7 +395,13 @@
     }
   }, true);
 
-  // Initialize auth independently; failures are reported in the form, not as a frozen screen.
-  try { getAuth(); }
-  catch (error) { console.error("Standalone Firebase initialization:", error); status(error.message, "error"); }
+  // Let the login form paint and accept input before restoring Firebase auth state.
+  // Authentication is still initialized on demand immediately when the user signs in.
+  window.setTimeout(function () {
+    try { getAuth(); }
+    catch (error) {
+      console.error("Standalone Firebase initialization:", error);
+      status(error.message, "error");
+    }
+  }, 1200);
 })();
