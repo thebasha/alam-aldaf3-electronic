@@ -31,7 +31,12 @@
       .kulshi-simple-brand{text-align:center;margin:0 0 20px;color:#1877f2;font-size:34px;font-weight:800;letter-spacing:-1px}
       .kulshi-simple-brand small{display:block;margin-top:4px;color:#606770;font-size:14px;font-weight:400;letter-spacing:0}
       .kulshi-simple-title{margin:0 0 18px;text-align:center;color:#1c1e21;font-size:20px;font-weight:600}
-      #signInPanel .auth-role-switch,#signInPanel .quick-entry-title,#signInPanel .quick-consumer-banner,#signInPanel .quick-entry-grid,#signInPanel #showPhoneLoginBtn{display:none!important}
+      #signInPanel .quick-entry-title,#signInPanel .quick-consumer-banner,#signInPanel .quick-entry-grid{display:none!important}
+      body:has(#loginView:not(.hidden)) .footer{display:none!important}
+      body:has(#loginView:not(.hidden)) #signInPanel .auth-role-switch{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 16px!important}
+      body:has(#loginView:not(.hidden)) #signInPanel .auth-role-switch button{min-height:43px;border:1px solid #cbd8e8;border-radius:8px;background:#f0f4f9;color:#24415f;font-weight:700}
+      body:has(#loginView:not(.hidden)) #signInPanel .auth-role-switch button.active{background:#e3f0ff;border-color:#1877f2;color:#145db5}
+      body:has(#loginView:not(.hidden)) #signInPanel #showPhoneLoginBtn{display:block!important}
       #signInPanel .field{margin:12px 0!important}
       #signInPanel .field label{display:block;margin:0 0 6px;color:#606770!important;font-size:13px;font-weight:600}
       #signInPanel .field input{width:100%!important;min-height:50px!important;padding:12px 14px!important;border:1px solid #dddfe2!important;border-radius:7px!important;background:#f5f6f7!important;color:#1c1e21!important;font-size:16px!important;box-shadow:none!important}
@@ -56,6 +61,20 @@
       @media(max-width:420px){body:has(#loginView:not(.hidden)) #loginView{align-items:flex-start!important;padding:28px 12px!important}body:has(#loginView:not(.hidden)) #loginView>.auth-card{padding:20px 16px!important}.kulshi-simple-brand{font-size:30px}}
     `;
     document.head.appendChild(style);
+
+    // The global app footer belongs to the signed-in application, not the login screen.
+    document.querySelectorAll(".shell > .footer").forEach((node) => {
+      node.style.display = "none";
+      node.setAttribute("aria-hidden", "true");
+    });
+    // Remove an orphaned literal marker if an older page fragment injected it below login.
+    const walker = document.createTreeWalker(document.querySelector(".shell") || view, NodeFilter.SHOW_TEXT);
+    const strayNodes = [];
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      if (/^\\s*n\\s*\\/\\s*n\\s*\\/?\\s*$/i.test(node.nodeValue || "")) strayNodes.push(node);
+    }
+    strayNodes.forEach((node) => node.parentNode && node.parentNode.removeChild(node));
 
     const brand = document.createElement("div");
     brand.className = "kulshi-simple-brand";
