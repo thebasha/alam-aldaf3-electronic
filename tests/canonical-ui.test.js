@@ -128,3 +128,16 @@ test("side drawer exposes every digital top-up category and special service thro
   assert.match(launcher, /drawer\.querySelectorAll\("\[data-basha-special\]"\)/);
   assert.match(launcher, /openSpecialService\(id,/);
 });
+
+test("merchant order basket is available from the bottom cart tab and prints each buyer's grouped preparation list", () => {
+  const start = launcher.indexOf('<script id="basha-seller-orders">');
+  const end = launcher.indexOf('</script>', start);
+  assert.ok(start >= 0 && end > start);
+  const sales = launcher.slice(start, end);
+  assert.match(sales, /cart\.querySelector\("\.store-head"\)/);
+  assert.match(sales, /where\("sellerUid","==",user\.uid\)/);
+  assert.match(sales, /orderGroupId\|\|o\.id/);
+  assert.match(sales, /buyerName/);
+  assert.match(sales, /data-basha-print-seller-order/);
+  assert.match(sales, /function printGroup/);
+});
