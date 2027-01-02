@@ -62,12 +62,12 @@
    dock=document.createElement("nav");dock.id="kulshiOfficialDock";dock.className="kulshi-official-dock";
    dock.setAttribute("aria-label","التنقل الرئيسي");
    dock.innerHTML=
-    '<button type="button" data-kulshi-action="back" aria-label="رجوع"><span>↩</span><b>رجوع</b></button>'+
-    '<button type="button" data-kulshi-page="home" aria-label="قائمة الأقسام"><span>☰</span><b>قائمة</b></button>'+
-    '<button type="button" data-kulshi-page="bookings"><span>📅</span><b>الحجز</b></button>'+
-    '<button type="button" data-kulshi-page="store"><span>🛍️</span><b>المتجر</b></button>'+
-    '<button type="button" data-kulshi-page="transport"><span>🚕</span><b>التكسي</b></button>'+
-    '<button type="button" data-kulshi-page="cart"><span>🛒</span><b>السلة</b></button>';
+    '<button type="button" data-kulshi-tab="home" aria-label="الرئيسية"><span>🏠</span><b>الرئيسية</b></button>'+
+    '<button type="button" data-kulshi-tab="traders" aria-label="التجار"><span>🏪</span><b>التجار</b></button>'+
+    '<button type="button" data-kulshi-tab="offices" aria-label="المكاتب"><span>🏢</span><b>المكاتب</b></button>'+
+    '<button type="button" data-kulshi-tab="consumer" aria-label="المستهلك"><span>🛍️</span><b>المستهلك</b></button>'+
+    '<button type="button" data-kulshi-tab="taxi" aria-label="التكسي"><span>🚕</span><b>التكسي</b></button>'+
+    '<button type="button" data-kulshi-tab="cart" aria-label="سلة الطلبات"><span>🛒</span><b>سلة الطلبات</b></button>';
    (old||app).insertAdjacentElement(old?"afterend":"beforeend",dock);
   }
   if(old)old.classList.add("kulshi-legacy-nav-hidden");
@@ -75,30 +75,42 @@
    const style=document.createElement("style");style.id="kulshi-official-dock-style";
    style.textContent=
     '#appView .nav.kulshi-legacy-nav-hidden{display:none!important}'+
-    '#kulshiOfficialDock.kulshi-official-dock{position:fixed!important;inset-inline:0!important;bottom:0!important;z-index:10070!important;display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:3px!important;width:100%!important;max-width:900px!important;margin-inline:auto!important;padding:6px 7px calc(7px + env(safe-area-inset-bottom))!important;box-sizing:border-box!important;direction:rtl!important;background:rgba(255,255,255,.97)!important;border-top:1px solid #d9e4ef!important;box-shadow:0 -5px 22px rgba(12,42,72,.13)!important;backdrop-filter:blur(14px)!important}'+
-    '#kulshiOfficialDock button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;min-width:0!important;min-height:54px!important;padding:4px 2px!important;border:0!important;border-radius:12px!important;background:transparent!important;color:#52677e!important;font:inherit!important}'+
-    '#kulshiOfficialDock button>span{font-size:21px!important;line-height:1.15!important}'+
-    '#kulshiOfficialDock button>b{display:block!important;max-width:100%!important;font-size:10px!important;line-height:1.25!important;font-weight:900!important;white-space:nowrap!important}'+
+    '#kulshiOfficialDock.kulshi-official-dock{position:fixed!important;inset-inline:0!important;bottom:0!important;z-index:10070!important;display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:2px!important;width:100%!important;max-width:900px!important;margin-inline:auto!important;padding:6px 5px calc(7px + env(safe-area-inset-bottom))!important;box-sizing:border-box!important;direction:rtl!important;background:rgba(255,255,255,.97)!important;border-top:1px solid #d9e4ef!important;box-shadow:0 -5px 22px rgba(12,42,72,.13)!important;backdrop-filter:blur(14px)!important}'+
+    '#kulshiOfficialDock button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;min-width:0!important;min-height:56px!important;padding:4px 1px!important;border:0!important;border-radius:11px!important;background:transparent!important;color:#52677e!important;font:inherit!important}'+
+    '#kulshiOfficialDock button>span{font-size:20px!important;line-height:1.15!important}'+
+    '#kulshiOfficialDock button>b{display:block!important;max-width:100%!important;font-size:clamp(9px,2.3vw,11px)!important;line-height:1.2!important;font-weight:900!important;white-space:nowrap!important}'+
     '#kulshiOfficialDock button.active{background:#e8f1ff!important;color:#1457a6!important;box-shadow:inset 0 -2px #e0ae3c!important}'+
-    'body:has(#appView:not(.hidden)) #appView.content{padding-bottom:calc(76px + env(safe-area-inset-bottom))!important}'+
+    'body:has(#appView:not(.hidden)) #appView.content{padding-bottom:calc(80px + env(safe-area-inset-bottom))!important}'+
     '@media(min-width:901px){#kulshiOfficialDock.kulshi-official-dock{left:50%!important;right:auto!important;transform:translateX(-50%)!important;border-inline:1px solid #e1e8ef!important;border-radius:16px 16px 0 0!important}}';
    document.head.appendChild(style);
   }
-  const sync=()=>{const active=$("#appView .page.active")?.id||"home";dock.querySelectorAll("[data-kulshi-page]").forEach(b=>b.classList.toggle("active",b.dataset.kulshiPage===active));};
+  const activeTab=()=>{
+   const active=$("#appView .page.active")?.id||"home";
+   if(active==="communityListingsPage")return "traders";
+   if(active==="officeCommunityListingsPage")return "offices";
+   if(active==="customer-ads")return "consumer";
+   if(active==="taxiDeliveryPage"||active==="transport")return "taxi";
+   if(active==="cart")return "cart";
+   return active==="home"?"home":"";
+  };
+  const sync=()=>{const selected=activeTab();dock.querySelectorAll("[data-kulshi-tab]").forEach(b=>b.classList.toggle("active",b.dataset.kulshiTab===selected));};
   if(dock.dataset.kulshiClickBound!=="1"){
    dock.dataset.kulshiClickBound="1";
    dock.addEventListener("click",e=>{
-    const back=e.target.closest("[data-kulshi-action='back']");
-    if(back){
-     if(typeof window.goBackPage==="function")window.goBackPage();
-     else if(window.history.length>1)window.history.back();
-     else page("home");
-     setTimeout(sync,0);
-     return;
+    const b=e.target.closest("[data-kulshi-tab]");if(!b)return;
+    const tab=b.dataset.kulshiTab;
+    if(tab==="home"){page("home");}
+    else if(tab==="traders"){
+     if(typeof window.openCommunityListings==="function")window.openCommunityListings("trader");
+     else page("communityListingsPage");
     }
-    const b=e.target.closest("[data-kulshi-page]");if(!b)return;
-    const id=b.dataset.kulshiPage;
-    if(typeof window.showPage==="function")window.showPage(id);else page(id);
+    else if(tab==="offices"){
+     if(typeof window.openCommunityListings==="function")window.openCommunityListings("office");
+     else page("officeCommunityListingsPage");
+    }
+    else if(tab==="consumer"){page("customer-ads");}
+    else if(tab==="taxi"){page($("#taxiDeliveryPage")?"taxiDeliveryPage":"transport");}
+    else if(tab==="cart"){page("cart");}
     sync();
    });
   }
