@@ -7,6 +7,7 @@ on:
     branches: [ main ]
     paths:
       - 'index.html'
+      - 'auth-login-standalone.js'
       - 'kulshi-home-square-layout.css'
       - 'www/**'
       - 'android/**'
