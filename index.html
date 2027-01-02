@@ -4460,10 +4460,9 @@ body:has(#loginView:not(.hidden)) .auth-message{margin:10px 0 0;padding-top:10px
   keep.removeAttribute("aria-hidden");
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",keepOne,{once:true});else keepOne();
- if(typeof MutationObserver!=="undefined"){
-  const observer=new MutationObserver(keepOne);
-  observer.observe(document.documentElement,{childList:true,subtree:true});
- }
+ // Run once after the initial DOM is ready. A document-wide observer here
+ // rescans every button/link after every mutation and can stall WebViews.
+
 })();
 </script>
 
@@ -5236,7 +5235,7 @@ button{font-size:14px;line-height:1.4}
  const stray=new Set(["\\n\\n","\\n","n\\n","n\\\\n","n\\n\\","n\\\\n\\\\"]);
  function clean(){const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);const remove=[];while(walker.nextNode()){const node=walker.currentNode,value=String(node.nodeValue||"").trim();if(stray.has(value)||/^(?:\\n)+$/i.test(value)||/^n(?:\\+n)+$/i.test(value))remove.push(node);}remove.forEach(node=>node.parentNode&&node.parentNode.removeChild(node));}
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",clean,{once:true});else clean();
- new MutationObserver(clean).observe(document.body,{childList:true,subtree:true});
+ // One-time cleanup only; avoid rescanning the entire body on every mutation.
 })();
 </script>
 
@@ -8684,7 +8683,7 @@ html,body,#appView{
   removeDuplicateBells();
   if(document.body&&!document.body.dataset.alamDuplicateBellObserver){
    document.body.dataset.alamDuplicateBellObserver="1";
-   new MutationObserver(removeDuplicateBells).observe(document.body,{childList:true,subtree:true});
+   // Initial cleanup only: avoid repeated whole-page scans during startup/navigation.
   }
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
