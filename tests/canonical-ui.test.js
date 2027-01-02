@@ -73,16 +73,19 @@ test("legacy styles cannot hide the canonical homepage grid or recreate an old d
   assert.match(refreshCss, /\.kulshi-official-dock/);
 });
 
-test("the official dock uses the six approved Arabic destinations in RTL order and a working history back action", () => {
+test("the official bottom navigation uses the six approved destinations in RTL order", () => {
   const refresh = readFileSync("kulshi-refresh.js", "utf8");
-  for (const id of ["home","bookings","store","transport","cart"]) {
-    assert.ok(refresh.includes('data-kulshi-page="'+id+'"'), "missing approved dock destination: "+id);
+  for (const tab of ["home", "traders", "offices", "consumer", "taxi", "cart"]) {
+    assert.ok(refresh.includes('data-kulshi-tab="' + tab + '"'), "missing approved tab: " + tab);
   }
-  for (const label of ["رجوع","قائمة","الحجز","المتجر","التكسي","السلة"]) {
-    assert.ok(refresh.includes("<b>"+label+"</b>"), "missing approved dock label: "+label);
+  for (const label of ["الرئيسية", "التجار", "المكاتب", "المستهلك", "التكسي", "سلة الطلبات"]) {
+    assert.ok(refresh.includes("<b>" + label + "</b>"), "missing approved tab label: " + label);
   }
-  assert.match(refresh, /data-kulshi-action="back"/);
-  assert.match(refresh, /window\.goBackPage\(\)/);
+  assert.match(refresh, /openCommunityListings\("trader"\)/);
+  assert.match(refresh, /openCommunityListings\("office"\)/);
+  assert.match(refresh, /page\("customer-ads"\)/);
+  assert.match(refresh, /taxiDeliveryPage/);
+  assert.match(refresh, /page\("cart"\)/);
   assert.match(refresh, /grid-template-columns:repeat\(6,minmax\(0,1fr\)\)/);
   assert.match(refresh, /kulshi-legacy-nav-hidden/);
   assert.match(refresh, /kulshiClickBound/);
